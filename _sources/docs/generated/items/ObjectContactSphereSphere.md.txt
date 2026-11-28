@@ -18,7 +18,7 @@ Authors: Gerstmayr Johannes, Weyrer Sebastian
 ## Interface
 
 - Nodes it takes: [](#sec-item-nodegenericdata)
-- Markers it acts on: those providing `Position` (and `Orientation` if `dynamicFriction` is not zero): [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid)
+- Markers it acts on: those providing `Position` (and `Orientation` if `dynamicFriction` is not zero): [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -34,7 +34,7 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereSphere':
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics) |
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
-| **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior. |
+| **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is < 1, as it changes its behavior; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in normal contact model [SI:1] |
 | **constantPullOffForce** | UReal |  | 0. | (symbol: $f_\mathrm{adh}$) constant adhesion force [SI:N]; Edinburgh Adhesive Elasto-Plastic Model |
 | **contactPlasticityRatio** | UReal |  | 0. | (symbol: $\lambda_\mathrm{P}$) ratio of contact stiffness for first loading and unloading/reloading [SI:1]; Edinburgh Adhesive Elasto-Plastic Model; $\lambda_\mathrm{P}=1-k_c/K2$, which gives the contact stiffness for unloading/reloading $K2 = k_c/(1-\lambda_\mathrm{P})$; set to 0 in order to fully deactivate Edinburgh Adhesive Elasto-Plastic Model model |
@@ -42,7 +42,7 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereSphere':
 | **adhesionExponent** | UReal |  | 1. | (symbol: $n_\mathrm{adh}$) exponent for adhesion coefficient [SI:1]; Edinburgh Adhesive Elasto-Plastic Model |
 | **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems) |
 | **minimumImpactVelocity** | UReal |  | 0. | (symbol: $\dot\delta_\mathrm{-,min}$) minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact) |
-| **impactModel** | UInt |  | 0 | (symbol: $m_\mathrm{impact}$) number of impact model: 0) linear model (only linear damping is used); 1) Hunt-Crossley model; 2) Gonthier/EtAl-Carvalho/Martins mixed model; model 2 is much more accurate regarding the coefficient of restitution, in the full range [0,1] except for 0; NOTE: in all models, the linear contactDamping is added, if not set to zero! |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectContactSphereSphere |  |  | parameters for visualization of item |
 
@@ -57,9 +57,9 @@ The parameters of `VObjectContactSphereSphere`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all connectors](#sec-drawing-objectsconnector); the two spheres with `contact.showSpheres`, in `contact.colorSpheres`.
+Drawn as [all contacts](#sec-drawing-objectscontact); the two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
-Settings beyond those of all connectors: [`contact.colorSpheres`](#sec-vsettingscontact), [`contact.showSpheres`](#sec-vsettingscontact), [`contact.tilingSpheres`](#sec-vsettingscontact).
+Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.tilingSpheres`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -70,6 +70,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 | output variable | symbol | description |
 |---|---|---|
+| Distance |  | the signed distance of the two sphere surfaces, the gap (< 0: penetration), from the current configuration, also with activeConnector = False; the same as DisplacementLocal, under the name of the other contact items and of exudyn.cUtilities.Distance |
 | Position |  | contact center point (also given for positive gap, when no contact occurs) |
 | Displacement |  | global displacement vector between the two spheres midpoints |
 | DisplacementLocal |  | 1D Vector, containing only gap |
@@ -99,7 +100,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 This section outlines the computation of the forces acting on the two spheres when they are in contact with each other. Two types of forces can act on the spheres due to the connector:
 
-- normal force computed according to the chosen impact model $m_\mathrm{impact}$ and with contact damping if $d_c\neq0$; this type of force does not create a torque acting on the spheres.
+- normal force computed according to the impact model $m_\mathrm{impact}$, the parameter `impactModel` of type [ContactImpactModel](#sec-contactimpactmodel), and with contact damping if $d_c\neq0$; this type of force does not create a torque acting on the spheres.
 - tangential force due to a regularized friction law to model dry friction between the spheres; this type of force creates a torque acting on the spheres and is computed independently of the chosen impact model if $\mu_d\neq0$ is set. Note that in the implemented model, rolling deformations are not considered, i.e. the friction is only a function of the relative tangential velocity between the spheres at the contact point.
 
 (fig-objectspherespherecontact)=
@@ -175,7 +176,7 @@ $$
 
 The negative sign is because of the damping acting against the gap velocity: in the case of a positive normal (gap) velocity, the damping acts against $\LU{0}{\nv}$ for marker 1. As an illustrative case, the gap velocity is positive, if sphere 0 does not move, i.e. $\LU{0}{\vv}_{m0}=0$ holds, and sphere 1 in direction of the normal vector. Note that this holds for the sphere-sphere contact and sphere-hollowsphere contact cases. The elastic force $f_c$ is computed depending on the chosen impact model.
 
-CASE $m_\mathrm{impact}=0$: the Adhesive Elasto-Plastic model described in [Morrissey2014] is used. This model captures the key bulk behavior of cohesive powders and granular soils. For the impact model, the plastic overlap $\delta_p$ is needed. It is computed with
+`impactModel = ContactImpactModel.Linear` ($m_\mathrm{impact}=0$): the Adhesive Elasto-Plastic model described in [Morrissey2014] is used. This model captures the key bulk behavior of cohesive powders and granular soils. For the impact model, the plastic overlap $\delta_p$ is needed. It is computed with
 
 $$
 \delta_p=\lambda_\mathrm{p}^{\frac{1}{n_\mathrm{exp}}}\delta \, .
@@ -194,7 +195,7 @@ $$
 
 Note that $k_2$ is computed with $k_2 = k_c/(1-\lambda_\mathrm{P})$. The terms with the stiffness $k_c$ and $k_2$ have a positive sign, since they act in the direction of $\LU{0}{\nv}$ for marker 1. The constant adhesion force $f_\mathrm{adh}$ and the stiffness $k_\mathrm{adh}$ act against $\LU{0}{\nv}$, which corresponds to a force sticking the spheres together.
 
-CASE $m_\mathrm{impact}=1$: the restitution model proposed by Hunt and Crossley in [Hunt1975] is used to simulate the energy loss of the spheres during contact:
+`impactModel = ContactImpactModel.HuntCrossley` ($m_\mathrm{impact}=1$): the restitution model proposed by Hunt and Crossley in [Hunt1975] is used to simulate the energy loss of the spheres during contact:
 
 $$
 f_c=k_c \delta^{n_\mathrm{exp}} + \lambda \delta^{n_\mathrm{exp}} v_\mathrm{\delta,n}
@@ -214,7 +215,7 @@ $$
 
 Note that the Hunt-Crossley restitution is valid for a very small energy loss ($e_\mathrm{res}\approx1$) [Carvalho2019].
 
-CASE $m_\mathrm{impact}=2$: a generalization of the Hunt-Crossley restitution proposed by Carvalho and Martins in [Carvalho2019] is used for $e_\mathrm{res} > \frac{1}{3}$ and a model proposed by Gonthier et al. in [Gonthier2004] is used for impacts with a high plastic proportion, $e_\mathrm{res} < \frac{1}{3}$. Note that the two models are identical at $e_\mathrm{res} = \frac{1}{3}$. $\lambda$ is therefore computed as follows:
+`impactModel = ContactImpactModel.GonthierCarvalhoMartins` ($m_\mathrm{impact}=2$): a generalization of the Hunt-Crossley restitution proposed by Carvalho and Martins in [Carvalho2019] is used for $e_\mathrm{res} > \frac{1}{3}$ and a model proposed by Gonthier et al. in [Gonthier2004] is used for impacts with a high plastic proportion, $e_\mathrm{res} < \frac{1}{3}$. Note that the two models are identical at $e_\mathrm{res} = \frac{1}{3}$. $\lambda$ is therefore computed as follows:
 
 $$
 \lambda=
@@ -280,4 +281,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`rollerBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerBearningModel.py) (Ex), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py) (TM), [`contactSphereSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereTest.py) (TM), [`contactSphereSphereTestEAPM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereTestEAPM.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM), [`explicitSolversPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewtonTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM), [`sphereTriangleTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexBodyDemoPlasticCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoPlasticCantilever.py) (Ex), [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`rollerBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerBearningModel.py) (Ex), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py) (TM), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`contactSphereSphereSwitchAtStepStartTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereSwitchAtStepStartTest.py) (TM), [`contactSphereSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereTest.py) (TM), [`contactSphereSphereTestEAPM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereTestEAPM.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM), [`explicitSolversPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewtonTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM), [`sphereTriangleTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py) (TM), [`userConnectorContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userConnectorContactTest.py) (TM)

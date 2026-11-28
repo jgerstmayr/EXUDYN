@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectKinematicTree &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ObjectKinematicTree &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -77,6 +79,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectKinematicTree</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRF.html">ObjectFFRF</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRFreducedOrder.html">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidFEM.html">ObjectSolidFEM</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
@@ -84,13 +87,15 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -102,6 +107,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -119,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -140,8 +146,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="objectkinematictree">
-<span id="sec-item-objectkinematictree"></span><h1>ObjectKinematicTree<a class="headerlink" href="#objectkinematictree" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectkinematictree">
+<span id="objectkinematictree"></span><h1>ObjectKinematicTree<a class="headerlink" href="#sec-item-objectkinematictree" title="Link to this heading"></a></h1>
 <p>A special object to represent open kinematic trees using minimal coordinate formulation. The kinematic tree is defined by lists of joint types, parents, inertia parameters (w.r.t. COM), etc. per link (body) and given joint (pre) transformations from the previous joint. Every joint / link is defined by the position and orientation of the previous joint and a coordinate transformation (incl. translation) from the previous link’s to this link’s joint coordinates. The joint can be combined with a marker, which allows to attach connectors as well as joints to represent closed loop mechanisms. Efficient models can be created by using tree structures in combination with constraints and very long chains should be avoided and replaced by (smaller) jointed chains if possible. The class Robot from exudyn.robotics can also be used to create kinematic trees, which are then exported as KinematicTree or as redundant multibody system. Use specialized settings in VisualizationSettings.bodies.kinematicTree for showing joint frames and other properties.</p>
 <a class="reference internal image-reference" href="../../../_images/ObjectKinematicTree.png"><img alt="../../../_images/ObjectKinematicTree.png" src="../../../_images/ObjectKinematicTree.png" width="500" />
 </a>
@@ -150,8 +156,8 @@
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Python names: <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code> or <code class="docutils literal notranslate"><span class="pre">KinematicTree</span></code>, and <code class="docutils literal notranslate"><span class="pre">VKinematicTree</span></code> for its visualization</p></li>
-<li><p>Nodes it takes: <a class="reference internal" href="Node1D.html#sec-item-node1d"><span class="std std-ref">Node1D</span></a>, <a class="reference internal" href="NodeGenericODE2.html#sec-item-nodegenericode2"><span class="std std-ref">NodeGenericODE2</span></a>, <a class="reference internal" href="NodePointGround.html#sec-item-nodepointground"><span class="std std-ref">NodePointGround</span></a></p></li>
 <li><p>Body markers that can be placed on it: <a class="reference internal" href="MarkerKinematicTreeRigid.html#sec-item-markerkinematictreerigid"><span class="std std-ref">MarkerKinematicTreeRigid</span></a></p></li>
+<li><p>Nodes: see the detailed description</p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -189,7 +195,19 @@
 <td><p>Vector3D</p></td>
 <td><p>3</p></td>
 <td><p>[0.,0.,0.]</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{0}{\pv_b} \in \Rcal^{3}\)</span>) offset vector for base, in global coordinates</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{0}{\pv_b} \in \Rcal^{3}\)</span>) offset vector for base, in global coordinates; with a floating base in the coordinates of the base node</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>jacobianMassMatrixDerivative</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>True: the ODE2 Jacobian of the tree contains the derivative of <span class="math notranslate nohighlight">\(\Mm(\qv)\,\ddot\qv\)</span> by the joint coordinates, at the current accelerations, which the Newton method of the implicit solvers then has; False: without it, as the Jacobians of the other items</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>baseNodeNumber</strong></p></td>
+<td><p>NodeIndex</p></td>
+<td><p></p></td>
+<td><p>invalid (-1)</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_b\)</span>) node number (type NodeIndex) of a rigid body node, NodeRigidBodyRotVecLG, NodeRigidBodyEP or NodeRigidBodyRxyz, whose frame is the base of the tree, a floating base; the invalid index (default) is a base fixed in the global frame</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>jointTypes</strong></p></td>
 <td><p>JointTypeList</p></td>
@@ -385,10 +403,10 @@
 </tbody>
 </table>
 </section>
-<section id="detailed-description">
-<span id="description-objectkinematictree"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
-<section id="sensorkinematictree-output-variables">
-<span id="sec-kinematictree-additionaloutput"></span><h3>SensorKinematicTree output variables<a class="headerlink" href="#sensorkinematictree-output-variables" title="Link to this heading"></a></h3>
+<section id="description-objectkinematictree">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectkinematictree" title="Link to this heading"></a></h2>
+<section id="sec-kinematictree-additionaloutput">
+<span id="sensorkinematictree-output-variables"></span><h3>SensorKinematicTree output variables<a class="headerlink" href="#sec-kinematictree-additionaloutput" title="Link to this heading"></a></h3>
 <p>The following output variables are available with <code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code> for a specific link.
 Within the link <span class="math notranslate nohighlight">\(n_i\)</span>, a local position <span class="math notranslate nohighlight">\(\LU{n_i}{\pv_{n_i}}\)</span> is required. All output variables are available for different
 configurations. Furthermore, <span class="math notranslate nohighlight">\(\LU{0,n_i}{\Tm}\)</span> is the homogeneous transformation from link <span class="math notranslate nohighlight">\(n_i\)</span> coordinates to global coordinates.</p>
@@ -499,41 +517,27 @@ The previous body for body <span class="math notranslate nohighlight">\(i\)</spa
 <p>which denotes the transformation from joint coordinate (scalar) to rotations and translations.
 We can compute the local joint angular velocity <span class="math notranslate nohighlight">\(\tomega_i\)</span> and translational velocity <span class="math notranslate nohighlight">\(\wv_i\)</span>, as a 6D vector <span class="math notranslate nohighlight">\(\vv^J_i\)</span>, from</p>
 <div class="math notranslate nohighlight">
-\[
-\vv^J_i = \vp{\tomega_i}{\wv_i} = \tPhi_i \, \dot q_i
-\]</div>
+\[\vv^J_i = \vp{\tomega_i}{\wv_i} = \tPhi_i \, \dot q_i\]</div>
 <p>The joint coordinates, which can be rotational or translational, are stored in the vector</p>
 <div class="math notranslate nohighlight">
-\[
-\qv = [q_0, \, \ldots,\, q_{N_B-1}]\tp \, ,
-\]</div>
+\[\qv = [q_0, \, \ldots,\, q_{N_B-1}]\tp \, ,\]</div>
 <p>and the vector of joint velocity coordinates reads</p>
 <div class="math notranslate nohighlight">
-\[
-\dot \qv = [\dot q_0, \, \ldots,\, \dot q_{N_B-1}]\tp \, .
-\]</div>
+\[\dot \qv = [\dot q_0, \, \ldots,\, \dot q_{N_B-1}]\tp \, .\]</div>
 <p>Knowing the motion subspace <span class="math notranslate nohighlight">\(\tPhi_i\)</span> for joint <span class="math notranslate nohighlight">\(i\)</span>, the velocity of joint <span class="math notranslate nohighlight">\(i\)</span> reads</p>
 <div class="math notranslate nohighlight">
-\[
-\vv_i = \vv_{p(i)} + \tPhi_i \, \dot q_i \, ,
-\]</div>
+\[\vv_i = \vv_{p(i)} + \tPhi_i \, \dot q_i \, ,\]</div>
 <p>and accelerations follow as</p>
 <div class="math notranslate nohighlight">
-\[
-\av_i = \av_{p(i)} + \tPhi_i \, \ddot q_i + \dot \tPhi_i \, \dot q_i\, .
-\]</div>
+\[\av_i = \av_{p(i)} + \tPhi_i \, \ddot q_i + \dot \tPhi_i \, \dot q_i\, .\]</div>
 <p>Note that the previous formulas can be interpreted coordinate free, but they are usually implemented in joint coordinates.</p>
 <p>The local forces due to applied forces and inertia forces are computed, for now independently, for every link,</p>
 <div class="math notranslate nohighlight">
-\[
-\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a
-\]</div>
+\[\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a\]</div>
 <p>The total forces can be computed from inverse dynamics.
 At every free end of the tree, the forces are added up for the previous link, which needs to be done recursively starting at the leaves of the tree,</p>
 <div class="math notranslate nohighlight">
-\[
-\fv_{p(i)} \mathrel{+}=  \LU{i,p(i)}{\Xm\tp} \!\cdot \fv_i
-\]</div>
+\[\fv_{p(i)} \mathrel{+}=  \LU{i,p(i)}{\Xm\tp} \!\cdot \fv_i\]</div>
 <p>The mass matrix is then built by recursively computing the intertia of the links and adding the joint contributions by
 projecting the local inertia into the joint motion space, see the composite-rigid-body algorithm.</p>
 <p>Note that <span class="math notranslate nohighlight">\(\cdot\)</span> for multiplication of matrices and vectors is added for clarity, especially in case of left and right indices.
@@ -551,7 +555,10 @@ The whole algorithm for forward and inverse dynamics is given in the following f
 <span class="math notranslate nohighlight">\(\vv_i = \vv_{p(i)} + \tPhi_i \, \dot q_i\)</span> and
 <span class="math notranslate nohighlight">\(\av_i = \av_{p(i)} + \vv_i \times \tPhi_i \, \dot q_i\)</span>, where <span class="math notranslate nohighlight">\(\tPhi_i \, \ddot q_i\)</span> is put
 on the right hand side; then the forces
-<span class="math notranslate nohighlight">\(\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a_i\)</span>.</p></li>
+<span class="math notranslate nohighlight">\(\fv_i = \Im_i \av_i + \vv_i \times \Im_i \vv_i - \LU{i,\mathrm{-1}}{\Xm\tp} \!\cdot\! \LU{\mathrm{-1}}{\fv}^a_i\)</span>;
+the applied force <span class="math notranslate nohighlight">\(\LU{\mathrm{-1}}{\fv}^a_i\)</span> consists of <code class="docutils literal notranslate"><span class="pre">linkTorques</span></code> and <code class="docutils literal notranslate"><span class="pre">linkForces</span></code> in global
+coordinates, the force acting at the origin of link <span class="math notranslate nohighlight">\(i\)</span>, so only the rotation of <span class="math notranslate nohighlight">\(\LU{i,\mathrm{-1}}{\Xm}\)</span>
+acts on it.</p></li>
 <li><p><strong>Backward pass</strong>, <span class="math notranslate nohighlight">\(i=N_B-1\)</span> down to <span class="math notranslate nohighlight">\(0\)</span>: the joint force (torque)
 <span class="math notranslate nohighlight">\(\tau_i = \tPhi_i\tp \cdot \fv_i\)</span>, and
 <span class="math notranslate nohighlight">\(\fv_{p(i)} \mathrel{+}= \LU{i,p(i)}{\Xm\tp} \fv_i\)</span> if <span class="math notranslate nohighlight">\(p(i) \neq \mathrm{-1}\)</span>.</p></li>
@@ -575,9 +582,7 @@ if <span class="math notranslate nohighlight">\(p(i) \neq \mathrm{-1}\)</span>.<
 This algorithm does not show the highest performance, but creates the mass matrix <span class="math notranslate nohighlight">\(\Mm_{CRB}\)</span> and forces <span class="math notranslate nohighlight">\(\fv_{CRB}\)</span>
 in a conventional form. The equations read</p>
 <div class="math notranslate nohighlight" id="equation-eq-kinematictree-eom">
-<span class="eqno">(58)<a class="headerlink" href="#equation-eq-kinematictree-eom" title="Link to this equation"></a></span>\[
-\Mm_{CRB}(\qv) \ddot \qv = \fv_{CRB}(\qv,\dot \qv) + \fv + \fv_{PD} + \fv_{user}(mbs, t, i_N,\qv,\dot \qv)
-\]</div>
+<span class="eqno">(59)<a class="headerlink" href="#equation-eq-kinematictree-eom" title="Link to this equation"></a></span>\[\Mm_{CRB}(\qv) \ddot \qv = \fv_{CRB}(\qv,\dot \qv) + \fv + \fv_{PD} + \fv_{user}(mbs, t, i_N,\qv,\dot \qv)\]</div>
 <p>The term <span class="math notranslate nohighlight">\(\fv_{CRB}(\qv,\dot \qv)\)</span> represents inertial terms, which are due to accelerations and
 quadratic velocities and is computed by <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code>.
 Note that the user function <span class="math notranslate nohighlight">\(\fv_{user}(mbs, t, i_N,\qv,\dot \qv)\)</span> may be empty (=0),
@@ -591,9 +596,7 @@ dependencies – if a control law is feeds back measured quantities and couples 
 This leads to worse performance (up to non-convergence) of implicit solvers.</p>
 <p>The control force <span class="math notranslate nohighlight">\(\fv_{PD}\)</span> realizes a simple linear control law</p>
 <div class="math notranslate nohighlight">
-\[
-\fv_{PD} = \Pm \cdot (\uv_o - \qv) + \Dm \cdot (\vv_o - \dot \qv)
-\]</div>
+\[\fv_{PD} = \Pm \cdot (\uv_o - \qv) + \Dm \cdot (\vv_o - \dot \qv)\]</div>
 <p>Here, the ‘.’ operator represents an element-wise multiplication of two vectors, resulting in a vector.
 The force <span class="math notranslate nohighlight">\(\fv_{PD}\)</span> at the <a class="reference internal" href="../abbreviations.html#rhs"><span class="std std-ref">RHS</span></a> acts in direction of prescribed joint motion <span class="math notranslate nohighlight">\(\uv_o\)</span> and
 prescribed joint velocities <span class="math notranslate nohighlight">\(\vv_o\)</span> multiplied with proportional and ‘derivative’ factors <span class="math notranslate nohighlight">\(P\)</span> and <span class="math notranslate nohighlight">\(D\)</span>.
@@ -604,6 +607,32 @@ differentiation.</p>
 <p>More detailed equations will be added later on. Follow exactly the description (and coordinate systems) of the object parameters,
 especially for describing the kinematic chain as well as the inertial parameters.</p>
 </section>
+<section id="jacobian">
+<h3>Jacobian<a class="headerlink" href="#jacobian" title="Link to this heading"></a></h3>
+<p>The tree has its own ODE2 Jacobian, computed in the parallel assembly of the implicit solvers: forward
+differences of its inverse dynamics <span class="math notranslate nohighlight">\(\Mm(\qv)\,\ddot\qv + \fv_{LHS}(\qv, \dot\qv)\)</span> by the joint coordinates and
+velocities, at the current accelerations, so that it contains the derivative of <span class="math notranslate nohighlight">\(\Mm(\qv)\,\ddot\qv\)</span> by <span class="math notranslate nohighlight">\(\qv\)</span>
+(<code class="docutils literal notranslate"><span class="pre">jacobianMassMatrixDerivative</span></code>, True by default), which the Jacobians of the other items leave out. As the mass
+matrix of a tree depends strongly on its coordinates, this saves Newton iterations: a chain of 60 links with a
+spring-damper on each link needs 317 instead of 1591 iterations in 50 steps of generalized-alpha with full Newton,
+20 links 571 instead of 664 in 200 steps. With a floating base or a <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> the Jacobian is that
+of the system, by numerical differentiation.</p>
+</section>
+<section id="floating-base">
+<h3>Floating base<a class="headerlink" href="#floating-base" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">baseNodeNumber</span></code>, the base of the tree is the frame of a rigid body node, the root links placed in it by
+<code class="docutils literal notranslate"><span class="pre">baseOffset</span></code> and their joint transformations; the coordinates of the tree are then the joint coordinates followed
+by the coordinates of the base node. The base has no mass of its own - an <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code> on the same node gives
+it one -; the recursions of the forces and of the mass matrix start at the motion of the base, its velocity and
+angular velocity in its frame, <span class="math notranslate nohighlight">\(\vv_b = \LU{b,0}{\Rot}\,\dot\pv_b\)</span>, <span class="math notranslate nohighlight">\(\tomega_b = \LU{b}{\Gm}\,\dot\ttheta_b\)</span>, and
+the forces of the root links act on the base by <span class="math notranslate nohighlight">\(\LU{0,b}{\Rot}\,\fv_b\)</span> on its translation and <span class="math notranslate nohighlight">\(\LU{b}{\Gm\tp}\nv_b\)</span>
+on its rotation coordinates. The explicit solvers integrate a base on NodeRigidBodyEP with the constraint of
+its Euler parameters, see <a class="reference internal" href="../../manual/solver.html#sec-explicitsolver-eulerparameters"><span class="std std-ref">Euler parameters with explicit solvers</span></a>, and on NodeRigidBodyRotVecLG by the Lie group
+integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
+node, and not with NodeRigidBodyEP.
+Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
+the derivatives of their Jacobians by the coordinates of the base (#1549).</p>
+</section>
 <section id="marker-interfaces">
 <h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
 <p>The tree has one marker of its own, <code class="docutils literal notranslate"><span class="pre">MarkerKinematicTreeRigid</span></code>: a link <span class="math notranslate nohighlight">\(n_l\)</span> and a local position in
@@ -611,7 +640,9 @@ the frame of that link, with position, orientation and their Jacobians with resp
 coordinates. Loads and connectors act on the tree through it; forces and torques on the joints
 themselves are the object’s own parameters. A joint coordinate can also be reached with
 <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code> on the <code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code> of the tree. The general body markers and the super
-element markers do <strong>not</strong> work on this object: <code class="docutils literal notranslate"><span class="pre">Assemble()</span></code> refuses them.</p>
+element markers do <strong>not</strong> work on this object: <code class="docutils literal notranslate"><span class="pre">Assemble()</span></code> refuses them. The markers, sensors and output
+variables of the current configuration share the frames of the links, which the tree computes once per state
+of its coordinates, also with several threads.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t)</span></code>
 A user function, which computes a force vector applied to the joint coordinates depending on current time and states of object.
 Note that itemNumber represents the index of the ObjectKinematicTree object in mbs, which can be used to retrieve additional data from the object through
@@ -650,10 +681,11 @@ Note that itemNumber represents the index of the ObjectKinematicTree object in m
 </tr>
 </tbody>
 </table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-objectkinematictree"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-objectkinematictree">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectkinematictree" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#build 1R mechanism (pendulum)</span>
 <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span> <span class="c1">#length of link</span>
 <span class="n">RBinertia</span> <span class="o">=</span> <span class="nc">InertiaCuboid</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="p">[</span><span class="n">L</span><span class="p">,</span><span class="mf">0.1</span><span class="o">*</span><span class="n">L</span><span class="p">,</span><span class="mf">0.1</span><span class="o">*</span><span class="n">L</span><span class="p">])</span>
@@ -680,12 +712,12 @@ Note that itemNumber represents the index of the ObjectKinematicTree object in m
 <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span> <span class="p">,</span> <span class="n">solverType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">DynamicSolverType</span><span class="o">.</span><span class="n">RK67</span><span class="p">)</span> <span class="c1">#highly accurate!</span>
 
 <span class="c1">#check final value of angle:</span>
-<span class="n">q0</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nGeneric</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">)</span>
+<span class="nf">q0</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nGeneric</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">)</span>
 <span class="c1">#exu.Print(q0)</span>
-<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">q0</span> <span class="c1">#-3.134018551808591; RigidBody2D with 2e6 time steps gives: -3.134018551809384</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="nf">q0</span> <span class="c1">#-3.134018551808591; RigidBody2D with 2e6 time steps gives: -3.134018551809384</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/reinforcementLearningRobot.py"><code class="docutils literal notranslate"><span class="pre">reinforcementLearningRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernorKT.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreePrismaticJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePrismaticJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernorKT.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py"><code class="docutils literal notranslate"><span class="pre">robotics/reinforcementLearningRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeFloatingBaseTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeFloatingBaseTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeMarkerCacheTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeMarkerCacheTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreePrismaticJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePrismaticJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/preStageUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">preStageUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeLinkForcesTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeLinkForcesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py"><code class="docutils literal notranslate"><span class="pre">modelLibrary.py</span></code></a> (TM), …</p>
 </section>
 </section>
 

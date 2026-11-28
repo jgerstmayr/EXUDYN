@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InverseKinematicsNumericalExample.py &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>InverseKinematicsNumericalExample.py &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -79,6 +81,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul class="current">
@@ -118,11 +121,17 @@
 <li class="toctree-l2"><a class="reference internal" href="ComputeSensitivitiesExample.html">ComputeSensitivitiesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurvePolynomial.html">contactCurvePolynomial.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurveWithLongCurve.html">contactCurveWithLongCurve.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contactPrimitivesShowcase.html">contactPrimitivesShowcase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="coordinateSpringDamper.html">coordinateSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="craneReevingSystem.html">craneReevingSystem.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curveMarkersDemo.html">curveMarkersDemo.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dispyParameterVariationExample.html">dispyParameterVariationExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="doublePendulum2D.html">doublePendulum2D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="finiteSegmentMethod.html">finiteSegmentMethod.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoPlasticCantilever.html">flexBodyDemoPlasticCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoSlidingRails.html">flexBodyDemoSlidingRails.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoTiedBodies.html">flexBodyDemoTiedBodies.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexibleBeamsFalling.html">flexibleBeamsFalling.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexiblePendulumANCF.html">flexiblePendulumANCF.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexibleRotor3Dtest.html">flexibleRotor3Dtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fourBarMechanism3D.html">fourBarMechanism3D.py</a></li>
@@ -147,6 +156,7 @@
 <li class="toctree-l2"><a class="reference internal" href="massSpringFrictionInteractive.html">massSpringFrictionInteractive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="minimizeExample.html">minimizeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html">mobileMecanumWheelRobotWithLidar.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mobileRobotsNavigation.html">mobileRobotsNavigation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mouseInteractionExample.html">mouseInteractionExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mpi4pyExample.html">mpi4pyExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="multiMbsTest.html">multiMbsTest.py</a></li>
@@ -183,6 +193,7 @@
 <li class="toctree-l2"><a class="reference internal" href="particlesTest.html">particlesTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D.html">particlesTest3D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D2.html">particlesTest3D2.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pathPlanningUR5.html">pathPlanningUR5.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum.html">pendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum2Dconstraint.html">pendulum2Dconstraint.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulumGeomExactBeam2D.html">pendulumGeomExactBeam2D.py</a></li>
@@ -193,10 +204,12 @@
 <li class="toctree-l2"><a class="reference internal" href="pistonEngine.html">pistonEngine.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plotSensorExamples.html">plotSensorExamples.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pymeshlabFileImport.html">pymeshlabFileImport.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quadrupedsFloatingBase.html">quadrupedsFloatingBase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystem.html">reevingSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystemOpen.html">reevingSystemOpen.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reinforcementLearningRobot.html">reinforcementLearningRobot.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rendererNOGLFWexample.html">rendererNOGLFWexample.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="renderWindowControls.html">renderWindowControls.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigid3Dexample.html">rigid3Dexample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyIMUtest.html">rigidBodyIMUtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidPendulum.html">rigidPendulum.py</a></li>
@@ -205,9 +218,12 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Dnutation.html">rigidRotor3Dnutation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Drunup.html">rigidRotor3Drunup.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rollerBearningModel.html">rollerBearningModel.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoaster.html">rollerCoaster.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoasterFlexible.html">rollerCoasterFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSMassPoint.html">ROSMassPoint.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSMobileManipulator.html">ROSMobileManipulator.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSTurtle.html">ROSTurtle.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scopeExample.html">scopeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotFlexible.html">serialRobotFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInteractiveLimits.html">serialRobotInteractiveLimits.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInverseKinematics.html">serialRobotInverseKinematics.py</a></li>
@@ -222,19 +238,28 @@
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html">sliderCrank3DwithANCFbeltDrive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html">sliderCrank3DwithANCFbeltDrive2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="slidercrankWithMassSpring.html">slidercrankWithMassSpring.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMCantilever.html">solidFEMCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMPlasticClip.html">solidFEMPlasticClip.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerMultipleSimulations.html">solutionViewerMultipleSimulations.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solutionViewerPreStepUserFunction.html">solutionViewerPreStepUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerTest.html">solutionViewerTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solverFunctionsTestEigenvalues.html">solverFunctionsTestEigenvalues.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spotReinforcementLearning.html">spotReinforcementLearning.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMasspointSystem.html">SpringDamperMasspointSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMassUserFunction.html">SpringDamperMassUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html">springDamperUserFunctionNumbaJIT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springMassFriction.html">springMassFriction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springsDeactivateConnectors.html">springsDeactivateConnectors.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringWithConstraints.html">SpringWithConstraints.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2blending.html">staubliTX2blending.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2trajectories.html">staubliTX2trajectories.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernor2.html">stiffFlyballGovernor2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernorKT.html">stiffFlyballGovernorKT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stlFileImport.html">stlFileImport.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="switchingConstraintsPendulum.html">switchingConstraintsPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemExportRobot.html">symbolicSystemExportRobot.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html">symbolicSystemRigidBodyPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemSpringDamper.html">symbolicSystemSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctionMasses.html">symbolicUserFunctionMasses.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPclientTest.html">TCPIPclientTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPexudynMatlab.html">TCPIPexudynMatlab.py</a></li>
@@ -244,6 +269,7 @@
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulum.html">testGymDoublePendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulumEnv.html">testGymDoublePendulumEnv.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testHDF5loadSave.html">testHDF5loadSave.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="texturesExample.html">texturesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tippeTop.html">tippeTop.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorialNeuralNetwork.html">tutorialNeuralNetwork.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="universalJoint.html">universalJoint.py</a></li>
@@ -263,7 +289,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -283,79 +309,42 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="inversekinematicsnumericalexample-py">
-<span id="examples-inversekinematicsnumericalexample"></span><h1>InverseKinematicsNumericalExample.py<a class="headerlink" href="#inversekinematicsnumericalexample-py" title="Link to this heading"></a></h1>
-<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/InverseKinematicsNumericalExample.py">InverseKinematicsNumericalExample.py</a></p>
+<section class="tex2jax_ignore mathjax_ignore" id="examples-inversekinematicsnumericalexample">
+<span id="inversekinematicsnumericalexample-py"></span><span id="inversekinematicsnumericalexamplepy"></span><h1>InverseKinematicsNumericalExample.py<a class="headerlink" href="#examples-inversekinematicsnumericalexample" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/robotics/InverseKinematicsNumericalExample.py">InverseKinematicsNumericalExample.py</a></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
 <span class="linenos"> 2</span><span class="c1"># This is an EXUDYN example</span>
 <span class="linenos"> 3</span><span class="c1">#</span>
-<span class="linenos"> 4</span><span class="c1"># Details:  example for inverse kinematics of serial manipulator UR5</span>
-<span class="linenos"> 5</span><span class="c1">#</span>
-<span class="linenos"> 6</span><span class="c1"># Author:   Peter Manzel; Johannes Gerstmayr</span>
-<span class="linenos"> 7</span><span class="c1"># Date:     2019-07-15</span>
-<span class="linenos"> 8</span><span class="c1">#</span>
-<span class="linenos"> 9</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos"> 4</span><span class="c1"># Details:  The numerical inverse kinematics of the UR5 of exudyn.robotics.models: KinematicChain.InverseKinematicsNumerical</span>
+<span class="linenos"> 5</span><span class="c1">#           (Levenberg-Marquardt) finds the joint coordinates of a tool pose, starting from another configuration;</span>
+<span class="linenos"> 6</span><span class="c1">#           the analytic inverse kinematics of the UR geometry gives all solutions of the same pose.</span>
+<span class="linenos"> 7</span><span class="c1">#</span>
+<span class="linenos"> 8</span><span class="c1"># Author:   Peter Manzel; Johannes Gerstmayr</span>
+<span class="linenos"> 9</span><span class="c1"># Date:     2019-07-15</span>
 <span class="linenos">10</span><span class="c1">#</span>
-<span class="linenos">11</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
-<span class="linenos">12</span>
-<span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
-<span class="linenos">14</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.itemInterface</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="linenos">15</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span> <span class="c1">#includes itemInterface and rigidBodyUtilities</span>
-<span class="linenos">16</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.graphics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">graphics</span>
-<span class="linenos">17</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.rigidBodyUtilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="linenos">18</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="linenos">19</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="linenos">20</span>
-<span class="linenos">21</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.kinematicTree</span><span class="w"> </span><span class="kn">import</span> <span class="nc">KinematicTree66</span><span class="p">,</span> <span class="nf">JointTransformMotionSubspace</span>
-<span class="linenos">22</span><span class="c1"># from exudyn.robotics import InverseKinematicsNumerical</span>
-<span class="linenos">23</span>
-<span class="linenos">24</span><span class="n">jointWidth</span><span class="o">=</span><span class="mf">0.1</span>
-<span class="linenos">25</span><span class="n">jointRadius</span><span class="o">=</span><span class="mf">0.06</span>
-<span class="linenos">26</span><span class="n">linkWidth</span><span class="o">=</span><span class="mf">0.1</span>
-<span class="linenos">27</span><span class="n">graphicsBaseList</span> <span class="o">=</span> <span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.15</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.12</span><span class="p">,</span><span class="mf">0.12</span><span class="p">,</span><span class="mf">0.1</span><span class="p">],</span> <span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">grey</span><span class="p">)]</span>
-<span class="linenos">28</span><span class="n">graphicsBaseList</span> <span class="o">+=</span><span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="n">jointWidth</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">jointWidth</span><span class="p">],</span> <span class="n">linkWidth</span><span class="o">*</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">graphics</span><span class="o">.</span><span class="n">colorList</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span> <span class="c1">#belongs to first body</span>
-<span class="linenos">29</span>
-<span class="linenos">30</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics.models</span><span class="w"> </span><span class="kn">import</span> <span class="nf">ManipulatorPuma560</span><span class="p">,</span> <span class="nf">ManipulatorPANDA</span><span class="p">,</span> <span class="nf">ManipulatorUR5</span>
-<span class="linenos">31</span><span class="c1"># robotDef = ManipulatorPuma560()</span>
-<span class="linenos">32</span><span class="n">robotDef</span> <span class="o">=</span> <span class="nf">ManipulatorUR5</span><span class="p">()</span>
-<span class="linenos">33</span><span class="c1"># robotDef = ManipulatorPANDA()</span>
-<span class="linenos">34</span><span class="n">flagStdDH</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="linenos">35</span><span class="c1"># LinkList2Robot() # todo: build robot using the utility function</span>
-<span class="linenos">36</span>
-<span class="linenos">37</span><span class="n">toolGraphics</span> <span class="o">=</span> <span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Basis</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mf">0.3</span><span class="o">*</span><span class="mi">0</span><span class="p">)]</span>
-<span class="linenos">38</span><span class="n">robot2</span> <span class="o">=</span> <span class="nc">Robot</span><span class="p">(</span><span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">],</span>
-<span class="linenos">39</span>              <span class="n">base</span> <span class="o">=</span> <span class="nc">RobotBase</span><span class="p">(</span><span class="nc">HT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(),</span> <span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotBase</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="n">graphicsBaseList</span><span class="p">)),</span>
-<span class="linenos">40</span>              <span class="n">tool</span> <span class="o">=</span> <span class="nc">RobotTool</span><span class="p">(</span><span class="nc">HT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.1</span><span class="o">*</span><span class="mi">0</span><span class="p">]),</span> <span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotTool</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="n">toolGraphics</span><span class="p">)),</span>
-<span class="linenos">41</span>              <span class="n">referenceConfiguration</span> <span class="o">=</span> <span class="p">[])</span> <span class="c1">#referenceConfiguration created with 0s automatically</span>
-<span class="linenos">42</span>
-<span class="linenos">43</span><span class="n">nLinks</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">robotDef</span><span class="p">[</span><span class="s1">'links'</span><span class="p">])</span>
-<span class="linenos">44</span><span class="c1"># save read DH-Parameters into variables for convenience</span>
-<span class="linenos">45</span><span class="n">a</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">alpha</span><span class="p">,</span><span class="n">rz</span><span class="p">,</span> <span class="n">dx</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">nLinks</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">nLinks</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">nLinks</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">nLinks</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">nLinks</span>
-<span class="linenos">46</span><span class="k">for</span> <span class="n">cnt</span><span class="p">,</span> <span class="n">link</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">robotDef</span><span class="p">[</span><span class="s1">'links'</span><span class="p">]):</span>
-<span class="linenos">47</span>    <span class="n">robot2</span><span class="o">.</span><span class="nf">AddLink</span><span class="p">(</span><span class="nc">RobotLink</span><span class="p">(</span><span class="n">mass</span><span class="o">=</span><span class="n">link</span><span class="p">[</span><span class="s1">'mass'</span><span class="p">],</span> 
-<span class="linenos">48</span>                               <span class="nf">COM</span><span class="o">=</span><span class="n">link</span><span class="p">[</span><span class="s1">'COM'</span><span class="p">],</span> 
-<span class="linenos">49</span>                               <span class="n">inertia</span><span class="o">=</span><span class="n">link</span><span class="p">[</span><span class="s1">'inertia'</span><span class="p">],</span> 
-<span class="linenos">50</span>                                <span class="nf">localHT</span><span class="o">=</span><span class="nf">StdDH2HT</span><span class="p">(</span><span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">]),</span>
-<span class="linenos">51</span>                                <span class="c1"># localHT=StdDH2HT(link['modKKDH']),</span>
-<span class="linenos">52</span>                               <span class="n">PDcontrol</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
-<span class="linenos">53</span>                               <span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotLink</span><span class="p">(</span><span class="n">linkColor</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="n">colorList</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span> <span class="n">showCOM</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">showMBSjoint</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="linenos">54</span>                               <span class="p">))</span>                                                
-<span class="linenos">55</span>    <span class="c1"># save read DH-Parameters into variables for convenience</span>
-<span class="linenos">56</span>    <span class="k">if</span> <span class="n">flagStdDH</span><span class="p">:</span> <span class="c1"># std-dh  </span>
-<span class="linenos">57</span>        <span class="c1"># stdH = [theta, d, a, alpha] with Rz(theta) * Tz(d) * Tx(a) * Rx(alpha)                                                                                          </span>
-<span class="linenos">58</span>        <span class="n">d</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span> <span class="n">alpha</span><span class="p">[</span><span class="n">cnt</span><span class="p">]</span> <span class="o">=</span> <span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span>
-<span class="linenos">59</span>    <span class="k">else</span><span class="p">:</span> 
-<span class="linenos">60</span>        <span class="c1"># modDH = [alpha, dx, theta, rz] as used by Khali: Rx(alpha) * Tx(d) * Rz(theta) * Tz(r)</span>
-<span class="linenos">61</span>        <span class="c1"># Important note:  d(khali)=a(corke)  and r(khali)=d(corke)  </span>
-<span class="linenos">62</span>        <span class="n">alpha</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span> <span class="n">dx</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span> <span class="n">rz</span><span class="p">[</span><span class="n">cnt</span><span class="p">],</span>  <span class="o">=</span> <span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">link</span><span class="p">[</span><span class="s1">'stdDH'</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span>
-<span class="linenos">63</span>
-<span class="linenos">64</span><span class="n">myIkine</span> <span class="o">=</span> <span class="nc">InverseKinematicsNumerical</span><span class="p">(</span><span class="n">robot2</span><span class="p">,</span> <span class="n">useRenderer</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="linenos">65</span><span class="c1">#the target pose is the one of a known configuration, so it is reachable; the solver starts from another one</span>
-<span class="linenos">66</span><span class="n">qTarget</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">]</span>
-<span class="linenos">67</span><span class="n">T3</span> <span class="o">=</span> <span class="n">robot2</span><span class="o">.</span><span class="nf">JointHT</span><span class="p">(</span><span class="n">qTarget</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">robot2</span><span class="o">.</span><span class="n">tool</span><span class="o">.</span><span class="nc">HT</span> <span class="c1">#the tool frame in the target configuration</span>
-<span class="linenos">68</span><span class="n">q0</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
-<span class="linenos">69</span><span class="p">[</span><span class="n">q</span><span class="p">,</span> <span class="n">success</span><span class="p">]</span> <span class="o">=</span> <span class="n">myIkine</span><span class="o">.</span><span class="nf">Solve</span><span class="p">(</span><span class="n">T3</span><span class="p">,</span> <span class="n">q0</span><span class="o">=</span><span class="n">q0</span><span class="p">)</span>
-<span class="linenos">70</span><span class="nb">print</span><span class="p">(</span><span class="s1">'success = </span><span class="si">{}</span><span class="se">\n</span><span class="s1">q = </span><span class="si">{}</span><span class="s1"> rad'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">success</span><span class="p">,</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="linenos">11</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos">12</span><span class="c1">#</span>
+<span class="linenos">13</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="linenos">16</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics.models</span><span class="w"> </span><span class="kn">import</span> <span class="nf">ManipulatorUR5</span><span class="p">,</span> <span class="nf">LinkDict2Robot</span>
+<span class="linenos">17</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span><span class="n">robot</span> <span class="o">=</span> <span class="nf">LinkDict2Robot</span><span class="p">(</span><span class="nf">ManipulatorUR5</span><span class="p">())</span>
+<span class="linenos">20</span><span class="n">chain</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="nf">GetKinematicChain</span><span class="p">()</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span><span class="c1">#the target pose is the one of a known configuration, so it is reachable; the solver starts from another one</span>
+<span class="linenos">23</span><span class="n">qTarget</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">]</span>
+<span class="linenos">24</span><span class="n">HTtarget</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="nf">ToolHT</span><span class="p">(</span><span class="n">qTarget</span><span class="p">)</span>
+<span class="linenos">25</span><span class="nf">q0</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
+<span class="linenos">26</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">success</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="nc">InverseKinematicsNumerical</span><span class="p">(</span><span class="n">HTtarget</span><span class="p">,</span> <span class="nf">q0</span><span class="p">)</span>
+<span class="linenos">27</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'success = </span><span class="si">{}</span><span class="s1"> after </span><span class="si">{}</span><span class="s1"> iterations</span><span class="se">\n</span><span class="s1">q = </span><span class="si">{}</span><span class="s1"> rad'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">success</span><span class="p">,</span> <span class="n">iterations</span><span class="p">,</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="linenos">28</span><span class="k">if</span> <span class="n">success</span><span class="p">:</span>
+<span class="linenos">29</span>    <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'the error of the tool position:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="nf">ToolHT</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">translation</span><span class="p">)</span> <span class="o">-</span> <span class="n">HTtarget</span><span class="o">.</span><span class="n">translation</span><span class="p">))</span>
+<span class="linenos">30</span>
+<span class="linenos">31</span><span class="c1">#the analytic inverse kinematics: all configurations of the same pose</span>
+<span class="linenos">32</span><span class="k">for</span> <span class="n">qa</span> <span class="ow">in</span> <span class="n">robot</span><span class="o">.</span><span class="nf">InverseKinematicsAnalytic</span><span class="p">(</span><span class="n">HTtarget</span><span class="p">,</span> <span class="n">qReference</span><span class="o">=</span><span class="n">qTarget</span><span class="p">):</span>
+<span class="linenos">33</span>    <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'analytic solution:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">qa</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
 </section>

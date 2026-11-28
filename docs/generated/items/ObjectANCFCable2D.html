@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectANCFCable2D &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ObjectANCFCable2D &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -82,18 +84,21 @@
 <li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidTetrahedron.html">ObjectSolidTetrahedron</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -105,6 +110,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -122,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,8 +149,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="objectancfcable2d">
-<span id="sec-item-objectancfcable2d"></span><h1>ObjectANCFCable2D<a class="headerlink" href="#objectancfcable2d" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectancfcable2d">
+<span id="objectancfcable2d"></span><h1>ObjectANCFCable2D<a class="headerlink" href="#sec-item-objectancfcable2d" title="Link to this heading"></a></h1>
 <p>A 2D cable finite element using 2 nodes of type NodePoint2DSlope1. The localPosition of the beam with length <span class="math notranslate nohighlight">\(L\)</span>=length and height <span class="math notranslate nohighlight">\(h\)</span> ranges in <span class="math notranslate nohighlight">\(X\)</span>-direction in range <span class="math notranslate nohighlight">\([0, L]\)</span> and in <span class="math notranslate nohighlight">\(Y\)</span>-direction in range <span class="math notranslate nohighlight">\([-h/2,h/2]\)</span> (which is in fact not needed in the <a class="reference internal" href="../abbreviations.html#eom"><span class="std std-ref">EOM</span></a>).</p>
 <a class="reference internal image-reference" href="../../../_images/ObjectANCFCable2D.png"><img alt="../../../_images/ObjectANCFCable2D.png" src="../../../_images/ObjectANCFCable2D.png" width="500" />
 </a>
@@ -153,7 +159,7 @@
 <ul class="simple">
 <li><p>Python names: <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable2D</span></code> or <code class="docutils literal notranslate"><span class="pre">Cable2D</span></code>, and <code class="docutils literal notranslate"><span class="pre">VCable2D</span></code> for its visualization</p></li>
 <li><p>Nodes it takes: <a class="reference internal" href="NodePoint2DSlope1.html#sec-item-nodepoint2dslope1"><span class="std std-ref">NodePoint2DSlope1</span></a></p></li>
-<li><p>Body markers that can be placed on it: <a class="reference internal" href="MarkerBodyMass.html#sec-item-markerbodymass"><span class="std std-ref">MarkerBodyMass</span></a>, <a class="reference internal" href="MarkerBodyPosition.html#sec-item-markerbodyposition"><span class="std std-ref">MarkerBodyPosition</span></a>, <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a></p></li>
+<li><p>Body markers that can be placed on it: <a class="reference internal" href="MarkerBodyMass.html#sec-item-markerbodymass"><span class="std std-ref">MarkerBodyMass</span></a>, <a class="reference internal" href="MarkerBodyPosition.html#sec-item-markerbodyposition"><span class="std std-ref">MarkerBodyPosition</span></a>, <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a>, <a class="reference internal" href="MarkerBodyUser.html#sec-item-markerbodyuser"><span class="std std-ref">MarkerBodyUser</span></a></p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -253,7 +259,13 @@
 <td><p>0</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\mathrm{UF} \in \Rcal\)</span>) A Python function which defines the (nonlinear relations) of local strains (including axial strain and bending strain) as well as time derivatives to the local bending moment; see description below</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>visualization</strong></p></td>
+<tr class="row-even"><td><p><strong>sectionData</strong></p></td>
+<td><p>BeamSection</p></td>
+<td><p></p></td>
+<td><p>None</p></td>
+<td><p>a <a class="reference internal" href="../cInterface/StructuralElements.html#sec-beamsection"><span class="std std-ref">BeamSection</span></a> which gives the section parameters, for the item class only (the dictionary of the item has the parameters): <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code> = <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>, <code class="docutils literal notranslate"><span class="pre">bendingStiffness</span></code> = <code class="docutils literal notranslate"><span class="pre">stiffnessMatrix[5][5]</span></code>, <code class="docutils literal notranslate"><span class="pre">axialStiffness</span></code> = <code class="docutils literal notranslate"><span class="pre">stiffnessMatrix[0][0]</span></code>, <code class="docutils literal notranslate"><span class="pre">bendingDamping</span></code> = <code class="docutils literal notranslate"><span class="pre">dampingMatrix[5][5]</span></code>, <code class="docutils literal notranslate"><span class="pre">axialDamping</span></code> = <code class="docutils literal notranslate"><span class="pre">dampingMatrix[0][0]</span></code>; either the section or these parameters, those not given with their defaults; a section together with one of them, two entries that must be equal and differ, or a coupling between the entries used raise a ValueError</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectANCFCable2D</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -300,7 +312,7 @@
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
 <p>Drawn as <a class="reference internal" href="objectFiniteElementGeneral.html#sec-drawing-objectsfiniteelement"><span class="std std-ref">all finite elements</span></a>; a band of height <code class="docutils literal notranslate"><span class="pre">drawHeight</span></code> along the axis, of <code class="docutils literal notranslate"><span class="pre">bodies.beams.axialTiling</span></code> segments, or a line if <code class="docutils literal notranslate"><span class="pre">drawHeight</span></code> is 0; the <code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVertical...</span></code> settings draw a value (e.g. a force) across it.</p>
-<p>Settings beyond those of all finite elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.axialTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.crossSectionFilled</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.crossSectionTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVertical</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalColor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalLines</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalOffset</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalValues</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.reducedAxialInterploation</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.rendererPrecision</span></code></span></a>.</p>
+<p>Settings beyond those of all finite elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.axialTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.crossSectionFilled</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.crossSectionTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVertical</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalColor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalLines</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalOffset</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.drawVerticalValues</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbeams"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.beams.reducedAxialInterploation</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbodies"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.rendererPrecision</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -380,8 +392,8 @@
 </tbody>
 </table>
 </section>
-<section id="detailed-description">
-<span id="description-objectancfcable2d"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
+<section id="description-objectancfcable2d">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectancfcable2d" title="Link to this heading"></a></h2>
 <section id="definition-of-quantities">
 <h3>Definition of quantities<a class="headerlink" href="#definition-of-quantities" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
@@ -437,54 +449,38 @@ Gerstmayr and Irschik <a class="reference internal" href="../references.html#ref
 Slight improvements for the integration of elastic forces and additional terms for off-axis forces and constraints are mentioned here.</p>
 <p>The current position of an arbitrary element at local axial position <span class="math notranslate nohighlight">\(x \in [0,L]\)</span>, where <span class="math notranslate nohighlight">\(L\)</span> is the beam length, reads</p>
 <div class="math notranslate nohighlight">
-\[
-\rv=\rv(x, t),
-\]</div>
+\[\rv=\rv(x, t),\]</div>
 <p>The derivative of the position w.r.t. the axial reference coordinate is denoted as slope vector,</p>
 <div class="math notranslate nohighlight">
-\[
-\rv'= \frac{\partial \rv(x, t)}{\partial x}
-\]</div>
+\[\rv'= \frac{\partial \rv(x, t)}{\partial x}\]</div>
 <p>The interpolation is based on cubic (spline) interpolation of position, displacements and velocities.
 The generalized coordinates <span class="math notranslate nohighlight">\(\qv \in \Rcal^8\)</span> of the beam element is defined by</p>
 <div class="math notranslate nohighlight">
-\[
-\qv= \left[\, \rv_0^{T}\;\;\rv_0^{' T}\;\; \rv_1^{T}\;\; \rv_1^{' T}\, \right]^{T}.
-\]</div>
+\[\qv= \left[\, \rv_0^{T}\;\;\rv_0^{' T}\;\; \rv_1^{T}\;\; \rv_1^{' T}\, \right]^{T}.\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\rv_0\)</span> is the position of node 0 and <span class="math notranslate nohighlight">\(\rv_1\)</span> is the position of node 1,
 <span class="math notranslate nohighlight">\(\rv'_0\)</span> the slope at node 0 and <span class="math notranslate nohighlight">\(\rv'_1\)</span> the slope at node 1.
 Note that ANCF coordinates in the present notation are computed as sum of reference and current coordinates</p>
 <div class="math notranslate nohighlight">
-\[
-\qv = \qv\cCur + \qv\cRef
-\]</div>
+\[\qv = \qv\cCur + \qv\cRef\]</div>
 <p>which is used throughout here. For time derivatives, it follows that <span class="math notranslate nohighlight">\(\dot \qv = \dot \qv\cCur\)</span>.</p>
 <p>Position and slope are interpolated with shape functions.
 The position and slope along the beam are interpolated by means of</p>
 <div class="math notranslate nohighlight">
-\[
-\rv = \Sm \qv \qquad \mathrm{and} \qquad \rv'=\Sm' \qv.
-\]</div>
+\[\rv = \Sm \qv \qquad \mathrm{and} \qquad \rv'=\Sm' \qv.\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\Sm\)</span> is the shape function matrix,</p>
 <div class="math notranslate nohighlight">
-\[
-\Sm(x)= \left[\, S_1(x)\,\ImTwo\;\; S_2(x)\,\ImTwo\;\; S_3(x)\,\ImTwo\;\; S_4(x)\,\ImTwo\, \right].
-\]</div>
+\[\Sm(x)= \left[\, S_1(x)\,\ImTwo\;\; S_2(x)\,\ImTwo\;\; S_3(x)\,\ImTwo\;\; S_4(x)\,\ImTwo\, \right].\]</div>
 <p>with identity matrix <span class="math notranslate nohighlight">\(\ImTwo \in \Rcal^{2 \times 2}\)</span> and the shape functions</p>
 <div class="math notranslate nohighlight" id="equation-eq-cable2d-shapefunctions">
-<span class="eqno">(65)<a class="headerlink" href="#equation-eq-cable2d-shapefunctions" title="Link to this equation"></a></span>\[\begin{split}
-\begin{aligned}
+<span class="eqno">(70)<a class="headerlink" href="#equation-eq-cable2d-shapefunctions" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
 S_1(x) &amp;= 1-3\frac{x^2}{L^2}+2\frac{x^3}{L^3}, \quad
 S_2(x) = x-2\frac{x^2}{L}+\frac{x^3}{L^2}\\
 S_3(x) &amp;= 3\frac{x^2}{L^2}-2\frac{x^3}{L^3}, \; \; \; \; \; \;  \quad
 S_4(x) = -\frac{x^2}{L}+\frac{x^3}{L^2}
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>Velocity simply follows as</p>
 <div class="math notranslate nohighlight">
-\[
-\frac{\partial \rv}{\partial t} = \dot \rv = \Sm \dot \qv.
-\]</div>
+\[\frac{\partial \rv}{\partial t} = \dot \rv = \Sm \dot \qv.\]</div>
 </section>
 <section id="strains-and-limitations">
 <h3>Strains and limitations<a class="headerlink" href="#strains-and-limitations" title="Link to this heading"></a></h3>
@@ -497,19 +493,13 @@ drawing and contact.</p>
 <p>The mass matrix is constant and therefore precomputed at the first time it is needed (e.g., during computation of initial accelerations).
 The analytical form of the mass matrix reads</p>
 <div class="math notranslate nohighlight">
-\[
-\Mm_{analytic} = \int_0^L \rho A \Sm(x)^T \Sm(x) dx
-\]</div>
+\[\Mm_{analytic} = \int_0^L \rho A \Sm(x)^T \Sm(x) dx\]</div>
 <p>which is approximated using</p>
 <div class="math notranslate nohighlight">
-\[
-\Mm = \sum_{ip = 0}^{n_{ip}-1} w(x_{ip}) \frac{L}{2} \rho A \Sm(x_{ip})^T \Sm(x_{ip})
-\]</div>
+\[\Mm = \sum_{ip = 0}^{n_{ip}-1} w(x_{ip}) \frac{L}{2} \rho A \Sm(x_{ip})^T \Sm(x_{ip})\]</div>
 <p>with integration weights <span class="math notranslate nohighlight">\(w(x_{ip})\)</span>, <span class="math notranslate nohighlight">\(\sum w(x_{ip})=2\)</span>, and integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span>, given as,</p>
 <div class="math notranslate nohighlight" id="equation-eq-ancfcable-iptransform">
-<span class="eqno">(66)<a class="headerlink" href="#equation-eq-ancfcable-iptransform" title="Link to this equation"></a></span>\[
-x_{ip} = \frac{L}{2}\xi_{ip} + \frac{L}{2} \, .
-\]</div>
+<span class="eqno">(71)<a class="headerlink" href="#equation-eq-ancfcable-iptransform" title="Link to this equation"></a></span>\[x_{ip} = \frac{L}{2}\xi_{ip} + \frac{L}{2} \, .\]</div>
 <p>Here, we use the Gauss integration rule with order 7, having <span class="math notranslate nohighlight">\(n_{ip}=4\)</span> Gauss points, see <a class="reference internal" href="../../manual/theoryFEM.html#sec-integrationpoints"><span class="std std-ref">Integration points</span></a>.
 Due to the third order polynomials, the integration is exact up to round-off errors.</p>
 </section>
@@ -518,44 +508,30 @@ Due to the third order polynomials, the integration is exact up to round-off err
 <p>The elastic forces <span class="math notranslate nohighlight">\(\Qm_e\)</span> are implicitly defined by the relation to the
 virtual work of elastic forces, <span class="math notranslate nohighlight">\(\delta W_e\)</span>, of applied forces, <span class="math notranslate nohighlight">\(\delta W_a\)</span> and of viscous forces, <span class="math notranslate nohighlight">\(\delta W_v\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-cable2d-elasticforces">
-<span class="eqno">(67)<a class="headerlink" href="#equation-eq-cable2d-elasticforces" title="Link to this equation"></a></span>\[
-\Qm_e^T \delta \qv = \delta W_e + \delta W_a + \delta W_v.
-\]</div>
+<span class="eqno">(72)<a class="headerlink" href="#equation-eq-cable2d-elasticforces" title="Link to this equation"></a></span>\[\Qm_e^T \delta \qv = \delta W_e + \delta W_a + \delta W_v.\]</div>
 <p>The virtual work of elastic forces reads <a class="reference internal" href="../references.html#ref-gerstmayrirschik2008"><span class="std std-ref">GerstmayrIrschik2008</span></a>,</p>
 <div class="math notranslate nohighlight">
-\[
-\delta W_e = \int_0^L (N \delta \varepsilon + M \delta K) \,dx,
-\]</div>
+\[\delta W_e = \int_0^L (N \delta \varepsilon + M \delta K) \,dx,\]</div>
 <p>in which the axial strain is defined as <a class="reference internal" href="../references.html#ref-gerstmayrirschik2008"><span class="std std-ref">GerstmayrIrschik2008</span></a></p>
 <div class="math notranslate nohighlight">
-\[
-\varepsilon=\Vert \rv'\Vert-1.
-\]</div>
+\[\varepsilon=\Vert \rv'\Vert-1.\]</div>
 <p>and the material measure of curvature (bending strain) is given as</p>
 <div class="math notranslate nohighlight">
-\[
-K=\ev_3^T \frac{ \rv'\times \rv'' }{\Vert \rv'\Vert^2} .
-\]</div>
+\[K=\ev_3^T \frac{ \rv'\times \rv'' }{\Vert \rv'\Vert^2} .\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\ev_3\)</span> is the unit vector which is perpendicular to the plane of the planar beam element.</p>
 <p>By derivation, we obtain the variation of axial strain</p>
 <div class="math notranslate nohighlight" id="equation-eq-cable2d-deltaepsilon">
-<span class="eqno">(68)<a class="headerlink" href="#equation-eq-cable2d-deltaepsilon" title="Link to this equation"></a></span>\[
-\delta \varepsilon =\frac{\partial \varepsilon}{\partial q_i}\delta q_i
-=\frac{1}{\Vert \rv'\Vert}\rv'^{T}\Sm'_i \delta q_i.
-\]</div>
+<span class="eqno">(73)<a class="headerlink" href="#equation-eq-cable2d-deltaepsilon" title="Link to this equation"></a></span>\[\delta \varepsilon =\frac{\partial \varepsilon}{\partial q_i}\delta q_i
+=\frac{1}{\Vert \rv'\Vert}\rv'^{T}\Sm'_i \delta q_i.\]</div>
 <p>and the variation of <span class="math notranslate nohighlight">\(K\)</span></p>
 <div class="math notranslate nohighlight" id="equation-eq-cable2d-deltakappa">
-<span class="eqno">(69)<a class="headerlink" href="#equation-eq-cable2d-deltakappa" title="Link to this equation"></a></span>\[\begin{split}
-\begin{aligned}
+<span class="eqno">(74)<a class="headerlink" href="#equation-eq-cable2d-deltakappa" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
 \delta K &amp;= \frac{\partial}{\partial q_i} \left( \frac{(\rv'^{T}\times \rv'' )^{T}\ev_{3}}{\Vert \rv' \Vert^2 }\right) \delta q_i\\
 &amp;= \frac{1}{\Vert \rv' \Vert^4} \left[ \Vert \rv' \Vert^2 (\Sm'_i  \times \rv'' +\rv' \times \Sm''_i) -2 (\rv' \times \rv'') (\rv'^{T} \Sm'_i) \right]^{T} \ev_3 \delta q_i
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>The normal force (axial force) <span class="math notranslate nohighlight">\(N\)</span> in the beam is defined as function of the current strain <span class="math notranslate nohighlight">\(\varepsilon\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-n">
-<span class="eqno">(70)<a class="headerlink" href="#equation-eq-n" title="Link to this equation"></a></span>\[
-N = EA \, (\varepsilon - \varepsilon_0 - f\cRef \cdot \varepsilon\cRef).
-\]</div>
+<span class="eqno">(75)<a class="headerlink" href="#equation-eq-n" title="Link to this equation"></a></span>\[N = EA \, (\varepsilon - \varepsilon_0 - f\cRef \cdot \varepsilon\cRef).\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\varepsilon_0\)</span> includes the (pre-)stretch of the beam, e.g., due to temperature or plastic deformation and
 <span class="math notranslate nohighlight">\(\varepsilon\cRef\)</span> includes the strain of the reference configuration.
 As can be seen, the reference strain is only considered, if <span class="math notranslate nohighlight">\(f\cRef=1\)</span>, which allows to consider the reference configuration to be
@@ -564,64 +540,46 @@ Note that – due to the inherent nonlinearity of <span class="math notranslate 
 A factor <span class="math notranslate nohighlight">\(f\cRef&lt;1\)</span> allows to realize a smooth transition between deformed and straight reference configuration, e.g. for initial configurations.</p>
 <p>The bending moment <span class="math notranslate nohighlight">\(M\)</span> in the beam is defined as function of the current material measure of curvature <span class="math notranslate nohighlight">\(K\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-m">
-<span class="eqno">(71)<a class="headerlink" href="#equation-eq-m" title="Link to this equation"></a></span>\[
-M = EI \, (K - K_0 - f\cRef \cdot K\cRef).
-\]</div>
+<span class="eqno">(76)<a class="headerlink" href="#equation-eq-m" title="Link to this equation"></a></span>\[M = EI \, (K - K_0 - f\cRef \cdot K\cRef).\]</div>
 <p>in which <span class="math notranslate nohighlight">\(K_0\)</span> includes the (pre-)curvature of the undeformed beam and
 <span class="math notranslate nohighlight">\(K\cRef\)</span> includes the curvature of the reference configuration, multiplied with the factor <span class="math notranslate nohighlight">\(f\cRef=1\)</span>, see the axial strain above.</p>
-<p>Using the latter definitions, the elastic forces follow from <a class="reference internal" href="#equation-eq-cable2d-elasticforces">(67)</a>.</p>
+<p>Using the latter definitions, the elastic forces follow from <a class="reference internal" href="#equation-eq-cable2d-elasticforces">(72)</a>.</p>
 <p>The virtual work of viscous damping forces, assuming viscous effects proportial to axial streching and bending, is defined as</p>
 <div class="math notranslate nohighlight">
-\[
-\delta W_v = \int_0^L \left( d_\varepsilon \dot \varepsilon \delta \varepsilon + d_K \dot K \delta K \right) \,d x.
-\]</div>
+\[\delta W_v = \int_0^L \left( d_\varepsilon \dot \varepsilon \delta \varepsilon + d_K \dot K \delta K \right) \,d x.\]</div>
 <p>with material coefficients <span class="math notranslate nohighlight">\(d_\varepsilon\)</span> and <span class="math notranslate nohighlight">\(d_K\)</span>.
 The time derivatives of axial strain <span class="math notranslate nohighlight">\(\dot \varepsilon_p\)</span> follows by elementary differentiation</p>
 <div class="math notranslate nohighlight">
-\[
-\dot \varepsilon =  \frac{\partial }{\partial t}\left(\Vert \rv'\Vert-1 \right)
-= \frac{1}{\Vert \rv'\Vert} \rv^{\prime T} \Sm' \dot \qv
-\]</div>
+\[\dot \varepsilon =  \frac{\partial }{\partial t}\left(\Vert \rv'\Vert-1 \right)
+= \frac{1}{\Vert \rv'\Vert} \rv^{\prime T} \Sm' \dot \qv\]</div>
 <p>as well as the derivative of the curvature,</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
 \dot K &amp; = &amp;  \frac{\partial }{\partial t}\left(\ev_3^T\frac{ \rv'\times \rv'' }{\Vert \rv'\Vert^2}\right) \\
 &amp; = &amp;\frac{\ev_3^T}{(\rv'^T \rv')^2} \left( (\rv'^T \rv')   \frac{\partial \left( \rv' \times \rv'' \right)^T }{\partial t} -\left( \rv' \times \rv'' \right)^T  \frac{\partial  (\rv'^T \rv')}{\partial t} \right)\\
 &amp; = &amp;  \frac{\ev_3^T}{(\rv'^T \rv')^2}\left((\rv'^T \rv')\left((\Sm' \dot \qv) \times \rv'' + (\Sm'' \dot \qv) \times \rv'\right)-\left( \rv' \times \rv'' \right) (2\rv'^T (\Sm' \dot \qv)) \right) .
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>The virtual work of applied forces reads</p>
 <div class="math notranslate nohighlight" id="equation-eq-applied">
-<span class="eqno">(72)<a class="headerlink" href="#equation-eq-applied" title="Link to this equation"></a></span>\[
-\delta W_a = \sum_i \fv_i^T \delta \rv_i(x_f) + \int_0^L \bv^T \delta \rv(x) \,d x \, ,
-\]</div>
+<span class="eqno">(77)<a class="headerlink" href="#equation-eq-applied" title="Link to this equation"></a></span>\[\delta W_a = \sum_i \fv_i^T \delta \rv_i(x_f) + \int_0^L \bv^T \delta \rv(x) \,d x \, ,\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\fv_i\)</span> are forces applied to a certain position <span class="math notranslate nohighlight">\(x_f\)</span> at the beam centerline.
 The second term contains a load per length <span class="math notranslate nohighlight">\(\bv\)</span>, which is case of gravity vector <span class="math notranslate nohighlight">\(\gv\)</span> reads</p>
 <div class="math notranslate nohighlight">
-\[
-\bv = \rho \gv.
-\]</div>
+\[\bv = \rho \gv.\]</div>
 <p>Note that the variation of <span class="math notranslate nohighlight">\(\rv\)</span> simply follows as</p>
 <div class="math notranslate nohighlight">
-\[
-\delta \rv= \Sm\, \delta \qv
-\]</div>
+\[\delta \rv= \Sm\, \delta \qv\]</div>
 </section>
 <section id="numerical-integration-of-elastic-forces">
 <h3>Numerical integration of Elastic Forces<a class="headerlink" href="#numerical-integration-of-elastic-forces" title="Link to this heading"></a></h3>
 <p>The numerical integration of elastic forces <span class="math notranslate nohighlight">\(\Qm_e\)</span> is split into terms due to <span class="math notranslate nohighlight">\(\delta \varepsilon\)</span> and <span class="math notranslate nohighlight">\(\delta K\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-\Qm_e = \int_0^L \left(\bullet(x) \frac{\partial \delta \varepsilon}{\partial \delta \qv} + \bullet(x) \frac{\partial \delta K}{\partial \delta \qv} \right) \,dx
-\]</div>
+\[\Qm_e = \int_0^L \left(\bullet(x) \frac{\partial \delta \varepsilon}{\partial \delta \qv} + \bullet(x) \frac{\partial \delta K}{\partial \delta \qv} \right) \,dx\]</div>
 <p>using different integration rules</p>
 <div class="math notranslate nohighlight">
-\[
-\Qm_e \approx  \sum_{ip = 0}^{n_{ip}^\varepsilon-1}  \left(\frac{L}{2}  \bullet(x_{ip}) \frac{\partial \delta \varepsilon}{\partial \delta \qv} \right)
-+ \sum_{ip = 0}^{n_{ip}^K-1} \left( \frac{L}{2}\bullet(x_{ip}) \frac{\partial \delta K}{\partial \delta \qv} \right) \,dx
-\]</div>
-<p>with the integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span> as defined in <a class="reference internal" href="#equation-eq-ancfcable-iptransform">(66)</a> and integration rules from <a class="reference internal" href="../../manual/theoryFEM.html#sec-integrationpoints"><span class="std std-ref">Integration points</span></a>.
+\[\Qm_e \approx  \sum_{ip = 0}^{n_{ip}^\varepsilon-1}  \left(\frac{L}{2}  \bullet(x_{ip}) \frac{\partial \delta \varepsilon}{\partial \delta \qv} \right)
++ \sum_{ip = 0}^{n_{ip}^K-1} \left( \frac{L}{2}\bullet(x_{ip}) \frac{\partial \delta K}{\partial \delta \qv} \right) \,dx\]</div>
+<p>with the integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span> as defined in <a class="reference internal" href="#equation-eq-ancfcable-iptransform">(71)</a> and integration rules from <a class="reference internal" href="../../manual/theoryFEM.html#sec-integrationpoints"><span class="std std-ref">Integration points</span></a>.
 There are 3 different options for integration rules depending on the flag <code class="docutils literal notranslate"><span class="pre">useReducedOrderIntegration</span></code>:</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">useReducedOrderIntegration</span></code> = 0: <span class="math notranslate nohighlight">\(n_{ip}^\varepsilon = 5\)</span> (Gauss order 9), <span class="math notranslate nohighlight">\(n_{ip}^K = 3\)</span> (Gauss order 5) – this is considered as full integration, leading to very small approximations; certainly, due to the high nonlinearity of expressions, this is only an approximation.</p></li>
@@ -634,21 +592,17 @@ There are 3 different options for integration rules depending on the flag <code 
 <h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
 <p>For application of forces and constraints at any local beam position <span class="math notranslate nohighlight">\(\pLocB=[x,\, y,\, 0]\tp\)</span>, the position / velocity Jacobian reads</p>
 <div class="math notranslate nohighlight">
-\[
-\frac{\partial \LU{0}{\vv(x)}}{\dot \qv} = \Sm(x) + \left[ -y \cdot n_x S'_1(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\,
--y \cdot n_y S'_1(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\, -y \cdot n_x S'_2(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\,\ldots \right]
-\]</div>
+\[\frac{\partial \LU{0}{\vv(x)}}{\dot \qv} = \Sm(x) + \left[ -y \cdot n_x S'_1(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\,
+-y \cdot n_y S'_1(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\, -y \cdot n_x S'_2(x) \frac{1}{\Vert \rv'\Vert} \LU{0}{\tv}, \,\,\ldots \right]\]</div>
 <p>with the normalized beam axis normal <span class="math notranslate nohighlight">\(\LU{0}{\nv} = [n_x,\, n_y]\tp\)</span>, see table above.</p>
 <p>For application of torques at any axis point <span class="math notranslate nohighlight">\(x\)</span>, the rotation / angular velocity Jacobian <span class="math notranslate nohighlight">\(\frac{\partial \LU{0}{\omega(x)}}{\dot \qv} \in \Rcal^{3 \times 8}\)</span> reads</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\frac{\partial \LU{0}{\omega(x)}}{\dot \qv} =
+\[\begin{split}\frac{\partial \LU{0}{\omega(x)}}{\dot \qv} =
 \left[\!\! \begin{array}{ccccc}
 0 &amp; 0 &amp; 0 &amp; \cdots &amp; 0 \vspace{0.1cm}\\
 0 &amp; 0 &amp; 0 &amp; \cdots &amp; 0 \vspace{0.1cm}\\
 -r'_y \cdot S'_1(x) \frac{1}{\rv^{\prime 2}} &amp; r'_x \cdot S'_1(x) \frac{1}{\rv^{\prime 2}} &amp;
--r'_y \cdot S'_2(x) \frac{1}{\rv^{\prime 2}} &amp; \cdots &amp; r'_x \cdot S'_4(x) \frac{1}{\rv^{\prime 2}}  \end{array} \!\!\right]
-\end{split}\]</div>
+-r'_y \cdot S'_2(x) \frac{1}{\rv^{\prime 2}} &amp; \cdots &amp; r'_x \cdot S'_4(x) \frac{1}{\rv^{\prime 2}}  \end{array} \!\!\right]\end{split}\]</div>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">axialForceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">axialPositionNormalized,</span> <span class="pre">axialStrain,</span> <span class="pre">axialStrain_t,</span> <span class="pre">axialStrainRef,</span> <span class="pre">axialStiffness,</span> <span class="pre">axialDamping,</span> <span class="pre">curvature,</span> <span class="pre">curvature_t,</span> <span class="pre">curvatureRef)</span></code>
 A user function, which computes the axial force depending on time, strains and curvatures and
 object parameters (stiffness, damping).
@@ -824,8 +778,8 @@ Note that itemNumber represents the index of the object in mbs, which can be use
 </div>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-objectancfcable2d"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-objectancfcable2d">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectancfcable2d" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.beams</span><span class="w"> </span><span class="kn">import</span> <span class="nf">GenerateBeamElementsAlongLine</span>
 <span class="n">rhoA</span> <span class="o">=</span> <span class="mf">78.</span>
 <span class="n">EA</span> <span class="o">=</span> <span class="mf">1000000.</span>
@@ -853,7 +807,7 @@ Note that itemNumber represents the index of the object in mbs, which can be use
 <span class="c1">#ux=-0.5013058140308901</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py"><code class="docutils literal notranslate"><span class="pre">ALEANCFpipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTestDyn.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTestDyn.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFmovingRigidbody.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidbody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFrotatingCable2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2Drigid.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2Drigid.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFswitchingSlidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtestHalfcircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFtestHalfcircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtests2.py"><code class="docutils literal notranslate"><span class="pre">ANCFtests2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py"><code class="docutils literal notranslate"><span class="pre">createItemNumbersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py"><code class="docutils literal notranslate"><span class="pre">ALEANCFpipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTestDyn.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTestDyn.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFmovingRigidbody.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidbody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFrotatingCable2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2Drigid.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2Drigid.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFswitchingSlidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtestHalfcircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFtestHalfcircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtests2.py"><code class="docutils literal notranslate"><span class="pre">ANCFtests2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">beamDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py"><code class="docutils literal notranslate"><span class="pre">createItemNumbersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 

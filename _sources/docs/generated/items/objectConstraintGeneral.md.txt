@@ -15,6 +15,43 @@ the constraint, $\left(\partial \gv / \partial \qv\right)\tp \tlambda$: the mult
 reaction forces and torques of the constraint, in the directions the page of each constraint says.
 This page holds for the joints as well.
 
+(sec-constraint-reactionforces)=
+## Reaction forces: the convention
+
+The equations of a constraint are written as marker 1 minus marker 0 - $\gv = \pv_{m1} - \pv_{m0}$
+for a spherical joint, $g = k_{m1} q_{m1} - q_{m0}$ for a coordinate constraint -, and its
+output `Force` (or `ForceLocal`, `TorqueLocal`) is the **force or torque that the constraint applies
+to marker 0**; marker 1 gets the negative. With the ground as marker 0, the usual order, the output is
+thus the force on the ground, the negative of the force that holds the body: a body of weight
+$m g$ hanging on a spherical joint to the ground gives `Force` $= (0, -m g, 0)$, with the markers
+swapped $(0, m g, 0)$; for the force on marker 1, multiply a sensor by -1. The distance constraint
+gives its tension, positive when the markers are pulled together, independent of their order.
+
+The static solver and the implicit time integrators give the same multipliers, so the outputs have
+the same value and sign after `SolveStatic` and `SolveDynamic`. The explicit integrators compute no
+multipliers: a coordinate constraint to the ground, which they eliminate, reports 0. The derivation is in
+[](#sec-constraintreactionforces).
+
+What the reaction outputs give, by item:
+
+| item | output | what it is | frame |
+|---|---|---|---|
+| `ObjectConnectorCoordinate` | `Force` | $\lambda$, the generalized force on the coordinate of marker 0; marker 1 gets $-k_{m1}\lambda$ | none; a torque for a rotation coordinate |
+| `ObjectConnectorCoordinateVector` | `Force` | $\tlambda$; marker 0 gets $\Xm_{m0}\tp\tlambda$, marker 1 $-\Xm_{m1}\tp\tlambda$ | none |
+| `ObjectConnectorDistance` | `Force` | $\lambda$, the tension: $\lambda\ev$ on marker 0, $-\lambda\ev$ on marker 1, $\ev$ from marker 0 to marker 1 | scalar |
+| `ObjectJointSpherical` | `Force` | the force on marker 0 | global |
+| `ObjectJointRevolute2D` | `Force` | the force on marker 0, $[\lambda_0,\, \lambda_1,\, 0]\tp$ | global |
+| `ObjectJointGeneric`, `ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointHelicalZ` | `ForceLocal`, `TorqueLocal` | the force and the torque on marker 0, the torque about the point of marker 0 | $J0$ |
+| `ObjectJointPrismatic2D` | `ForceLocal`, `Torque` | the force on marker 0 normal to the axis; the torque on marker 0 | $J0$; `Torque` global |
+| `ObjectJointSliding2D`, `ObjectJointSliding`, `ObjectJointALEMoving2D` | `Force` | the force on marker 0, the sliding point; the cable or beam gets the negative | global |
+| `ObjectJointUser` | `Force` | $\tlambda$ of the user's equations; the force on marker 0 if they are written as marker 1 minus marker 0 | as the equations |
+| `ObjectJointRollingDisc` | `ForceLocal` | the exception: the force on marker 1, the disc, as for `ObjectConnectorRollingDiscPenalty` | (lateral, forward, normal) of the contact |
+
+The spring-dampers report their forces by the same convention: in comparable situations
+`ObjectConnectorSpringDamper` (`ForceLocal`, the tension) and `ObjectConnectorDistance`,
+`ObjectConnectorCartesianSpringDamper` and `ObjectJointSpherical`, `ObjectConnectorRigidBodySpringDamper` and
+`ObjectJointGeneric` give the same sign.
+
 ## Index 3 and index 2
 
 A constraint is written on the **position level** (index 3), $\gv(\qv,t) = \Null$, or on the
@@ -23,7 +60,8 @@ A constraint is written on the **position level** (index 3), $\gv(\qv,t) = \Null
 position may drift over long simulations, which the output variables of some joints show.
 Constraints need an **implicit** time integration (generalized-alpha, trapezoidal) or the static
 solver; the explicit integrators do not solve algebraic equations - they can only eliminate
-`ObjectConnectorCoordinate` constraints to the ground, such as fixed nodes (`timeIntegration.explicit.eliminateConstraints`).
+`ObjectConnectorCoordinate` constraints to the ground, such as fixed nodes (`timeIntegration.explicit.eliminateConstraints`),
+and take the constraint of the Euler parameters of `NodeRigidBodyEP` on the acceleration level.
 
 ## `activeConnector`
 

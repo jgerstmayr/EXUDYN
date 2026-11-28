@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MarkerBodyBeamShape &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>MarkerBodyBeamShape &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,17 +16,19 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Load" href="loadIndex.html" />
+    <link rel="next" title="MarkerBodyUser" href="MarkerBodyUser.html" />
     <link rel="prev" title="MarkerBodyCable2DCoordinates" href="MarkerBodyCable2DCoordinates.html" /> 
 </head>
 
@@ -39,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -75,6 +79,7 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="markerIndex.html">Marker</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="markerGeneral.html">General info for all markers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyMass.html">MarkerBodyMass</a></li>
@@ -90,19 +95,29 @@
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">MarkerBodyBeamShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -114,6 +129,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -131,7 +147,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -152,9 +168,9 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="markerbodybeamshape">
-<span id="sec-item-markerbodybeamshape"></span><h1>MarkerBodyBeamShape<a class="headerlink" href="#markerbodybeamshape" title="Link to this heading"></a></h1>
-<p>A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.</p>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-markerbodybeamshape">
+<span id="markerbodybeamshape"></span><h1>MarkerBodyBeamShape<a class="headerlink" href="#sec-item-markerbodybeamshape" title="Link to this heading"></a></h1>
+<p>DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve. A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -221,26 +237,27 @@
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
 <p>Drawn as <a class="reference internal" href="markerGeneral.html#sec-drawing-markers"><span class="std std-ref">all markers</span></a>; spheres at the points of the beam it acts on.</p>
 </section>
-<section id="detailed-description">
-<span id="description-markerbodybeamshape"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
+<section id="description-markerbodybeamshape">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-markerbodybeamshape" title="Link to this heading"></a></h2>
 <section id="attached-to">
 <h3>Attached to<a class="headerlink" href="#attached-to" title="Link to this heading"></a></h3>
-<p>A spatial ANCF cable element, <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable</span></code>; the marker is made for <code class="docutils literal notranslate"><span class="pre">ObjectJointSliding</span></code>, which
-evaluates the shape functions itself, and it serves no other beam: the implementation evaluates the
-shape functions of <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable</span></code>. <code class="docutils literal notranslate"><span class="pre">Assemble()</span></code> refuses it on any other body.</p>
+<p>A spatial ANCF cable element, <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable</span></code>, or a spatial ANCF beam element of 2 nodes, <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code>; the
+marker is made for <code class="docutils literal notranslate"><span class="pre">ObjectJointSliding</span></code>, which evaluates the shape functions itself. <code class="docutils literal notranslate"><span class="pre">Assemble()</span></code> refuses it on
+any other body and on the 3-node <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code>.</p>
 </section>
 <section id="marker-quantities">
 <h3>Marker quantities<a class="headerlink" href="#marker-quantities" title="Link to this heading"></a></h3>
-<p>The coordinates of the element - position and slope of both nodes, <strong>including</strong> their reference
-values - and their velocities, and the length of the element.</p>
+<p>The coordinates of the element - of both nodes, <strong>including</strong> their reference values: position and slope for the
+cable, position and the cross-section vectors <span class="math notranslate nohighlight">\(\rv_y\)</span>, <span class="math notranslate nohighlight">\(\rv_z\)</span> for the beam - and their velocities, and the
+length of the element.</p>
 </section>
 <section id="jacobians">
 <h3>Jacobians<a class="headerlink" href="#jacobians" title="Link to this heading"></a></h3>
 <p>The unit matrix of the element’s coordinates: the joint computes the action on each coordinate.</p>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-markerbodybeamshape"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-markerbodybeamshape">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-markerbodybeamshape" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#the shape of 3D ANCF cable elements for a sliding joint: a mass point slides along a clamped, stiff cable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.beams</span><span class="w"> </span><span class="kn">import</span> <span class="nf">GenerateBeamElementsAlongLine</span>
 <span class="n">cable</span> <span class="o">=</span> <span class="nc">ObjectANCFCable</span><span class="p">(</span><span class="n">massPerLength</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">bendingStiffness</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span> <span class="n">axialStiffness</span><span class="o">=</span><span class="mf">1e6</span><span class="p">)</span>
@@ -263,10 +280,10 @@ values - and their velocities, and the length of the element.</p>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
 
 <span class="c1">#the mass slides: x = 0.6 + F/(2m)*t^2 at t=1, the stiff cable deflects little</span>
-<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#1.1</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#1.1</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py"><code class="docutils literal notranslate"><span class="pre">slidingJointReactionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py"><code class="docutils literal notranslate"><span class="pre">slidingJointRotationTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -275,7 +292,7 @@ values - and their velocities, and the length of the element.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="MarkerBodyCable2DCoordinates.html" class="btn btn-neutral float-left" title="MarkerBodyCable2DCoordinates" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="loadIndex.html" class="btn btn-neutral float-right" title="Load" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="MarkerBodyUser.html" class="btn btn-neutral float-right" title="MarkerBodyUser" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

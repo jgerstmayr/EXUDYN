@@ -1,0 +1,306 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internals &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="exudyn.symbolic: how it works inside" href="symbolic.html" />
+    <link rel="prev" title="Contributing to Exudyn" href="../../../CONTRIBUTING.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Internals</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+      <li class="breadcrumb-item active">Internals</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/README.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="internals">
+<h1>Internals<a class="headerlink" href="#internals" title="Link to this heading"></a></h1>
+<p>How parts of Exudyn work inside: written for whoever changes them, after the user manual has said what they do.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>document</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic.html"><span class="std std-doc">symbolic.md</span></a></p></td>
+<td><p>exudyn.symbolic inside: the recording, symbolic user functions, the flat program, the copies for the threads, Optimize, the export, exudyn.symbolics.kinematics</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolicSystem.html"><span class="std std-doc">symbolicSystem.md</span></a></p></td>
+<td><p>the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="userFunctions.html"><span class="std std-doc">userFunctions.md</span></a></p></td>
+<td><p>the C++/Python boundary of the user functions: the stored function, the path of a call, the threads, the cost</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="userItems.html"><span class="std std-doc">userItems.md</span></a></p></td>
+<td><p>what each kind of item gives the solver, how the user items are built, the rules for built-in items as recorded user items</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="systemUtilities.html"><span class="std std-doc">systemUtilities.md</span></a></p></td>
+<td><p>exudyn.systemUtilities: SystemQuantity, the energy, the constraint drift, the system graph</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symmetricBasis.html"><span class="std std-doc">symmetricBasis.md</span></a></p></td>
+<td><p>the frame of two slope vectors, its rotation Jacobian and the variants measured</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="systemJacobians.html"><span class="std std-doc">systemJacobians.md</span></a></p></td>
+<td><p>the system Jacobians: the local Jacobians of the items, the connector interface, the parallel assembly, the checks, the arrays of the connector interface (FlatArray)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers.html"><span class="std std-doc">solvers.md</span></a></p></td>
+<td><p>the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="contactPrimitives.html"><span class="std std-doc">contactPrimitives.md</span></a></p></td>
+<td><p>the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="robotics.html"><span class="std std-doc">robotics.md</span></a></p></td>
+<td><p>exudyn.robotics inside: the files, Robot and its two models, the control, the kinematic chain in C++ and Python, the inverse kinematics, the trajectories, the URDF import and the inertias, the models and their data</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="robotPlanning.html"><span class="std std-doc">robotPlanning.md</span></a></p></td>
+<td><p>path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="helicalJoint.html"><span class="std std-doc">helicalJoint.md</span></a></p></td>
+<td><p>ObjectJointHelicalZ: the coupling on the turn of the axial position, the rows, the locking, the tests; the point on a helix, not built</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="linearAlgebra.html"><span class="std std-doc">linearAlgebra.md</span></a></p></td>
+<td><p>the linear algebra of src/Linalg: the vectors and matrices, SlimMatrix, the EXUmath kernels and the order of their sums, the transposed view instead of expression templates, the benchmark RunLinalgBenchmark with its results, the decisions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="sparseSolvers.html"><span class="std std-doc">sparseSolvers.md</span></a></p></td>
+<td><p>the sparse linear solvers: SparseLU with the substitution by rows, MKL PARDISO loaded at run time, the parallel substitution by nested dissection, the threads during a factorization, the decisions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="parallelRegions.html"><span class="std std-doc">parallelRegions.md</span></a></p></td>
+<td><p>the parallel regions of the solvers: the task manager, the cost of a region, the residual in one region, M q_tt per body, the placement and waiting of the threads, the serial threshold, the trace</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a></p></td>
+<td><p>the superelements: their matrices as sparse triplets, the mass matrix and analytic Jacobian of ObjectFFRF, the interface of the superelement markers with the precomputed modes, the rotation of MarkerSuperElementRigid (its modes, the tangent operator, the best fit)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solidTetrahedra.html"><span class="std std-doc">solidTetrahedra.md</span></a></p></td>
+<td><p>the solid tetrahedra ObjectSolidFEM and ObjectSolidTetrahedron: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the surface pressure, the tasks, the measurements, the tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="contactCurveCircles.html"><span class="std std-doc">contactCurveCircles.md</span></a></p></td>
+<td><p>ObjectContactCurveCircles and the roller chains: the polynomial segments, the contact regions as the state of the discontinuous iteration, the integral and the point model, the analytic Jacobian and the bounding circles, RollerChain, RollerChainSprocket after DIN 8196, the initialization of RollerChainDrive, the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="beamCurves.html"><span class="std std-doc">beamCurves.md</span></a></p></td>
+<td><p>curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: the state of the builder, its pieces and their continuity, the orientation, the nodes of each beam type, the stress-free reference, the limits, the decisions, the tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="contactFriction.html"><span class="std std-doc">contactFriction.md</span></a></p></td>
+<td><p>rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="constraintForces.html"><span class="std std-doc">constraintForces.md</span></a></p></td>
+<td><p>the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="raytracer.html"><span class="std std-doc">raytracer.md</span></a></p></td>
+<td><p>the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a></p></td>
+<td><p>the curve markers inside: EGeometry::Curve and its segments, the marker interface with the coordinates of a segment, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, the segment as a state of the user, ObjectJointCurve, the closest points, the tube contacts, the decisions, the tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="surfaces.html"><span class="std std-doc">surfaces.md</span></a></p></td>
+<td><p>the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the decisions, the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="interfaceElements.html"><span class="std std-doc">interfaceElements.md</span></a></p></td>
+<td><p>the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="materials.html"><span class="std std-doc">materials.md</span></a></p></td>
+<td><p>the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="femPackage.html"><span class="std std-doc">femPackage.md</span></a></p></td>
+<td><p>the package exudyn.FEM inside: the modules, FEMinterface of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ancfBeam.html"><span class="std std-doc">ancfBeam.md</span></a></p></td>
+<td><p>ObjectANCFBeam inside: the kernel for 2 or 3 nodes, the deformations of the slopes, the Jacobian by nested AD, the integration rules, the stress-free reference, the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="diagnostics.html"><span class="std std-doc">diagnostics.md</span></a></p></td>
+<td><p>exudyn.diagnostics inside: the categories, counts and records, events from threads, PyWarning and diagnostics.Warn as one path, the deprecations, the suppression, the baseline of the test runners</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="scope.html"><span class="std std-doc">scope.md</span></a></p></td>
+<td><p>the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../../CONTRIBUTING.html" class="btn btn-neutral float-left" title="Contributing to Exudyn" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolic.html" class="btn btn-neutral float-right" title="exudyn.symbolic: how it works inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

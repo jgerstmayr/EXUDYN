@@ -21,9 +21,10 @@ You can view and download this file on Github: [createSphereQuadContact2.py](htt
 
 import exudyn as exu
 from exudyn.utilities import *
-from math import sin, cos
+from exudyn.cMath import sin, cos
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 #testIsActive = True
@@ -153,7 +154,8 @@ for oMass in listMasses:
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.005
 simulationSettings.solution.sensors.writePeriod = 0.001  #output interval
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
@@ -178,6 +180,7 @@ SC.visualizationSettings.nodes.basisSize = 1.5*radius
 #SC.visualizationSettings.openGL.advanced.depthSorting = True
 
 if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()              #start graphics visualization
     SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue
 
@@ -192,7 +195,7 @@ if not testIsActive:
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ode2 = mbs.systemData.GetODE2Coordinates()
 
-testSolution += 0.1*np.linalg.norm(ode2)
+testSolution += 0.1*cMath.norm(ode2)
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

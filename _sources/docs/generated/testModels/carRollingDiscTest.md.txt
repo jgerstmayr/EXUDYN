@@ -23,6 +23,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -122,8 +123,8 @@ for iWheel in range(nWheels):
     phiZwheelLeft = 0
     phiZwheelRight = 0
     if rSteering != 0:
-        phiZwheelLeft = np.arctan(lCar/rSteering) #5/180*np.pi   #steering angle
-        phiZwheelRight = np.arctan(lCar/(wCar+rSteering)) #5/180*np.pi   #steering angle
+        phiZwheelLeft = cMath.atan(lCar/rSteering) #5/180*np.pi   #steering angle
+        phiZwheelRight = cMath.atan(lCar/(wCar+rSteering)) #5/180*np.pi   #steering angle
 
     initialRotationWheelLeft = RotationMatrixZ(phiZwheelLeft)
     initialRotationWheelRight = RotationMatrixZ(phiZwheelRight)
@@ -206,6 +207,8 @@ mbs.AddLoad(Torque(markerNumber=markerWheels[1],loadVector=[-200,0,0], bodyFixed
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 
 tEnd = 0.5 #40#1.2
@@ -229,11 +232,13 @@ SC.visualizationSettings.nodes.drawNodesAsPoint  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.015
 
-mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.TrapezoidalIndex2)
+mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.TrapezoidalIndex2) #the positions drift by 2.5e-6, checked by SolveDynamic (#565)
 
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
+    mbs.SolutionViewer()
 
 c=mbs.GetNodeOutput(n0, variableType=exu.OutputVariableType.Coordinates)
 u=sum(c)

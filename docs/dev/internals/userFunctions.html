@@ -1,0 +1,466 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User functions: the C++/Python boundary &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="User items: what each kind gives the solver, and how the user items are built" href="userItems.html" />
+    <link rel="prev" title="The symbolic system: how it works inside" href="symbolicSystem.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">User functions: the C++/Python boundary</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/userFunctions.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-dev-userfunctions">
+<span id="user-functions-the-c-python-boundary"></span><span id="user-functions-the-cpython-boundary"></span><h1>User functions: the C++/Python boundary<a class="headerlink" href="#sec-dev-userfunctions" title="Link to this heading"></a></h1>
+<p>How an item stores a user function, how C++ calls a Python and a symbolic one, which thread may call which, and what a
+call costs. What a user writes is in <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a> and on the reference page of each item; the symbolic
+side is <a class="reference internal" href="symbolic.html"><span class="doc">exudyn.symbolic: how it works inside</span></a>.</p>
+<section id="the-stored-function">
+<span id="1-the-stored-function"></span><h2>1. The stored function<a class="headerlink" href="#the-stored-function" title="Link to this heading"></a></h2>
+<p>Every user function parameter of an item is a <code class="docutils literal notranslate"><span class="pre">PythonUserFunctionBase&lt;UFT&gt;</span></code> (src/Pymodules/PythonUserFunctions.h),
+<code class="docutils literal notranslate"><span class="pre">UFT</span></code> the <code class="docutils literal notranslate"><span class="pre">std::function</span></code> of its signature; the signatures are instantiated in the generated
+<code class="docutils literal notranslate"><span class="pre">src/Autogenerated/PythonUserFunctionsTemplates.h</span></code>. Its base <code class="docutils literal notranslate"><span class="pre">UserFunctionBase</span></code> has what every signature has:</p>
+<ul class="simple">
+<li><p>the kind, <code class="docutils literal notranslate"><span class="pre">UserFunctionType</span></code>: <code class="docutils literal notranslate"><span class="pre">_None</span></code>, <code class="docutils literal notranslate"><span class="pre">Python</span></code>, <code class="docutils literal notranslate"><span class="pre">Symbolic</span></code>;</p></li>
+<li><p>the symbolic function, <code class="docutils literal notranslate"><span class="pre">GetSymbolicFunction()</span></code>, for a symbolic function set from Python (<code class="docutils literal notranslate"><span class="pre">SetPythonUserFunction</span></code>
+with an <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic.UserFunction</span></code>); nullptr otherwise;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pythonArgument</span></code>: an argument of the signature is a Python object (ObjectConnectorUser), so it is never computed
+outside the main thread;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputableInThreads()</span></code> and <code class="docutils literal notranslate"><span class="pre">PrepareThreads(n)</span></code>, for the parallel loops (section 3).</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">SetPythonObject</span></code> takes a Python function, 0, or the dict <code class="docutils literal notranslate"><span class="pre">{'function':</span> <span class="pre">...,</span> <span class="pre">'type':</span> <span class="pre">...}</span></code> that <code class="docutils literal notranslate"><span class="pre">GetDictionary</span></code> writes,
+so a system with symbolic user functions can be copied (#1888). Each assignment raises <code class="docutils literal notranslate"><span class="pre">UserFunctionAssignmentCount()</span></code>.</p>
+<p>The generated <code class="docutils literal notranslate"><span class="pre">GetUserFunctions(ResizableArray&lt;const</span> <span class="pre">UserFunctionBase*&gt;&amp;)</span></code> of every item lists the user function
+parameters of its computation class; itemHeaderEmitter.py writes it from the parameters of type <code class="docutils literal notranslate"><span class="pre">PyFunction...</span></code>.</p>
+</section>
+<section id="the-path-of-one-call">
+<span id="2-the-path-of-one-call"></span><h2>2. The path of one call<a class="headerlink" href="#the-path-of-one-call" title="Link to this heading"></a></h2>
+<p>Each call of an item goes through a wrapper in src/System/evaluateUserFunctions.cpp inside
+<code class="docutils literal notranslate"><span class="pre">UserFunctionExceptionHandling</span></code>, which names the user function in an error; the item number is <code class="docutils literal notranslate"><span class="pre">GetObjectNumber()</span></code>.</p>
+<p><strong>Python</strong> (<code class="docutils literal notranslate"><span class="pre">EvaluateUserFunction</span></code>, <code class="docutils literal notranslate"><span class="pre">EvaluateUserFunctionIntoVector</span></code>, or the <code class="docutils literal notranslate"><span class="pre">std::function</span></code> made by
+<code class="docutils literal notranslate"><span class="pre">PythonUserFunctionToStdFunction</span></code>):</p>
+<ul class="simple">
+<li><p>the GIL is acquired; a call from another thread than the main thread is reported (#3003);</p></li>
+<li><p>every vector and matrix argument - <code class="docutils literal notranslate"><span class="pre">StdVector</span></code>, an Exudyn vector, a <code class="docutils literal notranslate"><span class="pre">SlimVector</span></code>, the <code class="docutils literal notranslate"><span class="pre">std::array</span></code> of the fixed
+sizes - is a read-only numpy array that views the memory, without a copy (<code class="docutils literal notranslate"><span class="pre">PythonUserFunctionArgument</span></code>,
+<code class="docutils literal notranslate"><span class="pre">EPyUtils::ToNumpyView</span></code>, #3008); <code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.userFunctionListArguments</span></code> gives lists instead, one test
+of a bool per argument;</p></li>
+<li><p>the result is copied once: a numpy array of the size in one pass (<code class="docutils literal notranslate"><span class="pre">PythonUserFunctionResult</span></code>,
+<code class="docutils literal notranslate"><span class="pre">EPyUtils::CopyFromPython</span></code>), a list item by item; a matrix result into the item’s matrix, which keeps its memory
+(#1864).</p></li>
+</ul>
+<p><strong>Symbolic</strong>: the <code class="docutils literal notranslate"><span class="pre">std::function</span></code> calls the evaluation of the recording (<a class="reference internal" href="symbolic.html"><span class="doc">exudyn.symbolic: how it works inside</span></a>, section 2), or the items that
+take vectors and matrices of run-time size call <code class="docutils literal notranslate"><span class="pre">EvaluateUserFunctionIntoVector</span></code>, <code class="docutils literal notranslate"><span class="pre">...IntoMatrix</span></code>,
+<code class="docutils literal notranslate"><span class="pre">...IntoMatrixContainer</span></code> directly, which evaluate into the item’s own memory. No vector or matrix is allocated per
+call once the sizes are set (#3006, #3021).</p>
+<p><strong>The arguments of an item</strong>: the item passes what it has - its own buffers or views of system vectors - as
+<code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">Vector&amp;</span></code>, and the result goes into a <code class="docutils literal notranslate"><span class="pre">Vector&amp;</span></code> or <code class="docutils literal notranslate"><span class="pre">Matrix&amp;</span></code> of the item (<code class="docutils literal notranslate"><span class="pre">ResizableVector</span></code>, <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code>,
+which keep their capacity). The fixed sizes (<code class="docutils literal notranslate"><span class="pre">Vector3D</span></code>, <code class="docutils literal notranslate"><span class="pre">std::array</span></code>) need no heap memory.</p>
+</section>
+<section id="sec-dev-userfunctions-threads">
+<span id="threads"></span><span id="3-threads"></span><h2>3. Threads<a class="headerlink" href="#sec-dev-userfunctions-threads" title="Link to this heading"></a></h2>
+<p>The solver calls the user functions from the main thread, which holds the GIL; the render thread never calls Python
+(#3003). With <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span></code> &gt; 1, <code class="docutils literal notranslate"><span class="pre">CSystem::PreComputeItemLists</span></code> splits the lists of
+the parallel loops - mass matrices, ODE2 residuals, loads, algebraic equations, projected reaction forces - into the
+items computed in the threads and those computed in the main thread (#2978):</p>
+<ul class="simple">
+<li><p>an item is computed in the main thread if one of its user functions is not <code class="docutils literal notranslate"><span class="pre">ComputableInThreads()</span></code> - a Python
+function, a symbolic function that cannot be copied, a function with a Python object argument - or if an item
+without user functions in the generated list says <code class="docutils literal notranslate"><span class="pre">HasUserFunction()</span></code>;</p></li>
+<li><p>and so is what reads such an item through its access functions: an object on such a node, a marker on such a node
+or object, a connector and a load on such a marker - the same dependencies as for the drawing in the main thread;</p></li>
+<li><p>the post-Newton step runs in the main thread if one of its connectors does (#3095).</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">CSystem::PreComputeItems()</span></code>, at the start of each function with a parallel loop and before the parallel parts of the
+Jacobians, calls <code class="docutils literal notranslate"><span class="pre">CSystem::UpdateUserFunctionsForThreads()</span></code>, which builds the lists again when a user function was set
+since they were made - in a preStepUserFunction, say - and prepares the copies of the symbolic functions of all nodes,
+objects, markers and loads for the number of threads, once. Then it calls <code class="docutils literal notranslate"><span class="pre">PreCompute()</span></code> of the objects of
+<code class="docutils literal notranslate"><span class="pre">listPreComputeObjects</span></code> - those with <code class="docutils literal notranslate"><span class="pre">HasPreCompute()</span></code> and a marker on them -, so that the parallel loops only read what
+they share with their markers (#3229). ObjectKinematicTree keeps the frames, velocities and accelerations of its links
+in the current configuration with the coordinates, velocities, accelerations and reference coordinates they are
+computed from, and computes them again only if one of these differs or its parameters changed
+(<code class="docutils literal notranslate"><span class="pre">ParametersHaveChanged</span></code>, Assemble); so its markers, sensors and output variables share one computation of the tree,
+and the numerical differentiation needs no notice, as a perturbed coordinate fails the comparison. Inside a parallel
+loop (<code class="docutils literal notranslate"><span class="pre">TaskManager::JobIsRunning()</span></code>) a failed comparison throws: only a Python user function can change coordinates
+while the system is computed, and such a model is solved with one thread. <code class="docutils literal notranslate"><span class="pre">TaskManager::CreateJob</span></code> waits for all
+threads before it throws an exception of the job. Not chosen: thread-local temporaries of the tree (safe, but every
+marker computes the whole tree again), a counter of the state in CData (every writer of a coordinate - solvers,
+numerical differentiation, the Lie group update, the setters - would have to increment it) and a precomputation alone
+(a caller that changes a coordinate outside a system function would read a stale state) (maintainer 2026-11-02).
+Measured, RK44 with a spring-damper from every link to the ground: 20 links 0.27 s instead of 1.22 s, 60 links 2.1 s
+instead of 11.0 s; the tree alone 0.15 s and 1.4 s. An item computed in the
+threads keeps no buffer that two threads could share: ObjectUserBody and NodeUser keep theirs as <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">thread_local</span></code> in the functions that use them.</p>
+</section>
+<section id="the-interfaces">
+<span id="4-the-interfaces"></span><h2>4. The interfaces<a class="headerlink" href="#the-interfaces" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tools/benchmarks/userFunctionInterfaces.py</span></code> reads the signatures from the definitions (<code class="docutils literal notranslate"><span class="pre">--all</span></code> lists every user
+function) and prints, per signature class, the number of user functions, of those with a symbolic version and of
+distinct signatures. The classes say what crosses the boundary beyond <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, <code class="docutils literal notranslate"><span class="pre">t</span></code> and the item number:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>signature class</p></th>
+<th class="head"><p>what crosses</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>run-time vectors in, matrix out</p></td>
+<td><p>a matrix of run-time size as the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>run-time vectors</p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">Vector</span></code> of run-time size as an argument or the result</p></td>
+</tr>
+<tr class="row-even"><td><p>fixed-size vectors and matrices</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Vector3D</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code>, <code class="docutils literal notranslate"><span class="pre">Vector6D</span></code>, … as arguments or the result</p></td>
+</tr>
+<tr class="row-odd"><td><p>scalars</p></td>
+<td><p>scalars only</p></td>
+</tr>
+<tr class="row-even"><td><p>graphics</p></td>
+<td><p>a list of graphics data as the result</p></td>
+</tr>
+</tbody>
+</table>
+<p>Without a symbolic version: the five <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction</span></code>s, whose result is a Python dict of graphics data,
+<code class="docutils literal notranslate"><span class="pre">ObjectConnectorUser.forceUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction</span></code>, which get Python objects of its markers, and
+<code class="docutils literal notranslate"><span class="pre">SensorUserFunction.sensorUserFunction</span></code>, which reads through <code class="docutils literal notranslate"><span class="pre">mbs</span></code>. A symbolic function is recorded with
+<code class="docutils literal notranslate"><span class="pre">_SymbolicMainSystem</span></code> (advancedUtilities.py) as <code class="docutils literal notranslate"><span class="pre">mbs</span></code>: its output functions give <code class="docutils literal notranslate"><span class="pre">VectorExpressionItemOutput</span></code> leaves,
+which call <code class="docutils literal notranslate"><span class="pre">CNode::GetOutputVariable</span></code>, <code class="docutils literal notranslate"><span class="pre">CObject::GetOutputVariable</span></code> (connectors through their marker data),
+<code class="docutils literal notranslate"><span class="pre">CObjectBody::GetOutputVariableBody</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarker::GetOutputVariable</span></code> or <code class="docutils literal notranslate"><span class="pre">CSensor::GetSensorValues</span></code> of the MainSystem
+that the evaluation templates get - set into the leaves for the call by <code class="docutils literal notranslate"><span class="pre">ItemOutputScope</span></code> -, and its other attributes
+raise (#2984). Such a recording is not copied for the threads.</p>
+</section>
+<section id="the-cost-of-a-call">
+<span id="5-the-cost-of-a-call"></span><h2>5. The cost of a call<a class="headerlink" href="#the-cost-of-a-call" title="Link to this heading"></a></h2>
+<p>Measured with <code class="docutils literal notranslate"><span class="pre">tools/benchmarks/userFunctionPerformance.py</span></code> on the runs of
+<code class="docutils literal notranslate"><span class="pre">python/PerformanceModels/perfUserFunctions.py</span></code> (also part of the performance suite): one representative per class,
+explicit RK44, microseconds per call = (solver time - solver time of the model without the user function) / calls,
+fastest of 5, Windows, Python 3.13, 1.13.141 (the column without a version). 1.13.6, a copy of its installed package, is the reference every change
+of the user functions is measured against (maintainer 2026-10-16: the performance shall improve, or at least not drop).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>class</p></th>
+<th class="head text-right"><p>Python 1.13.6</p></th>
+<th class="head text-right"><p>Python</p></th>
+<th class="head text-right"><p>symbolic 1.13.6</p></th>
+<th class="head text-right"><p>symbolic</p></th>
+<th class="head text-right"><p>Python/symbolic</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>spring (CoordinateSpringDamper)</p></td>
+<td><p>scalars</p></td>
+<td class="text-right"><p>0.348</p></td>
+<td class="text-right"><p>0.367</p></td>
+<td class="text-right"><p>0.069</p></td>
+<td class="text-right"><p>0.077</p></td>
+<td class="text-right"><p>4.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>preStep (MainSystem, once per step)</p></td>
+<td><p>scalars</p></td>
+<td class="text-right"><p>0.191</p></td>
+<td class="text-right"><p>0.213</p></td>
+<td class="text-right"><p>0.018</p></td>
+<td class="text-right"><p>0.013</p></td>
+<td class="text-right"><p>16</p></td>
+</tr>
+<tr class="row-even"><td><p>load (LoadForceVector)</p></td>
+<td><p>fixed size</p></td>
+<td class="text-right"><p>1.357</p></td>
+<td class="text-right"><p>1.244</p></td>
+<td class="text-right"><p>0.097</p></td>
+<td class="text-right"><p>0.062</p></td>
+<td class="text-right"><p>20</p></td>
+</tr>
+<tr class="row-odd"><td><p>cartesian (CartesianSpringDamper)</p></td>
+<td><p>fixed size</p></td>
+<td class="text-right"><p>3.643</p></td>
+<td class="text-right"><p>2.836</p></td>
+<td class="text-right"><p>0.285</p></td>
+<td class="text-right"><p>0.230</p></td>
+<td class="text-right"><p>12</p></td>
+</tr>
+<tr class="row-even"><td><p>rigid6 (RigidBodySpringDamper, 6D)</p></td>
+<td><p>fixed size</p></td>
+<td class="text-right"><p>7.076</p></td>
+<td class="text-right"><p>4.755</p></td>
+<td class="text-right"><p>0.437</p></td>
+<td class="text-right"><p>0.407</p></td>
+<td class="text-right"><p>12</p></td>
+</tr>
+<tr class="row-odd"><td><p>generic6 (GenericODE2 force)</p></td>
+<td><p>run-time vectors</p></td>
+<td class="text-right"><p>2.948</p></td>
+<td class="text-right"><p>2.041</p></td>
+<td class="text-right"><p>0.403</p></td>
+<td class="text-right"><p>0.080</p></td>
+<td class="text-right"><p>26</p></td>
+</tr>
+<tr class="row-even"><td><p>generic10</p></td>
+<td><p>run-time vectors</p></td>
+<td class="text-right"><p>3.284</p></td>
+<td class="text-right"><p>2.052</p></td>
+<td class="text-right"><p>crashed (#2998)</p></td>
+<td class="text-right"><p>0.083</p></td>
+<td class="text-right"><p>25</p></td>
+</tr>
+<tr class="row-odd"><td><p>generic100</p></td>
+<td><p>run-time vectors</p></td>
+<td class="text-right"><p>10.105</p></td>
+<td class="text-right"><p>2.051</p></td>
+<td class="text-right"><p>crashed (#2998)</p></td>
+<td class="text-right"><p>0.257</p></td>
+<td class="text-right"><p>8</p></td>
+</tr>
+<tr class="row-even"><td><p>ode1x6 (GenericODE1 rhs)</p></td>
+<td><p>run-time vectors</p></td>
+<td class="text-right"><p>1.547</p></td>
+<td class="text-right"><p>0.977</p></td>
+<td class="text-right"><p>0.239</p></td>
+<td class="text-right"><p>0.022</p></td>
+<td class="text-right"><p>44</p></td>
+</tr>
+<tr class="row-odd"><td><p>mass6 (GenericODE2 mass matrix)</p></td>
+<td><p>matrix out</p></td>
+<td class="text-right"><p>4.339</p></td>
+<td class="text-right"><p>3.406</p></td>
+<td class="text-right"><p>crashed</p></td>
+<td class="text-right"><p>0.373</p></td>
+<td class="text-right"><p>9</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>Symbolic</strong>: what remains is the arithmetic and what is copied. <code class="docutils literal notranslate"><span class="pre">rigid6</span></code> copies two 6 x 6 and two 3 x 3 matrices
+into the named matrices per call; the copy in one pass instead of by components took it from 0.58 to 0.43 us on the
+machine of 1.13.207 (skipping the copy altogether: 0.455 us with the copy by components, so the one-pass copy is
+about 0.03 us, 6 % of the call, #3039). The item converts its matrices into the std::array arguments once more
+before; for large matrices, reading them in place would be the next step. <code class="docutils literal notranslate"><span class="pre">mass6</span></code> builds 36 expressions, 30 of them
+constant zeros.</p></li>
+<li><p><strong>Python</strong>: the call costs about 0.2 us, the rest is the numpy work of the body; the arguments as numpy views make
+a function of 100 coordinates cost what one of 6 costs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/benchmarks/userFunctionBoundary.py</span></code> measures one call with vectors of 1 to 1000 items;
+<code class="docutils literal notranslate"><span class="pre">tools/benchmarks/measureUserFunctions.py</span></code> the cost of a call into Python against C++ in a chain of mass points.</p></li>
+</ul>
+</section>
+<section id="decisions">
+<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the arguments of a Python function are read-only numpy views, valid during the call (maintainer 2026-10-16, #3008)</p></td>
+<td><p>no O(n) conversion, <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">q</span></code> works; a function that keeps <code class="docutils literal notranslate"><span class="pre">q</span></code> copies it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">userFunctionListArguments</span></code> for the transition, until 2031</p></td>
+<td><p>it costs one test of a bool per argument</p></td>
+</tr>
+<tr class="row-even"><td><p>an item passes <code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">Vector&amp;</span></code> and receives into <code class="docutils literal notranslate"><span class="pre">Vector&amp;</span></code>; symbolic functions evaluate into the item’s memory (#3005, #3006)</p></td>
+<td><p>no allocation per call in either kind</p></td>
+</tr>
+<tr class="row-odd"><td><p>one wrapper per user function in evaluateUserFunctions.cpp</p></td>
+<td><p>pybind11 and MainSystem.h stay out of the item sources</p></td>
+</tr>
+<tr class="row-even"><td><p>the main thread for Python, the threads for symbolic functions that can be copied (#2978)</p></td>
+<td><p>the GIL; one recording serves many items</p></td>
+</tr>
+<tr class="row-odd"><td><p>the lists follow a user function set during a simulation (#2978)</p></td>
+<td><p>an item that gets a Python function in a preStepUserFunction must not be computed in a thread</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolicSystem.html" class="btn btn-neutral float-left" title="The symbolic system: how it works inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="userItems.html" class="btn btn-neutral float-right" title="User items: what each kind gives the solver, and how the user items are built" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

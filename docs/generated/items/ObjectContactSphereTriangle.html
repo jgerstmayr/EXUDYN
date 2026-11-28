@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectContactSphereTriangle &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ObjectContactSphereTriangle &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,19 +16,19 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectContactCurveCircles" href="ObjectContactCurveCircles.html" />
+    <link rel="next" title="ObjectContactSphereCylinder" href="ObjectContactSphereCylinder.html" />
     <link rel="prev" title="ObjectContactSphereTorus" href="ObjectContactSphereTorus.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -74,18 +76,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="objectConnectorGeneral.html">General info for all connectors</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html">ObjectConnectorCartesianSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamper.html">ObjectConnectorCoordinateSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamperExt.html">ObjectConnectorCoordinateSpringDamperExt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorGravity.html">ObjectConnectorGravity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html">ObjectConnectorHydraulicActuatorSimple</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorReevingSystemSprings.html">ObjectConnectorReevingSystemSprings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="objectContactGeneral.html">General info for all contacts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
@@ -94,18 +89,30 @@
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCircles.html">ObjectContactCurveCircles</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -117,6 +124,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -134,7 +142,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,7 +151,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
-          <li class="breadcrumb-item"><a href="objectConnectorIndex.html">Object (Connector)</a></li>
+          <li class="breadcrumb-item"><a href="objectContactIndex.html">Object (Contact)</a></li>
       <li class="breadcrumb-item active">ObjectContactSphereTriangle</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/items/ObjectContactSphereTriangle.md.txt" rel="nofollow"> View page source</a>
@@ -155,8 +163,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="objectcontactspheretriangle">
-<span id="sec-item-objectcontactspheretriangle"></span><h1>ObjectContactSphereTriangle<a class="headerlink" href="#objectcontactspheretriangle" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectcontactspheretriangle">
+<span id="objectcontactspheretriangle"></span><h1>ObjectContactSphereTriangle<a class="headerlink" href="#sec-item-objectcontactspheretriangle" title="Link to this heading"></a></h1>
 <p>A simple contact connector between a sphere (marker0) and a triangle (marker1). Penalty-based contact is computed from penetration of the sphere with the triangle, including contact with edges if desired.</p>
 <p>Author: Gerstmayr Johannes</p>
 <p><strong>Simpler</strong>: <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-createspheretrianglecontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">mbs.CreateSphereTriangleContact</span></code></span></a> or <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-createspherequadcontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">mbs.CreateSphereQuadContact</span></code></span></a> add this item, with what it needs, in one call.</p>
@@ -164,7 +172,7 @@
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Nodes it takes: <a class="reference internal" href="NodeGenericData.html#sec-item-nodegenericdata"><span class="std std-ref">NodeGenericData</span></a></p></li>
-<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Position</span></code> (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> is not zero): <a class="reference internal" href="MarkerBodyPosition.html#sec-item-markerbodyposition"><span class="std std-ref">MarkerBodyPosition</span></a>, <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a>, <a class="reference internal" href="MarkerNodePosition.html#sec-item-markernodeposition"><span class="std std-ref">MarkerNodePosition</span></a>, <a class="reference internal" href="MarkerNodeRigid.html#sec-item-markernoderigid"><span class="std std-ref">MarkerNodeRigid</span></a>, <a class="reference internal" href="MarkerSuperElementPosition.html#sec-item-markersuperelementposition"><span class="std std-ref">MarkerSuperElementPosition</span></a>, <a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>, <a class="reference internal" href="MarkerKinematicTreeRigid.html#sec-item-markerkinematictreerigid"><span class="std std-ref">MarkerKinematicTreeRigid</span></a></p></li>
+<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Position</span></code> (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> is not zero) (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">rollingFriction</span></code> is not zero) (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code> is not zero) (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">drillingFriction</span></code> is not zero) (and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code> if <code class="docutils literal notranslate"><span class="pre">drillingViscousFriction</span></code> is not zero): <a class="reference internal" href="MarkerBodyPosition.html#sec-item-markerbodyposition"><span class="std std-ref">MarkerBodyPosition</span></a>, <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a>, <a class="reference internal" href="MarkerNodePosition.html#sec-item-markernodeposition"><span class="std std-ref">MarkerNodePosition</span></a>, <a class="reference internal" href="MarkerNodeRigid.html#sec-item-markernoderigid"><span class="std std-ref">MarkerNodeRigid</span></a>, <a class="reference internal" href="MarkerSuperElementPosition.html#sec-item-markersuperelementposition"><span class="std std-ref">MarkerSuperElementPosition</span></a>, <a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>, <a class="reference internal" href="MarkerSuperElementInterface.html#sec-item-markersuperelementinterface"><span class="std std-ref">MarkerSuperElementInterface</span></a>, <a class="reference internal" href="MarkerKinematicTreeRigid.html#sec-item-markerkinematictreerigid"><span class="std std-ref">MarkerKinematicTreeRigid</span></a>, <a class="reference internal" href="MarkerBodyUser.html#sec-item-markerbodyuser"><span class="std std-ref">MarkerBodyUser</span></a></p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -196,7 +204,7 @@
 <td><p>NodeIndex</p></td>
 <td><p></p></td>
 <td><p>invalid (-1)</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(n_d\)</span>) node number of a NodeGenericData with numberOfDataCoordinates = 4 dataCoordinates, needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_d\)</span>) node number of a NodeGenericData with numberOfDataCoordinates = 4, or 8 with frictionStiffness (the bristle), needed for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; data[4..7] the bristle and its slip flag, see the table of the data coordinates.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>sphereRadius</strong></p></td>
 <td><p>PReal</p></td>
@@ -216,17 +224,65 @@
 <td><p>7</p></td>
 <td><p>Binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>dynamicFriction</strong></p></td>
+<tr class="row-even"><td><p><strong>infinitePlane</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>dynamicFriction</strong></p></td>
 <td><p>UReal</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\mu_d\)</span>) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, <a class="reference internal" href="../pythonUtilities/physics.html#sec-module-physics"><span class="std std-ref">Module: physics</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>frictionProportionalZone</strong></p></td>
+<tr class="row-even"><td><p><strong>frictionProportionalZone</strong></p></td>
 <td><p>UReal</p></td>
 <td><p></p></td>
 <td><p>0.001</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(v_{reg}\)</span>) limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), <a class="reference internal" href="../pythonUtilities/physics.html#sec-module-physics"><span class="std std-ref">Module: physics</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>rollingFriction</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mu_\rho\)</span>) dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is <span class="math notranslate nohighlight">\(\mu_\rho r_S\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>rollingViscousFriction</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mu_{\rho v}\)</span>) viscous rolling resistance [SI:s/m], the torque <span class="math notranslate nohighlight">\(\mu_{\rho v} r_S^2 f_n \tomega_\rho\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>drillingFriction</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mu_{dr}\)</span>) dry drilling resistance coefficient [SI:1], the torque <span class="math notranslate nohighlight">\(\mu_{dr} a f_n\)</span> about the normal; needs drillingRadius</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>drillingRadius</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(a\)</span>) the effective radius of the contact patch for the drilling torque [SI:m]; for a Hertzian contact about <span class="math notranslate nohighlight">\(\sqrt{r_S \delta}\)</span> with the penetration <span class="math notranslate nohighlight">\(\delta\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>drillingViscousFriction</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mu_{dv}\)</span>) viscous drilling resistance [SI:s/m], the torque <span class="math notranslate nohighlight">\(\mu_{dv} a^2 f_n \omega_d\)</span>; needs drillingRadius</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>frictionStiffness</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(k_t\)</span>) the bristle stiffness of the sliding friction [SI:N/m]: stick on an elastic bristle up to the Coulomb limit instead of the regularized friction; needs dynamicFriction and 4 more data coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>frictionDamping</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(d_t\)</span>) the damping of the bristle in stick [SI:N s/m]</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>contactStiffness</strong></p></td>
 <td><p>UReal</p></td>
@@ -238,7 +294,7 @@
 <td><p>UReal</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(d_c\)</span>) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is &lt; 1, as it changes its behavior.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(d_c\)</span>) linear normal contact damping [SI:N/(m s)]; this damping should be used (!=0) if the restitution coefficient is &lt; 1, as it changes its behavior; see <a class="reference internal" href="objectContactGeneral.html#sec-contact-damping"><span class="std std-ref">Damping and the end of a contact</span></a> for the negative contact force it gives at the end of a contact</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>contactStiffnessExponent</strong></p></td>
 <td><p>PReal</p></td>
@@ -259,10 +315,10 @@
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\dot\delta_\mathrm{-,min}\)</span>) minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>impactModel</strong></p></td>
-<td><p>UInt</p></td>
+<td><p>ContactImpactModel</p></td>
 <td><p></p></td>
-<td><p>0</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(m_\mathrm{impact}\)</span>) number of impact model: 0) linear model (only linear damping is used); 1) Hunt-Crossley model; 2) Gonthier/EtAl-Carvalho/Martins mixed model; model 2 is much more accurate regarding the coefficient of restitution, in the full range [0,1] except for 0; NOTE: in all models, the linear contactDamping is added, if not set to zero!</p></td>
+<td><p>ContactImpactModel.Linear</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(m_\mathrm{impact}\)</span>) the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>activeConnector</strong></p></td>
 <td><p>Bool</p></td>
@@ -270,7 +326,13 @@
 <td><p>True</p></td>
 <td><p>flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<tr class="row-odd"><td><p><strong>contactForceUserFunction</strong></p></td>
+<td><p>ObjectContactSphereTriangleContactForceUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mathrm{UF} \in \Rcal^3\)</span>) A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction &gt; 0 for the rotation of marker 0; see description below</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectContactSphereTriangle</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -310,8 +372,8 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectConnectorGeneral.html#sec-drawing-objectsconnector"><span class="std std-ref">all connectors</span></a>; the sphere with <code class="docutils literal notranslate"><span class="pre">contact.showSpheres</span></code> and the triangle with <code class="docutils literal notranslate"><span class="pre">contact.showTriangles</span></code>.</p>
-<p>Settings beyond those of all connectors: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.colorSpheres</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.colorTriangles</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.showSpheres</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.showTriangles</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.sphereTiling</span></code></span></a>.</p>
+<p>Drawn as <a class="reference internal" href="objectContactGeneral.html#sec-drawing-objectscontact"><span class="std std-ref">all contacts</span></a>; the sphere with <code class="docutils literal notranslate"><span class="pre">contact.show.spheres</span></code> and the triangle with <code class="docutils literal notranslate"><span class="pre">contact.show.triangles</span></code>; with <code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code>, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.</p>
+<p>Settings beyond those of all contacts: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactcolor"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.color.spheres</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactcolor"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.color.triangles</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactForcesFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactForcesRadius</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.spheres</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.triangles</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.cylinderTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.sphereTiling</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -324,39 +386,43 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Position</p></td>
+<tr class="row-even"><td><p>Distance</p></td>
+<td><p></p></td>
+<td><p>the signed distance of the sphere surface and the triangle, the gap (&lt; 0: penetration), from the current configuration, also with activeConnector = False; the same as DisplacementLocal, under the name of the other contact items and of exudyn.cUtilities.Distance</p></td>
+</tr>
+<tr class="row-odd"><td><p>Position</p></td>
 <td><p></p></td>
 <td><p>contact center point (also given for positive gap, when no contact occurs)</p></td>
 </tr>
-<tr class="row-odd"><td><p>Displacement</p></td>
+<tr class="row-even"><td><p>Displacement</p></td>
 <td><p></p></td>
 <td><p>global vector from the sphere center (marker 0) to the closest point of the triangle</p></td>
 </tr>
-<tr class="row-even"><td><p>Velocity</p></td>
+<tr class="row-odd"><td><p>Velocity</p></td>
 <td><p></p></td>
 <td><p>velocity of the closest point of the triangle, with the rotation of its body, relative to the sphere center</p></td>
 </tr>
-<tr class="row-odd"><td><p>DisplacementLocal</p></td>
+<tr class="row-even"><td><p>DisplacementLocal</p></td>
 <td><p></p></td>
 <td><p>1D Vector, containing only gap</p></td>
 </tr>
-<tr class="row-even"><td><p>Director1</p></td>
+<tr class="row-odd"><td><p>Director1</p></td>
 <td><p></p></td>
 <td><p>normalized vector from sphere midpoint (marker 0) to triangle contact point</p></td>
 </tr>
-<tr class="row-odd"><td><p>Force</p></td>
+<tr class="row-even"><td><p>Force</p></td>
 <td><p></p></td>
 <td><p>global contact force vector</p></td>
 </tr>
-<tr class="row-even"><td><p>Torque</p></td>
+<tr class="row-odd"><td><p>Torque</p></td>
 <td><p></p></td>
-<td><p>global torque due to friction on marker 0</p></td>
+<td><p>global torque on marker 0 due to friction about the sphere center, plus the rolling and drilling torque</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="detailed-description">
-<span id="description-objectcontactspheretriangle"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
+<section id="description-objectcontactspheretriangle">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectcontactspheretriangle" title="Link to this heading"></a></h2>
 <section id="definition-of-quantities">
 <h3>Definition of quantities<a class="headerlink" href="#definition-of-quantities" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
@@ -388,8 +454,8 @@
 <td><p>global velocities</p></td>
 </tr>
 <tr class="row-odd"><td><p>data coordinates</p></td>
-<td><p><span class="math notranslate nohighlight">\(\xv=[x_0,\,x_1,\,x_2,\,x_3]\tp\)</span></p></td>
-<td><p>the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv=[x_0,\,x_1,\,\ldots]\tp\)</span></p></td>
+<td><p>the gap (0), the norm of the tangential velocity (1), the impact velocity (2); (3) is unused; 4 more with the bristle, see the table below</p></td>
 </tr>
 </tbody>
 </table>
@@ -399,9 +465,13 @@
 <p>The point <span class="math notranslate nohighlight">\(\LU{0}{\pv}_T\)</span> of the triangle closest to the sphere center is found - inside the triangle or
 on one of its edges -, and with <span class="math notranslate nohighlight">\(\Delta\pv = \LU{0}{\pv}_T - \LU{0}{\pv}_{m0}\)</span></p>
 <div class="math notranslate nohighlight">
-\[
-g = \Vert \Delta\pv \Vert - r_S , \quad \LU{0}{\nv} = \frac{\Delta\pv}{\Vert \Delta\pv \Vert} .
-\]</div>
+\[g = \Vert \Delta\pv \Vert - r_S , \quad \LU{0}{\nv} = \frac{\Delta\pv}{\Vert \Delta\pv \Vert} .\]</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code> the contact is with the plane of the triangle instead: with its unit normal
+<span class="math notranslate nohighlight">\(\LU{0}{\nv}_T\)</span> by the order of the points, <span class="math notranslate nohighlight">\((\LU{0}{\pv}_1 - \LU{0}{\pv}_0) \times (\LU{0}{\pv}_2 - \LU{0}{\pv}_0)\)</span>
+normalized, the signed distance of the center is <span class="math notranslate nohighlight">\(d = \LU{0}{\nv}_T\tp (\LU{0}{\pv}_{m0} - \LU{0}{\pv}_0)\)</span>,
+the closest point <span class="math notranslate nohighlight">\(\LU{0}{\pv}_T = \LU{0}{\pv}_{m0} - d\, \LU{0}{\nv}_T\)</span>, <span class="math notranslate nohighlight">\(g = d - r_S\)</span> and
+<span class="math notranslate nohighlight">\(\LU{0}{\nv} = -\LU{0}{\nv}_T\)</span> - also for a center behind the plane, so that a penetration of any depth
+pushes the sphere back to the side of the normal.</p>
 <p>A contact on an edge counts only if <code class="docutils literal notranslate"><span class="pre">includeEdges</span></code> contains that edge (bit 1: edge 0 from point 0 to
 1, bit 2: edge 1, bit 4: edge 2). The velocity of the contact point on the triangle includes the
 rotation of marker 1; that of the sphere includes its rotation only if friction is used, because
@@ -410,7 +480,8 @@ only then does marker 0 need an orientation.</p>
 <section id="connector-forces">
 <h3>Connector forces<a class="headerlink" href="#connector-forces" title="Link to this heading"></a></h3>
 <p>The normal force - from the penetration <span class="math notranslate nohighlight">\(\delta = -g\)</span>, with <code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code> <span class="math notranslate nohighlight">\(k_c\)</span>, the exponent
-<span class="math notranslate nohighlight">\(n_\mathrm{exp}\)</span>, <code class="docutils literal notranslate"><span class="pre">contactDamping</span></code> <span class="math notranslate nohighlight">\(d_c\)</span> and the impact model <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> with the restitution
+<span class="math notranslate nohighlight">\(n_\mathrm{exp}\)</span>, <code class="docutils literal notranslate"><span class="pre">contactDamping</span></code> <span class="math notranslate nohighlight">\(d_c\)</span> and the impact model <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> - <code class="docutils literal notranslate"><span class="pre">ContactImpactModel.Linear</span></code>, <code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code> or
+<code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code>, see <a class="reference internal" href="../cInterface/TypeDefinitions.html#sec-contactimpactmodel"><span class="std std-ref">ContactImpactModel</span></a> - with the restitution
 coefficient - and the regularized dry friction with <span class="math notranslate nohighlight">\(\mu_d\)</span> and <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> are
 computed exactly as for <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSphere</span></code>, see <a class="reference internal" href="ObjectContactSphereSphere.html#sec-item-objectcontactspheresphere"><span class="std std-ref">ObjectContactSphereSphere</span></a>,
 with the normal <span class="math notranslate nohighlight">\(\LU{0}{\nv}\)</span> and the relative velocity at the contact point of this contact. The force
@@ -419,9 +490,118 @@ torque about the centers. The data coordinates hold the gap, the tangential velo
 velocity of the last post Newton step, which decide on contact and on the friction regime during the
 Newton iterations (active set).</p>
 </section>
+<section id="rolling-and-drilling-resistance">
+<h3>Rolling and drilling resistance<a class="headerlink" href="#rolling-and-drilling-resistance" title="Link to this heading"></a></h3>
+<p>The rolling and drilling torque follows <a class="reference internal" href="objectContactGeneral.html#sec-contact-friction"><span class="std std-ref">Sliding friction, bristle, rolling and drilling resistance</span></a>: the rolling part of the relative angular
+velocity is the part normal to the contact normal, <span class="math notranslate nohighlight">\(\tomega_\rho = \tomega_r - (\nv\tp\tomega_r)\,\nv\)</span>, the
+rolling radius <span class="math notranslate nohighlight">\(r_\rho = r_S\)</span>, and the drilling part is about the normal; <code class="docutils literal notranslate"><span class="pre">rollingFriction</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code>, <code class="docutils literal notranslate"><span class="pre">drillingFriction</span></code>, <code class="docutils literal notranslate"><span class="pre">drillingViscousFriction</span></code> and <code class="docutils literal notranslate"><span class="pre">drillingRadius</span></code>. Marker 0 must give
+the orientation.</p>
 </section>
-<section id="mini-example">
-<span id="miniexample-objectcontactspheretriangle"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="bristle-stiffness">
+<h3>Bristle stiffness<a class="headerlink" href="#bristle-stiffness" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> <span class="math notranslate nohighlight">\(k_t \neq 0\)</span> the sliding friction is the elastic bristle with Coulomb’s limit of
+<a class="reference internal" href="objectContactGeneral.html#sec-contact-friction"><span class="std std-ref">Sliding friction, bristle, rolling and drilling resistance</span></a>, with <code class="docutils literal notranslate"><span class="pre">frictionDamping</span></code> <span class="math notranslate nohighlight">\(d_t\)</span>, instead of the regularized friction; it needs
+<code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> and the data coordinates 4..7 of the table below.</p>
+</section>
+<section id="data-coordinates">
+<h3>Data coordinates<a class="headerlink" href="#data-coordinates" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> of <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code> must have the size that the parameters need:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>data coordinates</p></th>
+<th class="head"><p>used</p></th>
+<th class="head"><p>content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0..3</p></td>
+<td><p>always</p></td>
+<td><p>the gap, the norm of the tangential velocity, the impact velocity, unused</p></td>
+</tr>
+<tr class="row-odd"><td><p>4..7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> not 0</p></td>
+<td><p>the bristle <span class="math notranslate nohighlight">\(\uv_b\)</span> (3, global) and 1 in slip, 0 in stick</p></td>
+</tr>
+</tbody>
+</table>
+<p>So 4 data coordinates without the bristle and 8 with it; rolling and drilling need none;
+<code class="docutils literal notranslate"><span class="pre">CreateSphereTriangleContact</span></code> creates the node of the right size, and Assemble refuses a node of another size.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">contactForceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">gap,</span> <span class="pre">gap_t,</span> <span class="pre">normal,</span> <span class="pre">tangentialVelocity,</span> <span class="pre">impactVelocity)</span></code>
+A user function which replaces the contact law: it computes the contact force from the gap, its rate, the
+contact normal, the tangential relative velocity and the impact velocity, while the item computes the geometry and
+the contact state. It is called only in contact, as the data node of the last post Newton step says.
+The force is the one on marker 0, the convention of the output variable Force; marker 1 gets its negative. A
+penetration <span class="math notranslate nohighlight">\(\delta = -g\)</span> pushes marker 0 against the normal: the normal force <span class="math notranslate nohighlight">\(f_N &gt; 0\)</span> gives <span class="math notranslate nohighlight">\(-f_N\, \nv\)</span>; a
+friction force on marker 0 acts along the tangential velocity. The tangential velocity includes the rotation of
+marker 0, and a tangential force acts with its torque on marker 0, only if dynamicFriction &gt; 0, which needs a rigid
+marker 0; its value is not used otherwise.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs in which underlying item is defined</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, …)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gap</span></code></p></td>
+<td><p>Real</p></td>
+<td><p><span class="math notranslate nohighlight">\(g\)</span>, the signed gap, negative in contact</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gap_t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot g\)</span>, its rate: the relative velocity along the normal, negative while approaching</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">normal</span></code></p></td>
+<td><p>Vector3D</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\nv}\)</span>, the unit contact normal from marker 0 towards marker 1 (the output Director1)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tangentialVelocity</span></code></p></td>
+<td><p>Vector3D</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\vv}_t\)</span>, the velocity of marker 1 relative to marker 0 at the contact point, normal to <span class="math notranslate nohighlight">\(\LU{0}{\nv}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">impactVelocity</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>the velocity of approach at the last impact, from the data node, for impact models</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector3D</p></td>
+<td><p>the global contact force on marker 0, a list or numpy array of 3 values</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><em>Example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#the linear contact law with regularized friction as a user function: the same as contactStiffness, contactDamping,</span>
+<span class="c1">#dynamicFriction and frictionProportionalZone of the item</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">UFcontact</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">gap</span><span class="p">,</span> <span class="n">gap_t</span><span class="p">,</span> <span class="n">normal</span><span class="p">,</span> <span class="n">tangentialVelocity</span><span class="p">,</span> <span class="n">impactVelocity</span><span class="p">):</span>
+    <span class="n">k</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">vReg</span> <span class="o">=</span> <span class="mf">1e5</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">1e-3</span>
+    <span class="n">fN</span> <span class="o">=</span> <span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">gap</span> <span class="o">-</span> <span class="n">d</span><span class="o">*</span><span class="n">gap_t</span>                       <span class="c1">#normal force, &gt; 0 in compression</span>
+    <span class="n">vt</span> <span class="o">=</span> <span class="n">tangentialVelocity</span>
+    <span class="n">vtNorm</span> <span class="o">=</span> <span class="p">(</span><span class="n">vt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">vt</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">vt</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span>
+    <span class="n">fT</span> <span class="o">=</span> <span class="n">mu</span><span class="o">*</span><span class="n">fN</span><span class="o">/</span><span class="nb">max</span><span class="p">(</span><span class="n">vtNorm</span><span class="p">,</span> <span class="n">vReg</span><span class="p">)</span>                <span class="c1">#regularized Coulomb friction</span>
+    <span class="k">return</span> <span class="p">[</span><span class="o">-</span><span class="n">fN</span><span class="o">*</span><span class="n">normal</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">fT</span><span class="o">*</span><span class="n">vt</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectContactSphereTriangle</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mBall</span><span class="p">,</span> <span class="n">mGround</span><span class="p">],</span> <span class="n">nodeNumber</span><span class="o">=</span><span class="n">nData</span><span class="p">,</span> <span class="n">sphereRadius</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+              <span class="n">trianglePoints</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Vector3DList</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]]),</span> <span class="n">dynamicFriction</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">contactForceUserFunction</span><span class="o">=</span><span class="n">UFcontact</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="miniexample-objectcontactspheretriangle">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectcontactspheretriangle" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a ball dropped onto a triangle fixed to the ground</span>
 <span class="n">inertia</span> <span class="o">=</span> <span class="nc">InertiaSphere</span><span class="p">(</span><span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 <span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeRigidBodyEP</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.2</span><span class="p">]</span><span class="o">+</span><span class="n">eulerParameters0</span><span class="p">))</span>
@@ -440,10 +620,10 @@ Newton iterations (active set).</p>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
 
 <span class="c1">#at rest on the triangle: 0.1 - m*g/k</span>
-<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span> <span class="c1">#0.0999</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span> <span class="c1">#0.0999</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py"><code class="docutils literal notranslate"><span class="pre">contactComparisonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py"><code class="docutils literal notranslate"><span class="pre">inactiveConnectorForceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest.py"><code class="docutils literal notranslate"><span class="pre">sphereTriangleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py"><code class="docutils literal notranslate"><span class="pre">sphereTriangleTest2.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesShowcase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py"><code class="docutils literal notranslate"><span class="pre">contactComparisonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py"><code class="docutils literal notranslate"><span class="pre">contactDistanceOutputTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTriangleRollingTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereTriangleRollingTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py"><code class="docutils literal notranslate"><span class="pre">inactiveConnectorForceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTrianglePlaneTest.py"><code class="docutils literal notranslate"><span class="pre">sphereTrianglePlaneTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest.py"><code class="docutils literal notranslate"><span class="pre">sphereTriangleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest2.py"><code class="docutils literal notranslate"><span class="pre">sphereTriangleTest2.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -452,7 +632,7 @@ Newton iterations (active set).</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectContactSphereTorus.html" class="btn btn-neutral float-left" title="ObjectContactSphereTorus" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectContactCurveCircles.html" class="btn btn-neutral float-right" title="ObjectContactCurveCircles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectContactSphereCylinder.html" class="btn btn-neutral float-right" title="ObjectContactSphereCylinder" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

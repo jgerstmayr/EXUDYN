@@ -1,0 +1,514 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The symbolic system: how it works inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="User functions: the C++/Python boundary" href="userFunctions.html" />
+    <link rel="prev" title="exudyn.symbolic: how it works inside" href="symbolic.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The symbolic system: how it works inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/symbolicSystem.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-symbolic-system-how-it-works-inside">
+<h1>The symbolic system: how it works inside<a class="headerlink" href="#the-symbolic-system-how-it-works-inside" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn/symbolics/systemModel.py</span></code> - <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>, <code class="docutils literal notranslate"><span class="pre">NumpySystem</span></code>, <code class="docutils literal notranslate"><span class="pre">SystemVariables</span></code> -, the
+solvers of <code class="docutils literal notranslate"><span class="pre">exudyn/symbolics/solvers.py</span></code> and the export of <code class="docutils literal notranslate"><span class="pre">exudyn/symbolics/systemExport.py</span></code>. The user side is in the
+manual, <em>Symbolic system and user functions</em>; the recordings themselves are in <a class="reference internal" href="symbolic.html"><span class="std std-doc">symbolic.md</span></a>, the user
+items in <a class="reference internal" href="userItems.html"><span class="std std-doc">userItems.md</span></a>.</p>
+<section id="the-representation">
+<span id="1-the-representation"></span><h2>1. The representation<a class="headerlink" href="#the-representation" title="Link to this heading"></a></h2>
+<p>The equations of a system are <strong>per kind a flat program and per system the maps from the local to the global
+coordinates</strong>, as Exudyn’s own assembly has them; the global system is never one big expression. The objects whose
+user functions are the same recording form one kind, with a table of their parameters and of their LTG indices. The
+terms are the residual of the ODE2 equations per object, <span class="math notranslate nohighlight">\(\rv_e = \Mm_e(\qv_e)\ddot\qv_e - \fv_e(\qv_e, \dot\qv_e,
+t)\)</span>, the mass matrix as local triplets, the constraints of the joints with <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp\zv\)</span>, the ODE1 equations and
+the loads through the Jacobians of their markers; the global matrices exist as triplets, their pattern known from the
+LTG maps. The goals behind it: the export of the equations (C, C++, Python, sympy), the evaluation on a GPU
+(#3137), and a check of both by solvers written in Python.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SymbolicSystem(mbs)</span></code>, after <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code>:</p>
+<ul class="simple">
+<li><p><strong>is extracted from mbs</strong>, and only if every item is compatible; an item that is not - a built-in body, a Python
+user function, a recording that reads mbs (an item output), coordinates of other items than those of section 2 - is
+refused with the list of these items, never approximated or skipped;</p></li>
+<li><p><strong>reuses the data of mbs</strong>: the LTG maps, the reference and initial coordinates, the parameters of the items;</p></li>
+<li><p><strong>adds only the solve</strong>: a computed state goes back into mbs by <code class="docutils literal notranslate"><span class="pre">SetSystemState(q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt,</span> <span class="pre">t,</span> <span class="pre">configuration)</span></code>.
+A solver of the module writes its output through an Exudyn solver object that does nothing else -
+<code class="docutils literal notranslate"><span class="pre">InitializeSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">WriteSolutionFileHeader</span></code>, and per written step the state and <code class="docutils literal notranslate"><span class="pre">FinishStep</span></code> -, so that the
+solution file, the sensors and the renderer work as after <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code>;</p></li>
+<li><p><strong>is evaluated by exudyn.symbolic only</strong>; numpy, C and other formats are an export of the flat programs.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">q</span></code> are the ODE2 coordinates of Exudyn’s solvers, relative to the reference configuration, <code class="docutils literal notranslate"><span class="pre">qRef</span></code> the reference
+values read from mbs once; a user body gets <code class="docutils literal notranslate"><span class="pre">qRef</span></code> and <code class="docutils literal notranslate"><span class="pre">qTotal</span> <span class="pre">=</span> <span class="pre">qRef</span> <span class="pre">+</span> <span class="pre">q</span></code>, ObjectGenericODE2 gets <code class="docutils literal notranslate"><span class="pre">q</span></code>. The names
+follow Exudyn’s (<code class="docutils literal notranslate"><span class="pre">notation.md</span></code>): <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code> is <span class="math notranslate nohighlight">\(\fv\)</span>, <code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS</span></code> <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp\zv\)</span>,
+<code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHS</span></code> <span class="math notranslate nohighlight">\(\Mm\ddot\qv - \fv\)</span>; <code class="docutils literal notranslate"><span class="pre">SystemResidual</span></code> has the ODE2 rows as LHS minus RHS and the ODE1 rows as
+<span class="math notranslate nohighlight">\(\gv - \dot\yv - \Cm_{\yv}\tp\zv\)</span>, as <code class="docutils literal notranslate"><span class="pre">CSolverImplicitSecondOrder</span></code> computes them (#3155, #3156).</p>
+</section>
+<section id="what-is-assembled">
+<span id="2-what-is-assembled"></span><h2>2. What is assembled<a class="headerlink" href="#what-is-assembled" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>how</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ObjectGenericODE2 with constant matrices and symbolic mass and force functions</p></td>
+<td><p>directly (#3110)</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectUserBody</p></td>
+<td><p>its mass matrix and force recordings in its coordinates; the points by its position recording (#3110)</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectConnectorUser with a symbolic forceUserFunction of its marker states</p></td>
+<td><p>on position markers of point nodes and of the ground (#3121), on MarkerBodyPosition and MarkerBodyRigid of user bodies and of the ground, with the rotations if it requests Orientation (#3129), and on MarkerBodyUser with symbolic user functions (#3515): the marker states by the recorded position, rotation and Jacobian functions of the body or of the MarkerBodyUser - whose functions get no local position (<code class="docutils literal notranslate"><span class="pre">_MarkerArguments</span></code>, <code class="docutils literal notranslate"><span class="pre">_ArgumentPosition</span></code>) and whose parameters have no bindings -, the forces by <span class="math notranslate nohighlight">\(\Jm_{pos}\tp\fv + \Jm_{rot}\tp\mv\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectJointUser</p></td>
+<td><p>the constraint recording with the marker states, <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp\zv\)</span> by the Jacobian recording and the marker Jacobians (#3141); in the exact Jacobian the columns of the multipliers are this matrix (<code class="docutils literal notranslate"><span class="pre">_JointReactionMatrix</span></code>), not the transposed derivative of the constraint equations, from which it differs along the Euler parameters, where the marker Jacobians are G-projected (#3516)</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectGenericODE1 with a symbolic rhsUserFunction, LoadCoordinate on it</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ODE1RHS</span></code> <span class="math notranslate nohighlight">\(\Am\yv + \fv + \fv_{user}(\yv, t)\)</span>, <code class="docutils literal notranslate"><span class="pre">ODE1Jacobian</span></code> exact (#3144)</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectGenericDAE</p></td>
+<td><p>its own kind: the forces in <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code>, which then needs <span class="math notranslate nohighlight">\(\yv\)</span>, the ODE1 rows, the constraints and the reaction terms <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp\zv\)</span>, <span class="math notranslate nohighlight">\(\Cm_{\yv}\tp\zv\)</span> (#3190)</p></td>
+</tr>
+<tr class="row-even"><td><p>data coordinates of ObjectConnectorUser and ObjectGenericDAE</p></td>
+<td><p>their post-Newton recordings, <code class="docutils literal notranslate"><span class="pre">PostNewton</span></code> (#3196)</p></td>
+</tr>
+<tr class="row-odd"><td><p>LoadForceVector, LoadTorqueVector, LoadCoordinate, LoadMassProportional</p></td>
+<td><p>constant or by a symbolic user function of the time, on node markers at their LTG indices, on body markers of a user body by <span class="math notranslate nohighlight">\(\Jm\tp\vv\)</span> of its recordings, <code class="docutils literal notranslate"><span class="pre">bodyFixed</span></code> rotated by its rotation recording (#3118); the force and torque also on a MarkerBodyUser by its recorded Jacobians (#3515)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-composed-system-and-the-equations">
+<span id="3-the-composed-system-and-the-equations"></span><h2>3. The composed system and the equations<a class="headerlink" href="#the-composed-system-and-the-equations" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Equations(format)</span></code> composes the system: the code of each recording in the format ‘symbolic’ of codeExport, called
+with exudyn.symbolic arguments, records the graph again with the arguments replaced (#3130) - in the format ‘sympy’
+with sympy symbols. The connectors are composed with the marker kinematics of their bodies (<code class="docutils literal notranslate"><span class="pre">_MarkerData</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_MarkerState</span></code>), the loads added. <code class="docutils literal notranslate"><span class="pre">SystemVariables(system)</span></code> is a <code class="docutils literal notranslate"><span class="pre">VariableSet</span></code> of <code class="docutils literal notranslate"><span class="pre">q</span></code>, <code class="docutils literal notranslate"><span class="pre">q_t</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">y_t</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code> and <code class="docutils literal notranslate"><span class="pre">t</span></code>,
+with the marker states as expressions of them (<code class="docutils literal notranslate"><span class="pre">MarkerPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerVelocity</span></code>, …) and <code class="docutils literal notranslate"><span class="pre">Function(result)</span></code>
+(#3151). <code class="docutils literal notranslate"><span class="pre">GetFlatProgram(format,</span> <span class="pre">results)</span></code> writes what is asked for (#3132, #3146).</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">composeSystem=True</span></code>, the default, the forces of <code class="docutils literal notranslate"><span class="pre">Equations()</span></code> and the nonzero entries of its mass matrix are
+recorded once each as functions of the signature of ObjectGenericODE2 and evaluated by one flat program each (#3131).
+Measured on a chain of 3 rigid bodies with 18 connectors and 4 loads: object by object about 120 calls of <code class="docutils literal notranslate"><span class="pre">Evaluate</span></code>,
+0.59 ms per force evaluation, as each call costs about 3 us; composed, the forces 14 us (1591 operations), the mass
+matrix 4.5 us; Exudyn’s <code class="docutils literal notranslate"><span class="pre">ComputeODE2RHS</span></code> with the same user items 88 us. The mass matrix of up to 200 coordinates is
+decomposed dense, as forming the sparse matrix cost more than the evaluation.</p>
+<p><strong>The parameters</strong> (#3152, #3159): the parameters of the user items may be expressions of named variables of
+<code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code> (#3208), kept per item in the <code class="docutils literal notranslate"><span class="pre">ParameterBindings</span></code> of <code class="docutils literal notranslate"><span class="pre">UserItemCreator</span></code>. <code class="docutils literal notranslate"><span class="pre">Equations()</span></code> passes
+for each item its list of expressions and numbers as <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead of the numbers, so that the equations carry
+the variables, and its <code class="docutils literal notranslate"><span class="pre">'parameters'</span></code> lists them. The recordings of the evaluation - the composed system and the
+functions of the connectors, joints and ObjectGenericDAE constraints for their Jacobians - take the values of the
+parameters as their last input <code class="docutils literal notranslate"><span class="pre">p</span></code> (<code class="docutils literal notranslate"><span class="pre">_ParameterBackend</span></code>): the bound expressions are written in the components of <code class="docutils literal notranslate"><span class="pre">p</span></code>
+by one <code class="docutils literal notranslate"><span class="pre">esym.Function</span></code> of the bindings in the named variables, called with <code class="docutils literal notranslate"><span class="pre">p[k]</span></code> as arguments. So <code class="docutils literal notranslate"><span class="pre">SetParameterValues</span></code>
+sets the variables, writes the numbers into the items (<code class="docutils literal notranslate"><span class="pre">ParameterBindings.Apply</span></code>) and into the tables the system keeps
+for the evaluation item by item, and records nothing - 0.04 ms against 6 ms of building the system for
+symbolicParameterJacobianTest.py -; <code class="docutils literal notranslate"><span class="pre">ODE2RHSParameterJacobian</span></code> and <code class="docutils literal notranslate"><span class="pre">MassMatrixParameterJacobian</span></code> are one
+<code class="docutils literal notranslate"><span class="pre">EvaluateJacobian('p',</span> <span class="pre">...)</span></code> of the composed recordings. The algebraic equations have no derivative by <code class="docutils literal notranslate"><span class="pre">p</span></code>. The recording of a kind stays one recording with <code class="docutils literal notranslate"><span class="pre">parameters</span></code> as its argument, so one serves all items
+of the kind in C++. <code class="docutils literal notranslate"><span class="pre">RigidBodyInertia</span></code> keeps symbolic values as numpy arrays of <code class="docutils literal notranslate"><span class="pre">esym.Real</span></code> components (<code class="docutils literal notranslate"><span class="pre">_InertiaArray</span></code>),
+and forms its products component by component (<code class="docutils literal notranslate"><span class="pre">_Scaled</span></code>, <code class="docutils literal notranslate"><span class="pre">_ParallelAxis</span></code>), as an operation of a number array with an
+<code class="docutils literal notranslate"><span class="pre">esym.Real</span></code> would give an <code class="docutils literal notranslate"><span class="pre">esym.Matrix</span></code>; its checks and its drawing use the present values (<code class="docutils literal notranslate"><span class="pre">_Numbers</span></code>).</p>
+</section>
+<section id="the-jacobians">
+<span id="4-the-jacobians"></span><h2>4. The Jacobians<a class="headerlink" href="#the-jacobians" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHSJacobian</span></code> takes the one-pass derivative of the recordings (<code class="docutils literal notranslate"><span class="pre">EvaluateJacobian</span></code>, symbolic.md): of the two
+composed recordings up to 200 coordinates, else object by object, <span class="math notranslate nohighlight">\(\partial(\Mm\ddot\qv)/\partial\qv\)</span> from the derivative
+of the mass matrix - a term Exudyn’s solvers leave out, so the Newton iterates differ, not the solution (#3228).
+<code class="docutils literal notranslate"><span class="pre">SystemJacobian</span></code> is exact: the connectors and joints by one <code class="docutils literal notranslate"><span class="pre">esym.Function</span></code> each of their generalized forces, or of
+their constraints and reaction forces, in the coordinates of the bodies of their markers (<code class="docutils literal notranslate"><span class="pre">_ItemFunction</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_ConnectorJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">_JointJacobian</span></code>, #3166, #3169) - 0.49 ms per evaluation on symbolicSystemItemJacobiansTest.py
+(4 rigid bodies, 2 mass points, 5 joints, 4 connectors) instead of 2.8 ms of the chain rule written by hand it
+replaced, after 14.5 ms for building the functions -; the ODE1 block by <code class="docutils literal notranslate"><span class="pre">ODE1Jacobian</span></code>. <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code> has
+central differences, for a system without derivatives of its own, never for a constraint (#3101).
+<code class="docutils literal notranslate"><span class="pre">esym.Jacobian</span></code> gives the derivative as new expressions (#3163), for an exported Jacobian.</p>
+</section>
+<section id="one-interface-for-every-solver">
+<span id="5-one-interface-for-every-solver"></span><h2>5. One interface for every solver<a class="headerlink" href="#one-interface-for-every-solver" title="Link to this heading"></a></h2>
+<p>The solvers work on the equations, not on mbs and not on the recordings, so that the same solver runs a
+SymbolicSystem, an exported system or one written by hand (<code class="docutils literal notranslate"><span class="pre">NumpySystem</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>member</p></th>
+<th class="head"><p>what</p></th>
+<th class="head"><p>in the base class</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nODE2</span></code>, <code class="docutils literal notranslate"><span class="pre">nODE1</span></code>, <code class="docutils literal notranslate"><span class="pre">nAE</span></code></p></td>
+<td><p>the numbers of coordinates</p></td>
+<td><p>set by the derived class</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InitialState()</span></code>, <code class="docutils literal notranslate"><span class="pre">InitialStateODE1()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(q0,</span> <span class="pre">q_t0)</span></code>, <code class="docutils literal notranslate"><span class="pre">y0</span></code></p></td>
+<td><p>zeros</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ODE2RHS(q,</span> <span class="pre">q_t,</span> <span class="pre">t,</span> <span class="pre">y)</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE1RHS(q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">t)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\fv\)</span>, <span class="math notranslate nohighlight">\(\gv\)</span></p></td>
+<td><p>the derived class</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MassMatrixTriplets</span></code>, <code class="docutils literal notranslate"><span class="pre">MassMatrix(...,</span> <span class="pre">sparse)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Mm\)</span></p></td>
+<td><p>from the triplets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MassMatrixBlocks(q,</span> <span class="pre">q_t,</span> <span class="pre">t)</span></code></p></td>
+<td><p>the mass matrices of the bodies with their LTG tables, for the inverse per body</p></td>
+<td><p>one block of all coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IsMassMatrixConstant()</span></code></p></td>
+<td><p>True: factored once</p></td>
+<td><p>False</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AlgebraicEquations</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE1ReactionTermsLHS</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\cv\)</span>, <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp\zv\)</span>, <span class="math notranslate nohighlight">\(\Cm_{\yv}\tp\zv\)</span></p></td>
+<td><p>zero</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHS</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHSJacobian</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv\)</span> and its combined Jacobian</p></td>
+<td><p>from the above, central differences</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SystemResidual</span></code>, <code class="docutils literal notranslate"><span class="pre">SystemJacobian</span></code></p></td>
+<td><p>all rows, by the columns of the Newton unknowns</p></td>
+<td><p>the ODE2 block as above, the rest by differences</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InitialStateData</span></code>, <code class="docutils literal notranslate"><span class="pre">PostNewton</span></code></p></td>
+<td><p>the data coordinates and their post-Newton step</p></td>
+<td><p>none</p></td>
+</tr>
+</tbody>
+</table>
+<p>A solver returns a dict with <code class="docutils literal notranslate"><span class="pre">'time'</span></code>, <code class="docutils literal notranslate"><span class="pre">'q'</span></code>, <code class="docutils literal notranslate"><span class="pre">'q_t'</span></code>, <code class="docutils literal notranslate"><span class="pre">'q_tt'</span></code> (and <code class="docutils literal notranslate"><span class="pre">'y'</span></code>, <code class="docutils literal notranslate"><span class="pre">'y_t'</span></code>, <code class="docutils literal notranslate"><span class="pre">'z'</span></code>) at the steps of
+<code class="docutils literal notranslate"><span class="pre">solution.file.writePeriod</span></code> and the statistics.</p>
+</section>
+<section id="the-solvers">
+<span id="6-the-solvers"></span><h2>6. The solvers<a class="headerlink" href="#the-solvers" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>SolveExplicit</strong> (#3112): explicit Euler, RK44 and velocity Verlet as <code class="docutils literal notranslate"><span class="pre">CSolverExplicit</span></code> computes them, on
+<span class="math notranslate nohighlight">\([\qv, \dot\qv]\)</span>; the ODE1 coordinates in the stages of Euler and RK44; algebraic equations refused. The
+accelerations by the inverse per body with <code class="docutils literal notranslate"><span class="pre">explicit.computeMassMatrixInversePerBody</span></code> - one batched inversion per
+kind of the stacks of <code class="docutils literal notranslate"><span class="pre">MassMatrixBlocks</span></code>, checked that no two blocks share a coordinate -, otherwise by
+<code class="docutils literal notranslate"><span class="pre">scipy.sparse.linalg.splu</span></code>, once for a constant mass matrix. The inverse per body is the form a GPU takes.</p></li>
+<li><p><strong>SolveGeneralizedAlpha</strong> (#3126, #3134): the generalized-alpha method of Arnold and Bruls and Newmark’s method as
+<code class="docutils literal notranslate"><span class="pre">CSolverImplicitSecondOrder</span></code>: the predictor, Newton with <span class="math notranslate nohighlight">\(\Jm = \beta'\Mm + \gamma'\Dm + \Km\)</span>, the ODE1 coordinates by
+the trapezoidal rule, index-3 constraints with the scaling of Exudyn (ODE2 rows times <span class="math notranslate nohighlight">\(\beta h^2\)</span>, the algebraic
+columns divided by it), the initial accelerations of <span class="math notranslate nohighlight">\([\Mm\;\Cm_{\qv}\tp; \Cm_{\qv}\;\Null]\)</span>, the convergence as
+<code class="docutils literal notranslate"><span class="pre">CSolverBase::Newton</span></code>; a Newton iteration that does not converge raises. <code class="docutils literal notranslate"><span class="pre">useIndex2Constraints</span></code> is refused.</p></li>
+<li><p>Both read <code class="docutils literal notranslate"><span class="pre">SimulationSettings</span></code>, and with <code class="docutils literal notranslate"><span class="pre">adaptiveStep</span></code> a step rejected by the post-Newton step is repeated with a
+smaller step, which grows again as in <code class="docutils literal notranslate"><span class="pre">CSolverBase::SolveSteps</span></code> (#3220).</p></li>
+</ul>
+<p>Measured: the explicit solvers on a net of 4 x 4 mass points equal <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code> to 2.6e-14 relative (the same
+formulas), 200 steps of RK44 0.29 s on the symbolic system, 0.12 s as <code class="docutils literal notranslate"><span class="pre">NumpySystem</span></code>, 0.02 s in <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code>;
+generalized-alpha equal to <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code> to the Newton tolerance; with joints (symbolicSystemJointsTest.py, 33
+unknowns) 0.44 s against 0.059 s of SolveDynamic.</p>
+</section>
+<section id="the-export">
+<span id="7-the-export"></span><h2>7. The export<a class="headerlink" href="#the-export" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SymbolicSystem.Export</span></code> calls <code class="docutils literal notranslate"><span class="pre">ExportSystem</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn/symbolics/systemExport.py</span></code> (#3520), which writes the equations
+in the <strong>composed form</strong>: one function of all requested results of <code class="docutils literal notranslate"><span class="pre">Equations()</span></code>, unrolled over all objects, so that
+the results share their intermediate values. What a user writes and runs is in the manual, <em>Export of the equations</em>.</p>
+<ul class="simple">
+<li><p><strong>The program.</strong> <code class="docutils literal notranslate"><span class="pre">Equations()</span></code> in the variables <code class="docutils literal notranslate"><span class="pre">q</span></code>, <code class="docutils literal notranslate"><span class="pre">q_t</span></code>, <code class="docutils literal notranslate"><span class="pre">t</span></code> (and <code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> where the results need them) and the
+parameters <code class="docutils literal notranslate"><span class="pre">p</span></code>; <code class="docutils literal notranslate"><span class="pre">codeExport.Scalarize</span></code> turns its flat program into scalar operations, each computed once, with the
+zeros of the matrices found, and <code class="docutils literal notranslate"><span class="pre">codeExport.WriteScalarProgram</span></code> writes them (#3523): in C++ a function template on
+the number type - so that an automatic differentiation type of the user differentiates it - and
+<code class="docutils literal notranslate"><span class="pre">name_&lt;results&gt;_double</span></code> with C linkage, of the standard library only; in numpy the vector code of
+<code class="docutils literal notranslate"><span class="pre">GetFlatProgram(format='numpy')</span></code> instead. A matrix is written as the values of its pattern; the header lists the
+pattern as entries row by row (a list of coordinates).</p></li>
+<li><p><strong>The Jacobians</strong> <code class="docutils literal notranslate"><span class="pre">jacobians=[('ODE2RHS',</span> <span class="pre">'q'),</span> <span class="pre">('ODE2RHS',</span> <span class="pre">'q_t')]</span></code>: <code class="docutils literal notranslate"><span class="pre">esym.Jacobian</span></code> of the force recordings, a
+second function of the same arguments; <strong>the outputs</strong>: a third function, expressions of the <code class="docutils literal notranslate"><span class="pre">SystemVariables</span></code> the
+equations are taken in, a <code class="docutils literal notranslate"><span class="pre">SensorMarker</span></code> of Position, Velocity, RotationMatrix or AngularVelocity converted to the
+expression of its marker, other sensors refused with their number.</p></li>
+<li><p><strong>The files</strong>: <code class="docutils literal notranslate"><span class="pre">name.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">name.h</span></code> (sizes, initial state, reference coordinates, the parameter names and values,
+the patterns, the declarations), <code class="docutils literal notranslate"><span class="pre">name.json</span></code> (the description <code class="docutils literal notranslate"><span class="pre">CompiledSystem</span></code> reads: sizes, patterns, the order of
+arguments and parameters, the Euler parameter nodes), optionally <code class="docutils literal notranslate"><span class="pre">nameDriver.cpp</span></code>; or <code class="docutils literal notranslate"><span class="pre">name.py</span></code> and <code class="docutils literal notranslate"><span class="pre">name.json</span></code>.</p></li>
+<li><p><strong>The steps in the generated C++</strong>, for a system of ODE2 coordinates whose only algebraic equations are those of
+nodes with Euler parameters and the results <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code> and <code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: <code class="docutils literal notranslate"><span class="pre">name_Accelerations</span></code> solves
+<span class="math notranslate nohighlight">\([\Mm\; \Cm\tp; \Cm\; \Null][\av; \zv] = [\fv; -2\dot{\mathbf{p}}\tp\dot{\mathbf{p}}]\)</span>, <span class="math notranslate nohighlight">\(\Cm = 2\mathbf{p}\tp\)</span>, by
+Gauss elimination with partial pivoting of the dense matrix; <code class="docutils literal notranslate"><span class="pre">name_Project</span></code> normalizes the Euler parameters and
+projects their velocities after a step; <code class="docutils literal notranslate"><span class="pre">name_StepExplicitEuler</span></code>, <code class="docutils literal notranslate"><span class="pre">name_StepRK4</span></code>, <code class="docutils literal notranslate"><span class="pre">name_Simulate</span></code>; with both
+Jacobians <code class="docutils literal notranslate"><span class="pre">name_StepGeneralizedAlpha</span></code> and <code class="docutils literal notranslate"><span class="pre">name_SimulateGeneralizedAlpha</span></code>: the predictor, Newton’s method with the
+residual and the scaling of <code class="docutils literal notranslate"><span class="pre">SolveGeneralizedAlpha</span></code>, the derivative of <span class="math notranslate nohighlight">\(\Mm(\qv)\ddot\qv\)</span> by <span class="math notranslate nohighlight">\(\qv\)</span> left out, the
+Euler parameters by their constraint with multipliers. <code class="docutils literal notranslate"><span class="pre">Equations()</span></code> has no constraint of the Euler parameters:
+their normalization belongs to the integrator, which is exported with them. A system with data coordinates is
+refused.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">CompileExport</span></code></strong> uses the compiler setuptools finds (<code class="docutils literal notranslate"><span class="pre">setuptools._distutils.ccompiler.new_compiler</span></code> with
+<code class="docutils literal notranslate"><span class="pre">customize_compiler</span></code>: MSVC with <code class="docutils literal notranslate"><span class="pre">/O2</span> <span class="pre">/EHsc</span></code>, gcc and clang with <code class="docutils literal notranslate"><span class="pre">-O2</span> <span class="pre">-fPIC</span></code> and the C++ runtime named), so <code class="docutils literal notranslate"><span class="pre">exudyn</span></code>
+adds no dependency; where no compiler is found, the message of setuptools. A library loaded by the process cannot be
+linked again (on Windows the linker exit code 1104): a changed export is compiled under another name or directory.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">CompiledSystem(files)</span></code></strong> is a <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code>: the C++ export through ctypes, the numpy export by its file;
+one call computes all results, kept for the next call at the same state; the algebraic equation
+<span class="math notranslate nohighlight">\(\mathbf{p}\tp\mathbf{p} - 1 = 0\)</span> of a node with Euler parameters and its reaction <span class="math notranslate nohighlight">\(2\mathbf{p}z\)</span> are added in Python,
+as in <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>; <code class="docutils literal notranslate"><span class="pre">Simulate</span></code> calls <code class="docutils literal notranslate"><span class="pre">name_Simulate</span></code> or <code class="docutils literal notranslate"><span class="pre">name_SimulateGeneralizedAlpha</span></code>.</p></li>
+</ul>
+<p><strong>Measured</strong> (MSVC <code class="docutils literal notranslate"><span class="pre">/O2</span></code>; the Staubli TX2-90L, 6 coordinates, and ANYmal, 19 coordinates with a floating base on Euler
+parameters):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>TX2-90L</p></th>
+<th class="head"><p>ANYmal</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>scalar operations of f and M; of f, M and both Jacobians</p></td>
+<td><p>1305; 7669</p></td>
+<td><p>5071; 43312</p></td>
+</tr>
+<tr class="row-odd"><td><p>f and M, compiled</p></td>
+<td><p>0.105 us</p></td>
+<td><p>0.71 us</p></td>
+</tr>
+<tr class="row-even"><td><p>f and M, <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code> (the C++ flat program); <code class="docutils literal notranslate"><span class="pre">GetFlatProgram(format='numpy')</span></code></p></td>
+<td><p>15 us; 52 us</p></td>
+<td><p>40 us; 205 us</p></td>
+</tr>
+<tr class="row-odd"><td><p>f and M of the native <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code></p></td>
+<td><p>1.2 us</p></td>
+<td><p>3.7 us</p></td>
+</tr>
+<tr class="row-even"><td><p>RK44 per step: <code class="docutils literal notranslate"><span class="pre">compiled.Simulate</span></code>; native <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code></p></td>
+<td><p>2.2 us; 5.8 us</p></td>
+<td><p>12.8 us; 25 us</p></td>
+</tr>
+<tr class="row-odd"><td><p>generalized-alpha, 1000 steps: <code class="docutils literal notranslate"><span class="pre">compiled.Simulate</span></code>; native</p></td>
+<td><p>2.4 ms; 9 ms</p></td>
+<td><p>32.7 ms; 49 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>difference to the Python solvers on the <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code></p></td>
+<td><p>below 1e-15</p></td>
+<td><p>below 3e-14</p></td>
+</tr>
+</tbody>
+</table>
+<p>The compiled f and M are 60 to 140 times faster than the <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code> and 5 to 11 times faster than the native
+item: no loops over links, no virtual calls, no temporary vectors, the constants of the model folded in. The values are
+those of Exudyn to round-off, as the same operations run in the same order, only the scalarized matrix products sum in
+another. The symbolic Jacobian of a recursive tree is large - for ANYmal 8 times the operations of f and M, and slower
+per operation, as 2 MB of code leave the instruction cache -, which is why the compiled implicit step of ANYmal gains
+less than its explicit step; the dense elimination of <span class="math notranslate nohighlight">\([\Mm\; \Cm\tp; \Cm\; \Null]\)</span> per stage costs most of ANYmal’s
+explicit step. An export compiles in about 2 s.</p>
+</section>
+<section id="decisions">
+<span id="8-decisions"></span><h2>8. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The residual for the implicit solvers and the sparse mass matrix, both available; exudyn.symbolic first, other
+formats by the export, Numba and CUDA for the GPU (#3137) (maintainer 2026-10-26).</p></li>
+<li><p>The system is extracted from mbs and reuses its data; a state goes back into mbs, only the solve is new.</p></li>
+<li><p>What exudyn.symbolic lacks is added there, not worked around in <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>.</p></li>
+<li><p>One base class for every system, on which the solvers work without distinguishing the kinds of systems.</p></li>
+<li><p>Model and solvers in <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics</span></code>, not in systemUtilities.py: they work on a <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code>, not on mbs.</p></li>
+<li><p>Items that couple the coordinates of several nodes inside mbs are ObjectGenericDAE, whose node lists give the LTG
+map, so that the Jacobian sees the coupling; system coordinates read from mbs inside an item (hidden from the LTG
+map) are not offered.</p></li>
+<li><p>The parameters are bound in the symbolic layer, where the user items are created; MainSystem and the C++ items stay
+numeric, while the named variables belong to the model, <code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code> (#3159, #3208). Bindings stored by
+the Add and Modify functions of MainSystem, or symbolic values held by the C++ items, are not done: MainSystem does
+not know the symbolic layer, and the C++ evaluation needs the numbers anyway.</p></li>
+<li><p>What else is to be symbolic - loads, markers, the matrices of the generic objects, the frames of joints and
+connectors - becomes a user item when it is needed, its values its parameters; no other ways for them (maintainer
+2026-11-02, 2026-11-03).</p></li>
+<li><p>No forward sensitivities of the solution in the Python solvers: beside adjoint methods, central differences of whole
+simulations are simpler and not much slower; the derivatives of the equations by the parameters are there for them
+(maintainer 2026-11-03).</p></li>
+<li><p>The export in the composed form first, one function of all results unrolled over the objects, for systems of few,
+different objects (robots, vehicles, mechanisms); the form per kind - a function per kind, the LTG and parameter
+tables and the scatter, the CPU reference of the GPU stages - with the same writer (#3524).</p></li>
+<li><p>The named parameters are inputs <code class="docutils literal notranslate"><span class="pre">p</span></code> of the exported functions, <code class="docutils literal notranslate"><span class="pre">parameters='numbers'</span></code> for a fixed model; both the
+template for a user’s automatic differentiation and <code class="docutils literal notranslate"><span class="pre">jacobians=</span></code> for symbolic Jacobians where they are small;
+<code class="docutils literal notranslate"><span class="pre">SensorMarker</span></code> converted, other sensors refused; the numpy export keeps the vector code of <code class="docutils literal notranslate"><span class="pre">GetFlatProgram</span></code>, the
+scalar Python form is the one for Numba; compiling is the user’s step, with <code class="docutils literal notranslate"><span class="pre">CompileExport</span></code> on the compiler of
+setuptools as a helper (maintainer 2026-11-15).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolic.html" class="btn btn-neutral float-left" title="exudyn.symbolic: how it works inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="userFunctions.html" class="btn btn-neutral float-right" title="User functions: the C++/Python boundary" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

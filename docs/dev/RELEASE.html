@@ -1,0 +1,416 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Releasing Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Manual GUI check before a release" href="GUI_MANUAL_CHECK.html" />
+    <link rel="prev" title="Development workflow" href="WORKFLOW.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Releasing Exudyn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DEVELOPMENT.html#repository-layout">Repository layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="DEVELOPMENT.html">Development and release workflow</a></li>
+      <li class="breadcrumb-item active">Releasing Exudyn</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/dev/RELEASE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-dev-release">
+<span id="releasing-exudyn"></span><h1>Releasing Exudyn<a class="headerlink" href="#sec-dev-release" title="Link to this heading"></a></h1>
+<p>How a version goes from <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code> to GitHub, PyPI and the documentation: the branches and what starts what,
+the commands in order, a rehearsal on GitHub before anything is published, and the traps. Versioning and the
+two modes are in <a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §3, the remotes in §4.</p>
+<section id="what-starts-what">
+<h2>What starts what<a class="headerlink" href="#what-starts-what" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>what</p></th>
+<th class="head"><p>where</p></th>
+<th class="head"><p>started by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>development</p></td>
+<td><p>branch <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>, on the internal GitLab (<code class="docutils literal notranslate"><span class="pre">origin</span></code>)</p></td>
+<td><p>every day</p></td>
+</tr>
+<tr class="row-odd"><td><p>releases</p></td>
+<td><p>branch <code class="docutils literal notranslate"><span class="pre">master</span></code>, on GitHub (<code class="docutils literal notranslate"><span class="pre">github</span></code>) <strong>and</strong> GitLab (<code class="docutils literal notranslate"><span class="pre">origin</span></code>)</p></td>
+<td><p>a release only; always a fast-forward to the release commit</p></td>
+</tr>
+<tr class="row-even"><td><p>release tag</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> on the release commit, on both remotes</p></td>
+<td><p>the maintainer, <strong>after</strong> GitHub CI is green</p></td>
+</tr>
+<tr class="row-odd"><td><p>GitHub CI <code class="docutils literal notranslate"><span class="pre">wheels.yml</span></code></p></td>
+<td><p>24 jobs: Windows, Linux x86-64, Linux ARM, macOS (universal2), Python 3.10-3.15 each; cibuildwheel builds and runs the test suite with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>; the artifact <code class="docutils literal notranslate"><span class="pre">merged-wheels</span></code> holds all wheels</p></td>
+<td><p>a push to <code class="docutils literal notranslate"><span class="pre">master</span></code>, a pull request, or <em>Run workflow</em> - <strong>not</strong> a tag</p></td>
+</tr>
+<tr class="row-even"><td><p>GitHub Pages <code class="docutils literal notranslate"><span class="pre">documentation.yaml</span></code></p></td>
+<td><p>the HTML documentation on jgerstmayr.github.io</p></td>
+<td><p>a push to <code class="docutils literal notranslate"><span class="pre">master</span></code>, or <em>Run workflow</em></p></td>
+</tr>
+<tr class="row-odd"><td><p>GitHub CI <code class="docutils literal notranslate"><span class="pre">contribution.yml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/checkIssues.py</span> <span class="pre">--contribution</span></code> against the base branch: no numbered issue and no version file changed (#3084)</p></td>
+<td><p>a pull request from a fork</p></td>
+</tr>
+<tr class="row-even"><td><p>Read the Docs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">latest</span></code> from <code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
+<td><p>a push to <code class="docutils literal notranslate"><span class="pre">master</span></code>; other branches and tags only as configured in the Read the Docs project (<em>Versions</em>, <em>Automation rules</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>GitLab CI <code class="docutils literal notranslate"><span class="pre">.gitlab-ci.yml</span></code></p></td>
+<td><p>Linux x86-64 wheels and tests</p></td>
+<td><p>a tag, the schedule, or <em>Run pipeline</em> - <strong>not</strong> a branch push</p></td>
+</tr>
+<tr class="row-even"><td><p>PyPI</p></td>
+<td><p>the wheels, uploaded with twine</p></td>
+<td><p>the maintainer</p></td>
+</tr>
+</tbody>
+</table>
+<p>The micro version counts resolved issues, so every fix made during a release moves the version. A tag that
+was never pushed is deleted and made again; <code class="docutils literal notranslate"><span class="pre">master</span></code> only ever moves forward, so no step needs a force push.</p>
+<p><strong>GitHub Actions</strong> must be allowed to run the actions of the workflows: <em>Settings → Actions → General</em>,
+either all actions, or the actions created by GitHub plus <code class="docutils literal notranslate"><span class="pre">JamesIves/github-pages-deploy-action&#64;*</span></code>. An
+allow-list of the account’s own actions only blocks <code class="docutils literal notranslate"><span class="pre">actions/checkout</span></code>, and every job fails at once.</p>
+</section>
+<section id="the-release-step-by-step">
+<h2>The release, step by step<a class="headerlink" href="#the-release-step-by-step" title="Link to this heading"></a></h2>
+<p>From the repository root, in PowerShell with <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code> active. Only the lines with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">push</span></code> and the
+upload touch a remote; each push to GitHub needs the 2FA.</p>
+<section id="prepare">
+<span id="1-prepare"></span><h3>1. Prepare<a class="headerlink" href="#prepare" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p>All issues of the release resolved, the working tree clean, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span></code> green.</p></li>
+<li><p>The release version - a decision of the maintainer (<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md">CLAUDE.md</a>, <em>Ask before</em>):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-release</span>
+<span class="n">exudev</span> <span class="n">issue</span> <span class="n">bump</span> <span class="p">-</span><span class="n">-minor</span>
+</pre></div>
+</div>
+<p>Regenerate, the four gates, commit.</p>
+</li>
+<li><p><strong>Rehearse on GitHub</strong> from that commit, see <a class="reference internal" href="#rehearse-on-github"><span class="std std-ref">below</span></a>. It runs the 24 wheel jobs before
+anything is tagged or published. With its wheels, the manual check of the render window and the dialogs on
+Windows, Ubuntu and macOS, <a class="reference internal" href="GUI_MANUAL_CHECK.html#sec-dev-guimanualcheck"><span class="std std-ref">Manual GUI check before a release</span></a>.</p></li>
+</ol>
+</section>
+<section id="build-and-tag">
+<span id="2-build-and-tag"></span><h3>2. Build and tag<a class="headerlink" href="#build-and-tag" title="Link to this heading"></a></h3>
+<ol class="arabic" start="4">
+<li><p>The release notes - three lines that point to the revisions chapter and to the issues resolved since the last
+published version, no details and no summary (#2924) - and the pdf of the documentation:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">docs</span> <span class="p">-</span><span class="n">-pdf</span>
+<span class="n">python</span> <span class="n">-c</span> <span class="s2">"import sys; sys.path[:0]=['tools/exudev','tools']; import commands; commands.WriteReleaseNotes()"</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">--tag</span></code> does this too, together with the local build of every Windows wheel, both test
+suites per version, the performance tests, the examples and the Linux wheels in Docker. It is the local
+check of a release; the published wheels are the ones of GitHub CI, which builds and tests all four
+platforms from the tagged commit.</p>
+</li>
+<li><p>The tag, with the release notes as its message:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">tag</span> <span class="n">-a</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span> <span class="o">-F</span> <span class="n">dist</span><span class="p">/</span><span class="n">RELEASE_NOTES</span><span class="p">.</span><span class="nb">md</span>
+<span class="n">git</span> <span class="n">show</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span> <span class="p">-</span><span class="n">-no-patch</span>
+</pre></div>
+</div>
+<p>If <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">--tag</span></code> stops with “the working tree is dirty” because the build rewrote
+<code class="docutils literal notranslate"><span class="pre">python/exudyn/__init__.pyi</span></code> and <code class="docutils literal notranslate"><span class="pre">symbolic.pyi</span></code> (only their line endings; #2915), restore them with
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">--</span> <span class="pre">python/exudyn/__init__.pyi</span> <span class="pre">python/exudyn/symbolic.pyi</span></code> and tag by hand.</p>
+</li>
+</ol>
+</section>
+<section id="push-master-without-the-tag">
+<span id="3-push-master-without-the-tag"></span><h3>3. Push master, without the tag<a class="headerlink" href="#push-master-without-the-tag" title="Link to this heading"></a></h3>
+<ol class="arabic" start="6">
+<li><p>Move <code class="docutils literal notranslate"><span class="pre">master</span></code> to the release commit. This is a local push: it refuses anything but a fast-forward and
+leaves the working tree alone, which <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">master</span></code> would not:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="p">.</span> <span class="s2">"vX.Y.Z^{commit}:master"</span>
+<span class="n">git</span> <span class="n">rev-parse</span> <span class="n">master</span>
+</pre></div>
+</div>
+</li>
+<li><div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="n">github</span> <span class="n">master</span>             <span class="c"># starts wheels.yml and GitHub Pages; Read the Docs builds latest</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="n">master</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="n">v2-dev</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="wait-for-green-collect-the-wheels">
+<span id="4-wait-for-green-collect-the-wheels"></span><h3>4. Wait for green, collect the wheels<a class="headerlink" href="#wait-for-green-collect-the-wheels" title="Link to this heading"></a></h3>
+<ol class="arabic" start="8">
+<li><p>All 24 jobs of <code class="docutils literal notranslate"><span class="pre">wheels</span></code> green. If one fails: its log and the test log (artifact <code class="docutils literal notranslate"><span class="pre">uploaddata-tests-*</span></code>) to
+<code class="docutils literal notranslate"><span class="pre">tmp/GitHub</span></code>, fix on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>, resolve the issue, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">tag</span> <span class="pre">-d</span> <span class="pre">vX.Y.Z</span></code> (it was never pushed), and steps 4-7
+again with the new version.</p></li>
+<li><p>Download <code class="docutils literal notranslate"><span class="pre">merged-wheels</span></code> and take the wheels of exactly this version:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Remove-Item</span> <span class="n">distPyPI</span><span class="p">\*.</span><span class="n">whl</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<span class="nb">Copy-Item</span> <span class="p">&lt;</span><span class="n">unzipped</span><span class="p">&gt;\</span><span class="n">merged-artifacts</span><span class="p">\</span><span class="n">exudyn-X</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span><span class="p">-*.</span><span class="n">whl</span> <span class="n">distPyPI</span><span class="p">\</span>
+<span class="nb">dir </span><span class="n">distPyPI</span>                       <span class="c"># 24 wheels: win_amd64, manylinux x86_64, manylinux aarch64, macosx</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">distPyPI/</span></code> is ignored by git. One source per platform; a local wheel from <code class="docutils literal notranslate"><span class="pre">dist/</span></code> is uploadable only in
+its <code class="docutils literal notranslate"><span class="pre">manylinux</span></code> and <code class="docutils literal notranslate"><span class="pre">win_amd64</span></code> forms - PyPI refuses <code class="docutils literal notranslate"><span class="pre">linux_x86_64</span></code>.</p>
+</li>
+</ol>
+</section>
+<section id="tag-pypi-github-release">
+<span id="5-tag-pypi-github-release"></span><h3>5. Tag, PyPI, GitHub release<a class="headerlink" href="#tag-pypi-github-release" title="Link to this heading"></a></h3>
+<ol class="arabic" start="10">
+<li><div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="n">github</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span>            <span class="c"># starts the GitLab tag pipeline</span>
+<span class="n">twine</span> <span class="n">check</span> <span class="n">distPyPI</span><span class="p">/*.</span><span class="n">whl</span>
+<span class="n">twine</span> <span class="n">upload</span> <span class="p">-</span><span class="n">-skip-existing</span> <span class="n">distPyPI</span><span class="p">/*.</span><span class="n">whl</span>
+</pre></div>
+</div>
+<p>twine needs version 6.1 or newer (and pkginfo 1.12 or newer): the wheels carry Metadata-Version 2.4
+(<code class="docutils literal notranslate"><span class="pre">License-Expression</span></code>, <code class="docutils literal notranslate"><span class="pre">License-File</span></code>), which an older twine reports as “unrecognized or malformed”. The
+dependency group <code class="docutils literal notranslate"><span class="pre">release</span></code> of <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> has both: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--group</span> <span class="pre">release</span></code> (pip 25.1 or newer).
+It reads the API token from <code class="docutils literal notranslate"><span class="pre">%USERPROFILE%\.pypirc</span></code> (<code class="docutils literal notranslate"><span class="pre">username</span> <span class="pre">=</span> <span class="pre">__token__</span></code>, <code class="docutils literal notranslate"><span class="pre">password</span> <span class="pre">=</span> <span class="pre">pypi-...</span></code>), or
+from <code class="docutils literal notranslate"><span class="pre">--config-file</span> <span class="pre">&lt;path&gt;</span></code>; <code class="docutils literal notranslate"><span class="pre">--verbose</span></code> shows which file and which URL it uses.</p>
+</li>
+<li><p><em>Releases → Draft a new release</em> on GitHub, from tag <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code>: the body is <code class="docutils literal notranslate"><span class="pre">dist/RELEASE_NOTES.md</span></code>, the
+attachment <code class="docutils literal notranslate"><span class="pre">dist/exudynDocumentationVX.Y.Z.pdf</span></code>.</p></li>
+<li><p>Check pypi.org/project/exudyn (description, 20 files), <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-U</span> <span class="pre">&quot;exudyn[basic]&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">info</span></code> in a fresh environment, the GitHub start page, GitHub Pages and Read the Docs.</p></li>
+</ol>
+</section>
+<section id="back-to-development">
+<span id="6-back-to-development"></span><h3>6. Back to development<a class="headerlink" href="#back-to-development" title="Link to this heading"></a></h3>
+<ol class="arabic" start="13">
+<li><div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-dev</span>
+</pre></div>
+</div>
+<p>Regenerate, the gates, commit on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>. The logs of the release go in with it
+(<code class="docutils literal notranslate"><span class="pre">python/logs/*/*X.Y.Z*</span></code>); the pre-commit hook refuses a personal path in them, written as <code class="docutils literal notranslate"><span class="pre">%USERPROFILE%</span></code>
+instead.</p>
+</li>
+<li><p>The logs of the development versions leave <code class="docutils literal notranslate"><span class="pre">python/logs</span></code> for the maintainer’s archive; old wheels leave
+<code class="docutils literal notranslate"><span class="pre">dist/</span></code>.</p></li>
+</ol>
+</section>
+</section>
+<section id="rehearse-on-github">
+<span id="id1"></span><h2>Rehearse on GitHub<a class="headerlink" href="#rehearse-on-github" title="Link to this heading"></a></h2>
+<p>A branch on GitHub runs the wheels workflow by hand, on the exact commit, and publishes nothing:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="n">github</span> <span class="n">v2-dev</span><span class="p">:</span><span class="n">release</span><span class="p">/</span><span class="n">X</span><span class="p">.</span><span class="n">Y</span>          <span class="c"># the pre-push hook lets release/* through to GitHub</span>
+</pre></div>
+</div>
+<p><em>Actions → wheels → Run workflow</em>, branch <code class="docutils literal notranslate"><span class="pre">release/X.Y</span></code>, with <em>build as a release</em> checked. Fix and push again until
+all 24 jobs are green, then</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="n">github</span> <span class="p">-</span><span class="n">-delete</span> <span class="n">release</span><span class="p">/</span><span class="n">X</span><span class="p">.</span><span class="n">Y</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A branch push starts nothing on GitHub; <em>Run workflow</em> is the only trigger.</p></li>
+<li><p>Start <strong>only <code class="docutils literal notranslate"><span class="pre">wheels</span></code></strong> there. <em>Deploy GitHub Pages</em>, started by hand on that branch, would publish its
+documentation.</p></li>
+<li><p>Read the Docs builds <code class="docutils literal notranslate"><span class="pre">master</span></code> only, unless the branch is activated as a version in the Read the Docs project.</p></li>
+<li><p><em>Build as a release</em> sets <code class="docutils literal notranslate"><span class="pre">EXUDYN_RELEASE_BUILD=1</span></code>, and <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> then builds <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> for every Python
+version, as for a release version; a development version otherwise builds it for Python 3.13 only (WORKFLOW.md §3,
+#2922). So a rehearsal can run from any commit, also before <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">mode</span> <span class="pre">--release</span></code>; run from the commit
+after it (step 2), its wheels are the release wheels if that commit becomes the release commit.</p></li>
+<li><p>The same workflow runs <strong>weekly on <code class="docutils literal notranslate"><span class="pre">master</span></code></strong> (Monday, 03:17 UTC), the last release: a red run there is a change on
+GitHub’s side - the runner image, a Python patch release, a package - and shows before the next release does.</p></li>
+<li><p>The metadata of the wheels, which PyPI shows as the project description, can be read in the rehearsal
+artifacts before anything is uploaded.</p></li>
+</ul>
+<p>A rehearsal costs one manual run and no version number. Everything it finds would otherwise be found after
+<code class="docutils literal notranslate"><span class="pre">master</span></code> is pushed, at the price of a fix, a new version and a new tag.</p>
+</section>
+<section id="traps">
+<h2>Traps<a class="headerlink" href="#traps" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>trap</p></th>
+<th class="head"><p>what to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GitHub shows <code class="docutils literal notranslate"><span class="pre">README.md</span></code> before <code class="docutils literal notranslate"><span class="pre">README.rst</span></code></p></td>
+<td><p>there is no <code class="docutils literal notranslate"><span class="pre">README.md</span></code> in the repository root; <code class="docutils literal notranslate"><span class="pre">README.rst</span></code> is the landing page of GitHub and Read the Docs</p></td>
+</tr>
+<tr class="row-odd"><td><p>the PyPI description is the inline text of <code class="docutils literal notranslate"><span class="pre">[project.readme]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, part of every wheel</p></td>
+<td><p>check it, and its links, before the wheels are built - a wrong text needs a new version</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> exists only on x86-64 Windows and Linux (no macOS, no Linux ARM)</p></td>
+<td><p>its compiler options are x86-64 ones; setup.py decides where it is built</p></td>
+</tr>
+<tr class="row-odd"><td><p>the test suite in CI runs with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>; the reference values are the Windows ones</p></td>
+<td><p>known platform differences are in <code class="docutils literal notranslate"><span class="pre">UnresolvedOnLinux()</span></code> and <code class="docutils literal notranslate"><span class="pre">UnresolvedOnMacOS()</span></code>, the latter also for Linux ARM (<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §5)</p></td>
+</tr>
+<tr class="row-even"><td><p>the Python of the cibuildwheel tests on Windows has no tkinter</p></td>
+<td><p>a test that needs the dialogs skips them where tkinter is missing</p></td>
+</tr>
+<tr class="row-odd"><td><p>the fast-module suite has a reference set of its own (<code class="docutils literal notranslate"><span class="pre">AVX2ReferenceSolutionUpdate()</span></code>)</p></td>
+<td><p>renew it whenever the regular values move (<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §8, <em>What is in a log</em>); the weekly <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span> <span class="pre">--fast</span></code> and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span> <span class="pre">--fast</span></code> show it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">linux</span></code> runs in the local copy of the manylinux image, which docker does not renew</p></td>
+<td><p>after a new Python version (cp315, #2928) <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">pull</span> <span class="pre">quay.io/pypa/manylinux_2_28_x86_64</span></code> once; <code class="docutils literal notranslate"><span class="pre">/opt/python</span></code> of the image lists the versions it has</p></td>
+</tr>
+<tr class="row-odd"><td><p>a large file pushed once stays in the history (GitHub warns above 50 MB, refuses above 100 MB)</p></td>
+<td><p>build output stays out of the repository (<code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="WORKFLOW.html" class="btn btn-neutral float-left" title="Development workflow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="GUI_MANUAL_CHECK.html" class="btn btn-neutral float-right" title="Manual GUI check before a release" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

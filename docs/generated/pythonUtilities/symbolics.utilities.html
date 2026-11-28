@@ -1,0 +1,400 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.utilities &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: interactive" href="interactive.html" />
+    <link rel="prev" title="Module: symbolics.userItems" href="symbolics.userItems.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.utilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-utilities-sampletime">Function: SampleTime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-utilities-noisetable">Function: NoiseTable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-utilities-noise">Function: Noise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-utilities-ifthenelse">Function: IfThenElse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-utilities-class-sparsematrix">CLASS SparseMatrix (in module symbolics.utilities)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.utilities</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.utilities.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-utilities">
+<span id="module-symbolics-utilities"></span><span id="module-symbolicsutilities"></span><h1>Module: symbolics.utilities<a class="headerlink" href="#sec-module-symbolics-utilities" title="Link to this heading"></a></h1>
+<p>Functions for symbolic user functions that are neither kinematics, user items nor system models (#3175):
+SampleTime, the discrete time of a sampling period, and Noise, a random signal of the time as an
+exudyn.symbolic.LookupTable of random values. Both compute with numbers and with exudyn.symbolic
+expressions, so that a user function that uses them computes numbers and is recorded.
+A function of the time held between the samples is f(SampleTime(t, period)); holding a state - read at
+the sampling instants, kept in between - needs data coordinates and is not done here.
+SparseMatrix, a matrix of few nonzero entries declared by its triplets: its products are the scalar
+operations of the entries, so that a recording does not multiply the zeros, with the results and the
+one-pass derivatives of the dense product to the bit (#3199).
+IfThenElse, a branch decided by the type of its condition: exudyn.symbolic.IfThenElse for a symbolic one,
+a Python if for a number, so that a condition known at the recording records only its branch (#3203).</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-11-01 (created)</p></li>
+</ul>
+<section id="sec-utilities-sampletime">
+<span id="function-sampletime"></span><h2>Function: SampleTime<a class="headerlink" href="#sec-utilities-sampletime" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L33"><code class="docutils literal notranslate"><span class="pre">SampleTime(t,</span> <span class="pre">period,</span> <span class="pre">offset</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exudyn.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the discrete time of the samples at offset + k<em>period: the last sampling instant at or before t, offset + period</em>floor((t - offset)/period), with a tolerance of 1e-12 period, so that a time computed as k*h with a step size h that divides the period counts as its sampling instant</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time, a number or an exudyn.symbolic.Real</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the sampling period, positive</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">offset</span></code>: the time of the first sample</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: the module of floor: exudyn.symbolic (default), which takes numbers and expressions, or numpy</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the sampling instant, a number or an exudyn.symbolic.Real</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">def</span><span class="w"> </span><span class="nf">UFload</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">load</span><span class="p">):</span>  <span class="c1">#a load that changes at the samples of 0.01 s only</span>
+      <span class="k">return</span> <span class="n">load</span><span class="o">*</span><span class="n">esym</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="mi">10</span><span class="o">*</span><span class="nf">SampleTime</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicLookupTableTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemDataTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemDataTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-utilities-noisetable">
+<span id="function-noisetable"></span><h2>Function: NoiseTable<a class="headerlink" href="#sec-utilities-noisetable" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L75"><code class="docutils literal notranslate"><span class="pre">NoiseTable(step,</span> <span class="pre">length,</span> <span class="pre">seed</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">amplitude</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">distribution</span> <span class="pre">=</span> <span class="pre">'uniform',</span> <span class="pre">outside</span> <span class="pre">=</span> <span class="pre">'periodic')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the exudyn.symbolic.LookupTable of Noise: round(length/step) random values of numpy.random.default_rng(seed) at the times i*step, linearly interpolated; the same values for the same arguments, in every run, step size, Newton iteration and order of evaluation; created once for each set of arguments</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">step</span></code>: the time between two random values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the length of the table in time; ‘periodic’ repeats it after length</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span></code>: the seed of the random generator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code>: ‘uniform’: the values are in [-amplitude, amplitude]; ‘normal’: their standard deviation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code>: ‘uniform’ or ‘normal’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outside</span></code>: as exudyn.symbolic.LookupTable: ‘periodic’ (default), ‘zero’ or ‘hold’</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the exudyn.symbolic.LookupTable; its memory, one number per value, is the cost of the noise</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicLookupTableTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-utilities-noise">
+<span id="function-noise"></span><h2>Function: Noise<a class="headerlink" href="#sec-utilities-noise" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L97"><code class="docutils literal notranslate"><span class="pre">Noise(t,</span> <span class="pre">step,</span> <span class="pre">length,</span> <span class="pre">seed</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">amplitude</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">distribution</span> <span class="pre">=</span> <span class="pre">'uniform',</span> <span class="pre">outside</span> <span class="pre">=</span> <span class="pre">'periodic')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a random signal of the time t, the value of NoiseTable(step, length, seed, amplitude, distribution, outside) at t: repeatable for each time, continuous and piecewise linear between the random values; held between samples by Noise(SampleTime(t, period), …)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time, a number or an exudyn.symbolic.Real</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">step</span></code>: the time between two random values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the length of the table in time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span></code>: the seed of the random generator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code>: ‘uniform’: the values are in [-amplitude, amplitude]; ‘normal’: their standard deviation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code>: ‘uniform’ or ‘normal’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outside</span></code>: ‘periodic’ (default), ‘zero’ or ‘hold’</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the value, a number or an exudyn.symbolic.Real</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">def</span><span class="w"> </span><span class="nf">UFforce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">load</span><span class="p">):</span>  <span class="c1">#a disturbance of 0.5 N, a new random value every 0.01 s</span>
+      <span class="k">return</span> <span class="n">load</span> <span class="o">+</span> <span class="nf">Noise</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicLookupTableTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-utilities-ifthenelse">
+<span id="function-ifthenelse"></span><h2>Function: IfThenElse<a class="headerlink" href="#sec-utilities-ifthenelse" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L121"><code class="docutils literal notranslate"><span class="pre">IfThenElse(condition,</span> <span class="pre">ifTrue,</span> <span class="pre">ifFalse)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: ifTrue if the condition is true, else ifFalse, decided by the type of the condition (#3203): for an exudyn.symbolic.Real - an expression of the variables of a recording - exudyn.symbolic.IfThenElse, which records both branches and decides at every evaluation; for a number or a bool a Python if, so that a recording takes only the branch of a condition known when it is recorded, such as a setting of the script. The parameters of a recorded user function are symbolic, so a condition on them records both branches</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">condition</span></code>: an exudyn.symbolic.Real, a number or a bool</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ifTrue</span></code>: the value if the condition is true; for a symbolic condition a number or an exudyn.symbolic.Real</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ifFalse</span></code>: the value otherwise; for a symbolic condition a number or an exudyn.symbolic.Real</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: ifTrue or ifFalse, or an exudyn.symbolic.Real for a symbolic condition</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">force</span> <span class="o">=</span> <span class="nf">IfThenElse</span><span class="p">(</span><span class="n">gap</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">gap</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span> <span class="c1">#numbers in Python, recorded with both branches for a symbolic gap</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionMasses.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserHistoryTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserPostNewtonTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserPostNewtonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPiezoPatchTest.py"><code class="docutils literal notranslate"><span class="pre">solidPiezoPatchTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicJacobianExpressionsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicJacobianExpressionsTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-module-symbolics-utilities-class-sparsematrix">
+<span id="class-sparsematrix-in-module-symbolics-utilities"></span><span id="class-sparsematrix-in-module-symbolicsutilities"></span><h2>CLASS SparseMatrix (in module symbolics.utilities)<a class="headerlink" href="#sec-module-symbolics-utilities-class-sparsematrix" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a matrix of few nonzero entries, numbers or exudyn.symbolic.Real, declared by its triplets (#3199): its pattern is fixed when it is made, and its products are the scalar operations of the entries, each row summed in the order of the columns as the dense product does - so that a recording does not multiply the zeros, and the results and the one-pass derivatives are those of the dense product to the bit wherever no left-out entry would meet an inf or a nan; esym.Jacobian, which builds other sums, to their rounding. The one-pass derivative, esym.Jacobian, Optimize and the export take them as any expression. For numbers, the results are numpy arrays</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rows</span></code>: the number of rows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">columns</span></code>: the number of columns</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">triplets</span></code>: list of (row, column, value); values of the same row and column are added</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">A</span> <span class="o">=</span> <span class="nc">SparseMatrix</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">k</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">k</span><span class="p">)])</span>
+  <span class="n">f</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">q</span>  <span class="c1">#3 sums of the products of the nonzero entries</span>
+</pre></div>
+</div>
+<section id="sec-utilities-sparsematrix-frommatrix">
+<span id="class-function-frommatrix"></span><h3>Class function: FromMatrix<a class="headerlink" href="#sec-utilities-sparsematrix-frommatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L178"><code class="docutils literal notranslate"><span class="pre">FromMatrix(matrix)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the sparse matrix of the entries of a dense one that are not the number 0: a list of rows of numbers and exudyn.symbolic.Real, or a numpy array</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">matrix</span></code>: the dense matrix, a list of rows or a numpy array</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: SparseMatrix</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-shape">
+<span id="class-function-shape"></span><h3>Class function: shape<a class="headerlink" href="#sec-utilities-sparsematrix-shape" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L194"><code class="docutils literal notranslate"><span class="pre">shape(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (rows, columns)</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-nnz">
+<span id="class-function-nnz"></span><h3>Class function: nnz<a class="headerlink" href="#sec-utilities-sparsematrix-nnz" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L199"><code class="docutils literal notranslate"><span class="pre">nnz(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the number of entries of the pattern</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-triplets">
+<span id="class-function-triplets"></span><h3>Class function: Triplets<a class="headerlink" href="#sec-utilities-sparsematrix-triplets" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L203"><code class="docutils literal notranslate"><span class="pre">Triplets(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the entries as list of (row, column, value), by rows and columns</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-matmul">
+<span id="class-function-matmul"></span><h3>Class function: <strong>matmul</strong><a class="headerlink" href="#sec-utilities-sparsematrix-matmul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L216"><code class="docutils literal notranslate"><span class="pre">__matmul__(self,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: A v, a vector: per row the sum of the products of its entries in the order of the columns; an empty row is 0</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-t">
+<span id="class-function-t"></span><h3>Class function: T<a class="headerlink" href="#sec-utilities-sparsematrix-t" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L229"><code class="docutils literal notranslate"><span class="pre">T(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the transposed matrix, a SparseMatrix of the same entries</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-mul">
+<span id="class-function-mul"></span><h3>Class function: <strong>mul</strong><a class="headerlink" href="#sec-utilities-sparsematrix-mul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L233"><code class="docutils literal notranslate"><span class="pre">__mul__(self,</span> <span class="pre">factor)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: s A, the factor times each entry</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-add">
+<span id="class-function-add"></span><h3>Class function: <strong>add</strong><a class="headerlink" href="#sec-utilities-sparsematrix-add" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L239"><code class="docutils literal notranslate"><span class="pre">__add__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: A + B, on the union of the patterns</p></li>
+</ul>
+</section>
+<section id="sec-utilities-sparsematrix-todense">
+<span id="class-function-todense"></span><h3>Class function: ToDense<a class="headerlink" href="#sec-utilities-sparsematrix-todense" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L245"><code class="docutils literal notranslate"><span class="pre">ToDense(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the dense matrix, an exudyn.symbolic.Matrix if an entry is symbolic, else a numpy array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSparseMatrixProductTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolics.userItems.html" class="btn btn-neutral float-left" title="Module: symbolics.userItems" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="interactive.html" class="btn btn-neutral float-right" title="Module: interactive" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

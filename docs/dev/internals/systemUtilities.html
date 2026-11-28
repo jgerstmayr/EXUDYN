@@ -1,0 +1,335 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>exudyn.systemUtilities: the functions of a whole system &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The symmetric basis of two slope vectors" href="symmetricBasis.html" />
+    <link rel="prev" title="User items: what each kind gives the solver, and how the user items are built" href="userItems.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">exudyn.systemUtilities: the functions of a whole system</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/systemUtilities.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="exudyn-systemutilities-the-functions-of-a-whole-system">
+<span id="exudynsystemutilities-the-functions-of-a-whole-system"></span><h1>exudyn.systemUtilities: the functions of a whole system<a class="headerlink" href="#exudyn-systemutilities-the-functions-of-a-whole-system" title="Link to this heading"></a></h1>
+<p>The functions that take a <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> and describe the system as a whole - its energy, the drift of its constraints,
+its graph - are in one module, <code class="docutils literal notranslate"><span class="pre">python/exudyn/systemUtilities.py</span></code>, and the quantities of the system follow one
+pattern, <code class="docutils literal notranslate"><span class="pre">SystemQuantity</span></code> (#2997). The user documentation is the section <a class="reference internal" href="../../manual/introductionBasics.html#sec-systemquantities"><span class="std std-ref">Quantities of the whole system</span></a> of the manual and
+the generated page of the module.</p>
+<section id="what-belongs-to-it">
+<span id="1-what-belongs-to-it"></span><h2>1. What belongs to it<a class="headerlink" href="#what-belongs-to-it" title="Link to this heading"></a></h2>
+<p>A function belongs here if its argument is the whole system and its result describes the system - not one item, not
+the creation of items, not a run of a solver:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SystemEnergy(SystemQuantity)</span></code></p></td>
+<td><p>kinetic, potential and load energy of the items</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SystemConstraintDrift(SystemQuantity)</span></code></p></td>
+<td><p>the drift of the constraints at position and velocity level</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LoadPotentialEnergy</span></code></p></td>
+<td><p>the potential of a load, used by <code class="docutils literal notranslate"><span class="pre">SystemEnergy</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeConstraintResiduals</span></code></p></td>
+<td><p>the residuals of the constraints; also <code class="docutils literal notranslate"><span class="pre">mbs.ComputeConstraintResiduals</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalJacobian</span></code></p></td>
+<td><p>varies the state of the system: the counterpart of <code class="docutils literal notranslate"><span class="pre">mbs.ComputeItem</span></code> for tests of items, in particular user items (<code class="docutils literal notranslate"><span class="pre">systemCoordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code>, <code class="docutils literal notranslate"><span class="pre">epsilon=1e-8</span></code>, #3004)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph</span></code>, <code class="docutils literal notranslate"><span class="pre">DrawSystemGraph</span></code></p></td>
+<td><p>the graph of the items, and its drawing; also <code class="docutils literal notranslate"><span class="pre">mbs.DrawSystemGraph</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Not in it: the functions that need a solver - <code class="docutils literal notranslate"><span class="pre">ComputeSystemDegreeOfFreedom</span></code> (the Jacobian of the constraints),
+<code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues</span></code> stay in <code class="docutils literal notranslate"><span class="pre">solver.py</span></code> -, <code class="docutils literal notranslate"><span class="pre">FindObjectIndex</span></code>/<code class="docutils literal notranslate"><span class="pre">FindNodeIndex</span></code> (they
+search Python variables), the <code class="docutils literal notranslate"><span class="pre">Create...</span></code> functions (<code class="docutils literal notranslate"><span class="pre">mainSystemExtensions</span></code>), <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code>. The indices of the ODE2
+coordinates of an item are <code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetObjectLTGODE2</span></code> and <code class="docutils literal notranslate"><span class="pre">GetNodeLTGODE2</span></code>.</p>
+</section>
+<section id="systemquantity">
+<span id="2-systemquantity"></span><h2>2. SystemQuantity<a class="headerlink" href="#systemquantity" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">SystemQuantity</span><span class="p">:</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[]</span>                                  <span class="c1">#the components, fixed by the derived class</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mbs</span><span class="p">,</span> <span class="nf">items</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skipUnavailable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">Refresh</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>                           <span class="c1">#collects the items again, after the system changed</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">Compute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Current</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>      <span class="c1">#one value per component</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ComputeItems</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Current</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span>       <span class="c1">#[(item, np.ndarray)]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">SensorFunction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">sensorNumbers</span><span class="p">,</span> <span class="n">factors</span><span class="p">,</span> <span class="n">configuration</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span>   <span class="c1">#a sensorUserFunction</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">AddSensor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">writeToFile</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fileName</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">exu</span><span class="o">.</span><span class="n">SensorIndex</span>
+    <span class="nf">items</span>                                       <span class="c1">#the contributing items</span>
+    <span class="n">unavailable</span>                                 <span class="c1">#[(item, type name, component, reason)]</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Collected once</strong>: the constructor (the system must be assembled) collects the contributing items - all, or those
+of <code class="docutils literal notranslate"><span class="pre">items</span></code>, a list of ObjectIndex, NodeIndex, LoadIndex; items that have the quantity but not with their parameters
+(a user function) go into <code class="docutils literal notranslate"><span class="pre">.unavailable</span></code> with the reason, or raise with <code class="docutils literal notranslate"><span class="pre">skipUnavailable=False</span></code>.</p></li>
+<li><p><strong>One evaluation path</strong>: a derived class implements <code class="docutils literal notranslate"><span class="pre">_CollectItems</span></code> and <code class="docutils literal notranslate"><span class="pre">_ItemContribution(item,</span> <span class="pre">configuration)</span></code>,
+which returns one value per component; <code class="docutils literal notranslate"><span class="pre">ComputeItems</span></code> lists them, <code class="docutils literal notranslate"><span class="pre">Compute</span></code> reduces them with <code class="docutils literal notranslate"><span class="pre">_Reduce</span></code> - the sum,
+or for the drift the maximum. <code class="docutils literal notranslate"><span class="pre">ComputeItems</span></code> returns a list of pairs, because the item indices of Exudyn compare
+and hash by identity, not by value.</p></li>
+<li><p><strong>Items, not output variables of the system</strong>: the contributions come from what the C++ items provide
+(<code class="docutils literal notranslate"><span class="pre">GetObjectOutputBody(...,</span> <span class="pre">KineticEnergy)</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeItem(...,</span> <span class="pre">ConstraintDrift)</span></code>), so a user item (ObjectUserBody)
+takes part as soon as it provides the output.</p></li>
+<li><p><strong>Configuration</strong>: as the output functions take it; the kinetic energy from the mass matrix exists in the current
+configuration only, and the item says so when asked for another.</p></li>
+<li><p><strong>Sensors</strong>: <code class="docutils literal notranslate"><span class="pre">AddSensor</span></code> adds one <code class="docutils literal notranslate"><span class="pre">SensorUserFunction</span></code> with the bound <code class="docutils literal notranslate"><span class="pre">SensorFunction</span></code> (or a function of the chosen
+components); the sensor holds the reference to the object. <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code> after it, as for every added item.</p></li>
+</ul>
+<p><strong>SystemEnergy</strong>: <code class="docutils literal notranslate"><span class="pre">names</span> <span class="pre">=</span> <span class="pre">['kinetic',</span> <span class="pre">'potential',</span> <span class="pre">'loads',</span> <span class="pre">'total']</span></code>. The items: objects with <code class="docutils literal notranslate"><span class="pre">KineticEnergy</span></code> or
+<code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code> among their output variables (as <code class="docutils literal notranslate"><span class="pre">mbs.Inspect</span></code> lists them), loads with a potential
+(<code class="docutils literal notranslate"><span class="pre">LoadPotentialEnergy</span></code>); <code class="docutils literal notranslate"><span class="pre">total</span></code> the sum of the three, also per item.</p>
+<p><strong>SystemConstraintDrift</strong>: <code class="docutils literal notranslate"><span class="pre">names</span> <span class="pre">=</span> <span class="pre">['positionDrift',</span> <span class="pre">'velocityResidual']</span></code>. The items: the objects and nodes for which
+<code class="docutils literal notranslate"><span class="pre">mbs.ComputeItem(item)</span></code> lists <code class="docutils literal notranslate"><span class="pre">ComputeItemType.ConstraintDrift</span></code> - constraints and nodes with algebraic equations (Euler
+parameters). The contribution of an item is the largest absolute value of its <code class="docutils literal notranslate"><span class="pre">ConstraintDrift</span></code> and of its
+<code class="docutils literal notranslate"><span class="pre">AlgebraicEquations_t</span></code>; the reduction is the maximum. An item without a velocity level (ObjectJointSliding) is in
+<code class="docutils literal notranslate"><span class="pre">.unavailable</span></code> for <code class="docutils literal notranslate"><span class="pre">velocityResidual</span></code>, whose value is then NaN. The check of the solver runs in C++ in every step and
+uses the same definition (<code class="docutils literal notranslate"><span class="pre">ComputeItemType.ConstraintDrift</span></code>: position level, velocity-level constraints left out).</p>
+</section>
+<section id="the-system-graph">
+<span id="3-the-system-graph"></span><h2>3. The system graph<a class="headerlink" href="#the-system-graph" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph(mbs,</span> <span class="pre">showLoads=True,</span> <span class="pre">showSensors=True,</span> <span class="pre">useItemNames=False,</span> <span class="pre">useItemTypes=False,</span> <span class="pre">addItemTypeNames=True,</span> <span class="pre">multiLine=False,</span> <span class="pre">addItemData=False,</span> <span class="pre">addAnnotations=False)</span> <span class="pre">-&gt;</span> <span class="pre">networkx.Graph</span></code>: one graph node
+per item, named as <code class="docutils literal notranslate"><span class="pre">DrawSystemGraph</span></code> labels it, with the attributes <code class="docutils literal notranslate"><span class="pre">basicType</span></code> and <code class="docutils literal notranslate"><span class="pre">color</span></code> (and <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>,
+<code class="docutils literal notranslate"><span class="pre">annotations</span></code> on request), and the edges object - node, marker - object or node, connector - marker, load - marker,
+sensor - object or node, each with its <code class="docutils literal notranslate"><span class="pre">color</span></code>. <code class="docutils literal notranslate"><span class="pre">DrawSystemGraph(mbs,</span> <span class="pre">...)</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph</span></code>, the layout and the
+matplotlib drawing. networkx and matplotlib are imported in the functions only (optional dependencies).</p>
+</section>
+<section id="modules-and-imports">
+<span id="4-modules-and-imports"></span><h2>4. Modules and imports<a class="headerlink" href="#modules-and-imports" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">systemUtilities</span></code> imports <code class="docutils literal notranslate"><span class="pre">exudyn</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code> and the extension registry; never <code class="docutils literal notranslate"><span class="pre">utilities</span></code>
+(circular).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeConstraintResiduals</span></code> and <code class="docutils literal notranslate"><span class="pre">DrawSystemGraph</span></code> are attached with <code class="docutils literal notranslate"><span class="pre">&#64;extends(exudyn.MainSystem)</span></code>;
+<code class="docutils literal notranslate"><span class="pre">mainSystemExtensions</span></code> imports the module before its <code class="docutils literal notranslate"><span class="pre">install()</span></code>, so <code class="docutils literal notranslate"><span class="pre">mbs.</span></code> has them after <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">utilities.py</span></code> star-imports <code class="docutils literal notranslate"><span class="pre">systemUtilities</span></code> and adds its <code class="docutils literal notranslate"><span class="pre">__all__</span></code>, so <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">exudyn.utilities</span> <span class="pre">import</span> <span class="pre">*</span></code> gives
+<code class="docutils literal notranslate"><span class="pre">DrawSystemGraph</span></code> as before 1.11.</p></li>
+<li><p>The generated page <code class="docutils literal notranslate"><span class="pre">docs/generated/pythonUtilities/systemUtilities.md</span></code> (<code class="docutils literal notranslate"><span class="pre">utilityDocsModel.filesParsed</span></code>).</p></li>
+</ul>
+</section>
+<section id="decisions-maintainer-2026-10-16">
+<span id="5-decisions-maintainer-2026-10-16"></span><h2>5. Decisions (maintainer 2026-10-16)<a class="headerlink" href="#decisions-maintainer-2026-10-16" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>all functions of the whole system in one module, <code class="docutils literal notranslate"><span class="pre">exudyn.systemUtilities</span></code></p></td>
+<td><p>“system” is what the documentation calls the <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code>; <code class="docutils literal notranslate"><span class="pre">mainSystemUtilities</span></code> would repeat the C++ class name</p></td>
+</tr>
+<tr class="row-odd"><td><p>a base class <code class="docutils literal notranslate"><span class="pre">SystemQuantity</span></code> with derived classes for the energy and the drift</p></td>
+<td><p>one way to collect, compute, reduce and sense</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DrawSystemGraph</span></code> split into <code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph</span></code> and the drawing</p></td>
+<td><p>the graph without matplotlib, testable</p></td>
+</tr>
+<tr class="row-odd"><td><p>the functions that need a solver stay in <code class="docutils literal notranslate"><span class="pre">solver.py</span></code></p></td>
+<td><p>they run a solver</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tests">
+<span id="6-tests"></span><h2>6. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">energiesTest.py</span></code> and <code class="docutils literal notranslate"><span class="pre">constraintDriftTest.py</span></code> use the classes; <code class="docutils literal notranslate"><span class="pre">systemUtilitiesTest.py</span></code> tests the selection of items,
+the contributions, the components of a sensor, <code class="docutils literal notranslate"><span class="pre">.unavailable</span></code>, the drift against <code class="docutils literal notranslate"><span class="pre">mbs.ComputeConstraintResiduals</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph</span></code> where networkx is installed (not in <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code>; <code class="docutils literal notranslate"><span class="pre">venvP312</span></code> and <code class="docutils literal notranslate"><span class="pre">venvP313</span></code> have it).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="userItems.html" class="btn btn-neutral float-left" title="User items: what each kind gives the solver, and how the user items are built" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symmetricBasis.html" class="btn btn-neutral float-right" title="The symmetric basis of two slope vectors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

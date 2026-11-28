@@ -18,6 +18,7 @@ build reads, lives here. `doc2rst.py` and
 | `itemHeaderEmitter.py` | emits the per-item C++ headers `C/Main/Visu<Item>.h`, `PySymbolicUserFunctionSet.h` / `PythonUserFunctionsTemplates.h` and `objectFactoryAutoReg.h`; `--output-dir` for another target | `tools/regenerate.py` |
 | `miniExampleEmitter.py` | emits `python/MiniExamples/<Item>.py` and `miniExamplesFileList.py`; `--output-dir` | `tools/regenerate.py` |
 | `itemDocsEmitter.py` | emits the item reference manual: `docs/generated/items/*.md` (one page per item, one index per item type) and `confHelperItems.py` | `tools/regenerate.py` |
+| `materialEmitter.py` | the material types and laws of `definitions/itemDefsMaterials.py`: their Python classes and their pages of the reference manual; a category without generated C++ (#3522) | `itemInterfaceEmitter.py`, `itemDocsEmitter.py` |
 | `structureModel.py` | facts about structures shared by the structure emitters: type tables, predicates on classes and parameters, sorted parameters, typical paths, the old string records | the structure emitters |
 | `structureHeaderEmitter.py` | emits the structure C++ headers (`SimulationSettings.h`, `VisualizationSettings.h`, ...), `DictionariesGetSet.h` and `pybind_modules.h` | `tools/regenerate.py` |
 | `structureStubEmitter.py` | emits the stub fragment `tools/generators/generated/stubSystemStructures.pyi` read by `createStubFiles.py` | `tools/regenerate.py` |

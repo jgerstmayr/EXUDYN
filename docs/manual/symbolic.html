@@ -1,0 +1,204 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symbolic system and user functions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Symbolic system" href="symbolicSystem.html" />
+    <link rel="prev" title="Robotics: path planning and navigation" href="../generated/notebooks/tutorialPathPlanning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Symbolic system and user functions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystem.html">Symbolic system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html">Symbolic user functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html">User items</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSolvers.html">Symbolic solvers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Symbolic system and user functions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/symbolic.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-symbolic">
+<span id="symbolic-system-and-user-functions"></span><h1>Symbolic system and user functions<a class="headerlink" href="#sec-symbolic" title="Link to this heading"></a></h1>
+<p>The items and solvers of Exudyn are C++. Four parts let a model be written in Python and still be computed fast or
+be taken outside Exudyn:</p>
+<ul class="simple">
+<li><p>the <strong>symbolic system</strong>: the equations of motion of a system of user items as symbolic expressions, which can be
+evaluated, differentiated, solved and exported;</p></li>
+<li><p><strong>symbolic user functions</strong>: a Python user function recorded once and then computed in C++;</p></li>
+<li><p><strong>user items</strong>: bodies, nodes, markers, connectors and joints whose behaviour is written in Python, with the same
+interface to the system as the built-in items;</p></li>
+<li><p>the <strong>symbolic solvers</strong>: the explicit and the generalized-alpha solver of Exudyn written in Python and the advanced solvers (<code class="docutils literal notranslate"><span class="pre">SolveTrapezoidalGGL</span></code>, <code class="docutils literal notranslate"><span class="pre">SolveImplicitRungeKutta</span></code>), for the
+symbolic system.</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="symbolicSystem.html">Symbolic system</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/notebooks/tutorialSymbolicSystem.html">The symbolic system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystem.html#sec-symbolicsystem-export">Export of the equations</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="symbolicUserFunctions.html">Symbolic user functions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#a-first-symbolic-user-function">A first symbolic user function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#writing-a-function-that-records">Writing a function that records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#vectors-matrices-and-the-user-items">Vectors, matrices and the user items</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#tables-sampled-time-and-noise">Tables, sampled time and noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#sec-symbolicuserfunctions-reading-other-items">Reading other items</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#sec-symbolicuserfunctions-material-laws">Material laws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#speed-and-threads">Speed and threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html#a-recording-as-code">A recording as code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="userItems.html">User items</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#the-arguments-of-a-user-function">The arguments of a user function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#parameters">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#symbolic-user-functions">Symbolic user functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#what-a-user-body-provides">What a user body provides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#a-user-connector-and-its-markers">A user connector and its markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#a-user-joint-and-a-user-marker">A user joint and a user marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#sec-useritemcreator">User items with the interfaces of the built-in items</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html#example">Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="symbolicSolvers.html">Symbolic solvers</a></li>
+</ul>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../generated/notebooks/tutorialPathPlanning.html" class="btn btn-neutral float-left" title="Robotics: path planning and navigation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolicSystem.html" class="btn btn-neutral float-right" title="Symbolic system" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

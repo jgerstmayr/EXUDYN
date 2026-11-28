@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Advanced topics &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Advanced topics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../_static/js/rtd_search_config.js"></script>
       <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -61,25 +61,29 @@
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Advanced topics</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#graphics-pipeline">Graphics pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#raytracing">Raytracing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#graphicsdata">GraphicsData</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#bodygraphicsdata">BodyGraphicsData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-graphicspipeline">Graphics pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-raytracing">Raytracing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-raytracer-usage">Using the raytracer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-raytracer-quality">Image quality and cost</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-raytracer-materials">Materials</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-graphicsdata">GraphicsData</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-bodygraphicsdata">BodyGraphicsData</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-line">GraphicsData: Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-lines">GraphicsData: Lines</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-circle">GraphicsData: Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-text">GraphicsData: Text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-spheres">GraphicsData: Spheres</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#graphicsdata-trianglelist">GraphicsData: TriangleList</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#graphicsdata-an-example-of-all-types">GraphicsData: an example of all types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-graphicsdata-example">GraphicsData: an example of all types</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#contact-problems">Contact problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#interaction-with-julia">Interaction with Julia</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#the-c-core">The C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#interaction-with-other-codes">Interaction with other codes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#ros">ROS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#tools-that-are-not-part-of-a-model">Tools that are not part of a model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-advanced-contact">Contact problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-advanced-julia">Interaction with Julia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-advanced-cppcore">The C++ core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-advanced-interactwithcodes">Interaction with other codes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-advanced-tools">Tools that are not part of a model</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="commandLine.html">The command line: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="resultsMonitor.html">The results monitor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="userSettings.html">User settings that persist between runs</a></li>
@@ -87,15 +91,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -107,6 +113,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -124,7 +131,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -142,12 +149,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="advanced-topics">
-<span id="sec-overview-advanced"></span><h1>Advanced topics<a class="headerlink" href="#advanced-topics" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-overview-advanced">
+<span id="advanced-topics"></span><h1>Advanced topics<a class="headerlink" href="#sec-overview-advanced" title="Link to this heading"></a></h1>
 <p>This section covers some advanced topics, which may be only relevant for a smaller group of people.
 Functionality may be extended but also removed in future</p>
-<section id="graphics-pipeline">
-<span id="sec-overview-basics-graphicspipeline"></span><h2>Graphics pipeline<a class="headerlink" href="#graphics-pipeline" title="Link to this heading"></a></h2>
+<section id="sec-overview-basics-graphicspipeline">
+<span id="graphics-pipeline"></span><h2>Graphics pipeline<a class="headerlink" href="#sec-overview-basics-graphicspipeline" title="Link to this heading"></a></h2>
 <p>There are basically two loops during simulation, which feed the graphics pipeline.
 The solver runs a loop:</p>
 <ul class="simple">
@@ -166,67 +173,295 @@ The solver runs a loop:</p>
 <li><p>check if new visualization data is available and the time since last update is larger than a presribed value, the graphicsData structure is updated with the new visualization state</p></li>
 </ul>
 </section>
-<section id="raytracing">
-<span id="sec-overview-basics-raytracing"></span><h2>Raytracing<a class="headerlink" href="#raytracing" title="Link to this heading"></a></h2>
-<p>For offscreen rendering (e.g. on a supercomputer without and video adapter), for offscreen AI-research on multiple cores, and in order to compensate the limited functionality (but high compatibility) of OpenGL 1.3, an option for CPU-based software rendering (raytracing) has been added.
-This allows to include shadows and transparency correctly, with additional support for reflections, refraction, emission, fog and materials.
-In the future, textures may be added as well.</p>
+<section id="sec-overview-basics-raytracing">
+<span id="raytracing"></span><h2>Raytracing<a class="headerlink" href="#sec-overview-basics-raytracing" title="Link to this heading"></a></h2>
+<p>The raytracer is a renderer on the CPU, an alternative to OpenGL for each view. It draws the shadows of every light,
+soft shadows, sharp and blurred reflections, transparency with refraction, emission and fog, through the materials of
+the faces (<a class="reference internal" href="#sec-raytracer-materials"><span class="std std-ref">Materials</span></a>). It needs neither a window nor a graphics card, so it also gives images on a
+computer without a display, e.g. for the images of a learning task or on a cluster. An image takes from a fraction of
+a second to several seconds, depending on its size and on the effects used.</p>
 <figure class="align-default" id="id1">
 <span id="fig-raytracerdemo"></span><a class="reference internal image-reference" href="../../_images/raytracerDemo.jpg"><img alt="../../_images/raytracerDemo.jpg" src="../../_images/raytracerDemo.jpg" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Example image of raytraced renderer view.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 9 </span><span class="caption-text">Example image of raytraced renderer view.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>The basic things to know are:</p>
+<section id="sec-raytracer-usage">
+<span id="using-the-raytracer"></span><h3>Using the raytracer<a class="headerlink" href="#sec-raytracer-usage" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Raytracing settings are collected in <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer</span></code> (in the following, we omit ‘SC.visualizationSettings’).</p></li>
-<li><p>Raytracing is activated by setting <code class="docutils literal notranslate"><span class="pre">raytracer.enable=True</span></code>. Please make sure that you start with small render window sizes / complexity first.</p></li>
-<li><p>The render window size is adjusted by <code class="docutils literal notranslate"><span class="pre">window.renderWindowSize</span></code>. Be careful with this settings.</p></li>
-<li><p>Adjust the <code class="docutils literal notranslate"><span class="pre">raytracer.numberOfThreads</span></code> for optimal performance, use <code class="docutils literal notranslate"><span class="pre">raytracer.verbose</span></code> to see render times for different settings. For testing, use <code class="docutils literal notranslate"><span class="pre">raytracer.imageSizeFactor&gt;1</span></code> to decrease the raytracer’s resolution (with same image size), while <code class="docutils literal notranslate"><span class="pre">openGL.multiSampling</span></code> will increase the resolution (anti-aliasing). Note that switching from <code class="docutils literal notranslate"><span class="pre">openGL.multiSampling=1</span></code> and <code class="docutils literal notranslate"><span class="pre">raytracer.imageSizeFactor=4</span></code> to <code class="docutils literal notranslate"><span class="pre">openGL.multiSampling=3</span></code> and <code class="docutils literal notranslate"><span class="pre">raytracer.imageSizeFactor=1</span></code> increases computational costs by a factor <span class="math notranslate nohighlight">\(4\times 4\times 3\times 3 = 144\)</span>. Use only one light, if sufficient (set <code class="docutils literal notranslate"><span class="pre">openGL.light1.enable=False</span></code>).</p></li>
-<li><p>Scene, lights, shadow, clipping plane, etc. settings are taken form OpenGL settings and directly used in the software renderer, like <code class="docutils literal notranslate"><span class="pre">openGL.light0.position</span></code>, the <code class="docutils literal notranslate"><span class="pre">shadow</span></code> of each light, <code class="docutils literal notranslate"><span class="pre">openGL.perspective</span></code>, <code class="docutils literal notranslate"><span class="pre">openGL.clippingPlaneNormal</span></code>, <code class="docutils literal notranslate"><span class="pre">openGL.showLines</span></code>, etc.;</p></li>
-<li><p>some settings are in general, like <code class="docutils literal notranslate"><span class="pre">general.backgroundColor</span></code> or <code class="docutils literal notranslate"><span class="pre">general.drawWorldBasis</span></code>;</p></li>
-<li><p>In order to see the advantages of the software renderer, materials have to be used, see below.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0.camera.useRaytracer</span> <span class="pre">=</span> <span class="pre">True</span></code> draws the view with the raytracer, in the render window
+and in the SolutionViewer; <code class="docutils literal notranslate"><span class="pre">SC.renderer.RedrawAndGetImage(useRaytracer=True)</span></code> returns one image without any window,
+see <a class="reference internal" href="../generated/cInterface/Renderer.html#sec-sc-renderer"><span class="std std-ref">Renderer</span></a>. Without a running renderer, set the view first with <code class="docutils literal notranslate"><span class="pre">SC.renderer.ZoomAll()</span></code> or
+<code class="docutils literal notranslate"><span class="pre">SC.renderer.SetModelView(...)</span></code>.</p></li>
+<li><p>Its own settings are <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer</span></code>, see <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>, and
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced</span></code>, see <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsraytraceradvanced"><span class="std std-ref">VSettingsRaytracerAdvanced</span></a>; in the following,
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code> is left out.</p></li>
+<li><p>It takes the scene from the OpenGL settings: the lights <code class="docutils literal notranslate"><span class="pre">openGL.light0</span></code> to <code class="docutils literal notranslate"><span class="pre">openGL.light3</span></code> with their <code class="docutils literal notranslate"><span class="pre">position</span></code>,
+<code class="docutils literal notranslate"><span class="pre">diffuse</span></code>, <code class="docutils literal notranslate"><span class="pre">specular</span></code>, attenuation, <code class="docutils literal notranslate"><span class="pre">shadow</span></code> (the raytracer only distinguishes 0 and &gt; 0) and <code class="docutils literal notranslate"><span class="pre">lightRadius</span></code>; the
+ambient light <code class="docutils literal notranslate"><span class="pre">openGL.lightModelAmbient</span></code>; <code class="docutils literal notranslate"><span class="pre">openGL.lineWidth</span></code> and <code class="docutils literal notranslate"><span class="pre">openGL.faceTransparencyGlobal</span></code>; the background
+<code class="docutils literal notranslate"><span class="pre">general.backgroundColor</span></code>, <code class="docutils literal notranslate"><span class="pre">general.backgroundColorBottom</span></code> and <code class="docutils literal notranslate"><span class="pre">general.useGradientBackground</span></code>; and from the view the
+camera (<code class="docutils literal notranslate"><span class="pre">perspective</span></code>, the clipping plane) and the scene (<code class="docutils literal notranslate"><span class="pre">showLines</span></code>, <code class="docutils literal notranslate"><span class="pre">showFaceEdges</span></code>, <code class="docutils literal notranslate"><span class="pre">facesTransparent</span></code>).</p></li>
+<li><p>Faces without a material are drawn with material 0, <code class="docutils literal notranslate"><span class="pre">default</span></code>, which has no reflection; the effects need a
+material, <a class="reference internal" href="#sec-raytracer-materials"><span class="std std-ref">Materials</span></a>.</p></li>
+<li><p>The raytracer has its own threads, <code class="docutils literal notranslate"><span class="pre">raytracer.numberOfThreads</span></code> (0: all logical processors), so it also renders while
+a solver runs. <code class="docutils literal notranslate"><span class="pre">raytracer.verbose</span> <span class="pre">=</span> <span class="pre">1</span></code> prints the times of an image.</p></li>
+<li><p>The text of the render window (solver information, version, …) is drawn over the image, see
+<code class="docutils literal notranslate"><span class="pre">view0.window.showComputationInfo</span></code>; <code class="docutils literal notranslate"><span class="pre">raytracer.advanced.showText</span> <span class="pre">=</span> <span class="pre">False</span></code> removes all text from raytraced images.</p></li>
 </ul>
-<p><strong>Materials</strong>:</p>
-<ul class="simple">
-<li><p>Materials have the type <code class="docutils literal notranslate"><span class="pre">VSettingsMaterial</span></code>, see description in <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsmaterial"><span class="std std-ref">VSettingsMaterial</span></a>, for adjusting color, reflectivity, shininess, alpha-transparency, etc.;</p></li>
-<li><p>Materials can only be used within triangulated geometries (GraphicsData <code class="docutils literal notranslate"><span class="pre">TriangleList</span></code>) using a material-flag in the color, like <code class="docutils literal notranslate"><span class="pre">graphics.Sphere(...,</span> <span class="pre">color=graphics.material.chrome)</span></code>. In the RGBA color, the alpha-channel is replaced by a material index which starts at 1000 (where 1000 represents material index 0). Note that in the regular OpenGL-rendering, alpha<span class="math notranslate nohighlight">\(&gt;\)</span>1 is equivalent to alpha<span class="math notranslate nohighlight">\(=\)</span>1. The first 10 materials are linked to <code class="docutils literal notranslate"><span class="pre">raytracer.material0</span> <span class="pre">...</span> <span class="pre">raytracer.material9</span></code>.</p></li>
-<li><p>The material’s <code class="docutils literal notranslate"><span class="pre">baseColor</span></code> is used if the color red-channel is set to <span class="math notranslate nohighlight">\(-1\)</span>. Note that this allows to globally change the color of objects by changing <code class="docutils literal notranslate"><span class="pre">baseColor</span></code> in the material settings in <code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code>. Summarizing, using <code class="docutils literal notranslate"><span class="pre">color=[1,0,0,graphics.material.indexSteel]</span></code> chooses red color with steel material settings, while <code class="docutils literal notranslate"><span class="pre">color=[-1,-1,-1,graphics.material.indexSteel]</span></code> will use the color of steel (but will be black for OpenGL renderer), identical with <code class="docutils literal notranslate"><span class="pre">color=graphics.material.steel</span></code>.</p></li>
-<li><p>The setting <code class="docutils literal notranslate"><span class="pre">backgroundColorReflections</span></code> can be used to represent the background which is used for rendering, while the background is independently set to black or white. Otherwise, black background leads to black regions on highly reflective objects or very light regions for white backgrounds.</p></li>
-<li><p>System text messages (solver, version, etc.) are overlayed over raytracing and can be turned off using the settings in <code class="docutils literal notranslate"><span class="pre">general.showComputationInfo</span></code> and similar. However, note that <strong>item texts are currently not shown</strong> in raytracer, affecting node numbers, etc.!</p></li>
-</ul>
-<p><strong>Limitations and risks</strong>:</p>
-<ul class="simple">
-<li><p>Raytracing is CPU-based and therefore slow. Do not use very high resolution (4K) together with multisampling <span class="math notranslate nohighlight">\(&gt;1\)</span>. Start with small render window sizes (e.g. 600 <span class="math notranslate nohighlight">\(\times\)</span> 400)</p></li>
-<li><p>Raytracing usually uses multithreading with speedups <span class="math notranslate nohighlight">\(&gt;10\)</span> on 16 cores. However, this cannot be combined with multithreaded simulations. It is therefore recommended to use raytracing in the solution viewer, not during simulation.</p></li>
-<li><p>If software rendering of a single frame gets to long (&gt;4 seconds), timeouts become active and it may occasionally not work. There are some options to compensate, see above.</p></li>
-<li><p>In general, it is <strong>recommended to start with default settings and experiment</strong> with changes using the visualization settings dialog.</p></li>
-</ul>
-<p>To add raytracing to your project, give the triangles a material, e.g. <code class="docutils literal notranslate"><span class="pre">color=graphics.color.dodgerblue[0:3]+[graphics.material.indexChrome]</span></code>, and set <code class="docutils literal notranslate"><span class="pre">view0.camera.useRaytracer</span> <span class="pre">=</span> <span class="pre">True</span></code> before <code class="docutils literal notranslate"><span class="pre">mbs.SolutionViewer()</span></code>; the example at the end of <a class="reference internal" href="#sec-graphicsdata"><span class="std std-ref">GraphicsData</span></a> does so and shows the image.</p>
+<p>To add raytracing to a project, give the triangles a material, e.g.
+<code class="docutils literal notranslate"><span class="pre">color=graphics.color.dodgerblue[0:3]+[graphics.material.indexChrome]</span></code>, and set <code class="docutils literal notranslate"><span class="pre">view0.camera.useRaytracer</span> <span class="pre">=</span> <span class="pre">True</span></code>
+before <code class="docutils literal notranslate"><span class="pre">mbs.SolutionViewer()</span></code>; the example at the end of <a class="reference internal" href="#sec-graphicsdata"><span class="std std-ref">GraphicsData</span></a> does so and shows the image.</p>
 </section>
-<section id="graphicsdata">
-<span id="sec-graphicsdata"></span><h2>GraphicsData<a class="headerlink" href="#graphicsdata" title="Link to this heading"></a></h2>
+<section id="sec-raytracer-quality">
+<span id="image-quality-and-cost"></span><h3>Image quality and cost<a class="headerlink" href="#sec-raytracer-quality" title="Link to this heading"></a></h3>
+<p>The cost of an image is the number of rays traced. Every pixel traces at least one ray from the camera; each effect
+adds rays where it is seen:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>what</p></th>
+<th class="head"><p>setting</p></th>
+<th class="head"><p>rays</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image size</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">view0.window.renderWindowSize</span></code></p></td>
+<td><p>one per pixel</p></td>
+</tr>
+<tr class="row-odd"><td><p>smaller image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">raytracer.imageSizeFactor</span></code> = <span class="math notranslate nohighlight">\(k\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1/k^2\)</span> of them, the image is <span class="math notranslate nohighlight">\(k\)</span> times smaller</p></td>
+</tr>
+<tr class="row-even"><td><p>anti-aliasing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">raytracer.multiSampling</span></code> = <span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(m^2\)</span> per pixel; smooths edges and lines, and the grain of soft shadows and blurred reflections</p></td>
+</tr>
+<tr class="row-odd"><td><p>shadow</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">openGL.light0.shadow</span></code> &gt; 0</p></td>
+<td><p>one per light and hit</p></td>
+</tr>
+<tr class="row-even"><td><p>soft shadow</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">openGL.light0.lightRadius</span></code> &gt; 0, <code class="docutils literal notranslate"><span class="pre">raytracer.lightRadiusVariations</span></code> = <span class="math notranslate nohighlight">\(N\)</span> &gt; 1</p></td>
+<td><p>up to <span class="math notranslate nohighlight">\(N\)</span> per light and hit, at the edges of shadows only (<code class="docutils literal notranslate"><span class="pre">raytracer.advanced.adaptiveShadowSamples</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>reflection</p></td>
+<td><p>material <code class="docutils literal notranslate"><span class="pre">reflectivity</span></code> &gt; 0</p></td>
+<td><p>one per reflecting hit, up to <code class="docutils literal notranslate"><span class="pre">raytracer.maxReflectionDepth</span></code> levels</p></td>
+</tr>
+<tr class="row-even"><td><p>blurred reflection</p></td>
+<td><p>material <code class="docutils literal notranslate"><span class="pre">roughness</span></code> &gt; 0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">raytracer.reflectionSamples</span></code> per reflecting pixel</p></td>
+</tr>
+<tr class="row-odd"><td><p>transparency</p></td>
+<td><p>material <code class="docutils literal notranslate"><span class="pre">alpha</span></code> &lt; 1</p></td>
+<td><p>one per transparent face, up to <code class="docutils literal notranslate"><span class="pre">raytracer.maxTransparencyDepth</span></code> faces</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Soft shadows.</strong> A light with a <code class="docutils literal notranslate"><span class="pre">lightRadius</span></code> is a disk; for a directional light (fourth component of <code class="docutils literal notranslate"><span class="pre">position</span></code> 0), <code class="docutils literal notranslate"><span class="pre">lightRadius</span></code> is the angular radius in radians, e.g. 0.0047 for the sun; the raytracer takes <code class="docutils literal notranslate"><span class="pre">lightRadiusVariations</span></code> samples of it,
+on a spiral that is rotated from hit to hit. Few samples therefore give grain instead of rings. The grain is removed
+on a <strong>shadow map</strong> of a lower resolution, the resolution of the window divided by
+<code class="docutils literal notranslate"><span class="pre">raytracer.advanced.shadowScalingFactor</span></code>: it is smoothed <code class="docutils literal notranslate"><span class="pre">raytracer.advanced.shadowSmoothingSteps</span></code> times, between
+neighbours of similar depth only, and the pixels interpolate it. The map exists only if <code class="docutils literal notranslate"><span class="pre">shadowScalingFactor</span></code> times
+<code class="docutils literal notranslate"><span class="pre">raytracer.multiSampling</span></code> is larger than 1; with <code class="docutils literal notranslate"><span class="pre">shadowScalingFactor</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">multiSampling</span> <span class="pre">=</span> <span class="pre">1</span></code>, every pixel takes
+its own samples, the soft shadows are grainy and the smoothing has no effect. In the scene of
+<code class="docutils literal notranslate"><span class="pre">raytracerShadowBenchmark.py</span></code> (1200 <span class="math notranslate nohighlight">\(\times\)</span> 1000 pixels, 13 samples):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">shadowScalingFactor</span></code>, <code class="docutils literal notranslate"><span class="pre">shadowSmoothingSteps</span></code></p></th>
+<th class="head"><p>time</p></th>
+<th class="head"><p>soft shadow</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3, 3 (the defaults)</p></td>
+<td><p>0.10 s</p></td>
+<td><p>smooth</p></td>
+</tr>
+<tr class="row-odd"><td><p>2, 3</p></td>
+<td><p>0.12 s</p></td>
+<td><p>smooth, sharper edges</p></td>
+</tr>
+<tr class="row-even"><td><p>2, 0</p></td>
+<td><p>0.11 s</p></td>
+<td><p>grainy</p></td>
+</tr>
+<tr class="row-odd"><td><p>1, any, with <code class="docutils literal notranslate"><span class="pre">multiSampling</span> <span class="pre">=</span> <span class="pre">1</span></code></p></td>
+<td><p>0.21 s</p></td>
+<td><p>grainy, no map</p></td>
+</tr>
+</tbody>
+</table>
+<p>More than 3 smoothing steps gain nothing; more samples (e.g. 31) give a little more detail at about 10 % more time.
+Soft shadows are computed for the faces seen directly; a face seen in a reflection or through a transparent face gets a
+hard shadow, and <code class="docutils literal notranslate"><span class="pre">raytracer.advanced.minimumShadowWeight</span></code> can save even these where the reflection is weak.</p>
+<p><strong>Blurred reflections.</strong> A material with a <code class="docutils literal notranslate"><span class="pre">roughness</span></code> &gt; 0 reflects <code class="docutils literal notranslate"><span class="pre">raytracer.reflectionSamples</span></code> rays (default 8),
+spread over a cone, for the faces seen directly. Fewer rays are faster in proportion but grainy: 2 or 3 rays suffice
+for a roughness up to about 0.02, or together with <code class="docutils literal notranslate"><span class="pre">raytracer.multiSampling</span> <span class="pre">=</span> <span class="pre">2</span></code>, whose sub-pixels average the grain.</p>
+<p>Start with a small window or with <code class="docutils literal notranslate"><span class="pre">raytracer.imageSizeFactor</span></code> &gt; 1 while adjusting a scene, and add
+<code class="docutils literal notranslate"><span class="pre">multiSampling</span> <span class="pre">=</span> <span class="pre">2</span></code> for the final images only: from <code class="docutils literal notranslate"><span class="pre">multiSampling</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">imageSizeFactor</span> <span class="pre">=</span> <span class="pre">4</span></code> to
+<code class="docutils literal notranslate"><span class="pre">multiSampling</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">imageSizeFactor</span> <span class="pre">=</span> <span class="pre">1</span></code>, the cost grows by <span class="math notranslate nohighlight">\(4 \times 4 \times 3 \times 3 = 144\)</span>.</p>
+</section>
+<section id="sec-raytracer-materials">
+<span id="materials"></span><h3>Materials<a class="headerlink" href="#sec-raytracer-materials" title="Link to this heading"></a></h3>
+<p>A <strong>material</strong> decides how a face reflects light: its colors, the highlights, reflection, transparency with
+refraction and emission. OpenGL does not use materials.</p>
+<p><strong>Selecting a material.</strong> A face selects a material by the fourth value of its RGBA color: <span class="math notranslate nohighlight">\(1000+i\)</span> selects material
+<span class="math notranslate nohighlight">\(i\)</span>, and the value of a usual alpha (<span class="math notranslate nohighlight">\(\le 1\)</span>) selects material 0. A red value of <span class="math notranslate nohighlight">\(-1\)</span> takes the color of the face
+from the material’s <code class="docutils literal notranslate"><span class="pre">baseColor</span></code>. <code class="docutils literal notranslate"><span class="pre">graphics.material</span></code> gives both: the index, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.indexSteel</span></code>
+(1002), and the color, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.steel</span></code>, which is <code class="docutils literal notranslate"><span class="pre">[-1,-1,-1,1002]</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">color=[1,0,0,graphics.material.indexSteel]</span></code>: red, with the reflection and highlights of steel;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color=graphics.material.steel</span></code>: steel in its own <code class="docutils literal notranslate"><span class="pre">baseColor</span></code>, which changes all such faces at once;</p></li>
+<li><p>OpenGL draws an alpha &gt; 1 as 1 and a red value of <span class="math notranslate nohighlight">\(-1\)</span> as black.</p></li>
+</ul>
+<p>Materials act on faces (triangles, as in all <code class="docutils literal notranslate"><span class="pre">graphics</span></code> functions that create bodies); lines and text have none.</p>
+<p><strong>The properties</strong> of a material are those of <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsmaterial"><span class="std std-ref">VSettingsMaterial</span></a>, where their defaults are listed:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>property</p></th>
+<th class="head"><p>effect in the raytracer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>the name, by which <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials.Get(...)</span></code> and <code class="docutils literal notranslate"><span class="pre">Set(...)</span></code> find the material</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">baseColor</span></code></p></td>
+<td><p>RGB color of the faces whose color has the red value <span class="math notranslate nohighlight">\(-1\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">specular</span></code></p></td>
+<td><p>RGB color of the highlights (Phong), multiplied by the <code class="docutils literal notranslate"><span class="pre">specular</span></code> value of each light</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shininess</span></code></p></td>
+<td><p>exponent of the highlights: below 5 broad and dull, above 50 small and sharp</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reflectivity</span></code></p></td>
+<td><p>share of the reflected color, 0 none, 1 a perfect mirror</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">roughness</span></code></p></td>
+<td><p>angular radius in radians of the cone of the reflected rays: 0 sharp, 0.02 polished, 0.1 brushed</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code></p></td>
+<td><p>opacity, replacing the alpha of the color: 1 opaque, 0 fully transparent; shadows let light through in proportion to <span class="math notranslate nohighlight">\(1-\alpha\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ior</span></code></p></td>
+<td><p>index of refraction of a transparent material: 1 straight through, 1.5 glass; the ray enters at a face whose normal points against it and leaves at one whose normal points along it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">emission</span></code></p></td>
+<td><p>RGB color the face adds by itself, independent of the lights; it does not light other faces</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The ten predefined materials</strong> are <code class="docutils literal notranslate"><span class="pre">raytracer.material0</span></code> to <code class="docutils literal notranslate"><span class="pre">raytracer.material9</span></code>; their values are listed in
+<a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>index</p></th>
+<th class="head"><p>name</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">graphics.material</span></code></p></th>
+<th class="head"><p>character</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">indexDefault</span></code></p></td>
+<td><p>blue, no reflection; used by faces without a material</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">matt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">matt</span></code>, <code class="docutils literal notranslate"><span class="pre">indexMatt</span></code></p></td>
+<td><p>green, dull</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">steel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">steel</span></code>, <code class="docutils literal notranslate"><span class="pre">indexSteel</span></code></p></td>
+<td><p>grey, slightly reflective</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plastic</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plastic</span></code>, <code class="docutils literal notranslate"><span class="pre">indexPlastic</span></code></p></td>
+<td><p>red, slightly reflective</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chrome</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chrome</span></code>, <code class="docutils literal notranslate"><span class="pre">indexChrome</span></code></p></td>
+<td><p>light grey, reflective</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shiny</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shiny</span></code>, <code class="docutils literal notranslate"><span class="pre">indexShiny</span></code></p></td>
+<td><p>orange, strongly reflective</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">transparent</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">transparent</span></code>, <code class="docutils literal notranslate"><span class="pre">indexTransparent</span></code></p></td>
+<td><p>transparent, slight refraction</p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">glass</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">glass</span></code>, <code class="docutils literal notranslate"><span class="pre">indexGlass</span></code></p></td>
+<td><p>transparent, reflective, refraction of glass</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mirror</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mirror</span></code>, <code class="docutils literal notranslate"><span class="pre">indexMirror</span></code></p></td>
+<td><p>a mirror</p></td>
+</tr>
+<tr class="row-odd"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emission</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emission</span></code>, <code class="docutils literal notranslate"><span class="pre">indexEmission</span></code></p></td>
+<td><p>light yellow, emitting</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Changing and adding materials.</strong> The materials are kept in <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code>, a GraphicsMaterialList, see
+<a class="reference internal" href="../generated/cInterface/DataStructures.html#sec-graphicsmateriallist"><span class="std std-ref">GraphicsMaterialList</span></a>. Its first ten are <code class="docutils literal notranslate"><span class="pre">raytracer.material0</span></code> to <code class="docutils literal notranslate"><span class="pre">material9</span></code>: the list reads them from the
+settings, and <code class="docutils literal notranslate"><span class="pre">Set</span></code> writes into them, so either way changes a predefined material:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">raytracer</span><span class="o">.</span><span class="n">material4</span><span class="o">.</span><span class="n">reflectivity</span> <span class="o">=</span> <span class="mf">0.5</span>   <span class="c1">#chrome, by the settings</span>
+<span class="c1">#or by name, as VSettingsMaterial:</span>
+<span class="n">chrome</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="nf">Get</span><span class="p">(</span><span class="s1">'chrome'</span><span class="p">)</span>                       <span class="c1">#reflectivity 0.5 here</span>
+<span class="n">chrome</span><span class="o">.</span><span class="n">roughness</span> <span class="o">=</span> <span class="mf">0.03</span>
+<span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="nf">Set</span><span class="p">(</span><span class="s1">'chrome'</span><span class="p">,</span> <span class="n">chrome</span><span class="p">)</span>
+<span class="n">gold</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="nf">New</span><span class="p">()</span>                                 <span class="c1">#a new material, index 10</span>
+<span class="n">gold</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s1">'gold'</span>
+<span class="n">gold</span><span class="o">.</span><span class="n">baseColor</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]</span>
+<span class="n">gold</span><span class="o">.</span><span class="n">reflectivity</span> <span class="o">=</span> <span class="mf">0.4</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="nf">Append</span><span class="p">(</span><span class="n">gold</span><span class="p">)</span>                         <span class="c1">#used by the color [-1,-1,-1,1000+index]</span>
+</pre></div>
+</div>
+<p>The materials are stored with the renderer’s dictionary, <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetDictionary()</span></code>, and the first ten with the
+visualization settings.</p>
+<p><strong>Limitations.</strong> The raytracer runs on the CPU: keep the image small (e.g. 600 <span class="math notranslate nohighlight">\(\times\)</span> 400 to start) and do not
+combine a large image (4K) with <code class="docutils literal notranslate"><span class="pre">multiSampling</span></code> &gt; 1. An image that takes longer than a few seconds in the render window
+may need <code class="docutils literal notranslate"><span class="pre">raytracer.keepWindowActive</span></code>. Start with the default settings, and change them in the visualization settings
+dialog.</p>
+</section>
+</section>
+<section id="sec-graphicsdata">
+<span id="graphicsdata"></span><h2>GraphicsData<a class="headerlink" href="#sec-graphicsdata" title="Link to this heading"></a></h2>
 <p>All graphics objects are defined by a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> structure.
 Note that currently the visualization is based on a very simple and ancient OpenGL implementation, as there is currently no simple platform independent alternative. However, most of the heavy load triangle-based operations are implemented in C++ and are realized by very efficient OpenGL commands. However, note that the number of triangles to represent the object should be kept in a feasible range (<span class="math notranslate nohighlight">\(&lt;1000000\)</span>) in order to obtain a fast response of the renderer.</p>
 <p>Many objects include a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> dictionary structure for definition of attached visualization of the object.
-Note that objects expect a list of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>, which can be produced with <code class="docutils literal notranslate"><span class="pre">exudyn.graphics.</span> <span class="pre">...</span></code> functions (until Exudyn 1.8.33 with <code class="docutils literal notranslate"><span class="pre">GraphicsData...(...)</span></code>, which are now deprecated).
+Note that objects expect a list of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>, which can be produced with <code class="docutils literal notranslate"><span class="pre">exudyn.graphics.</span> <span class="pre">...</span></code> functions.
 Note that if reading out the <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> from the object again, it usually has a different structure sorted by types of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>.
 Typically, you can use primitives (cube, sphere, …) or <a class="reference internal" href="../generated/abbreviations.html#stl"><span class="std std-ref">STL</span></a> data to define the objects appearance.
 <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> dictionaries can be created with functions provided in the utility module <code class="docutils literal notranslate"><span class="pre">exudyn.graphics</span></code>, see <a class="reference internal" href="../generated/pythonUtilities/graphics.html#sec-module-graphics"><span class="std std-ref">Module: graphics</span></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> can be transformed into points and triangles (mesh) and can be used for contact computation, as well.
-<strong>NOTE</strong> that for correct rendering and correct contact computations, all triangle nodes must follow a strict local order and triangle normals – if defined – must point outwards, see <a class="reference internal" href="#fig-trianglenormals"><span class="std std-numref">Fig. 8</span></a>.</p>
+<strong>NOTE</strong> that for correct rendering and correct contact computations, all triangle nodes must follow a strict local order and triangle normals – if defined – must point outwards, see <a class="reference internal" href="#fig-trianglenormals"><span class="std std-numref">Fig. 10</span></a>.</p>
 <figure class="align-default" id="id2">
 <span id="fig-trianglenormals"></span><a class="reference internal image-reference" href="../../_images/triangleNormal.png"><img alt="../../_images/triangleNormal.png" src="../../_images/triangleNormal.png" width="250" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 8 </span><span class="caption-text">Definition of triangle normals and outside/inside regions in Exudyn</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 10 </span><span class="caption-text">Definition of triangle normals and outside/inside regions in Exudyn</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The normal to a triangle with vertex positions <span class="math notranslate nohighlight">\(\pv_0\)</span>, <span class="math notranslate nohighlight">\(\pv_1\)</span>, <span class="math notranslate nohighlight">\(\pv_2\)</span> is computed from cross product as <span class="math notranslate nohighlight">\(\nv = \frac{(\pv_1-\pv_0) \times (\pv_2-\pv_0)}{|(\pv_1-\pv_0) \times (\pv_2-\pv_0)|}\)</span>;
 the normal <span class="math notranslate nohighlight">\(\nv\)</span> then points to the outside region of the mesh or body; the direction of <span class="math notranslate nohighlight">\(\nv\)</span> just depends on the ordering of the vertex points (interchange of two points changes the normal direction); correct normals are needed for contact computations as well as for correct shading effects in visualization.</p>
-<section id="bodygraphicsdata">
-<span id="sec-bodygraphicsdata"></span><h3>BodyGraphicsData<a class="headerlink" href="#bodygraphicsdata" title="Link to this heading"></a></h3>
+<section id="sec-bodygraphicsdata">
+<span id="bodygraphicsdata"></span><h3>BodyGraphicsData<a class="headerlink" href="#sec-bodygraphicsdata" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">BodyGraphicsData</span></code> contains a list of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> items, i.e. <code class="docutils literal notranslate"><span class="pre">bodyGraphicsData</span> <span class="pre">=</span> <span class="pre">[graphicsItem1,</span> <span class="pre">graphicsItem2,</span> <span class="pre">...]</span></code>. Every single <code class="docutils literal notranslate"><span class="pre">graphicsItem</span></code> may be defined as one of the following structures using a specific ‘type’.
 The following sections show the different possible types of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>.
 Points, normals, colors, triangles and edges are given as <strong>rows</strong> - one row per point, color, triangle or edge,
@@ -446,11 +681,21 @@ same numbers is read as well. A script that indexes such a list as flat reshapes
 <td><p>[0,0,0,1]</p></td>
 <td><p>list of 4 floats to define RGB-color and transparency of edges</p></td>
 </tr>
+<tr class="row-even"><td><p>texture</p></td>
+<td><p>str</p></td>
+<td><p>none</p></td>
+<td><p>the name of a texture added before with <code class="docutils literal notranslate"><span class="pre">SC.renderer.AddTexture(...)</span></code>; the triangles are drawn with it, multiplied with the colors of their points unless the texture has <code class="docutils literal notranslate"><span class="pre">exu.TextureFlags.Replace</span></code>; 6-node triangles with a texture are drawn as the four flat triangles on their nodes</p></td>
+</tr>
+<tr class="row-odd"><td><p>textureCoordinates</p></td>
+<td><p>array</p></td>
+<td><p>mandatory with texture</p></td>
+<td><p>the coordinates (u, v) of each point in the texture as rows, <span class="math notranslate nohighlight">\(n \times 2\)</span>; (0, 0) is the bottom left and (1, 1) the top right corner of the image, values outside repeat the image unless it has <code class="docutils literal notranslate"><span class="pre">exu.TextureFlags.Clamp</span></code>; a point with nan has none, and its triangles are drawn without the texture, as <code class="docutils literal notranslate"><span class="pre">graphics.MergeTriangleLists</span></code> gives the points of a list without texture</p></td>
+</tr>
 </tbody>
 </table>
 </section>
-<section id="graphicsdata-an-example-of-all-types">
-<span id="sec-graphicsdata-example"></span><h3>GraphicsData: an example of all types<a class="headerlink" href="#graphicsdata-an-example-of-all-types" title="Link to this heading"></a></h3>
+<section id="sec-graphicsdata-example">
+<span id="graphicsdata-an-example-of-all-types"></span><h3>GraphicsData: an example of all types<a class="headerlink" href="#sec-graphicsdata-example" title="Link to this heading"></a></h3>
 <p>One model with each type of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> - as a dictionary, and as the functions of <code class="docutils literal notranslate"><span class="pre">exudyn.graphics</span></code> return it -
 and a chrome sphere, drawn with the raytracer. More are in the Python examples and in <code class="docutils literal notranslate"><span class="pre">graphics.py</span></code>, see Section
 <a class="reference internal" href="../generated/pythonUtilities/graphics.html#sec-module-graphics"><span class="std std-ref">Module: graphics</span></a>.</p>
@@ -510,7 +755,7 @@ mid point:</p>
 </div>
 <p><strong>TriangleList</strong>: points and triangles - here a tetrahedron, its triangles counter-clockwise seen from outside -, and
 what most functions of <code class="docutils literal notranslate"><span class="pre">exudyn.graphics</span></code> return, such as a brick with its edges:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gTetrahedron</span> <span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nf">FromPointsAndTrigs</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mf">2.6</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">2</span><span class="p">,</span><span class="mf">0.6</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.6</span><span class="p">]],</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gTetrahedron</span> <span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nf">FromPointsAndTrigs</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mf">2.6</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">2</span><span class="p">,</span><span class="mf">0.6</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mf">2.1</span><span class="p">,</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.6</span><span class="p">]],</span>
                                            <span class="n">triangles</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">]],</span>
                                            <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">orange</span><span class="p">)</span>
 <span class="n">gBrick</span> <span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">(</span><span class="n">centerPoint</span><span class="o">=</span><span class="p">[</span><span class="mf">2.3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.15</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mf">0.6</span><span class="p">,</span><span class="mf">0.4</span><span class="p">,</span><span class="mf">0.3</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">steelblue</span><span class="p">,</span>
@@ -532,6 +777,7 @@ with reflections; the OpenGL renderer draws it in its color:</p>
 
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">openGL</span><span class="o">.</span><span class="n">multiSampling</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">openGL</span><span class="o">.</span><span class="n">light1</span><span class="o">.</span><span class="n">enable</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">openGL</span><span class="o">.</span><span class="n">light0</span><span class="o">.</span><span class="n">shadow</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="c1">#shadows show the depth of the shapes</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">raytracer</span><span class="o">.</span><span class="n">numberOfThreads</span> <span class="o">=</span> <span class="mi">8</span> <span class="c1">#adjust to your number of threads</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">openGL</span><span class="o">.</span><span class="n">lineWidth</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">showSolverInformation</span> <span class="o">=</span> <span class="kc">False</span>
@@ -551,15 +797,15 @@ with reflections; the OpenGL renderer draws it in its color:</p>
 </div>
 </section>
 </section>
-<section id="contact-problems">
-<span id="sec-overview-advanced-contact"></span><h2>Contact problems<a class="headerlink" href="#contact-problems" title="Link to this heading"></a></h2>
+<section id="sec-overview-advanced-contact">
+<span id="contact-problems"></span><h2>Contact problems<a class="headerlink" href="#sec-overview-advanced-contact" title="Link to this heading"></a></h2>
 <p>Since Q4 2021 a contact module is available in Exudyn.
 This separate module <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> [<strong>still under development, consider with care!</strong>] is highly optimized and implemented with parallelization (multi-threaded) for certain types of contact elements.</p>
 <figure class="align-default" id="id3">
 <span id="fig-contactexamples"></span><a class="reference internal image-reference" href="../../_images/contactTests.png"><img alt="../../_images/contactTests.png" src="../../_images/contactTests.png" width="450" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 9 </span><span class="caption-text">Some tests and examples using <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code></span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 11 </span><span class="caption-text">Some tests and examples using <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code></span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default">
@@ -580,8 +826,8 @@ This separate module <code class="docutils literal notranslate"><span class="pre
 </ul>
 <p>For details on the contact formulations, see <a class="reference internal" href="theoryContact.html#seccontacttheory"><span class="std std-ref">Modeling of contact in Exudyn</span></a>.</p>
 </section>
-<section id="interaction-with-julia">
-<span id="sec-overview-advanced-julia"></span><h2>Interaction with Julia<a class="headerlink" href="#interaction-with-julia" title="Link to this heading"></a></h2>
+<section id="sec-overview-advanced-julia">
+<span id="interaction-with-julia"></span><h2>Interaction with Julia<a class="headerlink" href="#sec-overview-advanced-julia" title="Link to this heading"></a></h2>
 <p>The scientific community gets increasingly interested into the language Julia.
 There is a very simple interoperability with julia – at least from julia to Python – which has been tests.
 The other way – calling Python from julia – is also possible, but it is left to the reader.</p>
@@ -673,8 +919,8 @@ will write the help message.</p>
 </div>
 <p>For the full range of possibilities, see <a class="reference external" href="https://github.com/JuliaPy/PyCall.jl">github.com/JuliaPy/PyCall.jl</a>.</p>
 </section>
-<section id="the-c-core">
-<span id="sec-advanced-cppcore"></span><span id="sec-overview-advanced-interactwithcodes"></span><h2>The C++ core<a class="headerlink" href="#the-c-core" title="Link to this heading"></a></h2>
+<section id="sec-advanced-cppcore">
+<span id="the-c-core"></span><h2>The C++ core<a class="headerlink" href="#sec-advanced-cppcore" title="Link to this heading"></a></h2>
 <p>The computation happens in C++: <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(...)</span></code> creates an object on the C++ side from a
 validated dictionary, <code class="docutils literal notranslate"><span class="pre">mbs.SolveDynamic(...)</span></code> runs a C++ solver, and Python holds the model and
 reads the results. Nothing of that needs to be known to use Exudyn - but two questions come up
@@ -695,8 +941,8 @@ study the <a class="reference external" href="https://github.com/jgerstmayr/EXUD
 generators that write parts of them, and the history that says why something is the way it is.</p>
 <p>Building Exudyn from source is <a class="reference internal" href="gettingStartedInstall.html#sec-install-installinstructions"><span class="std std-ref">Installation instructions</span></a>.</p>
 </section>
-<section id="interaction-with-other-codes">
-<h2>Interaction with other codes<a class="headerlink" href="#interaction-with-other-codes" title="Link to this heading"></a></h2>
+<section id="sec-overview-advanced-interactwithcodes">
+<span id="interaction-with-other-codes"></span><h2>Interaction with other codes<a class="headerlink" href="#sec-overview-advanced-interactwithcodes" title="Link to this heading"></a></h2>
 <p>Interaction with other codes and computers (E.g., MATLAB or other C++ codes, or other Python versions)
 is possible.
 To connect to any other code, it is convenient to use a TCP/IP connection. This is enabled via
@@ -708,14 +954,10 @@ the <code class="docutils literal notranslate"><span class="pre">exudyn.utilitie
 </ul>
 <p>Basically, data can be transmitted in both directions, e.g., within a preStepUserFunction. In Examples, you can find
 TCPIPexudynMatlab.py which shows a basic example for such a connectivity.</p>
+<p>The interface to ROS is in <a class="reference internal" href="robotics.html#sec-robotics-ros"><span class="std std-ref">ROS</span></a>.</p>
 </section>
-<section id="ros">
-<span id="sec-overview-advanced-ros"></span><h2>ROS<a class="headerlink" href="#ros" title="Link to this heading"></a></h2>
-<p>Basic interaction with ROS has been tested. However, make sure to use Python 3, as there is no (and will never be any) Python 2
-support for Exudyn.</p>
-</section>
-<section id="tools-that-are-not-part-of-a-model">
-<span id="sec-overview-advanced-tools"></span><h2>Tools that are not part of a model<a class="headerlink" href="#tools-that-are-not-part-of-a-model" title="Link to this heading"></a></h2>
+<section id="sec-overview-advanced-tools">
+<span id="tools-that-are-not-part-of-a-model"></span><h2>Tools that are not part of a model<a class="headerlink" href="#sec-overview-advanced-tools" title="Link to this heading"></a></h2>
 <p>Three things that are used beside a model rather than inside one: the command line of
 the installed package, the results monitor, which watches a running simulation
 from a second process, and the settings that persist between runs.</p>
@@ -743,6 +985,7 @@ from a second process, and the settings that persist between runs.</p>
 <li class="toctree-l1"><a class="reference internal" href="userSettings.html">User settings that persist between runs</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="userSettings.html#what-happens-when-the-file-is-there">What happens when the file is there</a></li>
 <li class="toctree-l2"><a class="reference internal" href="userSettings.html#storing-from-the-dialog">Storing from the dialog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="userSettings.html#sec-usersettings-storedconfigurations">Stored configurations CFG0 to CFG3</a></li>
 <li class="toctree-l2"><a class="reference internal" href="userSettings.html#placing-a-dialog-and-a-window-from-a-script">Placing a dialog, and a window, from a script</a></li>
 <li class="toctree-l2"><a class="reference internal" href="userSettings.html#the-plot-windows-of-plotsensor">The plot windows of PlotSensor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="userSettings.html#remembering-a-dialog-its-columns-and-its-font">Remembering a dialog, its columns and its font</a></li>

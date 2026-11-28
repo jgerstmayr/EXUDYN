@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Development workflow &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Development workflow &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="How to set up a new item" href="NEW_ITEM.html" />
-    <link rel="prev" title="Exudyn coding style and conventions" href="CODING_STYLE.html" /> 
+    <link rel="next" title="Releasing Exudyn" href="RELEASE.html" />
+    <link rel="prev" title="Development and release workflow" href="DEVELOPMENT.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -76,32 +78,23 @@
 <li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Development workflow</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#environments">1. Environments</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-issue-tracker">2. The issue tracker</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#versioning">3. Versioning</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#branches-and-remotes">4. Branches and remotes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#testing">5. Testing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#continuous-integration">6. Continuous integration</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#commit-tiers">7. Commit tiers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-four-gates-for-a-normal-commit">8. The four gates for a normal commit</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#committing">9. Committing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#build-and-release-scripts">10. Build and release scripts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Development workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="RELEASE.html">Releasing Exudyn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l3"><a class="reference internal" href="DEVELOPMENT.html#repository-layout">Repository layout</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -110,6 +103,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -127,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -136,6 +130,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="DEVELOPMENT.html">Development and release workflow</a></li>
       <li class="breadcrumb-item active">Development workflow</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/docs/dev/WORKFLOW.md.txt" rel="nofollow"> View page source</a>
@@ -151,7 +146,7 @@
 <p>How work is done on this repository: issue tracker, versioning, and the gates a commit must pass.
 Written for Claude Code sessions, but it describes the human workflow too.</p>
 <section id="environments">
-<h2>1. Environments<a class="headerlink" href="#environments" title="Link to this heading"></a></h2>
+<span id="1-environments"></span><h2>1. Environments<a class="headerlink" href="#environments" title="Link to this heading"></a></h2>
 <p>Python is <strong>not</strong> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> under a plain shell. Use the named conda environments:</p>
 <table class="docutils align-default">
 <thead>
@@ -164,7 +159,7 @@ Written for Claude Code sessions, but it describes the human workflow too.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">%USERPROFILE%\Anaconda\envs\venvExuP313\python.exe</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>per-version test matrix</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">...\envs\venvP31x\python.exe</span></code>, x in 0–4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">...\envs\venvP31x\python.exe</span></code>, x in 0–5</p></td>
 </tr>
 </tbody>
 </table>
@@ -172,7 +167,7 @@ Written for Claude Code sessions, but it describes the human workflow too.</p>
 packages are the dependency groups in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--group</span> <span class="pre">dev</span></code>, pip &gt;= 25.1) plus
 the <code class="docutils literal notranslate"><span class="pre">[tests]</span></code> extra of the locally built wheel; the recipe is in
 <a class="reference internal" href="../howTo/condaEnvironments.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/howTo/condaEnvironments.md</span></code></span></a>. The
-driver <code class="docutils literal notranslate"><span class="pre">exudev</span></code> selects the environment itself – <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">P310</span></code>…<code class="docutils literal notranslate"><span class="pre">P314</span></code>, <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code>, or
+driver <code class="docutils literal notranslate"><span class="pre">exudev</span></code> selects the environment itself – <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">P310</span></code>…<code class="docutils literal notranslate"><span class="pre">P315</span></code>, <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">--env</span> <span class="pre">NAME</span></code> – so nothing has to be activated by hand; see
 <a class="reference internal" href="../../tools/exudev/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">tools/exudev/README.md</span></code></span></a>.</p>
 <blockquote>
@@ -180,8 +175,8 @@ driver <code class="docutils literal notranslate"><span class="pre">exudev</span
 <code class="docutils literal notranslate"><span class="pre">version.txt</span></code>. The <strong>base</strong> Anaconda environment carries a stale <strong>1.10.0</strong>, so a
 test suite run from it silently tests old binaries.</p>
 </div></blockquote>
-<p>Run the generators and the docs build from a Windows shell (PowerShell): without a
-<code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code>, generating from a different shell can produce spurious line-ending diffs.</p>
+<p>The generators and the docs build run from any shell: <code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code> stores the text files with LF and checks
+them out in the native form of the platform, so the line endings of a generated file make no diff.</p>
 <p>Documentation build, from the repository root:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>.<span class="w"> </span>_build<span class="w"> </span>-E
 </pre></div>
@@ -211,11 +206,10 @@ pushing the working branch to the public repository.</p>
 </section>
 </section>
 <section id="the-issue-tracker">
-<h2>2. The issue tracker<a class="headerlink" href="#the-issue-tracker" title="Link to this heading"></a></h2>
+<span id="2-the-issue-tracker"></span><h2>2. The issue tracker<a class="headerlink" href="#the-issue-tracker" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issueTracker.py</span></code> is both the issue tracker <strong>and the source of truth for the
 version number</strong>; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">&lt;verb&gt;</span></code> is its command line. The issues live in
-<code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/</span></code> as JSON (2,568 issues, 270 open as of
-1.11.225):</p>
+<code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/</span></code> as JSON:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">issues</span><span class="o">/</span><span class="nb">open</span><span class="o">/</span><span class="mf">2567.</span><span class="n">json</span>        <span class="n">one</span> <span class="n">file</span> <span class="n">per</span> <span class="n">OPEN</span> <span class="n">issue</span>
 <span class="n">issues</span><span class="o">/</span><span class="n">closed</span><span class="o">/</span><span class="mf">2473.</span><span class="n">json</span>      <span class="o">...</span> <span class="n">per</span> <span class="n">issue</span> <span class="n">closed</span> <span class="n">since</span> <span class="mi">1</span> <span class="n">January</span> <span class="n">of</span> <span class="n">the</span> <span class="n">previous</span> <span class="n">year</span>
 <span class="n">issues</span><span class="o">/</span><span class="n">archive</span><span class="o">/</span><span class="mf">2019.</span><span class="n">json</span>     <span class="o">...</span> <span class="n">per</span> <span class="n">YEAR</span> <span class="k">for</span> <span class="n">the</span> <span class="n">older</span> <span class="n">ones</span><span class="p">,</span> <span class="n">written</span> <span class="n">once</span>
@@ -229,11 +223,25 @@ and nothing said so. <code class="docutils literal notranslate"><span class="pre
 only because the number was written down once.</p>
 <p><strong>Every new issue becomes a step in the revision plan</strong> — a new step, or part of an existing step
 where it belongs; small issues may share a step. The tracker describes the issue, the plan says
-when and together with what it is done (plan §12).</p>
-<p>Run it from its own directory — it uses relative and Windows-style paths:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tools/issueTracker
-</pre></div>
-</div>
+when and together with what it is done.</p>
+<p><strong>Proposed issues</strong> (#3083): a contributor writes <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">propose</span> <span class="pre">&quot;title&quot;</span> <span class="pre">&quot;description&quot;</span> <span class="pre">--type</span> <span class="pre">T</span> <span class="pre">--author</span> <span class="pre">NAME</span></code>,
+a file without a number in <code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/proposed/</span></code>, named by date, author and title, so that proposals of
+two branches never collide and no version changes. <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">add-proposed</span></code> raises them in the order of their names,
+the proposer as author, and removes the files; every <code class="docutils literal notranslate"><span class="pre">raise</span></code> does this first.</p>
+<p><strong>Proposed resolutions and merging</strong> (#3083): a contribution does not resolve an issue either - two branches would produce
+the same version for different code. <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">propose-resolution</span> <span class="pre">ISSUE</span> <span class="pre">&quot;release</span> <span class="pre">notes&quot;</span> <span class="pre">--author</span> <span class="pre">NAME</span></code> writes a file
+into <code class="docutils literal notranslate"><span class="pre">issues/proposed/resolutions/</span></code>, for an open issue by its number or for a proposed issue by its file name. After the
+merge the maintainer runs <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">apply-proposed</span></code>: the proposed issues are raised, then the resolutions applied in
+ascending issue number, each with the date of the merge - the version describes what the main branch contains from then
+on - and the contributor, who did the work, as author of the raised issue and as resolvedAuthor. It stays a deliberate
+command, as it changes the version; while proposals wait, every <code class="docutils literal notranslate"><span class="pre">resolve</span></code> says so and names the command.
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/checkIssues.py</span> <span class="pre">--contribution</span> <span class="pre">BASE</span></code> refuses a branch that changes the numbered issues (<code class="docutils literal notranslate"><span class="pre">open/</span></code>, <code class="docutils literal notranslate"><span class="pre">closed/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">archive/</span></code>, <code class="docutils literal notranslate"><span class="pre">meta.json</span></code>), <code class="docutils literal notranslate"><span class="pre">releases.json</span></code>, the version files, <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> or <code class="docutils literal notranslate"><span class="pre">trackerlog.md</span></code>; the GitHub workflow
+<code class="docutils literal notranslate"><span class="pre">contribution.yml</span></code> runs it against the base branch on every pull request from a fork, not on the maintainer’s own
+branches, which resolve issues (#3084). A conflict in a generated file is never merged by hand: take the maintainer’s
+version and run <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">generate</span></code>. A second branch of the maintainer follows the same rule: it proposes, and the main
+branch raises and resolves.</p>
+<p>The tracker finds its files from its own location, so <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span></code> runs from any directory.</p>
 <section id="api">
 <h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
 <p><strong>From the command line</strong>, which is the way to use it:</p>
@@ -243,13 +251,14 @@ when and together with what it is done (plan §12).</p>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">extend</span> <span class="n">2566</span> <span class="s2">"what the analysis turned up"</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">remark</span> <span class="n">2566</span> <span class="s2">"duplicate of #2134, check before starting"</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">resolve</span> <span class="n">2566</span> <span class="s2">"what was done"</span> <span class="p">-</span><span class="n">-author</span> <span class="n">Claude-JG</span>     <span class="c">#bumps the micro version</span>
+<span class="n">exudev</span> <span class="n">issue</span> <span class="n">defer</span> <span class="n">3016</span> <span class="n">2029</span><span class="p">-</span><span class="n">01</span><span class="p">-</span><span class="n">01</span> <span class="s2">"why it waits"</span> <span class="p">-</span><span class="n">-author</span> <span class="n">Claude-JG</span>   <span class="c">#waits on purpose; list --open and triage leave it out</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">close</span> <span class="n">2566</span> <span class="s2">"duplicate of #2134"</span> <span class="p">|</span> <span class="s2">"superseded by ..."</span> <span class="p">|</span> <span class="s2">"won't fix, because ..."</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">triage</span>                                <span class="c">#the open issues by type and effort</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">plot</span>                                  <span class="c">#the issues over time: total, closed, open; bugs and fixes</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">bump</span> <span class="p">-</span><span class="n">-minor</span> <span class="p">|</span> <span class="p">-</span><span class="n">-major</span> <span class="p">|</span> <span class="p">-</span><span class="n">-to</span> <span class="n">2</span><span class="p">.</span><span class="n">0</span>     <span class="c">#start a RELEASE (maintainer decision)</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">html</span>                                  <span class="c">#write tools/issueTracker/trackerlog.html (ignored by git), e.g. after a checkout</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">serve</span>                                 <span class="c">#the same in a browser, read AND write</span>
-<span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-release</span> <span class="p">|</span> <span class="p">-</span><span class="n">-dev</span>                              <span class="c">#fact 26</span>
+<span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-release</span> <span class="p">|</span> <span class="p">-</span><span class="n">-dev</span>                <span class="c">#the build mode, see §3</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">serve</span></code> opens a local page (<code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8099/</span></code>, standard library only) that
@@ -270,17 +279,35 @@ anything that touches the version.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RaiseIssue(issueName,</span> <span class="pre">description,</span> <span class="pre">issueType='EXTENSION',</span> <span class="pre">fileName='',</span> <span class="pre">lineNumber='',</span> <span class="pre">deadline='',</span> <span class="pre">author='JG',</span> <span class="pre">priority='')</span></code></p></td>
 <td><p>appends a <code class="docutils literal notranslate"><span class="pre">RAISED</span></code> issue; default deadline +180 days</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RaiseIssueDict(issueDict)</span></code></p></td>
+<td><p>same, full control over fields</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ResolveIssue(issueNumber,</span> <span class="pre">notes='',</span> <span class="pre">author='JG')</span></code></p></td>
+<td><p>marks <code class="docutils literal notranslate"><span class="pre">RESOLVED</span></code>, stamps date, <strong>bumps the micro version</strong>; <code class="docutils literal notranslate"><span class="pre">notes</span></code> becomes <code class="docutils literal notranslate"><span class="pre">releaseNotes</span></code> and the working remarks are cleared</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CloseIssue(issueNumber,</span> <span class="pre">reason,</span> <span class="pre">author='JG')</span></code></p></td>
+<td><p>closes without resolving; the reason is mandatory and becomes <code class="docutils literal notranslate"><span class="pre">releaseNotes</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExtendIssue(issueNumber,</span> <span class="pre">text,</span> <span class="pre">author='JG')</span></code></p></td>
+<td><p>appends a dated paragraph to the description of an OPEN issue and changes nothing else (R8.3.3)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RemarkIssue(issueNumber,</span> <span class="pre">text,</span> <span class="pre">author='JG',</span> <span class="pre">replace=False)</span></code></p></td>
+<td><p>writes <code class="docutils literal notranslate"><span class="pre">workingRemarks</span></code> of an OPEN issue; appends by default (R8.5.3)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ChangeIssue(issueNumber,</span> <span class="pre">key,</span> <span class="pre">value)</span></code></p></td>
+<td><p>change one field; the enum fields are checked here too</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModifyDictIssue(issueDict)</span></code></p></td>
+<td><p>replace a whole issue (needs <code class="docutils literal notranslate"><span class="pre">number</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetIssue(n)</span></code> / <code class="docutils literal notranslate"><span class="pre">GetIssues()</span></code> / <code class="docutils literal notranslate"><span class="pre">NumberOfIssues()</span></code></p></td>
+<td><p>read-only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VersionString()</span></code> / <code class="docutils literal notranslate"><span class="pre">GetMajorMinorMicroVersion()</span></code></p></td>
+<td><p>current version</p></td>
+</tr>
 </tbody>
 </table>
-<p>| <code class="docutils literal notranslate"><span class="pre">RaiseIssueDict(issueDict)</span></code> | same, full control over fields |
-| <code class="docutils literal notranslate"><span class="pre">ResolveIssue(issueNumber,</span> <span class="pre">notes='',</span> <span class="pre">author='JG')</span></code> | marks <code class="docutils literal notranslate"><span class="pre">RESOLVED</span></code>, stamps date, <strong>bumps the micro version</strong>; <code class="docutils literal notranslate"><span class="pre">notes</span></code> becomes <code class="docutils literal notranslate"><span class="pre">releaseNotes</span></code> and the working remarks are cleared |
-| <code class="docutils literal notranslate"><span class="pre">CloseIssue(issueNumber,</span> <span class="pre">reason,</span> <span class="pre">author='JG')</span></code> | closes without resolving; the reason is mandatory and becomes <code class="docutils literal notranslate"><span class="pre">releaseNotes</span></code> |
-| <code class="docutils literal notranslate"><span class="pre">ExtendIssue(issueNumber,</span> <span class="pre">text,</span> <span class="pre">author='JG')</span></code> | appends a dated paragraph to the description of an OPEN issue and changes nothing else (R8.3.3) |
-| <code class="docutils literal notranslate"><span class="pre">RemarkIssue(issueNumber,</span> <span class="pre">text,</span> <span class="pre">author='JG',</span> <span class="pre">replace=False)</span></code> | writes <code class="docutils literal notranslate"><span class="pre">workingRemarks</span></code> of an OPEN issue; appends by default (R8.5.3) |
-| <code class="docutils literal notranslate"><span class="pre">ChangeIssue(issueNumber,</span> <span class="pre">key,</span> <span class="pre">value)</span></code> | change one field; the enum fields are checked here too |
-| <code class="docutils literal notranslate"><span class="pre">ModifyDictIssue(issueDict)</span></code> | replace a whole issue (needs <code class="docutils literal notranslate"><span class="pre">number</span></code>) |
-| <code class="docutils literal notranslate"><span class="pre">GetIssue(n)</span></code> / <code class="docutils literal notranslate"><span class="pre">GetIssues()</span></code> / <code class="docutils literal notranslate"><span class="pre">NumberOfIssues()</span></code> | read-only |
-| <code class="docutils literal notranslate"><span class="pre">VersionString()</span></code> / <code class="docutils literal notranslate"><span class="pre">GetMajorMinorMicroVersion()</span></code> | current version |</p>
 <p>Fields: <code class="docutils literal notranslate"><span class="pre">number,</span> <span class="pre">issue,</span> <span class="pre">author,</span> <span class="pre">status,</span> <span class="pre">description,</span> <span class="pre">type,</span> <span class="pre">priority,</span> <span class="pre">date</span> <span class="pre">raised,</span> <span class="pre">deadline,</span> <span class="pre">date</span> <span class="pre">resolved,</span> <span class="pre">resolved</span> <span class="pre">author,</span> <span class="pre">file,</span> <span class="pre">line,</span> <span class="pre">releaseNotes,</span> <span class="pre">workingRemarks,</span> <span class="pre">effort</span></code>.</p>
 <blockquote>
 <div><p><strong>Two kinds of note, two fields</strong>. <code class="docutils literal notranslate"><span class="pre">releaseNotes</span></code> is written when
@@ -294,8 +321,8 @@ worthless once the issue closes, so <code class="docutils literal notranslate"><
 <div><p><strong><code class="docutils literal notranslate"><span class="pre">effort</span></code> sorts the backlog</strong>, in human working hours without AI assistance:
 <code class="docutils literal notranslate"><span class="pre">LOW</span></code> within 2, <code class="docutils literal notranslate"><span class="pre">MEDIUM</span></code> within 16, <code class="docutils literal notranslate"><span class="pre">HIGH</span></code> within 40, <code class="docutils literal notranslate"><span class="pre">HUGE</span></code> above 40. It is a classification
 and not an estimate anyone is held to; empty means not classified. <code class="docutils literal notranslate"><span class="pre">priority</span></code> is a separate
-question and may stay empty, which is what 2,405 of the 2,567 issues say — but its spelling is
-now one of <code class="docutils literal notranslate"><span class="pre">LOW</span></code>, <code class="docutils literal notranslate"><span class="pre">NORMAL</span></code>, <code class="docutils literal notranslate"><span class="pre">HIGH</span></code>, enforced wherever an issue is written.</p>
+question and may stay empty, as it does for most issues; when set, it is one of <code class="docutils literal notranslate"><span class="pre">LOW</span></code>, <code class="docutils literal notranslate"><span class="pre">NORMAL</span></code>,
+<code class="docutils literal notranslate"><span class="pre">HIGH</span></code>, enforced wherever an issue is written.</p>
 </div></blockquote>
 <blockquote>
 <div><p><strong>Extending an issue instead of rewriting it.</strong> When the first analysis turns up more than the
@@ -309,7 +336,7 @@ that text has already been published, so it is reopened or superseded, never rew
 This keeps the tracker honest about who did what without needing a separate audit trail.</p>
 </div></blockquote>
 <p>The value lists live in <code class="docutils literal notranslate"><span class="pre">issueTracker.py</span></code> (<code class="docutils literal notranslate"><span class="pre">issueStatuses</span></code>, <code class="docutils literal notranslate"><span class="pre">issueTypes</span></code>, <code class="docutils literal notranslate"><span class="pre">issuePriorities</span></code>,
-<code class="docutils literal notranslate"><span class="pre">issueEfforts</span></code>) and nowhere else — this used to be a second list here and the two disagreed:</p>
+<code class="docutils literal notranslate"><span class="pre">issueEfforts</span></code>); the list below is what they hold, and the code decides when the two differ:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">status</span></code>: <code class="docutils literal notranslate"><span class="pre">RAISED</span></code>, <code class="docutils literal notranslate"><span class="pre">RESOLVED</span></code>, <code class="docutils literal notranslate"><span class="pre">CLOSED</span></code> — <code class="docutils literal notranslate"><span class="pre">CLOSED</span></code> means everything except resolved (obsolete, won’t fix, duplicate, superseded, not reproducible, abandoned), with the kind in the mandatory reason</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">type</span></code>: <code class="docutils literal notranslate"><span class="pre">BUG,</span> <span class="pre">FIX,</span> <span class="pre">CHANGE,</span> <span class="pre">EXTENSION,</span> <span class="pre">IMPROVEMENT,</span> <span class="pre">TESTING,</span> <span class="pre">DOCU,</span> <span class="pre">EXAMPLE,</span> <span class="pre">CHECK,</span> <span class="pre">IDEA</span></code></p></li>
@@ -328,7 +355,7 @@ because they explain why something silently did the wrong thing:</p>
 <p><code class="docutils literal notranslate"><span class="pre">FIX</span></code> covers everything that is merely annoying to <em>us</em>: a build that does not compile, a
 packaging or CI defect, documentation drift, a feature unavailable in some mode. These are
 visibly failing with the cause in the message, so a user never mistakes one for correct output.</p>
-<p>Why it matters mechanically: <code class="docutils literal notranslate"><span class="pre">ConvertToLatex</span></code>/<code class="docutils literal notranslate"><span class="pre">ConvertToHTML</span></code> select on <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">==</span> <span class="pre">'BUG'</span></code> to build
+<p>Why it matters mechanically: <code class="docutils literal notranslate"><span class="pre">ConvertToMarkdown</span></code>/<code class="docutils literal notranslate"><span class="pre">ConvertToHTML</span></code> select on <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">==</span> <span class="pre">'BUG'</span></code> to build
 the open-bug list and the “resolved BUG” lines of the release notes. Anything typed <code class="docutils literal notranslate"><span class="pre">BUG</span></code> is
 therefore published to users. Mistyping a build defect as <code class="docutils literal notranslate"><span class="pre">BUG</span></code> costs them attention for
 something that could never have affected their results; mistyping a wrong-result defect as <code class="docutils literal notranslate"><span class="pre">FIX</span></code>
@@ -348,7 +375,7 @@ the version, because the micro version is the count of closed issues.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/&lt;n&gt;.json</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/open|closed/&lt;n&gt;.json</span></code></p></td>
 <td><p>the verb itself</p></td>
 <td><p>yes</p></td>
 </tr>
@@ -406,47 +433,25 @@ through <code class="docutils literal notranslate"><span class="pre">exudev</spa
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/checkIssues.py</span></code> says whether the store is consistent; it runs in the commit gate.</p>
 </div></blockquote>
 </section>
-<section id="known-inconsistencies-raise-as-issues-do-not-fix-inline">
-<h3>Known inconsistencies (raise as issues; do not fix inline)<a class="headerlink" href="#known-inconsistencies-raise-as-issues-do-not-fix-inline" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>~~The header documents <code class="docutils literal notranslate"><span class="pre">priority</span></code> values <code class="docutils literal notranslate"><span class="pre">NO,</span> <span class="pre">LOW,</span> <span class="pre">NORMAL,</span> <span class="pre">HIGH</span></code>, but <code class="docutils literal notranslate"><span class="pre">ConvertToHTML</span></code> colours
-on <code class="docutils literal notranslate"><span class="pre">high</span></code> / <code class="docutils literal notranslate"><span class="pre">med</span></code> / <code class="docutils literal notranslate"><span class="pre">low</span></code>~~ — settled: one enum, normalized in the
-data and enforced on write.</p></li>
-<li><p>~~Historical <code class="docutils literal notranslate"><span class="pre">type</span></code> values include typos and variants outside the documented set~~ — settled in
-R8.7 (#2519): 39 spellings became 10 types, checked where an issue is born.</p></li>
-<li><p>The batch scripts that used to live in <code class="docutils literal notranslate"><span class="pre">tools/buildAndGenerate/</span></code> carried several such
-leftovers, among them a <code class="docutils literal notranslate"><span class="pre">cd</span></code> into a directory removed years ago. They were replaced by
-<code class="docutils literal notranslate"><span class="pre">exudev</span></code> and moved out of the repository.</p></li>
-</ul>
-</section>
 <section id="what-next">
 <h3>What next?<a class="headerlink" href="#what-next" title="Link to this heading"></a></h3>
 <p>Answer in this order:</p>
 <ol class="arabic simple">
-<li><p>Open <code class="docutils literal notranslate"><span class="pre">BUG</span></code>s (<code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">!=</span> <span class="pre">RESOLVED</span> <span class="pre">and</span> <span class="pre">type</span> <span class="pre">==</span> <span class="pre">'BUG'</span></code>) — currently 9.</p></li>
-<li><p>Open issues by priority (<code class="docutils literal notranslate"><span class="pre">HIGH</span></code>, then <code class="docutils literal notranslate"><span class="pre">MED</span></code>, then <code class="docutils literal notranslate"><span class="pre">LOW</span></code>) — currently 9 / 5 / 4.</p></li>
-<li><p>The current phase of <code class="docutils literal notranslate"><span class="pre">docs/revision/exudynRevisionPlan2026.md</span></code>.</p></li>
+<li><p>The open <code class="docutils literal notranslate"><span class="pre">BUG</span></code>s: <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">list</span> <span class="pre">--open</span> <span class="pre">--type</span> <span class="pre">BUG</span></code>.</p></li>
+<li><p>The open issues by priority, <code class="docutils literal notranslate"><span class="pre">HIGH</span></code>, then <code class="docutils literal notranslate"><span class="pre">NORMAL</span></code>, then <code class="docutils literal notranslate"><span class="pre">LOW</span></code>: <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">list</span> <span class="pre">--open</span> <span class="pre">--priority</span> <span class="pre">HIGH</span></code>, …;
+<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">triage</span></code> gives the open issues by type and effort.</p></li>
+<li><p>The <em>Next steps</em> of the current revision plan, <code class="docutils literal notranslate"><span class="pre">docs/revision/exudynRevisionPlan2026c.md</span></code>.</p></li>
 </ol>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tools/issueTracker
-<span class="nv">$env</span>:USERPROFILE/Anaconda/envs/venvP312/python.exe<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import issueTracker as it; [print(i['number'], i['priority'], i['type'], i['issue']) for i in it.GetIssues() if i['status'].strip()!='RESOLVED' and i['priority'].strip().lower()=='high']"</span>
-</pre></div>
-</div>
 </section>
 </section>
 <section id="versioning">
-<h2>3. Versioning<a class="headerlink" href="#versioning" title="Link to this heading"></a></h2>
-<p><strong>The micro version is derived, not written.</strong> <code class="docutils literal notranslate"><span class="pre">GetMajorMinorMicroVersion()</span></code> counts <code class="docutils literal notranslate"><span class="pre">RESOLVED</span></code>
-issues and subtracts the baseline for the current minor version, so <strong>resolving an issue <em>is</em> the
-version bump</strong>. <code class="docutils literal notranslate"><span class="pre">ResolveIssue()</span></code> then rewrites, in one pass:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tools</span><span class="o">/</span><span class="n">issueTracker</span><span class="o">/</span><span class="n">issues</span><span class="o">/&lt;</span><span class="n">the</span> <span class="n">issue</span><span class="o">&gt;.</span><span class="n">json</span>  <span class="ow">and</span> <span class="n">issues</span><span class="o">/</span><span class="n">meta</span><span class="o">.</span><span class="n">json</span>
-<span class="n">tools</span><span class="o">/</span><span class="n">issueTracker</span><span class="o">/</span><span class="n">trackerlog</span><span class="o">.</span><span class="n">html</span>          <span class="n">the</span> <span class="n">overview</span> <span class="p">(</span><span class="ow">not</span> <span class="ow">in</span> <span class="n">git</span><span class="p">)</span>
-<span class="n">docs</span><span class="o">/</span><span class="n">generated</span><span class="o">/</span><span class="n">trackerlog</span><span class="o">.</span><span class="n">md</span>
-<span class="n">src</span><span class="o">/</span><span class="n">Autogenerated</span><span class="o">/</span><span class="n">versionCpp</span><span class="o">.</span><span class="n">cpp</span>           <span class="n">the</span> <span class="n">version</span> <span class="n">reported</span> <span class="n">by</span> <span class="n">exudyn</span> <span class="n">at</span> <span class="n">runtime</span>
-<span class="n">version</span><span class="o">.</span><span class="n">txt</span>                                <span class="n">the</span> <span class="n">single</span> <span class="n">version</span> <span class="n">source</span><span class="p">,</span> <span class="n">at</span> <span class="n">the</span> <span class="n">repository</span> <span class="n">root</span>
-<span class="n">tools</span><span class="o">/</span><span class="n">issueTracker</span><span class="o">/</span><span class="n">versionName</span><span class="o">.</span><span class="n">txt</span>         <span class="n">the</span> <span class="n">jazz</span><span class="o">-</span><span class="n">musician</span> <span class="n">release</span> <span class="n">name</span>
-</pre></div>
-</div>
-<p>Never edit any of those seven files by hand.</p>
+<span id="3-versioning"></span><h2>3. Versioning<a class="headerlink" href="#versioning" title="Link to this heading"></a></h2>
+<p><strong>The micro version is derived, not written.</strong> <code class="docutils literal notranslate"><span class="pre">GetMajorMinorMicroVersion()</span></code> counts the closed
+issues (resolved or closed) and subtracts the baseline for the current minor version, so <strong>resolving an issue <em>is</em> the
+version bump</strong>. <code class="docutils literal notranslate"><span class="pre">ResolveIssue()</span></code> then rewrites, in one pass, the files of the table in §2 <em>What a tracker write
+touches</em>; <code class="docutils literal notranslate"><span class="pre">version.txt</span></code> at the repository root is the single version source, <code class="docutils literal notranslate"><span class="pre">src/Autogenerated/versionCpp.cpp</span></code> the
+version exudyn reports at runtime, <code class="docutils literal notranslate"><span class="pre">tools/issueTracker/versionName.txt</span></code> the jazz-musician release name. Never edit any
+of them by hand.</p>
 <section id="how-a-version-is-named-in-prose-maintainer-2026-09-22">
 <h3>How a version is named in prose (maintainer, 2026-09-22)<a class="headerlink" href="#how-a-version-is-named-in-prose-maintainer-2026-09-22" title="Link to this heading"></a></h3>
 <p>Two audiences, two forms, and mixing them is what confuses people:</p>
@@ -462,9 +467,8 @@ changelog carries it for every issue anyway.</p></li>
 <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>, the issue tracker and notes between developers say <em>1.11.238</em>. Since the micro
 version only ever grows, a reader comparing the two still gets the order right.</p>
 <p><strong>1.12 is not a public release</strong> (decision D16): it marks the completion of the 2026 revision
-and stays internal — no PyPI wheels, no GitHub release. <strong>1.13</strong> is the first release that
-is published, after the integration round of the colleagues, the documentation review and the
-macOS wheels.</p>
+and stays internal — no PyPI wheels, no GitHub release. <strong>1.13</strong> is the first published release
+after 1.11; how a release is made is in <a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>.</p>
 </section>
 <section id="release-mode-vs-development-mode">
 <h3>Release mode vs development mode<a class="headerlink" href="#release-mode-vs-development-mode" title="Link to this heading"></a></h3>
@@ -476,25 +480,23 @@ modes. Both are kept; this is not a leftover switch.</p>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">versionDev</span></code></p></th>
 <th class="head"><p>version</p></th>
 <th class="head"><p>modules built</p></th>
-<th class="head"><p>cp313 build</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>release</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">''</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.11.14</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exudynCPP</span></code> <strong>+</strong> <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> (both platforms)</p></td>
-<td><p><strong>86 s</strong> (2026-09-16, two modules; was 168.9 s with three)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudynCPP</span></code> <strong>+</strong> <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> (Windows and Linux x86-64)</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>development</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">'.dev1'</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.11.14.dev1</span></code></p></td>
 <td><p>one <code class="docutils literal notranslate"><span class="pre">exudynCPP</span></code>; <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> only on Python 3.13</p></td>
-<td><p><strong>58.1 s</strong></p></td>
 </tr>
 </tbody>
 </table>
-<p>Switch by editing the line and running <code class="docutils literal notranslate"><span class="pre">UpdateFiles()</span></code> from <code class="docutils literal notranslate"><span class="pre">tools/issueTracker/</span></code>.</p>
+<p>Switch with <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">mode</span> <span class="pre">--release</span></code> or <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">mode</span> <span class="pre">--dev</span></code>; it sets <code class="docutils literal notranslate"><span class="pre">versionDev</span></code> and rewrites the
+version files.</p>
 <p>Two things follow from a switch:</p>
 <ul class="simple">
 <li><p><strong>The version string changes</strong>, so the version line of <code class="docutils literal notranslate"><span class="pre">README.rst</span></code> picks up (or loses) the
@@ -503,7 +505,7 @@ modes. Both are kept; this is not a leftover switch.</p>
 exact version. A development build therefore cannot reach users by accident.</p></li>
 </ul>
 <p>Use development mode for ordinary work: outside Python 3.13 it builds one module instead of two
-and is roughly 2× faster. Switch to release only when producing a release.</p>
+and is roughly 2× faster. Switch to release only when producing a release (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>).</p>
 <p><strong>Starting a release is the maintainer’s decision</strong>, and it is one command:</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">issue</span> <span class="n">bump</span> <span class="p">-</span><span class="n">-minor</span>              <span class="c">#1.11 → 1.12</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">bump</span> <span class="p">-</span><span class="n">-major</span> <span class="p">-</span><span class="n">-name</span> <span class="p">...</span>   <span class="c">#1.11 → 2.0</span>
@@ -514,8 +516,7 @@ issues as its baseline, and the micro version restarts at 0. Claude asks first, 
 </section>
 </section>
 <section id="branches-and-remotes">
-<h2>4. Branches and remotes<a class="headerlink" href="#branches-and-remotes" title="Link to this heading"></a></h2>
-<p>Full picture in plan §2a. The short version, which is what matters day to day:</p>
+<span id="4-branches-and-remotes"></span><h2>4. Branches and remotes<a class="headerlink" href="#branches-and-remotes" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>branch</p></th>
@@ -524,13 +525,13 @@ issues as its baseline, and the micro version restarts at 0. Claude asks first, 
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
-<td><p>read-only mirror of public GitHub <code class="docutils literal notranslate"><span class="pre">master</span></code>, frozen at 1.11.0 — <strong>never commit here</strong></p></td>
+<td><p>the releases, on GitHub and on the internal GitLab; it only moves at a release, by a fast-forward to the release commit - <strong>never commit here</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v2-dev</span></code></p></td>
-<td><p>the working branch of the 2026 revision; the name is historical (the revision was planned as 1.11 → 2.0 and completes as 1.12)</p></td>
+<td><p>the working branch; the name is historical (the 2026 revision was planned as 1.11 → 2.0)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">release/*</span></code></p></td>
-<td><p>release preparation</p></td>
+<td><p>a rehearsal of a release on GitHub, deleted afterwards (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -539,20 +540,19 @@ github  →  git@github.com:jgerstmayr/EXUDYN.git     public     (master tracks 
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">origin</span></code> is the internal server, so a bare <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">push</span></code> from <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code> syncs there — the safe default,
-and the normal thing to do. The internal repository carries <strong>full history</strong>; this clone is still
-<code class="docutils literal notranslate"><span class="pre">--depth</span> <span class="pre">1</span></code> and stays small.</p>
+and the normal thing to do. The internal repository carries <strong>full history</strong>.</p>
 <ul class="simple">
 <li><p>Work on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>; never commit on <code class="docutils literal notranslate"><span class="pre">master</span></code>.</p></li>
-<li><p>Push <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code> to <code class="docutils literal notranslate"><span class="pre">origin</span></code> freely.</p></li>
-<li><p><strong>Nothing reaches GitHub before the 1.13 release.</strong> 1.12 marks the completion of the 2026
-revision and stays internal: no PyPI wheels, no GitHub release, no promotion (decision D16).
-<code class="docutils literal notranslate"><span class="pre">tools/hooks/pre-push</span></code> enforces this, but
-only where <code class="docutils literal notranslate"><span class="pre">core.hooksPath</span></code> is set — see <a class="reference internal" href="GETTING_STARTED.html"><span class="std std-doc">GETTING_STARTED.md</span></a>, and tell anyone you add to the server.</p></li>
+<li><p>Push <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code> to <code class="docutils literal notranslate"><span class="pre">origin</span></code> freely. It does not go to GitHub: <code class="docutils literal notranslate"><span class="pre">tools/hooks/pre-push</span></code> refuses any
+push to GitHub but <code class="docutils literal notranslate"><span class="pre">master</span></code>, <code class="docutils literal notranslate"><span class="pre">release/*</span></code> and tags, where <code class="docutils literal notranslate"><span class="pre">core.hooksPath</span></code> is set — see
+<a class="reference internal" href="GETTING_STARTED.html"><span class="std std-doc">GETTING_STARTED.md</span></a>, and tell anyone you add to the server.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">master</span></code> and the tags reach GitHub at a release, in the order of <a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>: <code class="docutils literal notranslate"><span class="pre">master</span></code>
+first, the tag and PyPI only after GitHub CI is green.</p></li>
 <li><p>Claude never pushes to any remote, under any circumstances, and announces network access first.</p></li>
 </ul>
 </section>
 <section id="testing">
-<h2>5. Testing<a class="headerlink" href="#testing" title="Link to this heading"></a></h2>
+<span id="5-testing"></span><h2>5. Testing<a class="headerlink" href="#testing" title="Link to this heading"></a></h2>
 <p>What the suites are, which of them a change has to run, and what a test model looks like.
 The gates that require them are §8.</p>
 <section id="which-tests-run-when">
@@ -571,7 +571,7 @@ The gates that require them are §8.</p>
 </tr>
 <tr class="row-odd"><td><p>full local check</p></td>
 <td><p>all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span></code> (22 s) and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">pytest</span></code> (about a minute in 8 processes)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span></code> and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">pytest</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>graphics</p></td>
 <td><p>what the renderer would draw, every item through its MiniExample, small raytraced images</p></td>
@@ -581,15 +581,27 @@ The gates that require them are §8.</p>
 <td><p>every MiniExample, the solver timers</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--mini</span></code> (regular), <code class="docutils literal notranslate"><span class="pre">--full</span></code> for a comparison, <code class="docutils literal notranslate"><span class="pre">--compare</span> <span class="pre">LOG1</span> <span class="pre">LOG2</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p>performance over versions</p></td>
+<td><p>the performance tests, before and after a change expected to matter, regular and fast module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span></code> and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--fast</span></code>, then <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--history-add</span> <span class="pre">LOG</span> <span class="pre">...</span></code>: the run goes into <code class="docutils literal notranslate"><span class="pre">python/logs/performance/performanceHistory.json</span></code>, and <code class="docutils literal notranslate"><span class="pre">performanceHistory.md</span></code> shows the tables and plots (#3079); an older version, down to 1.11, installed in an environment of its own: <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--env</span> <span class="pre">ENV</span> <span class="pre">--</span> <span class="pre">--tolerant</span></code> (#3080)</p></td>
+</tr>
+<tr class="row-odd"><td><p>linear algebra</p></td>
+<td><p>the vector, matrix and transformation operations of the build, in ns per call, over vector sizes across the threading limit, single- and multithreaded; before and after a change of <code class="docutils literal notranslate"><span class="pre">src/Linalg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.special.RunLinalgBenchmark(minimumTime,</span> <span class="pre">numberOfThreads)</span></code>, also with <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODULE=fast</span></code> for the fast module (#3410)</p></td>
+</tr>
 <tr class="row-even"><td><p>nightly / release</p></td>
 <td><p>models, performance tests, all examples and the pytest files</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span></code>, or <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span></code>, which calls the runners</p></td>
 </tr>
-<tr class="row-odd"><td><p>examples</p></td>
-<td><p>all 171 examples, in parallel, as an API check</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">examples</span></code>, i.e. <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> (49 s; <code class="docutils literal notranslate"><span class="pre">--serial</span></code>, <code class="docutils literal notranslate"><span class="pre">--parallel=N</span></code>, <code class="docutils literal notranslate"><span class="pre">--timeout=S</span></code>, <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>)</p></td>
+<tr class="row-odd"><td><p>fast module</p></td>
+<td><p>the test suite and the performance tests with <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code>, and the performance tests with the regular module, when a group or a significant step is completed and before a release (#3296, #3299)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code>, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span> <span class="pre">--fast</span></code> (also <code class="docutils literal notranslate"><span class="pre">--parallel</span></code>), <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span> <span class="pre">--fast-module</span></code>; then <code class="docutils literal notranslate"><span class="pre">tools/recordAVX2References.py</span> <span class="pre">--write</span></code>, see §8</p></td>
 </tr>
-<tr class="row-even"><td><p>C++ unit tests</p></td>
+<tr class="row-even"><td><p>examples</p></td>
+<td><p>all examples, in parallel, as an API check</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">examples</span></code>, i.e. <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> (<code class="docutils literal notranslate"><span class="pre">--serial</span></code>, <code class="docutils literal notranslate"><span class="pre">--parallel=N</span></code>, <code class="docutils literal notranslate"><span class="pre">--timeout=S</span></code>, <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>C++ unit tests</p></td>
 <td><p>the <code class="docutils literal notranslate"><span class="pre">lest</span></code> tests in <code class="docutils literal notranslate"><span class="pre">src/Tests/</span></code></p></td>
 <td><p>only in a build with the <code class="docutils literal notranslate"><span class="pre">performUnitTests</span></code> switch, or the VS <code class="docutils literal notranslate"><span class="pre">Debug</span></code> configuration; then <code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> runs them</p></td>
 </tr>
@@ -599,11 +611,11 @@ The gates that require them are §8.</p>
 above 0.6 s) and <code class="docutils literal notranslate"><span class="pre">OptionalPackageTests()</span></code> (needs ngsolve, stable-baselines3, …) - and are read
 both by <code class="docutils literal notranslate"><span class="pre">--fast</span></code> and by the pytest markers, so the two runners always skip the same models.
 <code class="docutils literal notranslate"><span class="pre">pytest</span></code> additionally marks <code class="docutils literal notranslate"><span class="pre">sensitive</span></code> and <code class="docutils literal notranslate"><span class="pre">unresolvedOnLinux</span></code> from the same file.</p>
-<p><strong>The models are not the slow part of a nightly run</strong>: the whole suite is 26 seconds, while the
-171 examples and the performance tests dominate. Those are the slow part, not this split.</p>
+<p><strong>The models are not the slow part of a nightly run</strong>: the examples and the performance tests take most of its
+time.</p>
 </section>
 <section id="where-a-test-goes-test-model-or-python-testing">
-<h3>Where a test goes: test model or <code class="docutils literal notranslate"><span class="pre">python/testing/</span></code><a class="headerlink" href="#where-a-test-goes-test-model-or-python-testing" title="Link to this heading"></a></h3>
+<span id="where-a-test-goes-test-model-or-pythontesting"></span><h3>Where a test goes: test model or <code class="docutils literal notranslate"><span class="pre">python/testing/</span></code><a class="headerlink" href="#where-a-test-goes-test-model-or-python-testing" title="Link to this heading"></a></h3>
 <p><strong>A test of what a user does with Exudyn is a test model</strong> in <code class="docutils literal notranslate"><span class="pre">python/TestModels/</span></code>: an item, an
 output variable, a sensor, a solver setting, a utility such as <code class="docutils literal notranslate"><span class="pre">SystemEnergy</span></code> - including what it
 refuses and with which message. Users search the test models for examples; a test of the energy
@@ -618,7 +630,7 @@ need pytest’s parametrization, fixtures or <code class="docutils literal notra
 <section id="what-a-test-model-looks-like">
 <h3>What a test model looks like<a class="headerlink" href="#what-a-test-model-looks-like" title="Link to this heading"></a></h3>
 <p>A test model is an ordinary Exudyn script that says <strong>one</strong> thing about itself and reports <strong>one</strong>
-number. Since #2632 that is three lines, and nothing is imported from
+number. That is three lines, and nothing is imported from
 <code class="docutils literal notranslate"><span class="pre">python/testing/</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">testIsActive</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'testIsActive'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>   <span class="c1">#True only while a runner runs this file</span>
 <span class="o">...</span>
@@ -637,12 +649,16 @@ number. Since #2632 that is three lines, and nothing is imported from
 </div>
 <ul>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">exu.sys</span></code> is the channel.</strong> It is a dictionary the C++ side owns and Python can read, it lives
-as long as the interpreter, and it is reserved for the system, so no model can collide with
-another. Before RG10.6 a model imported <code class="docutils literal notranslate"><span class="pre">exudynTestGlobals</span></code> from the test suite inside a
-<code class="docutils literal notranslate"><span class="pre">try/except</span></code>, nine lines of it, which is why a model could not be run from anywhere else.</p></li>
+as long as the interpreter, and it is reserved for the system, so no model can collide with</p></li>
 <li><p><strong>The renderer calls stay behind <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">not</span> <span class="pre">testIsActive:</span></code>.</strong> The runners suppress windows anyway
 (<code class="docutils literal notranslate"><span class="pre">exu.special.userInterface.SuppressAll(True)</span></code>), but a test is worth running <strong>with</strong> graphics
 by hand, and the branch is what makes that possible.</p></li>
+<li><p><strong>A test model of a simulation shows it when run directly</strong> (#3321): with
+<code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.write</span> <span class="pre">=</span> <span class="pre">not</span> <span class="pre">testIsActive</span></code> and <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">not</span> <span class="pre">testIsActive:</span> <span class="pre">mbs.SolutionViewer()</span></code>
+after the solve, and graphics where the model has none - a body made by <code class="docutils literal notranslate"><span class="pre">CreateRigidBody</span></code> with an inertia is
+drawn already, the contact items draw their shapes with the <code class="docutils literal notranslate"><span class="pre">contact.show...</span></code> settings if their visualization has <code class="docutils literal notranslate"><span class="pre">show=True</span></code>
+(default False, #3326), a sphere with
+<code class="docutils literal notranslate"><span class="pre">addEdges=True</span></code> shows its rotation. A reader sees what the model does and checks the result by eye.</p></li>
 <li><p><strong>The result is the model’s own number, and the reference lives in
 <code class="docutils literal notranslate"><span class="pre">python/testing/runTestSuiteRefSol.py</span></code></strong> - not in the model. Print it with a name: that is what
 lets a reference be recomputed without running the suite.</p></li>
@@ -660,7 +676,13 @@ and the reference solution then has to be a scaled number nobody recognises.</p>
 </ul>
 <p>A <strong>mini example</strong> is generated from <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> and only writes <code class="docutils literal notranslate"><span class="pre">exu.sys['testResult']</span></code>; a
 <strong>performance model</strong> additionally calls <code class="docutils literal notranslate"><span class="pre">testRunnerTools.AddTiming(name,</span> <span class="pre">mbs,</span> <span class="pre">result)</span></code> once per
-simulation run.</p>
+simulation run and sets <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.computationTime</span> <span class="pre">=</span> <span class="pre">True</span></code>, so that the regular module records the
+solver sub-timers of each run. The log of <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code> ends with a section <code class="docutils literal notranslate"><span class="pre">#JSON</span></code>: the version and
+module, the machine and its load before and after, each test file and each run with its solver time and sub-timers
+(#3078); <code class="docutils literal notranslate"><span class="pre">python/testing/performanceHistory.py</span></code> reads it, and the CPU TIME of each file from older logs without it.
+With <code class="docutils literal notranslate"><span class="pre">--tolerant</span></code> the runner measures an older installed Exudyn with the models of today: a model that raises is
+skipped and a result that differs is recorded (#3080); the log is named <code class="docutils literal notranslate"><span class="pre">..._tolerant.txt</span></code>. A version before the
+renames of 1.12.256 does not run them; its runs of 1.11.0 and 1.12.0.dev1 are in the history.</p>
 </section>
 <section id="pytest">
 <h3>pytest<a class="headerlink" href="#pytest" title="Link to this heading"></a></h3>
@@ -669,9 +691,9 @@ simulation run.</p>
 its own interpreter, judged against the same reference values, tolerance factors and
 sensitive/unresolved lists as <code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> - those have one definition in
 <code class="docutils literal notranslate"><span class="pre">runTestSuiteRefSol.py</span></code> and <code class="docutils literal notranslate"><span class="pre">testRunnerTools.BaseTolerance()</span></code>.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pytest</span>                       <span class="nb">all</span> <span class="n">models</span> <span class="ow">and</span> <span class="n">mini</span> <span class="n">examples</span> <span class="p">(</span><span class="mi">149</span> <span class="n">cases</span><span class="p">,</span> <span class="o">~</span><span class="mi">71</span> <span class="n">s</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pytest</span>                       <span class="nb">all</span> <span class="n">models</span> <span class="ow">and</span> <span class="n">mini</span> <span class="n">examples</span>
 <span class="n">pytest</span> <span class="o">-</span><span class="n">k</span> <span class="n">ANCF</span>               <span class="n">a</span> <span class="n">subset</span> <span class="n">by</span> <span class="n">name</span>
-<span class="n">pytest</span> <span class="o">-</span><span class="n">n</span> <span class="mi">8</span>                  <span class="k">with</span> <span class="n">pytest</span><span class="o">-</span><span class="n">xdist</span><span class="p">:</span> <span class="o">~</span><span class="mi">12</span> <span class="n">s</span>
+<span class="n">pytest</span> <span class="o">-</span><span class="n">n</span> <span class="mi">8</span>                  <span class="k">with</span> <span class="n">pytest</span><span class="o">-</span><span class="n">xdist</span><span class="p">,</span> <span class="ow">in</span> <span class="mi">8</span> <span class="n">processes</span>
 <span class="n">pytest</span> <span class="o">-</span><span class="n">k</span> <span class="n">plotSensorTest</span> <span class="o">-</span><span class="n">s</span>  <span class="n">one</span> <span class="n">model</span> <span class="k">with</span> <span class="n">its</span> <span class="n">output</span>
 </pre></div>
 </div>
@@ -684,9 +706,8 @@ named log, the coverage report and the overview table, and its exit code is what
 <section id="running-the-suite-in-parallel">
 <h3>Running the suite in parallel<a class="headerlink" href="#running-the-suite-in-parallel" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span> <span class="pre">--parallel</span></code> runs every test model in its own interpreter; <code class="docutils literal notranslate"><span class="pre">--parallel=N</span></code> sets the
-number of workers (default: half the cores, at least 2, at most 8). Measured on a 32-thread
-machine: <strong>22 s serial, 11 s with 8 workers, 9 s with 16</strong>; the limit is the interpreter start of
-each model, not the models themselves. It is possible because every model writes into its own
+number of workers (default: half the cores, at least 2, at most 8); it starts the models of SlowTests() first. It is
+possible because every model writes into its own
 output directory (<code class="docutils literal notranslate"><span class="pre">exudyn.config.outputDirectory</span></code>).</p>
 <p>The log reports the models in the order of the reference list, whatever order they finish in, so
 log and exit code do not depend on scheduling. <strong>The gating run stays serial by default</strong>: models
@@ -697,16 +718,19 @@ inside their tolerance). Use <code class="docutils literal notranslate"><span cl
 <section id="reproducible-vs-sensitive-tests">
 <h3>Reproducible vs sensitive tests<a class="headerlink" href="#reproducible-vs-sensitive-tests" title="Link to this heading"></a></h3>
 <p><strong>All three runners take <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code></strong> and return non-zero when something fails - CI depends on
-it, and without it CI cannot fail at all. <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> and <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code> got
-theirs in #2504; until then they always returned 0 and a caller had
-to read the summary out of the log. The <code class="docutils literal notranslate"><span class="pre">exudev</span></code> driver passes the flag always, with no way to
+it, and without it CI cannot fail at all. <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> and <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code> have
+it too. The <code class="docutils literal notranslate"><span class="pre">exudev</span></code> driver passes the flag always, with no way to
 turn it off, and so do the CI jobs: <code class="docutils literal notranslate"><span class="pre">.gitlab-ci.yml</span></code> through <code class="docutils literal notranslate"><span class="pre">tools/ci/buildManylinux.sh</span></code>, the GitHub
 wheels through the <code class="docutils literal notranslate"><span class="pre">test-command</span></code> of <code class="docutils literal notranslate"><span class="pre">[tool.cibuildwheel]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> (#2907).</p>
 <p>Two of the three mean <em>nothing NEW broke</em> rather than <em>everything passed</em>. For the examples the
-exclusions are <code class="docutils literal notranslate"><span class="pre">testRunnerTools.KnownExampleFailures()</span></code> - five today, three of them missing an
-optional package (#2507) - and an entry that starts passing is reported as a <strong>dead exclusion</strong>
-by name, so the list shrinks instead of rotting. For the test suite it is the two sets below.
-<code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code> excludes nothing: every performance test passes today.</p>
+exclusions are <code class="docutils literal notranslate"><span class="pre">testRunnerTools.KnownExampleFailures()</span></code> - empty: an example that needs a missing optional package
+or a file nothing produces is skipped by <code class="docutils literal notranslate"><span class="pre">ExampleSkipReason()</span></code> instead (#2507) - and an entry that starts passing is
+reported as a <strong>dead exclusion</strong> by name, so the list shrinks instead of rotting. For the test suite it is the sets
+below. <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code> excludes nothing.</p>
+<p><strong>The diagnostics of a run.</strong> <code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> and <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> write the counts of <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics</span></code>
+(manual, <em>Diagnostics: what happened in a run</em>) of each model into their logs and the totals at the end, and report
+the events that are new or grew against <code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code> - a remark, not a failure.
+<code class="docutils literal notranslate"><span class="pre">--write-diagnostics-baseline</span></code> makes the totals of the run the baseline.</p>
 <p>Not every test is reproducible across machines:</p>
 <ul class="simple">
 <li><p><strong>contact and friction models</strong> are chaotic; a different machine gives a materially different
@@ -724,23 +748,20 @@ about a third of the suite and would gut the gate.</p>
 </section>
 <section id="the-third-list-known-platform-differences">
 <h3>The third list: known platform differences<a class="headerlink" href="#the-third-list-known-platform-differences" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">UnresolvedOnLinux()</span></code> holds tests that fail on Linux against the Windows reference values for a
-<strong>reproducible</strong> reason that has not been found yet — currently eight contact and friction models,
-measured 2026-09-10. They are excluded from the exit code <strong>on Linux only</strong>; on Windows they must
+<p><code class="docutils literal notranslate"><span class="pre">UnresolvedOnLinux()</span></code> and <code class="docutils literal notranslate"><span class="pre">UnresolvedOnMacOS()</span></code> hold tests that fail on Linux x86-64, or on macOS and Linux ARM,
+against the Windows reference values for a <strong>reproducible</strong> reason that has not been found yet.
+<code class="docutils literal notranslate"><span class="pre">UnresolvedOnLinux()</span></code> is empty; <code class="docutils literal notranslate"><span class="pre">UnresolvedOnMacOS()</span></code> contains it and the models whose result on arm64 comes from a
+third-party eigenvalue solver. An entry is excluded from the exit code <strong>on its platform only</strong>; on Windows they must
 still pass, since that is where the reference values come from. Marked <code class="docutils literal notranslate"><span class="pre">L</span></code> in the overview table,
 against <code class="docutils literal notranslate"><span class="pre">*</span></code> for sensitive.</p>
 <p>The distinction matters: sensitive tests are non-deterministic and can never be pinned down;
 these have a cause and are scheduled for investigation. The
 list should shrink, and every entry removed is a real fix — treat it as a debt register, not an
 exemption.</p>
-<p><code class="docutils literal notranslate"><span class="pre">sphereTriangleTest.py</span></code> is in that list but is not like the others: reference 3.8226, Linux
-59370.97. Four orders of magnitude is a divergence, not an accuracy difference.</p>
 </section>
 </section>
 <section id="continuous-integration">
-<h2>6. Continuous integration<a class="headerlink" href="#continuous-integration" title="Link to this heading"></a></h2>
-<p>GitHub Actions only fire on pushes to <code class="docutils literal notranslate"><span class="pre">master</span></code> and on pull requests, so <strong>while <code class="docutils literal notranslate"><span class="pre">master</span></code> is frozen
-at 1.11.0 nothing runs there</strong>. <code class="docutils literal notranslate"><span class="pre">.gitlab-ci.yml</span></code> covers the gap.</p>
+<span id="6-continuous-integration"></span><h2>6. Continuous integration<a class="headerlink" href="#continuous-integration" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>leg</p></th>
@@ -748,25 +769,25 @@ at 1.11.0 nothing runs there</strong>. <code class="docutils literal notranslate
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>Linux x86_64, cp310–314</strong></p></td>
+<tr class="row-even"><td><p><strong>all four platforms</strong>: Windows, Linux x86_64 and ARM, macOS; cp310–315</p></td>
+<td><p>GitHub Actions <code class="docutils literal notranslate"><span class="pre">wheels.yml</span></code>, on a push to <code class="docutils literal notranslate"><span class="pre">master</span></code>, a pull request, weekly on <code class="docutils literal notranslate"><span class="pre">master</span></code>, or <em>Run workflow</em> - at a release, and in its rehearsal on a <code class="docutils literal notranslate"><span class="pre">release/*</span></code> branch as a release build (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>, #2922)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Linux x86_64, cp310–315</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">.gitlab-ci.yml</span></code>, on the internal GitLab’s shared Docker runners</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Windows x64</strong></p></td>
-<td><p>this development machine; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span></code> (or <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span></code>) weekly</p></td>
+<tr class="row-even"><td><p><strong>Windows x64</strong></p></td>
+<td><p>this development machine; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span> <span class="pre">--fast</span></code> weekly - with the fast module, which a development version has for Python 3.13 only - and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span></code> at a release</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>macOS</strong></p></td>
-<td><p>a real Mac, at milestones</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>Linux aarch64</strong></p></td>
-<td><p>not covered until GitHub CI resumes — accepted gap</p></td>
+<tr class="row-odd"><td><p><strong>macOS</strong></p></td>
+<td><p>GitHub CI; a real Mac for the manual check of the dialogs (<a class="reference internal" href="GUI_MANUAL_CHECK.html"><span class="std std-doc">GUI_MANUAL_CHECK.md</span></a>)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>docs</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">docs</span></code> job builds sphinx with <code class="docutils literal notranslate"><span class="pre">-W</span></code>; it does <strong>not</strong> deploy</p></td>
+<td><p>GitLab’s <code class="docutils literal notranslate"><span class="pre">docs</span></code> job builds sphinx with <code class="docutils literal notranslate"><span class="pre">-W</span></code> and does not deploy; GitHub Pages and Read the Docs build from <code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Nothing is triggered by an ordinary push.</strong> Pipelines start from the weekly schedule, the
-<em>Run pipeline</em> button, or a tag. The schedule itself lives in the GitLab UI, not in the file:
+<p><strong>Nothing is triggered by an ordinary push to <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>.</strong> GitLab pipelines start from the weekly
+schedule, the <em>Run pipeline</em> button, or a tag. The schedule itself lives in the GitLab UI, not in the file:
 <strong>Settings → CI/CD → Schedules</strong>, target branch <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>. If that schedule is deleted, CI silently
 stops and the repository looks exactly the same — worth checking if the pipeline list goes quiet.</p>
 <p>The Linux job runs <code class="docutils literal notranslate"><span class="pre">tools/ci/buildManylinux.sh</span> <span class="pre">&lt;pyTag&gt;</span></code> <strong>inside</strong> the manylinux image, which is
@@ -800,14 +821,13 @@ conda python does - ASan intercepts <code class="docutils literal notranslate"><
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">detect_leaks=0</span></code>.</strong> CPython and numpy hold allocations until exit by design; memory <em>errors</em>
 are still caught, only the exit-time leak report is off.</p></li>
 </ul>
-<p>The job is <code class="docutils literal notranslate"><span class="pre">allow_failure:</span> <span class="pre">true</span></code> <strong>on purpose and temporarily</strong>: a first sanitizer pass over 107k
-lines of C++ finds things, and a job that stays red trains people to ignore it. It flips to <code class="docutils literal notranslate"><span class="pre">false</span></code>
-when the findings are triaged (step R5.6.1). The run log is kept as an artifact whether the job
-passes or fails - the log <em>is</em> the result.</p>
+<p>The job <strong>is a gate</strong>: it may go red and stop the pipeline, as its runs over the test suite are clean, so a finding
+is new and worth stopping for. The run log is kept as an artifact whether the job passes or fails - the log <em>is</em> the
+result.</p>
 </section>
 </section>
 <section id="commit-tiers">
-<h2>7. Commit tiers<a class="headerlink" href="#commit-tiers" title="Link to this heading"></a></h2>
+<span id="7-commit-tiers"></span><h2>7. Commit tiers<a class="headerlink" href="#commit-tiers" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>tier</p></th>
@@ -826,30 +846,29 @@ passes or fails - the log <em>is</em> the result.</p>
 </tr>
 <tr class="row-even"><td><p><strong>release</strong></p></td>
 <td><p>a minor version advance, i.e. an Exudyn <em>Release</em></p></td>
-<td><p>§8 plus the full <code class="docutils literal notranslate"><span class="pre">Examples</span></code> run, the wheel matrix across P310–P314, and maintainer sign-off</p></td>
+<td><p>§8 plus the full <code class="docutils literal notranslate"><span class="pre">Examples</span></code> run, the wheel matrix across P310–P315, and maintainer sign-off</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="the-four-gates-for-a-normal-commit">
-<h2>8. The four gates for a normal commit<a class="headerlink" href="#the-four-gates-for-a-normal-commit" title="Link to this heading"></a></h2>
+<span id="8-the-four-gates-for-a-normal-commit"></span><h2>8. The four gates for a normal commit<a class="headerlink" href="#the-four-gates-for-a-normal-commit" title="Link to this heading"></a></h2>
 <p>Run in this order; stop at the first failure.</p>
 <section id="the-build-succeeds">
-<h3>1. The build succeeds<a class="headerlink" href="#the-build-succeeds" title="Link to this heading"></a></h3>
+<span id="1-the-build-succeeds"></span><h3>1. The build succeeds<a class="headerlink" href="#the-build-succeeds" title="Link to this heading"></a></h3>
 <p>Required for any change to C++, <code class="docutils literal notranslate"><span class="pre">setup.py</span></code>, or <code class="docutils literal notranslate"><span class="pre">msvc/cppsrc.vcxproj</span></code>. VS2022
 <code class="docutils literal notranslate"><span class="pre">Debug|x64</span></code> or <code class="docutils literal notranslate"><span class="pre">Release|x64</span></code> from <code class="docutils literal notranslate"><span class="pre">exudyn.sln</span></code> (created by <code class="docutils literal notranslate"><span class="pre">tools/setupLocalWorkspace.py</span></code>), or
 <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span></code> (add <code class="docutils literal notranslate"><span class="pre">--fast</span></code> for the <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> module, which is opt-in).</p>
-<p><strong>Stale binaries: nothing to do by hand any more.</strong> A header change rebuilds because the
+<p><strong>Stale binaries: nothing to do by hand.</strong> A header change rebuilds because the
 <code class="docutils literal notranslate"><span class="pre">Extension</span></code> lists every header in <code class="docutils literal notranslate"><span class="pre">depends=</span></code> (#2427), and a change of compiler OPTIONS is caught by
 <code class="docutils literal notranslate"><span class="pre">build/exudynBuildFlags.txt</span></code>, which makes <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> delete the objects and the linked modules
-before compiling (#2468). Both were once manual steps, and the manual advice — <em>delete
-<code class="docutils literal notranslate"><span class="pre">build/temp.*</span></code></em> — was <strong>wrong for a flag change</strong>: <code class="docutils literal notranslate"><span class="pre">build/lib.*</span></code> keeps the previously linked <code class="docutils literal notranslate"><span class="pre">.pyd</span></code>
-and the wheel is assembled from that. If you ever doubt a measurement, delete the whole <code class="docutils literal notranslate"><span class="pre">build/</span></code>
-directory; that is always sufficient. Note that <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span></code> hides the build output which would tell
+before compiling (#2468). Deleting <code class="docutils literal notranslate"><span class="pre">build/temp.*</span></code> alone is not enough for a flag change: <code class="docutils literal notranslate"><span class="pre">build/lib.*</span></code> keeps the
+previously linked <code class="docutils literal notranslate"><span class="pre">.pyd</span></code> and the wheel is assembled from that. If you ever doubt a measurement, delete the whole
+<code class="docutils literal notranslate"><span class="pre">build/</span></code> directory; that is always sufficient. Note that <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span></code> hides the build output which would tell
 you what happened, unless you pass <code class="docutils literal notranslate"><span class="pre">-v</span></code> or the build fails.</p>
 </section>
 <section id="regeneration-is-clean-and-runs-after-resolveissue">
-<h3>2. Regeneration is clean — and runs <em>after</em> <code class="docutils literal notranslate"><span class="pre">ResolveIssue</span></code><a class="headerlink" href="#regeneration-is-clean-and-runs-after-resolveissue" title="Link to this heading"></a></h3>
+<span id="2-regeneration-is-clean--and-runs-after-resolveissue"></span><h3>2. Regeneration is clean — and runs <em>after</em> <code class="docutils literal notranslate"><span class="pre">ResolveIssue</span></code><a class="headerlink" href="#regeneration-is-clean-and-runs-after-resolveissue" title="Link to this heading"></a></h3>
 <blockquote>
 <div><p><strong>Order matters.</strong> <code class="docutils literal notranslate"><span class="pre">ResolveIssue</span></code> bumps the micro version and rewrites <code class="docutils literal notranslate"><span class="pre">version.txt</span></code>, the
 version line of <code class="docutils literal notranslate"><span class="pre">README.rst</span></code> and <code class="docutils literal notranslate"><span class="pre">docs/generated/trackerlog.md</span></code>; the wheel in your environment
@@ -859,11 +878,14 @@ regenerate, then build.</p>
 development, run the generators as often as you like; the run that matters is the last one.</p>
 </div></blockquote>
 <p>Use the tool:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/regenerate.py<span class="w"> </span>--check
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/regenerate.py<span class="w">           </span><span class="c1"># regenerate and report</span>
+python<span class="w"> </span>tools/regenerate.py<span class="w"> </span>--check<span class="w">   </span><span class="c1"># the same, and fail on Tier 1 drift (CI)</span>
 </pre></div>
 </div>
-<p>It runs the six generators from their required working directory and classifies every difference
-against HEAD: <strong>Tier 1</strong> (the API surface) fails with exit 1, <strong>Tier 2</strong> (documentation) warns,
+<p>It validates <code class="docutils literal notranslate"><span class="pre">definitions/</span></code>, runs every generator and emitter in the required order from any directory - the order
+lives in one place, the stages of <code class="docutils literal notranslate"><span class="pre">tools/generators/generate.py</span></code>; do not run the scripts by hand - and classifies
+every difference against HEAD (its lists <code class="docutils literal notranslate"><span class="pre">tier1Paths</span></code>, <code class="docutils literal notranslate"><span class="pre">tier2Paths</span></code>): <strong>Tier 1</strong> (the API surface) fails with exit 1
+under <code class="docutils literal notranslate"><span class="pre">--check</span></code>, <strong>Tier 2</strong> (documentation, and the scripts of the notebooks in <code class="docutils literal notranslate"><span class="pre">python/Examples/notebooks</span></code>) warns,
 anything outside both tiers is reported as an unexpected gap in the manifest. <code class="docutils literal notranslate"><span class="pre">--no-run</span></code> checks
 without regenerating; <code class="docutils literal notranslate"><span class="pre">--python</span></code> selects the interpreter. It ignores modifications outside the two
 tiers as unrelated work, and ignores files that differ only in their <code class="docutils literal notranslate"><span class="pre">&#64;date</span> <span class="pre">...</span> <span class="pre">(last</span> <span class="pre">modified)</span></code>
@@ -918,29 +940,13 @@ python<span class="w"> </span>tools/gen_sources.py<span class="w"> </span>--chec
 Linux. Commit <code class="docutils literal notranslate"><span class="pre">sources.json</span></code> with the change; an sdist without it cannot build. The <code class="docutils literal notranslate"><span class="pre">minimal</span></code>
 list in that file is <em>not</em> derived — <code class="docutils literal notranslate"><span class="pre">--minimal</span></code> also defines <code class="docutils literal notranslate"><span class="pre">EXUDYN_MINIMAL_COMPILATION</span></code>, so it
 still has to be kept in sync with the C++ <code class="docutils literal notranslate"><span class="pre">#ifdef</span></code>s by hand.</p>
-<p>Regenerate with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/regenerate.py</span></code> (add <code class="docutils literal notranslate"><span class="pre">--check</span></code> to fail on Tier 1 drift). It validates
-<code class="docutils literal notranslate"><span class="pre">definitions/</span></code>, runs every generator and emitter in the required order from any directory, and
-reports Tier 1 (plan §4.2) and Tier 2 (plan §4.3) differences. The order lives in one place, its
-<code class="docutils literal notranslate"><span class="pre">generatorScripts</span></code> list — do not run the scripts by hand: the order in that list is
-the one that works.
-<code class="docutils literal notranslate"><span class="pre">makeAllBinariesScripts.py</span></code> is not part of it; it writes only a volatile build date.</p>
-<p>Two measured caveats (2026-09-09, plan §3 facts 11 and 13):</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">src/Autogenerated/pybind_manual_classes.h</span></code> is rewritten unconditionally by
-<code class="docutils literal notranslate"><span class="pre">autoGeneratePyBindings.py</span></code> (now <code class="docutils literal notranslate"><span class="pre">tools/generators/pybindEmitter.py</span></code>), so its <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">AUTO:</span>&#160; <span class="pre">last</span> <span class="pre">modified</span></code> line <strong>always</strong> shows as modified.
-Ignore that one line; treat any other change in it as real drift.</p></li>
-<li><p>The committed documentation at <code class="docutils literal notranslate"><span class="pre">e44aca1</span></code> is <strong>already</strong> out of sync with
-<code class="docutils literal notranslate"><span class="pre">python/Examples/</span></code> — a fresh regeneration changes 50 doc files and adds 6. Until that is
-reconciled, compare against a fresh regeneration, not against the committed state.</p></li>
-</ul>
 </section>
 <section id="the-full-test-suite-passes">
-<h3>3. The full test suite passes<a class="headerlink" href="#the-full-test-suite-passes" title="Link to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>python/TestModels
-<span class="nv">$env</span>:USERPROFILE/Anaconda/envs/venvP312/python.exe<span class="w"> </span>runTestSuite.py<span class="w"> </span>-quiet
+<span id="3-the-full-test-suite-passes"></span><h3>3. The full test suite passes<a class="headerlink" href="#the-full-test-suite-passes" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/exudev<span class="w"> </span>--no-conda<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--env<span class="w"> </span>venvExuP313
 </pre></div>
 </div>
-<p>About 22 s serially — far shorter than the compile — so it runs <strong>in full, before every commit,
+<p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span></code> runs <code class="docutils literal notranslate"><span class="pre">python/testing/runTestSuite.py</span></code>, serially, in a few minutes; it runs <strong>in full, before every commit,
 never as a subset</strong>. Record the failed-test count and compare it against the run before the change.</p>
 <p>Two things that will otherwise look like breakage:</p>
 <ul class="simple">
@@ -954,7 +960,7 @@ break. Compare the reported <code class="docutils literal notranslate"><span cla
 </ul>
 <p><strong>Committed logs are protected — the runner diverts rather than overwriting.</strong> All three runners
 (<code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code>, <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code>, <code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code>) write a release-named log into a
-tracked directory, truncating it at startup <em>before any test runs</em>. Since 2026-09-10 they check
+tracked directory, truncating it at startup <em>before any test runs</em>. They check
 first:</p>
 <ul class="simple">
 <li><p>target does not exist → written normally (the release flow: the version was just bumped)</p></li>
@@ -995,10 +1001,19 @@ reference values for the models whose results move under AVX2) and says so in th
 file gets a <code class="docutils literal notranslate"><span class="pre">_fast</span></code> suffix, so the two runs do not overwrite each other. If the fast module cannot
 be loaded — no AVX2 on this CPU, or it is not in the installed package — the run <strong>stops</strong> rather
 than quietly testing the regular module under a fast-module log name.</p>
+<p><strong>When the fast module is tested</strong> (maintainer, 2026-11-06, #3296): not in every commit, but at least when the
+development of a group (RG) or of a significant step - the symbolic solvers, the C++ implicit Runge-Kutta solvers -
+is completed, and before a release: <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code>, then <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span> <span class="pre">--fast</span></code> and <code class="docutils literal notranslate"><span class="pre">--fast</span> <span class="pre">--parallel</span></code> (each
+model in its own interpreter, so a crash costs one model and not the rest of the suite) and
+<code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span> <span class="pre">--fast-module</span></code>, and the performance tests with the regular module, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span></code>, which are
+not in the gates (#3299). A failure that is more than rounding is a bug - mostly a user check the
+fast module compiles out (CODING_STYLE.md §10.1, #3293, #3295). The rest are the references:
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/recordAVX2References.py</span> <span class="pre">--write</span></code> records <code class="docutils literal notranslate"><span class="pre">AVX2ReferenceSolutionUpdate()</span></code> from the newest <code class="docutils literal notranslate"><span class="pre">_fast</span></code> log -
+an entry for every model whose fast result differs from its regular reference by more than its tolerance - after
+the regular references are up to date.</p>
 </section>
 <section id="release-testing-matrix">
 <h3>Release testing matrix<a class="headerlink" href="#release-testing-matrix" title="Link to this heading"></a></h3>
-<p>Decided 2026-09-16, adjusted to the two variants of step R2.10:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>what</p></th>
@@ -1010,7 +1025,7 @@ than quietly testing the regular module under a fast-module log name.</p>
 <td><p>every supported version</p></td>
 </tr>
 <tr class="row-odd"><td><p>full <code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span> <span class="pre">--fast-module</span></code></p></td>
-<td><p>the <strong>oldest</strong> and the <strong>second newest</strong> (today 3.10 and 3.13)</p></td>
+<td><p>the <strong>oldest</strong> and the <strong>second newest</strong> supported version; in a development version 3.13, the one with the fast module</p></td>
 </tr>
 <tr class="row-even"><td><p>examples</p></td>
 <td><p>one version, default module</p></td>
@@ -1032,19 +1047,24 @@ workstation are not comparable. Without it, a legacy fallback still routes any 2
 with <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">examples</span></code> for releases and large steps only.</p>
 </section>
 <section id="docs-and-plan-are-updated">
-<h3>4. Docs and plan are updated<a class="headerlink" href="#docs-and-plan-are-updated" title="Link to this heading"></a></h3>
+<span id="4-docs-and-plan-are-updated"></span><h3>4. Docs and plan are updated<a class="headerlink" href="#docs-and-plan-are-updated" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">docs/manual/*.md</span></code>, wherever user-visible behaviour changed; the generated pages follow from
 <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> and the docstrings.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span></code> builds without a warning; for a change to <code class="docutils literal notranslate"><span class="pre">docs/</span></code>, <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> or <code class="docutils literal notranslate"><span class="pre">conf.py</span></code>,
 <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">--check</span></code> - the PDF as well, its log against the baseline (§1, #2856).</p></li>
-<li><p>The step status in <code class="docutils literal notranslate"><span class="pre">docs/revision/exudynRevisionPlan2026.md</span></code>. If a fact in info document §3 turned out to
-be wrong, correct it there rather than working around it.</p></li>
+<li><p>The step status in <code class="docutils literal notranslate"><span class="pre">docs/revision/exudynRevisionPlan2026c.md</span></code> (<code class="docutils literal notranslate"><span class="pre">planManager.py</span> <span class="pre">update</span></code>), the entry in its log. A
+fact of a document that turned out wrong is corrected in that document rather than worked around.</p></li>
+<li><p><strong>A design note lives while its step is open.</strong> <code class="docutils literal notranslate"><span class="pre">docs/dev/design/</span></code> holds the analyses, options and decisions of the
+steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user
+does into the manual, how it works inside into <code class="docutils literal notranslate"><span class="pre">docs/dev/internals/</span></code> - the state as implemented, with the decisions
+and the measurements that support them, no plan, no earlier state, no open option -, the history stays in the log.
+Then the note leaves the repository; git keeps it. Its measurement scripts go to <code class="docutils literal notranslate"><span class="pre">tools/benchmarks/</span></code>.</p></li>
 </ul>
 </section>
 </section>
 <section id="committing">
-<h2>9. Committing<a class="headerlink" href="#committing" title="Link to this heading"></a></h2>
+<span id="9-committing"></span><h2>9. Committing<a class="headerlink" href="#committing" title="Link to this heading"></a></h2>
 <p>After the gates pass:</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ResolveIssue(issueNumber,</span> <span class="pre">notes='...')</span></code> — this bumps the micro version and rewrites the
@@ -1062,20 +1082,25 @@ language:</p>
 
 <span class="o">&lt;</span><span class="n">why</span><span class="p">,</span> <span class="ow">and</span> <span class="n">anything</span> <span class="n">the</span> <span class="n">diff</span> <span class="n">does</span> <span class="ow">not</span> <span class="n">make</span> <span class="n">obvious</span><span class="o">&gt;</span>
 
-<span class="n">Co</span><span class="o">-</span><span class="n">Authored</span><span class="o">-</span><span class="n">By</span><span class="p">:</span> <span class="n">Claude</span> <span class="n">Opus</span> <span class="mi">5</span> <span class="o">&lt;</span><span class="n">noreply</span><span class="nd">@anthropic</span><span class="o">.</span><span class="n">com</span><span class="o">&gt;</span>
+<span class="n">Co</span><span class="o">-</span><span class="n">Authored</span><span class="o">-</span><span class="n">By</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">the</span> <span class="n">model</span> <span class="ow">and</span> <span class="n">its</span> <span class="n">address</span><span class="p">,</span> <span class="k">as</span> <span class="n">the</span> <span class="n">session</span> <span class="n">gives</span> <span class="n">them</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 <p>Example: <code class="docutils literal notranslate"><span class="pre">BUG</span> <span class="pre">#2107:</span> <span class="pre">fix</span> <span class="pre">32-byte</span> <span class="pre">alignment</span> <span class="pre">of</span> <span class="pre">VectorBase</span> <span class="pre">under</span> <span class="pre">AVX2</span></code></p>
+<p><strong>Keep the message brief.</strong> Say what changes for a user or a developer - the consequences, if
+there are any - not the low-level edits: the issues hold the details, the diff holds the rest. Cross-
+reference by the issue; name a plan step only when the commit completes it (or one of its
+sub-steps). A summary that grows to a paragraph belongs in the issue or the log entry.</p>
+<p><strong>Before resolving an issue</strong>, search the code and the documentation for its number
+(<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">grep</span> <span class="pre">-n</span> <span class="pre">&quot;#2107&quot;</span></code>) and check each place: a limitation, a workaround or an open problem that
+cites the issue may now be wrong, and the text is updated with the resolution.</p>
 </section>
 <section id="build-and-release-scripts">
-<h2>10. Build and release scripts<a class="headerlink" href="#build-and-release-scripts" title="Link to this heading"></a></h2>
-<p>One driver, <code class="docutils literal notranslate"><span class="pre">exudev</span></code> (<code class="docutils literal notranslate"><span class="pre">exudev.bat</span></code> in the repository root; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/exudev</span></code> elsewhere). It
-replaced the sixteen batch files of <code class="docutils literal notranslate"><span class="pre">tools/buildAndGenerate/</span></code> Every
+<span id="10-build-and-release-scripts"></span><h2>10. Build and release scripts<a class="headerlink" href="#build-and-release-scripts" title="Link to this heading"></a></h2>
+<p>One driver, <code class="docutils literal notranslate"><span class="pre">exudev</span></code> (<code class="docutils literal notranslate"><span class="pre">exudev.bat</span></code> in the repository root; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/exudev</span></code> elsewhere). Every
 command has a <code class="docutils literal notranslate"><span class="pre">--help</span></code>, quiet is the default and <code class="docutils literal notranslate"><span class="pre">-v/--verbose</span></code> turns the tools’ output back on;
 <strong><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">-n</span> <span class="pre">&lt;command&gt;</span></code> prints the command lines it would run and runs nothing</strong>, which is the
 quickest way to see how a step actually works. The commands are listed in
-<a class="reference internal" href="../../tools/exudev/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">tools/exudev/README.md</span></code></span></a>: <code class="docutils literal notranslate"><span class="pre">generate</span></code>, <code class="docutils literal notranslate"><span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">examples</span></code>,
-<code class="docutils literal notranslate"><span class="pre">perf</span></code>, <code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">linux</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span></code>, <code class="docutils literal notranslate"><span class="pre">clean</span></code>, <code class="docutils literal notranslate"><span class="pre">env</span></code>.</p>
+<a class="reference internal" href="../../tools/exudev/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">tools/exudev/README.md</span></code></span></a> and by <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">--help</span></code>.</p>
 <p>Two points that catch people out. <strong><code class="docutils literal notranslate"><span class="pre">--fast</span></code> is opt-in</strong>: <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> has
 <code class="docutils literal notranslate"><span class="pre">compileExudynFast</span> <span class="pre">=</span> <span class="pre">true</span></code>, so a plain <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span></code> builds <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> while <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span></code>
 does not unless asked. And <strong><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">env</span></code></strong> is the first thing to run when a test fails in one
@@ -1088,8 +1113,8 @@ dependence of issues #2501 and #2502 was found.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="CODING_STYLE.html" class="btn btn-neutral float-left" title="Exudyn coding style and conventions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="NEW_ITEM.html" class="btn btn-neutral float-right" title="How to set up a new item" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="DEVELOPMENT.html" class="btn btn-neutral float-left" title="Development and release workflow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="RELEASE.html" class="btn btn-neutral float-right" title="Releasing Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

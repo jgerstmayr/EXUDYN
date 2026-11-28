@@ -1,0 +1,460 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rolling, drilling and bristle friction of the contact objects &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The reaction forces of the constraints inside" href="constraintForces.html" />
+    <link rel="prev" title="Curves for beams" href="beamCurves.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">Rolling, drilling and bristle friction of the contact objects</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/contactFriction.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="rolling-drilling-and-bristle-friction-of-the-contact-objects">
+<h1>Rolling, drilling and bristle friction of the contact objects<a class="headerlink" href="#rolling-drilling-and-bristle-friction-of-the-contact-objects" title="Link to this heading"></a></h1>
+<p>How five contact items compute the rolling and drilling resistance (#2131) and the elastic tangential stiffness of the
+sliding friction, the bristle (#2097), where the code is shared, what the data node holds and why. What a user sets is
+<a class="reference internal" href="../../generated/items/objectContactGeneral.html#sec-contact-friction"><span class="std std-ref">Sliding friction, bristle, rolling and drilling resistance</span></a>; the contact points, the normal force and the active set are in
+<a class="reference internal" href="contactPrimitives.html"><span class="std std-doc">contactPrimitives.md</span></a>.</p>
+<section id="which-items-have-what">
+<span id="1-which-items-have-what"></span><h2>1. Which items have what<a class="headerlink" href="#which-items-have-what" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>rolling resistance</p></th>
+<th class="head"><p>rolling radius <span class="math notranslate nohighlight">\(r_\rho\)</span></p></th>
+<th class="head"><p>drilling resistance</p></th>
+<th class="head"><p>bristle</p></th>
+<th class="head"><p>code</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ObjectContactSphereTriangle</p></td>
+<td><p>the part of <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_r\)</span> normal to <span class="math notranslate nohighlight">\(\mathbf{n}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(r_S\)</span></p></td>
+<td><p>yes</p></td>
+<td><p>yes, 1 point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CObjectContactSphereTriangle.cpp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectContactSphereTorus</p></td>
+<td><p>as SphereTriangle</p></td>
+<td><p><span class="math notranslate nohighlight">\(r_S\)</span></p></td>
+<td><p>yes</p></td>
+<td><p>yes, 1 point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CObjectContactSphereTorus.cpp</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectContactCylinderTriangle</p></td>
+<td><p>about the axis of cylinder 0</p></td>
+<td><p><span class="math notranslate nohighlight">\(r\)</span></p></td>
+<td><p>no</p></td>
+<td><p>yes, per point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactPrimitivePoints.h</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectContactCylinderCylinder</p></td>
+<td><p>about the axes of both cylinders</p></td>
+<td><p><span class="math notranslate nohighlight">\(r_0 r_1/(r_0 + r_1)\)</span>; hollow <span class="math notranslate nohighlight">\(r_0 r_1/(r_1 - r_0)\)</span></p></td>
+<td><p>no</p></td>
+<td><p>yes, per point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactPrimitivePoints.h</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectContactConvexConvex</p></td>
+<td><p>no</p></td>
+<td><p>-</p></td>
+<td><p>no</p></td>
+<td><p>yes, per point</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactPrimitivePoints.h</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The parameters, all 0 by default, so that a model without them is unchanged: <code class="docutils literal notranslate"><span class="pre">rollingFriction</span></code> <span class="math notranslate nohighlight">\(\mu_\rho\)</span> (1),
+<code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code> <span class="math notranslate nohighlight">\(\mu_{\rho v}\)</span> (s/m), <code class="docutils literal notranslate"><span class="pre">drillingFriction</span></code> <span class="math notranslate nohighlight">\(\mu_{dr}\)</span> (1), <code class="docutils literal notranslate"><span class="pre">drillingRadius</span></code> <span class="math notranslate nohighlight">\(a\)</span> (m),
+<code class="docutils literal notranslate"><span class="pre">drillingViscousFriction</span></code> <span class="math notranslate nohighlight">\(\mu_{dv}\)</span> (s/m), <code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> <span class="math notranslate nohighlight">\(k_t\)</span> (N/m), <code class="docutils literal notranslate"><span class="pre">frictionDamping</span></code> <span class="math notranslate nohighlight">\(d_t\)</span> (N s/m). The
+names follow <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> of the sliding friction, <code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code> of ObjectConnectorRollingDiscPenalty
+and <code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> of ObjectContactFrictionCircleCable2D. <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(v_{reg}\)</span> is the one
+regularization of sliding, rolling and drilling.</p>
+<p>The other contacts - SphereSphere, SphereCylinder, ConeCone, ConeTriangle, PrimitiveConvex, ConnectorRollingDiscPenalty
+(which keeps its viscous <code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code>), ConvexRoll, the 2D contacts - have none of them, and GeneralContact
+neither: the features are where a model needs them and stay simple. Rolling and pivoting friction of the spheres and
+triangles of GeneralContact is #833, a matter of the contact module (<code class="docutils literal notranslate"><span class="pre">docs/dev/design/futureContactModule.md</span></code>).</p>
+<p>ConvexConvex has no rolling resistance: its contact points on a face resist rolling by their lever arms. It has the
+bristle, because the regularized friction lets a polytope under a tangential load below the Coulomb limit slide
+(#3549).</p>
+</section>
+<section id="kinematics-at-a-contact-point">
+<span id="2-kinematics-at-a-contact-point"></span><h2>2. Kinematics at a contact point<a class="headerlink" href="#kinematics-at-a-contact-point" title="Link to this heading"></a></h2>
+<p>With the contact normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> from body 0 to body 1 and the global angular velocities of the markers, the
+relative angular velocity <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_r = \boldsymbol{\omega}_1 - \boldsymbol{\omega}_0\)</span> is split into</p>
+<ul class="simple">
+<li><p>drilling: <span class="math notranslate nohighlight">\(\omega_d = \mathbf{n}^T\boldsymbol{\omega}_r\)</span>,</p></li>
+<li><p>rolling, for a sphere: <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_\rho = \boldsymbol{\omega}_r - \omega_d\,\mathbf{n}\)</span>;</p></li>
+<li><p>rolling, CylinderTriangle: <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_\rho = (\mathbf{a}^T\boldsymbol{\omega}_r)\,(\mathbf{a} -
+(\mathbf{a}^T\mathbf{n})\,\mathbf{n})\)</span> with the axis <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> of the cylinder, the local <span class="math notranslate nohighlight">\(z\)</span> axis of marker 0; it
+vanishes for a cylinder standing on its cap, so that a spinning standing cylinder has no resistance;</p></li>
+<li><p>rolling, CylinderCylinder: with the parts <span class="math notranslate nohighlight">\(\mathbf{e}_i = \mathbf{a}_i - (\mathbf{a}_i^T\mathbf{n})\mathbf{n}\)</span> of
+the two axes normal to <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> and <span class="math notranslate nohighlight">\(c = (\mathbf{e}_0^T\mathbf{e}_1)^2/(|\mathbf{e}_0|^2|\mathbf{e}_1|^2)\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\omega}_\rho = \left((\mathbf{e}_0^T\boldsymbol{\omega}_r)\mathbf{e}_0 +
+(\mathbf{e}_1^T\boldsymbol{\omega}_r)\mathbf{e}_1\right)/(1 + c)\)</span>: the rotation about the common axis of parallel
+cylinders, the whole rolling part of crossed ones.</p></li>
+</ul>
+<p>The sliding velocity <span class="math notranslate nohighlight">\(\mathbf{v}_t\)</span> at the contact point is unchanged; rolling without sliding gives <span class="math notranslate nohighlight">\(\mathbf{v}_t =
+0\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_\rho \neq 0\)</span>. For the sphere contacts <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> and the normal force <span class="math notranslate nohighlight">\(f_n\)</span> are those of
+the one point; SphereTorus takes the normal from the center of the groove circle to the sphere center, and the
+curvature of the groove does not enter the lever arm. For the items of several points, <code class="docutils literal notranslate"><span class="pre">RollingTorque</span></code> takes the sum
+of the normal force vectors of the points: its length is <span class="math notranslate nohighlight">\(f_n\)</span>, its direction <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>.</p>
+</section>
+<section id="the-rolling-and-drilling-torque">
+<span id="3-the-rolling-and-drilling-torque"></span><h2>3. The rolling and drilling torque<a class="headerlink" href="#the-rolling-and-drilling-torque" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ContactResistanceFactor(mu,</span> <span class="pre">muViscous,</span> <span class="pre">radius,</span> <span class="pre">omegaNorm,</span> <span class="pre">vZone)</span></code> in <code class="docutils literal notranslate"><span class="pre">src/ImplObjects/ContactPrimitiveForce.h</span></code> is the
+factor per normal force and angular velocity,</p>
+<div class="math notranslate nohighlight">
+\[c(\mu, \mu_v, r, |\omega|) = \frac{\mu\, r}{\max(|\omega|,\ v_{reg}/r)} + \mu_v\, r^2 ,\]</div>
+<p>and the torque on marker 0, its negative on marker 1, is</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\tau} = c(\mu_\rho, \mu_{\rho v}, r_\rho, |\boldsymbol{\omega}_\rho|)\, f_n\, \boldsymbol{\omega}_\rho +
+c(\mu_{dr}, \mu_{dv}, a, |\omega_d|)\, f_n\, \omega_d\, \mathbf{n} .\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">ContactPrimitiveTorque</span></code> evaluates both parts for the sphere contacts; <code class="docutils literal notranslate"><span class="pre">ContactPoints::RollingTorque</span></code> the rolling part
+for the cylinder contacts, with the same factor function.</p>
+<ul class="simple">
+<li><p><strong>The dry part</strong> is a torque of size <span class="math notranslate nohighlight">\(\mu_\rho r_\rho f_n\)</span> against the rolling velocity - the lever arm <span class="math notranslate nohighlight">\(\mu_\rho
+r_\rho\)</span> is the coefficient of rolling resistance (a length) of the literature - and linear below the angular
+velocity <span class="math notranslate nohighlight">\(v_{reg}/r_\rho\)</span>; the zone is the sliding zone seen at the radius, so no parameter is added.</p></li>
+<li><p><strong>The viscous part</strong> is proportional to the normal force, <span class="math notranslate nohighlight">\(\mu_{\rho v} r_\rho^2 f_n\)</span>, as the force <span class="math notranslate nohighlight">\(\mu_{rv}|f_n|
+\mathbf{v}_{trail}\)</span> of the rolling disc: it vanishes without contact and scales with the load.</p></li>
+<li><p><strong>The drilling radius</strong> is a parameter, the effective radius of the contact patch; for a uniform pressure on a disc
+of radius <span class="math notranslate nohighlight">\(a_p\)</span> the dry torque is <span class="math notranslate nohighlight">\(\frac{2}{3}\mu a_p f_n\)</span>, a guide to choose it. Taking <span class="math notranslate nohighlight">\(a\)</span> from the overlap of the
+Hertz contact, <span class="math notranslate nohighlight">\(a = \sqrt{r_\rho\delta}\)</span>, would add no parameter but is tiny for a stiff penalty contact and zero at
+first contact.</p></li>
+<li><p><strong>No data coordinates</strong>: the torque is continuous in the angular velocities, so its regime follows from the current
+ones, without an active set. An active set in the data node, as the sliding friction has it, failed at the start:
+with the data initialized to 0, the first step of a sphere rolling with 10 rad/s took the regularized torque (49
+instead of 0.049 N m), which threw the sphere into sliding, and the discontinuous iteration accepted the slip regime;
+the rolling deceleration came out 1.5 times too large, the drilling one 1.12 times (#3560).</p></li>
+<li><p><strong>No stick state</strong> of rolling or drilling (#3590): below the limit torque the resistance is proportional to the
+angular velocity, so a sphere on a slope flatter than <span class="math notranslate nohighlight">\(\arctan\mu_\rho\)</span> creeps slowly, and a rolling wheel is slowed
+down but does not stop completely by the rolling resistance alone. The resistance models the dissipation of rolling,
+not a holding torque. A rolling stiffness would not be a property of its own either: it is the bristle of the contact
+patch seen at the lever arm, <span class="math notranslate nohighlight">\(k_\rho \sim k_t r_\rho^2\)</span>, <span class="math notranslate nohighlight">\(k_d \sim k_t a^2\)</span>, so there are no parameters
+<code class="docutils literal notranslate"><span class="pre">rollingStiffness</span></code> and <code class="docutils literal notranslate"><span class="pre">drillingStiffness</span></code>.</p></li>
+<li><p>Marker 0 must give the orientation where rolling or drilling is set: the requested marker type of the item is
+generated from the declared conditions, which may name several parameters for one type. For the triangle or plane,
+marker 1, the angular velocity of its body enters <span class="math notranslate nohighlight">\(\boldsymbol{\omega}_r\)</span>.</p></li>
+<li><p>The output Torque of the items includes <span class="math notranslate nohighlight">\(\boldsymbol{\tau}\)</span>; <code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code> draws the forces only.</p></li>
+</ul>
+</section>
+<section id="the-bristle">
+<span id="4-the-bristle"></span><h2>4. The bristle<a class="headerlink" href="#the-bristle" title="Link to this heading"></a></h2>
+<p>With <span class="math notranslate nohighlight">\(k_t \neq 0\)</span> the bristle replaces the regularized friction of a point: <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code> is called with the
+friction coefficient 0, and the bristle force is added. <code class="docutils literal notranslate"><span class="pre">BristleForce</span></code> (in <code class="docutils literal notranslate"><span class="pre">ContactPrimitivePoints.h</span></code> for all items but
+SphereTriangle, which has its own copy of the same code in its .cpp):</p>
+<ol class="arabic simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf{u}_{b,0}\)</span>, the bristle of the start of the step from the data node, projected onto the current tangent
+plane, <span class="math notranslate nohighlight">\(\mathbf{u}_{b,0} - (\mathbf{u}_{b,0}^T\mathbf{n})\mathbf{n}\)</span>;</p></li>
+<li><p>the trial <span class="math notranslate nohighlight">\(\mathbf{u}_{trial} = \mathbf{u}_{b,0} + \Delta t\, \mathbf{v}_t\)</span> with the step size <span class="math notranslate nohighlight">\(\Delta t\)</span> of the
+current step and the force <span class="math notranslate nohighlight">\(\mathbf{f}_{trial} = k_t\mathbf{u}_{trial} + d_t\mathbf{v}_t\)</span>;</p></li>
+<li><p>stick, <span class="math notranslate nohighlight">\(|\mathbf{f}_{trial}| \le \mu f_n\)</span>: the friction force <span class="math notranslate nohighlight">\(\mathbf{f}_{trial}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{u}_b =
+\mathbf{u}_{trial}\)</span>; slip: the force <span class="math notranslate nohighlight">\(\mu f_n\, \mathbf{f}_{trial}/|\mathbf{f}_{trial}|\)</span> and <span class="math notranslate nohighlight">\(\mathbf{u}_b\)</span> that
+force divided by <span class="math notranslate nohighlight">\(k_t\)</span> - the return mapping to the Coulomb limit; in slip by the data with the trial force below the
+limit, the trial force (continuous at the limit, no direction of a vanishing force).</p></li>
+</ol>
+<p><span class="math notranslate nohighlight">\(f_n = \max(0, -\mathbf{f}\cdot\mathbf{n})\)</span> of the normal law, with its damping. The limit holds for the bristle force
+with its damping, <span class="math notranslate nohighlight">\(k_t\mathbf{u} + d_t\mathbf{v}_t\)</span>: a limit on <span class="math notranslate nohighlight">\(k_t|\mathbf{u}|\)</span> alone let the damping exceed it, and
+a cylinder pushed above the limit chattered between stick and slip with up to 60 % more friction (#3572).</p>
+<p>The bristle is integrated from the velocity, not taken from material points stored in body coordinates: the
+integration works for every item without a material point, and the stick of a body under a constant load is exact up
+to the projection onto the tangent plane. <span class="math notranslate nohighlight">\(\mathbf{u}_b\)</span> is reset to zero when its point is not in contact.
+<code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> needs <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code>, the limit; with <span class="math notranslate nohighlight">\(k_t = 0\)</span> the regularized friction is as before.</p>
+</section>
+<section id="the-data-node">
+<span id="5-the-data-node"></span><h2>5. The data node<a class="headerlink" href="#the-data-node" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>without the bristle</p></th>
+<th class="head"><p>with the bristle</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SphereTriangle, SphereTorus</p></td>
+<td><p>4: gap, tangential velocity, impact velocity, plastic overlap (0 if unused)</p></td>
+<td><p>8: data 4..6 <span class="math notranslate nohighlight">\(\mathbf{u}_b\)</span> (global), 7 the slip flag</p></td>
+</tr>
+<tr class="row-odd"><td><p>CylinderTriangle, CylinderCylinder (4 blocks)</p></td>
+<td><p>12, 16 with <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code></p></td>
+<td><p>28, 32</p></td>
+</tr>
+<tr class="row-even"><td><p>CylinderCylinder with <code class="docutils literal notranslate"><span class="pre">isHollowCylinder1</span></code> (8 blocks)</p></td>
+<td><p>24, 32</p></td>
+<td><p>56, 64</p></td>
+</tr>
+<tr class="row-odd"><td><p>ConvexConvex (8 blocks)</p></td>
+<td><p>24, 32</p></td>
+<td><p>56, 64</p></td>
+</tr>
+</tbody>
+</table>
+<p>In the items of several points a block is the gap, the tangential velocity, the impact velocity, the plastic overlap if
+used (<code class="docutils literal notranslate"><span class="pre">BristleIndex</span></code> 3 or 4), and with the bristle <span class="math notranslate nohighlight">\(\mathbf{u}_b\)</span> and the slip flag (<code class="docutils literal notranslate"><span class="pre">BlockSize</span></code> 3, 4, 7 or 8).
+<code class="docutils literal notranslate"><span class="pre">GetDataVariablesSize</span></code> gives the size by the options, checked at Assemble against the NodeGenericData; the Create
+functions size it (SphereTorus has no Create function). A fixed full block for every item would have changed the data
+size of existing models. The shared code detects at compile time whether the parameters of an item have
+<code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> or <code class="docutils literal notranslate"><span class="pre">rollingFriction</span></code> (<code class="docutils literal notranslate"><span class="pre">HasBristle</span></code>, <code class="docutils literal notranslate"><span class="pre">HasRolling</span></code>), so the items without them are unchanged.</p>
+<ul class="simple">
+<li><p><strong>A bristle belongs to the number of its point.</strong> A change of the points - a cylinder tipping onto its cap - starts
+the bristles anew. ConvexConvex gives its candidates to the blocks by their point ids when the bristle is on, so
+that a point keeps its bristle; without it they go deepest first (#3349), so that the points in contact take the first
+blocks when there are more than 8 candidates.</p></li>
+</ul>
+</section>
+<section id="post-newton-step-jacobian-solvers">
+<span id="6-post-newton-step-jacobian-solvers"></span><h2>6. Post Newton step, Jacobian, solvers<a class="headerlink" href="#post-newton-step-jacobian-solvers" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Post Newton</strong>: with the bristle, <code class="docutils literal notranslate"><span class="pre">BristleForce</span></code> with the regime from the current state; if it differs from the slip
+flag of the data, the error <span class="math notranslate nohighlight">\(|k_t|\mathbf{u}_{trial}| - \mu f_n|\)</span> is added and the discontinuous iteration repeats
+the step; <span class="math notranslate nohighlight">\(\mathbf{u}_b\)</span> after the return mapping and the flag are written. During Newton the regime comes from the
+data, so it does not switch inside an iteration. The switch error of the regularized friction is skipped with the
+bristle. Rolling and drilling add nothing to the post Newton step.</p></li>
+<li><p><strong>Jacobian</strong>: the items have <code class="docutils literal notranslate"><span class="pre">jacobian='numerical'</span></code> with <code class="docutils literal notranslate"><span class="pre">velocityDerivative=True</span></code> (#2745): the torque depends on the
+angular velocities, and the local numerical Jacobian of the connector covers it without code of its own. The
+regularized dry part is stiff in <span class="math notranslate nohighlight">\(\omega\)</span> below <span class="math notranslate nohighlight">\(v_{reg}/r_\rho\)</span>, as the sliding friction in <span class="math notranslate nohighlight">\(\mathbf{v}_t\)</span>. After a
+switch of a state the modified Newton method takes a new Jacobian (<code class="docutils literal notranslate"><span class="pre">discontinuous.updateJacobianAfterSwitch</span></code>, #3574).</p></li>
+<li><p><strong>Solvers</strong>: the bristle is written in the post Newton step, so it needs an implicit or the static solver; the
+explicit solvers do no post Newton step. Rolling and drilling, without a state, work with all solvers.</p></li>
+<li><p><strong>Refused at Assemble</strong>: drilling without <code class="docutils literal notranslate"><span class="pre">drillingRadius</span></code>, <code class="docutils literal notranslate"><span class="pre">frictionStiffness</span></code> without <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code>, the new
+parameters together with <code class="docutils literal notranslate"><span class="pre">contactForceUserFunction</span></code> (the user function replaces the whole law), a data node of the
+wrong size.</p></li>
+</ul>
+</section>
+<section id="relation-to-penalty-contact-and-dem">
+<span id="7-relation-to-penalty-contact-and-dem"></span><h2>7. Relation to penalty contact and DEM<a class="headerlink" href="#relation-to-penalty-contact-and-dem" title="Link to this heading"></a></h2>
+<p>The contacts are penalty contacts of rigid bodies, the family of the soft-sphere discrete element method of Cundall and
+Strack (1979). The bristle is their tangential spring on the accumulated tangential displacement, cut at <span class="math notranslate nohighlight">\(\mu f_n\)</span>;
+the regularized Coulomb law of the multibody penalty contacts works with implicit solvers and large steps but lets a
+body creep with <span class="math notranslate nohighlight">\(F v_{reg}/(\mu f_n)\)</span> under a load <span class="math notranslate nohighlight">\(F\)</span> below the limit, which the bristle removes. In the classification
+of rolling resistance models of Ai et al. (2011), the dry part is type A (a constant torque against the rolling
+velocity), regularized because type A without it chatters at rest, and the viscous part type B; type C, a rolling
+spring cut at the limit torque, is the stick state not built (section 3), and its stiffness is derived from <span class="math notranslate nohighlight">\(k_t\)</span> or
+<span class="math notranslate nohighlight">\(k_n\)</span> and a radius by every author, with factors that differ between them. Drilling uses the same kinds about the
+normal with the radius of the patch.</p>
+<ul class="simple">
+<li><p>P. A. Cundall, O. D. L. Strack, A discrete numerical model for granular assemblies, Geotechnique 29 (1979).</p></li>
+<li><p>J. Ai, J.-F. Chen, J. M. Rotter, J. Y. Ooi, Assessment of rolling resistance models in discrete element simulations,
+Powder Technology 206 (2011).</p></li>
+</ul>
+</section>
+<section id="tests">
+<span id="8-tests"></span><h2>8. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test model</p></th>
+<th class="head"><p>what, measured</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactSphereTriangleRollingTest.py</span></code></p></td>
+<td><p>a sphere on the infinite plane, generalized-alpha, 1 ms: dry rolling from 1 m/s, 0.649634 m/s after 1 s against <span class="math notranslate nohighlight">\(v_0 - \frac{5}{7}\mu_\rho g t\)</span> = 0.649643; viscous 0.030138 against 0.030090; drilling from 10 rad/s, 5.09505 against 5.095 after 0.4 s, the output Torque; a block on four spheres under <span class="math notranslate nohighlight">\(0.4\mu m g\)</span>: with the bristle at rest at 4.917e-5 against <span class="math notranslate nohighlight">\(F/(4k_t)\)</span> = 4.905e-5 (the block tilts a little), velocity 3e-16, without it the creep <span class="math notranslate nohighlight">\(F v_{reg}/(\mu m g)\)</span> to 1e-12; under <span class="math notranslate nohighlight">\(1.5\mu m g\)</span> slip, 2.4491 against 2.4525 m/s; the data sizes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactCylinderTriangleRollingTest.py</span></code></p></td>
+<td><p>dry rolling 0.6730 m/s after 1 s against 0.673 (<span class="math notranslate nohighlight">\(\frac{2}{3}\mu_\rho g\)</span>), viscous 0.03807 against 0.03801; the standing cylinder keeps its 10 rad/s; stick at <span class="math notranslate nohighlight">\(F/(2k_t)\)</span> within 1 %, slip 2.440 against 2.4525 m/s; the data sizes, a wrong one refused</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactCylinderCylinderRollingTest.py</span></code></p></td>
+<td><p>a cylinder (<span class="math notranslate nohighlight">\(r = 0.1\)</span>) spinning in place on a fixed one (<span class="math notranslate nohighlight">\(R = 0.3\)</span>) on a GenericJoint, no sliding friction: 6.32130 against 6.32125 rad/s after 0.5 s (dry), 0.633513 against 0.633511 (viscous), inside the hollow cylinder 2.64260 against 2.64250; stick at <span class="math notranslate nohighlight">\(F/(2k_t)\)</span> and slip of the cylinder; ConvexConvex: a cube on a box at <span class="math notranslate nohighlight">\(F/(4k_t)\)</span>, creep without the bristle, slip, at rest without load from a data node apart (#3573); the data sizes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactSphereTorusRollingTest.py</span></code></p></td>
+<td><p>a sphere pressed outwards into the groove in the plane of the torus, spinning in place without sliding friction: dry and viscous rolling, drilling; a disc on three preloaded spheres: stick at 0.4 of the limit (1.81974e-4 against 1.81984e-4), creep without the bristle, slip at 1.5 times the limit (0.3 %); data sizes and refusals</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="beamCurves.html" class="btn btn-neutral float-left" title="Curves for beams" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="constraintForces.html" class="btn btn-neutral float-right" title="The reaction forces of the constraints inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

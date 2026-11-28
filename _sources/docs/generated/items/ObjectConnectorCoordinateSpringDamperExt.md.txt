@@ -12,7 +12,7 @@ A 1D (scalar) spring-damper element acting on single {ref}`ODE2 <ODE2>` coordina
 
 - Python names: `ObjectConnectorCoordinateSpringDamperExt` or `CoordinateSpringDamperExt`, and `VCoordinateSpringDamperExt` for its visualization
 - Nodes it takes: [](#sec-item-nodegenericdata)
-- Markers it acts on: those providing `Coordinate`: [](#sec-item-markernodecoordinate), [](#sec-item-markernodeode1coordinate), [](#sec-item-markernoderotationcoordinate), [](#sec-item-markerbodiesrelativetranslationcoordinate), [](#sec-item-markerbodiesrelativerotationcoordinate), [](#sec-item-markerbodycable2dshape), [](#sec-item-markerbodycable2dcoordinates)
+- Markers it acts on: those providing `Coordinate`: [](#sec-item-markernodecoordinate), [](#sec-item-markernodeode1coordinate), [](#sec-item-markernoderotationcoordinate), [](#sec-item-markerbodiesrelativetranslationcoordinate), [](#sec-item-markerbodiesrelativerotationcoordinate), [](#sec-item-markerbodycable2dshape), [](#sec-item-markerbodycable2dcoordinates), [](#sec-item-markernodeuser)
 
 ## Parameters
 

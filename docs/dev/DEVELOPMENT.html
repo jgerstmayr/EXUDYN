@@ -1,0 +1,211 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Development and release workflow &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Development workflow" href="WORKFLOW.html" />
+    <link rel="prev" title="How to set up a new item" href="NEW_ITEM.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Development and release workflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="RELEASE.html">Releasing Exudyn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#repository-layout">Repository layout</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="README.html">Exudyn developer documentation</a></li>
+      <li class="breadcrumb-item active">Development and release workflow</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/dev/DEVELOPMENT.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="development-and-release-workflow">
+<h1>Development and release workflow<a class="headerlink" href="#development-and-release-workflow" title="Link to this heading"></a></h1>
+<p>How a change is made and how it reaches a release: where things are in the repository, the issue tracker, the
+versions and the gates of a commit (<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a>), the release itself (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>) and the
+manual check of the render window and the dialogs before it (<a class="reference internal" href="GUI_MANUAL_CHECK.html"><span class="std std-doc">GUI_MANUAL_CHECK.md</span></a>).</p>
+<div class="toctree-wrapper compound">
+</div>
+<section id="repository-layout">
+<h2>Repository layout<a class="headerlink" href="#repository-layout" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">setup</span><span class="o">.</span><span class="n">py</span>                                  <span class="n">the</span> <span class="n">real</span> <span class="n">build</span>
+<span class="n">exudynTemplate</span><span class="o">.</span><span class="n">sln</span>                        <span class="n">VS2022</span> <span class="n">solution</span> <span class="n">template</span> <span class="p">(</span><span class="n">exudynPython</span><span class="o">.</span><span class="n">pyproj</span> <span class="o">+</span> <span class="n">cppsrc</span><span class="o">.</span><span class="n">vcxproj</span><span class="p">)</span>
+<span class="n">msvc</span><span class="o">/</span><span class="n">cppsrc</span><span class="o">.</span><span class="n">vcxproj</span>                       <span class="n">the</span> <span class="n">C</span><span class="o">++</span> <span class="n">source</span> <span class="nb">list</span><span class="p">;</span> <span class="n">sources</span><span class="o">.</span><span class="n">json</span> <span class="ow">is</span> <span class="n">generated</span> <span class="kn">from</span><span class="w"> </span><span class="nn">it</span>
+<span class="n">src</span><span class="o">/</span>                                      <span class="n">hand</span><span class="o">-</span><span class="n">written</span> <span class="n">C</span><span class="o">++</span><span class="p">:</span> <span class="n">Graphics</span> <span class="n">ImplMarkers</span> <span class="n">ImplNodes</span> <span class="n">ImplObjects</span>
+                                          <span class="n">Linalg</span> <span class="n">Main</span> <span class="n">Pymodules</span> <span class="n">Solver</span> <span class="n">System</span> <span class="n">Tests</span> <span class="n">Utilities</span>
+<span class="n">src</span><span class="o">/</span><span class="n">Autogenerated</span><span class="o">/</span>                        <span class="n">generated</span> <span class="n">C</span><span class="o">++</span> <span class="o">-</span> <span class="n">never</span> <span class="n">edit</span> <span class="n">by</span> <span class="n">hand</span>
+<span class="n">definitions</span><span class="o">/</span><span class="p">,</span> <span class="n">tools</span><span class="o">/</span><span class="n">generators</span><span class="o">/</span>           <span class="n">the</span> <span class="n">generator</span> <span class="nb">input</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">generators</span>
+<span class="n">python</span><span class="o">/</span><span class="n">exudyn</span><span class="o">/</span>                            <span class="n">the</span> <span class="n">shipped</span> <span class="n">Python</span> <span class="n">package</span>
+<span class="n">python</span><span class="o">/</span><span class="n">TestModels</span><span class="o">/</span>                        <span class="n">the</span> <span class="n">test</span> <span class="n">models</span><span class="p">,</span> <span class="n">nothing</span> <span class="k">else</span>
+<span class="n">python</span><span class="o">/</span><span class="n">PerformanceModels</span><span class="o">/</span>                 <span class="n">the</span> <span class="n">performance</span> <span class="n">models</span>
+<span class="n">python</span><span class="o">/</span><span class="n">MiniExamples</span><span class="o">/</span>                      <span class="n">the</span> <span class="n">generated</span> <span class="n">mini</span> <span class="n">examples</span>
+<span class="n">python</span><span class="o">/</span><span class="n">Examples</span><span class="o">/</span>                          <span class="n">the</span> <span class="n">examples</span>
+<span class="n">python</span><span class="o">/</span><span class="n">Notebooks</span><span class="o">/</span>                         <span class="n">the</span> <span class="n">tutorials</span> <span class="k">as</span> <span class="n">notebooks</span><span class="p">,</span> <span class="k">with</span> <span class="n">their</span> <span class="n">outputs</span>
+<span class="n">python</span><span class="o">/</span><span class="n">testing</span><span class="o">/</span>                           <span class="n">the</span> <span class="n">runners</span><span class="p">:</span> <span class="n">runTestSuite</span><span class="o">.</span><span class="n">py</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">rest</span>
+<span class="n">python</span><span class="o">/</span><span class="n">logs</span><span class="o">/</span>                              <span class="n">testmodels</span><span class="o">/</span> <span class="n">examples</span><span class="o">/</span> <span class="n">performance</span><span class="o">/</span> <span class="n">tmp</span><span class="o">/</span>
+<span class="n">index</span><span class="o">.</span><span class="n">md</span>                                  <span class="n">the</span> <span class="n">table</span> <span class="n">of</span> <span class="n">contents</span> <span class="n">of</span> <span class="n">the</span> <span class="n">documentation</span><span class="p">,</span> <span class="n">hand</span><span class="o">-</span><span class="n">written</span><span class="p">:</span> <span class="n">what</span> <span class="n">comes</span> <span class="ow">in</span> <span class="n">which</span> <span class="n">order</span>
+<span class="n">docs</span><span class="o">/</span><span class="n">manual</span><span class="o">/</span>                              <span class="n">the</span> <span class="n">user</span> <span class="n">manual</span><span class="p">,</span> <span class="n">hand</span><span class="o">-</span><span class="n">written</span> <span class="n">Markdown</span>
+<span class="n">docs</span><span class="o">/</span><span class="n">generated</span><span class="o">/</span>                           <span class="n">the</span> <span class="n">generated</span> <span class="n">documentation</span> <span class="p">(</span><span class="n">emitters</span><span class="p">,</span> <span class="n">issue</span> <span class="n">tracker</span><span class="p">)</span>
+<span class="n">docs</span><span class="o">/</span><span class="n">figures</span><span class="o">/</span>                             <span class="n">the</span> <span class="n">images</span> <span class="n">of</span> <span class="n">the</span> <span class="n">documentation</span>
+<span class="n">docs</span><span class="o">/</span><span class="n">dev</span><span class="o">/</span>                                 <span class="n">this</span> <span class="n">developer</span> <span class="n">documentation</span>
+<span class="n">docs</span><span class="o">/</span><span class="n">howTo</span><span class="o">/</span>                               <span class="n">the</span> <span class="n">how</span><span class="o">-</span><span class="n">to</span> <span class="n">notes</span>
+<span class="n">tools</span><span class="o">/</span><span class="n">issueTracker</span><span class="o">/</span>                       <span class="n">issue</span> <span class="n">tracker</span> <span class="ow">and</span> <span class="n">version</span> <span class="n">source</span> <span class="n">of</span> <span class="n">truth</span>
+<span class="n">tools</span><span class="o">/</span><span class="n">exudev</span><span class="o">/</span>                             <span class="n">the</span> <span class="n">dev</span> <span class="n">driver</span><span class="p">:</span> <span class="n">build</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="n">docs</span><span class="p">,</span> <span class="n">release</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="NEW_ITEM.html" class="btn btn-neutral float-left" title="How to set up a new item" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="WORKFLOW.html" class="btn btn-neutral float-right" title="Development workflow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

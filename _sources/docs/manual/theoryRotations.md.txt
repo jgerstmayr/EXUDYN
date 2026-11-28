@@ -645,7 +645,7 @@ $$
 $$
  In Exudyn, there are the following **functions and items related to Euler parameters**:
 
-- `NodeRigidBodyEP`: A 3D rigid body node based on Euler parameters
+- `NodeRigidBodyEP`: A 3D rigid body node based on Euler parameters, for implicit and explicit solvers; the explicit solvers take the normalization condition on the acceleration level and project the Euler parameters after each step, see {ref}`sec-explicitsolver-eulerparameters`
 - `EulerParameters2RotationMatrix`: computes the rotation matrix from given Euler parameters
 - `RotationMatrix2EulerParameters`: computes Euler parameters from a given rotation matrix
 - `EulerParameters2G`: computes the matrix $\LUR{0}{\Gm}{EP}$ relating time derivatives of Euler parameters to the (global) angular velocity vector

@@ -1,0 +1,785 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.kinematics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: systemUtilities" href="systemUtilities.html" />
+    <link rel="prev" title="Module: solver" href="solver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.kinematics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-skew">Function: Skew</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-cross">Function: Cross</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-inertia6d2inertiatensor">Function: Inertia6D2InertiaTensor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationmatrixx">Function: RotationMatrixX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationmatrixy">Function: RotationMatrixY</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationmatrixz">Function: RotationMatrixZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationmatrix2d">Function: RotationMatrix2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2rotationmatrix">Function: RotXYZ2RotationMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2g">Function: RotXYZ2G</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2g-t">Function: RotXYZ2G_t</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2glocal">Function: RotXYZ2GLocal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2glocal-t">Function: RotXYZ2GLocal_t</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-angularvelocity2rotxyz-t">Function: AngularVelocity2RotXYZ_t</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotxyz2eulerparameters">Function: RotXYZ2EulerParameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-eulerparameters2rotationmatrix">Function: EulerParameters2RotationMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-eulerparameters2g">Function: EulerParameters2G</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-eulerparameters2glocal">Function: EulerParameters2GLocal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-angularvelocity2eulerparameters-t">Function: AngularVelocity2EulerParameters_t</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationvector2rotationmatrix">Function: RotationVector2RotationMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationvector2g">Function: RotationVector2G</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-rotationvector2glocal">Function: RotationVector2GLocal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-pointvelocity">Function: PointVelocity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-localtwist">Function: LocalTwist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-kinematics-relativetwist">Function: RelativeTwist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-kinematics-class-ht">CLASS HT (in module symbolics.kinematics)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-kinematics-class-twist">CLASS Twist (in module symbolics.kinematics)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.kinematics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.kinematics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-kinematics">
+<span id="module-symbolics-kinematics"></span><span id="module-symbolicskinematics"></span><h1>Module: symbolics.kinematics<a class="headerlink" href="#sec-module-symbolics-kinematics" title="Link to this heading"></a></h1>
+<p>Rotation and kinematics functions for symbolic user functions (#3069): a selection of
+exudyn.cUtilities / exudyn.rigidBodyUtilities with the same names and arguments, plus a last argument
+functions, the module whose sin, cos, sqrt, … are used. With functions=exudyn.symbolic (the default)
+the arguments may be symbolic and the result is an exudyn.symbolic.Matrix or Vector, which a symbolic
+user function records; with functions=numpy, math or exudyn.cMath they are numbers and the result is a
+numpy array, equal to the one of cUtilities. So a user function is written once for both; for numbers
+alone, exudyn.cUtilities is faster.
+Arguments are sequences indexed by component: lists, numpy arrays, symbolic vectors or their slices.
+The classes HT and Twist hold a frame and its velocities with symbolic parts, with the methods of
+exudyn.HT and exudyn.Twist; PointVelocity, LocalTwist and RelativeTwist take either (#3182).</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-10-23 (created)</p></li>
+</ul>
+<section id="sec-kinematics-skew">
+<span id="function-skew"></span><h2>Function: Skew<a class="headerlink" href="#sec-kinematics-skew" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L55"><code class="docutils literal notranslate"><span class="pre">Skew(vector,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: skew symmetric 3 x 3 matrix of a 3D vector, Skew(a) &#64; b = a x b; equals exudyn.cUtilities.Skew for a 3D vector</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">vector</span></code>: 3D vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py"><code class="docutils literal notranslate"><span class="pre">leggedRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">carRollingDiscTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createRollingDiscPenaltyTest.py"><code class="docutils literal notranslate"><span class="pre">createRollingDiscPenaltyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorPythonTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupIntegratorPythonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupIntegratorTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-cross">
+<span id="function-cross"></span><h2>Function: Cross<a class="headerlink" href="#sec-kinematics-cross" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L70"><code class="docutils literal notranslate"><span class="pre">Cross(vector0,</span> <span class="pre">vector1,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: cross product of two 3D vectors, as numpy.cross</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">vector0</span></code>: first 3D vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vector1</span></code>: second 3D vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3D vector vector0 x vector1, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-inertia6d2inertiatensor">
+<span id="function-inertia6d2inertiatensor"></span><h2>Function: Inertia6D2InertiaTensor<a class="headerlink" href="#sec-kinematics-inertia6d2inertiatensor" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L84"><code class="docutils literal notranslate"><span class="pre">Inertia6D2InertiaTensor(inertia6D,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: 3 x 3 inertia tensor of its 6 components [J00, J11, J22, J12, J02, J01]; equals exudyn.rigidBodyUtilities.Inertia6D2InertiaTensor</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">inertia6D</span></code>: the 6 components of the inertia tensor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 inertia tensor, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">rigidBodyAsUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotationmatrixx">
+<span id="function-rotationmatrixx"></span><h2>Function: RotationMatrixX<a class="headerlink" href="#sec-kinematics-rotationmatrixx" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L103"><code class="docutils literal notranslate"><span class="pre">RotationMatrixX(angleRad,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix about the x-axis; equals exudyn.cUtilities.RotationMatrixX</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleRad</span></code>: angle in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py"><code class="docutils literal notranslate"><span class="pre">addPrismaticJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py"><code class="docutils literal notranslate"><span class="pre">addRevoluteJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesShowcase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py"><code class="docutils literal notranslate"><span class="pre">flexibleBeamsFalling.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFBeam3NodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coneContactTest.py"><code class="docutils literal notranslate"><span class="pre">coneContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorFrameOutputsTest.py"><code class="docutils literal notranslate"><span class="pre">connectorFrameOutputsTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotationmatrixy">
+<span id="function-rotationmatrixy"></span><h2>Function: RotationMatrixY<a class="headerlink" href="#sec-kinematics-rotationmatrixy" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L118"><code class="docutils literal notranslate"><span class="pre">RotationMatrixY(angleRad,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix about the y-axis; equals exudyn.cUtilities.RotationMatrixY</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleRad</span></code>: angle in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py"><code class="docutils literal notranslate"><span class="pre">addPrismaticJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py"><code class="docutils literal notranslate"><span class="pre">addRevoluteJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py"><code class="docutils literal notranslate"><span class="pre">bicycleIftommBenchmark.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesShowcase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFBeam3NodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py"><code class="docutils literal notranslate"><span class="pre">bricardMechanism.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/complexEigenvaluesTest.py"><code class="docutils literal notranslate"><span class="pre">complexEigenvaluesTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotationmatrixz">
+<span id="function-rotationmatrixz"></span><h2>Function: RotationMatrixZ<a class="headerlink" href="#sec-kinematics-rotationmatrixz" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L133"><code class="docutils literal notranslate"><span class="pre">RotationMatrixZ(angleRad,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix about the z-axis; equals exudyn.cUtilities.RotationMatrixZ</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleRad</span></code>: angle in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py"><code class="docutils literal notranslate"><span class="pre">addPrismaticJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py"><code class="docutils literal notranslate"><span class="pre">addRevoluteJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py"><code class="docutils literal notranslate"><span class="pre">bicycleIftommBenchmark.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesShowcase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFBeam3NodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFBeamReferenceStrainsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py"><code class="docutils literal notranslate"><span class="pre">bricardMechanism.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotationmatrix2d">
+<span id="function-rotationmatrix2d"></span><h2>Function: RotationMatrix2D<a class="headerlink" href="#sec-kinematics-rotationmatrix2d" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L148"><code class="docutils literal notranslate"><span class="pre">RotationMatrix2D(angleRad,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: 2D rotation matrix; equals exudyn.cUtilities.RotationMatrix2D</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleRad</span></code>: angle about the out-of-plane axis in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 2 x 2 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotxyz2rotationmatrix">
+<span id="function-rotxyz2rotationmatrix"></span><h2>Function: RotXYZ2RotationMatrix<a class="headerlink" href="#sec-kinematics-rotxyz2rotationmatrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L165"><code class="docutils literal notranslate"><span class="pre">RotXYZ2RotationMatrix(rot,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix Rx(rot[0]) Ry(rot[1]) Rz(rot[2]) of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2RotationMatrix</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernor2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupMBSTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupMBSTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/generalContactImplicit2.py"><code class="docutils literal notranslate"><span class="pre">generalContactImplicit2.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationInterfaceTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationInterfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotxyz2g">
+<span id="function-rotxyz2g"></span><h2>Function: RotXYZ2G<a class="headerlink" href="#sec-kinematics-rotxyz2g" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L183"><code class="docutils literal notranslate"><span class="pre">RotXYZ2G(rot,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: G matrix of the Tait-Bryan angles, omega = G &#64; rot_t with the global angular velocity omega; equals exudyn.cUtilities.RotXYZ2G</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix G, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py"><code class="docutils literal notranslate"><span class="pre">userNodeTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotxyz2g-t">
+<span id="function-rotxyz2g-t"></span><span id="function-rotxyz2g_t"></span><h2>Function: RotXYZ2G_t<a class="headerlink" href="#sec-kinematics-rotxyz2g-t" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L200"><code class="docutils literal notranslate"><span class="pre">RotXYZ2G_t(rot,</span> <span class="pre">rot_t,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: time derivative of the G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2G_t</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot_t</span></code>: their time derivatives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix G_t, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotxyz2glocal">
+<span id="function-rotxyz2glocal"></span><h2>Function: RotXYZ2GLocal<a class="headerlink" href="#sec-kinematics-rotxyz2glocal" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L217"><code class="docutils literal notranslate"><span class="pre">RotXYZ2GLocal(rot,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: local G matrix of the Tait-Bryan angles, omegaLocal = GLocal &#64; rot_t with the angular velocity in body coordinates; equals exudyn.cUtilities.RotXYZ2GLocal</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix GLocal, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userMarkerTest.py"><code class="docutils literal notranslate"><span class="pre">userMarkerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py"><code class="docutils literal notranslate"><span class="pre">userNodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotxyz2glocal-t">
+<span id="function-rotxyz2glocal-t"></span><span id="function-rotxyz2glocal_t"></span><h2>Function: RotXYZ2GLocal_t<a class="headerlink" href="#sec-kinematics-rotxyz2glocal-t" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L234"><code class="docutils literal notranslate"><span class="pre">RotXYZ2GLocal_t(rot,</span> <span class="pre">rot_t,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: time derivative of the local G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2GLocal_t</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rot_t</span></code>: their time derivatives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix GLocal_t, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py"><code class="docutils literal notranslate"><span class="pre">userNodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-angularvelocity2rotxyz-t">
+<span id="function-angularvelocity2rotxyz-t"></span><span id="function-angularvelocity2rotxyz_t"></span><h2>Function: AngularVelocity2RotXYZ_t<a class="headerlink" href="#sec-kinematics-angularvelocity2rotxyz-t" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L251"><code class="docutils literal notranslate"><span class="pre">AngularVelocity2RotXYZ_t(angularVelocity,</span> <span class="pre">rotation,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: time derivatives of the Tait-Bryan angles of the global angular velocity, G^-1 &#64; angularVelocity; equals exudyn.cUtilities.AngularVelocity2RotXYZ_t; singular at cos(rotation[1]) = 0, where it divides by zero</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code>: 3D global angular velocity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3D vector of the time derivatives of the angles, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorPythonTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupIntegratorPythonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupIntegratorTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupMBSTest.py"><code class="docutils literal notranslate"><span class="pre">explicitLieGroupMBSTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py"><code class="docutils literal notranslate"><span class="pre">geometricallyExactBeamDampingTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">geometricallyExactBeamJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/heavyTop.py"><code class="docutils literal notranslate"><span class="pre">heavyTop.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-rotxyz2eulerparameters">
+<span id="function-rotxyz2eulerparameters"></span><h2>Function: RotXYZ2EulerParameters<a class="headerlink" href="#sec-kinematics-rotxyz2eulerparameters" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L270"><code class="docutils literal notranslate"><span class="pre">RotXYZ2EulerParameters(alpha,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the 4 Euler parameters of the Tait-Bryan angles, see <a class="reference internal" href="../references.html#ref-henderson1977"><span class="std std-ref">Henderson1977</span></a>, entry 0 the scalar part; equals exudyn.cUtilities.RotXYZ2EulerParameters</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: 3 Tait-Bryan angles [X, Y, Z] in radiant</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 4D vector of Euler parameters, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py"><code class="docutils literal notranslate"><span class="pre">inactiveConnectorForceTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-eulerparameters2rotationmatrix">
+<span id="function-eulerparameters2rotationmatrix"></span><h2>Function: EulerParameters2RotationMatrix<a class="headerlink" href="#sec-kinematics-eulerparameters2rotationmatrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L292"><code class="docutils literal notranslate"><span class="pre">EulerParameters2RotationMatrix(eulerParameters,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix of the 4 Euler parameters; equals exudyn.cUtilities.EulerParameters2RotationMatrix</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParameters</span></code>: 4 Euler parameters, entry 0 the scalar part</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernor2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stiffFlyballGovernor.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernor.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-eulerparameters2g">
+<span id="function-eulerparameters2g"></span><h2>Function: EulerParameters2G<a class="headerlink" href="#sec-kinematics-eulerparameters2g" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L307"><code class="docutils literal notranslate"><span class="pre">EulerParameters2G(eulerParameters,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: G matrix of the Euler parameters, omega = G &#64; ep_t with the global angular velocity omega; equals exudyn.cUtilities.EulerParameters2G</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParameters</span></code>: 4 Euler parameters, entry 0 the scalar part</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 4 matrix G, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-eulerparameters2glocal">
+<span id="function-eulerparameters2glocal"></span><h2>Function: EulerParameters2GLocal<a class="headerlink" href="#sec-kinematics-eulerparameters2glocal" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L323"><code class="docutils literal notranslate"><span class="pre">EulerParameters2GLocal(eulerParameters,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: local G matrix of the Euler parameters, omegaLocal = GLocal &#64; ep_t with the angular velocity in body coordinates; equals exudyn.cUtilities.EulerParameters2GLocal</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParameters</span></code>: 4 Euler parameters, entry 0 the scalar part</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 4 matrix GLocal, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFforceVectorTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFforceVectorTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">rigidBodyAsUserFunctionTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-angularvelocity2eulerparameters-t">
+<span id="function-angularvelocity2eulerparameters-t"></span><span id="function-angularvelocity2eulerparameters_t"></span><h2>Function: AngularVelocity2EulerParameters_t<a class="headerlink" href="#sec-kinematics-angularvelocity2eulerparameters-t" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L339"><code class="docutils literal notranslate"><span class="pre">AngularVelocity2EulerParameters_t(angularVelocity,</span> <span class="pre">eulerParameters,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: time derivatives of the Euler parameters of the global angular velocity, 0.25 G^T &#64; angularVelocity for unit Euler parameters; equals exudyn.cUtilities.AngularVelocity2EulerParameters_t</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code>: 3D global angular velocity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParameters</span></code>: 4 Euler parameters, entry 0 the scalar part</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 4D vector of the time derivatives of the Euler parameters, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesShowcase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleRotor3Dtest.py"><code class="docutils literal notranslate"><span class="pre">flexibleRotor3Dtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/performanceMultiThreadingNG.py"><code class="docutils literal notranslate"><span class="pre">performanceMultiThreadingNG.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigid3Dexample.py"><code class="docutils literal notranslate"><span class="pre">rigid3Dexample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidBodyIMUtest.py"><code class="docutils literal notranslate"><span class="pre">rigidBodyIMUtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusMomentumTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereTorusMomentumTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotationvector2rotationmatrix">
+<span id="function-rotationvector2rotationmatrix"></span><h2>Function: RotationVector2RotationMatrix<a class="headerlink" href="#sec-kinematics-rotationvector2rotationmatrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L361"><code class="docutils literal notranslate"><span class="pre">RotationVector2RotationMatrix(rotationVector,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: rotation matrix of the rotation vector v with the angle a = |v|, I + sin(a)/a Skew(v) + 2 sin(a/2)^2/a^2 Skew(v)^2, see appendix B in <a class="reference internal" href="../references.html#ref-simo1988"><span class="std std-ref">Simo1988</span></a>; below a = 1e-12 the factors are their limits 1 and 1/2, for symbolic arguments chosen by exudyn.symbolic.IfThenElse; equals exudyn.cUtilities.RotationVector2RotationMatrix</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationVector</span></code>: 3D rotation vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py"><code class="docutils literal notranslate"><span class="pre">chatGPTupdate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py"><code class="docutils literal notranslate"><span class="pre">chatGPTupdate2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernor2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/universalJoint.py"><code class="docutils literal notranslate"><span class="pre">universalJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py"><code class="docutils literal notranslate"><span class="pre">contactPrimitivesTableTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py"><code class="docutils literal notranslate"><span class="pre">convexConvexContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">createFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-kinematics-rotationvector2g">
+<span id="function-rotationvector2g"></span><h2>Function: RotationVector2G<a class="headerlink" href="#sec-kinematics-rotationvector2g" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L391"><code class="docutils literal notranslate"><span class="pre">RotationVector2G(rotationVector,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the rotation matrix; equals exudyn.rigidBodyUtilities.RotationVector2G</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationVector</span></code>: 3D rotation vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 matrix G, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-rotationvector2glocal">
+<span id="function-rotationvector2glocal"></span><h2>Function: RotationVector2GLocal<a class="headerlink" href="#sec-kinematics-rotationvector2glocal" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L404"><code class="docutils literal notranslate"><span class="pre">RotationVector2GLocal(rotationVector,</span> <span class="pre">functions</span> <span class="pre">=</span> <span class="pre">exu.symbolic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: local G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the unit matrix; equals exudyn.rigidBodyUtilities.RotationVector2GLocal</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationVector</span></code>: 3D rotation vector</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">functions</span></code>: exudyn.symbolic (symbolic or numbers), numpy, math or exudyn.cMath (numbers)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3 x 3 unit matrix, symbolic for exudyn.symbolic, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-pointvelocity">
+<span id="function-pointvelocity"></span><h2>Function: PointVelocity<a class="headerlink" href="#sec-kinematics-pointvelocity" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L719"><code class="docutils literal notranslate"><span class="pre">PointVelocity(HT,</span> <span class="pre">twist,</span> <span class="pre">localPoint)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the velocity of a point fixed in the frame HT, given by its position in the frame, v + omega x (A localPoint); for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.PointVelocity</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">HT</span></code>: the frame, an exudyn.HT or kinematics.HT</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist</span></code>: the twist of the frame, an exudyn.Twist or kinematics.Twist</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">localPoint</span></code>: 3D position of the point in the frame</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: 3D velocity of the point, global components; symbolic for symbolic parts, else as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicHTTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-localtwist">
+<span id="function-localtwist"></span><h2>Function: LocalTwist<a class="headerlink" href="#sec-kinematics-localtwist" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L735"><code class="docutils literal notranslate"><span class="pre">LocalTwist(HT,</span> <span class="pre">twist)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the twist in the components of the frame HT, [A^T v, A^T omega]; for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.LocalTwist</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">HT</span></code>: the frame, an exudyn.HT or kinematics.HT</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist</span></code>: the twist of the frame, an exudyn.Twist or kinematics.Twist</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the twist in local components, an exudyn.Twist for exudyn.HT and exudyn.Twist, else a kinematics.Twist</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicHTTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicJointJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicJointJacobianTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-kinematics-relativetwist">
+<span id="function-relativetwist"></span><h2>Function: RelativeTwist<a class="headerlink" href="#sec-kinematics-relativetwist" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L751"><code class="docutils literal notranslate"><span class="pre">RelativeTwist(HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the velocity of frame 1 relative to frame 0 in the components of frame 0, the time derivative of HT0.Relative(HT1): [A0^T (v1 - v0 - omega0 x (p1 - p0)), A0^T (omega1 - omega0)]; for exudyn.HT and exudyn.Twist computed by exudyn.cUtilities.RelativeTwist</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">HT0</span></code>: frame 0, an exudyn.HT or kinematics.HT</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist0</span></code>: the twist of frame 0, an exudyn.Twist or kinematics.Twist</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HT1</span></code>: frame 1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist1</span></code>: the twist of frame 1</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the relative twist, an exudyn.Twist for exudyn.HT and exudyn.Twist, else a kinematics.Twist</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicHTTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-symbolics-kinematics-class-ht">
+<span id="class-ht-in-module-symbolics-kinematics"></span><span id="class-ht-in-module-symbolicskinematics"></span><h2>CLASS HT (in module symbolics.kinematics)<a class="headerlink" href="#sec-module-symbolics-kinematics-class-ht" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the homogeneous transformation of exudyn.HT for symbolic parts (#3174): a rotation matrix and a translation, each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once, so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An exudyn.HT is taken as constant in the products, in either order.</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 3 x 3 rotation matrix, None for the unit matrix; or an exudyn.HT or HT, copied</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">translation</span></code>: 3D translation, None for zero</p></li>
+</ul>
+</li>
+</ul>
+<section id="sec-kinematics-ht-fromsymbolicarguments">
+<span id="class-function-fromsymbolicarguments"></span><h3>Class function: FromSymbolicArguments<a class="headerlink" href="#sec-kinematics-ht-fromsymbolicarguments" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L470"><code class="docutils literal notranslate"><span class="pre">FromSymbolicArguments(rotation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">translation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">eulerParameters</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">Rxyz</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rotationVector</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(…) gives it for symbolic arguments (#3186); the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 3 x 3 rotation matrix, or a kinematics.HT to copy; None for the unit rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">translation</span></code>: 3D translation, None for zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParameters</span></code>: the 4 Euler parameters of the rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Rxyz</span></code>: the 3 Tait-Bryan angles of the rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationVector</span></code>: the rotation vector of the rotation</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: kinematics.HT</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-mul">
+<span id="class-function-mul"></span><h3>Class function: <strong>mul</strong><a class="headerlink" href="#sec-kinematics-ht-mul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L502"><code class="docutils literal notranslate"><span class="pre">__mul__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: H1<em>H2, the composition, an HT; H</em>v, the transformed point A v + p of a 3D vector</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-rmul">
+<span id="class-function-rmul"></span><h3>Class function: <strong>rmul</strong><a class="headerlink" href="#sec-kinematics-ht-rmul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L509"><code class="docutils literal notranslate"><span class="pre">__rmul__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: exudyn.HT * HT, the composition with the exudyn.HT as constant</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-matmul">
+<span id="class-function-matmul"></span><h3>Class function: <strong>matmul</strong><a class="headerlink" href="#sec-kinematics-ht-matmul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L515"><code class="docutils literal notranslate"><span class="pre">__matmul__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: H1&#64;H2, the composition as H1*H2</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-rmatmul">
+<span id="class-function-rmatmul"></span><h3>Class function: <strong>rmatmul</strong><a class="headerlink" href="#sec-kinematics-ht-rmatmul" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L521"><code class="docutils literal notranslate"><span class="pre">__rmatmul__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: exudyn.HT &#64; HT, the composition as exudyn.HT * HT</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-inverse">
+<span id="class-function-inverse"></span><h3>Class function: Inverse<a class="headerlink" href="#sec-kinematics-ht-inverse" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L525"><code class="docutils literal notranslate"><span class="pre">Inverse(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the inverse transformation [A^T, -A^T p], an HT</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-relative">
+<span id="class-function-relative"></span><h3>Class function: Relative<a class="headerlink" href="#sec-kinematics-ht-relative" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L530"><code class="docutils literal notranslate"><span class="pre">Relative(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the frame of other seen from this one, H.Inverse()*other = [A^T A2, A^T (p2 - p)], without the inverse</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-getrotationvector">
+<span id="class-function-getrotationvector"></span><h3>Class function: GetRotationVector<a class="headerlink" href="#sec-kinematics-ht-getrotationvector" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L544"><code class="docutils literal notranslate"><span class="pre">GetRotationVector(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the rotation as rotation vector (axis times angle), the rotation parameters of NodeRigidBodyRotVecLG; for symbolic parts from the skew part s and the trace of the rotation, angle = atan2(|s|, (trace - 1)/2), the factor angle/|s| by its limit 1 + |s|^2/6 below |s| = 1e-6; the angle must stay below pi, where the vector is not unique</p></li>
+<li><p><strong>output</strong>: 3D rotation vector, symbolic for symbolic parts, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-getrxyz">
+<span id="class-function-getrxyz"></span><h3>Class function: GetRxyz<a class="headerlink" href="#sec-kinematics-ht-getrxyz" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L564"><code class="docutils literal notranslate"><span class="pre">GetRxyz(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the rotation as the 3 Tait-Bryan angles [rotX, rotY, rotZ], the rotation parameters of NodeRigidBodyRxyz, as exudyn.HT computes them: at the singularity |cos(rotY)| &lt; 1e-14 rotX is 0</p></li>
+<li><p><strong>output</strong>: 3D vector of the angles, symbolic for symbolic parts, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-logr3xso3">
+<span id="class-function-logr3xso3"></span><h3>Class function: LogR3xSO3<a class="headerlink" href="#sec-kinematics-ht-logr3xso3" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L582"><code class="docutils literal notranslate"><span class="pre">LogR3xSO3(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the logarithm on R3xSO(3): [translation, rotation vector], 6 components, as GetCoordinatesRotationVector</p></li>
+<li><p><strong>output</strong>: 6D vector, symbolic for symbolic parts, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-setexpr3xso3">
+<span id="class-function-setexpr3xso3"></span><h3>Class function: SetExpR3xSO3<a class="headerlink" href="#sec-kinematics-ht-setexpr3xso3" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L594"><code class="docutils literal notranslate"><span class="pre">SetExpR3xSO3(self,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set from the exponential map on R3xSO(3) of [U, Omega], 6 components: the translation U and the rotation of the rotation vector Omega, each on its own; returns the HT</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-logse3">
+<span id="class-function-logse3"></span><h3>Class function: LogSE3<a class="headerlink" href="#sec-kinematics-ht-logse3" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L606"><code class="docutils literal notranslate"><span class="pre">LogSE3(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the logarithm on SE(3): the motion vector [U, Omega], 6 components, from which SetExpSE3 gives this HT back; Omega is the rotation vector, U = TExpSO3Inv(Omega)^T p = beta p - Omega x p / 2 + gamma Omega (Omega . p) with beta = (phi/2) cot(phi/2), gamma = (1 - beta)/phi^2, by their series below phi = 0.02 as in exudyn.HT</p></li>
+<li><p><strong>output</strong>: 6D vector, symbolic for symbolic parts, else as np.array</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-ht-setexpse3">
+<span id="class-function-setexpse3"></span><h3>Class function: SetExpSE3<a class="headerlink" href="#sec-kinematics-ht-setexpse3" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L630"><code class="docutils literal notranslate"><span class="pre">SetExpSE3(self,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set from the exponential map on SE(3) of the motion vector [U, Omega], 6 components: the rotation of the rotation vector Omega and the translation TExpSO3(Omega)^T U = U - t1 Omega x U + t2 Omega x (Omega x U) with t1 = -(1 - cos(phi))/phi^2, t2 = (1 - sin(phi)/phi)/phi^2, by their series below phi = 0.01 as in exudyn.HT; returns the HT</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationInterpolation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mouseInteractionExample.py"><code class="docutils literal notranslate"><span class="pre">mouseInteractionExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">carRollingDiscTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexDistanceTest.py"><code class="docutils literal notranslate"><span class="pre">convexDistanceTest.py</span></code></a> (TM), …</p>
+</section>
+</section>
+<section id="sec-module-symbolics-kinematics-class-twist">
+<span id="class-twist-in-module-symbolics-kinematics"></span><span id="class-twist-in-module-symbolicskinematics"></span><h2>CLASS Twist (in module symbolics.kinematics)<a class="headerlink" href="#sec-module-symbolics-kinematics-class-twist" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the twist of exudyn.Twist for symbolic parts (#3174): the velocity of the origin of a frame and its angular velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocity</span></code>: 3D velocity of the origin, None for zero; or an exudyn.Twist or Twist, copied</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code>: 3D angular velocity, None for zero</p></li>
+</ul>
+</li>
+</ul>
+<section id="sec-kinematics-twist-fromsymbolicarguments">
+<span id="id1"></span><span id="class-function-fromsymbolicarguments-1"></span><h3>Class function: FromSymbolicArguments<a class="headerlink" href="#sec-kinematics-twist-fromsymbolicarguments" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L673"><code class="docutils literal notranslate"><span class="pre">FromSymbolicArguments(velocity</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angularVelocity</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(…) gives it for symbolic arguments (#3186)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocity</span></code>: 3D velocity of the origin, or a kinematics.Twist to copy; None for zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code>: 3D angular velocity, None for zero</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: kinematics.Twist</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-twist-add">
+<span id="class-function-add"></span><h3>Class function: <strong>add</strong><a class="headerlink" href="#sec-kinematics-twist-add" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L690"><code class="docutils literal notranslate"><span class="pre">__add__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist (#3235)</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-twist-radd">
+<span id="class-function-radd"></span><h3>Class function: <strong>radd</strong><a class="headerlink" href="#sec-kinematics-twist-radd" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L695"><code class="docutils literal notranslate"><span class="pre">__radd__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: exudyn.Twist + Twist</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-twist-sub">
+<span id="class-function-sub"></span><h3>Class function: <strong>sub</strong><a class="headerlink" href="#sec-kinematics-twist-sub" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L699"><code class="docutils literal notranslate"><span class="pre">__sub__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist (#3235)</p></li>
+</ul>
+</section>
+<section id="sec-kinematics-twist-rsub">
+<span id="class-function-rsub"></span><h3>Class function: <strong>rsub</strong><a class="headerlink" href="#sec-kinematics-twist-rsub" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L704"><code class="docutils literal notranslate"><span class="pre">__rsub__(self,</span> <span class="pre">other)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: exudyn.Twist - Twist</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMassPoint.py"><code class="docutils literal notranslate"><span class="pre">ROSMassPoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSTurtle.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSTurtle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py"><code class="docutils literal notranslate"><span class="pre">curveBuilderBeamsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicUserFunctionSignaturesTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionSignaturesTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="solver.html" class="btn btn-neutral float-left" title="Module: solver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="systemUtilities.html" class="btn btn-neutral float-right" title="Module: systemUtilities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

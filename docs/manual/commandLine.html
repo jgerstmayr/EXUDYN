@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The command line: python -m exudyn &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>The command line: python -m exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,14 @@
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#graphics-pipeline">Graphics pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#raytracing">Raytracing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#graphicsdata">GraphicsData</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#contact-problems">Contact problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#interaction-with-julia">Interaction with Julia</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#the-c-core">The C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#interaction-with-other-codes">Interaction with other codes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#ros">ROS</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="introductionAdvanced.html#tools-that-are-not-part-of-a-model">Tools that are not part of a model</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-graphicspipeline">Graphics pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-raytracing">Raytracing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-graphicsdata">GraphicsData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-contact">Contact problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-julia">Interaction with Julia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-advanced-cppcore">The C++ core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-interactwithcodes">Interaction with other codes</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-tools">Tools that are not part of a model</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The command line: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="resultsMonitor.html">The results monitor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="userSettings.html">User settings that persist between runs</a></li>
@@ -75,15 +74,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -95,6 +96,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -112,7 +114,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -131,8 +133,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="the-command-line-python-m-exudyn">
-<span id="sec-commandline"></span><h1>The command line: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code><a class="headerlink" href="#the-command-line-python-m-exudyn" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-commandline">
+<span id="the-command-line-python-m-exudyn"></span><span id="the-command-line-python--m-exudyn"></span><h1>The command line: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code><a class="headerlink" href="#sec-commandline" title="Link to this heading"></a></h1>
 <p>Some things are wanted from a shell rather than from a script: <em>what did I actually install?</em>,
 <em>show me that sensor file</em>, <em>is this installation working at all?</em>. The installed package answers
 them directly:</p>
@@ -168,7 +170,7 @@ take.</p>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">--version</span></code> prints the version string alone, which is convenient in scripts.</p>
 <section id="info-what-to-put-in-a-bug-report">
-<h2><code class="docutils literal notranslate"><span class="pre">info</span></code> — what to put in a bug report<a class="headerlink" href="#info-what-to-put-in-a-bug-report" title="Link to this heading"></a></h2>
+<span id="info--what-to-put-in-a-bug-report"></span><h2><code class="docutils literal notranslate"><span class="pre">info</span></code> — what to put in a bug report<a class="headerlink" href="#info-what-to-put-in-a-bug-report" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">info</span>
 </pre></div>
 </div>
@@ -179,7 +181,7 @@ and which of numpy, scipy, matplotlib, networkx, NGsolve and pytest are installe
 <strong>paste it into an issue</strong> rather than describing the installation in prose.</p>
 </section>
 <section id="plot-a-figure-without-writing-a-script">
-<h2><code class="docutils literal notranslate"><span class="pre">plot</span></code> — a figure without writing a script<a class="headerlink" href="#plot-a-figure-without-writing-a-script" title="Link to this heading"></a></h2>
+<span id="plot--a-figure-without-writing-a-script"></span><h2><code class="docutils literal notranslate"><span class="pre">plot</span></code> — a figure without writing a script<a class="headerlink" href="#plot-a-figure-without-writing-a-script" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">plot</span> <span class="n">solution</span><span class="o">/</span><span class="n">sensorPosition</span><span class="o">.</span><span class="n">txt</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">plot</span> <span class="n">s0</span><span class="o">.</span><span class="n">txt</span> <span class="n">s1</span><span class="o">.</span><span class="n">txt</span> <span class="o">--</span><span class="n">columns</span> <span class="mi">0</span><span class="p">,</span><span class="mi">1</span> <span class="o">--</span><span class="n">save</span> <span class="n">position</span><span class="o">.</span><span class="n">png</span>
 </pre></div>
@@ -189,7 +191,7 @@ and which of numpy, scipy, matplotlib, networkx, NGsolve and pytest are installe
 window and works over SSH.</p>
 </section>
 <section id="demo-does-this-installation-work">
-<h2><code class="docutils literal notranslate"><span class="pre">demo</span></code> — does this installation work?<a class="headerlink" href="#demo-does-this-installation-work" title="Link to this heading"></a></h2>
+<span id="demo--does-this-installation-work"></span><h2><code class="docutils literal notranslate"><span class="pre">demo</span></code> — does this installation work?<a class="headerlink" href="#demo-does-this-installation-work" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">demo</span>          <span class="c1">#a simple model with the renderer</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">demo</span> <span class="mi">2</span>
 </pre></div>
@@ -198,7 +200,7 @@ window and works over SSH.</p>
 renderer are in order — which is the first thing to establish when something else does not work.</p>
 </section>
 <section id="dialogs-look-a-setting-up-before-writing-the-model">
-<h2><code class="docutils literal notranslate"><span class="pre">dialogs</span></code> — look a setting up before writing the model<a class="headerlink" href="#dialogs-look-a-setting-up-before-writing-the-model" title="Link to this heading"></a></h2>
+<span id="dialogs--look-a-setting-up-before-writing-the-model"></span><h2><code class="docutils literal notranslate"><span class="pre">dialogs</span></code> — look a setting up before writing the model<a class="headerlink" href="#dialogs-look-a-setting-up-before-writing-the-model" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">dialogs</span> <span class="n">vis</span>      <span class="c1">#the visualization settings</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">dialogs</span> <span class="n">sim</span>      <span class="c1">#the simulation settings</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">dialogs</span> <span class="n">help</span>     <span class="c1">#the keyboard and mouse commands of the renderer</span>
@@ -215,7 +217,7 @@ is <em>for</em> is printed when you close it: the settings you changed, as the l
 to paste into a script.</p>
 </section>
 <section id="monitor-the-results-monitor">
-<h2><code class="docutils literal notranslate"><span class="pre">monitor</span></code> — the results monitor<a class="headerlink" href="#monitor-the-results-monitor" title="Link to this heading"></a></h2>
+<span id="monitor--the-results-monitor"></span><h2><code class="docutils literal notranslate"><span class="pre">monitor</span></code> — the results monitor<a class="headerlink" href="#monitor-the-results-monitor" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">exudyn</span> <span class="n">monitor</span> <span class="o">--</span><span class="n">last</span>
 </pre></div>
 </div>
@@ -223,7 +225,7 @@ to paste into a script.</p>
 <a class="reference internal" href="resultsMonitor.html#sec-resultsmonitor"><span class="std std-ref">The results monitor</span></a>.</p>
 </section>
 <section id="why-this-is-not-simply-exudyn">
-<h2>Why this is not simply <code class="docutils literal notranslate"><span class="pre">exudyn</span> <span class="pre">...</span></code><a class="headerlink" href="#why-this-is-not-simply-exudyn" title="Link to this heading"></a></h2>
+<span id="why-this-is-not-simply-exudyn-"></span><h2>Why this is not simply <code class="docutils literal notranslate"><span class="pre">exudyn</span> <span class="pre">...</span></code><a class="headerlink" href="#why-this-is-not-simply-exudyn" title="Link to this heading"></a></h2>
 <p>A console script would put the name <code class="docutils literal notranslate"><span class="pre">exudyn</span></code> on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> of every environment the package is
 installed into. That is a promise about a name, and the set of commands is young, so the
 installation deliberately makes no such promise yet: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code> costs a few characters more

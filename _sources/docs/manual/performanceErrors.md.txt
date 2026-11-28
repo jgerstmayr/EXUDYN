@@ -13,8 +13,8 @@ Every error that Exudyn reports from its C++ core arrives in Python as an except
 before the message is even read.
 
 All of them derive from `exudyn.ExudynError`, and each of them **also** derives from
-the built-in exception that fits, so an `except ValueError` written before Exudyn 1.12
-keeps working:
+the built-in exception that fits, so that `except ValueError` catches it as
+well:
 
 - `exudyn.ExudynTypeError` (also a `TypeError`): the object cannot be that parameter at all -- a list where a number belongs, a string where a function belongs.
 - `exudyn.ExudynValueError` (also a `ValueError`): the kind of value is right and the value is not -- a vector of the wrong length, an unknown parameter name, `numberOfSteps=-1`, an output variable this item does not have.
@@ -43,7 +43,9 @@ study, and it should not end the study.
 ```
 
  Note that `except exudyn.ExudynError` does **not** catch
-`KeyboardInterrupt`: a long sweep can still be stopped with Ctrl-C.
+`KeyboardInterrupt`. CTRL-C stops the current simulation, which then returns normally, so a sweep goes on with the next
+run; pressing CTRL-C twice raises `KeyboardInterrupt` at once and ends the sweep, and with
+`exu.special.solver.throwErrorWithCtrlC = True` the first CTRL-C already raises it.
 
 ### An error inside your own user function
 
@@ -97,7 +99,8 @@ mechanism is [](#sec-usersettings).
 (sec-overview-basics-errors-switches)=
 ### Switches
 
-- `exudyn.config.suppressWarnings = True`: no warnings, on the console or in a file.
+- `exudyn.config.suppressWarnings = True`: no warnings, on the console or in a file; `exudyn.diagnostics` still counts
+  them, see [](#sec-solver-diagnostics).
 - `exudyn.special.exceptions.parameterRangeChecks = False`: do not check parameter ranges; faster, and a wrong value then reaches the computation instead of being reported.
 - `exudyn.special.exceptions.dictionaryVersionMismatch`, `.dictionaryNonCopyable`: turn those two specific errors off.
 
@@ -128,7 +131,7 @@ which is by default rather low (1e-10) -- in order to achieve accurate results f
 - **static solver**: system is (nearly) **kinematic**:
   - a static solution can be achieved using `stabilizerODE2term`, which adds mass-proportional stiffness terms during load steps $< 1$; see also hints for singular Jacobians below
 
-- very small loads or even **zero loads** do not converge: `SolveDynamic` or `SolveStatic` **terminated due to errors**
+- very small loads or even **zero loads** do not converge: `SolveDynamic` or `SolveStatic` **terminated**
   - the reason is the nonlinearity of formulations (nonlinear kinematics, nonlinear beam, etc.) and round off errors, which restrict Newton to achieve desired tolerances
   - adjust (increase) `.newton.relativeTolerance` / `.newton.absoluteTolerance` in static solver or in time integration
   - in many cases, especially for static problems, the `.newton.residualMode = 1` evaluates the increments; the nonlinear problems is assumed to be converged, if increments are within given absolute/relative tolerances; this also works usually better for kinematic solutions
@@ -163,15 +166,20 @@ To activate the Exudyn C++ versions without range checks, which may be approx. 3
   import exudyn as exu
 ```
 
-The faster versions are available for all release versions, but only for some `.dev1` development versions (Python 3.10), which can be determined by trying `import exudyn.exudynCPPfast`.
+The fast module `exudynCPPfast` is built with AVX2 for Windows and Linux on x86-64: in the release versions for every Python version, in the `.dev1` development versions for Python 3.13 only; there is none on macOS and on Linux ARM. Without the module, or on a CPU without AVX2, Exudyn loads the regular module `exudynCPP`; `import exudyn.exudynCPPfast` tells whether it is installed.
 
  However, there are many **ways to speed up Exudyn in general**:
 
 - for models with more than 50 coordinates, switching to sparse solvers might greatly improve speed: `simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse`
 - when preferring dense direct solvers, switching to Eigen's PartialPivLU solver might greatly improve speed: `simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenDense`; however, the flag `simulationSettings.linearSolver.ignoreSingularJacobian=True` will switch to the much slower (but more robust) Eigen's FullPivLU
+- for large systems with many factorizations (full Newton, contact) and with MKL installed (`pip install mkl` or `conda install mkl`, x86-64 only), `simulationSettings.linearSolver.solverType = exu.LinearSolverType.PardisoMKL` factorizes in parallel with Intel MKL PARDISO; it is experimental, faster only for some models and slower in the back-substitution, so compare it with `EigenSparse` on your model; `exu.special.solver.PardisoInfo()` tells whether MKL is found; its settings are in `simulationSettings.linearSolver` and `simulationSettings.linearSolver.pardiso`
+- with `simulationSettings.parallel.numberOfThreads > 1` and a sparse solver, `simulationSettings.parallel.suspendWorkersDuringFactorization = True` lets the worker threads sleep while a factorization runs instead of spinning; this frees the cores and reduces the CPU time; it speeds up full Newton with many factorizations, and it is off by default because waking the threads costs a little in every following parallel task
+- for many runs of small or short simulations with `simulationSettings.parallel.numberOfThreads > 1`, `exu.special.solver.multithreading.StartPersistentThreads(n)` starts `n` threads once; they sleep between the runs, and every solver with `parallel.numberOfThreads = n` uses them instead of starting and stopping threads of its own, which saves 0.2-0.8 ms per run; a solver with another `parallel.numberOfThreads` uses its own number for that run and warns
+- with `simulationSettings.parallel.numberOfThreads > 1`, the main thread and the worker threads run each on a physical core of their own while the solver computes, the cores sharing the L3 cache of the main thread first (`exu.special.solver.multithreading.pinThreadsToCores`, True by default, Windows and Linux); a worker on the second logical processor of the main thread's core would slow the main thread by up to 50 %; a worker without a task for `exu.special.solver.multithreading.workersIdleSpinTime` (1 ms by default) sleeps until the next task, so that waiting threads do not slow the serial parts; if several processes compute with threads at the same time, set `pinThreadsToCores = False`, as their threads would be placed on the same cores
+- with modified Newton, few factorizations and many solves of a large sparse system, `exu.special.solver.eigenSparse.parallelSubstitution = True` (experimental) factorizes with a nested-dissection ordering and solves forward and backward by its subtrees on the threads; the solves are 2-4 times faster than with `EigenSparse`, the factorization is slower on several threads, and the whole simulation was 9-13 % faster for chains of 1000 and more bodies and slower for small systems and full Newton, so measure it on your model
 - try to avoid Python functions or try to speed up Python functions; if this is not possible, see solutions below
 - instead of user functions in objects or loads (computed in every iteration), some problems would also work if these parameters are only updated in `mbs.SetPreStepUserFunction(...)`
-- Python user functions can be speed up (since Exudyn V1.7.40) by converting conventional Python functions into Exudyn (internal) symbolic user functions, which have similar performance as C++ functions with the ability to parallelize; see {ref}`sec-cinterface-symbolic`
+- Python user functions can be sped up by converting conventional Python functions into Exudyn (internal) symbolic user functions, which have similar performance as C++ functions with the ability to parallelize; see {ref}`sec-cinterface-symbolic`
 - Alternatively, Python user functions can be speed up using the Python numba package, using `@jit` in front of functions (for more options, see [https://numba.pydata.org/numba-doc/dev/user/index.html](https://numba.pydata.org/numba-doc/dev/user/index.html)); Example given in `Examples/springDamperUserFunctionNumbaJIT.py` showing speedups of factor 4; more complicated Python functions may see speedups of 10 - 50
 - for **discontinuous problems**, try to adjust solver parameters; especially the discontinuous.iterationTolerance which may be too tight and cause many iterations; iterations may be limited by discontinuous.maxIterations, which at larger values solely multiplies the computation time with a factor if all iterations are performed
 - For multiple computations / multiple runs of Exudyn (parameter variation, optimization, compute sensitivities), you can use the processing sub module of Exudyn to parallelize computations and achieve speedups proporional to the number of cores/threads of your computer; specifically using the `multiThreading` option or even using a cluster (using `dispy`, see `ParameterVariation(...)` function)
@@ -180,7 +188,7 @@ The faster versions are available for all release versions, but only for some `.
 **Possible speed ups for dynamic simulations**:
 
 - for implicit integration, turn on **modified Newton**, which updates jacobians only if needed: `simulationSettings.timeIntegration.newton.useModifiedNewton = True`
-- use **multi-threading**: `simulationSettings.parallel.numberOfThreads = ...`, depending on the number of cores (larger values usually do not help); improves greatly for contact problems, but also for some objects computed in parallel; will improve significantly in future
+- use **multi-threading**: `simulationSettings.parallel.numberOfThreads = 4` (or up to the number of cores of one processor die, e.g. 8); the objects, loads, constraints and the product of mass matrix and accelerations of a residual run in one parallel region; already 5 rigid bodies with 5 connectors run about 25 % faster on 4 threads, chains of 50 rigid bodies 1.6-2.4 times and 60 geometrically exact beams 4 times faster on 8 threads; a model with fewer items than `parallel.multithreadedLowerLimitResiduals` (10) in every list runs serially, whatever `numberOfThreads` is; more threads than the cores of one die can be slower, as every parallel task then pays the communication between the dies
 - decrease number of steps (`simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)`) by increasing the step size $h$ if not needed for accuracy reasons; not that in general, the solver will reduce steps in case of divergence, but not for accuracy reasons, which may still lead to divergence if step sizes are too large
 - switch off measuring computation time, if not needed: `simulationSettings.show.computationTime = False`
 - try to switch to **explicit solvers**, if problem has no constraints and if problem is not stiff
@@ -197,3 +205,95 @@ The faster versions are available for all release versions, but only for some `.
 - adjust `simulationSettings.solution.sensors.writePeriod` to avoid time spent on writing sensor files
 - use `simulationSettings.solution.file.write = False`, otherwise much output may be written to file;
 - if solution file is needed, adjust `simulationSettings.solution.file.writePeriod` to larger values and also adjust `simulationSettings.solution.precision`, e.g., to 6, in order to avoid larger files; also adjust `simulationSettings.solution.file.export.velocities = False` and `simulationSettings.solution.file.export.accelerations = False` to avoid large output files
+
+(sec-overview-basics-performancepaper)=
+### Multithreading: the performance tests of the Exudyn paper
+
+The performance section of the Exudyn paper (J. Gerstmayr, Multibody System Dynamics 60, 533-561, 2024,
+[https://doi.org/10.1007/s11044-023-09937-1](https://doi.org/10.1007/s11044-023-09937-1)) was run again with Exudyn 1.13.
+- **The paper**: Exudyn 1.6.0, Windows 10, an Intel i9-7940X (14 cores, one ring), and for the particles a LEO5
+  node (2 x Xeon 8358).
+- **Now**: Exudyn 1.13, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
+  processors).
+- **The scripts and the measured times** are in `python/Examples/publications/MSD2024Gerstmayr`. `runAll.py` runs
+  the series (about an hour), and `plotPerformance.py` draws the figures below from `measuredResults.json` or from a
+  new run.
+- **The times** are the solver's `timer.total`, the minimum of 2-3 runs.
+- **The modules** are as in the paper: the fast module (`sys.exudynFast = True`, no range checks, AVX2) for the
+  mass-spring-dampers and the robots, the regular module for the others. Unlike the regular module of 1.6.0, the
+  regular module of 1.13 is built without AVX2.
+
+| model | 1 thread, paper (s) | 1 thread, 1.13 (s) | faster by | best speedup, paper | best speedup, 1.13 |
+|---|---|---|---|---|---|
+| 2000 mass-spring-dampers, 100000 steps | 68.1 | 23.8 | 2.9 | 4.19 (12 threads) | 3.53 (8) |
+| 10000 mass-spring-dampers, 10000 steps | 34.4 | 12.4 | 2.8 | 4.67 (12) | 3.98 (16) |
+| 500 Puma560 robots, redundant coordinates | 121.2 | 27.4 | 4.4 | 2.58 (12) | 3.13 (16) |
+| 500 Puma560 robots, ObjectKinematicTree | 13.3 | 2.72 | 4.9 | 6.28 (12) | 5.27 (16) |
+| PARTS, 576 bodies | 8.19 | 3.61 | 2.3 | 3.87 (12) | 5.48 (16) |
+| belt drive, 480 ANCF cable elements with contact | 97.8 | 34.9 | 2.8 | 3.03 (12) | 2.90 (12) |
+| 18-piston engine, 37 ObjectFFRFreducedOrder | 76.7 | 3.64 | 21 | 4.30 (12) | 2.79 (16) |
+| the same, `precomputeMarkerModes = False` | 76.7 | 24.6 | 3.1 | 4.30 (12) | 4.81 (16) |
+| 100000 particles, GeneralContact, 1000 steps | 194.7 (LEO5) | 149.7 | 1.3 | 8.59 (32) | 8.45 (32) |
+
+```{figure} /docs/figures/performancePaperSpeedups.png
+:width: 100%
+
+Speedup over the number of threads: Exudyn 1.13 on the Ryzen 9 9950X against the paper.
+```
+
+**What changed since the paper:**
+
+- **On one thread**, every model runs 2.3 to 4.9 times faster.
+  - The newer processor gives part of this; the code gives the rest.
+  - The robots in redundant coordinates and the kinematic tree gained the most.
+  - The particles gain only 1.3, against the LEO5 server processor.
+- **The engine is 21 times faster.**
+  - ObjectFFRFreducedOrder precomputes the modes of its superelement markers (`precomputeMarkerModes`, default
+    True). The engine's joints sit on markers with large interfaces, which are not summed node by node in every
+    evaluation.
+  - Without this, the engine is 3.1 times faster than in the paper, with the same Newton iterations.
+- **The cost of the threads fell**: 4 threads add 0.8 µs per step to a serial step of 0.36 µs (one mass), against
+  about 3.5 µs in the paper. Because the serial step became faster by about as much, 4 threads still pay off from
+  20 to 50 masses, as in the paper.
+- **Higher speedups** where the parallel part dominates: redundant robots, PARTS, the particles.
+- **Lower speedups** where the serial work fell more than the parallel work: the mass-spring-dampers, the kinematic
+  tree, the engine. What stays serial (the linear solver, the synchronisation) now weighs more.
+- **The fast module** is 1.1 to 2.4 times faster than the regular module on these models: 1.2-2.4 for the
+  mass-spring-dampers, 1.6 for the kinematic tree, 1.1-1.2 for PARTS and the belt drive.
+
+```{figure} /docs/figures/performancePaperMassSpringDampers.png
+:width: 75%
+
+Speedup of the mass-spring-damper chains over the number of threads, by the number of masses.
+```
+
+**How many threads**, as these measurements show:
+
+- **Up to about 10000 unknowns: about 8 threads.**
+  - This covers the mass-spring-damper chains up to 2000 masses, up to 50 redundant robots and up to 200 robots as
+    kinematic tree.
+  - 12 threads are often slower than 8 (2000 masses: 6.7 s on 8 threads, 7.2 s on 12). The Ryzen 9 9950X
+    splits its 16 cores into two groups of 8, and threads in both groups wait for each other longer than they
+    compute.
+  - Set `numberOfThreads` to at most the number of cores of one group (one die), as recommended above.
+- **Only the large models gain up to 16 threads**: 10000 masses, 500 robots, PARTS, the particles.
+- **24 and 32 threads**, two on each core, give nothing or less, as in the paper. The particles stay level.
+- **Small models** (below about 20 masses) run fastest on one thread.
+- **Load balancing** (`parallel.useLoadBalancing = False`): the mass-spring-dampers ran 6-10 % faster on 8
+  threads without it; from 100 robots on, the two settings differ by less than 3 %.
+
+(sec-overview-basics-performancereleases)=
+### Performance of the releases
+
+The performance models of `python/PerformanceModels` are run for every release with `runPerformanceTests.py`. The
+tables give **the wall-clock time in seconds of each model file - lower is better** -, several simulations each, with
+Python and the setup of the model included, measured on the maintainer's computer. The column marked with `*` holds the
+expected values of the next release: the newest development version measured, given in parentheses. A model added
+later has empty cells, and a model changed between two versions - more bodies, other solver settings - is not
+comparable across that change; the last row sums only the models that have a time in every column.
+
+```{include} /docs/generated/performanceReleases.md
+```
+
+The history with the development versions, the single runs and the solver timers is
+`python/logs/performance/performanceHistory.md` in the repository.

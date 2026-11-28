@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VisualizationSettings &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>VisualizationSettings &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,25 +61,25 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="structuresIndex.html">Structures and Settings</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="SimulationSettings.html">SimulationSettings</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">VisualizationSettings</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#visualization-settings">Visualization settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-visualizationsettingsmain">Visualization settings</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="CSolverStructures.html">CSolverStructures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSolver.html">MainSolver</a></li>
-<li class="toctree-l2"><a class="reference internal" href="PyStructuralElementsDataStructures.html">PyStructuralElementsDataStructures</a></li>
-<li class="toctree-l2"><a class="reference internal" href="BeamSectionGeometry.html">BeamSectionGeometry</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
@@ -92,6 +92,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -109,7 +110,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -131,11 +132,11 @@
   <!-- GENERATED by tools/generators/structureDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="visualizationsettings">
 <h1>VisualizationSettings<a class="headerlink" href="#visualizationsettings" title="Link to this heading"></a></h1>
-<section id="visualization-settings">
-<span id="sec-visualizationsettingsmain"></span><h2>Visualization settings<a class="headerlink" href="#visualization-settings" title="Link to this heading"></a></h2>
+<section id="sec-visualizationsettingsmain">
+<span id="visualization-settings"></span><h2>Visualization settings<a class="headerlink" href="#sec-visualizationsettingsmain" title="Link to this heading"></a></h2>
 <p>This section includes hierarchical structures for visualization settings, e.g., drawing of nodes, bodies, connectors, loads and markers and furthermore openGL, window and save image options. For further information, see <a class="reference internal" href="../../manual/GUI.html#sec-overview-basics-visualizationsettings"><span class="std std-ref">Visualization settings dialog</span></a>.</p>
-<section id="vsettingsgeneral">
-<span id="sec-vsettingsgeneral"></span><h3>VSettingsGeneral<a class="headerlink" href="#vsettingsgeneral" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsgeneral">
+<span id="vsettingsgeneral"></span><h3>VSettingsGeneral<a class="headerlink" href="#sec-vsettingsgeneral" title="Link to this heading"></a></h3>
 <p>General settings for visualization that influence all windows, default values, autofit, multithreading, etc.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.general</span></code>.</p>
 <p>VSettingsGeneral has the following items:</p>
@@ -175,8 +176,8 @@
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllOffset</span></code></p></td>
 <td><p>UFloat</p></td>
-<td><p>0.01</p></td>
-<td><p>minimum offset to bounding box of scene in window - width or height, whatever is smaller; adjust for very small or large scenes; may be negative</p></td>
+<td><p>0.001</p></td>
+<td><p>minimum offset to bounding box of scene in window - width or height, whatever is smaller, a length; usually boundingBoxZoomAllFactor decides; adjust for very small scenes, see <a class="reference internal" href="../../manual/GUI.html#sec-renderer-modelsize"><span class="std std-ref">Tiny and huge models</span></a>; may be negative</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circleTiling</span></code></p></td>
 <td><p>PInt</p></td>
@@ -203,107 +204,132 @@
 <td><p>0.1</p></td>
 <td><p>interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">limitWindowToScreenSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarAndControlsInImages</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarFoldDistance</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>20.</p></td>
+<td><p>distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarScaling</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>0.7</p></td>
+<td><p>size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarStartTime</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>5000</p></td>
+<td><p>time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarTimeout</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>300</p></td>
+<td><p>time in milliseconds the icon bar stays after the mouse left it, before it folds out</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">limitWindowToScreenSize</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">minSceneSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minSceneSize</span></code></p></td>
 <td><p>PFloat</p></td>
-<td><p>0.1</p></td>
-<td><p>minimum scene size for initial scene size and for autoFitScene, to avoid division by zero; SET GREATER THAN ZERO</p></td>
+<td><p>0.01</p></td>
+<td><p>minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see <a class="reference internal" href="../../manual/GUI.html#sec-renderer-modelsize"><span class="std std-ref">Tiny and huge models</span></a>; SET GREATER THAN ZERO</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pointSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pointSize</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>0.01</p></td>
 <td><p>global point size (absolute)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reallyQuitTimeLimit</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reallyQuitTimeLimit</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>900</p></td>
-<td><p>number of seconds after which user is asked a security question before stopping simulation and closing renderer; set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked</p></td>
+<td><p>number of seconds after the start of the renderer from which Q, ESCAPE or the close button of the window ask a security question before stopping a running simulation (not when no simulation runs); set to 0 in order to always get asked; set to 1e10 to (nearly) never get asked</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rendererPrecision</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rendererPrecision</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>4</p></td>
 <td><p>precision of general floating point numbers shown in render window: total number of digits used (max. 16)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rendererStartupTimeout</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rendererStartupTimeout</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>2500</p></td>
 <td><p>OpenGL render windows startup timeout in ms (change might be necessary if CPU is very slow)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowString</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowString</span></code></p></td>
 <td><p>String</p></td>
 <td><p>‘’</p></td>
 <td><p>string shown in render window (use this, e.g., for debugging, etc.; written below EXUDYN, similar to information in simulationSettings.solution.file)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showHelpOnStartup</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showHelpOnStartup</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>5</p></td>
 <td><p>seconds to show help message on startup (0=deactivate)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showSolutionInformation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showSolutionInformation</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = show solution information (from simulationSettings.solution)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showSolverInformation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showSolverInformation</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = solver name and further information shown in render window</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showSolverTime</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showSolverTime</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = solver current time shown in render window</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sphereTiling</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sphereTiling</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>16</p></td>
 <td><p>global number of segments of a half circle for the spheres of connectors and joints and for graphics.Sphere and graphics.Spheres with nTiles=-1 (the default); used as power of 2 (rounded down), as the spheres are drawn from display lists; if smaller than 2, 2 segments are used</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textAlwaysInFront</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textAlwaysInFront</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>if true, text for item numbers and other item-related text is drawn in front; this may be unwanted in case that you only with to see numbers of objects in front; currently does not work with perspective</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textColor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.,0.,0.,1.0]</p></td>
 <td><p>general text color (default); used for system texts in render window</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textHasBackground</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textHasBackground</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>if true, text for item numbers and other item-related text have a background (depending on text color), allowing for better visibility if many numbers are shown; the text itself is black; therefore, dark background colors are ignored and shown as white</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textOffsetFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textOffsetFactor</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.005</p></td>
 <td><p>This is an additional out of plane offset for item texts (node number, etc.); the factor is relative to the maximum scene size and is only used, if textAlwaysInFront=False; this factor allows to draw text, e.g., in front of nodes</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">threadSafeGraphicsUpdate</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">threadSafeGraphicsUpdate</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useBitmapText</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useBitmapText</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (&gt;10000) node numbers shown</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useGradientBackground</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useGradientBackground</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>true = use vertical gradient for background;</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useMultiThreadedRendering</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useMultiThreadedRendering</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zoomAllUseBoundingBox</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zoomAllUseBoundingBox</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects!</p></td>
@@ -311,8 +337,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingscontouradvanced">
-<span id="sec-vsettingscontouradvanced"></span><h3>VSettingsContourAdvanced<a class="headerlink" href="#vsettingscontouradvanced" title="Link to this heading"></a></h3>
+<section id="sec-vsettingscontouradvanced">
+<span id="vsettingscontouradvanced"></span><h3>VSettingsContourAdvanced<a class="headerlink" href="#sec-vsettingscontouradvanced" title="Link to this heading"></a></h3>
 <p>Advanced settings for contour plots.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contour.advanced</span></code>.</p>
 <p>VSettingsContourAdvanced has the following items:</p>
@@ -348,17 +374,17 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contourColor2</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.1,0.9,0.1,1.]</p></td>
-<td><p>RGBA color for relative value 0.25 used for contour plot; alpha is ignored</p></td>
+<td><p>RGBA color for relative value 0.5 used for contour plot; alpha is ignored</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contourColor3</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.9,0.9,0.1,1.]</p></td>
-<td><p>RGBA color for relative value 0.25 used for contour plot; alpha is ignored</p></td>
+<td><p>RGBA color for relative value 0.75 used for contour plot; alpha is ignored</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contourColor4</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.9,0.1,0.1,1.]</p></td>
-<td><p>RGBA color for relative value 0.25 used for contour plot; alpha is ignored</p></td>
+<td><p>RGBA color for relative value 1 used for contour plot; alpha is ignored</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contourColorMax</span></code></p></td>
 <td><p>Float4</p></td>
@@ -370,7 +396,12 @@
 <td><p>[0.1,0.1,0.1,1.]</p></td>
 <td><p>RGBA color if relative value in contour plot is smaller than 0 (if automaticRange=False); alpha is ignored</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showColorBar</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minimumRelativeRange</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.0001</p></td>
+<td><p>with automaticRange, a range (max-min) smaller than minimumRelativeRange times the larger of |min| and |max| is widened symmetrically to that size, which avoids color artifacts of a nearly constant field; not applied if that magnitude is below minimumRelativeRange squared; 0 switches it off</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showColorBar</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>show the colour bar with minimum and maximum values for the contour plot</p></td>
@@ -378,9 +409,9 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingscontour">
-<span id="sec-vsettingscontour"></span><h3>VSettingsContour<a class="headerlink" href="#vsettingscontour" title="Link to this heading"></a></h3>
-<p>Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements.</p>
+<section id="sec-vsettingscontour">
+<span id="vsettingscontour"></span><h3>VSettingsContour<a class="headerlink" href="#sec-vsettingscontour" title="Link to this heading"></a></h3>
+<p>Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contour</span></code>.</p>
 <p>VSettingsContour has the following items:</p>
 <table class="docutils align-default">
@@ -445,8 +476,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsnodes">
-<span id="sec-vsettingsnodes"></span><h3>VSettingsNodes<a class="headerlink" href="#vsettingsnodes" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsnodes">
+<span id="vsettingsnodes"></span><h3>VSettingsNodes<a class="headerlink" href="#sec-vsettingsnodes" title="Link to this heading"></a></h3>
 <p>Visualization settings for nodes.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.nodes</span></code>.</p>
 <p>VSettingsNodes has the following items:</p>
@@ -487,12 +518,12 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showBasis</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>show basis (three axes) of coordinate system in 3D nodes</p></td>
+<td><p>show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showNodalSlopes</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>draw nodal slope vectors, e.g. in ANCF beam finite elements</p></td>
+<td><p>draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
 <td><p>bool</p></td>
@@ -507,8 +538,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsbeams">
-<span id="sec-vsettingsbeams"></span><h3>VSettingsBeams<a class="headerlink" href="#vsettingsbeams" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsbeams">
+<span id="vsettingsbeams"></span><h3>VSettingsBeams<a class="headerlink" href="#sec-vsettingsbeams" title="Link to this heading"></a></h3>
 <p>Visualization settings for beam finite elements.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.bodies.beams</span></code>.</p>
 <p>VSettingsBeams has the following items:</p>
@@ -574,8 +605,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsshells">
-<span id="sec-vsettingsshells"></span><h3>VSettingsShells<a class="headerlink" href="#vsettingsshells" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsshells">
+<span id="vsettingsshells"></span><h3>VSettingsShells<a class="headerlink" href="#sec-vsettingsshells" title="Link to this heading"></a></h3>
 <p>Visualization settings for plate/shell finite elements.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.bodies.shells</span></code>.</p>
 <p>VSettingsShells has the following items:</p>
@@ -636,8 +667,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingskinematictree">
-<span id="sec-vsettingskinematictree"></span><h3>VSettingsKinematicTree<a class="headerlink" href="#vsettingskinematictree" title="Link to this heading"></a></h3>
+<section id="sec-vsettingskinematictree">
+<span id="vsettingskinematictree"></span><h3>VSettingsKinematicTree<a class="headerlink" href="#sec-vsettingskinematictree" title="Link to this heading"></a></h3>
 <p>Visualization settings for kinematic trees.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.bodies.kinematicTree</span></code>.</p>
 <p>VSettingsKinematicTree has the following items:</p>
@@ -673,8 +704,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsbodies">
-<span id="sec-vsettingsbodies"></span><h3>VSettingsBodies<a class="headerlink" href="#vsettingsbodies" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsbodies">
+<span id="vsettingsbodies"></span><h3>VSettingsBodies<a class="headerlink" href="#sec-vsettingsbodies" title="Link to this heading"></a></h3>
 <p>Visualization settings for bodies.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.bodies</span></code>.</p>
 <p>VSettingsBodies has the following items:</p>
@@ -715,7 +746,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deformationScaleFactor</span></code></p></td>
 <td><p>float</p></td>
 <td><p>1</p></td>
-<td><p>global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it (#1813)</p></td>
+<td><p>global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>bool</p></td>
@@ -730,8 +761,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsconnectors">
-<span id="sec-vsettingsconnectors"></span><h3>VSettingsConnectors<a class="headerlink" href="#vsettingsconnectors" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsconnectors">
+<span id="vsettingsconnectors"></span><h3>VSettingsConnectors<a class="headerlink" href="#sec-vsettingsconnectors" title="Link to this heading"></a></h3>
 <p>Visualization settings for connectors.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.connectors</span></code>.</p>
 <p>VSettingsConnectors has the following items:</p>
@@ -807,8 +838,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsmarkers">
-<span id="sec-vsettingsmarkers"></span><h3>VSettingsMarkers<a class="headerlink" href="#vsettingsmarkers" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsmarkers">
+<span id="vsettingsmarkers"></span><h3>VSettingsMarkers<a class="headerlink" href="#sec-vsettingsmarkers" title="Link to this heading"></a></h3>
 <p>Visualization settings for markers.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.markers</span></code>.</p>
 <p>VSettingsMarkers has the following items:</p>
@@ -859,8 +890,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsloads">
-<span id="sec-vsettingsloads"></span><h3>VSettingsLoads<a class="headerlink" href="#vsettingsloads" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsloads">
+<span id="vsettingsloads"></span><h3>VSettingsLoads<a class="headerlink" href="#sec-vsettingsloads" title="Link to this heading"></a></h3>
 <p>Visualization settings for loads.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.loads</span></code>.</p>
 <p>VSettingsLoads has the following items:</p>
@@ -896,7 +927,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drawWithUserFunction</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a symbolic user function is always drawn so, a Python user function only with general.useMultiThreadedRendering=False, because the render thread cannot call Python; otherwise the load is drawn with its loadVector</p></td>
+<td><p>draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fixedLoadSize</span></code></p></td>
 <td><p>bool</p></td>
@@ -921,8 +952,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingstraces">
-<span id="sec-vsettingstraces"></span><h3>VSettingsTraces<a class="headerlink" href="#vsettingstraces" title="Link to this heading"></a></h3>
+<section id="sec-vsettingstraces">
+<span id="vsettingstraces"></span><h3>VSettingsTraces<a class="headerlink" href="#sec-vsettingstraces" title="Link to this heading"></a></h3>
 <p>Visualization settings for traces of sensors. Note that a large number of time points (influenced by simulationSettings.solution.sensors.writePeriod) may lead to slow graphics.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.sensors.traces</span></code>.</p>
 <p>VSettingsTraces has the following items:</p>
@@ -1028,8 +1059,50 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingssensors">
-<span id="sec-vsettingssensors"></span><h3>VSettingsSensors<a class="headerlink" href="#vsettingssensors" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsscopes">
+<span id="vsettingsscopes"></span><h3>VSettingsScopes<a class="headerlink" href="#sec-vsettingsscopes" title="Link to this heading"></a></h3>
+<p>The look of all scopes of all views, see VSettingsScope: their colors, line width and font size.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.sensors.scopes</span></code>.</p>
+<p>VSettingsScopes has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axesColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.1,0.1,0.1,1.]</p></td>
+<td><p>RGBA color of the axes, ticks, grid, labels and legend</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.95,0.95,1.,0.9]</p></td>
+<td><p>RGBA color of the area of a scope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fontSizeFactor</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>0.75</p></td>
+<td><p>the font size of the scopes relative to <code class="docutils literal notranslate"><span class="pre">window.globalFontSize</span></code> of the view, which the display scaling multiplies as all texts</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">frameColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.7,0.7,0.7,0.9]</p></td>
+<td><p>RGBA color of the frame around a scope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lineWidth</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>2.</p></td>
+<td><p>width in pixels of the plotted lines, the axes and the ticks; the sub-ticks and the grid have half of it</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingssensors">
+<span id="vsettingssensors"></span><h3>VSettingsSensors<a class="headerlink" href="#sec-vsettingssensors" title="Link to this heading"></a></h3>
 <p>Visualization settings for sensors.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.sensors</span></code>.</p>
 <p>VSettingsSensors has the following items:</p>
@@ -1042,32 +1115,37 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">traces</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scopes</span></code></p></td>
+<td><p>VSettingsScopes</p></td>
+<td><p></p></td>
+<td><p>the look of all scopes: colors, line width and font size; what each scope plots and where is in <code class="docutils literal notranslate"><span class="pre">view0.window.scope0</span></code>, …</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">traces</span></code></p></td>
 <td><p>VSettingsTraces</p></td>
 <td><p></p></td>
 <td><p>settings for showing (position/triad) sensor traces and vector plots in the render window</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">defaultColor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">defaultColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.6,0.6,0.1,1.]</p></td>
 <td><p>default RGBA color for sensors; 4th value is alpha-transparency</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">defaultSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">defaultSize</span></code></p></td>
 <td><p>float</p></td>
 <td><p>-1.</p></td>
 <td><p>global sensor size; if -1.f, sensor size is relative to maxSceneSize</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drawSimplified</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drawSimplified</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>draw sensors with simplified symbols</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>flag to decide, whether the sensors are shown</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>flag to decide, whether the sensor numbers are shown</p></td>
@@ -1075,8 +1153,92 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingscontact">
-<span id="sec-vsettingscontact"></span><h3>VSettingsContact<a class="headerlink" href="#vsettingscontact" title="Link to this heading"></a></h3>
+<section id="sec-vsettingscontactshow">
+<span id="vsettingscontactshow"></span><h3>VSettingsContactShow<a class="headerlink" href="#sec-vsettingscontactshow" title="Link to this heading"></a></h3>
+<p>Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contact.contactShow</span></code>.</p>
+<p>VSettingsContactShow has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cones</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinders</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, …) whose visualization has show=True</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spheres</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show contact spheres (SpheresWithMarker, …) and the spheres of the contact items (ObjectContactSphereSphere, …) whose visualization has show=True</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tori</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the torus of each ObjectContactSphereTorus whose visualization has show=True</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show contact triangles (TrianglesRigidBodyBased, …) and the triangles of the contact items (ObjectContactSphereTriangle, ObjectContactConvexConvex, …) whose visualization has show=True</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingscontactcolor">
+<span id="vsettingscontactcolor"></span><h3>VSettingsContactColor<a class="headerlink" href="#sec-vsettingscontactcolor" title="Link to this heading"></a></h3>
+<p>The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contact.contactColor</span></code>.</p>
+<p>VSettingsContactColor has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cones</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.6,0.5,0.7,0.8]</p></td>
+<td><p>RGBA color of the contact cones, see show.cones</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinders</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.5,0.6,0.7,0.8]</p></td>
+<td><p>RGBA color of the contact cylinders, see show.cylinders</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spheres</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.8,0.5,0.2,0.8]</p></td>
+<td><p>RGBA color of the contact spheres, see show.spheres</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tori</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.8,0.2,0.8,0.8]</p></td>
+<td><p>RGBA color of the contact tori, see show.tori</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.5,0.5,0.5,0.8]</p></td>
+<td><p>RGBA color of the contact triangles, see show.triangles</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingscontact">
+<span id="vsettingscontact"></span><h3>VSettingsContact<a class="headerlink" href="#sec-vsettingscontact" title="Link to this heading"></a></h3>
 <p>Global visualization settings for GeneralContact. This allows to easily switch on/off during visualization; also used for contact objects, such as ObjectContactSphereSphere or ObjectContactSphereTriangle.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contact</span></code>.</p>
 <p>VSettingsContact has the following items:</p>
@@ -1089,6 +1251,16 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
+<td><p>VSettingsContactColor</p></td>
+<td><p></p></td>
+<td><p>the colors of the shapes of the contacts</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
+<td><p>VSettingsContactShow</p></td>
+<td><p></p></td>
+<td><p>which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">colorBoundingBoxes</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.9,0.1,0.1,1.]</p></td>
@@ -1099,25 +1271,15 @@
 <td><p>[0.1,0.1,0.9,1.]</p></td>
 <td><p>RGBA color for search tree, see showSearchTree</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">colorSpheres</span></code></p></td>
-<td><p>Float4</p></td>
-<td><p>[0.8,0.5,0.2,1.]</p></td>
-<td><p>RGBA color for contact spheres, see showSpheres</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">colorTori</span></code></p></td>
-<td><p>Float4</p></td>
-<td><p>[0.8,0.2,0.8,1.]</p></td>
-<td><p>RGBA color for contact tori, see showTori</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">colorTriangles</span></code></p></td>
-<td><p>Float4</p></td>
-<td><p>[0.5,0.5,0.5,1.]</p></td>
-<td><p>RGBA color for contact triangles, see showTriangles</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactForcesFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactForcesFactor</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.001</p></td>
-<td><p>factor used for scaling of contact forces is showContactForces=True</p></td>
+<td><p>factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactForcesRadius</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.002</p></td>
+<td><p>radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactPointsDefaultSize</span></code></p></td>
 <td><p>float</p></td>
@@ -1132,7 +1294,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showContactForces</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>if True, contact forces are drawn for certain contact models</p></td>
+<td><p>if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showContactForcesValues</span></code></p></td>
 <td><p>bool</p></td>
@@ -1149,27 +1311,12 @@
 <td><p>False</p></td>
 <td><p>show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells!</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showSpheres</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show contact spheres (SpheresWithMarker, …)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showTori</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show each contact torus</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showTriangles</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show contact triangles (TrianglesRigidBodyBased, …)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tilingCurves</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tilingCurves</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>8</p></td>
 <td><p>tiling for nonlinear/polynomial curves; higher values give smoother curves</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tilingSpheres</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tilingSpheres</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>4</p></td>
 <td><p>tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates</p></td>
@@ -1177,8 +1324,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingscamera">
-<span id="sec-vsettingscamera"></span><h3>VSettingsCamera<a class="headerlink" href="#vsettingscamera" title="Link to this heading"></a></h3>
+<section id="sec-vsettingscamera">
+<span id="vsettingscamera"></span><h3>VSettingsCamera<a class="headerlink" href="#sec-vsettingscamera" title="Link to this heading"></a></h3>
 <p>Settings for camera like perspective, marker tracking, clipping plane, etc. Note that some options may also be found in openGL settings.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0.camera</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view1.camera</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view2.camera</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view3.camera</span></code>.</p>
 <p>VSettingsCamera has the following items:</p>
@@ -1194,7 +1341,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cameraPosition</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,0.]</p></td>
-<td><p>if modelCentricView=True: offset to camera position in model view (and, if used, relative to tracked marker - instead of a tracked marker position, you could also just change the camera position in camera-centric views); camera rotation follows modelRotation in renderState</p></td>
+<td><p>if modelCentricView=False: the position of the camera in the model (and, if used, relative to a tracked marker); camera rotation follows modelRotation in renderState; ZoomAll sets it in a perspective view, such that the camera looks at the center of the scene from the distance at which it shows the scene</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">clippingPlaneDistance</span></code></p></td>
 <td><p>float</p></td>
@@ -1209,12 +1356,12 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">modelCentricView</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: rotations and translations are applied to model, while camera stays far enough away from the model and always captures the whole model (everything is in front of camera plane); False: camera moves and rotates while model stays in physical space; only geometry in front of camera is visible; note that the behavior of trackMarker changes with modelCentricView and some features are not available in case of modelCentricView=False.</p></td>
+<td><p>True: rotations and translations are applied to model, while camera stays far enough away from the model and always captures the whole model (everything is in front of camera plane); False: camera moves and rotates while model stays in physical space; only geometry in front of camera is visible; note that the behavior of trackMarker changes with modelCentricView and some features are not available in case of modelCentricView=False; see <a class="reference internal" href="../../manual/GUI.html#sec-renderer-modelcameracentric"><span class="std std-ref">Model-centric and camera-centric view</span></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nearFarPlaneOffset</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,0.]</p></td>
-<td><p>the three values are [nearPlaneOffset, farPlaneOffset, flag]; if flag=0, the offsets are ignored and computed automatically, using x = 2 * maxSceneSize * zMaxSceneFactor, setting near plane to -x and far plane to +x in case of modelCentricView=True and setting near plane to 0.01 (minimal offset to eye point) and far plane to +x if modelCentricView=False; if flag=1, the near and far plane values are just overwritten; note that positive values for near plane make objects in front of the camera invisible while negative values make objects behind the camera plane visible; in case of camera-centric view, the eyepoint can be shifted backwards using cameraPosition accordingly.</p></td>
+<td><p>the three values are [nearPlaneOffset, farPlaneOffset, flag]; if flag=0, the offsets are ignored and computed automatically, using x = 2 * maxSceneSize * zMaxSceneFactor, setting near plane to -x and far plane to +x in case of modelCentricView=True and setting near plane to the minimal offset to the eye point, 0.1 or 0.001 maxSceneSize if smaller, and far plane to +x if modelCentricView=False; with perspective and modelCentricView=True, the near plane is not nearer to the eye than this minimal offset; if flag=1, the near and far plane values are just overwritten; note that positive values for near plane make objects in front of the camera invisible while negative values make objects behind the camera plane visible; in case of camera-centric view, the eyepoint can be shifted backwards using cameraPosition accordingly.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perspective</span></code></p></td>
 <td><p>UFloat</p></td>
@@ -1249,8 +1396,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsscene">
-<span id="sec-vsettingsscene"></span><h3>VSettingsScene<a class="headerlink" href="#vsettingsscene" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsscene">
+<span id="vsettingsscene"></span><h3>VSettingsScene<a class="headerlink" href="#sec-vsettingsscene" title="Link to this heading"></a></h3>
 <p>Settings change scene representation (show edges, show faces, global transparency), adding world basis, etc., in particular settings that are individual to each view. Note that some scene settings that are global to all views may be found in general and in openGL settings.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0.scene</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view1.scene</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view2.scene</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view3.scene</span></code>.</p>
 <p>VSettingsScene has the following items:</p>
@@ -1278,32 +1425,37 @@
 <td><p>False</p></td>
 <td><p>True: show faces transparent independent of transparency (A)-value in color of objects; allow to show otherwise hidden node/marker/object numbers</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showFaceEdges</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hideMbs</span></code></p></td>
+<td><p>ArrayIndex</p></td>
+<td><p>[]</p></td>
+<td><p>the numbers of the systems (as in SC.GetSystem(i), in the order of SC.AddSystem) whose graphics this view does not show: their faces, edges, lines, texts and shadows, the sensor traces of traces.sensorsMbsNumber, the zoom of this view and the raytracer image of this view leave them out; numbers without a system are ignored; e.g. [1] to show only mbs 0 in a view</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showFaceEdges</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show edges of triangles; using the options showFaces=false and showFaceEdges=true gives are wire frame representation</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showFaces</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showFaces</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: show faces of triangles, etc.; using the options showFaces=false and showFaceEdges=true gives are wireframe representation</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showLines</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showLines</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: show lines (other lines than face and mesh edges)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showMeshEdges</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showMeshEdges</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: show edges of finite elements; independent of showFaceEdges</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showMeshFaces</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showMeshFaces</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: show faces of finite elements; independent of showFaces</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">worldBasisSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">worldBasisSize</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>1.</p></td>
 <td><p>size of world basis coordinate system</p></td>
@@ -1311,8 +1463,75 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingswindow">
-<span id="sec-vsettingswindow"></span><h3>VSettingsWindow<a class="headerlink" href="#vsettingswindow" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsscope">
+<span id="vsettingsscope"></span><h3>VSettingsScope<a class="headerlink" href="#sec-vsettingsscope" title="Link to this heading"></a></h3>
+<p>A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with <code class="docutils literal notranslate"><span class="pre">window.showScopes</span></code>. The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with <code class="docutils literal notranslate"><span class="pre">storeInternal=True</span></code> have them. Colors, line width and font size are common to all scopes, in <code class="docutils literal notranslate"><span class="pre">sensors.scopes</span></code>.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0.window.scope</span></code>.</p>
+<p>VSettingsScope has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">location</span></code></p></td>
+<td><p>StdArray22F</p></td>
+<td><p>[[0.6666667,0.], [1.,0.3333333]]</p></td>
+<td><p>where the scope is in the window, <code class="docutils literal notranslate"><span class="pre">[[xmin,</span> <span class="pre">ymin],</span> <span class="pre">[xmax,</span> <span class="pre">ymax]]</span></code>, its top left and its bottom right corner relative to the width and the height of the window, measured from its top left corner; e.g. <code class="docutils literal notranslate"><span class="pre">[[0.5,</span> <span class="pre">0.],</span> <span class="pre">[1.,</span> <span class="pre">0.5]]</span></code> is the top right quarter</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minMaxX</span></code></p></td>
+<td><p>Float2</p></td>
+<td><p>[0.,0.]</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[xmin,</span> <span class="pre">xmax]</span></code> of the horizontal axis; both 0: fitted to the values, or the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">minMaxY</span></code></p></td>
+<td><p>Float2</p></td>
+<td><p>[0.,0.]</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[ymin,</span> <span class="pre">ymax]</span></code> of the vertical axis; both 0: fitted to the values</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sensors</span></code></p></td>
+<td><p>MatrixI</p></td>
+<td><p>[]</p></td>
+<td><p>the lines of the scope, a list of rows of integers, one row per line, all rows of 2 or all of 5 integers: <code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY]</span></code> plots component <code class="docutils literal notranslate"><span class="pre">componentY</span></code> of sensor <code class="docutils literal notranslate"><span class="pre">sensorY</span></code> of mbs 0 over time, e.g. <code class="docutils literal notranslate"><span class="pre">[[0,1],[2,3]]</span></code> plots component 1 of sensor 0 and component 3 of sensor 2; <code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY,</span> <span class="pre">sensorX,</span> <span class="pre">componentX,</span> <span class="pre">mbsNumber]</span></code> plots it over component <code class="docutils literal notranslate"><span class="pre">componentX</span></code> of sensor <code class="docutils literal notranslate"><span class="pre">sensorX</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">[[1,1,1,0,0]]</span></code> the y-component of sensor 1 over its x-component, and <code class="docutils literal notranslate"><span class="pre">sensorX=-1</span></code> over time; <code class="docutils literal notranslate"><span class="pre">componentY=-1</span></code> plots all components of the sensor. The components count from 0, without the time; only sensors with <code class="docutils literal notranslate"><span class="pre">storeInternal=True</span></code> can be plotted. If the lists of all three scopes of the view are empty, the scopes show the first three sensors of mbs 0 that store their values, one per scope</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showLegend</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the name of the sensor of each line, with <code class="docutils literal notranslate"><span class="pre">-</span></code> and the component for a sensor of more than one component, <code class="docutils literal notranslate"><span class="pre">m0.Pos-X</span></code>, and <code class="docutils literal notranslate"><span class="pre">m0.Pos-Y</span> <span class="pre">over</span> <span class="pre">m0.Pos-X</span></code> for a line over another sensor, in the top right corner of the plot; so the name of a sensor should say what it measures; named lines of <code class="docutils literal notranslate"><span class="pre">SC.renderer.scopes</span></code> follow</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeHistory</span></code></p></td>
+<td><p>float</p></td>
+<td><p>-1.</p></td>
+<td><p>-1: all values up to the visualization time; otherwise only those of the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds, e.g. 2 shows the last 2 seconds, and a plot over time scrolls</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useGrid</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>1</p></td>
+<td><p>0: no grid; 1: a grid at the ticks; 2: a grid at the ticks and the sub-ticks</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xLabel</span></code></p></td>
+<td><p>String</p></td>
+<td><p>‘time (s)’</p></td>
+<td><p>label of the horizontal axis</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xResolution</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>1.</p></td>
+<td><p>over time: how many values are drawn per pixel of the width of the plot; more values are reduced to the minimum and the maximum of each pixel column, so that peaks stay; 0.25 is a very low resolution. Over another sensor: every stored value, and below 1 every (1/xResolution)-th value, e.g. 0.2 draws every 5th value</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">yLabel</span></code></p></td>
+<td><p>String</p></td>
+<td><p>‘’</p></td>
+<td><p>label of the vertical axis, drawn upwards left of the tick labels; if empty, the output variable of the lines if they all show the same one (with the component if they show the same one, e.g. Position Y); none for different variables, loads and user function sensors</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingswindow">
+<span id="vsettingswindow"></span><h3>VSettingsWindow<a class="headerlink" href="#sec-vsettingswindow" title="Link to this heading"></a></h3>
 <p>Settings for window that are individual to each view; in particular initial size, and behavior. Note that some of the settings are only used during creation of the window.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0.window</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view1.window</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view2.window</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view3.window</span></code>.</p>
 <p>VSettingsWindow has the following items:</p>
@@ -1325,40 +1544,60 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alwaysOnTop</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scope0</span></code></p></td>
+<td><p>VSettingsScope</p></td>
+<td><p></p></td>
+<td><p>the first scope of this view, at the top right corner</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scope1</span></code></p></td>
+<td><p>VSettingsScope</p></td>
+<td><p></p></td>
+<td><p>the second scope of this view, below the first one; starts from location=[[0.6666667,0.3333333], [1.,0.6666667]]; every other value is the default of the type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scope2</span></code></p></td>
+<td><p>VSettingsScope</p></td>
+<td><p></p></td>
+<td><p>the third scope of this view, below the second one; starts from location=[[0.6666667,0.6666667], [1.,1.]]; every other value is the default of the type</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alwaysOnTop</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: render window of respective view will be always on top of all other windows</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globalFontSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globalFontSize</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>12.</p></td>
 <td><p>general text font size (roughly measured in pixels); if useWindowsDisplayScaleFactor=True, the the textSize is multplied with the windows display scaling (monitor scaling; content scaling) factor for larger texts on on high resolution displays; for bitmap fonts, the maximum size of any font (standard/large/huge) is limited to 256 (which is not recommended, especially if you do not have a powerful graphics card)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lockModelView</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lockModelView</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: all movements (with mouse/keys), rotations, zoom are disabled; the view is either based on initial values (or on the current state) ==&gt; initial zoom, rotation and center point need to be adjusted, approx. 0.4*maxSceneSize is a good value</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maximize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maximize</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: render window of respective view will be maximized at startup</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowPosition</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowPosition</span></code></p></td>
 <td><p>Index2</p></td>
 <td><p>[-1,-1]</p></td>
 <td><p>position of the top left corner of the render window of this view, in pixels; a NEGATIVE coordinate - which is the default - means that the window manager places the window, as it did before this setting existed. Set both to place the window, or store them in <code class="docutils literal notranslate"><span class="pre">~/.exudyn/config.json</span></code> to have every run start there, see Section <a class="reference internal" href="../../manual/userSettings.html#sec-usersettings"><span class="std std-ref">User settings that persist between runs</span></a>. NOTE: this is the position of the OpenGL area, not of the title bar, so a small value hides part of the title bar and 0 hides it completely - which still leaves the escape key, and is a way to have a view without one. The position is only used while the window is created, and one that lies outside the screens you have now puts the window where you cannot reach it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">renderWindowSize</span></code></p></td>
 <td><p>Index2</p></td>
 <td><p>[1024,768]</p></td>
 <td><p>initial size of the render window of this view, in pixels</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showComputationInfo</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showComputationInfo</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = show (hide) all computation information including Exudyn and version</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showIconBar</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showMouseCoordinates</span></code></p></td>
 <td><p>bool</p></td>
@@ -1369,6 +1608,16 @@
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with ‘CTRL-F3’</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showRuler</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key ‘F5’</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showScopes</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: show the scopes <code class="docutils literal notranslate"><span class="pre">scope0</span></code>, <code class="docutils literal notranslate"><span class="pre">scope1</span></code> and <code class="docutils literal notranslate"><span class="pre">scope2</span></code> of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showWindow</span></code></p></td>
 <td><p>bool</p></td>
@@ -1383,8 +1632,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsview">
-<span id="sec-vsettingsview"></span><h3>VSettingsView<a class="headerlink" href="#vsettingsview" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsview">
+<span id="vsettingsview"></span><h3>VSettingsView<a class="headerlink" href="#sec-vsettingsview" title="Link to this heading"></a></h3>
 <p>Settings for view including camera, scene, window, and advanced options to setup a view or view window.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view0</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view1</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view2</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.view3</span></code>.</p>
 <p>VSettingsView has the following items:</p>
@@ -1415,15 +1664,15 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingswindowdeprecated">
-<span id="sec-vsettingswindowdeprecated"></span><h3>VSettingsWindowDeprecated<a class="headerlink" href="#vsettingswindowdeprecated" title="Link to this heading"></a></h3>
+<section id="sec-vsettingswindowdeprecated">
+<span id="vsettingswindowdeprecated"></span><h3>VSettingsWindowDeprecated<a class="headerlink" href="#sec-vsettingswindowdeprecated" title="Link to this heading"></a></h3>
 <p>OpenGL Window and interaction settings for visualization; handle changes with care, as they might lead to unexpected results or crashes.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.window</span></code>.</p>
 <p>VSettingsWindowDeprecated has the following items:</p>
 <p><em>(none: this structure has no items in the Python interface. A deprecated item keeps working and is described where it moved to.)</em></p>
 </section>
-<section id="vsettingsdialogs">
-<span id="sec-vsettingsdialogs"></span><h3>VSettingsDialogs<a class="headerlink" href="#vsettingsdialogs" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsdialogs">
+<span id="vsettingsdialogs"></span><h3>VSettingsDialogs<a class="headerlink" href="#sec-vsettingsdialogs" title="Link to this heading"></a></h3>
 <p>Settings related to dialogs (e.g., visualization settings dialog).</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.dialogs</span></code>.</p>
 <p>VSettingsDialogs has the following items:</p>
@@ -1484,10 +1733,10 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsmaterial">
-<span id="sec-vsettingsmaterial"></span><h3>VSettingsMaterial<a class="headerlink" href="#vsettingsmaterial" title="Link to this heading"></a></h3>
-<p>Settings for rendering materials, in particular for the Raytracer (may be available also in the OpenGL renderer in the future). This material (widely follows Phong model) can be either accessed via SC.renderer.materials or directly in visualizationSettings.raytracer.material0, material1, etc.; the ten materials of the raytracer each start from their own values, which are listed at material0 to material9.</p>
-<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material</span></code>.</p>
+<section id="sec-vsettingsmaterial">
+<span id="vsettingsmaterial"></span><h3>VSettingsMaterial<a class="headerlink" href="#sec-vsettingsmaterial" title="Link to this heading"></a></h3>
+<p>A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-raytracer-materials"><span class="std std-ref">Materials</span></a>. The ten predefined materials are raytracer.material0 to material9, whose values are listed in <a class="reference internal" href="#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>; <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code> holds them and further ones, see <a class="reference internal" href="../cInterface/DataStructures.html#sec-graphicsmateriallist"><span class="std std-ref">GraphicsMaterialList</span></a>.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material0</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material1</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material2</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material3</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material4</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material5</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material6</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material7</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material8</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material9</span></code>.</p>
 <p>VSettingsMaterial has the following items:</p>
 <table class="docutils align-default">
 <thead>
@@ -1501,49 +1750,54 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
-<td><p>alpha-transparency, same as in alpha channel in RGBA colors; 1=opaque, 0=fully transparent; leads to extra rendering costs per transparent pixel</p></td>
+<td><p>opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">baseColor</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.5,0.5,0.5]</p></td>
-<td><p>RGB default material color if face color has R-color channel -1</p></td>
+<td><p>RGB color of the faces of this material whose color has the red value -1, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.steel</span></code>; changing it changes the color of all these faces; OpenGL draws such faces black</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">emission</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,0.]</p></td>
-<td><p>RGB emissive material color (enlightened material)</p></td>
+<td><p>RGB color that the faces of this material add by themselves, independent of the lights, e.g. for a lamp; it does not light other faces</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ior</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
-<td><p>index of refraction for transparent materials (1=no refraction), &gt;1 represents refraction</p></td>
+<td><p>index of refraction of a transparent material (alpha &lt; 1): 1 lets the rays pass straight, 1.5 is glass; a ray enters at a face whose normal points against it and leaves at a face whose normal points along it, so a closed body needs outward normals</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
 <td><p>String</p></td>
 <td><p>‘undefined’</p></td>
-<td><p>material name for easier handling</p></td>
+<td><p>the name of the material, by which <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials.Get(name)</span></code> and <code class="docutils literal notranslate"><span class="pre">Set(name,</span> <span class="pre">material)</span></code> find it</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reflectivity</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.</p></td>
-<td><p>controls reflectivity of material; 0=no reflections (rough, e.g. rubber), 1=fully reflective (mirror); this leads to large extra rendering costs per visible reflective pixel</p></td>
+<td><p>share of the reflected color in the color of a face, in [0,1]: 0 no reflection (rubber), 1 a perfect mirror; a reflected ray is traced up to raytracer.maxReflectionDepth times, and a ray that hits nothing takes raytracer.advanced.backgroundColorReflections; costs one more ray per reflecting pixel</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shininess</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">roughness</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.</p></td>
+<td><p>the blur of the reflections of a reflective material, as the angular radius in radians of the cone over which the reflected rays spread, e.g. 0.02 for polished and 0.1 for brushed metal; 0 gives sharp, mirror-like reflections; for the faces seen directly, the raytracer traces raytracer.reflectionSamples rays per pixel, which multiplies the cost of their reflections</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shininess</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>32.</p></td>
-<td><p>controls shininess of specular component of lights; values &lt; 5 is not very shiny, while &gt; 50 is very shiny</p></td>
+<td><p>exponent of the highlights (Phong), at least 1: below 5 broad and dull, above 50 small and sharp highlights</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">specular</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">specular</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.5,0.5,0.5]</p></td>
-<td><p>RGB specular material color</p></td>
+<td><p>RGB color of the highlights (Phong), multiplied by the specular value of each light</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="vsettingsraytraceradvanced">
-<span id="sec-vsettingsraytraceradvanced"></span><h3>VSettingsRaytracerAdvanced<a class="headerlink" href="#vsettingsraytraceradvanced" title="Link to this heading"></a></h3>
-<p>Advanced settings for raytracer.</p>
+<section id="sec-vsettingsraytraceradvanced">
+<span id="vsettingsraytraceradvanced"></span><h3>VSettingsRaytracerAdvanced<a class="headerlink" href="#sec-vsettingsraytraceradvanced" title="Link to this heading"></a></h3>
+<p>Advanced settings of the raytracer: the shadow map of soft shadows, savings of shadow rays, the distribution of the work over the threads, and colors for special cases; see <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-raytracer-quality"><span class="std std-ref">Image quality and cost</span></a>.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.advanced</span></code>.</p>
 <p>VSettingsRaytracerAdvanced has the following items:</p>
 <table class="docutils align-default">
@@ -1555,47 +1809,62 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">adaptiveShadowSamples</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>6</p></td>
+<td><p>if lightRadiusVariations is larger, this number of the samples of a light is traced first for each hit, the innermost and the outermost ones of its disk; if they agree (fully lit or fully in shadow), the other samples take their value without being traced, which saves most of the cost of soft shadows away from their edges; 0 traces all samples; details of a shadow smaller than the spacing of these samples may be missed; range=0..256</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backFaceColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.,0.,0.,0.]</p></td>
+<td><p>if the alpha (fourth) value is &gt; 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColorReflections</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.4,0.4,0.4,1.]</p></td>
-<td><p>scene RGBA color for background that is hit by reflection material; while openGL.backgroundColor is used for rays that do not hit an object, this background may - if black or white - not be a suitable color for computing reflections; this is generally needed, as our scenes are usually not inside a closed geometry (like inside a room); this color is also used if maxReflectionDepth is reached</p></td>
+<td><p>RGBA color of the background seen in reflections and through the last transparent face, also when maxReflectionDepth is reached; the background of the image (general.backgroundColor) is often black or white, which would make reflective objects black or very light, as the scenes are usually not inside a closed room</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">searchTreeFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minimumShadowWeight</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.</p></td>
+<td><p>a hit of a reflected or refracted ray casts its shadow rays only if the weight of the ray, its share in the color of the pixel (the product of the reflectivities, 1 - alpha of the transparent faces, divided by the number of rays of a blurred reflection), is at least this value; otherwise it is lit; e.g. 0.2 saves the shadow rays of weak reflections, such as of a floor of reflectivity 0.12, at the cost of their missing shadows; 0 casts all shadow rays; the visible surfaces always cast theirs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">searchTreeFactor</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>1</p></td>
-<td><p>This factor can be used to increase the number of search tree bins, which can improve performance in case of inequilibrated scense; range=1..128</p></td>
+<td><p>multiplies the number of the cells of the search tree, the grid over the scene by which a ray finds the faces it may hit; a larger factor can be faster for scenes with many small faces in a part of a large scene; range=1..128</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadowScalingFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shadowScalingFactor</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>3</p></td>
-<td><p>if lightRadiusVariations&gt;1, this defines the downscaling factor of the shadow map, where 2 means that the resolution is 2 times smaller than the image resolution; additionally, multisampling is not used for shadow map computation if shadowScalingFactor&gt;0, thus reducing the computational effort for shadow computation also in case of 1; range=0..16; larger values cause significant artifacts at shadow boundaries</p></td>
+<td><p>if a light casts soft shadows (lightRadius &gt; 0, raytracer.lightRadiusVariations &gt; 1), its shadows are computed on a shadow map of the resolution of the window divided by this factor, smoothed (shadowSmoothingSteps) and interpolated to the pixels; the map is used only if shadowScalingFactor x raytracer.multiSampling &gt; 1: with 0, or with 1 and multiSampling = 1, every pixel takes its own samples, without smoothing, which gives grainy soft shadows at about twice the time of the default 3; 2 gives sharper edges of shadows than 3 at about 20 % more time; larger values blur small shadows; range=0..16</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shadowSmoothingSteps</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadowSmoothingSteps</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>3</p></td>
-<td><p>if lightRadiusVariations&gt;1, this defines the number of smoothing steps at the low-resolution shadow map; smoothing reduces shadow artifacts caused by smaller values of lightRadiusVariations; range=0..32; smoothing steps may cause artifacts at shadow boundaries; only works for lights with a position (the 4th component of the light position should be 1)</p></td>
+<td><p>number of smoothing passes over the shadow map of soft shadows (see shadowScalingFactor): each averages the neighbours of similar depth, so that a shadow does not spread across the silhouette of an object, and the pixels interpolate the values of similar depth; 2 to 3 remove the grain of 13 samples (lightRadiusVariations), more passes gain nothing; no effect without a shadow map; range=0..32</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showText</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showText</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: show any kind of status text, node numbers, object numbers, etc. (depending on settings); False: do not show any text in raytracer, independently of settings</p></td>
+<td><p>True: the raytracer draws the texts of the scene (status text, node and object numbers, …, as the other settings ask for them); False: no text at all in raytraced images</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tilesPerThread</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tilesPerThread</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>12</p></td>
-<td><p>Total number of sub-tiles per thread, used to evenly distribute rendering load to threads</p></td>
+<td><p>the image is split into numberOfThreads x tilesPerThread tiles, which the threads take one after the other, so that the expensive parts of an image are shared by all threads</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zBiasLines</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zBiasLines</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.001</p></td>
-<td><p>offset for lines to draw in front of faces; relative to scene radius</p></td>
+<td><p>lines and edges are drawn by this distance in front of the faces, relative to the size of the scene, so that they are not hidden by the faces they lie on</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="vsettingsraytracer">
-<span id="sec-vsettingsraytracer"></span><h3>VSettingsRaytracer<a class="headerlink" href="#vsettingsraytracer" title="Link to this heading"></a></h3>
-<p>Settings for raytracer (software renderer) which can be used as alternative to classic OpenGL rendering; this option may be erased in future in favor of a modern GPU rendering. To activate the raytracer, simply switch the enable flag to True. The raytracer uses CPU-based rendering and is therefore comparably slow (may take seconds to render one frame). Thus, take care with the window dimension (start with small window size like 400 x 300) and use openGL.multiSampling=1. Note that many parameters are used from openGL settings, like backgroundColor, lineWidth, multiSampling, shadow (only on/off), and lights. See the options to improve appearance and performance.</p>
+<section id="sec-vsettingsraytracer">
+<span id="vsettingsraytracer"></span><h3>VSettingsRaytracer<a class="headerlink" href="#sec-vsettingsraytracer" title="Link to this heading"></a></h3>
+<p>Settings of the raytracer, the renderer on the CPU that draws a view with shadows, soft shadows, sharp and blurred reflections, transparency with refraction, emission and fog, through the materials of the faces. It is switched on per view by view0.camera.useRaytracer, and <code class="docutils literal notranslate"><span class="pre">SC.renderer.RedrawAndGetImage(useRaytracer=True)</span></code> gives an image without any window. The lights and their shadows, the ambient light, the background, the line width and the clipping plane are taken from the OpenGL, general and view settings. An image takes from a fraction of a second to seconds: start with a small window. See <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-overview-basics-raytracing"><span class="std std-ref">Raytracing</span></a>, and <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-raytracer-quality"><span class="std std-ref">Image quality and cost</span></a> for the cost of each setting.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer</span></code>.</p>
 <p>VSettingsRaytracer has the following items:</p>
 <table class="docutils align-default">
@@ -1610,113 +1879,118 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">advanced</span></code></p></td>
 <td><p>VSettingsRaytracerAdvanced</p></td>
 <td><p></p></td>
-<td><p>advanced settings for raytracer</p></td>
+<td><p>advanced settings of the raytracer: the shadow map, savings of shadow rays, threads, and colors for special cases</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material0</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material0; starts from name=’default’, baseColor=[0.4, 0.4, 0.9], specular=[0.6, 0.6, 0.6]; every other value is the default of the type</p></td>
+<td><p>material 0, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.default</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexDefault</span></code>; starts from name=’default’, baseColor=[0.4, 0.4, 0.9], specular=[0.6, 0.6, 0.6]; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material1</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material1; starts from name=’matt’, baseColor=[0., 1., 0.], specular=[0.3, 0.3, 0.3], shininess=5.0; every other value is the default of the type</p></td>
+<td><p>material 1, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.matt</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexMatt</span></code>; starts from name=’matt’, baseColor=[0., 1., 0.], specular=[0.3, 0.3, 0.3], shininess=5.0; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material2</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material2; starts from name=’steel’, baseColor=[0.6, 0.6, 0.6], specular=[0.3, 0.33, 0.4], shininess=25.0, reflectivity=0.1; every other value is the default of the type</p></td>
+<td><p>material 2, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.steel</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexSteel</span></code>; starts from name=’steel’, baseColor=[0.6, 0.6, 0.6], specular=[0.3, 0.33, 0.4], shininess=25.0, reflectivity=0.1; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material3</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material3; starts from name=’plastic’, baseColor=[1., 0., 0.], specular=[0.4, 0.45, 0.45], shininess=20.0, reflectivity=0.1; every other value is the default of the type</p></td>
+<td><p>material 3, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.plastic</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexPlastic</span></code>; starts from name=’plastic’, baseColor=[1., 0., 0.], specular=[0.4, 0.45, 0.45], shininess=20.0, reflectivity=0.1; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material4</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material4; starts from name=’chrome’, baseColor=[0.75, 0.75, 0.75], specular=[0.6, 0.62, 0.67], shininess=60.0, reflectivity=0.25; every other value is the default of the type</p></td>
+<td><p>material 4, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.chrome</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexChrome</span></code>; starts from name=’chrome’, baseColor=[0.75, 0.75, 0.75], specular=[0.6, 0.62, 0.67], shininess=60.0, reflectivity=0.25; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material5</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material5; starts from name=’shiny’, baseColor=[1., 0.5, 0.], specular=[0.7, 0.65, 0.7], shininess=100.0, reflectivity=0.5; every other value is the default of the type</p></td>
+<td><p>material 5, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.shiny</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexShiny</span></code>; starts from name=’shiny’, baseColor=[1., 0.5, 0.], specular=[0.7, 0.65, 0.7], shininess=100.0, reflectivity=0.5; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material6</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material6; starts from name=’transparent’, baseColor=[0.75, 0.75, 0.75], specular=[0.4, 0.4, 0.45], shininess=20.0, ior=1.05, alpha=0.3; every other value is the default of the type</p></td>
+<td><p>material 6, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.transparent</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexTransparent</span></code>; starts from name=’transparent’, baseColor=[0.75, 0.75, 0.75], specular=[0.4, 0.4, 0.45], shininess=20.0, ior=1.05, alpha=0.3; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material7</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material7; starts from name=’glass’, baseColor=[0.8, 0.8, 0.8], specular=[0.6, 0.68, 0.63], shininess=50.0, reflectivity=0.6, ior=1.5, alpha=0.15; every other value is the default of the type</p></td>
+<td><p>material 7, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.glass</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexGlass</span></code>; starts from name=’glass’, baseColor=[0.8, 0.8, 0.8], specular=[0.6, 0.68, 0.63], shininess=50.0, reflectivity=0.6, ior=1.5, alpha=0.15; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material8</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material8; starts from name=’mirror’, baseColor=[0.8, 0.8, 0.8], specular=[0.4, 0.4, 0.4], shininess=50.0, reflectivity=0.8; every other value is the default of the type</p></td>
+<td><p>material 8, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.mirror</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexMirror</span></code>; starts from name=’mirror’, baseColor=[0.8, 0.8, 0.8], specular=[0.4, 0.4, 0.4], shininess=50.0, reflectivity=0.8; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">material9</span></code></p></td>
 <td><p>VSettingsMaterial</p></td>
 <td><p></p></td>
-<td><p>settings for material9; starts from name=’emission’, baseColor=[0.85, 0.85, 0.7], specular=[0.6, 0.6, 0.6], shininess=20.0, emission=[0.8, 0.8, 0.7]; every other value is the default of the type</p></td>
+<td><p>material 9, selected by the color <code class="docutils literal notranslate"><span class="pre">graphics.material.emission</span></code> or the index <code class="docutils literal notranslate"><span class="pre">graphics.material.indexEmission</span></code>; starts from name=’emission’, baseColor=[0.85, 0.85, 0.7], specular=[0.6, 0.6, 0.6], shininess=20.0, emission=[0.8, 0.8, 0.7]; every other value is the default of the type</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">globalFogColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.5,0.5,0.5,1.]</p></td>
-<td><p>scene RGBA fog color</p></td>
+<td><p>RGBA color of the fog, see globalFogDensity</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globalFogDensity</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.</p></td>
-<td><p>global fog density; fog is deactivated if fogDensity=0, otherwise it is a density relative to scene max size; as it is relative, the factor has to be relatively high to be visible (usually &gt;1)</p></td>
+<td><p>density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imageSizeFactor</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>1</p></td>
-<td><p>Special size factor (1-16) to allow drawing with smaller resolution (faster); use this for long rendering times for adjustments, etc.</p></td>
+<td><p>renders the image smaller by this factor in each direction, which is faster (2: 4 times fewer rays), e.g. while adjusting a scene; <code class="docutils literal notranslate"><span class="pre">SC.renderer.RedrawAndGetImage</span></code> then returns the smaller image; range=1..16</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keepWindowActive</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>Special flag, handle with care; True: sends some glfw functions to keep window reactive for long render times (&gt;2 seconds); otherwise, the rendering may not finish due to timeout</p></td>
+<td><p>special flag, handle with care; True: the raytracer lets the render window process its events during long images (&gt; 2 seconds), as otherwise the window may time out before the image is finished</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightRadiusVariations</span></code></p></td>
 <td><p>PInt</p></td>
-<td><p>1</p></td>
-<td><p>if lightRadiusVariations&gt;1, this defines the number of positions that are used to compute the effect of distributed lights (larger is slower but better quality); range=1..256; avoid squares of integers; good values: 1 (hard shadow boundaries), 6, 13, 20, 31, 72, 130, 240; for lower values, use shadowSmoothingSteps=2..8</p></td>
+<td><p>12</p></td>
+<td><p>the number of samples of each light with a lightRadius &gt; 0 (openGL.light0.lightRadius, …), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 % more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); range=1..256</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxReflectionDepth</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>2</p></td>
-<td><p>Maximum number of reflections computed for one ray (note that for each transparent face passed, the reflection depth is reduced by 1); maximum is 32 (but should not be more than 2-4 usually!)</p></td>
+<td><p>maximum number of reflections traced for one ray, range=0..32; each transparent face passed counts as well; 2 to 4 suffice usually, more cost time where mirrors face each other</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxTransparencyDepth</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>2</p></td>
-<td><p>Maximum number of transparent faces that can be passed (note that for each reflection, the transparency depth is reduced by 1); maximum is 32 (but should not be more than 2-4 usually!)</p></td>
+<td><p>maximum number of transparent faces a ray passes, range=0..32; a ray through a closed body passes two faces, so 2 shows the background through one body; each reflection counts as well; beyond it, the face is drawn opaque</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multiSampling</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>1</p></td>
-<td><p>Multi-sampling used for rendering of faces, lines and text; increases image quality along edges (lines, etc.) but INCREASES rendering costs dramatically (multiSampling=3 =&gt; 3x3=9 times slower); also used for shadow if shadowScalingFactor=0; values only accepted in range [1..4]</p></td>
+<td><p>anti-aliasing: each pixel is the mean of multiSampling x multiSampling rays, which smooths edges, lines and text, and the grain of soft shadows and blurred reflections; the cost grows with its square (3: 9 times); range=1..4; this is the setting of the raytracer, not openGL.multiSampling</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>0</p></td>
+<td><p>Number of CPU-threads (max: 256) used by the raytracer; 0: the number of logical processors of the computer, which is the fastest choice in general; the threads belong to the raytracer alone, so it renders in parallel also while a solver runs and from the renderer thread</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reflectionSamples</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>8</p></td>
-<td><p>Number of CPU-threads (max: 256) used for software rendering (should be approx. the number of available threads)</p></td>
+<td><p>the number of reflected rays per pixel on a surface whose material has a roughness &gt; 0, spread over its cone for blurred reflections (only for the faces seen directly; a reflection in a reflection is sharp); 1 turns the blur off and gives sharp reflections at the cost of one ray; fewer rays are faster in proportion but grainy: 2 to 3 suffice for a roughness up to about 0.02, or with multiSampling = 2; range=1..256</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code></p></td>
 <td><p>Index</p></td>
 <td><p>0</p></td>
-<td><p>1: print out some debug information on rendering, in particular rendering timings and counter; 2 and higher: advanced debug information</p></td>
+<td><p>1: print the times and counters of each image; 2 and higher: further debug information</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="vsettingsopengladvanced">
-<span id="sec-vsettingsopengladvanced"></span><h3>VSettingsOpenGLAdvanced<a class="headerlink" href="#vsettingsopengladvanced" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsopengladvanced">
+<span id="vsettingsopengladvanced"></span><h3>VSettingsOpenGLAdvanced<a class="headerlink" href="#sec-vsettingsopengladvanced" title="Link to this heading"></a></h3>
 <p>Advanced settings for openGL.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.openGL.advanced</span></code>.</p>
 <p>VSettingsOpenGLAdvanced has the following items:</p>
@@ -1734,97 +2008,102 @@
 <td><p>[0.7,0.5,0.5,0.]</p></td>
 <td><p>RGBA color for clipping plane; if alpha-channel is 0, the cutting plane is not drawn; if alpha-channel is 1, the clippingPlaneColor is used; if alpha-channel is 2, the color of the object interior is used as clipping plane color (which may look strange in case of object-in-object); see also view.camera for clipping plane options</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curvedTriangleMaxTiling</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curvedTriangleContourMinTiling</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>4</p></td>
+<td><p>minimum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line with a contour color, at most curvedTriangleMaxTiling, so that the value of a flat quadratic element is not drawn as one flat triangle; 1 subdivides them by their curvature only, as the others; see curvedTriangleTilingAngle</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">curvedTriangleMaxTiling</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>8</p></td>
-<td><p>maximum number of subdivisions per edge of a 6-node (curved) triangle; see curvedTriangleTilingAngle</p></td>
+<td><p>maximum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line; see curvedTriangleTilingAngle</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">curvedTriangleTilingAngle</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curvedTriangleTilingAngle</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>15.</p></td>
 <td><p>6-node (curved) triangles of a TriangleList (key triangles6) are drawn as flat triangles, split when they are drawn: each edge is subdivided until the angle between its end tangents, and between the given normals of its nodes, falls below this angle (in degrees), at most curvedTriangleMaxTiling times, and the inside follows its three edges - 15 degrees give 24 segments around a full cylinder, and a surface curved in one direction is not subdivided along the other; 0 draws each as 1 flat triangle; used by the raytracer as well</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">depthSorting</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">depthSorting</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True (slower): sort triangles by Z-depth to remove transparency artifacts: only works if triangles do not intersect or come close (you may like to refine triangle meshes); False: no depth-sort (faster)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">enableLighting</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enableLighting</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>generally enable lighting (otherwise, colors of objects are used); OpenGL: glEnable(GL_LIGHTING)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">faceNormalsColor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">faceNormalsColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.8,0.2,0.2,1.]</p></td>
 <td><p>global RGBA color for face normals</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialCenterPoint</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialCenterPoint</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,0.]</p></td>
 <td><p>centerpoint of scene (3D) at renderer startup; overwritten if autoFitScene = True; only used in case that modelCentricView=True</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialMaxSceneSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialMaxSceneSize</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>1.</p></td>
 <td><p>initial maximum scene size (auto: diagonal of cube with maximum scene coordinates); used for ‘zoom all’ functionality and for visibility of objects; overwritten if autoFitScene = True</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialModelRotation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialModelRotation</span></code></p></td>
 <td><p>StdArray33F</p></td>
 <td><p>[[1.,0.,0.], [0.,1.,0.], [0.,0.,1.]]</p></td>
 <td><p>initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialZoom</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialZoom</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
 <td><p>initial zoom of scene; overwritten/ignored if autoFitScene = True</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lightModelLocalViewer</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightModelLocalViewer</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,…)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightModelTwoSide</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lightModelTwoSide</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,…)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lineSmooth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lineSmooth</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>draw lines smooth</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">polygonOffset</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">polygonOffset</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.05</p></td>
 <td><p>general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadeModelSmooth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shadeModelSmooth</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shadowPolygonOffset</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadowPolygonOffset</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>0.1</p></td>
 <td><p>some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showBoundingBox</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showBoundingBox</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textLineSmooth</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textLineSmooth</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>draw lines for representation of text smooth</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textLineWidth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textLineWidth</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
 <td><p>width of lines used for representation of text</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vertexNormalsColor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vertexNormalsColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.8,0.2,0.2,1.]</p></td>
 <td><p>global RGBA color for vertex normals</p></td>
@@ -1832,8 +2111,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingslight">
-<span id="sec-vsettingslight"></span><h3>VSettingsLight<a class="headerlink" href="#vsettingslight" title="Link to this heading"></a></h3>
+<section id="sec-vsettingslight">
+<span id="vsettingslight"></span><h3>VSettingsLight<a class="headerlink" href="#sec-vsettingslight" title="Link to this heading"></a></h3>
 <p>Settings for lights.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.openGL.light</span></code>.</p>
 <p>VSettingsLight has the following items:</p>
@@ -1864,7 +2143,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightRadius</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.1</p></td>
-<td><p>only used by raytracers: radius of light used to compute smooth shadows (approximated by raytracer.lightRadiusVariations); if lightRadiusVariations&gt;1, this value defines the radius of the light, converting point lights into distributed lights (slower)</p></td>
+<td><p>only used by raytracers: radius of light used to compute smooth shadows (approximated by raytracer.lightRadiusVariations); if lightRadiusVariations&gt;1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearAttenuation</span></code></p></td>
 <td><p>float</p></td>
@@ -1899,8 +2178,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsopengl">
-<span id="sec-vsettingsopengl"></span><h3>VSettingsOpenGL<a class="headerlink" href="#vsettingsopengl" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsopengl">
+<span id="vsettingsopengl"></span><h3>VSettingsOpenGL<a class="headerlink" href="#sec-vsettingsopengl" title="Link to this heading"></a></h3>
 <p>OpenGL settings for 2D and 3D rendering - with many settings also used for raytracer. For further details and backgrounds also see OpenGL 1.3 functionality on the web.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.openGL</span></code>.</p>
 <p>VSettingsOpenGL has the following items:</p>
@@ -1988,7 +2267,12 @@
 <td><p>1</p></td>
 <td><p>NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (&lt;=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings!</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zMaxSceneFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showTextures</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the triangles of a TriangleList with a texture are drawn with it, by OpenGL and by the raytracer; False: with the colors of their points</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zMaxSceneFactor</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>2.</p></td>
 <td><p>factor multiplied with maxSceneSize to avoid clipping of modelview; larger values reduce clipping of near or far objects, but may lead to artifacts (so-called Z-fighting)</p></td>
@@ -1996,8 +2280,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsexportimages">
-<span id="sec-vsettingsexportimages"></span><h3>VSettingsExportImages<a class="headerlink" href="#vsettingsexportimages" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsexportimages">
+<span id="vsettingsexportimages"></span><h3>VSettingsExportImages<a class="headerlink" href="#sec-vsettingsexportimages" title="Link to this heading"></a></h3>
 <p>Functionality to export images of view0 to files (PNG or TGA format) which can be used to create animations; in order to activate image recording during the solution process, set SolutionSettings.recordImagesInterval accordingly.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.exportImages</span></code>.</p>
 <p>VSettingsExportImages has the following items:</p>
@@ -2037,8 +2321,8 @@
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageTimeOut</span></code></p></td>
 <td><p>PInt</p></td>
-<td><p>5000</p></td>
-<td><p>timeout in milliseconds for saving a frame as image to disk; this is the amount of time waited for redrawing; increase for very complex scenes</p></td>
+<td><p>30000</p></td>
+<td><p>timeout in milliseconds for saving a frame as image to disk; this is the amount of time waited for redrawing, which also covers slow renderings such as the raytracer, while a renderer that does not respond does not block forever; increase for very complex scenes</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">widthAlignment</span></code></p></td>
 <td><p>PInt</p></td>
@@ -2048,8 +2332,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsinteractiveadvanced">
-<span id="sec-vsettingsinteractiveadvanced"></span><h3>VSettingsInteractiveAdvanced<a class="headerlink" href="#vsettingsinteractiveadvanced" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsinteractiveadvanced">
+<span id="vsettingsinteractiveadvanced"></span><h3>VSettingsInteractiveAdvanced<a class="headerlink" href="#sec-vsettingsinteractiveadvanced" title="Link to this heading"></a></h3>
 <p>Advanced settings for interactive.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.interactive.advanced</span></code>.</p>
 <p>VSettingsInteractiveAdvanced has the following items:</p>
@@ -2135,8 +2419,8 @@
 </tbody>
 </table>
 </section>
-<section id="vsettingsinteractive">
-<span id="sec-vsettingsinteractive"></span><h3>VSettingsInteractive<a class="headerlink" href="#vsettingsinteractive" title="Link to this heading"></a></h3>
+<section id="sec-vsettingsinteractive">
+<span id="vsettingsinteractive"></span><h3>VSettingsInteractive<a class="headerlink" href="#sec-vsettingsinteractive" title="Link to this heading"></a></h3>
 <p>Functionality to interact with render window; includes special rotation and zoom factors, item-highlighting, marker tracking, item selection and keyPressUserFunction.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.interactive</span></code>.</p>
 <p>VSettingsInteractive has the following items:</p>
@@ -2203,7 +2487,7 @@
 </table>
 </section>
 <section id="sec-visualizationsettings">
-<span id="id1"></span><h3>VisualizationSettings<a class="headerlink" href="#sec-visualizationsettings" title="Link to this heading"></a></h3>
+<span id="id1"></span><span id="visualizationsettings-1"></span><h3>VisualizationSettings<a class="headerlink" href="#sec-visualizationsettings" title="Link to this heading"></a></h3>
 <p>Top structure for all visualization settings in Exudyn.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings</span></code>.</p>
 <p>VisualizationSettings has the following items:</p>
@@ -2315,11 +2599,17 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.linuxDisplayScaleFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.displayScaleFactor</span></code> (changed in version 1.12.445, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.showComputationInfo</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showComputationInfo</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.textSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.globalFontSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.useWindowsDisplayScaleFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.dummyBool</span></code> (changed in version 1.12.445, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.useWindowsDisplayScaleFactor</span></code> has no effect (deprecated in version 1.12.445, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.worldBasisSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.worldBasisSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarPrecision</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarPrecision</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarTiling</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarTiling</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.showColorBar</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.showColorBar</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorSpheres</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.spheres</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTori</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.tori</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTriangles</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.triangles</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSpheres</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.spheres</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTori</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.tori</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTriangles</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.triangles</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.alwaysOnTop</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.alwaysOnTop</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.ignoreKeys</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.ignoreKeys</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.keyPressUserFunction</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keyPressUserFunction</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
@@ -2342,7 +2632,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.showText</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.showText</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.tilesPerThread</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.tilesPerThread</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zBiasLines</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.zBiasLines</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zOffsetCamera</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.dummy</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zOffsetCamera</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneColor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.clippingPlaneColor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneDistance</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneDistance</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneNormal</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneNormal</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
@@ -2355,14 +2645,14 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialMaxSceneSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialMaxSceneSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialModelRotation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialModelRotation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialZoom</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialZoom</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0ambient</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.dummy</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0ambient</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0constantAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.constantAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0diffuse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.diffuse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0linearAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.linearAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0position</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.position</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0quadraticAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.quadraticAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0specular</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.specular</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1ambient</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.dummy</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1ambient</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1constantAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.constantAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1diffuse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.diffuse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1linearAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.linearAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>

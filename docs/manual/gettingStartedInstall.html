@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation instructions &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Installation instructions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -54,11 +54,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Installation instructions</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#requirements-for-exudyn">Requirements for Exudyn ?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#install-exudyn-with-pip-installer-pypi-org">Install Exudyn with PIP INSTALLER (pypi.org)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#install-from-a-specific-wheel-ubuntu-and-windows">Install from a specific wheel (Ubuntu and Windows)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#build-exudyn-from-source">Build Exudyn from source</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#uninstall-exudyn">Uninstall Exudyn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-installinstructions-requirements">Requirements for Exudyn ?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-installinstructions-pipinstall">Install Exudyn with PIP INSTALLER (pypi.org)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-installinstructions-wheel">Install from a specific wheel (Ubuntu and Windows)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-installinstructions-buildfromsource">Build Exudyn from source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-installinstructions-uninstall">Uninstall Exudyn</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="gettingStartedExample.html">Run a simple example in Python</a></li>
@@ -73,15 +73,17 @@
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -93,6 +95,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -110,7 +113,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -129,12 +132,12 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="installation-instructions">
-<span id="sec-install-installinstructions"></span><h1>Installation instructions<a class="headerlink" href="#installation-instructions" title="Link to this heading"></a></h1>
-<section id="requirements-for-exudyn">
-<span id="sec-install-installinstructions-requirements"></span><h2>Requirements for Exudyn ?<a class="headerlink" href="#requirements-for-exudyn" title="Link to this heading"></a></h2>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-install-installinstructions">
+<span id="installation-instructions"></span><h1>Installation instructions<a class="headerlink" href="#sec-install-installinstructions" title="Link to this heading"></a></h1>
+<section id="sec-install-installinstructions-requirements">
+<span id="requirements-for-exudyn"></span><span id="requirements-for-exudyn-"></span><h2>Requirements for Exudyn ?<a class="headerlink" href="#sec-install-installinstructions-requirements" title="Link to this heading"></a></h2>
 <p>Exudyn is a Python package with a compiled core, so what you need is a Python it was built for.</p>
-<p><strong>Wheels are published for Python 3.10, 3.11, 3.12, 3.13 and 3.14</strong>, on Windows, Linux and
+<p><strong>Wheels are published for Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15</strong>, on Windows, Linux and
 MacOS. Newer Python versions are usually added in line with the Python release cycle (every
 October).</p>
 <p><strong>64-bit only.</strong> Exudyn is not built for 32-bit systems. If you still read advice about
@@ -151,8 +154,8 @@ with the sparse solver; it is not supported). The everyday development of Exudyn
 <strong>Visual Studio Code</strong>, which is also what most co-developers use; <a class="reference internal" href="../dev/GETTING_STARTED.html#sec-dev-gettingstarted"><span class="std std-ref">Getting started as a developer</span></a>
 sets both up.</p>
 </section>
-<section id="install-exudyn-with-pip-installer-pypi-org">
-<span id="sec-install-installinstructions-pipinstall"></span><h2>Install Exudyn with PIP INSTALLER (pypi.org)<a class="headerlink" href="#install-exudyn-with-pip-installer-pypi-org" title="Link to this heading"></a></h2>
+<section id="sec-install-installinstructions-pipinstall">
+<span id="install-exudyn-with-pip-installer-pypi-org"></span><span id="install-exudyn-with-pip-installer-pypiorg"></span><h2>Install Exudyn with PIP INSTALLER (pypi.org)<a class="headerlink" href="#sec-install-installinstructions-pipinstall" title="Link to this heading"></a></h2>
 <p>Pre-built versions of Exudyn are hosted on <code class="docutils literal notranslate"><span class="pre">pypi.org</span></code>, see the project
 <a class="reference external" href="https://pypi.org/project/exudyn">https://pypi.org/project/exudyn</a>. Install it with</p>
 <ul class="simple">
@@ -171,8 +174,8 @@ is listed in <a class="reference internal" href="../howTo/condaEnvironments.html
 (e.g., from 1.6.119 to 1.6.164); otherwise, pip only updates when a newer minor version appears.</p>
 <p>If something does not work, see the next section; if no pre-built version exists for your system (e.g. a special Linux),
 build from source as described in <a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a>.</p>
-<section id="troubleshooting-pip-install">
-<span id="sec-install-troubleshooting"></span><h3>Troubleshooting pip install<a class="headerlink" href="#troubleshooting-pip-install" title="Link to this heading"></a></h3>
+<section id="sec-install-troubleshooting">
+<span id="troubleshooting-pip-install"></span><h3>Troubleshooting pip install<a class="headerlink" href="#sec-install-troubleshooting" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>pip or pip3</strong>: depending on the installation, the command may read <code class="docutils literal notranslate"><span class="pre">pip3</span></code> instead of <code class="docutils literal notranslate"><span class="pre">pip</span></code>. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn</span></code> is always right: it uses the pip of the Python that runs it.</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn</span></code> fails after the install</strong>: with several environments, the installation went into another Python;
@@ -192,8 +195,8 @@ of the Anaconda Python; a Linux system Python needs the package <code class="doc
 <li><p><strong>Videos from recorded frames</strong> need the program ffmpeg, on every platform: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">ffmpeg</span></code> and
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">ffmpeg-python</span></code> (part of <code class="docutils literal notranslate"><span class="pre">[common]</span></code>), see <a class="reference internal" href="GUI.html#sec-overview-basics-animations"><span class="std std-ref">Storing images and generating animations</span></a>.</p></li>
 </ul>
-<section id="linux-fonts-of-the-dialogs-and-display-scaling">
-<span id="sec-install-ubuntu"></span><h4>Linux: fonts of the dialogs and display scaling<a class="headerlink" href="#linux-fonts-of-the-dialogs-and-display-scaling" title="Link to this heading"></a></h4>
+<section id="sec-install-ubuntu">
+<span id="linux-fonts-of-the-dialogs-and-display-scaling"></span><h4>Linux: fonts of the dialogs and display scaling<a class="headerlink" href="#sec-install-ubuntu" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p><strong>Jagged fonts in the dialogs with conda</strong>: the <code class="docutils literal notranslate"><span class="pre">tk</span></code> package of the Anaconda channel is built without Xft; Exudyn says
 so once when the first dialog opens. The Xft build of conda-forge draws smooth fonts:
@@ -207,8 +210,8 @@ every widget of the dialogs, relative to the scaling of the system; 0 = 1).</p><
 </section>
 </section>
 </section>
-<section id="install-from-a-specific-wheel-ubuntu-and-windows">
-<span id="sec-install-installinstructions-wheel"></span><h2>Install from a specific wheel (Ubuntu and Windows)<a class="headerlink" href="#install-from-a-specific-wheel-ubuntu-and-windows" title="Link to this heading"></a></h2>
+<section id="sec-install-installinstructions-wheel">
+<span id="install-from-a-specific-wheel-ubuntu-and-windows"></span><h2>Install from a specific wheel (Ubuntu and Windows)<a class="headerlink" href="#sec-install-installinstructions-wheel" title="Link to this heading"></a></h2>
 <p>A way to install the Python package Exudyn is to use the so-called ‘wheels’ (file ending <code class="docutils literal notranslate"><span class="pre">.whl</span></code>).
 NOTE that this approach usually is not required; usually, just use the pip installer of the previous section!</p>
 <p>Wheels can be downloaded directly from
@@ -232,8 +235,8 @@ platform, which is the intended outcome rather than a problem to work around.</p
 <p>If no wheel works on your system, build Exudyn for it as described in
 <a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a>.</p>
 </section>
-<section id="build-exudyn-from-source">
-<span id="sec-install-installinstructions-buildfromsource"></span><h2>Build Exudyn from source<a class="headerlink" href="#build-exudyn-from-source" title="Link to this heading"></a></h2>
+<section id="sec-install-installinstructions-buildfromsource">
+<span id="build-exudyn-from-source"></span><h2>Build Exudyn from source<a class="headerlink" href="#sec-install-installinstructions-buildfromsource" title="Link to this heading"></a></h2>
 <p>You need this only in two cases:</p>
 <ul class="simple">
 <li><p>there is <strong>no wheel for your platform</strong> - an unusual Linux, an old macOS, a Raspberry Pi;</p></li>
@@ -251,8 +254,8 @@ pip<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span
 <p>It takes about a minute. On Linux the OpenGL and X11 development packages have to be
 installed first, which is what <a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a> lists.</p>
 </section>
-<section id="uninstall-exudyn">
-<span id="sec-install-installinstructions-uninstall"></span><h2>Uninstall Exudyn<a class="headerlink" href="#uninstall-exudyn" title="Link to this heading"></a></h2>
+<section id="sec-install-installinstructions-uninstall">
+<span id="uninstall-exudyn"></span><h2>Uninstall Exudyn<a class="headerlink" href="#sec-install-installinstructions-uninstall" title="Link to this heading"></a></h2>
 <p>To uninstall Exudyn, run</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">uninstall</span> <span class="pre">exudyn</span></code></p></li>

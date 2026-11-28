@@ -1,0 +1,410 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.systemExport &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: symbolics.solvers" href="symbolics.solvers.html" />
+    <link rel="prev" title="Module: symbolics.systemModel" href="symbolics.systemModel.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.systemExport</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-systemexport-exportsystem">Function: ExportSystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-systemexport-compileexport">Function: CompileExport</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemexport-class-compiledsystem-symbolicsystembase">CLASS CompiledSystem(SymbolicSystemBase) (in module symbolics.systemExport)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.systemExport</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.systemExport.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-systemexport">
+<span id="module-symbolics-systemexport"></span><span id="module-symbolicssystemexport"></span><h1>Module: symbolics.systemExport<a class="headerlink" href="#sec-module-symbolics-systemexport" title="Link to this heading"></a></h1>
+<p>The equations of motion of a SymbolicSystem as code that runs without Exudyn (#3520). ExportSystem - also
+SymbolicSystem.Export - writes them as C++ files: the scalar form of exudyn.symbolics.codeExport (one
+function of all results, a matrix as the values of its pattern), a header with the sizes, the initial
+state, the parameters and the patterns, a description as JSON and, for a system of ODE2 coordinates only, a
+driver integrating it by RK4, and with the Jacobians of the forces the generalized-alpha method; or as
+numpy, the vector code of GetFlatProgram. CompileExport compiles the C++
+by the compiler of setuptools; CompiledSystem loads an export - the compiled library by ctypes, or the numpy
+file - as a SymbolicSystemBase, on which the solvers of exudyn.symbolics.solvers run.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-11-15 (created)</p></li>
+</ul>
+<section id="sec-systemexport-exportsystem">
+<span id="function-exportsystem"></span><h2>Function: ExportSystem<a class="headerlink" href="#sec-systemexport-exportsystem" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L62"><code class="docutils literal notranslate"><span class="pre">ExportSystem(system,</span> <span class="pre">directory,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'Model',</span> <span class="pre">language</span> <span class="pre">=</span> <span class="pre">'C++',</span> <span class="pre">results</span> <span class="pre">=</span> <span class="pre">['ODE2RHS',</span> <span class="pre">'massMatrix'],</span> <span class="pre">jacobians</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">outputs</span> <span class="pre">=</span> <span class="pre">{},</span> <span class="pre">variables</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">parameters</span> <span class="pre">=</span> <span class="pre">'inputs',</span> <span class="pre">driver</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the equations of a SymbolicSystem as files that run without Exudyn (#3520), in the composed form: one function computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with C linkage, of the standard library only -, name.h the sizes, the initial state, the reference coordinates, the parameters, the pattern of each matrix and the declarations; for a system of ODE2 coordinates, with nodes of Euler parameters as its only algebraic equations, and the results ODE2RHS and massMatrix, name.cpp has the explicit steps as well (name_Accelerations, name_Project, name_StepExplicitEuler, name_StepRK4, name_Simulate, the Euler parameters by their constraint on acceleration level and projected after each step, as SolveExplicit), and nameDriver.cpp (driver=True) is a program integrating the system by name_StepRK4 with constant steps. jacobians: the derivatives of ODE2RHS by q and q_t by exudyn.symbolic.Jacobian, a function name_ODE2RHS_q_ODE2RHS_q_t of the same arguments, each Jacobian as the values of its pattern; with both and the explicit steps, name.cpp has the generalized-alpha method too (name_StepGeneralizedAlpha, name_SimulateGeneralizedAlpha, as SolveGeneralizedAlpha, the Euler parameters by their constraint). The template of each function takes any number type, also one of automatic differentiation. outputs: user outputs h(q, q_t, t), a third function name_outputs of the same arguments, each output a number, a vector or a matrix row by row - expressions of the SystemVariables given as variables, or the number of a SensorMarker of the system, converted to the expression of its marker (Position, Velocity, RotationMatrix, AngularVelocity). numpy: name.py with the vector code of GetFlatProgram(format=’numpy’) and the function of the same arguments. Both: name.json, the description that CompiledSystem reads. The function takes q, q_t and t, then z, y (as Equations() has them for the results) and the array p of the parameters, and gives the results in the order asked for, a matrix as the values of its pattern (in C++ arrays after the arguments, in Python returned)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the SymbolicSystem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">directory</span></code>: the directory of the files, created if it does not exist</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the files and the prefix of the names in them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">language</span></code>: ‘C++’ or ‘numpy’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">results</span></code>: the results of SymbolicSystem.Equations() computed by the function, of exportResults</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jacobians</span></code>: the Jacobians written as a second function, of exportJacobians: (‘ODE2RHS’, ‘q’), (‘ODE2RHS’, ‘q_t’); ODE2RHS must be in results</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code>: dict of the names of the outputs (identifiers) and their expressions - exudyn.symbolic Real, Vector or Matrix of variables - or the numbers of SensorMarkers; {}: none</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">variables</span></code>: the exudyn.symbolics.systemModel.SystemVariables of the system that the expressions of outputs are written in; None: new ones, for outputs given by sensors only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code>: ‘inputs’: the named parameters of the system (parameterBindings) are the input p of the function, with their present values in the header; ‘numbers’: their present values are numbers in the code</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">driver</span></code>: True: write the driver nameDriver.cpp (C++, a system with the explicit steps)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict of the paths of the files written: ‘header’, ‘source’, ‘driver’ (C++), ‘python’ (numpy), ‘description’</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compileexport">
+<span id="function-compileexport"></span><h2>Function: CompileExport<a class="headerlink" href="#sec-systemexport-compileexport" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L782"><code class="docutils literal notranslate"><span class="pre">CompileExport(files,</span> <span class="pre">driver</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: compile a C++ export of ExportSystem by the compiler that setuptools finds (MSVC on Windows, gcc or clang elsewhere): the shared library of name.cpp and, if the export has a driver, the program nameDriver, both in the directory of the export; refused with the message of setuptools where no compiler is found. A library that is loaded cannot be written again: compile a changed export under another name or in another directory</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">files</span></code>: the dict returned by ExportSystem (SymbolicSystem.Export), or the path of the .json file of the export</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">driver</span></code>: True: compile the driver too; None: if the export has one</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: files with ‘library’ and, with the driver, ‘program’: the paths of the library and of the program</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-symbolics-systemexport-class-compiledsystem-symbolicsystembase">
+<span id="class-compiledsystem-symbolicsystembase-in-module-symbolics-systemexport"></span><span id="class-compiledsystemsymbolicsystembase-in-module-symbolicssystemexport"></span><h2>CLASS CompiledSystem(SymbolicSystemBase) (in module symbolics.systemExport)<a class="headerlink" href="#sec-module-symbolics-systemexport-class-compiledsystem-symbolicsystembase" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: an export of ExportSystem (SymbolicSystem.Export) as a SymbolicSystemBase (#3520): the C++ export by its compiled library through ctypes, the numpy export by its Python file. The solvers of exudyn.symbolics.solvers and advancedSolvers run on it as on the SymbolicSystem it was exported from. The results are computed by one call for all of them and kept for the next call at the same state. Nodes with Euler parameters have their algebraic equation p^T p - 1 = 0 and its reaction 2 p z here, as in SymbolicSystem; other algebraic equations need the results algebraicEquations and ODE2ReactionForcesLHS in the export</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">files</span></code>: the dict returned by ExportSystem or CompileExport, or the path of the .json file of the export</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">library</span></code>: the path of the compiled library of a C++ export; None: the library of files, or the library of the name of the export in its directory</p></li>
+</ul>
+</li>
+</ul>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-simulate">
+<span id="class-function-simulate"></span><h3>Class function: Simulate<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-simulate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L943"><code class="docutils literal notranslate"><span class="pre">Simulate(self,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the time integration in the compiled code (#3520), with constant step size - one call for all steps, without Python in the loop: the export’s name_Simulate, the steps of explicit Euler or RK44, the Euler parameters as SolveExplicit treats them, for a C++ export with the explicit steps (see ExportSystem); or name_SimulateGeneralizedAlpha, the generalized-alpha method as SolveGeneralizedAlpha computes it on the exported Jacobians, for an export with the jacobians as well</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: exudyn.SimulationSettings, of which timeIntegration.startTime, endTime and numberOfSteps and solution.file.writePeriod are used, for the generalized-alpha method also generalizedAlpha.spectralRadius, useNewmark, newmarkBeta, newmarkGamma, computeInitialAccelerations and newton.relativeTolerance, absoluteTolerance, maxIterations, useModifiedNewton, weightTolerancePerCoordinate; None: the defaults</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solverType</span></code>: exudyn.DynamicSolverType.ExplicitEuler, RK44 or GeneralizedAlpha; None: timeIntegration.solverType</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘time’ (n_out), ‘q’, ‘q_t’ (n_out x nODE2) at the start, at the steps that are multiples of the write period in steps (rounded, at least 1) and at the last step, and ‘steps’; for the generalized-alpha method also ‘q_tt’, ‘z’ (n_out x nAE), ‘newtonIterations’ and ‘jacobianEvaluations’</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-setparametervalues">
+<span id="class-function-setparametervalues"></span><h3>Class function: SetParameterValues<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-setparametervalues" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1038"><code class="docutils literal notranslate"><span class="pre">SetParameterValues(self,</span> <span class="pre">values)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set named parameters of an export with parameters=’inputs’</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">values</span></code>: dict of the names of the parameters and their new values</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-initialstate">
+<span id="class-function-initialstate"></span><h3>Class function: InitialState<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-initialstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1068"><code class="docutils literal notranslate"><span class="pre">InitialState(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (q0, q_t0) of the export</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-initialstateode1">
+<span id="class-function-initialstateode1"></span><h3>Class function: InitialStateODE1<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-initialstateode1" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1073"><code class="docutils literal notranslate"><span class="pre">InitialStateODE1(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: y0 of the export</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-ismassmatrixconstant">
+<span id="class-function-ismassmatrixconstant"></span><h3>Class function: IsMassMatrixConstant<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-ismassmatrixconstant" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1077"><code class="docutils literal notranslate"><span class="pre">IsMassMatrixConstant(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if the exported mass matrix depends on no coordinate, velocity and time</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-ode2rhs">
+<span id="class-function-ode2rhs"></span><h3>Class function: ODE2RHS<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-ode2rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1081"><code class="docutils literal notranslate"><span class="pre">ODE2RHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: f(q, q_t, t, y) of the export</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-massmatrixtriplets">
+<span id="class-function-massmatrixtriplets"></span><h3>Class function: MassMatrixTriplets<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-massmatrixtriplets" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1086"><code class="docutils literal notranslate"><span class="pre">MassMatrixTriplets(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the values of the mass matrix with their rows and columns</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-massmatrix">
+<span id="class-function-massmatrix"></span><h3>Class function: MassMatrix<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-massmatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1092"><code class="docutils literal notranslate"><span class="pre">MassMatrix(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass matrix; sparse=True: a scipy.sparse.csr_matrix</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-outputs">
+<span id="class-function-outputs"></span><h3>Class function: Outputs<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-outputs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1101"><code class="docutils literal notranslate"><span class="pre">Outputs(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the outputs of the export at a state (#3520): dict of their names and values - a float, a vector, or a matrix</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict of the names of the outputs and their values</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-outputsofsolution">
+<span id="class-function-outputsofsolution"></span><h3>Class function: OutputsOfSolution<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-outputsofsolution" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1123"><code class="docutils literal notranslate"><span class="pre">OutputsOfSolution(self,</span> <span class="pre">solution)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the outputs at the rows of a solution of Simulate, SolveExplicit or SolveGeneralizedAlpha: dict of their names and arrays, one row per time (a matrix output row by row)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">solution</span></code>: dict with ‘time’, ‘q’, ‘q_t’</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict of the names of the outputs and arrays (n_out x size)</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-ode2residuallhsjacobian">
+<span id="class-function-ode2residuallhsjacobian"></span><h3>Class function: ODE2ResidualLHSJacobian<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-ode2residuallhsjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1151"><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHSJacobian(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_q_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q_tt</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">epsilon</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Jacobian of the residual, factor_q dr/dq + factor_q_t dr/dq_t + factor_q_tt dr/dq_tt: with the exported Jacobians of ODE2RHS factor_q_tt M - factor_q df/dq - factor_q_t df/dq_t, the derivative of M(q) q_tt by q left out; without them, or with ODE1 coordinates, by central differences as SymbolicSystemBase</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q</span></code>: the factor of dr/dq</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_t</span></code>: the factor of dr/dq_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_tt</span></code>: the factor of dr/dq_tt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sparse</span></code>: True: a scipy.sparse.csr_matrix, else a dense array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">epsilon</span></code>: the step of the differences, without the exported Jacobians</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, if the forces depend on them</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix (nODE2 x nODE2)</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-ode1rhs">
+<span id="class-function-ode1rhs"></span><h3>Class function: ODE1RHS<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-ode1rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1190"><code class="docutils literal notranslate"><span class="pre">ODE1RHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: g(q, q_t, y, t) of the export</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-algebraicequations">
+<span id="class-function-algebraicequations"></span><h3>Class function: AlgebraicEquations<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-algebraicequations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1196"><code class="docutils literal notranslate"><span class="pre">AlgebraicEquations(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: c(q, q_t, y, z, t): the exported equations and p^T p - 1 of the Euler parameters; not on velocity level</p></li>
+</ul>
+</section>
+<section id="sec-systemexport-compiledsystem-symbolicsystembase-ode2reactionforceslhs">
+<span id="class-function-ode2reactionforceslhs"></span><h3>Class function: ODE2ReactionForcesLHS<a class="headerlink" href="#sec-systemexport-compiledsystem-symbolicsystembase-ode2reactionforceslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemExport.py#L1211"><code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: C_q^T z: the exported reaction forces and 2 p z of the Euler parameters</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolics.systemModel.html" class="btn btn-neutral float-left" title="Module: symbolics.systemModel" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolics.solvers.html" class="btn btn-neutral float-right" title="Module: symbolics.solvers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

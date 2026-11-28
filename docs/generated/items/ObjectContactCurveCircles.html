@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectContactCurveCircles &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ObjectContactCurveCircles &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,20 +16,20 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Object (Constraint)" href="objectConstraintIndex.html" />
-    <link rel="prev" title="ObjectContactSphereTriangle" href="ObjectContactSphereTriangle.html" /> 
+    <link rel="next" title="Marker" href="markerIndex.html" />
+    <link rel="prev" title="ObjectJournalBearing" href="ObjectJournalBearing.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -74,18 +76,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="objectConnectorGeneral.html">General info for all connectors</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html">ObjectConnectorCartesianSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamper.html">ObjectConnectorCoordinateSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamperExt.html">ObjectConnectorCoordinateSpringDamperExt</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorGravity.html">ObjectConnectorGravity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html">ObjectConnectorHydraulicActuatorSimple</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorReevingSystemSprings.html">ObjectConnectorReevingSystemSprings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="objectContactGeneral.html">General info for all contacts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
@@ -94,18 +89,30 @@
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactCurveCircles</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -117,6 +124,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -134,7 +142,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,7 +151,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
-          <li class="breadcrumb-item"><a href="objectConnectorIndex.html">Object (Connector)</a></li>
+          <li class="breadcrumb-item"><a href="objectContactIndex.html">Object (Contact)</a></li>
       <li class="breadcrumb-item active">ObjectContactCurveCircles</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/items/ObjectContactCurveCircles.md.txt" rel="nofollow"> View page source</a>
@@ -155,15 +163,15 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="objectcontactcurvecircles">
-<span id="sec-item-objectcontactcurvecircles"></span><h1>ObjectContactCurveCircles<a class="headerlink" href="#objectcontactcurvecircles" title="Link to this heading"></a></h1>
-<p>A contact model between a curve defined by piecewise segments and a set of circles. The 2D curve may corotate in 3D with the underlying marker and also defines the plane of action for the circles. [REQUIRES FURTHER TESTING]</p>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectcontactcurvecircles">
+<span id="objectcontactcurvecircles"></span><h1>ObjectContactCurveCircles<a class="headerlink" href="#sec-item-objectcontactcurvecircles" title="Link to this heading"></a></h1>
+<p>A contact between a planar curve of straight or polynomial segments and a set of circles: the penetration, radial to each circle, is integrated along the curve, or taken at the deepest point of each contact region. The curve moves with marker 0 and defines the plane of action of the circles.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Python names: <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCircles</span></code> or <code class="docutils literal notranslate"><span class="pre">CamFollowerContactPlanar</span></code>, and <code class="docutils literal notranslate"><span class="pre">VCamFollowerContactPlanar</span></code> for its visualization</p></li>
 <li><p>Nodes it takes: <a class="reference internal" href="NodeGenericData.html#sec-item-nodegenericdata"><span class="std std-ref">NodeGenericData</span></a></p></li>
-<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Position</span></code> and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code>: <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a>, <a class="reference internal" href="MarkerNodeRigid.html#sec-item-markernoderigid"><span class="std std-ref">MarkerNodeRigid</span></a>, <a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>, <a class="reference internal" href="MarkerKinematicTreeRigid.html#sec-item-markerkinematictreerigid"><span class="std std-ref">MarkerKinematicTreeRigid</span></a></p></li>
+<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Position</span></code> and <code class="docutils literal notranslate"><span class="pre">Orientation</span></code>: <a class="reference internal" href="MarkerBodyRigid.html#sec-item-markerbodyrigid"><span class="std std-ref">MarkerBodyRigid</span></a>, <a class="reference internal" href="MarkerNodeRigid.html#sec-item-markernoderigid"><span class="std std-ref">MarkerNodeRigid</span></a>, <a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>, <a class="reference internal" href="MarkerSuperElementInterface.html#sec-item-markersuperelementinterface"><span class="std std-ref">MarkerSuperElementInterface</span></a>, <a class="reference internal" href="MarkerKinematicTreeRigid.html#sec-item-markerkinematictreerigid"><span class="std std-ref">MarkerKinematicTreeRigid</span></a>, <a class="reference internal" href="MarkerBodyUser.html#sec-item-markerbodyuser"><span class="std std-ref">MarkerBodyUser</span></a></p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -195,7 +203,7 @@
 <td><p>NodeIndex</p></td>
 <td><p></p></td>
 <td><p>invalid (-1)</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(n_d\)</span>) node number of a NodeGenericData with nDataVariablesPerSegment dataCoordinates per segment, needed for discontinuous iteration; data variables contain values from last PostNewton iteration: data[0+3<em>i] is the circle number, data[1+3</em>i] is the gap, data[2+3*i] is the tangential velocity (and thus contains information if it is stick or slip)</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_d\)</span>) node number of a NodeGenericData with <span class="math notranslate nohighlight">\(2 \cdot\)</span> maximumContactRegions data coordinates per circle, initialized with -1, for the discontinuous iteration: the contact regions <span class="math notranslate nohighlight">\([u_a, u_b]\)</span> of each circle in the curve parameter, <span class="math notranslate nohighlight">\(u_a = -1\)</span> for none, from the last post Newton step</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>circlesRadii</strong></p></td>
 <td><p>NumpyVector</p></td>
@@ -213,7 +221,7 @@
 <td><p>PyMatrixContainer</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\Pm \in \Rcal^{n_s \times n_p}\)</span>) matrix containing coefficients for special polynomial enhancements of the linear segments; each row contains coefficients for polynomials for the according segment, prescribing slopes at beginning and end of segment as well as curvature at beginning and end of segment; slopes and curvatures are defined in a local x/y coordinate system where x is the segment axis (start: x=0; x-axis points towards end point) and the segment normal is in y-direction; MatrixContainer has to be provided in dense mode!</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Pm \in \Rcal^{n_s \times n_p}\)</span>) the normal deflection of the segments, one row per segment: <span class="math notranslate nohighlight">\(n_p = 0\)</span>, straight segments; <span class="math notranslate nohighlight">\(n_p = 2\)</span>, the slopes <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1]\)</span> at the start and the end of the segment, a cubic deflection; <span class="math notranslate nohighlight">\(n_p = 4\)</span>, the slopes and the second derivatives <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1, \beta_0, \beta_1]\)</span>, a quintic deflection; slopes and second derivatives are along the chord, x from the start point to the end point and the deflection towards the exterior (the right of the chord); MatrixContainer has to be provided in dense mode</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>dynamicFriction</strong></p></td>
 <td><p>UReal</p></td>
@@ -231,19 +239,31 @@
 <td><p>Real</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(k_c\)</span>) normal contact stiffness [SI:N/(m*m)]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(k_c\)</span>) normal contact stiffness: per length of the curve [SI:N/(m*m)] for the integral model, of the point [SI:N/m] for the point model</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>contactDamping</strong></p></td>
 <td><p>Real</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(d_c\)</span>) linear normal contact damping [SI:N/(m s)]; this damping is a simplification of real contact dissipation and should be used with care.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(d_c\)</span>) linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see <a class="reference internal" href="objectContactGeneral.html#sec-contact-damping"><span class="std std-ref">Damping and the end of a contact</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>contactModel</strong></p></td>
 <td><p>UInt</p></td>
 <td><p></p></td>
-<td><p>0</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(m_\mathrm{contact}\)</span>) number of contact model: 0) linear model for stiffness and damping, only proportional to penetration; contact force is computed from <span class="math notranslate nohighlight">\(l_\mathrm{seg}\left(p \cdot \cdot k_c + \dot p \cdot d_c \right)\)</span> as long as <span class="math notranslate nohighlight">\(p&gt;0\)</span>; while this is numerically more stable, it gives jumps in forces when sliding over contact geometry 1) contact force proportional to integral over penetration area of circle with segments, giving a smoother contact force when sliding over geometry;</p></td>
+<td><p>1</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(m_\mathrm{contact}\)</span>) the contact model: 1, the integral model, the penetration integrated along the curve, <span class="math notranslate nohighlight">\(\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s\)</span>; 2, the point model, <span class="math notranslate nohighlight">\((k_c \delta + d_c \dot\delta) \ev\)</span> at the deepest point of each contact region; 0 is deprecated and computed as 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>numberOfIntegrationPoints</strong></p></td>
+<td><p>UInt</p></td>
+<td><p></p></td>
+<td><p>4</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_g\)</span>) the Gauss points of the integral model per contact region and segment, 1 to 5</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>maximumContactRegions</strong></p></td>
+<td><p>UInt</p></td>
+<td><p></p></td>
+<td><p>2</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_R\)</span>) the contact regions kept per circle in the data coordinates; a roller in a seat has one, a roller touching both flanks of a tooth gap two; if a circle has more, the deepest are kept, with a warning</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>activeConnector</strong></p></td>
 <td><p>Bool</p></td>
@@ -251,29 +271,17 @@
 <td><p>True</p></td>
 <td><p>flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>gapPerSegment</strong></p></td>
+<tr class="row-even"><td><p><strong>circlesForceLocal</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>temporary vector for computed gap</p></td>
+<td><p>temporary vector: the contact force on each circle in the frame of marker 0</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>gapPerSegment_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>circlesTorqueLocal</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>temporary vector for computed gap velocity</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>segmentsForceLocalX</strong></p></td>
-<td><p>NumpyVector</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>temporary vector for contact force per segment in local X-direction</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>segmentsForceLocalY</strong></p></td>
-<td><p>NumpyVector</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>temporary vector for contact force per segment in local Y-direction</p></td>
+<td><p>temporary vector: the friction torque on each circle</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectContactCurveCircles</p></td>
@@ -301,7 +309,7 @@
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>True</p></td>
-<td><p>set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and circleTiling/2 for tiling of non-straight segments</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and contact.tilingCurves for the curved segments</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>color</strong></p></td>
 <td><p>Float4</p></td>
@@ -314,8 +322,8 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectConnectorGeneral.html#sec-drawing-objectsconnector"><span class="std std-ref">all connectors</span></a>; with <code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code>, the curve as lines with points at its segments, and the circles of the markers with <code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code> segments.</p>
-<p>Settings beyond those of all connectors: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactPointsDefaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.tilingCurves</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.sphereTiling</span></code></span></a>.</p>
+<p>Drawn as <a class="reference internal" href="objectContactGeneral.html#sec-drawing-objectscontact"><span class="std std-ref">all contacts</span></a>; with <code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code>, the curve as lines with points at its segments, and the circles of the markers with <code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code> segments.</p>
+<p>Settings beyond those of all contacts: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactPointsDefaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.tilingCurves</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.sphereTiling</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -330,22 +338,29 @@
 <tbody>
 <tr class="row-even"><td><p>DisplacementLocal</p></td>
 <td><p><span class="math notranslate nohighlight">\([g_0,\,g_1,\,\ldots]\tp\)</span></p></td>
-<td><p>per segment, the gap of the circle closest to it (&lt; 0: penetration), from the current configuration; the largest float if there is no circle</p></td>
+<td><p>per circle, its smallest gap to the curve (&lt; 0: penetration), from the current configuration, also without contact</p></td>
 </tr>
 <tr class="row-odd"><td><p>VelocityLocal</p></td>
 <td><p><span class="math notranslate nohighlight">\([\dot g_0,\,\dot g_1,\,\ldots]\tp\)</span></p></td>
-<td><p>per segment, the normal relative velocity of that circle</p></td>
+<td><p>per circle, the rate of that gap</p></td>
 </tr>
 <tr class="row-even"><td><p>ForceLocal</p></td>
 <td><p><span class="math notranslate nohighlight">\([f_{x,0},\,f_{y,0},\,f_{x,1},\,\ldots]\tp\)</span></p></td>
-<td><p>per segment, the contact force - normal and friction - on the circle in contact with it, in the frame of marker m0, with the contact states of the data node; zero without contact</p></td>
+<td><p>per circle, the contact force - normal and friction - on it, in the frame of marker m0, on the contact regions of the data node; zero without contact</p></td>
+</tr>
+<tr class="row-odd"><td><p>Force</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\fv}\)</span></p></td>
+<td><p>the sum of the contact forces on the curve body (marker m0), in global coordinates - the load on a sprocket or a cam</p></td>
+</tr>
+<tr class="row-even"><td><p>Torque</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\mv}\)</span></p></td>
+<td><p>the torque of the contact forces on the curve body about the origin of marker m0, in global coordinates</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="detailed-description">
-<span id="description-objectcontactcurvecircles"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
-<p><strong>Further testing is required</strong>, as the class description says.</p>
+<section id="description-objectcontactcurvecircles">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectcontactcurvecircles" title="Link to this heading"></a></h2>
 <section id="definition-of-quantities">
 <h3>Definition of quantities<a class="headerlink" href="#definition-of-quantities" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
@@ -362,69 +377,115 @@
 </tr>
 <tr class="row-odd"><td><p>circle markers</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{0}{\pv}_{c_i}\)</span></p></td>
-<td><p>centers of the <span class="math notranslate nohighlight">\(n_c\)</span> circles with radii <code class="docutils literal notranslate"><span class="pre">circlesRadii</span></code></p></td>
+<td><p>centers of the <span class="math notranslate nohighlight">\(n_c\)</span> circles with radii <span class="math notranslate nohighlight">\(R_i\)</span> = <code class="docutils literal notranslate"><span class="pre">circlesRadii</span></code>, in the frame of m0 <span class="math notranslate nohighlight">\(\pv_{c_i}\)</span></p></td>
 </tr>
-<tr class="row-even"><td><p>segments</p></td>
-<td><p><span class="math notranslate nohighlight">\(\Dm\)</span></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">segmentsData</span></code>: one straight segment per row, two planar points in the curve frame</p></td>
+<tr class="row-even"><td><p>segment <span class="math notranslate nohighlight">\(j\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{0,j}\)</span>, <span class="math notranslate nohighlight">\(\pv_{1,j}\)</span></p></td>
+<td><p>a row of <code class="docutils literal notranslate"><span class="pre">segmentsData</span></code>: the chord of the segment, of length <span class="math notranslate nohighlight">\(c_j\)</span>, with the tangent <span class="math notranslate nohighlight">\(\tv_j\)</span> and the normal <span class="math notranslate nohighlight">\(\nv_j\)</span> to the exterior, on the right of <span class="math notranslate nohighlight">\(\pv_{0,j} \to \pv_{1,j}\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>polynomials</p></td>
-<td><p><span class="math notranslate nohighlight">\(\Pm\)</span></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">polynomialData</span></code>: optional coefficients that bend each segment in the drawing only; the contact does not use them, it uses the straight segments</p></td>
+<tr class="row-odd"><td><p>deflection</p></td>
+<td><p><span class="math notranslate nohighlight">\(w_j(\xi)\)</span></p></td>
+<td><p>the normal deflection of segment <span class="math notranslate nohighlight">\(j\)</span> along its chord, <span class="math notranslate nohighlight">\(\xi \in [0,1]\)</span>, from the row of <code class="docutils literal notranslate"><span class="pre">polynomialData</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>data coordinates</p></td>
+<tr class="row-even"><td><p>curve point</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv_j(\xi)\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv_j(\xi) = \pv_{0,j} + c_j \xi \tv_j + w_j(\xi) \nv_j\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>curve parameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(u\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(u = j + \xi\)</span> on segment <span class="math notranslate nohighlight">\(j\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>contact region</p></td>
+<td><p><span class="math notranslate nohighlight">\([u_a, u_b]\)</span></p></td>
+<td><p>a connected part of the curve inside circle <span class="math notranslate nohighlight">\(i\)</span>, which may extend over connected segments</p></td>
+</tr>
+<tr class="row-odd"><td><p>data coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(\xv\)</span></p></td>
-<td><p>per segment, the state of the last post Newton step</p></td>
+<td><p>per circle, <code class="docutils literal notranslate"><span class="pre">maximumContactRegions</span></code> regions <span class="math notranslate nohighlight">\([u_a, u_b]\)</span>, <span class="math notranslate nohighlight">\(u_a = -1\)</span> for none</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="geometric-relations">
-<h3>Geometric relations<a class="headerlink" href="#geometric-relations" title="Link to this heading"></a></h3>
-<p>The circle centers are transformed into the frame of the curve and projected into its plane. For each
-segment and each circle, the gap is the distance of the circle center from the segment minus the
-radius; a segment takes the circle with the largest penetration. The penetration is integrated along
-the part of the segment in contact, so that the contact stiffness does not depend on how finely the
-curve is divided.</p>
-</section>
-<section id="connector-forces">
-<h3>Connector forces<a class="headerlink" href="#connector-forces" title="Link to this heading"></a></h3>
-<p>Per segment in contact, the normal force follows from <code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">contactDamping</span></code> and the
-integrated penetration, as <code class="docutils literal notranslate"><span class="pre">contactModel</span></code> selects; it acts in the plane of the curve on the circle
-center and, with opposite sign, on marker 0 with the torque of its lever arm. A segment must be short
-enough that only one circle touches it at a time, which the connector warns about.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> <span class="math notranslate nohighlight">\(\mu_d &gt; 0\)</span>, a friction force acts in the tangential direction <span class="math notranslate nohighlight">\(\tv\)</span> of the contact,
-against the tangential relative velocity <span class="math notranslate nohighlight">\(v_t\)</span> of the circle center against the curve,</p>
+<section id="geometry">
+<h3>Geometry<a class="headerlink" href="#geometry" title="Link to this heading"></a></h3>
+<p>A segment is straight without <code class="docutils literal notranslate"><span class="pre">polynomialData</span></code>. With 2 columns <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1]\)</span>, the deflection is the cubic
+Hermite polynomial with <span class="math notranslate nohighlight">\(w(0) = w(1) = 0\)</span> and the slopes <span class="math notranslate nohighlight">\(w'(0) = \alpha_0\)</span>, <span class="math notranslate nohighlight">\(w'(c_j) = \alpha_1\)</span> along the chord;
+with 4 columns <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1, \beta_0, \beta_1]\)</span>, it is the quintic one with, in addition, the second
+derivatives <span class="math notranslate nohighlight">\(w''(0) = \beta_0\)</span>, <span class="math notranslate nohighlight">\(w''(c_j) = \beta_1\)</span> - for small slopes the curvatures at the ends. A curve is
+<span class="math notranslate nohighlight">\(C^1\)</span> where the slopes of adjacent segments agree, and nearly <span class="math notranslate nohighlight">\(C^2\)</span> with the quintic deflection.</p>
+<p>A point of the curve is inside circle <span class="math notranslate nohighlight">\(i\)</span> where <span class="math notranslate nohighlight">\(|\rv_j(\xi) - \pv_{c_i}| &lt; R_i\)</span>. The ends of the intervals of
+<span class="math notranslate nohighlight">\(\xi\)</span> inside the circle are the roots of <span class="math notranslate nohighlight">\(|\rv_j(\xi) - \pv_{c_i}|^2 - R_i^2\)</span>, a polynomial in <span class="math notranslate nohighlight">\(\xi\)</span>; intervals of
+connected segments that meet form one contact region. The penetration of a curve point and its direction, which
+pushes the circle out, are</p>
 <div class="math notranslate nohighlight">
-\[
-f_t = -\mu_d\, |f_N|\, \frac{v_t}{v_{reg}} \;\; \mathrm{for} \;\; |v_t| &lt; v_{reg}, \quad
-f_t = -\mu_d\, |f_N|\, \mathrm{sign}(v_t) \;\; \mathrm{otherwise},
-\]</div>
-<p>with <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(v_{reg}\)</span> (0: no regularization); there is no sticking state.</p>
+\[\delta = R_i - |\rv - \pv_{c_i}|, \quad \ev = \frac{\pv_{c_i} - \rv}{|\pv_{c_i} - \rv|},\]</div>
+<p>and <span class="math notranslate nohighlight">\(\dot \delta = -\ev\tp (\vv_{c_i} - \vv_r)\)</span> with the velocity <span class="math notranslate nohighlight">\(\vv_r\)</span> of the curve point, which moves with m0.</p>
+</section>
+<section id="contact-forces">
+<h3>Contact forces<a class="headerlink" href="#contact-forces" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">contactModel</span></code> 1 (the integral model), the force on circle <span class="math notranslate nohighlight">\(i\)</span> is the integral over its contact regions,</p>
+<div class="math notranslate nohighlight">
+\[\fv_i = \int (k_c\,\delta + d_c\,\dot\delta)\, \ev\, \mathrm{d}s ,\]</div>
+<p>the force of a bedding of springs along the curve, of the potential <span class="math notranslate nohighlight">\(\frac{k_c}{2}\int \delta^2\, \mathrm{d}s\)</span>; it
+is integrated by Gauss points, <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> per region and segment. The force rises from zero when
+contact starts, as <span class="math notranslate nohighlight">\(\delta\)</span> vanishes at the ends of a region, and a roller in a seat of a slightly larger radius
+gets the force of the arc it touches. With <code class="docutils literal notranslate"><span class="pre">contactModel</span></code> 2 (the point model), each contact region gives the force
+<span class="math notranslate nohighlight">\((k_c\,\delta + d_c\,\dot\delta)\, \ev\)</span> at its deepest point. <code class="docutils literal notranslate"><span class="pre">contactModel</span></code> 0 is deprecated and computed as 1.
+The damping does not pull: the pressure <span class="math notranslate nohighlight">\(k_c\,\delta + d_c\,\dot\delta\)</span> is at least 0.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> <span class="math notranslate nohighlight">\(\mu_d &gt; 0\)</span>, a friction force acts at the same points in the tangential direction
+<span class="math notranslate nohighlight">\(\tv_c = [-e_y,\, e_x]\tp\)</span>, against the tangential velocity <span class="math notranslate nohighlight">\(v_t\)</span> of the surface point <span class="math notranslate nohighlight">\(\pv_{c_i} - R_i \ev\)</span> of the
+circle, which includes the rotation of the circle body, relative to the curve point,</p>
+<div class="math notranslate nohighlight">
+\[f_t = -\mu_d\, |f_N|\, \frac{v_t}{v_{reg}} \;\; \mathrm{for} \;\; |v_t| &lt; v_{reg}, \quad
+f_t = -\mu_d\, |f_N|\, \mathrm{sign}(v_t) \;\; \mathrm{otherwise},\]</div>
+<p>with <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(v_{reg}\)</span> (0: no regularization); there is no sticking state. The friction force
+gives a torque on the circle body. The opposite forces act on the curve body at the curve points, with their torque
+about the origin of m0.</p>
+</section>
+<section id="the-contact-state">
+<h3>The contact state<a class="headerlink" href="#the-contact-state" title="Link to this heading"></a></h3>
+<p>The contact regions are kept in the data coordinates during the Newton iteration of a step, as a contact found
+anew in every iteration lets Newton alternate between the soft state without and the stiff state with contact.
+During the iteration, the forces are integrated over the kept regions with <span class="math notranslate nohighlight">\(\delta\)</span> of either sign, so a circle
+that leaves the curve in an iteration is pulled with the same stiffness. After the Newton iteration, the regions of
+the current configuration replace them, and the change of the contact forces this makes is the error of the
+discontinuous iteration, which is repeated while it is larger than <code class="docutils literal notranslate"><span class="pre">discontinuous.iterationTolerance</span></code>. The data
+node is a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> with <span class="math notranslate nohighlight">\(2 \cdot\)</span> <code class="docutils literal notranslate"><span class="pre">maximumContactRegions</span></code> coordinates per circle, initialized with -1. The
+explicit solvers do not update the state.</p>
+</section>
+<section id="the-jacobian">
+<h3>The Jacobian<a class="headerlink" href="#the-jacobian" title="Link to this heading"></a></h3>
+<p>The Jacobian is analytic. The forces of each circle on its kept regions are differentiated, by automatic
+differentiation, by the position and the velocity of its center, the angular velocity of its body and the motion
+of m0, and brought to the coordinates by the Jacobians of the markers, with the turning of the frame of m0 and the
+derivatives of the marker Jacobians; only the circles with a contact region contribute. In the point model the
+deepest point moves along the curve with the circle, by the curvature of the curve there. Where a marker lacks the
+derivative of its Jacobian or of its velocity, the item is differentiated numerically.</p>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-objectcontactcurvecircles"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-objectcontactcurvecircles">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectcontactcurvecircles" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a planar body with a circle of radius 0.1 resting on a curve of line segments (the ground line y=0)</span>
 <span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeRigidBody2D</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.1</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">body</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectRigidBody2D</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">inertia</span><span class="o">=</span><span class="mf">0.01</span><span class="p">))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadForceVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">body</span><span class="p">)),</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">mCurve</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">mCircle</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
-<span class="n">segments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span> <span class="c1">#one segment [x0,y0, x1,y1]; the contact side is to the left of 1-&gt;0</span>
-<span class="n">nData</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericData</span><span class="p">(</span><span class="n">numberOfDataCoordinates</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span> <span class="c1">#one segment [x0,y0, x1,y1]; the contact side (y &gt; 0) is on the right of p0 -&gt; p1</span>
+<span class="c1">#the contact regions of the circle: 2 regions of 2 values each, -1: no contact</span>
+<span class="n">nData</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericData</span><span class="p">(</span><span class="n">numberOfDataCoordinates</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="mi">4</span><span class="p">))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectContactCurveCircles</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mCurve</span><span class="p">,</span> <span class="n">mCircle</span><span class="p">],</span> <span class="n">nodeNumber</span><span class="o">=</span><span class="n">nData</span><span class="p">,</span> <span class="n">circlesRadii</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">],</span>
                                         <span class="n">segmentsData</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">MatrixContainer</span><span class="p">(</span><span class="n">segments</span><span class="p">),</span>
-                                        <span class="n">contactStiffness</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span> <span class="n">contactDamping</span><span class="o">=</span><span class="mi">100</span><span class="p">))</span>
+                                        <span class="n">contactStiffness</span><span class="o">=</span><span class="mf">1e6</span><span class="p">,</span> <span class="n">contactDamping</span><span class="o">=</span><span class="mf">1e3</span><span class="p">))</span>
 
 <span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
 
-<span class="c1">#at rest: 0.1 - F/k</span>
-<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="c1">#0.099</span>
+<span class="c1">#at rest: the penetration delta of the circle with k*int(delta)ds = 10, about (4/3)*sqrt(2*R)*k*delta^1.5</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="c1">#0.0993</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py"><code class="docutils literal notranslate"><span class="pre">camFollowerExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py"><code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurvePolynomial.py"><code class="docutils literal notranslate"><span class="pre">contactCurvePolynomial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurveWithLongCurve.py"><code class="docutils literal notranslate"><span class="pre">contactCurveWithLongCurve.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCirclesFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCirclesFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveExample.py"><code class="docutils literal notranslate"><span class="pre">contactCurveExample.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py"><code class="docutils literal notranslate"><span class="pre">camFollowerExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurvePolynomial.py"><code class="docutils literal notranslate"><span class="pre">contactCurvePolynomial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurveWithLongCurve.py"><code class="docutils literal notranslate"><span class="pre">contactCurveWithLongCurve.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCirclesFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCirclesFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCirclesMarkersTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCirclesMarkersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCirclesModelsTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCirclesModelsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveExample.py"><code class="docutils literal notranslate"><span class="pre">contactCurveExample.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainPolygonEffectTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -432,8 +493,8 @@ f_t = -\mu_d\, |f_N|\, \mathrm{sign}(v_t) \;\; \mathrm{otherwise},
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectContactSphereTriangle.html" class="btn btn-neutral float-left" title="ObjectContactSphereTriangle" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="objectConstraintIndex.html" class="btn btn-neutral float-right" title="Object (Constraint)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectJournalBearing.html" class="btn btn-neutral float-left" title="ObjectJournalBearing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="markerIndex.html" class="btn btn-neutral float-right" title="Marker" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

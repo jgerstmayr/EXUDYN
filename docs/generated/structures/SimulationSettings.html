@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimulationSettings &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>SimulationSettings &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,25 +61,25 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="structuresIndex.html">Structures and Settings</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">SimulationSettings</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#simulation-settings">Simulation settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-simulationsettingsmain">Simulation settings</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="VisualizationSettings.html">VisualizationSettings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CSolverStructures.html">CSolverStructures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSolver.html">MainSolver</a></li>
-<li class="toctree-l2"><a class="reference internal" href="PyStructuralElementsDataStructures.html">PyStructuralElementsDataStructures</a></li>
-<li class="toctree-l2"><a class="reference internal" href="BeamSectionGeometry.html">BeamSectionGeometry</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
@@ -92,6 +92,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -109,7 +110,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -131,11 +132,11 @@
   <!-- GENERATED by tools/generators/structureDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="simulationsettings">
 <h1>SimulationSettings<a class="headerlink" href="#simulationsettings" title="Link to this heading"></a></h1>
-<section id="simulation-settings">
-<span id="sec-simulationsettingsmain"></span><h2>Simulation settings<a class="headerlink" href="#simulation-settings" title="Link to this heading"></a></h2>
+<section id="sec-simulationsettingsmain">
+<span id="simulation-settings"></span><h2>Simulation settings<a class="headerlink" href="#sec-simulationsettingsmain" title="Link to this heading"></a></h2>
 <p>This section includes hierarchical structures for simulation settings, e.g., time integration, static solver, Newton iteration and solution file export.</p>
-<section id="solutionfileexportsettings">
-<span id="sec-solutionfileexportsettings"></span><h3>SolutionFileExportSettings<a class="headerlink" href="#solutionfileexportsettings" title="Link to this heading"></a></h3>
+<section id="sec-solutionfileexportsettings">
+<span id="solutionfileexportsettings"></span><h3>SolutionFileExportSettings<a class="headerlink" href="#sec-solutionfileexportsettings" title="Link to this heading"></a></h3>
 <p>The quantities written into the coordinates solution file in addition to the coordinates.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export</span></code>.</p>
 <p>SolutionFileExportSettings has the following items:</p>
@@ -176,8 +177,8 @@
 </tbody>
 </table>
 </section>
-<section id="solutionfilesettings">
-<span id="sec-solutionfilesettings"></span><h3>SolutionFileSettings<a class="headerlink" href="#solutionfilesettings" title="Link to this heading"></a></h3>
+<section id="sec-solutionfilesettings">
+<span id="solutionfilesettings"></span><h3>SolutionFileSettings<a class="headerlink" href="#sec-solutionfilesettings" title="Link to this heading"></a></h3>
 <p>The coordinates solution file: all coordinates of the system versus time, read by the SolutionViewer and exudyn.utilities.LoadSolutionFile.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file</span></code>.</p>
 <p>SolutionFileSettings has the following items:</p>
@@ -243,13 +244,13 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writePeriod</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0.01</p></td>
-<td><p>time span (period), determines how often the solution file is written during a simulation</p></td>
+<td><p>time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end: the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="solutionsensorssettings">
-<span id="sec-solutionsensorssettings"></span><h3>SolutionSensorsSettings<a class="headerlink" href="#solutionsensorssettings" title="Link to this heading"></a></h3>
+<section id="sec-solutionsensorssettings">
+<span id="solutionsensorssettings"></span><h3>SolutionSensorsSettings<a class="headerlink" href="#sec-solutionsensorssettings" title="Link to this heading"></a></h3>
 <p>Storing and writing of the sensors.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors</span></code>.</p>
 <p>SolutionSensorsSettings has the following items:</p>
@@ -285,13 +286,13 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writePeriod</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0.01</p></td>
-<td><p>time span (period), determines how often the sensor output is written to file or internal storage during a simulation</p></td>
+<td><p>time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod; 0 writes every step</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="solutionrestartsettings">
-<span id="sec-solutionrestartsettings"></span><h3>SolutionRestartSettings<a class="headerlink" href="#solutionrestartsettings" title="Link to this heading"></a></h3>
+<section id="sec-solutionrestartsettings">
+<span id="solutionrestartsettings"></span><h3>SolutionRestartSettings<a class="headerlink" href="#sec-solutionrestartsettings" title="Link to this heading"></a></h3>
 <p>The restart file of a dynamic simulation: its state - time, coordinates, velocities, accelerations, the algorithmic accelerations of the generalized-alpha method, the step size and the sizes of the output files - written every writePeriod and at the end, from which the same script continues with continueIfAvailable; for a job that is stopped (e.g. by exudyn.special.solver.timeout or on a cluster) and started again unchanged. The model itself, its user functions and their Python state come from the script; the static solver writes no restart file.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart</span></code>.</p>
 <p>SolutionRestartSettings has the following items:</p>
@@ -327,8 +328,8 @@
 </tbody>
 </table>
 </section>
-<section id="solutionsettings">
-<span id="sec-solutionsettings"></span><h3>SolutionSettings<a class="headerlink" href="#solutionsettings" title="Link to this heading"></a></h3>
+<section id="sec-solutionsettings">
+<span id="solutionsettings"></span><h3>SolutionSettings<a class="headerlink" href="#sec-solutionsettings" title="Link to this heading"></a></h3>
 <p>General settings for exporting the solution (results) of a simulation: the solution file, the sensors and the restart file.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution</span></code>.</p>
 <p>SolutionSettings has the following items:</p>
@@ -361,33 +362,43 @@
 <td><p>False</p></td>
 <td><p>flush file buffers after every period written (solution file and sensor files); if set False, the output is written through a buffer, which is highly efficient, but during simulation, files may be always in an incomplete state; if set True, this may add a large amount of CPU time as the process waits until files are really written to hard disc (especially for simulation of small scale systems, writing 10.000s of time steps; at least 5us per step/file, depending on hardware)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">precision</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">internalSizeLimit</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>50.</p></td>
+<td><p>the memory in MB that storeInternal may use; at the limit the rows stored are kept, further rows are not stored, and a warning is printed once; 0: no limit</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">precision</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>10</p></td>
 <td><p>precision for floating point numbers written to the solution and sensor files; the precision of the output to the console is consolePrecision</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">recordImagesInterval</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">recordImagesInterval</span></code></p></td>
 <td><p>Real</p></td>
 <td><p>-1.</p></td>
 <td><p>record frames of the main view in the renderer (images) during solving: amount of time to wait until next image (frame) is recorded; set recordImages = -1. if no images shall be recorded; set, e.g., recordImages = 0.01 to record an image every 10 milliseconds (requires that the time steps / load steps are sufficiently small!); for file names, etc., see VisualizationSettings.exportImages; note that only the main view (0) can be saved in this way, while for multiple views, you have to aquire data via renderer.RedrawAndGetImage()</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solverInformationFileName</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solverInformationFileName</span></code></p></td>
 <td><p>FileName</p></td>
 <td><p>‘solution/solverInformation.txt’</p></td>
 <td><p>filename and (relative) path of text file showing detailed information during solving; detail level according to yourSolver.verboseModeFile; if file.append is true, the information is appended in every solution step; directory will be created if it does not exist; character encoding of string is up to your filesystem, but for compatibility, it is recommended to use letters, numbers and ‘_’ only</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">storeInternal</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>flag (true/false); if true, the coordinates are kept in memory at the output times of file.writePeriod, with the quantities of file.export, independently of file.write; mbs.GetSolutionData() returns them and the SolutionViewer shows them without a file; with file.append the rows of the previous runs are kept, else a solver clears them when it starts; a static solver stores its load steps</p></td>
+</tr>
 </tbody>
 </table>
 </section>
-<section id="solutionsettingsdeprecated">
-<span id="sec-solutionsettingsdeprecated"></span><h3>SolutionSettingsDeprecated<a class="headerlink" href="#solutionsettingsdeprecated" title="Link to this heading"></a></h3>
+<section id="sec-solutionsettingsdeprecated">
+<span id="solutionsettingsdeprecated"></span><h3>SolutionSettingsDeprecated<a class="headerlink" href="#sec-solutionsettingsdeprecated" title="Link to this heading"></a></h3>
 <p>The settings of the solution as they were named up to Exudyn 1.11: each forwards to its place in simulationSettings.solution, with a DeprecationWarning.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings</span></code>.</p>
 <p>SolutionSettingsDeprecated has the following items:</p>
 <p><em>(none: this structure has no items in the Python interface. A deprecated item keeps working and is described where it moved to.)</em></p>
 </section>
-<section id="numericaldifferentiationsettings">
-<span id="sec-numericaldifferentiationsettings"></span><h3>NumericalDifferentiationSettings<a class="headerlink" href="#numericaldifferentiationsettings" title="Link to this heading"></a></h3>
+<section id="sec-numericaldifferentiationsettings">
+<span id="numericaldifferentiationsettings"></span><h3>NumericalDifferentiationSettings<a class="headerlink" href="#sec-numericaldifferentiationsettings" title="Link to this heading"></a></h3>
 <p>Settings for numerical differentiation of a function (needed for computation of numerical jacobian e.g. in implizit integration).</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation</span></code>.</p>
 <p>NumericalDifferentiationSettings has the following items:</p>
@@ -405,25 +416,15 @@
 <td><p>False</p></td>
 <td><p>True: for the size estimation of the differentiation parameter, the reference coordinate <span class="math notranslate nohighlight">\(q^{Ref}_i\)</span> is added to <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates –&gt; see; False: only the current coordinate is used for size estimation of the differentiation parameter</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">doSystemWideDifferentiation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">constraintReactionDerivative</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>True: system wide differentiation (e.g. all <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations w.r.t. all <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates); False: only local (object) differentiation</p></td>
+<td><p>True: the derivative of the reaction forces <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp \tlambda\)</span> of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forAE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">doSystemWideDifferentiation</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>flag (true/false); false = perform direct computation of jacobian for algebraic equations (AE), true = use numerical differentiation; as there must always exist an analytical implemented jacobian for AE, ‘true’ should only be used for verification</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">forODE2</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>flag (true/false); false = perform direct computation (e.g., using autodiff) of jacobian for ODE2 equations, true = use numerical differentiation; numerical differentiation is less efficient and may lead to numerical problems, but may smoothen problems of analytical derivatives; sometimes the analytical derivative may neglect terms</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forODE2Connectors</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>flag (true/false); false: if also forODE2==false, perform direct computation of jacobian for ODE2 terms for connectors; else: use numerical differentiation; NOTE: THIS FLAG IS FOR DEVELOPMENT AND WILL BE ERASED IN FUTURE</p></td>
+<td><p>True: the whole Jacobian by numerical differentiation - the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a>, <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">jacobianConnectorDerivative</span></code></p></td>
 <td><p>bool</p></td>
@@ -443,8 +444,8 @@
 </tbody>
 </table>
 </section>
-<section id="discontinuoussettings">
-<span id="sec-discontinuoussettings"></span><h3>DiscontinuousSettings<a class="headerlink" href="#discontinuoussettings" title="Link to this heading"></a></h3>
+<section id="sec-discontinuoussettings">
+<span id="discontinuoussettings"></span><h3>DiscontinuousSettings<a class="headerlink" href="#sec-discontinuoussettings" title="Link to this heading"></a></h3>
 <p>Settings for discontinuous iterations, as in contact, friction, plasticity and general switching phenomena.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.discontinuous</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.discontinuous</span></code>.</p>
 <p>DiscontinuousSettings has the following items:</p>
@@ -472,7 +473,12 @@
 <td><p>5</p></td>
 <td><p>maximum number of discontinuous (post Newton) iterations</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useRecommendedStepSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">updateJacobianAfterSwitch</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useRecommendedStepSize</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>some objects (contact-related) provide a recommendedStepSize; if True, this recommendation is used, but may lead to very small step sizes and solver could fail if restrictions are too hard; set to False to ignore this recommendation</p></td>
@@ -480,8 +486,8 @@
 </tbody>
 </table>
 </section>
-<section id="newtonsettings">
-<span id="sec-newtonsettings"></span><h3>NewtonSettings<a class="headerlink" href="#newtonsettings" title="Link to this heading"></a></h3>
+<section id="sec-newtonsettings">
+<span id="newtonsettings"></span><h3>NewtonSettings<a class="headerlink" href="#sec-newtonsettings" title="Link to this heading"></a></h3>
 <p>Settings for Newton method used in static or dynamic simulation.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton</span></code>, <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton</span></code>.</p>
 <p>NewtonSettings has the following items:</p>
@@ -554,6 +560,16 @@
 <td><p>0</p></td>
 <td><p>0 … use residual for computation of error (standard); 1 … use <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> and <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> newton increment for error (set relTol and absTol to same values!) ==&gt; may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">roundOffFactor</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>10.</p></td>
+<td><p>a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> and <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stagnationContraction</span></code></p></td>
+<td><p>PReal</p></td>
+<td><p>0.5</p></td>
+<td><p>the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useModifiedNewton</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
@@ -567,8 +583,8 @@
 </tbody>
 </table>
 </section>
-<section id="generalizedalphasettings">
-<span id="sec-generalizedalphasettings"></span><h3>GeneralizedAlphaSettings<a class="headerlink" href="#generalizedalphasettings" title="Link to this heading"></a></h3>
+<section id="sec-generalizedalphasettings">
+<span id="generalizedalphasettings"></span><h3>GeneralizedAlphaSettings<a class="headerlink" href="#sec-generalizedalphasettings" title="Link to this heading"></a></h3>
 <p>Settings for generalized-alpha, implicit trapezoidal or Newmark time integration methods.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.generalizedAlpha</span></code>.</p>
 <p>GeneralizedAlphaSettings has the following items:</p>
@@ -581,30 +597,60 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checkConstraintDrift</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see <a class="reference internal" href="../../manual/solver.html#sec-solver-constraintdrift"><span class="std std-ref">Drift of the constraints</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checkInitialConstraints</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see <a class="reference internal" href="../../manual/solver.html#sec-solver-initialconstraints"><span class="std std-ref">Consistent initial conditions</span></a></p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">computeInitialAccelerations</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: compute initial accelerations from system EOM in acceleration form; NOTE that initial accelerations that are following from user functions in constraints are not considered for now! False: use zero accelerations</p></td>
+<td><p>True: compute initial accelerations from system EOM in acceleration form, with the derivatives of the constraints by the time, e.g. of their user functions; False: use zero accelerations</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lieGroupAddTangentOperator</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">constraintDriftCheckPeriod</span></code></p></td>
+<td><p>PInt</p></td>
+<td><p>20</p></td>
+<td><p>the number of steps between two checks of checkConstraintDrift</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">constraintDriftTolerance</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>1e-5</p></td>
+<td><p>the largest drift of the position-level constraints that checkConstraintDrift accepts, in the units of the constraint equations (m for a position, rad for an angle); a warning comes at 0.001 of it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialConstraintsTolerance</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>1e-8</p></td>
+<td><p>the tolerance of checkInitialConstraints and projectInitialVelocities, relative to 1 plus the largest initial coordinate (positions) or initial velocity coordinate (velocities)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lieGroupAddTangentOperator</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: for Lie group nodes, in case that lieGroupSimplifiedKinematicRelations=True, the integrator adds the tangent operator for stiffness and constraint matrices, for improved Newton convergence; not available for sparse matrix mode (EigenSparse)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lieGroupSimplifiedKinematicRelations</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lieGroupSimplifiedKinematicRelations</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: for Lie group nodes, the integrator uses the original kinematic relations of the Bruls and Cardona 2010 paper; False (recommended): higher accuracy as proposed in paper by Holzinger, Arnold, Gerstmayr, sigma-modified Lie group generalized alpha methods for constrained multibody systems, 2025 (to be sumitted)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">newmarkBeta</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">newmarkBeta</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0.25</p></td>
 <td><p>value beta for Newmark method; default value beta = <span class="math notranslate nohighlight">\(\frac 1 4\)</span> corresponds to (undamped) trapezoidal rule</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">newmarkGamma</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">newmarkGamma</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0.5</p></td>
 <td><p>value gamma for Newmark method; default value gamma = <span class="math notranslate nohighlight">\(\frac 1 2\)</span> corresponds to (undamped) trapezoidal rule</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">projectInitialVelocities</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: initial velocities that do not fulfill the constraints are projected onto them, <span class="math notranslate nohighlight">\(\dot \qv_0 \leftarrow \dot \qv_0 + \Delta \dot \qv\)</span> with <span class="math notranslate nohighlight">\(\Mm \Delta \dot \qv + \Cm_q\tp \tmu = \Null\)</span>, <span class="math notranslate nohighlight">\(\Cm_q \Delta \dot \qv = -\gv_v\)</span>, the change of least kinetic energy that makes the velocity-level constraints <span class="math notranslate nohighlight">\(\gv_v\)</span> zero; the initial positions are not changed</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resetAccelerations</span></code></p></td>
 <td><p>bool</p></td>
@@ -634,8 +680,8 @@
 </tbody>
 </table>
 </section>
-<section id="explicitintegrationsettings">
-<span id="sec-explicitintegrationsettings"></span><h3>ExplicitIntegrationSettings<a class="headerlink" href="#explicitintegrationsettings" title="Link to this heading"></a></h3>
+<section id="sec-explicitintegrationsettings">
+<span id="explicitintegrationsettings"></span><h3>ExplicitIntegrationSettings<a class="headerlink" href="#sec-explicitintegrationsettings" title="Link to this heading"></a></h3>
 <p>Settings for explicit solvers, like Explicit Euler, RK44, ODE23, DOPRI5 and others. The settings may significantely influence performance.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit</span></code>.</p>
 <p>ExplicitIntegrationSettings has the following items:</p>
@@ -661,7 +707,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eliminateConstraints</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models). False: incompatible constraints are ignored (BE CAREFUL)!</p></td>
+<td><p>True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step. False: incompatible constraints are ignored (BE CAREFUL)!</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useLieGroupIntegration</span></code></p></td>
 <td><p>bool</p></td>
@@ -671,15 +717,15 @@
 </tbody>
 </table>
 </section>
-<section id="explicitintegrationsettingsdeprecated">
-<span id="sec-explicitintegrationsettingsdeprecated"></span><h3>ExplicitIntegrationSettingsDeprecated<a class="headerlink" href="#explicitintegrationsettingsdeprecated" title="Link to this heading"></a></h3>
+<section id="sec-explicitintegrationsettingsdeprecated">
+<span id="explicitintegrationsettingsdeprecated"></span><h3>ExplicitIntegrationSettingsDeprecated<a class="headerlink" href="#sec-explicitintegrationsettingsdeprecated" title="Link to this heading"></a></h3>
 <p>The settings of the explicit solvers as they were named up to Exudyn 1.11: each forwards to its place in simulationSettings.timeIntegration, with a DeprecationWarning.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration</span></code>.</p>
 <p>ExplicitIntegrationSettingsDeprecated has the following items:</p>
 <p><em>(none: this structure has no items in the Python interface. A deprecated item keeps working and is described where it moved to.)</em></p>
 </section>
-<section id="realtimesettings">
-<span id="sec-realtimesettings"></span><h3>RealtimeSettings<a class="headerlink" href="#realtimesettings" title="Link to this heading"></a></h3>
+<section id="sec-realtimesettings">
+<span id="realtimesettings"></span><h3>RealtimeSettings<a class="headerlink" href="#sec-realtimesettings" title="Link to this heading"></a></h3>
 <p>Simulation in realtime: the time integration waits until the CPU time has reached the simulation time.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime</span></code>.</p>
 <p>RealtimeSettings has the following items:</p>
@@ -710,8 +756,8 @@
 </tbody>
 </table>
 </section>
-<section id="timeintegrationsettings">
-<span id="sec-timeintegrationsettings"></span><h3>TimeIntegrationSettings<a class="headerlink" href="#timeintegrationsettings" title="Link to this heading"></a></h3>
+<section id="sec-timeintegrationsettings">
+<span id="timeintegrationsettings"></span><h3>TimeIntegrationSettings<a class="headerlink" href="#sec-timeintegrationsettings" title="Link to this heading"></a></h3>
 <p>General parameters used in time integration; specific parameters are provided in the according solver settings, e.g. for generalizedAlpha.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration</span></code>.</p>
 <p>TimeIntegrationSettings has the following items:</p>
@@ -794,62 +840,67 @@
 <td><p>1</p></td>
 <td><p><span class="math notranslate nohighlight">\(t_{end}\)</span>: end time of time integration</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialStepSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">errorEstimate</span></code></p></td>
+<td><p>String</p></td>
+<td><p>‘default’</p></td>
+<td><p>the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): ‘oneStep’, against the trapezoidal rule of the first and the last stage, of order 3; ‘twoSteps’, the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; ‘default’, twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL; the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialStepSize</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0</p></td>
 <td><p><span class="math notranslate nohighlight">\(h_{init}\)</span>: if automaticStepSize=True, initial step size; if initialStepSize==0, max. stepSize, which is (endTime-startTime)/numberOfSteps, is used as initial guess; a good choice of initialStepSize may help the solver to start up faster.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minimumStepSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">minimumStepSize</span></code></p></td>
 <td><p>PReal</p></td>
 <td><p>1e-8</p></td>
 <td><p><span class="math notranslate nohighlight">\(h_{min}\)</span>: if automaticStepSize=True or adaptiveStep=True: lower limit of time step size, before integrator stops with adaptiveStep; lower limit of automaticStepSize control (continues but raises warning)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfSteps</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfSteps</span></code></p></td>
 <td><p>PReal</p></td>
 <td><p>100</p></td>
 <td><p><span class="math notranslate nohighlight">\(n_{steps}\)</span>: number of steps in time integration; (maximum) stepSize <span class="math notranslate nohighlight">\(h\)</span> is computed from <span class="math notranslate nohighlight">\(h = \frac{t_{end} - t_{start}}{n_{steps}}\)</span>; for automatic stepsize control, this stepSize is the maximum steps size, <span class="math notranslate nohighlight">\(h_{max} = h\)</span>; numberOfSteps can also be a float type, but must be close to an integer (relative tolerance <span class="math notranslate nohighlight">\(100\cdot\varepsilon\)</span>) as it is silently rounded to int</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>1e-8</p></td>
 <td><p><span class="math notranslate nohighlight">\(r_{tol}\)</span>: if automaticStepSize=True, relative tolerance for the error control; must fulfill <span class="math notranslate nohighlight">\(r_{tol} \ge 0\)</span>; see <a class="reference internal" href="../../manual/solver.html#sec-explicitsolver"><span class="std std-ref">Explicit solvers</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reuseConstantMassMatrix</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reuseConstantMassMatrix</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: does not recompute constant mass matrices (e.g. of some finite elements, mass points, etc.); if False, it always recomputes the mass matrix (e.g. needed, if user changes mass parameters via Python)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solverType</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solverType</span></code></p></td>
 <td><p>DynamicSolverType</p></td>
 <td><p>DynamicSolverType::GeneralizedAlpha</p></td>
 <td><p>the solver of mbs.SolveDynamic(…): an implicit one (GeneralizedAlpha, TrapezoidalIndex2, …) or an explicit one (DOPRI5, ExplicitEuler, RK44, …), see DynamicSolverType, <a class="reference internal" href="../cInterface/TypeDefinitions.html#sec-dynamicsolvertype"><span class="std std-ref">DynamicSolverType</span></a>; the argument solverType of mbs.SolveDynamic, if given, takes its place for that run</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0</p></td>
 <td><p><span class="math notranslate nohighlight">\(t_{start}\)</span>: start time of time integration (usually set to zero)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stepInformation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stepInformation</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>67</p></td>
 <td><p>add up the following binary flags: 0 … show only step time, 1 … show time to go, 2 … show newton iterations (Nit) per step or period, 4 … show Newton jacobians (jac) per step or period, 8 … show discontinuous iterations (Dit) per step or period, 16 … show step size (dt), 32 … show CPU time spent; 64 … show adaptive step reduction warnings; 128 … show step increase information; 1024 … show every time step; time is usually shown in fractions of seconds (s), hours (h), or days</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stepSizeMaxIncrease</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stepSizeMaxIncrease</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>2</p></td>
 <td><p><span class="math notranslate nohighlight">\(f_{maxInc}\)</span>: if automaticStepSize=True, maximum increase of step size per step, see <a class="reference internal" href="../../manual/solver.html#sec-explicitsolver"><span class="std std-ref">Explicit solvers</span></a>; make this factor smaller (but <span class="math notranslate nohighlight">\(&gt; 1\)</span>) if too many rejected steps</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stepSizeSafety</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stepSizeSafety</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0.9</p></td>
 <td><p><span class="math notranslate nohighlight">\(r_{sfty}\)</span>: if automaticStepSize=True, a safety factor added to estimated optimal step size, in order to prevent from many rejected steps, see <a class="reference internal" href="../../manual/solver.html#sec-explicitsolver"><span class="std std-ref">Explicit solvers</span></a>. Make this factor smaller if many steps are rejected.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verboseMode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verboseMode</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>0 … no output, 1 … show short step information every 2 seconds (every 30 seconds after 1 hour CPU time), 2 … show every step information, 3 … show also solution vector, 4 … show also mass matrix and jacobian (implicit methods), 5 … show also Jacobian inverse (implicit methods)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verboseModeFile</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verboseModeFile</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>same behaviour as verboseMode, but outputs all solver information to file</p></td>
@@ -857,8 +908,8 @@
 </tbody>
 </table>
 </section>
-<section id="staticsolversettings">
-<span id="sec-staticsolversettings"></span><h3>StaticSolverSettings<a class="headerlink" href="#staticsolversettings" title="Link to this heading"></a></h3>
+<section id="sec-staticsolversettings">
+<span id="staticsolversettings"></span><h3>StaticSolverSettings<a class="headerlink" href="#sec-staticsolversettings" title="Link to this heading"></a></h3>
 <p>Settings for static solver linear or nonlinear (Newton).</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver</span></code>.</p>
 <p>StaticSolverSettings has the following items:</p>
@@ -974,8 +1025,40 @@
 </tbody>
 </table>
 </section>
-<section id="linearsolversettings">
-<span id="sec-linearsolversettings"></span><h3>LinearSolverSettings<a class="headerlink" href="#linearsolversettings" title="Link to this heading"></a></h3>
+<section id="sec-pardisosettings">
+<span id="pardisosettings"></span><h3>PardisoSettings<a class="headerlink" href="#sec-pardisosettings" title="Link to this heading"></a></h3>
+<p>The settings of Intel MKL PARDISO, linearSolver.solverType = exu.LinearSolverType.PardisoMKL: its fallback to SparseLU and its parameters; whether PARDISO is available: exudyn.special.solver.PardisoInfo().</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.pardisoSettings</span></code>.</p>
+<p>PardisoSettings has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fallback</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>if True, a failed factorization or residual check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maximumFallbacks</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>10</p></td>
+<td><p>the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; the solver statistics count them as pardisoMatrixFallbacks</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>IndexMap</p></td>
+<td><p>{}</p></td>
+<td><p>for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-linearsolversettings">
+<span id="linearsolversettings"></span><h3>LinearSolverSettings<a class="headerlink" href="#sec-linearsolversettings" title="Link to this heading"></a></h3>
 <p>Settings for linear solver, both dense and sparse (Eigen).</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver</span></code>.</p>
 <p>LinearSolverSettings has the following items:</p>
@@ -988,15 +1071,45 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pardiso</span></code></p></td>
+<td><p>PardisoSettings</p></td>
+<td><p></p></td>
+<td><p>the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dropThreshold</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>0</p></td>
+<td><p>[ONLY for the sparse solvers] relative threshold for the entries of the Newton Jacobian: an entry whose magnitude is at most dropThreshold times the smaller of the largest magnitudes in its row and in its column is left out before the factorization; such entries are round-off of rotations and of numerical derivatives and cost fill-in; the solution is not changed, as the residual is computed exactly, only the convergence of the Newton iteration can be; 0: only exact zeros are left out</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ignoreSingularJacobian</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>[ONLY implemented for dense, Eigen matrix mode] False: standard way, fails if jacobian is singular; True: use Eigen’s FullPivLU (thus only works with LinearSolverType.EigenDense) which handles over- and underdetermined systems; can often resolve redundant constraints, but MAY ALSO LEAD TO ERRONEOUS RESULTS!</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pivotThreshold</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>0</p></td>
+<td><p>[ONLY used by PardisoMKL so far] the threads of the factorization and the solves of the linear solver; 0: parallel.numberOfThreads</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pivotThreshold</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0</p></td>
 <td><p>[ONLY available for EXUdense and EigenDense (FullPivot) solver] threshold for dense linear solver, can be used to detect close to singular solutions, setting this to, e.g., 1e-12; solver then reports on equations that are causing close to singularity</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">refinementSteps</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>3</p></td>
+<td><p>[ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">residualCheckPeriod</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>1</p></td>
+<td><p>[ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">residualTolerance</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>1e-6</p></td>
+<td><p>[ONLY used by PardisoMKL so far] the relative residual |A x - b| / |b| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reuseAnalyzedPattern</span></code></p></td>
 <td><p>bool</p></td>
@@ -1016,16 +1129,16 @@
 </tbody>
 </table>
 </section>
-<section id="linearsolversettingsdeprecated">
-<span id="sec-linearsolversettingsdeprecated"></span><h3>LinearSolverSettingsDeprecated<a class="headerlink" href="#linearsolversettingsdeprecated" title="Link to this heading"></a></h3>
+<section id="sec-linearsolversettingsdeprecated">
+<span id="linearsolversettingsdeprecated"></span><h3>LinearSolverSettingsDeprecated<a class="headerlink" href="#sec-linearsolversettingsdeprecated" title="Link to this heading"></a></h3>
 <p>The settings of the linear solver as they were named up to Exudyn 1.11: each forwards to its place in simulationSettings.linearSolver, with a DeprecationWarning.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings</span></code>.</p>
 <p>LinearSolverSettingsDeprecated has the following items:</p>
 <p><em>(none: this structure has no items in the Python interface. A deprecated item keeps working and is described where it moved to.)</em></p>
 </section>
-<section id="parallel">
-<span id="sec-parallel"></span><h3>Parallel<a class="headerlink" href="#parallel" title="Link to this heading"></a></h3>
-<p>Settings for linear solver, both dense and sparse (Eigen).</p>
+<section id="sec-parallel">
+<span id="parallel"></span><h3>Parallel<a class="headerlink" href="#sec-parallel" title="Link to this heading"></a></h3>
+<p>Settings for multithreaded computation: the number of threads, the limits from which the solver computes in parallel, and what the threads do during a factorization.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel</span></code>.</p>
 <p>Parallel has the following items:</p>
 <table class="docutils align-default">
@@ -1054,13 +1167,23 @@
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">multithreadedLowerLimitResiduals</span></code></p></td>
 <td><p>PInt</p></td>
-<td><p>20</p></td>
-<td><p>compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(…)</p></td>
+<td><p>10</p></td>
+<td><p>compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads; flag is copied into MainSystem internal flag at InitializeSolverData(…)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>1</p></td>
 <td><p>number of threads used for parallel computation (1 == scalar processing); do not use more threads than available threads (in most cases it is good to restrict to the number of cores); currently, only one solver can be started with multithreading; if you use several mbs in parallel (co-simulation), you should use serial computing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">suspendWorkersDuringFactorization</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>if True, the worker threads of a multithreaded simulation (numberOfThreads &gt; 1) sleep on a condition variable while a sparse matrix of at least suspendWorkersMinimumSize unknowns is factorized, instead of spinning; this frees the cores for the threads of MKL PARDISO and for other processes, and the first parallel task after the factorization pays the wake-up of the threads</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">suspendWorkersMinimumSize</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>1000</p></td>
+<td><p>the number of unknowns from which suspendWorkersDuringFactorization lets the workers sleep</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">taskSplitMinItems</span></code></p></td>
 <td><p>PInt</p></td>
@@ -1075,13 +1198,13 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useLoadBalancing</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing; this flag is coupled to exudyn.special.solver.multiThreadingLoadBalancing (overwritten when solver starts with multithreading)</p></td>
+<td><p>if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="showsettings">
-<span id="sec-showsettings"></span><h3>ShowSettings<a class="headerlink" href="#showsettings" title="Link to this heading"></a></h3>
+<section id="sec-showsettings">
+<span id="showsettings"></span><h3>ShowSettings<a class="headerlink" href="#sec-showsettings" title="Link to this heading"></a></h3>
 <p>What the solvers show in the console at the end of solving.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.show</span></code>.</p>
 <p>ShowSettings has the following items:</p>
@@ -1113,7 +1236,7 @@
 </table>
 </section>
 <section id="sec-simulationsettings">
-<span id="id1"></span><h3>SimulationSettings<a class="headerlink" href="#sec-simulationsettings" title="Link to this heading"></a></h3>
+<span id="id1"></span><span id="simulationsettings-1"></span><h3>SimulationSettings<a class="headerlink" href="#sec-simulationsettings" title="Link to this heading"></a></h3>
 <p>General Settings for simulation; according settings for solution and solvers are given in subitems of this structure.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>.</p>
 <p>SimulationSettings has the following items:</p>
@@ -1202,8 +1325,14 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeInitialValues</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeInitialValues</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeRestartFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.write</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeSolutionToFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.write</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forAE</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors</span></code> has no effect (deprecated in version 1.12.256, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors</span></code> has no effect (deprecated in version 1.12.256, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.newtonResidualMode</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.residualMode</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.newtonResidualMode</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.residualMode</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.useNewtonSolver</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.active</span></code> (changed in version 1.12.256, expires: 2031)</p></li>

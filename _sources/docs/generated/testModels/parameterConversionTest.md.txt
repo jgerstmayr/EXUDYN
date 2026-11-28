@@ -108,12 +108,22 @@ def SetRangeChecks(active):
 def Record(key, row):
     records.setdefault(' '.join(row), []).append(key)
 
+def VisualizationDefaults(itemClass):
+    return dict(getattr(itemInterface, 'V' + itemClass.__name__)())
+
 def DefaultDict(itemClass, typeKey, itemType):
     d = {typeKey: itemType}
-    for name, parameter in inspect.signature(itemClass).parameters.items():
+    signature = inspect.signature(itemClass).parameters
+    #sectionData of the beams and plates is a parameter of the class only, and their section parameters default to
+    #None there, which the class replaces by the defaults (#3737)
+    sectionDefaults = dict(itemClass()) if 'sectionData' in signature and itemType not in ['ANCFBeam', 'BeamGeometricallyExact'] else {}
+    for name, parameter in signature.items():
         if name == 'visualization':
-            for vName, value in parameter.default.items():
+            for vName, value in VisualizationDefaults(itemClass).items():
                 d['V' + vName] = value
+        elif name != 'name' and (name in sectionDefaults or (name == 'sectionData' and sectionDefaults)):
+            if name != 'sectionData':
+                d[name] = sectionDefaults[name]
         elif name != 'name':
             d[name] = parameter.default
     return d
@@ -186,8 +196,8 @@ for className, itemClass in inspect.getmembers(itemInterface, inspect.isclass):
                         return GetParameter(mbs2, Add(mbs2, dict(defaults, **{member: probe})))
                 else:
                     def Run():
-                        if member[0] == 'V' and member[1:] in inspect.signature(itemClass).parameters['visualization'].default:
-                            visualization = dict(inspect.signature(itemClass).parameters['visualization'].default)
+                        if member[0] == 'V' and member[1:] in VisualizationDefaults(itemClass):
+                            visualization = VisualizationDefaults(itemClass)
                             visualization[member[1:]] = probe
                             item = itemClass(visualization=visualization, **classFixes)
                         else:
@@ -208,11 +218,13 @@ def Leaves(obj, dictionary, path):
         else:
             yield obj, name, path + '.' + name, getattr(obj, name)
 
+#the probes work on the structure that owns the leaf: its SetDictionary converts the same leaf as the one of the root,
+#but only its own members, not the 650 of visualizationSettings for each of the 24000 probes (30 s, #3497)
 SC = exu.SystemContainer()
 for rootName, root in [('SimulationSettings', exu.SimulationSettings()), ('VisualizationSettings', SC.visualizationSettings)]:
     saved = root.GetDictionary()
     for owner, name, path, original in list(Leaves(root, saved, rootName)):
-        keys = path.split('.')[1:]
+        ownerSaved = owner.GetDictionary()
         for access in ['attribute', 'dict']:
             row = []
             for probeName, probe in probes:
@@ -220,17 +232,14 @@ for rootName, root in [('SimulationSettings', exu.SimulationSettings()), ('Visua
                     if access == 'attribute':
                         setattr(owner, name, probe)
                     else: #SetDictionary with this leaf replaced
-                        d = root.GetDictionary()
-                        sub = d
-                        for key in keys[:-1]:
-                            sub = sub[key]
-                        sub[keys[-1]] = probe
-                        root.SetDictionary(d)
+                        owner.SetDictionary(dict(ownerSaved, **{name: probe}))
                     return getattr(owner, name)
                 row.append(Outcome(Run))
                 with contextlib.redirect_stdout(io.StringIO()):
-                    root.SetDictionary(saved) #restore everything, whatever the probe left behind
+                    owner.SetDictionary(ownerSaved) #restore the structure, whatever the probe left behind
             Record(path + ' ' + access, row)
+    with contextlib.redirect_stdout(io.StringIO()):
+        root.SetDictionary(saved) #and the whole root once
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++
 inspect.getframeinfo = inspectGetFrameInfo

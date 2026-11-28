@@ -1,0 +1,269 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decisions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Deprecations" href="../generated/deprecations.html" />
+    <link rel="prev" title="Manual GUI check before a release" href="GUI_MANUAL_CHECK.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Decisions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-decisions">The decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#open-questions">Open questions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="README.html">Exudyn developer documentation</a></li>
+      <li class="breadcrumb-item active">Decisions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/dev/DECISIONS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-decisions">
+<span id="decisions"></span><h1>Decisions<a class="headerlink" href="#sec-decisions" title="Link to this heading"></a></h1>
+<p>The decisions of the maintainer that set the course of the project, with their reasons, numbered D1, D2, … and cited
+by that number. A decision stands until a later one replaces it, which says so. The plans and logs of the revisions in
+<code class="docutils literal notranslate"><span class="pre">docs/revision/</span></code> record how each was reached; the open questions at the end wait for one.</p>
+<section id="the-decisions">
+<h2>The decisions<a class="headerlink" href="#the-decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Decision</p></th>
+<th class="head"><p>Rationale</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>D1</p></td>
+<td><p><strong>Repository restarts from GitHub</strong>, not by merging old internal history</p></td>
+<td><p>Solves the huge local clone, the graft and rename rendering at once. No past internal commit is ever published, so the history-privacy question is moot.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D2</p></td>
+<td><p><strong>Two variants</strong>: default and fast (AVX2 + <code class="docutils literal notranslate"><span class="pre">__FAST_EXUDYN_LINALG</span></code> combined)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">noAVX</span></code> disappears as an independent axis. The AVX2 axis cannot be dropped outright — Intel shipped Celeron/Pentium Silver without AVX2 into 2021 (Gemini Lake, Jasper Lake), exactly the cheap-laptop case.</p></td>
+</tr>
+<tr class="row-even"><td><p>D3</p></td>
+<td><p><strong>Keep <code class="docutils literal notranslate"><span class="pre">.sln</span></code> + <code class="docutils literal notranslate"><span class="pre">.vcxproj</span></code></strong>; delete CMake</p></td>
+<td><p>Mixed Python/native debugging is the most valuable capability in the project. MSVC cannot load <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D4</p></td>
+<td><p><strong>Stay on setuptools</strong></p></td>
+<td><p>Preserves the ~1-minute wheel and the zero-dependency promise.</p></td>
+</tr>
+<tr class="row-even"><td><p>D5</p></td>
+<td><p><strong>Plugins require same-toolchain builds</strong></p></td>
+<td><p>Removes the need for a C-ABI shim. External users have capable machines; students in courses do not build extension modules.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D6</p></td>
+<td><p><em>Superseded by D16</em>: <strong>GitHub <code class="docutils literal notranslate"><span class="pre">master</span></code> frozen</strong> until v2.0</p></td>
+<td><p>No intermediate public state; months of local iteration are fine. Requires step R1.7.</p></td>
+</tr>
+<tr class="row-even"><td><p>D7</p></td>
+<td><p><strong>Log retention on GitHub is tiered</strong>: drop everything before 1.9; keep Windows-only / single-platform logs for 1.9 and 1.10; keep all platforms for the current version. Full history is conserved in the internal repository.</p></td>
+<td><p>The per-release logs carry genuinely useful cross-version, cross-platform comparisons, but hundreds of files inflate every <code class="docutils literal notranslate"><span class="pre">--depth</span> <span class="pre">1</span></code> clone. Applied 2026-09-09. They stay <strong>tracked</strong> — the <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> deliberately does not cover them — in <code class="docutils literal notranslate"><span class="pre">python/logs/testmodels/</span></code>, <code class="docutils literal notranslate"><span class="pre">python/logs/examples/</span></code> and <code class="docutils literal notranslate"><span class="pre">python/logs/performance/</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D8</p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">theDoc.pdf</span></code> in its present form does not survive 2.0</strong> (maintainer, 2026-09-19). The LaTeX documentation build ends with phase R7; <code class="docutils literal notranslate"><span class="pre">.tex</span></code> as a <em>source</em> format is allowed only in special, tiny cases, and none is foreseen.</p></td>
+<td><p>The PDF exists because the sources were LaTeX. Once they are Markdown, keeping it means keeping a LaTeX toolchain, the escaping questions of #2544/#2545 and a second rendering of every page, for an artefact the HTML documentation already covers. Removes the <code class="docutils literal notranslate"><span class="pre">latexpdf</span></code> requirement from step R7.1.6.</p></td>
+</tr>
+<tr class="row-even"><td><p>D9</p></td>
+<td><p><strong>The flowcharts are TikZ</strong>, as standalone files in <code class="docutils literal notranslate"><span class="pre">docs/figures/tikz/</span></code>, compiled by <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">figures</span></code> into a PDF for the LaTeX build and an SVG for the html (maintainer, 2026-10-03, #2812, revision2026b step RG3.30; it replaces the choice of mermaid of 2026-09-19).</p></td>
+<td><p>The source stays text, so it diffs and reviews like code, and the generated PDF and SVG replace the hand-maintained PNG twin of each figure. mermaid, tried for the 13 flowcharts, rendered them at a low quality next to the TikZ figures.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D10</p></td>
+<td><p><strong>The documentation splits by origin</strong> (maintainer, 2026-09-19): <code class="docutils literal notranslate"><span class="pre">docs/manual/</span></code> hand-written, <code class="docutils literal notranslate"><span class="pre">docs/generated/</span></code> emitter and tracker output, <code class="docutils literal notranslate"><span class="pre">docs/dev/</span></code> and <code class="docutils literal notranslate"><span class="pre">docs/howTo/</span></code> unchanged; a <code class="docutils literal notranslate"><span class="pre">GENERATED</span> <span class="pre">...</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">edit</span></code> banner in the first line of every emitted file, <code class="docutils literal notranslate"><span class="pre">linguist-generated</span></code> in <code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code>, and a <strong>hand-written</strong> <code class="docutils literal notranslate"><span class="pre">index.md</span></code>. <code class="docutils literal notranslate"><span class="pre">docs/theDoc/</span></code> and <code class="docutils literal notranslate"><span class="pre">docs/RST/</span></code> disappear with the LaTeX build, and the 85 images of <code class="docutils literal notranslate"><span class="pre">docs/theDoc/figures/</span></code> move to <strong><code class="docutils literal notranslate"><span class="pre">docs/figures/</span></code></strong> in a commit of their own (they are referenced from 40 files, four of them generators). Conversion converts 1:1 first and splits chapters afterwards.</p></td>
+<td><p>A directory that mixes the two kinds is the failure mode that reverted a hand edit to <code class="docutils literal notranslate"><span class="pre">index.rst</span></code> in step R7.1.4, and nothing in the tree marked it. A table of contents is a human decision, so the generator must not own it. Step R7.1.8, issue #2548.</p></td>
+</tr>
+<tr class="row-even"><td><p>D11</p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">README.rst</span></code> stays RST and becomes hand-written</strong> (maintainer, 2026-09-19); <code class="docutils literal notranslate"><span class="pre">issueTracker.py</span></code> stamps its version line, and the file is a document of the documentation as well as the GitHub and PyPI landing page.</p></td>
+<td><p>It was generated from <code class="docutils literal notranslate"><span class="pre">gettingStarted.tex</span></code>, whose conversion to Markdown removes the generator. RST is what PyPI renders, so the format cannot follow the rest. Making it a document rather than an include keeps its image paths relative to the repository root, which is what GitHub and PyPI need - and keeps one copy for all three places.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D12</p></td>
+<td><p><strong>The emitter output stays in git</strong> (maintainer, 2026-09-21): the 450 Markdown files of <code class="docutils literal notranslate"><span class="pre">docs/generated/</span></code> are committed, not built in CI.</p></td>
+<td><p>The two other halves of step R7.3 are void — <code class="docutils literal notranslate"><span class="pre">theDoc.pdf</span></code> is deleted with D8 and <code class="docutils literal notranslate"><span class="pre">docs/RST/</span></code> with R7.1.7 — so only this one was left to decide. Committed output keeps the reference manual readable on GitHub for anyone without the toolchain, keeps <code class="docutils literal notranslate"><span class="pre">regenerate.py</span></code>’s tier-2 drift check meaningful (it compares the generators against the commit), and keeps the documentation build free of a generator step that Read the Docs would have to run — whose skip rule keys on <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and would stop rebuilding when only <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> changes. The churn it costs is collapsed by <code class="docutils literal notranslate"><span class="pre">linguist-generated</span></code> in <code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>D13</p></td>
+<td><p><strong>The status of an issue that was not resolved is <code class="docutils literal notranslate"><span class="pre">CLOSED</span></code></strong>, not <code class="docutils literal notranslate"><span class="pre">ABANDONED</span></code> (maintainer, 2026-09-21). <code class="docutils literal notranslate"><span class="pre">CLOSED</span></code> means <em>everything except RESOLVED</em> — obsolete, won’t fix, duplicate, superseded, not reproducible, abandoned — and the kind is named in the mandatory reason, not in a status.</p></td>
+<td><p>The two names have stood side by side since R8.7 and do not mean the same thing: <em>abandoned</em> is one reason among several, while the status says only that the issue is closed and was not resolved. Naming the kinds as statuses was rejected in R8.3.1 and stays rejected: the distinction is prose, and every extra status is another branch in every converter. Step R8.3.4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D14</p></td>
+<td><p><strong>The version a closed issue produced is stored in the issue</strong> (<code class="docutils literal notranslate"><span class="pre">resolvedInVersion</span></code>) and checked against recomputation, instead of being derived on every run from a sort by <code class="docutils literal notranslate"><span class="pre">dateResolved</span></code> (maintainer, 2026-09-21).</p></td>
+<td><p>The micro version is a running count of closed issues, so with pure recomputation one corrected date or one lost file silently renumbers versions that are already published, and nothing reports it. A number written once and recomputed later is a check; the same derivation run twice is not. It also makes R7.4’s <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> a rendering job. Step R8.4(b).</p></td>
+</tr>
+<tr class="row-even"><td><p>D15</p></td>
+<td><p><strong>The 2026 revision completes as 1.12, not 2.0</strong> (maintainer, 2026-09-22). 2.0 is reserved for the deep work that is still open: compiled user items (revision2026b group RG8), the fully generic object, <code class="docutils literal notranslate"><span class="pre">exudyn.Parameter</span></code>, autodiff, the kinematics and inverse-dynamics solvers (RG9).</p></td>
+<td><p>What the revision changed for a script — star imports exporting only <code class="docutils literal notranslate"><span class="pre">__all__</span></code>, eleven removed vector helpers, a few renames — is the kind of change every minor release carried, and the revisions chapter names each one. A major number promises an architecture change; promising it for a reorganisation spends the number and tells users something untrue.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D16</p></td>
+<td><p><strong>1.12 is internal; 1.13 is the first public release</strong> (maintainer, 2026-09-22). 1.12 marks the completion of the revision: an annotated tag, no PyPI wheels, no GitHub release, no promotion.</p></td>
+<td><p>What is still missing is not code: the colleagues’ integration round against real models (RG2.2), a documentation review by somebody who did not write it, and macOS wheels, which need a machine that arrives around 2026-10-20. Publishing before those is publishing something nobody outside this machine has run.</p></td>
+</tr>
+<tr class="row-even"><td><p>D17</p></td>
+<td><p><strong>The documentation has a PDF again, built from the Markdown</strong> (maintainer, 2026-09-22; revision2026b step RG3.3, #2586). It is a <strong>release artifact</strong>: <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">--pdf</span></code> on a machine with LaTeX, attached to the GitHub release and never built by Read the Docs; its LaTeX log is checked in gate 4 for a change to <code class="docutils literal notranslate"><span class="pre">docs/</span></code>, <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> or <code class="docutils literal notranslate"><span class="pre">conf.py</span></code> (<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">--check</span></code>; maintainer 2026-10-05, #2856). It holds everything except the source listings of the examples and test models - including the complete issue history.</p></td>
+<td><p>This does not undo D8, it answers the question D8 left open. D8 ended the LaTeX <em>sources</em>, and they stay ended: nothing is written in <code class="docutils literal notranslate"><span class="pre">.tex</span></code> any more. What comes back is a <em>rendering</em>, and the measurement is what decided it: the whole corpus goes through <code class="docutils literal notranslate"><span class="pre">sphinx</span> <span class="pre">-b</span> <span class="pre">latex</span></code> with zero warnings once four defects are fixed, the math macros generate their own preamble from the dict <code class="docutils literal notranslate"><span class="pre">conf.py</span></code> already holds, and the result is 1159 pages. The reason is the maintainer’s: a reader who searches the documentation, or feeds it to an AI tool, gets the issue history with it — which is where the reason for most changes is written down.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D18</p></td>
+<td><p><strong>Values are recomputed, not stored or hashed between evaluations</strong> (maintainer, 2026-10-19/20, #3047). This holds for the Exudyn items and the core (CSystem, the solvers) and for the visualization: an intermediate result - of an expression, a user function, a node or body function - is not kept to be reused by a later evaluation, even where markers are evaluated twice or node and body functions overlap (the G matrix and similar). Storing such values <strong>shall be rarely used, and each case is discussed with and approved by the maintainer</strong>. A faster path is a function that computes what belongs together at once, as the rigid-body marker data of a body.</p></td>
+<td><p>In parallel computation, recomputing is often faster than loading a value from memory, and intermediate storage destroys the flexibility and transparency of the approach and leads to errors that are very hard to find - the time spent on them is usually much longer than the time saved. The result caches of ObjectUserBody and NodeUser (#3028) were removed for it (#3049), and the cache of the split 6-node triangles of the OpenGL renderer after a measurement showed no difference (#3052). Reusing the memory of a buffer is not storing a value. How a symbolic expression may reuse a value inside one evaluation is evaluated separately (#3048).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="open-questions">
+<h2>Open questions<a class="headerlink" href="#open-questions" title="Link to this heading"></a></h2>
+<p>None at present. The two the revision left are settled by the build: <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> is in the release wheels of
+x86-64 Windows and Linux, and macOS has no fast module (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>, <a class="reference internal" href="BUILD.html"><span class="std std-doc">BUILD.md</span></a>).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="GUI_MANUAL_CHECK.html" class="btn btn-neutral float-left" title="Manual GUI check before a release" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../generated/deprecations.html" class="btn btn-neutral float-right" title="Deprecations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

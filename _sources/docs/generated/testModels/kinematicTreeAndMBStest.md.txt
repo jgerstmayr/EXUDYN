@@ -25,6 +25,7 @@ import exudyn.graphics as graphics
 from exudyn.FEM import *
 
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 #the result is too sensitive to small (1e-15) disturbances to be judged against the default
@@ -33,7 +34,7 @@ testIsActive = exu.sys.get('testIsActive', False)
 #(#2632, #2634)
 exu.sys['testTolerance'] = 5e-6
 
-from math import pi, sin, cos#, sqrt
+from exudyn.cMath import pi, sin, cos#, sqrt
 from copy import copy, deepcopy
 from exudyn.rigidBodyUtilities import Skew, Skew2Vec
 from exudyn.robotics import *
@@ -207,7 +208,7 @@ if case == '3Dmechanism' or performTest:
     # locPos = [0,0,0]
     nLinks = newRobot.NumberOfLinks()
     if useMBS:
-        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker, createJointTorqueLoads=False)
+        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker)
         bodies = robDict['bodyList']
     
         sMBS+=[mbs.AddSensor(SensorBody(bodyNumber=bodies[0], localPosition=locPos, storeInternal=True,
@@ -293,6 +294,8 @@ if case == '3Dmechanism' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps
@@ -343,11 +346,11 @@ if case == '3Dmechanism' or performTest:
                 v = mbs.GetSensorValues(sMBS[i])
                 if printSensors:
                     exu.Print('sensor MBS '+str(i)+'=',list(v))
-                u += np.linalg.norm(v)
+                u += cMath.norm(v)
                 v = mbs.GetSensorValues(sKT[i])
                 if printSensors:
                     exu.Print('sensor KT '+str(i)+' =',list(v))
-                u += np.linalg.norm(v)
+                u += cMath.norm(v)
 
             exu.Print("solution of kinematicTreeAndMBStest 1=", u)
             exu.sys['testResult'] += u
@@ -414,7 +417,7 @@ if case == 'invertedPendulum' or performTest:
     locPos = [0,0,0]
     nLinks = newRobot.NumberOfLinks()
     if useMBS:
-        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker, createJointTorqueLoads=False)
+        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker)
         bodies = robDict['bodyList']
     
         sMBS+=[mbs.AddSensor(SensorBody(bodyNumber=bodies[nLinks-1], localPosition=locPos, storeInternal=True,
@@ -442,6 +445,8 @@ if case == 'invertedPendulum' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001*10
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps
@@ -484,11 +489,11 @@ if case == 'invertedPendulum' or performTest:
             v = mbs.GetSensorValues(sMBS[i])
             if printSensors:
                 exu.Print('sensor MBS '+str(i)+'=',v)
-            u += np.linalg.norm(v)
+            u += cMath.norm(v)
             v = mbs.GetSensorValues(sKT[i])
             if printSensors:
                 exu.Print('sensor KT '+str(i)+' =',v)
-            u += np.linalg.norm(v)
+            u += cMath.norm(v)
     
         exu.Print("solution of kinematicTreeAndMBStest 2=", u)
         exu.sys['testResult'] += u
@@ -572,7 +577,7 @@ if case == 'treeStructure' or performTest:
     locPos = [0,0,0]
     nLinks = newRobot.NumberOfLinks()
     if useMBS:
-        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker, createJointTorqueLoads=False)
+        robDict = newRobot.CreateRedundantCoordinateMBS(mbs=mbs, baseMarker=baseMarker)
         bodies = robDict['bodyList']
     
         sMBS+=[mbs.AddSensor(SensorBody(bodyNumber=bodies[nLinks-1], localPosition=locPos, storeInternal=True,
@@ -600,6 +605,8 @@ if case == 'treeStructure' or performTest:
     # simulationSettings.timeIntegration.numberOfSteps = 1#int(tEnd/h)
     # simulationSettings.timeIntegration.endTime = h*1#tEnd
     simulationSettings.solution.file.writePeriod = 0.01
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.001*10
     simulationSettings.timeIntegration.verboseMode = 1
     #simulationSettings.solution.file.writePeriod = tEnd/steps
@@ -642,11 +649,11 @@ if case == 'treeStructure' or performTest:
             v = mbs.GetSensorValues(sMBS[i])
             if printSensors:
                 exu.Print('sensor MBS '+str(i)+'=',v)
-            u += np.linalg.norm(v)
+            u += cMath.norm(v)
             v = mbs.GetSensorValues(sKT[i])
             if printSensors:
                 exu.Print('sensor KT '+str(i)+' =',v)
-            u += np.linalg.norm(v)
+            u += cMath.norm(v)
     
         exu.Print("solution of kinematicTreeAndMBStest 3=", u)
         exu.sys['testResult'] += u

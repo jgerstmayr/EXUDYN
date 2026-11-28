@@ -21,9 +21,10 @@ You can view and download this file on Github: [createSphereTriangleContact.py](
 
 import exudyn as exu
 from exudyn.utilities import *
-from math import sin, cos
+from exudyn.cMath import sin, cos
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -219,7 +220,8 @@ for methodNum, method in enumerate(methodList):
     mbs.Assemble()
     
     simulationSettings = exu.SimulationSettings()
-    simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
     simulationSettings.solution.file.writePeriod = 0.005
     simulationSettings.solution.sensors.writePeriod = 0.001  #output interval
     simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
@@ -241,6 +243,7 @@ for methodNum, method in enumerate(methodList):
     
     
     if not testIsActive:
+        SC.visualizationSettings.openGL.light0.shadow = 0.3
         SC.renderer.Start()              #start graphics visualization
         if methodNum == 0:
             SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue
@@ -258,10 +261,10 @@ for methodNum, method in enumerate(methodList):
     ode2 = mbs.systemData.GetODE2Coordinates()
     listSolutions.append(ode2)
     
-    testSolution += np.linalg.norm(ode2)
+    testSolution += cMath.norm(ode2)
 
 diff = listSolutions[0] - listSolutions[1]
-exu.Print('solution diff=',np.linalg.norm(diff))
+exu.Print('solution diff=',cMath.norm(diff))
 
 for i, sol in enumerate(listSolutions):
     exu.Print('solver=',str(methodList[i]),'\nsol=',sol[0:6])
@@ -270,4 +273,7 @@ for i, sol in enumerate(listSolutions):
 exu.Print('solution of createSphereQuadContact=',testSolution) 
 exu.sys['testResult'] = testSolution
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+if not testIsActive:
+    mbs.SolutionViewer() #the last method
 ```

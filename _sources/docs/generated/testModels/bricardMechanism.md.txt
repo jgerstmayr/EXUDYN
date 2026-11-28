@@ -25,6 +25,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -117,7 +118,8 @@ for i, p in enumerate(listP):
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 simulationSettings.solution.file.writePeriod = 0.02
-simulationSettings.solution.file.write = not testIsActive
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 1
@@ -170,7 +172,7 @@ if False:
     mbs.SolutionViewer()
 
 #%%++++
-testResult = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testResult = cMath.norm(mbs.systemData.GetODE2Coordinates())
 testResult += dof['degreeOfFreedom'] + dof['redundantConstraints'] + eigenValues[0]
 exu.Print('solution of bricardMechanism test=',testResult)
 

@@ -1,0 +1,287 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What MSVC accepts and GCC does not &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Visual Studio 2022 for Exudyn" href="visualStudio2022.html" />
+    <link rel="prev" title="Build quirks and traps" href="buildQuirks.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="misc.html">Misc</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="buildQuirks.html">Build quirks and traps</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">What MSVC accepts and GCC does not</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pragma-once-is-msvc"><code class="docutils literal notranslate"><span class="pre">#pragma</span> <span class="pre">once</span></code> is MSVC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#std-exception-cannot-be-constructed-with-a-message"><code class="docutils literal notranslate"><span class="pre">std::exception</span></code> cannot be constructed with a message</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reserved-names">Reserved names</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#headers-msvc-pulls-in-for-you">Headers MSVC pulls in for you</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#templates-need-t-where-msvc-guesses">Templates need <code class="docutils literal notranslate"><span class="pre">&lt;T&gt;</span></code> where MSVC guesses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-microsoft-safe-functions-do-not-exist">The Microsoft “safe” functions do not exist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#virtual-destructors">Virtual destructors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#initialisation-order-in-constructors">Initialisation order in constructors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-static-const-used-as-a-template-argument">A <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">const</span></code> used as a template argument</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="visualStudio2022.html">Visual Studio 2022 for Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="convertVideosFfmpeg.html">Converting videos and images with ffmpeg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="matplotlibExamples.html">Matplotlib notes for Exudyn results</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="misc.html">Misc</a></li>
+      <li class="breadcrumb-item active">What MSVC accepts and GCC does not</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/howTo/gccVsMsvcTraps.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="what-msvc-accepts-and-gcc-does-not">
+<h1>What MSVC accepts and GCC does not<a class="headerlink" href="#what-msvc-accepts-and-gcc-does-not" title="Link to this heading"></a></h1>
+<p>Exudyn is developed on Windows with MSVC and built on Linux with GCC, and the Linux build is where
+the sloppiness shows. These are the traps that actually cost time, kept because each of them was
+found the hard way; the code has been fixed in every case, so this page is about <strong>not writing them
+again</strong>.</p>
+<section id="pragma-once-is-msvc">
+<h2><code class="docutils literal notranslate"><span class="pre">#pragma</span> <span class="pre">once</span></code> is MSVC<a class="headerlink" href="#pragma-once-is-msvc" title="Link to this heading"></a></h2>
+<p>GCC accepts it, but the portable form is the include guard, and Exudyn uses both:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#ifdef _MSC_VER</span>
+<span class="cp">#pragma once</span>
+<span class="cp">#endif</span>
+
+<span class="cp">#ifndef RELEASEASSERT__H</span>
+<span class="cp">#define RELEASEASSERT__H</span>
+<span class="p">...</span>
+<span class="cp">#endif</span>
+</pre></div>
+</div>
+</section>
+<section id="std-exception-cannot-be-constructed-with-a-message">
+<span id="stdexception-cannot-be-constructed-with-a-message"></span><h2><code class="docutils literal notranslate"><span class="pre">std::exception</span></code> cannot be constructed with a message<a class="headerlink" href="#std-exception-cannot-be-constructed-with-a-message" title="Link to this heading"></a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="p">(</span><span class="s">"unexpected EXUDYN internal error"</span><span class="p">);</span><span class="w">   </span><span class="c1">//MSVC only</span>
+</pre></div>
+</div>
+<p>GCC’s <code class="docutils literal notranslate"><span class="pre">std::exception</span></code> has no such constructor. Exudyn therefore throws <code class="docutils literal notranslate"><span class="pre">std::runtime_error</span></code>, which
+is what <code class="docutils literal notranslate"><span class="pre">EXUexception</span></code> is:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#define EXUexception std::runtime_error</span>
+</pre></div>
+</div>
+<p>(There are typed exception classes; see <code class="docutils literal notranslate"><span class="pre">docs/dev/CODING_STYLE.md</span></code>
+§10 for which one a new check should raise.)</p>
+</section>
+<section id="reserved-names">
+<h2>Reserved names<a class="headerlink" href="#reserved-names" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MINFLOAT</span></code> and <code class="docutils literal notranslate"><span class="pre">MAXFLOAT</span></code> are reserved in GCC; Exudyn’s own constants are <code class="docutils literal notranslate"><span class="pre">_MINFLOAT</span></code> and
+<code class="docutils literal notranslate"><span class="pre">_MAXFLOAT</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">NDEBUG</span></code> is already defined by GCC, so define it only if it is not there:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#ifndef NDEBUG</span>
+<span class="w">    </span><span class="cp">#define NDEBUG      </span><span class="c1">//avoids range checks, e.g. in Eigen</span>
+<span class="cp">#endif</span>
+</pre></div>
+</div>
+</section>
+<section id="headers-msvc-pulls-in-for-you">
+<h2>Headers MSVC pulls in for you<a class="headerlink" href="#headers-msvc-pulls-in-for-you" title="Link to this heading"></a></h2>
+<p>MSVC’s headers include each other generously; GCC’s do not. Every standard template used must be
+included by name:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">//GCC does not get these from &lt;stdlib.h&gt;:</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;exception&gt;</span>
+</pre></div>
+</div>
+<p>The same holds inside the project: <code class="docutils literal notranslate"><span class="pre">Vector.h</span></code> needs
+<code class="docutils literal notranslate"><span class="pre">#include</span> <span class="pre">&quot;Utilities/BasicFunctions.h&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">EXUstd::Minimum</span></code>, even though MSVC finds it anyway.</p>
+</section>
+<section id="templates-need-t-where-msvc-guesses">
+<h2>Templates need <code class="docutils literal notranslate"><span class="pre">&lt;T&gt;</span></code> where MSVC guesses<a class="headerlink" href="#templates-need-t-where-msvc-guesses" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Linalg/LinkedDataMatrix.h:45:27: error: class 'LinkedDataMatrixBase&lt;T&gt;' does not have any field named 'MatrixBase'
+</pre></div>
+</div>
+<p>The base class in the constructor initializer list must be written with its template argument:
+<code class="docutils literal notranslate"><span class="pre">MatrixBase&lt;T&gt;</span></code>.</p>
+</section>
+<section id="the-microsoft-safe-functions-do-not-exist">
+<h2>The Microsoft “safe” functions do not exist<a class="headerlink" href="#the-microsoft-safe-functions-do-not-exist" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">strcpy_s</span></code> and friends are MSVC extensions — use <code class="docutils literal notranslate"><span class="pre">strcpy</span></code> (and be careful, which is what <code class="docutils literal notranslate"><span class="pre">_s</span></code> was
+for).</p>
+</section>
+<section id="virtual-destructors">
+<h2>Virtual destructors<a class="headerlink" href="#virtual-destructors" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">warning</span><span class="p">:</span> <span class="n">deleting</span> <span class="nb">object</span> <span class="n">of</span> <span class="n">polymorphic</span> <span class="k">class</span><span class="w"> </span><span class="nc">type</span> <span class="s1">'CLoad'</span> <span class="n">which</span> <span class="n">has</span> <span class="n">non</span><span class="o">-</span><span class="n">virtual</span> <span class="n">destructor</span>
+         <span class="n">might</span> <span class="n">cause</span> <span class="n">undefined</span> <span class="n">behavior</span> <span class="p">[</span><span class="o">-</span><span class="n">Wdelete</span><span class="o">-</span><span class="n">non</span><span class="o">-</span><span class="n">virtual</span><span class="o">-</span><span class="n">dtor</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>GCC is right and MSVC is silent: every base class with virtual functions needs a virtual
+destructor, as <code class="docutils literal notranslate"><span class="pre">CLoad</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarker</span></code>, <code class="docutils literal notranslate"><span class="pre">MainLoad</span></code>, <code class="docutils literal notranslate"><span class="pre">VisualizationLoad</span></code> and <code class="docutils literal notranslate"><span class="pre">ResizableArray</span></code> have.</p>
+<p>The other direction is worth checking at the same time: a class with <strong>no</strong> derived class does not
+need <code class="docutils literal notranslate"><span class="pre">virtual</span></code> at all, as <code class="docutils literal notranslate"><span class="pre">MarkerDataStructure</span></code> and <code class="docutils literal notranslate"><span class="pre">SlimVectorBase</span></code>.</p>
+</section>
+<section id="initialisation-order-in-constructors">
+<h2>Initialisation order in constructors<a class="headerlink" href="#initialisation-order-in-constructors" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">warning</span><span class="p">:</span> <span class="s1">'VectorBase&lt;double&gt;::numberOfItems'</span> <span class="n">will</span> <span class="n">be</span> <span class="n">initialized</span> <span class="n">after</span> <span class="p">[</span><span class="o">-</span><span class="n">Wreorder</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Members are initialised in the order they are <strong>declared</strong>, not in the order of the initializer
+list. Write the list in declaration order:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">VectorBase</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="n">numberOfItems</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">data</span><span class="p">(</span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="p">{};</span><span class="w">     </span><span class="c1">//warns</span>
+<span class="n">VectorBase</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="n">data</span><span class="p">(</span><span class="nb">nullptr</span><span class="p">),</span><span class="w"> </span><span class="n">numberOfItems</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{};</span><span class="w">     </span><span class="c1">//correct</span>
+</pre></div>
+</div>
+</section>
+<section id="a-static-const-used-as-a-template-argument">
+<h2>A <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">const</span></code> used as a template argument<a class="headerlink" href="#a-static-const-used-as-a-template-argument" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="ne">ImportError</span><span class="p">:</span> <span class="o">.../</span><span class="n">exudyn</span><span class="o">.</span><span class="n">cpython</span><span class="o">-</span><span class="mi">36</span><span class="n">m</span><span class="o">-</span><span class="n">x86_64</span><span class="o">-</span><span class="n">linux</span><span class="o">-</span><span class="n">gnu</span><span class="o">.</span><span class="n">so</span><span class="p">:</span> <span class="n">undefined</span> <span class="n">symbol</span><span class="p">:</span>
+    <span class="n">_ZN27CObjectContactCircleCable2D19maxNumberOfSegmentsE</span>
+</pre></div>
+</div>
+<p>An import error rather than a compile error, which is what makes this one memorable. The cause is a
+<code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">const</span> <span class="pre">Index</span></code> used as a template argument — <code class="docutils literal notranslate"><span class="pre">ConstSizeVector&lt;maxNumberOfSegments&gt;</span></code> — which
+needs the value at compile time and a definition at link time. The fix is one word:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="n">Index</span><span class="w"> </span><span class="n">maxNumberOfSegments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../dev/BUILD.html"><span class="std std-doc">BUILD.md</span></a> — building on Linux</p></li>
+<li><p><a class="reference internal" href="buildQuirks.html"><span class="std std-doc">buildQuirks.md</span></a> — the Windows side</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docs/dev/CODING_STYLE.md</span></code> — the conventions these traps live under</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="buildQuirks.html" class="btn btn-neutral float-left" title="Build quirks and traps" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="visualStudio2022.html" class="btn btn-neutral float-right" title="Visual Studio 2022 for Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

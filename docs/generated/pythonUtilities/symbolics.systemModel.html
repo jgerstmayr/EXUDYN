@@ -1,0 +1,887 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.systemModel &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: symbolics.systemExport" href="symbolics.systemExport.html" />
+    <link rel="prev" title="Module: symbolics.codeExport" href="symbolics.codeExport.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.systemModel</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-symbolicsystembase">CLASS SymbolicSystemBase (in module symbolics.systemModel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-numpysystem-symbolicsystembase">CLASS NumpySystem(SymbolicSystemBase) (in module symbolics.systemModel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-symbolickind">CLASS SymbolicKind (in module symbolics.systemModel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-symbolicload">CLASS SymbolicLoad (in module symbolics.systemModel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-symbolicsystem-symbolicsystembase">CLASS SymbolicSystem(SymbolicSystemBase) (in module symbolics.systemModel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-systemmodel-class-systemvariables">CLASS SystemVariables (in module symbolics.systemModel)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.systemModel</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.systemModel.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-systemmodel">
+<span id="module-symbolics-systemmodel"></span><span id="module-symbolicssystemmodel"></span><h1>Module: symbolics.systemModel<a class="headerlink" href="#sec-module-symbolics-systemmodel" title="Link to this heading"></a></h1>
+<p>The equations of motion of a system of user items as symbolic programs; see the chapter “Symbolic system
+and user functions” of the user manual. SymbolicSystem(mbs) collects them, after mbs.Assemble(), from the
+user items with symbolic user functions, as UserItemCreator of exudyn.symbolics.userItems creates and
+records them: M(q, t) q_tt = f(q, q_t, y, t) - C_q^T z, y_t = g(q, q_t, y, t), c(q, q_t, y, z, t) = 0, with
+the data coordinates of the post-Newton steps. It evaluates them - ODE2RHS, MassMatrix, SystemResidual, the
+exact SystemJacobian -, gives them as expressions (Equations, also as sympy) or as a flat program
+(GetFlatProgram), and writes a state into mbs (SetSystemState). SymbolicSystemBase is the interface on
+which the solvers of exudyn.symbolics.solvers work; NumpySystem takes equations written by hand;
+SystemVariables gives the variables of the system and the states of the markers as expressions. What
+each class and function takes and refuses is in its docstring.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-10-26 (created)</p></li>
+</ul>
+<section id="sec-module-symbolics-systemmodel-class-symbolicsystembase">
+<span id="class-symbolicsystembase-in-module-symbolics-systemmodel"></span><span id="class-symbolicsystembase-in-module-symbolicssystemmodel"></span><h2>CLASS SymbolicSystemBase (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-symbolicsystembase" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the equations of a system, the interface on which the solvers work (#3113, #3134), in Exudyn’s form: nODE2 second order coordinates q, nODE1 first order coordinates y and nAE algebraic coordinates z - the Lagrange multipliers lambda of the documentation, named z in the code, as lambda is a keyword of Python - with M(q, t) q_tt = f(q, q_t, t, y) - C_q^T z      (ODE2, the reaction forces C_q^T z by ODE2ReactionForcesLHS) y_t = g(q, q_t, y, t)                               (ODE1, ODE1RHS) c(q, q_t, y, z, t) = 0                              (AE, AlgebraicEquations) A derived class sets nODE2 (nODE1 and nAE, zero by default) and computes ODE2RHS and MassMatrixTriplets (or MassMatrix), and ODE1RHS, AlgebraicEquations and ODE2ReactionForcesLHS if it has such coordinates; the residuals and their Jacobians follow from them, unless the derived class computes them itself. Any equation may depend on the coordinates of every kind, so that an item coupling all of them fits</p>
+<ul class="simple">
+<li><p><strong>notes</strong>: Its members: nODE2, nODE1, nAE, nData, the numbers of coordinates; data, the data coordinates x, which every equation reads and which are constant during the Newton iterations of a step: the solvers set them, after the post-Newton step of PostNewton (#3196)</p></li>
+</ul>
+<section id="sec-systemmodel-symbolicsystembase-initialstatedata">
+<span id="class-function-initialstatedata"></span><h3>Class function: InitialStateData<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-initialstatedata" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L123"><code class="docutils literal notranslate"><span class="pre">InitialStateData(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial data coordinates x0; empty unless the derived class has data coordinates</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-postnewton">
+<span id="class-function-postnewton"></span><h3>Class function: PostNewton<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-postnewton" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L127"><code class="docutils literal notranslate"><span class="pre">PostNewton(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">x0,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the post-Newton step after the Newton iterations of a step (#3196): the new data coordinates, the discontinuous error and a recommended step size (&lt; 0: none); the data coordinates x are constant during the Newton iterations, x0 those at the start of the step. The base class has no data coordinates</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: the data coordinates of the last iteration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x0</span></code>: the data coordinates at the start of the step</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (x, error, recommendedStepSize)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-initialstate">
+<span id="class-function-initialstate"></span><h3>Class function: InitialState<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-initialstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L146"><code class="docutils literal notranslate"><span class="pre">InitialState(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial coordinates and velocities (q0, q_t0); zero unless the derived class gives them</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-initialstateode1">
+<span id="class-function-initialstateode1"></span><h3>Class function: InitialStateODE1<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-initialstateode1" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L150"><code class="docutils literal notranslate"><span class="pre">InitialStateODE1(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial ODE1 coordinates y0; zero unless the derived class gives them</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ismassmatrixconstant">
+<span id="class-function-ismassmatrixconstant"></span><h3>Class function: IsMassMatrixConstant<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ismassmatrixconstant" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L154"><code class="docutils literal notranslate"><span class="pre">IsMassMatrixConstant(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if the mass matrix depends neither on q nor on t, so that a solver factorizes it once</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode2rhs">
+<span id="class-function-ode2rhs"></span><h3>Class function: ODE2RHS<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode2rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L158"><code class="docutils literal notranslate"><span class="pre">ODE2RHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the forces f(q, q_t, t, y) of the right-hand side, of size nODE2, without the reaction forces; y, the ODE1 coordinates, is given only if nODE1 &gt; 0</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode1rhs">
+<span id="class-function-ode1rhs"></span><h3>Class function: ODE1RHS<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode1rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L163"><code class="docutils literal notranslate"><span class="pre">ODE1RHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the right-hand side g(q, q_t, y, t) = y_t of the ODE1 coordinates, of size nODE1</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-algebraicequations">
+<span id="class-function-algebraicequations"></span><h3>Class function: AlgebraicEquations<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-algebraicequations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L169"><code class="docutils literal notranslate"><span class="pre">AlgebraicEquations(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the algebraic equations c(q, q_t, y, z, t), of size nAE; velocityLevel: their time derivative (index 2)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode2reactionforceslhs">
+<span id="class-function-ode2reactionforceslhs"></span><h3>Class function: ODE2ReactionForcesLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode2reactionforceslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L175"><code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the reaction forces C_q^T z of the algebraic coordinates, of size nODE2, which the ODE2 residual adds</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode1reactiontermslhs">
+<span id="class-function-ode1reactiontermslhs"></span><h3>Class function: ODE1ReactionTermsLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode1reactiontermslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L181"><code class="docutils literal notranslate"><span class="pre">ODE1ReactionTermsLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the reaction terms C_y^T z of the algebraic coordinates in the ODE1 equations, on their left-hand side, of size nODE1 (#3155); zero, unless a derived class has algebraic equations of ODE1 coordinates</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-massmatrixtriplets">
+<span id="class-function-massmatrixtriplets"></span><h3>Class function: MassMatrixTriplets<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-massmatrixtriplets" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L186"><code class="docutils literal notranslate"><span class="pre">MassMatrixTriplets(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass matrix as triplets (rows, columns, values); equal rows and columns are added</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-massmatrix">
+<span id="class-function-massmatrix"></span><h3>Class function: MassMatrix<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-massmatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L190"><code class="docutils literal notranslate"><span class="pre">MassMatrix(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass matrix M(q, t); sparse=True: a scipy.sparse.csr_matrix, else a dense array</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-massmatrixblocks">
+<span id="class-function-massmatrixblocks"></span><h3>Class function: MassMatrixBlocks<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-massmatrixblocks" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L194"><code class="docutils literal notranslate"><span class="pre">MassMatrixBlocks(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass matrix in blocks of bodies: a list of (ltg, blocks), ltg the global indices (n_b x n) of n_b bodies of n coordinates and blocks their mass matrices (n_b x n x n); for the inverse per body of the explicit solvers (#3112). The base class gives one block of all coordinates</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode2residuallhs">
+<span id="class-function-ode2residuallhs"></span><h3>Class function: ODE2ResidualLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode2residuallhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L200"><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the residual r = M(q, t) q_tt - f(q, q_t, t, y) of the ODE2 equations, all terms on the left-hand side (LHS minus RHS), of size nODE2, without reaction forces</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-systemresidual">
+<span id="class-function-systemresidual"></span><h3>Class function: SystemResidual<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-systemresidual" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L207"><code class="docutils literal notranslate"><span class="pre">SystemResidual(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt,</span> <span class="pre">y,</span> <span class="pre">y_t,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the residual of all equations as the implicit solver of Exudyn has it (#3134): [M q_tt - f + C_q^T z, g - y_t - C_y^T z, c], of size nODE2 + nODE1 + nAE</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-systemjacobian">
+<span id="class-function-systemjacobian"></span><h3>Class function: SystemJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-systemjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L220"><code class="docutils literal notranslate"><span class="pre">SystemJacobian(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt,</span> <span class="pre">y,</span> <span class="pre">y_t,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">factor_q</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_q_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q_tt</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_y</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_y_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">epsilon</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Jacobian of SystemResidual (#3134), column by column: ODE2 columns factor_q d/dq + factor_q_t d/dq_t + factor_q_tt d/dq_tt, ODE1 columns factor_y d/dy + factor_y_t d/dy_t, AE columns d/dz; the ODE2 block by ODE2ResidualLHSJacobian (exact for a SymbolicSystem), the others by central differences of SystemResidual</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y_t</span></code>: their velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates, the Lagrange multipliers lambda of the documentation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q</span></code>: the factor of d/dq</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_t</span></code>: the factor of d/dq_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_tt</span></code>: the factor of d/dq_tt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_y</span></code>: the factor of d/dy</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_y_t</span></code>: the factor of d/dy_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code>: the algebraic equations on velocity level</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">epsilon</span></code>: the step of the differences</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the dense matrix (nSystem x nSystem), nSystem = nODE2 + nODE1 + nAE</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystembase-ode2residuallhsjacobian">
+<span id="class-function-ode2residuallhsjacobian"></span><h3>Class function: ODE2ResidualLHSJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystembase-ode2residuallhsjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L281"><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHSJacobian(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_q_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q_tt</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">epsilon</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Jacobian of the residual, factor_q dr/dq + factor_q_t dr/dq_t + factor_q_tt dr/dq_tt, by central differences of ODE2ResidualLHS - for a system without derivatives of its own; factor_q_tt=1 alone gives the mass matrix, a Newton step of an implicit integrator combines the three</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q</span></code>: the factor of dr/dq</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_t</span></code>: the factor of dr/dq_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_tt</span></code>: the factor of dr/dq_tt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sparse</span></code>: True: a scipy.sparse.csr_matrix, else a dense array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">epsilon</span></code>: the step of the differences</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, if the forces depend on them</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix (nODE2 x nODE2)</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-module-symbolics-systemmodel-class-numpysystem-symbolicsystembase">
+<span id="class-numpysystem-symbolicsystembase-in-module-symbolics-systemmodel"></span><span id="class-numpysystemsymbolicsystembase-in-module-symbolicssystemmodel"></span><h2>CLASS NumpySystem(SymbolicSystemBase) (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-numpysystem-symbolicsystembase" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: equations written by hand, e.g. with numpy: the simplest system for a solver of this module, and a check of it independent of Exudyn (#3112); ODE2 equations M q_tt = f, optionally ODE1 coordinates and constraints (#3134)</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the mass matrix, constant (numpy array or scipy sparse matrix) or a function (q, q_t, t) -&gt; matrix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ode2RHS</span></code>: the function (q, q_t, t) -&gt; f of the right-hand side, of size nODE2; with ODE1 coordinates (q, q_t, t, y) -&gt; f</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialState</span></code>: (q0, q_t0); None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrixBlocks</span></code>: the blocks of bodies as SymbolicSystemBase.MassMatrixBlocks returns them, for a constant mass matrix; None: one block of all coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ode1RHS</span></code>: None, or the function (q, q_t, y, t) -&gt; y_t of the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialStateODE1</span></code>: the initial ODE1 coordinates y0, which also give their number</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">constraints</span></code>: None, or the function (q, q_t, y, z, t) -&gt; c of the algebraic equations on position level</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">constraintJacobian</span></code>: the function (q, q_t, y, t) -&gt; C_q (nAE x nODE2) of the reaction forces C_q^T z</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfConstraints</span></code>: nAE</p></li>
+</ul>
+</li>
+</ul>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-initialstateode1">
+<span id="id1"></span><span id="class-function-initialstateode1-1"></span><h3>Class function: InitialStateODE1<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-initialstateode1" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L362"><code class="docutils literal notranslate"><span class="pre">InitialStateODE1(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: y0 as given</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-ode1rhs">
+<span id="id2"></span><span id="class-function-ode1rhs-1"></span><h3>Class function: ODE1RHS<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-ode1rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L366"><code class="docutils literal notranslate"><span class="pre">ODE1RHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: g(q, q_t, y, t) of the function given</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-algebraicequations">
+<span id="id3"></span><span id="class-function-algebraicequations-1"></span><h3>Class function: AlgebraicEquations<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-algebraicequations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L372"><code class="docutils literal notranslate"><span class="pre">AlgebraicEquations(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: c of the function given; velocity level not supported</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-ode2reactionforceslhs">
+<span id="id4"></span><span id="class-function-ode2reactionforceslhs-1"></span><h3>Class function: ODE2ReactionForcesLHS<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-ode2reactionforceslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L380"><code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: C_q^T z of the constraint Jacobian given</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-initialstate">
+<span id="id5"></span><span id="class-function-initialstate-1"></span><h3>Class function: InitialState<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-initialstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L386"><code class="docutils literal notranslate"><span class="pre">InitialState(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (q0, q_t0) as given, zero otherwise</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-ismassmatrixconstant">
+<span id="id6"></span><span id="class-function-ismassmatrixconstant-1"></span><h3>Class function: IsMassMatrixConstant<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-ismassmatrixconstant" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L392"><code class="docutils literal notranslate"><span class="pre">IsMassMatrixConstant(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True for a mass matrix given as matrix</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-ode2rhs">
+<span id="id7"></span><span id="class-function-ode2rhs-1"></span><h3>Class function: ODE2RHS<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-ode2rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L396"><code class="docutils literal notranslate"><span class="pre">ODE2RHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: f(q, q_t, t) of the function given, or f(q, q_t, t, y) with ODE1 coordinates</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-massmatrix">
+<span id="id8"></span><span id="class-function-massmatrix-1"></span><h3>Class function: MassMatrix<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-massmatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L403"><code class="docutils literal notranslate"><span class="pre">MassMatrix(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass matrix given, or of the function given; sparse=True: a scipy.sparse.csr_matrix</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-massmatrixtriplets">
+<span id="id9"></span><span id="class-function-massmatrixtriplets-1"></span><h3>Class function: MassMatrixTriplets<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-massmatrixtriplets" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L418"><code class="docutils literal notranslate"><span class="pre">MassMatrixTriplets(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the triplets of MassMatrix</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-numpysystem-symbolicsystembase-massmatrixblocks">
+<span id="id10"></span><span id="class-function-massmatrixblocks-1"></span><h3>Class function: MassMatrixBlocks<a class="headerlink" href="#sec-systemmodel-numpysystem-symbolicsystembase-massmatrixblocks" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L423"><code class="docutils literal notranslate"><span class="pre">MassMatrixBlocks(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the blocks given, else one block of all coordinates</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSolverOutputTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSolverOutputTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemODE1AETest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemODE1AETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLStepSizeTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicTrapezoidalGGLStepSizeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicTrapezoidalGGLTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-symbolics-systemmodel-class-symbolickind">
+<span id="class-symbolickind-in-module-symbolics-systemmodel"></span><span id="class-symbolickind-in-module-symbolicssystemmodel"></span><h2>CLASS SymbolicKind (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-symbolickind" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the objects of one object type whose user functions are the same recordings: one recording per user function, the table of the objects, their parameters and the global indices of their ODE2 coordinates</p>
+<ul class="simple">
+<li><p><strong>notes</strong>: Its members: objectType, the type name ‘UserBody’, ‘GenericODE2’, ‘ConnectorUser’, ‘JointUser’, ‘GenericODE1’ or ‘GenericDAE’; recordings, the dict of the recorded user functions by name (a name without recording is missing); objects, the list of the object numbers; ltg, the array (number of objects x local coordinates) of the global ODE2 indices - of the global ODE1 indices for GenericODE1 -; parameters, the list of the parameter vectors of the objects (UserBody), of the dicts of the constant matrices and the force vector (GenericODE2), or of the dicts of the parameter vector, ‘orientation’ (the connector gets the rotations and returns the torques) and the markers (ConnectorUser: per marker a dict of its ‘type’ - ‘fixed’, ‘point’ or ‘body’ -, its local coordinate indices ‘indices’, its reference ‘position’ and ‘rotation’ - for a marker on a user body its ‘localPosition’ and rotation, ‘objectNumber’, ‘qRef’, ‘parameters’ and the ‘recordings’ of the body that give its kinematics; for a MarkerBodyUser ‘userMarker’, its number as ‘objectNumber’ and its own recordings, parameters and coordinates, #3515), of the dicts of ‘parameters’, ‘markers’, ‘orientation’ and the global indices ‘ltgAE’ of its algebraic coordinates (JointUser), of the dicts of the system matrix ‘A’ and the vector ‘f’ (GenericODE1), or of the dicts of the matrices and vectors by their symbols - ‘M’, ‘D’, ‘K’, ‘E’, ‘A’, ‘B’, ‘B_t’, ‘C_q’, ‘C_y’, ‘f’, ‘g’, ‘c0’, empty if not given -, the ‘parameters’ and the global indices ‘ltgODE1’ and ‘ltgAE’ of its ODE1 and algebraic coordinates (GenericDAE, ltg those of its ODE2 coordinates)</p></li>
+</ul>
+</section>
+<section id="sec-module-symbolics-systemmodel-class-symbolicload">
+<span id="class-symbolicload-in-module-symbolics-systemmodel"></span><span id="class-symbolicload-in-module-symbolicssystemmodel"></span><h2>CLASS SymbolicLoad (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-symbolicload" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a load of the system (#3118): its value, constant or by the recording of its user function of the time, and how it acts on the coordinates - directly on the coordinates of a point node or on one node coordinate, or through a user function of the user body of its marker</p>
+<ul class="simple">
+<li><p><strong>notes</strong>: Its members: loadNumber; loadType, ‘ForceVector’, ‘TorqueVector’, ‘MassProportional’ or ‘Coordinate’; ltg, the global ODE2 indices it acts on; value, the loadVector or load; recording, the recorded loadVectorUserFunction or loadUserFunction, None if constant; body, None for a node marker, else the dict of the user body: ‘objectNumber’, ‘localPosition’, ‘qRef’, ‘parameters’, ‘projection’ (the recording of the function whose transposed maps the load into the coordinates) with its ‘projectionName’, and ‘rotation’ (the recorded rotationMatrixUserFunction for bodyFixed, else None); ode1, True for a LoadCoordinate on an ODE1 coordinate, whose ltg are global ODE1 indices and which adds to the right-hand side of the ODE1 equations (#3144)</p></li>
+</ul>
+</section>
+<section id="sec-module-symbolics-systemmodel-class-symbolicsystem-symbolicsystembase">
+<span id="class-symbolicsystem-symbolicsystembase-in-module-symbolics-systemmodel"></span><span id="class-symbolicsystemsymbolicsystembase-in-module-symbolicssystemmodel"></span><h2>CLASS SymbolicSystem(SymbolicSystemBase) (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-symbolicsystem-symbolicsystembase" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the ODE2 equations of motion of mbs, by kinds of objects with symbolic user functions, evaluated by exudyn.symbolic (#3110, #3113); mbs must be assembled; see the Details of this module for the items it takes</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the assembled MainSystem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">composeSystem</span></code>: True: ODE2RHS, MassMatrix and ODE2ResidualLHS evaluate two recordings of the composed system - the forces and the nonzero entries of the mass matrix of Equations(), each one flat program (#3131) -; False: each object and load by its own recordings, one call each</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code>: None, or the ParameterBindings of the parameters of user items - ObjectUserBody, ObjectConnectorUser, ObjectJointUser -, each a number or an expression of named variables of mbs.symbolicVariables, the values those of the item: UserItemCreator.parameterBindings; Equations() keeps the expressions, the parameters are the named variables in them (#3152, #3159, #3208); the recordings of the composed system and of the items take their values as the input p, so that SetParameterValues records nothing again, and ODE2RHSParameterJacobian and MassMatrixParameterJacobian are the derivatives by them</p></li>
+</ul>
+</li>
+<li><p><strong>notes</strong>: Its members: mbs; kinds, the list of SymbolicKind; jointKinds, the list of SymbolicKind of the ObjectJointUser (#3141), whose constraint equations are AlgebraicEquations and whose reaction forces are ODE2ReactionForcesLHS - in Equations() on request (#3146) -; ode1Kinds, the list of SymbolicKind of the ObjectGenericODE1 (#3144), whose right-hand side is ODE1RHS; daeKinds, the list of SymbolicKind of the ObjectGenericDAE (#3190), which add to the ODE2, the ODE1 and the algebraic equations; loads, the list of SymbolicLoad on ODE2 coordinates, ode1Loads those on ODE1 coordinates; nODE2, nODE1, the numbers of ODE2 and ODE1 coordinates of the system; nAE, the number of the algebraic equations; qRef, the reference values of the ODE2 coordinates; composed, None or the dict of the recordings ‘ODE2RHS’, ‘massMatrix’ and ‘massMatrixBlocks’ - esym.Function of the inputs q, q_t and t, the VariableSet ‘inputs’ (#3149), with the parameters p after them - and the ‘rows’ and ‘columns’ of the entries of the mass matrix; parameterBindings, the ParameterBindings, checked; parameterNames, the names of the parameters in the order of p</p></li>
+</ul>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-setparametervalues">
+<span id="class-function-setparametervalues"></span><h3>Class function: SetParameterValues<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-setparametervalues" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L667"><code class="docutils literal notranslate"><span class="pre">SetParameterValues(self,</span> <span class="pre">values)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set named parameters (#3152, #3159): the values of the variables of mbs.symbolicVariables, the numbers of the items in mbs and those the system keeps; the recordings take the parameters as their input p, nothing is recorded again</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">values</span></code>: dict of the names of the parameters of parameterBindings and their new values</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-initialstate">
+<span id="id11"></span><span id="class-function-initialstate-2"></span><h3>Class function: InitialState<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-initialstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L985"><code class="docutils literal notranslate"><span class="pre">InitialState(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial coordinates and velocities (q0, q_t0) of the ODE2 coordinates of mbs</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-initialstatedata">
+<span id="id12"></span><span id="class-function-initialstatedata-1"></span><h3>Class function: InitialStateData<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-initialstatedata" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L991"><code class="docutils literal notranslate"><span class="pre">InitialStateData(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial data coordinates of mbs (#3196)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-postnewton">
+<span id="id13"></span><span id="class-function-postnewton-1"></span><h3>Class function: PostNewton<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-postnewton" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L995"><code class="docutils literal notranslate"><span class="pre">PostNewton(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">x0,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the post-Newton step (#3196): the recorded postNewtonStepUserFunction of each ObjectConnectorUser and ObjectGenericDAE that has one, as CSystem::PostNewtonStep calls them - its new data coordinates, the largest of the errors and the smallest recommended step size of 0 or more</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: the data coordinates of the last iteration, which the equations read</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x0</span></code>: the data coordinates at the start of the step</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (x, error, recommendedStepSize), recommendedStepSize &lt; 0 for none</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-initialstateode1">
+<span id="id14"></span><span id="class-function-initialstateode1-2"></span><h3>Class function: InitialStateODE1<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-initialstateode1" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1051"><code class="docutils literal notranslate"><span class="pre">InitialStateODE1(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the initial ODE1 coordinates y0 of mbs</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ismassmatrixconstant">
+<span id="id15"></span><span id="class-function-ismassmatrixconstant-2"></span><h3>Class function: IsMassMatrixConstant<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ismassmatrixconstant" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1055"><code class="docutils literal notranslate"><span class="pre">IsMassMatrixConstant(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if every user body has constantMassMatrix and no ObjectGenericODE2 has a massMatrixUserFunction</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode1rhs">
+<span id="id16"></span><span id="class-function-ode1rhs-2"></span><h3>Class function: ODE1RHS<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode1rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1059"><code class="docutils literal notranslate"><span class="pre">ODE1RHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the right-hand side g(q, q_t, y, t) of the ODE1 equations y_t = g (#3144): per ObjectGenericODE1 A y + f and its recorded rhsUserFunction of its coordinates, as CObjectGenericODE1 computes it, per ObjectGenericDAE A y + B q + B_t q_t + g + g_u (#3190), and the LoadCoordinate on ODE1 coordinates</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, used by ObjectGenericDAE only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities, used by ObjectGenericDAE only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, of size nODE1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the vector g of size nODE1</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode1reactiontermslhs">
+<span id="id17"></span><span id="class-function-ode1reactiontermslhs-1"></span><h3>Class function: ODE1ReactionTermsLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode1reactiontermslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1181"><code class="docutils literal notranslate"><span class="pre">ODE1ReactionTermsLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the reaction terms C_y^T z of the algebraic coordinates of the ObjectGenericDAE in the ODE1 equations, on their left-hand side (#3155, #3190), of size nODE1</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode1jacobian">
+<span id="class-function-ode1jacobian"></span><h3>Class function: ODE1Jacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode1jacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1208"><code class="docutils literal notranslate"><span class="pre">ODE1Jacobian(self,</span> <span class="pre">y,</span> <span class="pre">t,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the derivative of ODE1RHS by y (nODE1 x nODE1), exact: A and the derivative of the recorded rhsUserFunction (#3144, #3116); q and q_t, zero if None, for an ObjectGenericDAE (#3190)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-setsystemstate">
+<span id="class-function-setsystemstate"></span><h3>Class function: SetSystemState<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-setsystemstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1236"><code class="docutils literal notranslate"><span class="pre">SetSystemState(self,</span> <span class="pre">q,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">configuration</span> <span class="pre">=</span> <span class="pre">exudyn.ConfigurationType.Current)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: write a state into mbs: the ODE2 coordinates, velocities and accelerations and the time - None leaves one unchanged -, so that the sensors, the output functions (Current) and the renderer (Visualization) show it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: unchanged</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations; None: unchanged</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time; None: unchanged</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">configuration</span></code>: the configuration written, exudyn.ConfigurationType.Current or Visualization</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-algebraicequations">
+<span id="id18"></span><span id="class-function-algebraicequations-2"></span><h3>Class function: AlgebraicEquations<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-algebraicequations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1321"><code class="docutils literal notranslate"><span class="pre">AlgebraicEquations(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the constraint equations c(q, y, t) at position level: of the joints by their recorded constraintUserFunction (#3141), of the ObjectGenericDAE C_q q + C_y y - c_0 (#3190); the velocity level is not given</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities, not used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, used by ObjectGenericDAE only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates, the Lagrange multipliers lambda of the documentation, not used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code>: must be False</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the vector c of size nAE</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode2reactionforceslhs">
+<span id="id19"></span><span id="class-function-ode2reactionforceslhs-2"></span><h3>Class function: ODE2ReactionForcesLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode2reactionforceslhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1360"><code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the reaction forces C_q^T z of the joints (#3141): the recorded jacobianUserFunction C by the marker translations and global rotation increments, C^T z the forces and torques on the markers, projected into the coordinates by the position and rotation Jacobians of the markers, as the forces of a connector; of the ObjectGenericDAE C_q^T z by its matrix (#3190)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities, not used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, not used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates, the Lagrange multipliers lambda of the documentation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the vector of size nODE2</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-systemjacobian">
+<span id="id20"></span><span id="class-function-systemjacobian-1"></span><h3>Class function: SystemJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-systemjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1393"><code class="docutils literal notranslate"><span class="pre">SystemJacobian(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt,</span> <span class="pre">y,</span> <span class="pre">y_t,</span> <span class="pre">z,</span> <span class="pre">t,</span> <span class="pre">factor_q</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_q_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q_tt</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_y</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_y_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">epsilon</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Jacobian of SystemResidual, exact (#3145): the ODE2 block by ODE2ResidualLHSJacobian plus the derivative of the reaction forces, the block C_q of the joints by _JointJacobian and the columns of their multipliers by _JointReactionMatrix, the derivative of the reaction forces by z (#3516), the ODE1 block by ODE1Jacobian; the arguments as SymbolicSystemBase.SystemJacobian, epsilon not used</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y_t</span></code>: their velocities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z</span></code>: the algebraic coordinates, the Lagrange multipliers lambda of the documentation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q</span></code>: the factor of d/dq</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_t</span></code>: the factor of d/dq_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_tt</span></code>: the factor of d/dq_tt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_y</span></code>: the factor of d/dy</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_y_t</span></code>: the factor of d/dy_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code>: must be False, as for AlgebraicEquations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">epsilon</span></code>: not used</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the dense matrix (nSystem x nSystem), nSystem = nODE2 + nODE1 + nAE</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode2rhs">
+<span id="id21"></span><span id="class-function-ode2rhs-2"></span><h3>Class function: ODE2RHS<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode2rhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1607"><code class="docutils literal notranslate"><span class="pre">ODE2RHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the global forces f(q, q_t, t, y) of the right-hand side, as the ODE2 part of the solver’s right-hand side</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates (displacements), of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, of size nODE1, used by an ObjectGenericDAE with ODE2 and ODE1 coordinates only - which needs them (#3190) -; None: zero</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the vector f of size nODE2</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixtriplets">
+<span id="id22"></span><span id="class-function-massmatrixtriplets-2"></span><h3>Class function: MassMatrixTriplets<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixtriplets" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1652"><code class="docutils literal notranslate"><span class="pre">MassMatrixTriplets(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the global mass matrix as triplets (rows, columns, values), a value per nonzero local entry; equal rows and columns are added when the matrix is formed</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixblocks">
+<span id="id23"></span><span id="class-function-massmatrixblocks-2"></span><h3>Class function: MassMatrixBlocks<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixblocks" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1671"><code class="docutils literal notranslate"><span class="pre">MassMatrixBlocks(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the local mass matrices of the objects, per kind: a list of (ltg, blocks), the LTG table of the kind and its mass matrices (objects x n x n)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode2residuallhs">
+<span id="id24"></span><span id="class-function-ode2residuallhs-1"></span><h3>Class function: ODE2ResidualLHS<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode2residuallhs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1687"><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHS(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the residual r = M(q) q_tt - f(q, q_t, t, y) of the ODE2 equations, LHS minus RHS, without forming M: by the recordings of the composed system, else object by object; y as in ODE2RHS</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode2residuallhsjacobian">
+<span id="id25"></span><span id="class-function-ode2residuallhsjacobian-1"></span><h3>Class function: ODE2ResidualLHSJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode2residuallhsjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1709"><code class="docutils literal notranslate"><span class="pre">ODE2ResidualLHSJacobian(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_tt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">factor_q_t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">factor_q_tt</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Jacobian of the residual, factor_q dr/dq + factor_q_t dr/dq_t + factor_q_tt dr/dq_tt, exact by the derivatives of the recordings (UserFunction.EvaluateJacobian, #3115, in one pass over the flat program #3116): of the composed system up to _denseMassMatrixSize coordinates - two calls, a dense Jacobian -, else object by object, sparse; factor_q_tt=1 alone gives the mass matrix, a Newton step of an implicit integrator combines the three</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_tt</span></code>: the ODE2 accelerations; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q</span></code>: the factor of dr/dq</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_t</span></code>: the factor of dr/dq_t</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor_q_tt</span></code>: the factor of dr/dq_tt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sparse</span></code>: True: a scipy.sparse.csr_matrix, else a dense array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, as in ODE2RHS</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix (nODE2 x nODE2)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-ode2rhsparameterjacobian">
+<span id="class-function-ode2rhsparameterjacobian"></span><h3>Class function: ODE2RHSParameterJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-ode2rhsparameterjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1811"><code class="docutils literal notranslate"><span class="pre">ODE2RHSParameterJacobian(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the derivative df/dp of the forces of ODE2RHS by the parameters, in the order of parameterNames: one call of the one-pass derivative of the composed system by its input p, as dr/dq by q (#3159)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the ODE1 coordinates, as in ODE2RHS</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix (nODE2 x number of parameters)</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixparameterjacobian">
+<span id="class-function-massmatrixparameterjacobian"></span><h3>Class function: MassMatrixParameterJacobian<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-massmatrixparameterjacobian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1829"><code class="docutils literal notranslate"><span class="pre">MassMatrixParameterJacobian(self,</span> <span class="pre">q</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">q_t</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the derivatives dM/dp_k of the mass matrix by the parameters, in the order of parameterNames, by one call of the one-pass derivative of the composed system by its input p (#3159)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the ODE2 coordinates, of size nODE2; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the ODE2 velocities; None: zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the array (number of parameters x nODE2 x nODE2), dM/dp_k at index k</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-equations">
+<span id="class-function-equations"></span><h3>Class function: Equations<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-equations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L1949"><code class="docutils literal notranslate"><span class="pre">Equations(self,</span> <span class="pre">format</span> <span class="pre">=</span> <span class="pre">'symbolic',</span> <span class="pre">optimize</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">variables</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">massMatrix</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">ODE2RHS</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">massMatrixBlocks</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">algebraicEquations</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ODE2ReactionForcesLHS</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ODE1RHS</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ODE1ReactionTermsLHS</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">postNewton</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the equations of motion M(q, t) q_tt = f(q, q_t, t) of the system as expressions in its variables (#3130, #3132), composed of the recordings of the kinds, the marker kinematics of the connectors and the loads; each recording is called with symbolic arguments through its code of exudyn.symbolics.codeExport, the parameters of the items and the reference coordinates are numbers. The forces f are the whole right-hand side - the forces of the bodies (their quadratic velocity terms), of the connectors and of the loads -, the same whether the accelerations are solved with the global mass matrix or with the inverse of the mass matrix of each body (explicit.computeMassMatrixInversePerBody), for which massMatrixBlocks gives the matrices of the bodies</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>: ‘symbolic’: exudyn.symbolic expressions, the variables named vectors q, q_t (with the initial state as values) and the real t; ‘sympy’: sympy expressions of the symbols q0, q1, …, q_t0, …, t (sympy must be installed)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code>: for ‘symbolic’, simplify the expressions by exudyn.symbolic.Optimize, level 2 (1<em>x, x+0, 0</em>x, the combination of numbers, …)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">variables</span></code>: None, or (q, q_t, t) of the format given by the caller - e.g. the arguments of a function being recorded -, used instead of new variables; (q, q_t, t, z) with the algebraic coordinates, (q, q_t, t, z, y) with the ODE1 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: True: the global mass matrix, ‘massMatrix’ (nODE2 x nODE2)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code>: True: the forces of the right-hand side, ‘ODE2RHS’ (nODE2)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrixBlocks</span></code>: True: the mass matrices of the bodies, ‘massMatrixBlocks’, as MassMatrixBlocks() gives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">them</span></code>: a list per kind of bodies of (ltg, matrices), the LTG table of the kind (bodies x n) and the list of their n x n matrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">algebraicEquations</span></code>: True: the constraint equations c(q, t) of the joints, ‘algebraicEquations’ (nAE), as AlgebraicEquations (#3146)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ODE2ReactionForcesLHS</span></code>: True: the reaction forces C_q^T z of the joints, ‘ODE2ReactionForcesLHS’ (nODE2), as ODE2ReactionForcesLHS, of the algebraic coordinates, the variable ‘z’ (#3146)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ODE1RHS</span></code>: True: the right-hand side g(q, q_t, y, t) of the ODE1 equations y_t = g, ‘ODE1RHS’ (nODE1), as ODE1RHS, of the ODE1 coordinates, the variable ‘y’ with the initial ODE1 state (#3162)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ODE1ReactionTermsLHS</span></code>: True: the reaction terms C_y^T z of the ObjectGenericDAE in the ODE1 equations, ‘ODE1ReactionTermsLHS’ (nODE1), as ODE1ReactionTermsLHS, of the variable ‘z’ (#3190)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">postNewton</span></code>: True: ‘postNewton’, the results [error, recommendedStepSize, data] of the recorded post-Newton functions, item after item as PostNewton takes them, of the variables and ‘x0’, the data coordinates at the start of the step (#3196)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘q’, ‘q_t’, ‘t’ (the variables), ‘z’ if ODE2ReactionForcesLHS, ODE1ReactionTermsLHS or a constraintUserFunction in algebraicEquations (#3191), ‘y’ if ODE1RHS or the system has an ObjectGenericDAE with ODE1 coordinates (#3190), ‘x’ - the data coordinates, which the equations read as constant in a step - if the system has data coordinates, ‘x0’ if postNewton (#3196), ‘parameters’ - the named parameters of parameterBindings, as exudyn.symbolic.Real or sympy symbols - if there are any (#3152, #3159), and the results asked for, exudyn.symbolic.Matrix and Vector or sympy.Matrix</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-export">
+<span id="class-function-export"></span><h3>Class function: Export<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-export" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2417"><code class="docutils literal notranslate"><span class="pre">Export(self,</span> <span class="pre">directory,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'Model',</span> <span class="pre">language</span> <span class="pre">=</span> <span class="pre">'C++',</span> <span class="pre">results</span> <span class="pre">=</span> <span class="pre">['ODE2RHS',</span> <span class="pre">'massMatrix'],</span> <span class="pre">jacobians</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">outputs</span> <span class="pre">=</span> <span class="pre">{},</span> <span class="pre">variables</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">parameters</span> <span class="pre">=</span> <span class="pre">'inputs',</span> <span class="pre">driver</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the equations as files that run without Exudyn (#3520), C++ or numpy, with a description that exudyn.symbolics.systemExport.CompiledSystem loads; see ExportSystem of exudyn.symbolics.systemExport, which it calls, for the files and the functions in them</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">directory</span></code>: the directory of the files, created if it does not exist</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the files and the prefix of the names in them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">language</span></code>: ‘C++’ or ‘numpy’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">results</span></code>: the results of Equations() computed by the exported function: ‘ODE2RHS’, ‘massMatrix’, ‘ODE1RHS’, ‘algebraicEquations’, ‘ODE2ReactionForcesLHS’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jacobians</span></code>: the Jacobians exported as a second function, (‘ODE2RHS’, ‘q’) and (‘ODE2RHS’, ‘q_t’); with both, a C++ export with the explicit steps has the generalized-alpha method too</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code>: dict of names and outputs - expressions of the SystemVariables variables, or SensorMarker numbers -, exported as a third function; CompiledSystem.Outputs evaluates them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">variables</span></code>: the SystemVariables the expressions of outputs are written in</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code>: ‘inputs’: the named parameters (parameterBindings) are the input p of the function; ‘numbers’: their present values are numbers in the code</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">driver</span></code>: True: a C++ program integrating the system by RK4 (ODE2 coordinates only)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict of the paths of the files written, for CompileExport and CompiledSystem</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-symbolicsystem-symbolicsystembase-getflatprogram">
+<span id="class-function-getflatprogram"></span><h3>Class function: GetFlatProgram<a class="headerlink" href="#sec-systemmodel-symbolicsystem-symbolicsystembase-getflatprogram" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2445"><code class="docutils literal notranslate"><span class="pre">GetFlatProgram(self,</span> <span class="pre">format</span> <span class="pre">=</span> <span class="pre">'Python',</span> <span class="pre">flatten</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">results</span> <span class="pre">=</span> <span class="pre">['ODE2RHS',</span> <span class="pre">'massMatrix'])</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the flat program of results of Equations(), a function of q, q_t and t - and z with ‘ODE2ReactionForcesLHS’ or ‘ODE1ReactionTermsLHS’, y with ‘ODE1RHS’ or an ObjectGenericDAE with ODE1 coordinates (#3130, #3132, #3146, #3190)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>: ‘Python’ (the text), or the executable ‘symbolic’, ‘numpy’ or ‘sympy’ of exudyn.symbolics.codeExport</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flatten</span></code>: True: one line per operation; False: each result as one expression</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">results</span></code>: the names of the results: ‘ODE2RHS’, ‘massMatrix’, ‘algebraicEquations’, ‘ODE2ReactionForcesLHS’, ‘ODE1RHS’, ‘ODE1ReactionTermsLHS’, ‘postNewton’</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the program as str, for the executable formats a function Equations(q, q_t, t) - Equations(q, q_t, t, z) with z, then y, x and x0 if the equations have them (#3196), followed by the named parameters (#3152) - returning the results</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemRigidBodyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotUserKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">robotUserKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitConstraintTest.py</span></code></a> (TM), …</p>
+</section>
+</section>
+<section id="sec-module-symbolics-systemmodel-class-systemvariables">
+<span id="class-systemvariables-in-module-symbolics-systemmodel"></span><span id="class-systemvariables-in-module-symbolicssystemmodel"></span><h2>CLASS SystemVariables (in module symbolics.systemModel)<a class="headerlink" href="#sec-module-symbolics-systemmodel-class-systemvariables" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the system variables of a SymbolicSystem in one exudyn.symbolic.VariableSet (#3151): the named vectors q and q_t (the ODE2 coordinates and velocities, relative to the reference coordinates, as in systemData), y and y_t (the ODE1 coordinates and their derivatives), z (the algebraic coordinates, the Lagrange multipliers lambda of the documentation) and the real t, with the initial state as values; the states of markers as expressions of them - of the coordinates of the node for a marker on a point node, by the recordings of the user body for a marker on it, constants for the ground -, by the same composition as Equations(); an expression of marker states is a function of the system coordinates, whose Jacobian EvaluateJacobian of Function gives in one pass</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the SymbolicSystem</p></li>
+</ul>
+</li>
+<li><p><strong>notes</strong>: Its members: system; variables, the VariableSet of q, q_t, y, y_t, z and t in this order; q, q_t, y, y_t, z, t, its variables. Example: variables = SystemVariables(system) distance = variables.MarkerPosition(m1) - variables.MarkerPosition(m0) F = variables.Function(distance) F.EvaluateJacobian(‘q’, q, q_t, y, y_t, z, t) #the Jacobian of the distance by the ODE2 coordinates</p></li>
+</ul>
+<section id="sec-systemmodel-systemvariables-markerposition">
+<span id="class-function-markerposition"></span><h3>Class function: MarkerPosition<a class="headerlink" href="#sec-systemmodel-systemvariables-markerposition" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2536"><code class="docutils literal notranslate"><span class="pre">MarkerPosition(self,</span> <span class="pre">markerNumber)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the global position of a marker, an exudyn.symbolic.Vector of the system variables</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-systemvariables-markervelocity">
+<span id="class-function-markervelocity"></span><h3>Class function: MarkerVelocity<a class="headerlink" href="#sec-systemmodel-systemvariables-markervelocity" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2540"><code class="docutils literal notranslate"><span class="pre">MarkerVelocity(self,</span> <span class="pre">markerNumber)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the global velocity of a marker, an exudyn.symbolic.Vector of the system variables</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-systemvariables-markerrotationmatrix">
+<span id="class-function-markerrotationmatrix"></span><h3>Class function: MarkerRotationMatrix<a class="headerlink" href="#sec-systemmodel-systemvariables-markerrotationmatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2544"><code class="docutils literal notranslate"><span class="pre">MarkerRotationMatrix(self,</span> <span class="pre">markerNumber)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the rotation matrix of a marker - of a rigid marker, its local frame included -, an exudyn.symbolic.Matrix of the system variables; the unit matrix for a marker on a point node</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-systemvariables-markerangularvelocity">
+<span id="class-function-markerangularvelocity"></span><h3>Class function: MarkerAngularVelocity<a class="headerlink" href="#sec-systemmodel-systemvariables-markerangularvelocity" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2549"><code class="docutils literal notranslate"><span class="pre">MarkerAngularVelocity(self,</span> <span class="pre">markerNumber)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the global angular velocity of a marker, an exudyn.symbolic.Vector of the system variables</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-systemvariables-function">
+<span id="class-function-function"></span><h3>Class function: Function<a class="headerlink" href="#sec-systemmodel-systemvariables-function" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2553"><code class="docutils literal notranslate"><span class="pre">Function(self,</span> <span class="pre">result,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'Function')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: an expression of the system variables as exudyn.symbolic.Function of variables (#3149): Evaluate(q, q_t, y, y_t, z, t) and EvaluateJacobian(name, q, q_t, y, y_t, z, t) of name ‘q’, ‘q_t’, ‘y’, ‘y_t’, ‘z’ or ‘t’</p></li>
+</ul>
+</section>
+<section id="sec-systemmodel-systemvariables-equations">
+<span id="id26"></span><span id="class-function-equations-1"></span><h3>Class function: Equations<a class="headerlink" href="#sec-systemmodel-systemvariables-equations" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/systemModel.py#L2558"><code class="docutils literal notranslate"><span class="pre">Equations(self,</span> <span class="pre">**options)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: Equations() of the system in these variables: q, q_t, t, z and y; options as in SymbolicSystem.Equations</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemVariablesTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemVariablesTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolics.codeExport.html" class="btn btn-neutral float-left" title="Module: symbolics.codeExport" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolics.systemExport.html" class="btn btn-neutral float-right" title="Module: symbolics.systemExport" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

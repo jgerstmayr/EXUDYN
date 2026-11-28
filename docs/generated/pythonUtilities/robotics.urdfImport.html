@@ -1,0 +1,495 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: robotics.urdfImport &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: shells" href="shells.html" />
+    <link rel="prev" title="Module: robotics.utilities" href="robotics.utilities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: robotics.urdfImport</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-getroboticstoolboxinternalmodel">Function: GetRoboticsToolboxInternalModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-loadurdfrobot">Function: LoadURDFrobot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-completeinertiasfrommeshes">Function: CompleteInertiasFromMeshes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-readcolladamesh">Function: ReadColladaMesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-geturdfrobotdata">Function: GetURDFrobotData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-reduceurdfrobotdata">Function: ReduceURDFrobotData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-robotmodeldictfromdata">Function: RobotModelDictFromData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-fitcapsuletopoints">Function: FitCapsuleToPoints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-fitcapsulestomesh">Function: FitCapsulesToMesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-collisionshapesfromgeometry">Function: CollisionShapesFromGeometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-convexhullofmesh">Function: ConvexHullOfMesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-robotfromurdfdata">Function: RobotFromURDFdata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-makecorkerobot">Function: MakeCorkeRobot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-loadurdfgraphics">Function: LoadURDFgraphics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-urdfimport-addurdfgraphics">Function: AddURDFgraphics</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: robotics.urdfImport</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/robotics.urdfImport.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-robotics-urdfimport">
+<span id="module-robotics-urdfimport"></span><span id="module-roboticsurdfimport"></span><h1>Module: robotics.urdfImport<a class="headerlink" href="#sec-module-robotics-urdfimport" title="Link to this heading"></a></h1>
+<p>The import of robots from URDF files, through the Robotics Toolbox for Python (RTB) of P. Corke and
+J. Haviland: the internal models of the RTB, a URDF file, and the data of a robot for Robot and its graphics;
+MakeCorkeRobot, an RTB robot of the DH parameters of a robot dictionary of exudyn.robotics.models</p>
+<ul class="simple">
+<li><p><strong>Date</strong>: 2023-04-15</p></li>
+</ul>
+<section id="sec-urdfimport-getroboticstoolboxinternalmodel">
+<span id="function-getroboticstoolboxinternalmodel"></span><h2>Function: GetRoboticsToolboxInternalModel<a class="headerlink" href="#sec-urdfimport-getroboticstoolboxinternalmodel" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L32"><code class="docutils literal notranslate"><span class="pre">GetRoboticsToolboxInternalModel(modelName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">ignoreURDFerrors</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Interface to roboticstoolbox (RTB) for loading internal robot models: the model of roboticstoolbox.models.URDF of this name, read from its URDF or xacro file. See the github project of roboticstoolbox-python of P. Corke and J. Haviland for more details. The model name is the short name used internally in the RTB. For available names, see the list roboticstoolbox.models.URDF.<strong>all</strong> !</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">modelName</span></code>: string for model, such as UR5, Puma560, Panda or LBR</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ignoreURDFerrors</span></code>: not used; kept for the scripts that pass it</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: returns dictionary with ‘robot’ (RTB Robot class), ‘urdf’ (None; the visuals are in the links of the robot), ‘urdfBasePath’ (the xacro directory of the rtb-data package) and ‘urdfFilePath’ (the file that was read)</p></li>
+<li><p><strong>notes</strong>: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python); its models UR3, UR5, UR10, KinovaGen3, Jaco, Fetch and PR2 are read through the package robot_descriptions, which downloads them on first use; Puma560, Panda, LBR, AL5D and the Interbotix robots (px150, vx300, wx250, …) are part of the RTB’s data. Some models do not include mass and inertia and therefore will not run as dynamic models (#3280)</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex)</p>
+</section>
+<section id="sec-urdfimport-loadurdfrobot">
+<span id="function-loadurdfrobot"></span><h2>Function: LoadURDFrobot<a class="headerlink" href="#sec-urdfimport-loadurdfrobot" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L68"><code class="docutils literal notranslate"><span class="pre">LoadURDFrobot(urdfFilePath,</span> <span class="pre">urdfBasePath,</span> <span class="pre">gripperLinks</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">manufacturer</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Interface to roboticstoolbox (RTB) of P. Corke and J. Haviland. Use this function for loading urdf/xacro files.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdfFilePath</span></code>: string relative to urdfBasePath, representing xacro or urdf file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdfBasePath</span></code>: string representing the base path of the urdf or xacro directory for the respective robot, the directory of its ROS package; meshes given as package://<name>/… are found there and in the directories next to it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gripperLinks</span></code>: list of link numbers representing gripper (as used internally in RTB Robot class)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">manufacturer</span></code>: the manufacturer, stored in the RTB robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: returns dictionary with ‘robot’ (RTB Robot class), ‘urdf’ (None; the visuals are in the links of the robot), ‘urdfBasePath’ and ‘urdfFilePath’</p></li>
+<li><p><strong>notes</strong>: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python), which reads the file by xacrodoc (#3280). Note that some models do not include mass and inertia and therefore will not run as dynamic models!</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex)</p>
+</section>
+<section id="sec-urdfimport-completeinertiasfrommeshes">
+<span id="function-completeinertiasfrommeshes"></span><h2>Function: CompleteInertiasFromMeshes<a class="headerlink" href="#sec-urdfimport-completeinertiasfrommeshes" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L162"><code class="docutils literal notranslate"><span class="pre">CompleteInertiasFromMeshes(robotData,</span> <span class="pre">density</span> <span class="pre">=</span> <span class="pre">1000.,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: An estimate for the links of GetURDFrobotData whose mass or inertia is missing or not physical (#3357). A mesh gives the surface, not the interior of a link with its hollow arms, drives and cables, so that only one overall density of the enclosed volume makes sense, around 1000 kg/m^3; the inertials of a URDF which are correct always remain. A link with a mass but without a positive definite inertia gets the inertia of the solid of its meshes, scaled to the mass; a link without mass gets the mass, center of mass and inertia of that solid with the density. The principal moments are then raised as little as possible to fulfill the triangle inequality.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robotData</span></code>: the dict of GetURDFrobotData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">density</span></code>: the overall density of the volume enclosed by the meshes of a link, in kg/m^3, used for the links without mass</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: 0 .. no output, 1 .. the links which remain without a physical mass or inertia</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a new dict of the same form; ‘inertiaProblems’ of each link tells what was changed, with ‘ (corrected)’ at each problem, or what remains</p></li>
+<li><p><strong>notes</strong>: the result is an estimate; store it with the Robot (Robot.SaveToHDF5), where it can be read and corrected</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/urdfCompleteInertiasTest.py"><code class="docutils literal notranslate"><span class="pre">urdfCompleteInertiasTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-readcolladamesh">
+<span id="function-readcolladamesh"></span><h2>Function: ReadColladaMesh<a class="headerlink" href="#sec-urdfimport-readcolladamesh" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L199"><code class="docutils literal notranslate"><span class="pre">ReadColladaMesh(fileName)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep (#3398); the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the .dae file</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict with ‘points’, ‘normals’ and ‘colors’ (RGBA), one per row, and ‘triangles’, the indices of their points, or None if a material has a texture or the file has no triangles</p></li>
+</ul>
+</section>
+<section id="sec-urdfimport-geturdfrobotdata">
+<span id="function-geturdfrobotdata"></span><h2>Function: GetURDFrobotData<a class="headerlink" href="#sec-urdfimport-geturdfrobotdata" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L322"><code class="docutils literal notranslate"><span class="pre">GetURDFrobotData(robot,</span> <span class="pre">urdf</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">linkColorList</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">staticJointValues</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">returnStaticGraphicsList</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">exportMesh</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">densityForInertiaEstimation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">toolLinkName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">collision</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Interface to roboticstoolbox (RTB) of P. Corke and J. Haviland and Pymeshlab to import robot model and visualization into a struture readable by Exudyn. NOTE that this function is to be seen as a starting point for import, while some models have to be imported differently, in particular for joints that are not revolute or prismatic (in this case, copy function into local file and modify)!</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a RTB Robot (class) model, as returned e.g. by LoadURDFrobot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdf</span></code>: not used: the visuals and their origins are those of the links of robot (#3280)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linkColorList</span></code>: if not None, this can contain a list of RGBA color lists for each link to prescribe colors instead of using internally stored colors or general color information (.obj files, the materials of .dae files, see ReadColladaMesh); set linkColorList=[graphics.color.red]*8 to set 8 link colors red; links are counted as in the urdf file and may be different from the number of joints</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">staticJointValues</span></code>: if not None, has to be a list of joint angles (or displacements) for computing the static graphics list</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">returnStaticGraphicsList</span></code>: return a list of GraphicsData which can be put into a ground to check visualization for zero joints, using: mbs.CreateGround(graphicsDataList=staticGraphicsList)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exportMesh</span></code>: if True, the returned dict also contains a meshSetList which refers to the MeshSet in pymeshlab, which can be used for debugging purposes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: 0 .. no output printed (only exceptions), 1 .. warnings, 2 .. further information</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">densityForInertiaEstimation</span></code>: None, or the overall density of the volume enclosed by the meshes in kg/m^3, around 1000: a joint link without any inertial data gets the mass, center of mass and inertia of that solid; a mesh that does not close gives an estimate only; for partly given data see CompleteInertiasFromMeshes (#3357). Every link reports the problems of its mass and inertia in ‘inertiaProblems’, and they are printed with verbose &gt; 0 (#3282)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">toolLinkName</span></code>: if not None, the name of the link of the tool frame; the frame of this link relative to the last joint link is returned in ‘toolHT’, for RobotFromURDFdata (#3356)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">collision</span></code>: if True, each joint link gets ‘collision’ and the dict the key ‘collisionBase’ for the links fixed to the base: a list of the collision geometries of the URDF in the frame of the link, also those of the links fixed to it: {‘type’: ‘box’, ‘size’: …, ‘HT’: …}, {‘type’: ‘cylinder’, ‘radius’: …, ‘length’: …, ‘HT’: …}, {‘type’: ‘sphere’, ‘radius’: …, ‘HT’: …} and {‘type’: ‘mesh’, ‘points’: …, ‘triangles’: …}; the box and the axis of the cylinder are centered in HT, a 4x4 matrix; RobotFromURDFdata puts them into the collision shapes of the robot; a mesh needs pymeshlab (#3382)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: returns dictionary with items linkList (the joint links, each with its name, jointName, jointNumber (the index of the joint in the toolbox, as in staticJointValues), preHT relative to the joint link above, its parentName, mass, com, inertiaCOM, jointType, jointLimits and graphicsDataList; a parent before its children, else in the order of the links of the toolbox), numberOfJoints, baseLinkNames (the names of the links fixed to the base), graphicsBaseList (the graphics of the links fixed to the base), graphicsToolList (empty: the links fixed after the last joint are in the graphics of that link), staticJointValues and staticGraphicsList; a link of the URDF without joint (a fixed joint) moves with the joint link above it, which gets its graphics and its mass (#3280); a flipped joint (axis -1 in the URDF) has the same joint coordinate in a link frame turned by pi, flipHT of the link (#3282); the visuals of the URDF are its meshes and its boxes, cylinders and spheres (#3393)</p></li>
+<li><p><strong>notes</strong>: requires installation (pip install) of roboticstoolbox-python and pymeshlab; if pymeshlab is not installed, a warning is raised and the meshes are ignored</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex)</p>
+</section>
+<section id="sec-urdfimport-reduceurdfrobotdata">
+<span id="function-reduceurdfrobotdata"></span><h2>Function: ReduceURDFrobotData<a class="headerlink" href="#sec-urdfimport-reduceurdfrobotdata" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L669"><code class="docutils literal notranslate"><span class="pre">ReduceURDFrobotData(robotData,</span> <span class="pre">lockedJoints</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">removedLinks</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Leave out joints and links in the data of GetURDFrobotData, for example the fingers of a gripper (#3372); needs neither the Robotics Toolbox nor a file.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robotData</span></code>: the dict of GetURDFrobotData; it is not changed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lockedJoints</span></code>: None or a dict {name: value}, name the joint of the URDF or its link, value the joint value at which it is fixed; the link is merged into the joint link above it: mass, center of mass and inertia added by the parallel axis theorem, the graphics moved, its children attached to that link. A locked link at the root has its graphics in the base, and its mass is lost as the base has none</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">removedLinks</span></code>: None or a list of names of links (or their joints) which are left out with all links below them, with their mass and graphics; only the first n links of a serial robot: the name of link n+1</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a new dict of the same form, with numberOfJoints, staticJointValues and inertiaProblems updated; the ‘toolHT’ relative to the last remaining link, for the tool frame at zero joint values (a tool on a locked link at a value other than zero is not moved with it); staticGraphicsList is empty, as it shows the robot before the reduction</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">data</span> <span class="o">=</span> <span class="nf">GetURDFrobotData</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">toolLinkName</span><span class="o">=</span><span class="s1">'panda_hand'</span><span class="p">)</span>
+  <span class="n">data</span> <span class="o">=</span> <span class="nf">ReduceURDFrobotData</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">lockedJoints</span><span class="o">=</span><span class="p">{</span><span class="s1">'panda_finger_joint1'</span><span class="p">:</span><span class="mf">0.04</span><span class="p">,</span> <span class="s1">'panda_finger_joint2'</span><span class="p">:</span><span class="mf">0.04</span><span class="p">})</span>
+  <span class="n">robot</span> <span class="o">=</span> <span class="nf">RobotFromURDFdata</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">PDcontrol</span><span class="o">=</span><span class="p">(</span><span class="mf">1e4</span><span class="p">,</span> <span class="mf">1e2</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reduceURDFrobotDataTest.py"><code class="docutils literal notranslate"><span class="pre">reduceURDFrobotDataTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-robotmodeldictfromdata">
+<span id="function-robotmodeldictfromdata"></span><h2>Function: RobotModelDictFromData<a class="headerlink" href="#sec-urdfimport-robotmodeldictfromdata" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L766"><code class="docutils literal notranslate"><span class="pre">RobotModelDictFromData(robotData)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The part of a model of robotics.models given by a URDF, as Python text, from the data of GetURDFrobotData (#3373): the links in the joint frames of the URDF, for dhMode ‘jointFrames’; what a URDF does not give is added by hand to the dict.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robotData</span></code>: the dict of GetURDFrobotData, possibly reduced by ReduceURDFrobotData</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a string with the Python text of the list of the links, each with name, parent, jointType, jointLimits, preHT, mass, COM, inertia and, if the link has them, collisionShapes</p></li>
+</ul>
+</section>
+<section id="sec-urdfimport-fitcapsuletopoints">
+<span id="function-fitcapsuletopoints"></span><h2>Function: FitCapsuleToPoints<a class="headerlink" href="#sec-urdfimport-fitcapsuletopoints" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L808"><code class="docutils literal notranslate"><span class="pre">FitCapsuleToPoints(points)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A small capsule that contains all given points, the simple collision shape of a link (#3374).</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points, an array of shape (n, 3), for example of a collision mesh</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with type ‘capsule’ and pAxis, vAxis, radius as for graphics.Capsule: pAxis and pAxis+vAxis are the centers of its two spheres; the principal axis of the points giving the smallest volume is taken; vAxis is zero for a sphere</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py"><code class="docutils literal notranslate"><span class="pre">robotCollisionShapesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-fitcapsulestomesh">
+<span id="function-fitcapsulestomesh"></span><h2>Function: FitCapsulesToMesh<a class="headerlink" href="#sec-urdfimport-fitcapsulestomesh" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L873"><code class="docutils literal notranslate"><span class="pre">FitCapsulesToMesh(points,</span> <span class="pre">triangles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">numberOfCapsules</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">minimumGain</span> <span class="pre">=</span> <span class="pre">1.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Small capsules that together contain a mesh, for the collision shapes of a link: for a link that is bent, several capsules are much closer to it than one (#3382). The points are divided by their distance to the axes of the capsules, which are fitted again; all points on the surface are in one of the capsules.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points of the mesh, an array of shape (n, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code>: None or the triangles of the mesh, an array of point indices: points are added on long triangles, as the capsules must also contain these</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfCapsules</span></code>: the number of capsules</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minimumGain</span></code>: the capsules are only returned if the volume of their union is below minimumGain times the volume of a single capsule; else one capsule is returned</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of dicts as returned by FitCapsuleToPoints</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py"><code class="docutils literal notranslate"><span class="pre">robotCollisionShapesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-collisionshapesfromgeometry">
+<span id="function-collisionshapesfromgeometry"></span><h2>Function: CollisionShapesFromGeometry<a class="headerlink" href="#sec-urdfimport-collisionshapesfromgeometry" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L912"><code class="docutils literal notranslate"><span class="pre">CollisionShapesFromGeometry(geometry,</span> <span class="pre">meshesAs</span> <span class="pre">=</span> <span class="pre">'capsules',</span> <span class="pre">numberOfCapsules</span> <span class="pre">=</span> <span class="pre">2)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The collision shapes of a RobotLink from the collision geometries of GetURDFrobotData (#3382).</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry</span></code>: the list of the key ‘collision’ of a link, or ‘collisionBase’, of GetURDFrobotData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meshesAs</span></code>: ‘capsules’: all meshes of the list together by FitCapsulesToMesh, for a fast check; ‘convex’: each mesh as the points of its convex hull, which requires scipy</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfCapsules</span></code>: the number of capsules for the meshes of the list</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of shapes, the box, cylinder and sphere as they are</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py"><code class="docutils literal notranslate"><span class="pre">robotCollisionShapesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-convexhullofmesh">
+<span id="function-convexhullofmesh"></span><h2>Function: ConvexHullOfMesh<a class="headerlink" href="#sec-urdfimport-convexhullofmesh" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L937"><code class="docutils literal notranslate"><span class="pre">ConvexHullOfMesh(points,</span> <span class="pre">triangles,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The convex hull of a triangle mesh, as the contacts of polytopes need it, and how convex the mesh is (#3374).</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points of the mesh, an array of shape (n, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code>: the triangles of the closed mesh, an array of shape (m, 3) of point indices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name written in the warning</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if larger than 0, a warning is printed where the volume of the mesh is less than 0.98 of its hull</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [hullPoints, hullTriangles, ratio], the triangles oriented outward and ratio the volume of the mesh divided by that of the hull</p></li>
+<li><p><strong>notes</strong>: requires scipy</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py"><code class="docutils literal notranslate"><span class="pre">robotCollisionShapesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-robotfromurdfdata">
+<span id="function-robotfromurdfdata"></span><h2>Function: RobotFromURDFdata<a class="headerlink" href="#sec-urdfimport-robotfromurdfdata" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L984"><code class="docutils literal notranslate"><span class="pre">RobotFromURDFdata(robotData,</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">-9.81],</span> <span class="pre">baseHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">toolHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">PDcontrol</span> <span class="pre">=</span> <span class="pre">(None,</span> <span class="pre">None),</span> <span class="pre">urdfFile</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">enableEndStops</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">collisionMeshesAs</span> <span class="pre">=</span> <span class="pre">'capsules')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Create a Robot from the data of GetURDFrobotData (or of a dict of it loaded from a file): the links with their parents, masses, inertias, joint limits and graphics, the base graphics and the tool frame (#3356). A Robot is saved with its graphics by Robot.SaveToHDF5, and loaded without the packages that read the URDF.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robotData</span></code>: the dict of GetURDFrobotData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravity</span></code>: the gravity vector of the robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseHT</span></code>: None or the homogeneous transformation of the base</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">toolHT</span></code>: None or the frame of the tool relative to the last link; None: the ‘toolHT’ of robotData (argument toolLinkName of GetURDFrobotData), else the frame of the last link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PDcontrol</span></code>: (P, D), the same for all joints, or a list of one (P, D) per joint; (None, None): no control</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdfFile</span></code>: None or a URDF file (not xacro) from which the elements dynamics of the joints are read, as viscous friction (damping) and Coulomb friction (friction) of the links, since release 1.5 of the Robotics Toolbox does not read them; this may change with a later release</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enableEndStops</span></code>: enableEndStops of Robot; the limits of the joints are stored in the links in any case</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionMeshesAs</span></code>: how the collision meshes of robotData (argument collision of GetURDFrobotData) become collision shapes, see CollisionShapesFromGeometry</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the Robot; a joint without limits (upper not larger than lower) has jointLimits=None</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">data</span> <span class="o">=</span> <span class="nf">GetURDFrobotData</span><span class="p">(</span><span class="nf">LoadURDFrobot</span><span class="p">(</span><span class="s1">'urdf/robot.urdf'</span><span class="p">,</span> <span class="n">packagePath</span><span class="p">)[</span><span class="s1">'robot'</span><span class="p">],</span> <span class="n">toolLinkName</span><span class="o">=</span><span class="s1">'tool0'</span><span class="p">)</span>
+  <span class="n">robot</span> <span class="o">=</span> <span class="nf">RobotFromURDFdata</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">PDcontrol</span><span class="o">=</span><span class="p">(</span><span class="mf">1e4</span><span class="p">,</span> <span class="mf">1e2</span><span class="p">))</span>
+  <span class="n">robot</span><span class="o">.</span><span class="nf">SaveToHDF5</span><span class="p">(</span><span class="s1">'robot.h5'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reduceURDFrobotDataTest.py"><code class="docutils literal notranslate"><span class="pre">reduceURDFrobotDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFromURDFdataTest.py"><code class="docutils literal notranslate"><span class="pre">robotFromURDFdataTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-urdfimport-makecorkerobot">
+<span id="function-makecorkerobot"></span><h2>Function: MakeCorkeRobot<a class="headerlink" href="#sec-urdfimport-makecorkerobot" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L1047"><code class="docutils literal notranslate"><span class="pre">MakeCorkeRobot(robotDic)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: makeCorkeRobot, creates robot using the peter corke toolbox using standard (stdDH) or modified (modKKDH) Denavid Hartenberg parameters</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robotDic</span></code>: robot dictionary by exudyn robotic models, its ‘dhMode’ stdDH for standard DH parameters, modKKDH for modified ones</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: serial robot object by corke</p></li>
+<li><p><strong>author</strong>: Martin Sereinig</p></li>
+<li><p><strong>notes</strong>: DH Parameter Information: stdH = [theta, d, a, alpha] with Rz(theta) * Tz(d) * Tx(a) * Rx(alpha) modDH = [alpha, dx, theta, rz] with used by Corke and Lynch: Rx(alpha) * Tx(a) * Rz(theta) * Tz(d) used by Khali:           Rx(alpha) * Tx(d) * Rz(theta) * Tz(r) Important note:  d(khali)=a(corke)  and r(khali)=d(corke)</p></li>
+</ul>
+</section>
+<section id="sec-urdfimport-loadurdfgraphics">
+<span id="function-loadurdfgraphics"></span><h2>Function: LoadURDFgraphics<a class="headerlink" href="#sec-urdfimport-loadurdfgraphics" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L1104"><code class="docutils literal notranslate"><span class="pre">LoadURDFgraphics(urdfFile,</span> <span class="pre">packagePath</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">invertTriangles</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">orientTriangles</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">smoothNormals</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">smoothingAngle</span> <span class="pre">=</span> <span class="pre">0.25*np.pi,</span> <span class="pre">addEdges</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox (#3263): for each <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile), their <origin> and scale, and the color of their <material>; meshes of other formats and the shapes box, cylinder, sphere are skipped with a warning. The triangles of STL files are often not oriented consistently, and their normals are those of the triangles: the options invert them, orient them (graphics.OrientTriangles) and smoothen the normals (graphics.AddEdgesAndSmoothenNormals), as the meshes of a URDF need</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdfFile</span></code>: the path of the URDF file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">packagePath</span></code>: the directory that contains the packages of the mesh file names package://package/…; None: the directory above the package of the URDF file (the layout package/urdf/robot.urdf of ROS packages)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: None, the colors of the URDF materials (grey without one); or one RGBA color for all meshes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">invertTriangles</span></code>: if True, the orientation of the triangles of the STL files inverted, for meshes that come inside out; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">orientTriangles</span></code>: if True, then the triangles of each mesh oriented consistently, closed parts and open parts that enclose a volume (the meshes of many URDFs have gaps) outward (graphics.OrientTriangles); another open surface keeps the orientation that most of its triangles have</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smoothNormals</span></code>: if True, the normals smoothened at the points, except at edges sharper than smoothingAngle; else the normals of the triangles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smoothingAngle</span></code>: the angle between two triangles (in radians) above which their common edge stays sharp</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addEdges</span></code>: if True, the sharp edges added as lines</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict of the link names to lists of graphics data in the frame of the link</p></li>
+</ul>
+</section>
+<section id="sec-urdfimport-addurdfgraphics">
+<span id="function-addurdfgraphics"></span><h2>Function: AddURDFgraphics<a class="headerlink" href="#sec-urdfimport-addurdfgraphics" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L1178"><code class="docutils literal notranslate"><span class="pre">AddURDFgraphics(robot,</span> <span class="pre">urdfFile,</span> <span class="pre">linkNames,</span> <span class="pre">baseLinkName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">packagePath</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">**options)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the graphics of a Robot from the visual meshes of a URDF file (#3263), for a robot whose link frames are the frames of the URDF links, as the models of exudyn.robotics.models with dhMode ‘jointFrames’ (e.g. ManipulatorStaubliTX2_90L, whose dict names the URDF and its links in ‘urdfGraphics’); the joint and COM graphics of the links switched off; further keyword arguments go to LoadURDFgraphics (invertTriangles, orientTriangles, smoothNormals, smoothingAngle, addEdges)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the exudyn.robotics.Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">urdfFile</span></code>: the path of the URDF file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linkNames</span></code>: the names of the URDF links of the robot links, one per link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseLinkName</span></code>: None, or the name of the URDF link of the base</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">packagePath</span></code>: as LoadURDFgraphics</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: as LoadURDFgraphics</p></li>
+</ul>
+</li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2blending.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2trajectories.py</span></code></a> (Ex)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="robotics.utilities.html" class="btn btn-neutral float-left" title="Module: robotics.utilities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="shells.html" class="btn btn-neutral float-right" title="Module: shells" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

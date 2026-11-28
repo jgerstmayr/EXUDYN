@@ -1,0 +1,310 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surfaces in space &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Solvers and system equations" href="solver.html" />
+    <link rel="prev" title="Curves in space" href="theoryCurves.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Surfaces in space</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#patches">Patches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#deformable-surfaces">Deformable surfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-normal-and-the-side-of-the-surface">The normal and the side of the surface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-closest-point-and-the-active-patch">The closest point and the active patch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#limits">Limits</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory.html">Theory and formulations</a></li>
+      <li class="breadcrumb-item active">Surfaces in space</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/theorySurfaces.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-theory-surfaces">
+<span id="surfaces-in-space"></span><h1>Surfaces in space<a class="headerlink" href="#sec-theory-surfaces" title="Link to this heading"></a></h1>
+<p>The surface markers put a surface in space on a body, and contacts evaluate it at varying parameters <span class="math notranslate nohighlight">\((u, v)\)</span>: a
+ball on a plate, in a bore, on a dome. This section explains how a surface is built of patches, which normal it has,
+how the closest point is found and how a contact passes from one patch to the next. The items themselves are
+described on their pages:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>what it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/MarkerRigidSurface.html#sec-item-markerrigidsurface"><span class="std std-ref">MarkerRigidSurface</span></a></p></td>
+<td><p>a surface fixed in the frame of a rigid marker - rigid bodies, rigid nodes, links of a kinematic tree, the frame of a superelement</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/MarkerPlateSurface.html#sec-item-markerplatesurface"><span class="std std-ref">MarkerPlateSurface</span></a></p></td>
+<td><p>the surface of elements of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>, its midsurface or a face, which deforms with the plate</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/MarkerSuperElementSurface.html#sec-item-markersuperelementsurface"><span class="std std-ref">MarkerSuperElementSurface</span></a></p></td>
+<td><p>triangles on the mesh nodes of a superelement - the faces of the tetrahedra of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectContactSphereSurface.html#sec-item-objectcontactspheresurface"><span class="std std-ref">ObjectContactSphereSurface</span></a></p></td>
+<td><p>a penalty contact of a sphere with a surface marker, with friction</p></td>
+</tr>
+</tbody>
+</table>
+<p>The test model <code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code> has a ball on a plane, on an incline of three patches, in a bore and on a
+sphere, and a ball hitting a free plate; <code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code> a ball on a plate and on a solid
+block, compared with the same bodies under a point load, sliding across the elements of a plate and the triangles of a
+block, and hitting a free reduced body.</p>
+<section id="patches">
+<h2>Patches<a class="headerlink" href="#patches" title="Link to this heading"></a></h2>
+<p>A surface is a set of patches, each a map of <span class="math notranslate nohighlight">\((u, v) \in [0, 1]^2\)</span> to a point <span class="math notranslate nohighlight">\(\rv(u, v)\)</span>. It is stored as a matrix
+with one row per patch, which the functions of <code class="docutils literal notranslate"><span class="pre">exudyn.surfaces</span></code> (<a class="reference internal" href="../generated/pythonUtilities/surfaces.html#sec-module-surfaces"><span class="std std-ref">Module: surfaces</span></a>) write and the markers and
+<code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Surface</span></code> (<a class="reference internal" href="../generated/cInterface/Exudyn.html#sec-cutilities-surface"><span class="std std-ref">Surface</span></a>) take. There are four kinds of patches:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>patch</p></th>
+<th class="head"><p>the map</p></th>
+<th class="head"><p>constructor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>plane</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv = \pv_0 + u\, \av + v\, \bv\)</span>, a parallelogram</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PlanePatch(corner,</span> <span class="pre">edgeU,</span> <span class="pre">edgeV)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>part of a cylinder</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv = \cv + \Rot_0 [\rho \cos\varphi,\, \rho \sin\varphi,\, z]\tp\)</span>, <span class="math notranslate nohighlight">\(\varphi\)</span> along <span class="math notranslate nohighlight">\(u\)</span>, <span class="math notranslate nohighlight">\(z\)</span> along <span class="math notranslate nohighlight">\(v\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CylinderPatch(center,</span> <span class="pre">radius,</span> <span class="pre">heightRange,</span> <span class="pre">angleRange,</span> <span class="pre">rotationMatrix,</span> <span class="pre">inward)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>part of an ellipsoid</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv = \cv + \Rot_0 [a \cos\theta \cos\varphi,\, b \cos\theta \sin\varphi,\, c \sin\theta]\tp\)</span>, the longitude <span class="math notranslate nohighlight">\(\varphi\)</span> along <span class="math notranslate nohighlight">\(u\)</span>, the latitude <span class="math notranslate nohighlight">\(\theta\)</span> along <span class="math notranslate nohighlight">\(v\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EllipsoidPatch(center,</span> <span class="pre">semiAxes,</span> <span class="pre">longitudeRange,</span> <span class="pre">latitudeRange,</span> <span class="pre">rotationMatrix,</span> <span class="pre">inward)</span></code>, <code class="docutils literal notranslate"><span class="pre">SpherePatch(...)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Bezier patch of the degrees <span class="math notranslate nohighlight">\(p\)</span>, <span class="math notranslate nohighlight">\(q \le 5\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\rv = \sum_{i,j} B_i^p(u)\, B_j^q(v)\, \mathbf{P}_{ij}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BezierPatch(controlPoints)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The cylinder, the sphere and the ellipsoid are exact: a ball in a bore sees a circle, not a polygon. A patch is
+evaluated with its derivatives <span class="math notranslate nohighlight">\(\rv_{,u}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,v}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,uu}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,uv}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,vv}\)</span>, its unit normal <span class="math notranslate nohighlight">\(\nv\)</span> and the
+derivatives of the normal, which the contact Jacobians need; also outside <span class="math notranslate nohighlight">\([0, 1]^2\)</span>, where its map continues.
+Neighbouring patches need not share their edges: the surface is the set of its patches, as a contact sees it.</p>
+</section>
+<section id="deformable-surfaces">
+<h2>Deformable surfaces<a class="headerlink" href="#deformable-surfaces" title="Link to this heading"></a></h2>
+<p>On a deformable body a patch is the shape of an element, which moves with the coordinates of its nodes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>marker</p></th>
+<th class="head"><p>patch</p></th>
+<th class="head"><p>across the patches</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerPlateSurface</span></code></p></td>
+<td><p>an element of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>, its local coordinates <span class="math notranslate nohighlight">\(\xi = 2u - 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 2v - 1\)</span>; the midsurface, or the surface parallel to it at <code class="docutils literal notranslate"><span class="pre">offset</span></code> along the normal - a face of the plate</p></td>
+<td><p>continuous with the tangent</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code></p></td>
+<td><p>a triangle of 3 mesh nodes (flat) or 6 (curved, with the mid nodes), as the faces of Tet4 and Tet10 meshes</p></td>
+<td><p>continuous, with a kink of the normal</p></td>
+</tr>
+</tbody>
+</table>
+<p>A triangle is the square <span class="math notranslate nohighlight">\((u, v) \in [0, 1]^2\)</span> collapsed to the triangle by <span class="math notranslate nohighlight">\(\xi = u (1 - v)\)</span>, <span class="math notranslate nohighlight">\(\eta = v\)</span> along its
+edges 0-1 and 0-2, so that all patches are rectangles for the contacts; the edge <span class="math notranslate nohighlight">\(v = 1\)</span> is its corner 2, where the
+closest point iteration keeps <span class="math notranslate nohighlight">\(u\)</span>. The normal is that of the element, <span class="math notranslate nohighlight">\(\rv_{,\xi} \times \rv_{,\eta}\)</span> normalized,
+also at that corner. The surface carries the velocities and the Jacobians of the nodes: the position Jacobian is that
+of the nodes weighted by the shape functions, and the rotation of the normal gives the angular velocity and the
+rotation Jacobian, so that a contact acts on a deformable surface as on a rigid one.</p>
+<p>A patch of these markers depends on the coordinates of its element only - the four nodes of a plate element, the mesh
+nodes of a triangle of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> -, and a contact has the coordinates of its active patch: it takes those of
+the new patch when it switches, as the users of the curve markers do with their segments. On
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> all patches have all coordinates of the body. The box of a patch is that of its nodes, of a
+curved one enlarged by a tenth of its size.</p>
+</section>
+<section id="the-normal-and-the-side-of-the-surface">
+<h2>The normal and the side of the surface<a class="headerlink" href="#the-normal-and-the-side-of-the-surface" title="Link to this heading"></a></h2>
+<p>The normal of a plane and of a Bezier patch is <span class="math notranslate nohighlight">\(\rv_{,u} \times \rv_{,v}\)</span> normalized, so the order of the edges, or of
+the control points along <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, decides its side. The normal of a cylinder and of an ellipsoid is that of the
+exact surface, the normalized gradient of <span class="math notranslate nohighlight">\((x/a)^2 + (y/b)^2 + (z/c)^2\)</span>, pointing outward, or inward with
+<code class="docutils literal notranslate"><span class="pre">inward=True</span></code> - for a ball in a bore or in a spherical cup. It is defined also at the poles <span class="math notranslate nohighlight">\(\theta = \pm\pi/2\)</span> of an
+ellipsoid, where <span class="math notranslate nohighlight">\(\rv_{,u}\)</span> vanishes; the closest point converges more slowly there, so a contact is better placed
+away from the poles by the rotation of the patch.</p>
+<p>A contact acts on the side of the normal: a sphere whose center has passed the surface is pushed back to that side.</p>
+</section>
+<section id="the-closest-point-and-the-active-patch">
+<h2>The closest point and the active patch<a class="headerlink" href="#the-closest-point-and-the-active-patch" title="Link to this heading"></a></h2>
+<p>The closest point of a patch to a point <span class="math notranslate nohighlight">\(\xv\)</span> is the root of <span class="math notranslate nohighlight">\((\rv - \xv) \cdot \rv_{,u} = 0\)</span> and <span class="math notranslate nohighlight">\((\rv - \xv) \cdot
+\rv_{,v} = 0\)</span>, found by a Newton iteration in <span class="math notranslate nohighlight">\((u, v)\)</span> that starts from the last result, bounded to the patch: a
+parameter at the edge of the patch stays there while the distance would decrease beyond it, so the closest point of a
+point beyond an edge is on the edge. Where the iteration fails, it starts again from the best of <span class="math notranslate nohighlight">\(9 \times 9\)</span> points
+of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
+patch, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
+patches whose boxes are in reach.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> keeps the active patch and <span class="math notranslate nohighlight">\((u, v)\)</span> in its data node. During the Newton iteration of a
+step the closest point is that of the active patch; after the step it is searched again over the patches whose boxes
+are closer than the point found, and a patch with a closer point becomes the active one - as the segments of the
+curves (<a class="reference internal" href="theoryCurves.html#sec-theory-curves"><span class="std std-ref">Curves in space</span></a>), the switch happens after a step, never inside the Newton iteration. At the edge of a
+patch the contact is with the edge, a rounded edge, until the neighbouring patch gives the closer point.</p>
+</section>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The deformable surfaces are the shapes of the elements: the normal of the triangles of a mesh jumps at their edges,
+which a sliding contact feels on a curved mesh.</p></li>
+<li><p>The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
+the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
+first step gives.</p></li>
+<li><p>The Jacobian of the contact is computed numerically.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="theoryCurves.html" class="btn btn-neutral float-left" title="Curves in space" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solver.html" class="btn btn-neutral float-right" title="Solvers and system equations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

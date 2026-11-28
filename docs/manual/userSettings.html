@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User settings that persist between runs &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>User settings that persist between runs &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Notation" href="notation.html" />
+    <link rel="next" title="Robotics" href="robotics.html" />
     <link rel="prev" title="The results monitor" href="resultsMonitor.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,14 @@
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#graphics-pipeline">Graphics pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#raytracing">Raytracing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#graphicsdata">GraphicsData</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#contact-problems">Contact problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#interaction-with-julia">Interaction with Julia</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#the-c-core">The C++ core</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#interaction-with-other-codes">Interaction with other codes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#ros">ROS</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="introductionAdvanced.html#tools-that-are-not-part-of-a-model">Tools that are not part of a model</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-graphicspipeline">Graphics pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-raytracing">Raytracing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-graphicsdata">GraphicsData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-contact">Contact problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-julia">Interaction with Julia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-advanced-cppcore">The C++ core</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-interactwithcodes">Interaction with other codes</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="introductionAdvanced.html#sec-overview-advanced-tools">Tools that are not part of a model</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="commandLine.html">The command line: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="resultsMonitor.html">The results monitor</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">User settings that persist between runs</a></li>
@@ -75,15 +74,17 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -95,6 +96,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -112,7 +114,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -131,8 +133,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="user-settings-that-persist-between-runs">
-<span id="sec-usersettings"></span><h1>User settings that persist between runs<a class="headerlink" href="#user-settings-that-persist-between-runs" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-usersettings">
+<span id="user-settings-that-persist-between-runs"></span><h1>User settings that persist between runs<a class="headerlink" href="#sec-usersettings" title="Link to this heading"></a></h1>
 <p>A setting that is changed on every start - the output directory, the multi-sampling of
 the renderer, the size of the basis vectors - is stored once and taken by every run afterwards.
 Exudyn reads one file for that, <code class="docutils literal notranslate"><span class="pre">~/.exudyn/config.json</span></code>:</p>
@@ -220,8 +222,37 @@ them stops <code class="docutils literal notranslate"><span class="pre">import</
 <p>The settings dialog has a <strong>store settings</strong> button. It writes the <code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code> that
 differ from the defaults, and the size and position of the dialog itself, and <strong>nothing else</strong> - not
 <code class="docutils literal notranslate"><span class="pre">exudyn.config</span></code>, not the simulation settings - and it shows exactly what it is about to write before
-it writes anything. It is the way to keep a look you have just made without switching
-<code class="docutils literal notranslate"><span class="pre">storeDialogPositions</span></code> on.</p>
+it writes anything; its button <strong>store in config.json</strong> writes it. It is the way to keep a look you
+have just made without switching <code class="docutils literal notranslate"><span class="pre">storeDialogPositions</span></code> on.</p>
+</section>
+<section id="sec-usersettings-storedconfigurations">
+<span id="stored-configurations-cfg0-to-cfg3"></span><h2>Stored configurations CFG0 to CFG3<a class="headerlink" href="#sec-usersettings-storedconfigurations" title="Link to this heading"></a></h2>
+<p>Besides the settings every run starts with, the file keeps four <strong>configurations</strong> CFG0 to CFG3,
+which you switch between while the renderer runs. Each has two parts: the
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code>, as their difference to the defaults, and the <strong>model view</strong> - zoom, center
+point, rotation center point and rotation, as <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetState()</span></code> gives them. They are stored under
+<code class="docutils literal notranslate"><span class="pre">storedSettings</span></code>, a list of four dictionaries <code class="docutils literal notranslate"><span class="pre">{&quot;visualizationSettings&quot;:</span> <span class="pre">{...},</span> <span class="pre">&quot;modelView&quot;:</span> <span class="pre">{...}}</span></code>;
+when the first one is stored, the others are written with both parts empty. <strong>An empty part changes
+nothing</strong>, so a configuration can be a view, settings, or both. They are not applied when a run starts.</p>
+<ul class="simple">
+<li><p>the icons <strong>CFG0</strong> to <strong>CFG3</strong> of the icon bar of the render window, see <a class="reference internal" href="GUI.html#sec-gui-sec-iconbar"><span class="std std-ref">Icon bar</span></a>,
+switch to a configuration: if it stores settings, every setting goes to its default and then to what
+it stores; if it stores a model view, the view goes to it. CTRL and the icon store the current
+settings and the model view in it;</p></li>
+<li><p>the window of <strong>store settings</strong> has the buttons <strong>→ CFG0</strong> to <strong>→ CFG3</strong>, which store the settings
+it shows in a configuration, and the window of <strong>store model view</strong> the same buttons for the model
+view; each keeps the other part of the configuration;</p></li>
+<li><p>from a script, <code class="docutils literal notranslate"><span class="pre">exudyn.misc.GUI.StoreVisualizationSettings(SC,</span> <span class="pre">CFG=0,</span> <span class="pre">storeSettings=True,</span> <span class="pre">storeModelView=False)</span></code> stores the settings of <code class="docutils literal notranslate"><span class="pre">SC</span></code>, its model view or both as CFG0, and <code class="docutils literal notranslate"><span class="pre">CFG=None</span></code>
+the settings every run starts with; <code class="docutils literal notranslate"><span class="pre">exudyn.misc.GUI.ApplyStoredVisualizationSettings(0,</span> <span class="pre">SC)</span></code>
+switches to CFG0.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#the settings of this model as CFG0, before the renderer starts:</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.misc.GUI</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">show</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">exudyn</span><span class="o">.</span><span class="n">misc</span><span class="o">.</span><span class="n">GUI</span><span class="o">.</span><span class="nf">StoreVisualizationSettings</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="n">CFG</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
+</pre></div>
+</div>
 <p><strong>diff to default</strong> stays a difference to the <em>default</em>, and a setting that the file already stores
 is listed with the others and then named again under a comment line that says so. Comparing against
 the defaults plus the file instead would hide exactly the settings the file is about.</p>
@@ -318,7 +349,7 @@ The functions that read and write the file are in <code class="docutils literal 
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="resultsMonitor.html" class="btn btn-neutral float-left" title="The results monitor" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="notation.html" class="btn btn-neutral float-right" title="Notation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="robotics.html" class="btn btn-neutral float-right" title="Robotics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

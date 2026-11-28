@@ -1,0 +1,350 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The diagnostics of a run inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Conda environments for Exudyn" href="../../howTo/condaEnvironments.html" />
+    <link rel="prev" title="ObjectANCFBeam inside" href="ancfBeam.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The diagnostics of a run inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/diagnostics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-diagnostics-of-a-run-inside">
+<h1>The diagnostics of a run inside<a class="headerlink" href="#the-diagnostics-of-a-run-inside" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics</span></code> counts, stores and prints the events of a run, how every warning of the C++ core and of the
+Python library reaches it, and how the test runners report the counts. What a user reads and sets is in the manual,
+<a class="reference internal" href="../../manual/solver.html#sec-solver-diagnostics"><span class="std std-ref">Diagnostics: what happened in a run</span></a>; which helper a C++ site calls is in <a class="reference internal" href="../CODING_STYLE.html"><span class="std std-doc">CODING_STYLE.md</span></a> §10.</p>
+<section id="files">
+<span id="1-files"></span><h2>1. Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/Diagnostics.h/.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DiagnosticsRecord</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsCategory</span></code> (counts, records, the lines to print), <code class="docutils literal notranslate"><span class="pre">PyDiagnostics</span></code> (the five categories and the context of the events), the global <code class="docutils literal notranslate"><span class="pre">pyDiagnostics</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/Stdoutput.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PyWarning(event,</span> <span class="pre">message[,</span> <span class="pre">file])</span></code>, <code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code>, the flag <code class="docutils literal notranslate"><span class="pre">suppressWarnings</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.config.suppressWarnings</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/Pybind_manual_classes.cpp</span></code></p></td>
+<td><p>the bindings: <code class="docutils literal notranslate"><span class="pre">DiagnosticsCategory</span></code> (<code class="docutils literal notranslate"><span class="pre">counts</span></code>, <code class="docutils literal notranslate"><span class="pre">reportLevel</span></code>, <code class="docutils literal notranslate"><span class="pre">maxReportedRecords</span></code>, <code class="docutils literal notranslate"><span class="pre">maxPrintedEvents</span></code>, <code class="docutils literal notranslate"><span class="pre">GetRecords</span></code>, <code class="docutils literal notranslate"><span class="pre">Reset</span></code>), <code class="docutils literal notranslate"><span class="pre">Diagnostics</span></code> (the categories, <code class="docutils literal notranslate"><span class="pre">Warn</span></code>, <code class="docutils literal notranslate"><span class="pre">Summary</span></code>, <code class="docutils literal notranslate"><span class="pre">HasEvents</span></code>, <code class="docutils literal notranslate"><span class="pre">Reset</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverBase.cpp</span></code></p></td>
+<td><p>the context (system, time of the step), <code class="docutils literal notranslate"><span class="pre">FlushMessages</span></code> after each step, the summary at the end of a run</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/testing/testRunnerTools.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DiagnosticsCounts</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsLine</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsReport</span></code>; <code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="categories-events-records">
+<span id="2-categories-events-records"></span><h2>2. Categories, events, records<a class="headerlink" href="#categories-events-records" title="Link to this heading"></a></h2>
+<p>Each category counts its events by the event name, always; <code class="docutils literal notranslate"><span class="pre">reportLevel</span></code> 1 also stores a record per event, 2 also
+prints the first <code class="docutils literal notranslate"><span class="pre">maxPrintedEvents</span></code> of each event name, with a last line saying that further ones are only counted.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>category</p></th>
+<th class="head"><p>event name</p></th>
+<th class="head"><p>defaults: reportLevel, maxPrintedEvents, maxReportedRecords</p></th>
+<th class="head"><p>sources</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">localIterations</span></code></p></td>
+<td><p>e.g. <code class="docutils literal notranslate"><span class="pre">closestPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">closestPoints</span></code>; the records carry the iterations and the residual</p></td>
+<td><p>0, 10, 100000</p></td>
+<td><p>the iterations inside an item: the closest point on a curve, the contact point of two convex bodies, the roots of a polynomial</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">itemWarnings</span></code></p></td>
+<td><p>e.g. <code class="docutils literal notranslate"><span class="pre">startOfChain</span></code>, <code class="docutils literal notranslate"><span class="pre">endOfChain</span></code>; the record names the type and number of the item</p></td>
+<td><p>2, 1, 100000</p></td>
+<td><p>an item outside its valid range: the sliding joints at the end of their chain, the ALE joint, ObjectContactCurveCircles, ObjectContactConvexRoll</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solver</span></code></p></td>
+<td><p>e.g. <code class="docutils literal notranslate"><span class="pre">initialConstraintsViolations</span></code>, <code class="docutils literal notranslate"><span class="pre">pardisoFallback</span></code> (PARDISO to SparseLU), <code class="docutils literal notranslate"><span class="pre">newtonRoundOff</span></code></p></td>
+<td><p>2, 1, 100000</p></td>
+<td><p>the solvers, the linear solvers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deprecation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">source.name</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreadsMax</span></code></p></td>
+<td><p>0, 10, 100000</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code>, <code class="docutils literal notranslate"><span class="pre">special.deprecations.Warn</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">warnings</span></code></p></td>
+<td><p>the class of the warning, <code class="docutils literal notranslate"><span class="pre">&lt;area&gt;.&lt;name&gt;</span></code>: <code class="docutils literal notranslate"><span class="pre">solver.minimumStepSize</span></code>, <code class="docutils literal notranslate"><span class="pre">system.deleteNodeUsed</span></code>, <code class="docutils literal notranslate"><span class="pre">FEM...</span></code></p></td>
+<td><p>2, 10, 1000</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PyWarning</span></code> in C++, <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.Warn</span></code> in Python</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>A record (<code class="docutils literal notranslate"><span class="pre">DiagnosticsRecord</span></code>) holds the event, the item (the type of the item, the source of a deprecated name, or
+<code class="docutils literal notranslate"><span class="pre">file:line</span></code> of a warning), the item number, the system number and the time of the step being solved, two values of
+the category and the message. The system and the time are <code class="docutils literal notranslate"><span class="pre">pyDiagnostics.contextSystemNumber</span></code> and <code class="docutils literal notranslate"><span class="pre">contextTime</span></code>,
+which the solver sets before each step and clears at its end (-1 and NaN outside a solver).</p></li>
+<li><p><strong>Threads</strong>: an event may come from a worker thread of a parallel region. <code class="docutils literal notranslate"><span class="pre">CountAndStore</span></code> and <code class="docutils literal notranslate"><span class="pre">Event</span></code> take the mutex
+of the category; the lines to print wait in the category (<code class="docutils literal notranslate"><span class="pre">messages</span></code>) until the main thread prints them by
+<code class="docutils literal notranslate"><span class="pre">FlushMessages</span></code>, which the solver calls after each step and at its end - <code class="docutils literal notranslate"><span class="pre">pout</span></code> calls Python. The flag
+<code class="docutils literal notranslate"><span class="pre">messagesWaiting</span></code> keeps the usual case, nothing to print, without a lock.</p></li>
+<li><p><strong>The summary of a run</strong>: the solver keeps the number of events at its start (<code class="docutils literal notranslate"><span class="pre">eventsAtStartOfSolve</span></code>); with
+<code class="docutils literal notranslate"><span class="pre">verboseMode</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code> and new events it prints the counts since the import or the last <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> at its end.</p></li>
+<li><p>The categories are one class each, members of <code class="docutils literal notranslate"><span class="pre">PyDiagnostics</span></code>; <code class="docutils literal notranslate"><span class="pre">Categories()</span></code> gives them in the order of the summary,
+so that a new category is a member, a line in the constructor and one in <code class="docutils literal notranslate"><span class="pre">Categories()</span></code>, and its binding.</p></li>
+</ul>
+</section>
+<section id="warnings-one-path-for-c-and-python">
+<span id="3-warnings-one-path-for-c-and-python"></span><h2>3. Warnings: one path for C++ and Python<a class="headerlink" href="#warnings-one-path-for-c-and-python" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">PyWarning(event,</span> <span class="pre">message,</span> <span class="pre">file)</span></code> is an event of <code class="docutils literal notranslate"><span class="pre">warnings</span></code>, but printed at once and not after the step: the place in
+the user’s script (<code class="docutils literal notranslate"><span class="pre">PyGetCurrentFileInformation</span></code>, the first frame outside the package) is known only during the call.
+It counts and stores by <code class="docutils literal notranslate"><span class="pre">CountAndStore</span></code>, the record’s item being <code class="docutils literal notranslate"><span class="pre">file:line</span></code>; with <code class="docutils literal notranslate"><span class="pre">reportLevel</span></code> 2, without
+<code class="docutils literal notranslate"><span class="pre">suppressWarnings</span></code> and within the first <code class="docutils literal notranslate"><span class="pre">maxPrintedEvents</span></code> of its event name it prints</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Python WARNING [file '&lt;script&gt;', line &lt;n&gt;] (&lt;event&gt;):
+&lt;message&gt;
+</pre></div>
+</div>
+<p>to <code class="docutils literal notranslate"><span class="pre">pout</span></code> (console and log file) and, by the overload with a file, into the solver file. The once-only behaviour of
+a site is <code class="docutils literal notranslate"><span class="pre">maxPrintedEvents</span></code>, not a flag of its own. Every site names its class; there is no overload without an event
+name, as the counts are what the class is for.</p>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.Warn(event,</span> <span class="pre">message)</span></code> is the binding of the same <code class="docutils literal notranslate"><span class="pre">PyWarning</span></code>, so a warning of the Python library is
+counted, stored, located in the user’s script and suppressed as a warning of the core; an empty event name is refused.
+The library has no <code class="docutils literal notranslate"><span class="pre">print('WARNING</span> <span class="pre">...')</span></code>, <code class="docutils literal notranslate"><span class="pre">exudyn.Print('WARNING</span> <span class="pre">...')</span></code> or <code class="docutils literal notranslate"><span class="pre">warnings.warn</span></code> of its own for warnings.</p>
+<p>Kept apart:</p>
+<ul class="simple">
+<li><p><strong>Deprecations</strong> go through <code class="docutils literal notranslate"><span class="pre">PyDeprecated(source,</span> <span class="pre">name,</span> <span class="pre">message,</span> <span class="pre">stackLevel)</span></code> (from Python
+<code class="docutils literal notranslate"><span class="pre">special.deprecations.Warn</span></code>): a Python <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> by <code class="docutils literal notranslate"><span class="pre">PyErr_WarnEx</span></code>, which <code class="docutils literal notranslate"><span class="pre">-W</span> <span class="pre">error::DeprecationWarning</span></code>
+turns into an exception and <code class="docutils literal notranslate"><span class="pre">warnings.filterwarnings</span></code> filters; once per session and name with
+<code class="docutils literal notranslate"><span class="pre">special.deprecations.warnOnce</span></code>; every use counted in <code class="docutils literal notranslate"><span class="pre">deprecation</span></code> (#2804, #2806, #3638).</p></li>
+<li><p><strong>An event of another category</strong> - an item out of range, a fallback of the solver - is printed by its category and
+not a second time by a <code class="docutils literal notranslate"><span class="pre">PyWarning</span></code>.</p></li>
+<li><p><strong>Exceptions</strong> stop the run and are not events.</p></li>
+</ul>
+</section>
+<section id="suppression">
+<span id="4-suppression"></span><h2>4. Suppression<a class="headerlink" href="#suppression" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.config.suppressWarnings</span></code> sets <code class="docutils literal notranslate"><span class="pre">suppressWarnings</span></code> in <code class="docutils literal notranslate"><span class="pre">Stdoutput.cpp</span></code>, which <code class="docutils literal notranslate"><span class="pre">PyWarning</span></code>, <code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code> and
+<code class="docutils literal notranslate"><span class="pre">DiagnosticsCategory::Event</span></code> read: no printing of any category and no <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, while counting and storing
+go on. The <code class="docutils literal notranslate"><span class="pre">suppressWarnings=</span></code> argument of <code class="docutils literal notranslate"><span class="pre">mbs.Delete...</span></code> guards the one <code class="docutils literal notranslate"><span class="pre">PyWarning</span></code> of that call. The printing of one
+category is its <code class="docutils literal notranslate"><span class="pre">reportLevel</span></code>.</p>
+</section>
+<section id="the-test-runners">
+<span id="5-the-test-runners"></span><h2>5. The test runners<a class="headerlink" href="#the-test-runners" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> and <code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> call <code class="docutils literal notranslate"><span class="pre">exu.diagnostics.Reset()</span></code> before each model and log one line per
+model with non-zero counts, the totals per category (<code class="docutils literal notranslate"><span class="pre">DiagnosticsLine</span></code>: <code class="docutils literal notranslate"><span class="pre">diagnostics:</span> <span class="pre">solver</span> <span class="pre">1,</span> <span class="pre">warnings</span> <span class="pre">3</span></code>); a
+worker process of a parallel run prints its counts behind a marker line (<code class="docutils literal notranslate"><span class="pre">PrintDiagnosticsCounts</span></code>), which the runner
+takes out of the output (<code class="docutils literal notranslate"><span class="pre">SplitDiagnosticsCounts</span></code>).</p></li>
+<li><p>At the end, <code class="docutils literal notranslate"><span class="pre">DiagnosticsReport</span></code> writes the totals per category and per event, the ten models with the most events,
+and the events that are new or grew by more than a factor 2 and at least 10 against
+<code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code> (a key per runner) - a remark, not a failure.
+<code class="docutils literal notranslate"><span class="pre">--write-diagnostics-baseline</span></code> writes the totals of the run as the baseline.</p></li>
+</ul>
+</section>
+<section id="decisions">
+<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>One mechanism for all warnings, so that suppression, counts and records work alike; a category <code class="docutils literal notranslate"><span class="pre">warnings</span></code> for those
+without a category of their own, named by their class, rather than one name per file (#3711).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.Warn</span></code>, not <code class="docutils literal notranslate"><span class="pre">exudyn.special.Warn</span></code>: the function is part of the mechanism it feeds, and <code class="docutils literal notranslate"><span class="pre">special</span></code>
+holds experimental flags.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Warn</span></code> gives one output per warning and no Python <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> in addition; deprecations keep their Python warning,
+as a user promotes them to errors.</p></li>
+<li><p>The first 10 of each warning class are printed, the first one of the item and solver events; the baseline of the
+test logs is a remark, not a failure.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ancfBeam.html" class="btn btn-neutral float-left" title="ObjectANCFBeam inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../howTo/condaEnvironments.html" class="btn btn-neutral float-right" title="Conda environments for Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

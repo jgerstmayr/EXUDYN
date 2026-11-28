@@ -12,6 +12,4 @@ SimulationSettings
 VisualizationSettings
 CSolverStructures
 MainSolver
-PyStructuralElementsDataStructures
-BeamSectionGeometry
 ```

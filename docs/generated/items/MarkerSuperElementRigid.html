@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MarkerSuperElementRigid &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>MarkerSuperElementRigid &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,19 +16,19 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="MarkerKinematicTreeRigid" href="MarkerKinematicTreeRigid.html" />
+    <link rel="next" title="MarkerSuperElementInterface" href="MarkerSuperElementInterface.html" />
     <link rel="prev" title="MarkerSuperElementPosition" href="MarkerSuperElementPosition.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -77,6 +79,7 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="markerIndex.html">Marker</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="markerGeneral.html">General info for all markers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyMass.html">MarkerBodyMass</a></li>
@@ -92,19 +95,29 @@
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">MarkerSuperElementRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyBeamShape.html">MarkerBodyBeamShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -116,6 +129,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -133,7 +147,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -154,15 +168,15 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="markersuperelementrigid">
-<span id="sec-item-markersuperelementrigid"></span><h1>MarkerSuperElementRigid<a class="headerlink" href="#markersuperelementrigid" title="Link to this heading"></a></h1>
-<p>A position and orientation (rigid-body) marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder (for which it may be inefficient). The marker acts on the mesh nodes, not on the underlying nodes of the object. Note that in contrast to the MarkerSuperElementPosition, this marker needs a set of interface nodes which are not aligned at one line, such that these node points can represent a rigid body motion. Note that definitions of marker positions are slightly different from MarkerSuperElementPosition.</p>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-markersuperelementrigid">
+<span id="markersuperelementrigid"></span><h1>MarkerSuperElementRigid<a class="headerlink" href="#sec-item-markersuperelementrigid" title="Link to this heading"></a></h1>
+<p>A position and orientation (rigid-body) marker attached to a SuperElement, such as ObjectFFRF, ObjectGenericODE2 and ObjectFFRFreducedOrder. The marker acts on the mesh nodes, not on the underlying nodes of the object. On a superelement whose mesh nodes are nodes of the object (ObjectSolidFEM, ObjectGenericODE2, ObjectFFRF), the marker depends on the coordinates of its mesh nodes and of the reference frame only: a connector or load on it is differentiated by these coordinates, and its Jacobians (mbs.ComputeItem) have these columns, those of the reference frame first, then those of the mesh nodes in the order of meshNodeNumbers. On ObjectFFRFreducedOrder, the weighted sums over the mesh nodes are computed once at Assemble as weighted sums of the modes (<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code>), so that the cost per evaluation does not grow with the number of mesh nodes. Note that in contrast to the MarkerSuperElementPosition, this marker needs a set of interface nodes which are not aligned at one line, such that these node points can represent a rigid body motion. Note that definitions of marker positions are slightly different from MarkerSuperElementPosition.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Provides: <code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Orientation</span></code></p></li>
-<li><p>Bodies it can be placed on: <a class="reference internal" href="ObjectGenericODE2.html#sec-item-objectgenericode2"><span class="std std-ref">ObjectGenericODE2</span></a>, <a class="reference internal" href="ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, <a class="reference internal" href="ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a></p></li>
-<li><p>Connectors, constraints and loads that can use it: <a class="reference internal" href="ObjectConnectorSpringDamper.html#sec-item-objectconnectorspringdamper"><span class="std std-ref">ObjectConnectorSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html#sec-item-objectconnectorcartesianspringdamper"><span class="std std-ref">ObjectConnectorCartesianSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html#sec-item-objectconnectorrigidbodyspringdamper"><span class="std std-ref">ObjectConnectorRigidBodySpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorLinearSpringDamper.html#sec-item-objectconnectorlinearspringdamper"><span class="std std-ref">ObjectConnectorLinearSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html#sec-item-objectconnectortorsionalspringdamper"><span class="std std-ref">ObjectConnectorTorsionalSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorGravity.html#sec-item-objectconnectorgravity"><span class="std std-ref">ObjectConnectorGravity</span></a>, <a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html#sec-item-objectconnectorhydraulicactuatorsimple"><span class="std std-ref">ObjectConnectorHydraulicActuatorSimple</span></a>, <a class="reference internal" href="ObjectConnectorDistance.html#sec-item-objectconnectordistance"><span class="std std-ref">ObjectConnectorDistance</span></a>, <a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html#sec-item-objectconnectorrollingdiscpenalty"><span class="std std-ref">ObjectConnectorRollingDiscPenalty</span></a>, <a class="reference internal" href="ObjectContactConvexRoll.html#sec-item-objectcontactconvexroll"><span class="std std-ref">ObjectContactConvexRoll</span></a>, <a class="reference internal" href="ObjectContactSphereSphere.html#sec-item-objectcontactspheresphere"><span class="std std-ref">ObjectContactSphereSphere</span></a>, <a class="reference internal" href="ObjectContactSphereTorus.html#sec-item-objectcontactspheretorus"><span class="std std-ref">ObjectContactSphereTorus</span></a>, <a class="reference internal" href="ObjectContactSphereTriangle.html#sec-item-objectcontactspheretriangle"><span class="std std-ref">ObjectContactSphereTriangle</span></a>, <a class="reference internal" href="ObjectContactCurveCircles.html#sec-item-objectcontactcurvecircles"><span class="std std-ref">ObjectContactCurveCircles</span></a>, <a class="reference internal" href="ObjectJointGeneric.html#sec-item-objectjointgeneric"><span class="std std-ref">ObjectJointGeneric</span></a>, <a class="reference internal" href="ObjectJointRevoluteZ.html#sec-item-objectjointrevolutez"><span class="std std-ref">ObjectJointRevoluteZ</span></a>, <a class="reference internal" href="ObjectJointPrismaticX.html#sec-item-objectjointprismaticx"><span class="std std-ref">ObjectJointPrismaticX</span></a>, <a class="reference internal" href="ObjectJointSpherical.html#sec-item-objectjointspherical"><span class="std std-ref">ObjectJointSpherical</span></a>, <a class="reference internal" href="ObjectJointRollingDisc.html#sec-item-objectjointrollingdisc"><span class="std std-ref">ObjectJointRollingDisc</span></a>, <a class="reference internal" href="ObjectJointRevolute2D.html#sec-item-objectjointrevolute2d"><span class="std std-ref">ObjectJointRevolute2D</span></a>, <a class="reference internal" href="ObjectJointPrismatic2D.html#sec-item-objectjointprismatic2d"><span class="std std-ref">ObjectJointPrismatic2D</span></a>, <a class="reference internal" href="LoadForceVector.html#sec-item-loadforcevector"><span class="std std-ref">LoadForceVector</span></a>, <a class="reference internal" href="LoadTorqueVector.html#sec-item-loadtorquevector"><span class="std std-ref">LoadTorqueVector</span></a></p></li>
+<li><p>Bodies it can be placed on: <a class="reference internal" href="ObjectGenericODE2.html#sec-item-objectgenericode2"><span class="std std-ref">ObjectGenericODE2</span></a>, <a class="reference internal" href="ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, <a class="reference internal" href="ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a>, <a class="reference internal" href="ObjectSolidFEM.html#sec-item-objectsolidfem"><span class="std std-ref">ObjectSolidFEM</span></a></p></li>
+<li><p>Connectors, constraints and loads that can use it: <a class="reference internal" href="ObjectConnectorSpringDamper.html#sec-item-objectconnectorspringdamper"><span class="std std-ref">ObjectConnectorSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html#sec-item-objectconnectorcartesianspringdamper"><span class="std std-ref">ObjectConnectorCartesianSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html#sec-item-objectconnectorrigidbodyspringdamper"><span class="std std-ref">ObjectConnectorRigidBodySpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html#sec-item-objectconnectorinterfacespringdamper"><span class="std std-ref">ObjectConnectorInterfaceSpringDamper</span></a>, <a class="reference internal" href="ObjectJointInterface.html#sec-item-objectjointinterface"><span class="std std-ref">ObjectJointInterface</span></a>, <a class="reference internal" href="ObjectConnectorLinearSpringDamper.html#sec-item-objectconnectorlinearspringdamper"><span class="std std-ref">ObjectConnectorLinearSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html#sec-item-objectconnectortorsionalspringdamper"><span class="std std-ref">ObjectConnectorTorsionalSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorGravity.html#sec-item-objectconnectorgravity"><span class="std std-ref">ObjectConnectorGravity</span></a>, <a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html#sec-item-objectconnectorhydraulicactuatorsimple"><span class="std std-ref">ObjectConnectorHydraulicActuatorSimple</span></a>, <a class="reference internal" href="ObjectJointUser.html#sec-item-objectjointuser"><span class="std std-ref">ObjectJointUser</span></a>, <a class="reference internal" href="ObjectConnectorDistance.html#sec-item-objectconnectordistance"><span class="std std-ref">ObjectConnectorDistance</span></a>, <a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html#sec-item-objectconnectorrollingdiscpenalty"><span class="std std-ref">ObjectConnectorRollingDiscPenalty</span></a>, <a class="reference internal" href="ObjectContactConvexRoll.html#sec-item-objectcontactconvexroll"><span class="std std-ref">ObjectContactConvexRoll</span></a>, <a class="reference internal" href="ObjectContactSphereSphere.html#sec-item-objectcontactspheresphere"><span class="std std-ref">ObjectContactSphereSphere</span></a>, <a class="reference internal" href="ObjectContactSphereTorus.html#sec-item-objectcontactspheretorus"><span class="std std-ref">ObjectContactSphereTorus</span></a>, <a class="reference internal" href="ObjectContactSphereTriangle.html#sec-item-objectcontactspheretriangle"><span class="std std-ref">ObjectContactSphereTriangle</span></a>, <a class="reference internal" href="ObjectContactSphereCylinder.html#sec-item-objectcontactspherecylinder"><span class="std std-ref">ObjectContactSphereCylinder</span></a>, <a class="reference internal" href="ObjectContactCylinderCylinder.html#sec-item-objectcontactcylindercylinder"><span class="std std-ref">ObjectContactCylinderCylinder</span></a>, <a class="reference internal" href="ObjectContactConeCone.html#sec-item-objectcontactconecone"><span class="std std-ref">ObjectContactConeCone</span></a>, <a class="reference internal" href="ObjectContactConeTriangle.html#sec-item-objectcontactconetriangle"><span class="std std-ref">ObjectContactConeTriangle</span></a>, <a class="reference internal" href="ObjectContactConvexConvex.html#sec-item-objectcontactconvexconvex"><span class="std std-ref">ObjectContactConvexConvex</span></a>, <a class="reference internal" href="ObjectContactPrimitiveConvex.html#sec-item-objectcontactprimitiveconvex"><span class="std std-ref">ObjectContactPrimitiveConvex</span></a>, <a class="reference internal" href="ObjectContactCylinderTriangle.html#sec-item-objectcontactcylindertriangle"><span class="std std-ref">ObjectContactCylinderTriangle</span></a>, <a class="reference internal" href="ObjectJournalBearing.html#sec-item-objectjournalbearing"><span class="std std-ref">ObjectJournalBearing</span></a>, <a class="reference internal" href="ObjectContactCurveCircles.html#sec-item-objectcontactcurvecircles"><span class="std std-ref">ObjectContactCurveCircles</span></a>, <a class="reference internal" href="ObjectJointGeneric.html#sec-item-objectjointgeneric"><span class="std std-ref">ObjectJointGeneric</span></a>, <a class="reference internal" href="ObjectJointRevoluteZ.html#sec-item-objectjointrevolutez"><span class="std std-ref">ObjectJointRevoluteZ</span></a>, <a class="reference internal" href="ObjectJointPrismaticX.html#sec-item-objectjointprismaticx"><span class="std std-ref">ObjectJointPrismaticX</span></a>, <a class="reference internal" href="ObjectJointHelicalZ.html#sec-item-objectjointhelicalz"><span class="std std-ref">ObjectJointHelicalZ</span></a>, <a class="reference internal" href="ObjectJointSpherical.html#sec-item-objectjointspherical"><span class="std std-ref">ObjectJointSpherical</span></a>, <a class="reference internal" href="ObjectJointRollingDisc.html#sec-item-objectjointrollingdisc"><span class="std std-ref">ObjectJointRollingDisc</span></a>, <a class="reference internal" href="ObjectJointRevolute2D.html#sec-item-objectjointrevolute2d"><span class="std std-ref">ObjectJointRevolute2D</span></a>, <a class="reference internal" href="ObjectJointPrismatic2D.html#sec-item-objectjointprismatic2d"><span class="std std-ref">ObjectJointPrismatic2D</span></a>, <a class="reference internal" href="LoadForceVector.html#sec-item-loadforcevector"><span class="std std-ref">LoadForceVector</span></a>, <a class="reference internal" href="LoadTorqueVector.html#sec-item-loadtorquevector"><span class="std std-ref">LoadTorqueVector</span></a></p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -194,13 +208,13 @@
 <td><p>Vector3D</p></td>
 <td><p>3</p></td>
 <td><p>None (zero)</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{r}{\ov_{ref}}\)</span>) local marker SuperElement reference position offset used to correct the center point of the marker, which is computed from the weighted average of reference node positions (which may have some offset to the desired joint position). Note that this offset shall be small and larger offsets can cause instability in simulation models (better to have symmetric meshes at joints). The translation of localHT.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{r}{\ov_{ref}}\)</span>) the translation of localHT: the position of the marker against the weighted position of the mesh nodes, in the frame of the interface</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>localHT</strong></p></td>
 <td><p>HomogeneousTransformation</p></td>
 <td><p></p></td>
 <td><p>None (identity)</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{r}{\Hm}_{m}\)</span>) the frame of the marker against the frame the marker computes from the mesh nodes, as homogeneous transformation: its translation is offset, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with offset, both must agree</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{r}{\Hm}_{m}\)</span>) the frame of the marker against the frame of the interface, which the marker computes from the mesh nodes (the weighted position and the rotation of rotationMode), as homogeneous transformation: its translation is a point fixed to the interface and turns with it, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>meshNodeNumbers</strong></p></td>
 <td><p>ArrayIndex</p></td>
@@ -214,17 +228,17 @@
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\([w_{0},\,\ldots,\,w_{n_m-1}]\tp\)</span>) a list of <span class="math notranslate nohighlight">\(n_m\)</span> weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>useAlternativeApproach</strong></p></td>
-<td><p>Bool</p></td>
+<tr class="row-even"><td><p><strong>rotationMode</strong></p></td>
+<td><p>MarkerRotationMode</p></td>
 <td><p></p></td>
-<td><p>True</p></td>
-<td><p>this flag switches between two versions for the computation of the rotation and angular velocity of the marker; alternative approach uses skew symmetric matrix of reference position; follows the inertia concept</p></td>
+<td><p>MarkerRotationMode.Alternative</p></td>
+<td><p>how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>rotationsExponentialMap</strong></p></td>
 <td><p>Index</p></td>
 <td><p></p></td>
 <td><p>2</p></td>
-<td><p>Experimental flag (2 is the correct value and will be used in future, removing this flag): This value switches different behavior for computation of rotations and angular velocities: 0 uses linearized rotations and angular velocities, 1 uses the exponential map for rotations but linear angular velocities, 2 uses the exponential map for rotations and the according tangent map for angular velocities</p></td>
+<td><p>deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VMarkerSuperElementRigid</p></td>
@@ -234,6 +248,8 @@
 </tr>
 </tbody>
 </table>
+<p>Renamed parameters, still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>: <code class="docutils literal notranslate"><span class="pre">useAlternativeApproach</span></code> (deprecated since 1.13.796, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code>.</p>
+<p>Deprecated parameters, which still work and give a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> when set other than their default: <code class="docutils literal notranslate"><span class="pre">offset</span></code> (deprecated since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface; <code class="docutils literal notranslate"><span class="pre">rotationsExponentialMap</span></code> (deprecated since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it.</p>
 </section>
 <section id="visualization-parameters">
 <h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
@@ -268,8 +284,8 @@
 <p>Drawn as <a class="reference internal" href="markerGeneral.html#sec-drawing-markers"><span class="std std-ref">all markers</span></a>; at the weighted position of its mesh nodes, deformed with <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, with its frame.</p>
 <p>Settings beyond those of all markers: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbodies"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code></span></a>.</p>
 </section>
-<section id="detailed-description">
-<span id="description-markersuperelementrigid"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
+<section id="description-markersuperelementrigid">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-markersuperelementrigid" title="Link to this heading"></a></h2>
 <p><strong>Definition of marker quantities</strong>:</p>
 <table class="docutils align-default">
 <thead>
@@ -301,7 +317,7 @@
 </tr>
 <tr class="row-odd"><td><p>averaged local reference position</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{r}{\xv^\mathrm{avg}\cRef} = \sum_i w_i \LU{r}{\xv^{(i)}\cRef}\)</span></p></td>
-<td><p>midpoint reference position of marker; averaged local reference positions of all mesh nodes <span class="math notranslate nohighlight">\(k_i\)</span>, using weighting for averaging; may not coincide with center point of your idealized joint surface (e.g., midpoint of cylinder), see <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 46</span></a></p></td>
+<td><p>midpoint reference position of marker; averaged local reference positions of all mesh nodes <span class="math notranslate nohighlight">\(k_i\)</span>, using weighting for averaging; may not coincide with center point of your idealized joint surface (e.g., midpoint of cylinder), see <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 65</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>marker centered mesh node local reference position</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{r}{\pv^{(i)}\cRef} = \LU{r}{\xv^{(i)}\cRef}- \LU{r}{\xv^\mathrm{avg}\cRef}\)</span></p></td>
@@ -323,47 +339,60 @@
 <td><p><span class="math notranslate nohighlight">\(\LU{r}{\tomega_r}\)</span></p></td>
 <td><p>current local angular velocity of super element’s floating frame (r), which is zero, if the object does not provide a reference frame (such as GenericODE2)</p></td>
 </tr>
-<tr class="row-odd"><td><p>marker position</p></td>
-<td><p><span class="math notranslate nohighlight">\(\LU{0}{\pv}_{m} \!=\! \LU{0}{\pv}_r + \LU{0r}{\Rot} \left(\LU{r}{\ov\cRef}\! +\! \sum_i w_i \cdot \LU{r}{\pv^{(i)}} \right)\)</span></p></td>
-<td><p>current global position which is provided by marker; note offset <span class="math notranslate nohighlight">\(\LU{r}{\ov\cRef}\)</span> added, if used as a correction of marker mesh nodes</p></td>
+<tr class="row-odd"><td><p>interface rotation matrix</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0i}{\Rot} = \LU{0r}{\Rot} \cdot \mathbf{exp}(\LU{r}{\ttheta}_{m})\)</span></p></td>
+<td><p>the rotation of the interface: of the floating frame and of the mesh nodes in it (the best fit for <code class="docutils literal notranslate"><span class="pre">rotationMode</span> <span class="pre">=</span> <span class="pre">BestFit</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p>marker velocity</p></td>
-<td><p><span class="math notranslate nohighlight">\(\LU{0}{\vv}_{m} = \LU{0}{\dot \pv}_r \)</span> <span class="math notranslate nohighlight">\(+ \LU{0r}{\Rot} \left( \LU{r}{\tilde \tomega_r} \left(\LU{r}{\ov\cRef}\! +\! \sum_i w_i \cdot \LU{r}{\pv^{(i)}} \right) + \right.\)</span> <span class="math notranslate nohighlight">\(\left. \sum_i (w_i \cdot \LU{r}{\dot \uv^{(i)}}) \right)\)</span></p></td>
-<td><p>current global velocity which is provided by marker</p></td>
+<tr class="row-even"><td><p>marker position</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\pv}_{m} \!=\! \LU{0}{\pv}_r + \LU{0r}{\Rot} \sum_i w_i \cdot \LU{r}{\pv^{(i)}} + \LU{0i}{\Rot} \LU{i}{\ov}\)</span></p></td>
+<td><p>current global position which is provided by marker; <span class="math notranslate nohighlight">\(\LU{i}{\ov}\)</span> is the translation of <code class="docutils literal notranslate"><span class="pre">localHT</span></code>, a point fixed to the interface, which turns with it</p></td>
 </tr>
-<tr class="row-odd"><td><p>marker rotation matrix</p></td>
+<tr class="row-odd"><td><p>marker velocity</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\vv}_{m} = \LU{0}{\dot \pv}_r \)</span> <span class="math notranslate nohighlight">\(+ \LU{0r}{\Rot} \left( \LU{r}{\tilde \tomega_r} \sum_i w_i \cdot \LU{r}{\pv^{(i)}} + \sum_i w_i \cdot \LU{r}{\dot \uv^{(i)}} \right)\)</span> <span class="math notranslate nohighlight">\(+ \LU{0}{\tilde \tomega_m} \LU{0i}{\Rot} \LU{i}{\ov}\)</span></p></td>
+<td><p>current global velocity which is provided by marker, with the global angular velocity <span class="math notranslate nohighlight">\(\LU{0}{\tomega_m}\)</span> of the interface</p></td>
+</tr>
+<tr class="row-even"><td><p>marker rotation matrix</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{0r}{\Rot}_{m} = \LU{0r}{\Rot} \cdot \mathbf{exp}(\LU{r}{\ttheta}_{m}) \LU{rm}{\Rot}\)</span></p></td>
 <td><p>current rotation matrix, which transforms the local marker coordinates and adds the rigid body transformation of floating frames <span class="math notranslate nohighlight">\(\LU{0r}{\Rot}\)</span>; uses exponential map for SO3, assumes that <span class="math notranslate nohighlight">\(\ttheta\)</span> represents a rotation vector; <span class="math notranslate nohighlight">\(\LU{rm}{\Rot}\)</span> is the rotation of <code class="docutils literal notranslate"><span class="pre">localHT</span></code>, which also turns the local angular velocity</p></td>
 </tr>
-<tr class="row-even"><td><p>marker local rotation</p></td>
+<tr class="row-odd"><td><p>marker local rotation</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{r}{\ttheta}_{m}\)</span></p></td>
 <td><p>current local linearized rotations (rotation vector); for the computation, see below for the standard and alternative approach</p></td>
 </tr>
-<tr class="row-odd"><td><p>marker local angular velocity</p></td>
+<tr class="row-even"><td><p>marker local angular velocity</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{r}{\tomega}_{m}\)</span></p></td>
 <td><p>local angular velocity due to mesh node velocity only; for the computation, see below for the standard and alternative approach</p></td>
 </tr>
-<tr class="row-even"><td><p>marker global angular velocity</p></td>
+<tr class="row-odd"><td><p>marker global angular velocity</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{0}{\tomega}_{m} = \LU{0}{\tomega_{r}} + \LU{0r}{\Rot} \LU{r}{\tomega}_{m}\)</span></p></td>
 <td><p>current global angular velocity</p></td>
 </tr>
 </tbody>
 </table>
-<p>The rotation matrix and the angular velocity depend on <code class="docutils literal notranslate"><span class="pre">rotationsExponentialMap</span></code>: with 0,
-<span class="math notranslate nohighlight">\(\LU{0r}{\Rot}_{m} = \LU{0r}{\Rot} (\Im + \LU{r}{\tilde \ttheta}_{m})\)</span>, linearized; with 1 and 2 the
-exponential map of the table; with 2 (the default) the local angular velocity is also transformed by the
-tangent operator of the exponential map, <span class="math notranslate nohighlight">\(\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\tomega}_{m}\)</span>.</p>
+<p>The rotation of the marker relative to the frame is the exponential map <span class="math notranslate nohighlight">\(\mathbf{exp}(\LU{r}{\ttheta}_{m})\)</span> of the
+rotation vector of the standard or the alternative approach, and its angular velocity is the rate of it,
+<span class="math notranslate nohighlight">\(\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m})\tp \LU{r}{\dot \ttheta}_{m}\)</span> in the frame <span class="math notranslate nohighlight">\(r\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{T}_{\exp}(\LU{r}{\ttheta}_{m}) \LU{r}{\dot \ttheta}_{m}\)</span> in the frame of the marker, with the tangent
+operator <span class="math notranslate nohighlight">\(\mathbf{T}_{\exp}\)</span> of the exponential map; the rotation Jacobian is the one of this angular velocity.
+In the formulas below, <span class="math notranslate nohighlight">\(\LU{r}{\tomega}_{m}\)</span> is the rate <span class="math notranslate nohighlight">\(\LU{r}{\dot \ttheta}_{m}\)</span> of the
+rotation vector, which <span class="math notranslate nohighlight">\(\mathbf{T}_{\exp}\tp\)</span> turns into the angular velocity. The best fit (<code class="docutils literal notranslate"><span class="pre">rotationMode</span> <span class="pre">=</span> <span class="pre">BestFit</span></code>) gives the rotation matrix directly.</p>
+<p>Which mode fits: on bodies with a reference frame (<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>), where the
+interface turns little relative to the frame, the alternative approach (the default) is the most accurate and
+stable one; on superelements without a reference frame (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>), where the marker
+carries the whole rotation of the interface, the best fit, since the rotation vector of the alternative approach is
+a linearization about the reference geometry and loses the effect of a moment at large rotations. The standard
+approach gives half the bending rotation of a flat face.</p>
 <section id="marker-background">
 <h3>Marker background<a class="headerlink" href="#marker-background" title="Link to this heading"></a></h3>
 <p>The marker allows to realize a multi-point constraint (assuming that the marker is used in a joint constraint),
 connecting to averaged nodal displacements and rotations (also known as RBE3 in NASTRAN), see e.g. <a class="reference internal" href="../references.html#ref-heirmandesmet2010"><span class="std std-ref">HeirmanDesmet2010</span></a>.
 However, using Craig-Bampton RBE2 modes, will create RBE2 multi-point constraints for <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> objects.</p>
-<p>For more information on the various quantities and their coordinate systems, see table above and <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 46</span></a>.</p>
+<p>For more information on the various quantities and their coordinate systems, see table above and <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 65</span></a>.</p>
 <figure class="align-default" id="id1">
 <span id="fig-markersuperelementrigid-sketch"></span><a class="reference internal image-reference" href="../../../_images/MarkerSuperElementRigid.png"><img alt="../../../_images/MarkerSuperElementRigid.png" src="../../../_images/MarkerSuperElementRigid.png" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 46 </span><span class="caption-text">Sketch of marker nodes, exemplary node <span class="math notranslate nohighlight">\(i\)</span>, reference coordinates and marker coordinate system; note the difference of the center of the marker ‘surface’ (rectangle) marked with the red cross, and the averaged of the averaged local reference position.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 65 </span><span class="caption-text">Sketch of marker nodes, exemplary node <span class="math notranslate nohighlight">\(i\)</span>, reference coordinates and marker coordinate system; note the difference of the center of the marker ‘surface’ (rectangle) marked with the red cross, and the averaged of the averaged local reference position.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -372,61 +401,49 @@ However, using Craig-Bampton RBE2 modes, will create RBE2 multi-point constraint
 <p>The marker provides a ‘position’ jacobian, which is the derivative of the global marker velocity w.r.t. the
 object velocity coordinates <span class="math notranslate nohighlight">\(\dot \qv_{n_b}\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,pos}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}} \, .
-\]</div>
+\[\LU{0}{\Jm_{m,pos}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}} \, ;\]</div>
+<p>with a translation <span class="math notranslate nohighlight">\(\LU{i}{\ov}\)</span> of <code class="docutils literal notranslate"><span class="pre">localHT</span></code> it contains the term <span class="math notranslate nohighlight">\(-\left(\LU{0i}{\Rot} \LU{i}{\ov}\right)\tilde{}\; \LU{0}{\Jm_{m,rot}}\)</span> of
+the rotation Jacobian, which the cases below leave out.</p>
 <p>In case of <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, assuming pure displacement based nodes,
 the jacobian will consist of zeros and unit matrices <span class="math notranslate nohighlight">\(\Im\)</span> ,</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,pos}^{GenericODE2}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}}
-= \left[ \Null,\; \ldots,\; \Null,\; w_0 \Im,\; \Null,\; \ldots,\; \Null,\; w_1 \Im,\; \Null,\; \ldots,\; \Null \right]\, ,
-\]</div>
+\[\LU{0}{\Jm_{m,pos}^{GenericODE2}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}}
+= \left[ \Null,\; \ldots,\; \Null,\; w_0 \Im,\; \Null,\; \ldots,\; \Null,\; w_1 \Im,\; \Null,\; \ldots,\; \Null \right]\, ,\]</div>
 <p>in which the <span class="math notranslate nohighlight">\(\Im\)</span> matrices are placed at the according indices of marker nodes.</p>
 <p>In case of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, this jacobian is computed as weighted sum
 of the position jacobians, see <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>,</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,pos}^{FFRFreduced}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}}
+\[\LU{0}{\Jm_{m,pos}^{FFRFreduced}} = \frac{\partial \LU{0}{\vv}_{m}}{\dot \qv_{n_b}}
 = \sum_i w_i \LU{0}{\Jm^{(i)}_\mathrm{pos}}
-= \left[\Im, \; -\LU{0r}{\Rot} \left(\LU{r}{\ov\cRef} + \sum_i \LU{r}{\pv^{(i)}} \right) \LU{r}{\Gm},\;
-\sum_i w_i \LU{0r}{\Rot} \vr{\LU{r}{\tPsi_{r=3i}\tp}}{\LU{r}{\tPsi_{r=3i+1}\tp}}{\LU{r}{\tPsi_{r=3i+2}\tp}} \right] \, .
-\]</div>
+= \left[\Im, \; -\LU{0r}{\Rot} \left(\sum_i w_i \LU{r}{\pv^{(i)}} \right)\tilde{}\; \LU{r}{\Gm},\;
+\sum_i w_i \LU{0r}{\Rot} \vr{\LU{r}{\tPsi_{r=3i}\tp}}{\LU{r}{\tPsi_{r=3i+1}\tp}}{\LU{r}{\tPsi_{r=3i+2}\tp}} \right] \, .\]</div>
 <p>In <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, the jacobian usually affects all reduced coordinates.</p>
 </section>
-<section id="standard-approach-for-computation-of-rotation-usealternativeapproach-false">
-<h3>Standard approach for computation of rotation (<code class="docutils literal notranslate"><span class="pre">useAlternativeApproach</span> <span class="pre">=</span> <span class="pre">False</span></code>)<a class="headerlink" href="#standard-approach-for-computation-of-rotation-usealternativeapproach-false" title="Link to this heading"></a></h3>
+<section id="standard-approach-for-computation-of-rotation-rotationmode-standard-deprecated">
+<span id="standard-approach-for-computation-of-rotation-rotationmode--standard-deprecated"></span><h3>Standard approach for computation of rotation (<code class="docutils literal notranslate"><span class="pre">rotationMode</span> <span class="pre">=</span> <span class="pre">Standard</span></code>, deprecated)<a class="headerlink" href="#standard-approach-for-computation-of-rotation-rotationmode-standard-deprecated" title="Link to this heading"></a></h3>
 <p>As compared to <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> also links the marker to the orientation of
 the set of nodes provided. For this reason, the check performed in <code class="docutils literal notranslate"><span class="pre">mbs.assemble()</span></code> will take care that the nodes are capable
 to describe rotations.
 The first approach, here called as a standard, follows the idea that displacements contribute to rotation are weighted by their quadratic distance,
 cf. <a class="reference internal" href="../references.html#ref-heirmandesmet2010"><span class="std std-ref">HeirmanDesmet2010</span></a>, and gives the (small rotation) rotation vector</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{r}{\ttheta}_{m} = \frac{\sum_i w_i \LU{r}{\pv_{ref}^{(i)}} \times \LU{r}{\uv^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2}
-\]</div>
+\[\LU{r}{\ttheta}_{m} = \frac{\sum_i w_i \LU{r}{\pv_{ref}^{(i)}} \times \LU{r}{\uv^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2}\]</div>
 <p>Note that <span class="math notranslate nohighlight">\(\pv_{ref}^{(i)}\)</span> is not the reference position in the <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> object, but it is relative to the midpoint reference position
 all marker nodes, given in <span class="math notranslate nohighlight">\(\LU{r}{\xv^\mathrm{avg}\cRef}\)</span>.
 Accordingly, the marker local angular velocity can be calculated as</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{r}{\tomega}_{m} = \LU{r}{\dot \ttheta}_{m} = \frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\vv_i}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2}
-\]</div>
+\[\LU{r}{\tomega}_{m} = \LU{r}{\dot \ttheta}_{m} = \frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\vv_i}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2}\]</div>
 <p>The marker also provides a `rotation’ jacobian, which is the derivative of the marker angular velocity <span class="math notranslate nohighlight">\(\LU{0}{\tomega}_{m}\)</span> w.r.t. the
 object velocity coordinates <span class="math notranslate nohighlight">\(\dot \qv_{n_b}\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,rot}} = \frac{\partial \LU{0}{\tomega}_{m}}{\partial \dot \qv_{n_b}}
+\[\LU{0}{\Jm_{m,rot}} = \frac{\partial \LU{0}{\tomega}_{m}}{\partial \dot \qv_{n_b}}
 = \frac{\partial \LU{0r}{\Rot}(\LU{r}{\tomega_{r}} + \LU{r}{\tomega}_{m})}{\partial \dot \qv_{n_b}}
 = \LU{0r}{\Rot} \left(\frac{\partial \LU{r}{\tomega}_{r}}{\partial \dot \qv_{n_b}} +
-\frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos}^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2} \right)
-\]</div>
+\frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos}^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2} \right)\]</div>
 <p>In case of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, this jacobian is computed as</p>
 <div class="math notranslate nohighlight" id="equation-eq-markersuperelementrigid-jacrotstandard">
-<span class="eqno">(88)<a class="headerlink" href="#equation-eq-markersuperelementrigid-jacrotstandard" title="Link to this equation"></a></span>\[
-\LU{0}{\Jm_{m,rot}^{FFRFreduced}} = \left[\Null,\; \LU{0r}{\Rot} \LU{r}{\Gm_{local}},\;
-\LU{0r}{\Rot} \frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos,f}^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2} \right]
-\]</div>
+<span class="eqno">(94)<a class="headerlink" href="#equation-eq-markersuperelementrigid-jacrotstandard" title="Link to this equation"></a></span>\[\LU{0}{\Jm_{m,rot}^{FFRFreduced}} = \left[\Null,\; \LU{0r}{\Rot} \LU{r}{\Gm_{local}},\;
+\LU{0r}{\Rot} \frac{\sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos,f}^{(i)}}}{\sum_i w_i |\LU{r}{\pv_{ref}^{(i)}}|^2} \right]\]</div>
 <p>in which you should know that</p>
 <ul class="simple">
 <li><p>we used <span class="math notranslate nohighlight">\(\frac{\partial \LU{r}{\tomega_{r}} }{\partial \dot \ttheta_r} = \LU{r}{\Gm_{local}}\)</span>,</p></li>
@@ -435,65 +452,68 @@ object velocity coordinates <span class="math notranslate nohighlight">\(\dot \q
 </ul>
 <p>For further quantities also consult the according description in <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>.</p>
 </section>
-<section id="alternative-computation-of-rotation-usealternativeapproach-true">
-<h3>Alternative computation of rotation (<code class="docutils literal notranslate"><span class="pre">useAlternativeApproach</span> <span class="pre">=</span> <span class="pre">True</span></code>)<a class="headerlink" href="#alternative-computation-of-rotation-usealternativeapproach-true" title="Link to this heading"></a></h3>
-<p>Note that this approach is <strong>still under development</strong> and needs further validation.
-However, tests show that this model is superior to the standard approach, as it improves the averaging of motion w.r.t. rotations
-at the marker nodes.</p>
+<section id="alternative-computation-of-rotation-rotationmode-alternative-the-default">
+<span id="alternative-computation-of-rotation-rotationmode--alternative-the-default"></span><h3>Alternative computation of rotation (<code class="docutils literal notranslate"><span class="pre">rotationMode</span> <span class="pre">=</span> <span class="pre">Alternative</span></code>, the default)<a class="headerlink" href="#alternative-computation-of-rotation-rotationmode-alternative-the-default" title="Link to this heading"></a></h3>
+<p>The alternative approach improves the averaging of the motion of the marker nodes with respect to rotations.</p>
 <p>In the alternative approach, the weighting matrix <span class="math notranslate nohighlight">\(\Wm\)</span>
 has the interpretation of an inertia tensor built from nodes using weights equal to node masses.
 In such an interpretation, the ‘local angular momentum’ w.r.t. the marker (averaged) position can be computed as</p>
 <div class="math notranslate nohighlight" id="equation-eq-markersuperelementrigid-omegaandwm">
-<span class="eqno">(89)<a class="headerlink" href="#equation-eq-markersuperelementrigid-omegaandwm" title="Link to this equation"></a></span>\[
-\Wm \LU{r}{\tomega}_{m} = \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left(\LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}}\right)=
--\sum_i  \left( w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\tilde \pv_{ref}^{(i)}} \right) \LU{r}{\tomega}_{m}
-\]</div>
+<span class="eqno">(95)<a class="headerlink" href="#equation-eq-markersuperelementrigid-omegaandwm" title="Link to this equation"></a></span>\[\Wm \LU{r}{\tomega}_{m} = \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left(\LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}}\right)=
+-\sum_i  \left( w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\tilde \pv_{ref}^{(i)}} \right) \LU{r}{\tomega}_{m}\]</div>
 <p>which implicitly defines the weighting matrix <span class="math notranslate nohighlight">\(\Wm\)</span>, which must be invertable (but it is only a <span class="math notranslate nohighlight">\(3 \times 3\)</span> matrix!),</p>
 <div class="math notranslate nohighlight">
-\[
-\Wm = -\sum_i  w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\tilde \pv_{ref}^{(i)}}
-\]</div>
+\[\Wm = -\sum_i  w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\tilde \pv_{ref}^{(i)}}\]</div>
 <p>Furthermore, we need to introduce the averaged velocity of the marker averaged reference position, using <span class="math notranslate nohighlight">\(\LU{r}{\dot \uv^{(i)}} = \LU{r}{\vv^{(i)}}\)</span>, which is defined as</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{r}{\vv^\mathrm{avg}} = \sum_i  w_i \LU{r}{\vv^{(i)}} \, ,
-\]</div>
-<p>similar to the averaged local reference position <span class="math notranslate nohighlight">\(\LU{r}{\xv^\mathrm{avg}\cRef}\)</span> given in the table above, see also <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 46</span></a>.</p>
+\[\LU{r}{\vv^\mathrm{avg}} = \sum_i  w_i \LU{r}{\vv^{(i)}} \, ,\]</div>
+<p>similar to the averaged local reference position <span class="math notranslate nohighlight">\(\LU{r}{\xv^\mathrm{avg}\cRef}\)</span> given in the table above, see also <a class="reference internal" href="#fig-markersuperelementrigid-sketch"><span class="std std-numref">Fig. 65</span></a>.</p>
 <p>In the alternative approach, thus the marker local rotations read</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{r}{\ttheta}_{m,alt} = \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left( \LU{r}{\uv^{(i)}} - \LU{r}{\xv^\mathrm{avg}\cRef} \right) \, ,
-\]</div>
+\[\LU{r}{\ttheta}_{m,alt} = \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left( \LU{r}{\uv^{(i)}} - \LU{r}{\xv^\mathrm{avg}\cRef} \right) \, ,\]</div>
 <p>and the marker local angular velocity is defined as</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{r}{\tomega}_{m,alt} = \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left( \LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}} \right) \, .
-\]</div>
+\[\LU{r}{\tomega}_{m,alt} = \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \left( \LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}} \right) \, .\]</div>
 <p>Note that, the average velocity <span class="math notranslate nohighlight">\(\LU{r}{\vv^\mathrm{avg}}\)</span> would cancel out in a symmetric mesh, but would cause spurious
 angular velocities in unsymmetric (w.r.t. the axis of rotation) distribition of mesh nodes.
 This could even lead to spurious rotations or angular velocities in pure translatoric motion.</p>
 <p>In the alternative mode, the Jacobian for the rotation / angular velocity is defined as</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,rot,alt}} = \frac{\partial \LU{0}{\tomega}_{m}}{\partial \dot \qv_{n_b}}
+\[\LU{0}{\Jm_{m,rot,alt}} = \frac{\partial \LU{0}{\tomega}_{m}}{\partial \dot \qv_{n_b}}
 = \frac{\partial \LU{0r}{\Rot}(\LU{r}{\tomega_{r}} + \LU{r}{\tomega}_{m})}{\partial \dot \qv_{n_b}}
 = \LU{0r}{\Rot} \left(\frac{\partial \LU{r}{\tomega}_{r}}{\partial \dot \qv_{n_b}}  +
-\Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos}^{(i)}}\right)
-\]</div>
+\Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos}^{(i)}}\right)\]</div>
 <p>In case of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, this jacobian is computed as</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Jm_{m,rot,alt}^{FFRFreduced}} = \left[\Null,\; \LU{0r}{\Rot} \LU{r}{\Gm_{local}},\;
-\LU{0r}{\Rot} \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos,f}^{(i)}} \right]
-\]</div>
-<p>see also the descriptions given after <a class="reference internal" href="#equation-eq-markersuperelementrigid-jacrotstandard">(88)</a> in the ‘standard’ approach.</p>
+\[\LU{0}{\Jm_{m,rot,alt}^{FFRFreduced}} = \left[\Null,\; \LU{0r}{\Rot} \LU{r}{\Gm_{local}},\;
+\LU{0r}{\Rot} \Wm^{-1} \sum_i w_i \LU{r}{\tilde \pv_{ref}^{(i)}} \LU{r}{\Jm_{pos,f}^{(i)}} \right]\]</div>
+<p>see also the descriptions given after <a class="reference internal" href="#equation-eq-markersuperelementrigid-jacrotstandard">(94)</a> in the ‘standard’ approach.</p>
+</section>
+<section id="best-fit-rotation-rotationmode-bestfit">
+<span id="best-fit-rotation-rotationmode--bestfit"></span><h3>Best-fit rotation (<code class="docutils literal notranslate"><span class="pre">rotationMode</span> <span class="pre">=</span> <span class="pre">BestFit</span></code>)<a class="headerlink" href="#best-fit-rotation-rotationmode-bestfit" title="Link to this heading"></a></h3>
+<p>The rotation of the marker relative to the reference frame is the rotation <span class="math notranslate nohighlight">\(\Rm\)</span> of the polar decomposition
+<span class="math notranslate nohighlight">\(\Hm = \Rm \Sm\)</span> of</p>
+<div class="math notranslate nohighlight">
+\[\Hm = \sum_i w_i \left( \LU{r}{\pv^{(i)}} - \sum_j w_j \LU{r}{\pv^{(j)}} \right) \LU{r}{\pv_{ref}^{(i)}}\tp \, ,\]</div>
+<p>the rotation that fits the current positions <span class="math notranslate nohighlight">\(\LU{r}{\pv^{(i)}}\)</span> of the mesh nodes best in the weighted least-squares
+sense, for rotations of any size; with <span class="math notranslate nohighlight">\(\Rm = \Im\)</span> in the reference configuration. Its angular velocity is exactly the
+rate of <span class="math notranslate nohighlight">\(\Rm\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\LU{r}{\tomega}_{m,fit} = \left(\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp \right)^{-1} \sum_i w_i
+\left(\Rm \LU{r}{\pv_{ref}^{(i)}}\right) \times \left( \LU{r}{\vv^{(i)}} - \LU{r}{\vv^\mathrm{avg}} \right) \, ,\]</div>
+<p>and the Jacobian is the one of the alternative approach with <span class="math notranslate nohighlight">\(\Wm\)</span> replaced by
+<span class="math notranslate nohighlight">\(\mathrm{tr}(\Sm)\, \Im - \Rm \Sm \Rm\tp\)</span> and <span class="math notranslate nohighlight">\(\LU{r}{\pv_{ref}^{(i)}}\)</span> by <span class="math notranslate nohighlight">\(\Rm \LU{r}{\pv_{ref}^{(i)}}\)</span>. In the
+reference configuration it equals the alternative approach. On <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> with
+<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span> <span class="pre">=</span> <span class="pre">True</span></code>, <span class="math notranslate nohighlight">\(\Hm\)</span> is linear in the modal coordinates <span class="math notranslate nohighlight">\(\qv_m\)</span>, <span class="math notranslate nohighlight">\(\Hm = \Hm_0 + \sum_k q_{m,k} \Hm_k\)</span>,
+with the <span class="math notranslate nohighlight">\(3 \times 3\)</span> matrices <span class="math notranslate nohighlight">\(\Hm_k\)</span> of the modes computed at Assemble; the angular velocity and the Jacobian
+follow from <span class="math notranslate nohighlight">\(\Rm \Hm_k\tp\)</span>, so that the cost grows with the number of modes only.</p>
 <p><strong>EXAMPLE for marker on body 4, mesh nodes 10,11,12,13</strong>:</p>
 <p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid(bodyNumber</span> <span class="pre">=</span> <span class="pre">4,</span> <span class="pre">meshNodeNumber</span> <span class="pre">=</span> <span class="pre">[10,</span> <span class="pre">11,</span> <span class="pre">12,</span> <span class="pre">13],</span> <span class="pre">weightingFactors</span> <span class="pre">=</span> <span class="pre">[0.25,</span> <span class="pre">0.25,</span> <span class="pre">0.25,</span> <span class="pre">0.25],</span> <span class="pre">referencePosition=[0,0,0])</span></code></p>
 <p>For detailed examples, see <code class="docutils literal notranslate"><span class="pre">TestModels</span></code>.</p>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-markersuperelementrigid"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-markersuperelementrigid">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-markersuperelementrigid" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a rigid body marker on four mesh nodes of a super element, here four free mass points of a</span>
 <span class="c1">#ObjectGenericODE2; the marker averages their motion, a force on it is shared by the weights</span>
 <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]]]</span>
@@ -509,7 +529,7 @@ This could even lead to spurious rotations or angular velocities in pure transla
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#0.5</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveLinearFEM.py"><code class="docutils literal notranslate"><span class="pre">NGsolveLinearFEM.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveModalAnalysis.py"><code class="docutils literal notranslate"><span class="pre">NGsolveModalAnalysis.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestBeam.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestHinge.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestHinge.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py"><code class="docutils literal notranslate"><span class="pre">pendulumVerify.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusImportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py"><code class="docutils literal notranslate"><span class="pre">ACFtest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearFEMgenericODE2.py"><code class="docutils literal notranslate"><span class="pre">linearFEMgenericODE2.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/NGsolveCMStest.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoPlasticCantilever.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoPlasticCantilever.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveLinearFEM.py"><code class="docutils literal notranslate"><span class="pre">NGsolveLinearFEM.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveModalAnalysis.py"><code class="docutils literal notranslate"><span class="pre">NGsolveModalAnalysis.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestBeam.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestHinge.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestHinge.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py"><code class="docutils literal notranslate"><span class="pre">pendulumVerify.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusImportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py"><code class="docutils literal notranslate"><span class="pre">ACFtest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceJointFFRFTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 
@@ -518,7 +538,7 @@ This could even lead to spurious rotations or angular velocities in pure transla
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="MarkerSuperElementPosition.html" class="btn btn-neutral float-left" title="MarkerSuperElementPosition" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="MarkerKinematicTreeRigid.html" class="btn btn-neutral float-right" title="MarkerKinematicTreeRigid" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="MarkerSuperElementInterface.html" class="btn btn-neutral float-right" title="MarkerSuperElementInterface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

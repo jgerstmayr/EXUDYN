@@ -11,7 +11,7 @@ A constraint which constrains the coordinate vectors of two markers Marker[Node|
 ## Interface
 
 - Python names: `ObjectConnectorCoordinateVector` or `CoordinateVectorConstraint`, and `VCoordinateVectorConstraint` for its visualization
-- Markers it acts on: those providing `Coordinates`: [](#sec-item-markernodecoordinates), [](#sec-item-markerobjectode2coordinates)
+- Markers it acts on: those providing `Coordinates`: [](#sec-item-markernodecoordinates), [](#sec-item-markersuperelementinterface), [](#sec-item-markerobjectode2coordinates)
 
 ## Parameters
 
@@ -52,7 +52,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement | $\Delta \qv$ | relative scalar displacement of marker coordinates, not including scaling matrices |
 | Velocity | $\Delta \vv$ | difference of scalar marker velocity coordinates, not including scaling matrices |
 | ConstraintEquation | $\cv$ | (residuum of) constraint equations |
-| Force | $\tlambda$ | constraint force vector (vector of Lagrange multipliers), resulting from action of constraint equations |
+| Force | $\tlambda$ | the Lagrange multipliers; the generalized forces are $\Xm_{m0}\tp\tlambda$ on the coordinates of marker m0 and $-\Xm_{m1}\tp\tlambda$ on those of marker m1, plus the quadratic terms |
 
 (description-objectconnectorcoordinatevector)=
 ## Detailed description
@@ -108,7 +108,8 @@ The vector $\dv$ in velocity level equations is zero, except if `parameters.velo
 
 Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag `parameters.velocityLevel = True` (or both).
 However, the `constraintUserFunction` has to be chosen accordingly by the user, either as position or as velocity level.
-The user functions include dependency on time $t$, but this time dependency is not respected in the computation of initial accelerations. Therefore,
+The initial accelerations of the implicit solvers include the derivatives of the user function by the time, see the
+section *Initial accelerations* of the solver page.
 
 If `activeConnector = False`, the (index 1) algebraic equation reads for ALL cases:
 
@@ -140,6 +141,8 @@ Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs
 | `velocityLevel` | Bool | velocityLevel as currently stored in connector |
 | **return value** | Vector $\in \Rcal^{n_{ae}}$ | returns vector (numpy array or list) of evaluated constraint equations for connector |
 
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
+
 **Userfunction**: `jacobianUserFunction(mbs, t, itemNumber, q, q_t, velocityLevel)`
 A user function, which computes the jacobian of the algebraic equations w.r.t. the ODE2 coordiantes (ODE2_t velocity coordinates if `velocityLevel=True`).
 The jacobian needs to exactly represent the derivative of the constraintUserFunction.
@@ -154,6 +157,8 @@ The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` 
 | `q_t` | Vector $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})}$ | connector velocity coordinates in current configuration |
 | `velocityLevel` | Bool | velocityLevel as currently stored in connector |
 | **return value** | MatrixContainer $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})\times n_{ae}}$ | returns special jacobian for connector, as exu.MatrixContainer, numpy array or list of lists; use MatrixContainer sparse format for larger matrices to speed up computations; sparse triplets MAY NOT contain zero values! |
+
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 (miniexample-objectconnectorcoordinatevector)=
 ## Mini example
@@ -180,4 +185,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nB, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), [`coordinateConstraintForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py) (TM), [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)

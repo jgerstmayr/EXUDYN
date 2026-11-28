@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python-C++ command interface &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Python-C++ interface &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="General information" href="GeneralInformation.html" />
-    <link rel="prev" title="Solvers" href="../../manual/solver.html" /> 
+    <link rel="prev" title="Solvers and system equations" href="../../manual/solver.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,12 +59,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Python-C++ command interface</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Python-C++ interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html">General information</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
@@ -72,6 +74,7 @@
 <li class="toctree-l2"><a class="reference internal" href="Symbolic.html">Symbolic</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GeneralContact.html">GeneralContact</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html">Data structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
 </ul>
@@ -80,7 +83,7 @@
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -92,6 +95,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -109,7 +113,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -117,7 +121,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Python-C++ command interface</li>
+      <li class="breadcrumb-item active">Python-C++ interface</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/cInterface/cInterfaceIndex.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -128,86 +132,113 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/pybindEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="python-c-command-interface">
-<span id="sec-pcpp-command-interface"></span><h1>Python-C++ command interface<a class="headerlink" href="#python-c-command-interface" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-pcpp-command-interface">
+<span id="python-c-interface"></span><h1>Python-C++ interface<a class="headerlink" href="#sec-pcpp-command-interface" title="Link to this heading"></a></h1>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="GeneralInformation.html">General information</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html#general-information-on-python-c-interface">General information on Python-C++ interface</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#item-index">Item index</a></li>
-<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#copying-and-referencing-c-objects">Copying and referencing C++ objects</a></li>
-<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#exceptions-and-error-messages">Exceptions and Error Messages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html#sec-generalpythoninterface">General information on Python-C++ interface</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#sec-itemindex">Item index</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#sec-generalpythoninterface-copyref">Copying and referencing C++ objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GeneralInformation.html#sec-cinterface-exceptions">Exceptions and Error Messages</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="Exudyn.html">Exudyn module</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#module-functions">Module functions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#exudyn-config">exudyn.config</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#exudyn-experimental">exudyn.experimental</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#exudyn-special">exudyn.special</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#exudyn-special-solver">exudyn.special.solver</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#exudyn-special-exceptions">exudyn.special.exceptions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#exudyn-special-beams">exudyn.special.beams</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#exudyn-special-userinterface">exudyn.special.userInterface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#exudyn-special-deprecations">exudyn.special.deprecations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-config">exudyn.config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-variables">exudyn.variables and exudyn.sys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-special">exudyn.special</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-solver">exudyn.special.solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-exceptions">exudyn.special.exceptions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-beams">exudyn.special.beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-userinterface">exudyn.special.userInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-deprecations">exudyn.special.deprecations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-special-usertypes">exudyn.special.userTypes</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#exudyn-variables-and-exudyn-sys">exudyn.variables and exudyn.sys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-cmath">exudyn.cMath</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-cmath-why">Why own math in Exudyn?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-exudyn-cmath-functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-cutilities">exudyn.cUtilities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-cutilities-kinematicchain">KinematicChain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-cutilities-convexshape">ConvexShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-cutilities-collisionmodel">CollisionModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-cutilities-curve">Curve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Exudyn.html#sec-cutilities-surface">Surface</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-diagnostics">exudyn.diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html#sec-exudyn-experimental">exudyn.experimental</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Renderer.html">Renderer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Renderer.html">Renderer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Renderer.html#sec-rendererscopes">RendererScopes</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="MainSystem.html">MainSystem</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-extensions-create">MainSystem extensions (create)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createground">Function: CreateGround</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createmasspoint">Function: CreateMassPoint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createrigidbody">Function: CreateRigidBody</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createspringdamper">Function: CreateSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createcartesianspringdamper">Function: CreateCartesianSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createrigidbodyspringdamper">Function: CreateRigidBodySpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createtorsionalspringdamper">Function: CreateTorsionalSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createlinearspringdamper">Function: CreateLinearSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createrevolutejoint">Function: CreateRevoluteJoint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createprismaticjoint">Function: CreatePrismaticJoint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createsphericaljoint">Function: CreateSphericalJoint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-creategenericjoint">Function: CreateGenericJoint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createdistanceconstraint">Function: CreateDistanceConstraint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createcoordinateconstraint">Function: CreateCoordinateConstraint</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createrollingdisc">Function: CreateRollingDisc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createrollingdiscpenalty">Function: CreateRollingDiscPenalty</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createspherespherecontact">Function: CreateSphereSphereContact</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createspherequadcontact">Function: CreateSphereQuadContact</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createspheretrianglecontact">Function: CreateSphereTriangleContact</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createkinematictree">Function: CreateKinematicTree</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createffrfreducedorderobject">Function: CreateFFRFReducedOrderObject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createforce">Function: CreateForce</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createtorque">Function: CreateTorque</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createdistancesensorgeometry">Function: CreateDistanceSensorGeometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-createdistancesensor">Function: CreateDistanceSensor</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-drawsystemgraph">Function: DrawSystemGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-pythonextensionscreate">MainSystem extensions (create)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createground">Function: CreateGround</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createmasspoint">Function: CreateMassPoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createrigidbody">Function: CreateRigidBody</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createspringdamper">Function: CreateSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createcartesianspringdamper">Function: CreateCartesianSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createrigidbodyspringdamper">Function: CreateRigidBodySpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createtorsionalspringdamper">Function: CreateTorsionalSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createlinearspringdamper">Function: CreateLinearSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createrevolutejoint">Function: CreateRevoluteJoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createhelicaljoint">Function: CreateHelicalJoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createprismaticjoint">Function: CreatePrismaticJoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createsphericaljoint">Function: CreateSphericalJoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-creategenericjoint">Function: CreateGenericJoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createdistanceconstraint">Function: CreateDistanceConstraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createcoordinateconstraint">Function: CreateCoordinateConstraint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createrollingdisc">Function: CreateRollingDisc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createrollingdiscpenalty">Function: CreateRollingDiscPenalty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createspherespherecontact">Function: CreateSphereSphereContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createspherequadcontact">Function: CreateSphereQuadContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createspheretrianglecontact">Function: CreateSphereTriangleContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createspherecylindercontact">Function: CreateSphereCylinderContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createcylindercylindercontact">Function: CreateCylinderCylinderContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createcylindertrianglecontact">Function: CreateCylinderTriangleContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createconeconecontact">Function: CreateConeConeContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createconetrianglecontact">Function: CreateConeTriangleContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createconvexconvexcontact">Function: CreateConvexConvexContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createprimitiveconvexcontact">Function: CreatePrimitiveConvexContact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createkinematictree">Function: CreateKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createffrfreducedorderobject">Function: CreateFFRFReducedOrderObject</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createforce">Function: CreateForce</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createtorque">Function: CreateTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createdistancesensorgeometry">Function: CreateDistanceSensorGeometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-createdistancesensor">Function: CreateDistanceSensor</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-extensions-general">MainSystem extensions (general)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-solutionviewer">Function: SolutionViewer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-plotsensor">Function: PlotSensor</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-solvestatic">Function: SolveStatic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-solvedynamic">Function: SolveDynamic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-computelinearizedsystem">Function: ComputeLinearizedSystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-computeode2eigenvalues">Function: ComputeODE2Eigenvalues</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#function-computesystemdegreeoffreedom">Function: ComputeSystemDegreeOfFreedom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-pythonextensions">MainSystem extensions (general)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-solutionviewer">Function: SolutionViewer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-plotsensor">Function: PlotSensor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-solvestatic">Function: SolveStatic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-solvedynamic">Function: SolveDynamic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-computelinearizedsystem">Function: ComputeLinearizedSystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-computeode2eigenvalues">Function: ComputeODE2Eigenvalues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-computesystemdegreeoffreedom">Function: ComputeSystemDegreeOfFreedom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-computeconstraintresiduals">Function: ComputeConstraintResiduals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MainSystem.html#sec-mainsystemextensions-drawsystemgraph">Function: DrawSystemGraph</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-node">MainSystem: Node</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-object">MainSystem: Object</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-marker">MainSystem: Marker</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-load">MainSystem: Load</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#mainsystem-sensor">MainSystem: Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-node">MainSystem: Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-object">MainSystem: Object</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-marker">MainSystem: Marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-load">MainSystem: Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-sensor">MainSystem: Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html#sec-mainsystem-material">MainSystem: Material</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="SystemData.html">SystemData</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="SystemData.html#systemdata-access-coordinates">SystemData: Access coordinates</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SystemData.html#systemdata-get-object-ltg-coordinate-mappings">SystemData: Get object LTG coordinate mappings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SystemData.html#sec-mbs-systemdata-coordinates">SystemData: Access coordinates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SystemData.html#sec-systemdata-objectltg">SystemData: Get object LTG coordinate mappings</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="Symbolic.html">Symbolic</a><ul>
@@ -219,13 +250,15 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="GeneralContact.html">GeneralContact</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="GeneralContact.html#visugeneralcontact">VisuGeneralContact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeneralContact.html#sec-generalcontact-visualization">VisuGeneralContact</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="DataStructures.html">Data structures</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#matrixcontainer">MatrixContainer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#ht">HT</a></li>
-<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#graphicsmateriallist">GraphicsMaterialList</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#sec-matrixcontainer">MatrixContainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#sec-ht">HT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#sec-twist">Twist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#sec-connectormarker">ConnectorMarker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html#sec-graphicsmateriallist">GraphicsMaterialList</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html#vector3dlist">Vector3DList</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html#vector2dlist">Vector2DList</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html#vector6dlist">Vector6DList</a></li>
@@ -233,21 +266,34 @@
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html#matrix6dlist">Matrix6DList</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="StructuralElements.html">Structural element data</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html#sec-beamsection">BeamSection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html#sec-beamsectiongeometry">BeamSectionGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html#sec-platesection">PlateSection</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#outputvariabletype">OutputVariableType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#inspecttype">InspectType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#computeitemtype">ComputeItemType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#configurationtype">ConfigurationType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#itemtype">ItemType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#nodetype">NodeType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#markertype">MarkerType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#jointtype">JointType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#accessfunctiontype">AccessFunctionType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#dynamicsolvertype">DynamicSolverType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#crosssectiontype">CrossSectionType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#keycode">KeyCode</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#linearsolvertype">LinearSolverType</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#contacttypeindex">ContactTypeIndex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-outputvariabletype">OutputVariableType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-inspecttype">InspectType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-computeitemtype">ComputeItemType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-configurationtype">ConfigurationType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-itemtype">ItemType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-nodetype">NodeType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-markertype">MarkerType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-jointtype">JointType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-accessfunctiontype">AccessFunctionType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-dynamicsolvertype">DynamicSolverType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-crosssectiontype">CrossSectionType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-keycode">KeyCode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-linearsolvertype">LinearSolverType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-textureinterpretation">TextureInterpretation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-textureflags">TextureFlags</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-contacttypeindex">ContactTypeIndex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-contactimpactmodel">ContactImpactModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-journalbearingmodel">JournalBearingModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-contactprimitivetype">ContactPrimitiveType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-distributedloadtype">DistributedLoadType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html#sec-markerrotationmode">MarkerRotationMode</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
@@ -259,7 +305,7 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../../manual/solver.html" class="btn btn-neutral float-left" title="Solvers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../manual/solver.html" class="btn btn-neutral float-left" title="Solvers and system equations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="GeneralInformation.html" class="btn btn-neutral float-right" title="General information" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

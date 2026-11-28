@@ -1,0 +1,440 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User items &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Symbolic solvers" href="symbolicSolvers.html" />
+    <link rel="prev" title="Symbolic user functions" href="symbolicUserFunctions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystem.html">Symbolic system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctions.html">Symbolic user functions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">User items</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-arguments-of-a-user-function">The arguments of a user function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#symbolic-user-functions">Symbolic user functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-a-user-body-provides">What a user body provides</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-user-connector-and-its-markers">A user connector and its markers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-user-joint-and-a-user-marker">A user joint and a user marker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-useritemcreator">User items with the interfaces of the built-in items</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example">Example</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSolvers.html">Symbolic solvers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="symbolic.html">Symbolic system and user functions</a></li>
+      <li class="breadcrumb-item active">User items</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/userItems.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-useritems">
+<span id="user-items"></span><h1>User items<a class="headerlink" href="#sec-useritems" title="Link to this heading"></a></h1>
+<p>A <strong>user item</strong> is an item whose behaviour is written in Python: a body, a node or a connector whose equations, positions or
+forces are user functions. It works with everything the built-in items work with - markers, loads, sensors, connectors,
+the solvers and the renderer - because it provides the same interface to the rest of the system. What each kind of item
+gives to the solver and takes from it is explained on the general page of its kind in the reference manual:
+<a class="reference internal" href="../generated/items/nodeGeneral.html"><span class="doc">nodes</span></a>, <a class="reference internal" href="../generated/items/objectBodyGeneral.html"><span class="doc">bodies</span></a>,
+<a class="reference internal" href="../generated/items/objectFiniteElementGeneral.html"><span class="doc">finite elements</span></a>,
+<a class="reference internal" href="../generated/items/objectConnectorGeneral.html"><span class="doc">connectors</span></a>, <a class="reference internal" href="../generated/items/markerGeneral.html"><span class="doc">markers</span></a>,
+<a class="reference internal" href="../generated/items/loadGeneral.html"><span class="doc">loads</span></a> and <a class="reference internal" href="../generated/items/sensorGeneral.html"><span class="doc">sensors</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>user item</p></th>
+<th class="head"><p>what the user functions define</p></th>
+<th class="head"><p>typical use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/ObjectUserBody.html#sec-item-objectuserbody"><span class="std std-ref">ObjectUserBody</span></a></p></td>
+<td><p>mass matrix, generalized forces, position (and rotation) at a local position, their Jacobians, output variables, mass integral</p></td>
+<td><p>a new finite element, a rigid body in other coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/NodeUser.html#sec-item-nodeuser"><span class="std std-ref">NodeUser</span></a></p></td>
+<td><p>position (and rotation) of the node from its coordinates</p></td>
+<td><p>nodes that Exudyn does not have, e.g. an ANCF node with full gradients</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/ObjectConnectorUser.html#sec-item-objectconnectoruser"><span class="std std-ref">ObjectConnectorUser</span></a></p></td>
+<td><p>the forces on its two markers from their states; or forces applied through any markers</p></td>
+<td><p>spring-dampers, bushings, contacts of two points; contact on flexible bodies</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectJointUser.html#sec-item-objectjointuser"><span class="std std-ref">ObjectJointUser</span></a></p></td>
+<td><p>1 to 6 constraint equations of the frames of two rigid markers</p></td>
+<td><p>a screw joint, couplings of rotation and translation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/MarkerBodyUser.html#sec-item-markerbodyuser"><span class="std std-ref">MarkerBodyUser</span></a></p></td>
+<td><p>position (and rotation) from the coordinates of several bodies, their Jacobians</p></td>
+<td><p>a point between bodies or nodes, where built-in connectors, joints, loads and sensors act</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/MarkerNodeUser.html#sec-item-markernodeuser"><span class="std std-ref">MarkerNodeUser</span></a></p></td>
+<td><p>a coordinate from the coordinates of several nodes, its Jacobian</p></td>
+<td><p>a distance, a sum or an angle of nodes, where CoordinateConstraint, CoordinateSpringDamper and LoadCoordinate act</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectGenericODE2, SensorUserFunction, the <code class="docutils literal notranslate"><span class="pre">...UserFunction</span></code> of the built-in items</p></td>
+<td><p>a force law, a load, a sensor value</p></td>
+<td><p>see <a class="reference internal" href="introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<section id="the-arguments-of-a-user-function">
+<h2>The arguments of a user function<a class="headerlink" href="#the-arguments-of-a-user-function" title="Link to this heading"></a></h2>
+<p>Every user function of ObjectUserBody and NodeUser is called with</p>
+<p><code class="docutils literal notranslate"><span class="pre">(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">[what</span> <span class="pre">the</span> <span class="pre">function</span> <span class="pre">is</span> <span class="pre">about],</span> <span class="pre">qRef,</span> <span class="pre">qTotal,</span> <span class="pre">q_t,</span> <span class="pre">parameters)</span></code></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber</span></code>: the MainSystem, the time of the configuration asked for and the number of the item; everything
+else of the system a Python function reads through <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectParameter(itemNumber,</span> <span class="pre">'Vshow')</span></code>.</p></li>
+<li><p>what the function is about: <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> for the position, rotation and Jacobian functions, <code class="docutils literal notranslate"><span class="pre">outputVariableType</span></code>
+and <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> for the output variables.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qRef</span></code>, <code class="docutils literal notranslate"><span class="pre">qTotal</span></code>, <code class="docutils literal notranslate"><span class="pre">q_t</span></code>: the reference coordinates of the nodes, the <strong>total</strong> coordinates - reference plus displacement -
+and the velocities, of the configuration asked for; the outputVariableUserFunction gets the accelerations <code class="docutils literal notranslate"><span class="pre">q_tt</span></code> as
+well. A rigid body computes with <code class="docutils literal notranslate"><span class="pre">qTotal</span></code>, a finite element its displacements as <code class="docutils literal notranslate"><span class="pre">qTotal</span> <span class="pre">-</span> <span class="pre">qRef</span></code> and its reference
+geometry from <code class="docutils literal notranslate"><span class="pre">qRef</span></code>; a function with long expressions writes <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">qTotal</span></code> first.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code>: the parameter vector of the item, see below.</p></li>
+</ul>
+<p>All vectors are read-only numpy arrays that view the memory of Exudyn (<a class="reference internal" href="introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>); a result is a list
+or a numpy array, a matrix also a list of lists, and a result of the wrong size raises a ValueError that names the function.
+The user functions of ObjectConnectorUser get the states of its markers, or the markers themselves, see below.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>An item has a vector <code class="docutils literal notranslate"><span class="pre">parameters</span></code> of any length - masses, lengths, stiffnesses, also flags as numbers - whose meaning the
+user functions define. <code class="docutils literal notranslate"><span class="pre">exudyn.advancedUtilities.ParameterLayout</span></code> gives the entries names:
+<code class="docutils literal notranslate"><span class="pre">layout</span> <span class="pre">=</span> <span class="pre">ParameterLayout([('mass',</span> <span class="pre">1),</span> <span class="pre">('inertia',</span> <span class="pre">6)])</span></code>, <code class="docutils literal notranslate"><span class="pre">layout.ToVector({'mass':</span> <span class="pre">2.,</span> <span class="pre">'inertia':</span> <span class="pre">[...]})</span></code> when the
+item is added, <code class="docutils literal notranslate"><span class="pre">layout.ToDict(parameters)['mass']</span></code> inside the user function. <code class="docutils literal notranslate"><span class="pre">SetObjectParameter(item,</span> <span class="pre">'parameters',</span> <span class="pre">...)</span></code>
+changes them during a simulation, e.g. in a parameter study.</p>
+</section>
+<section id="symbolic-user-functions">
+<h2>Symbolic user functions<a class="headerlink" href="#symbolic-user-functions" title="Link to this heading"></a></h2>
+<p>The user functions of a user item can be recorded as symbolic functions with
+<code class="docutils literal notranslate"><span class="pre">exudyn.advancedUtilities.CreateSymbolicUserFunction(mbs,</span> <span class="pre">function,</span> <span class="pre">'forceUserFunction',</span> <span class="pre">item)</span></code>, which C++ evaluates
+without calling Python. With the parameters as arguments, <strong>one recording serves every item of a kind</strong>, each with its
+own parameters, and a changed parameter acts without recording again. A value that changes the structure of the
+computation - a number of integration points, the size of a matrix, a Python <code class="docutils literal notranslate"><span class="pre">if</span></code> - has no value while the function
+is recorded: it stays a constant of the Python code, and a structural variant is a recording of its own.
+<code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code> has the rotation matrices and G matrices of <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code> with a last argument
+<code class="docutils literal notranslate"><span class="pre">functions</span></code>: <code class="docutils literal notranslate"><span class="pre">su.RotXYZ2GLocal(rot,</span> <span class="pre">functions=exudyn.symbolic)</span></code> gives a symbolic matrix, with <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">math</span></code> or
+<code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code> a numpy array of numbers, so that a function is written once for both.
+Measured on a chain of mass points, a Python force function of ObjectUserBody costs about 1 µs per call more than a
+built-in force, a symbolic one 0.06 µs.</p>
+</section>
+<section id="what-a-user-body-provides">
+<h2>What a user body provides<a class="headerlink" href="#what-a-user-body-provides" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Equations of motion</strong> <span class="math notranslate nohighlight">\(\Mm\, \ddot\qv = \fv + \fv_{loads}\)</span> from <code class="docutils literal notranslate"><span class="pre">massMatrixUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>;
+with <code class="docutils literal notranslate"><span class="pre">constantMassMatrix=True</span></code> the mass matrix is computed once and kept. The Jacobian is computed numerically. A
+static problem needs no <code class="docutils literal notranslate"><span class="pre">massMatrixUserFunction</span></code>; without it, a dynamic solver and the kinetic energy raise.</p></li>
+<li><p><strong>The body interface</strong> from <code class="docutils literal notranslate"><span class="pre">positionUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">positionJacobianUserFunction</span></code> - and for rigid markers
+<code class="docutils literal notranslate"><span class="pre">rotationMatrixUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">rotationJacobianUserFunction</span></code>: MarkerBodyPosition, MarkerBodyRigid, SensorBody, the
+loads on them and every connector work on the body.</p></li>
+<li><p><strong>Mass-proportional loads</strong>: with <code class="docutils literal notranslate"><span class="pre">massIntegralUserFunction</span></code>, the mass integral of the position Jacobian
+<span class="math notranslate nohighlight">\(\int_V \rho\, \Jm_{pos}\, dV\)</span>, MarkerBodyMass and LoadMassProportional (gravity) act on the body.</p></li>
+<li><p><strong>Output variables</strong>: with <code class="docutils literal notranslate"><span class="pre">outputVariableUserFunction</span></code>, every output variable the body does not compute itself -
+strains, stresses, curvatures, forces, potential energy, accelerations and <code class="docutils literal notranslate"><span class="pre">UserType0</span></code> to <code class="docutils literal notranslate"><span class="pre">UserType3</span></code>, which
+<code class="docutils literal notranslate"><span class="pre">exu.special.userTypes.SetName</span></code> can name.</p></li>
+<li><p><strong>Drawing</strong>: <code class="docutils literal notranslate"><span class="pre">graphicsData</span></code> in VObjectUserBody is given in local coordinates and every point is mapped with the
+positionUserFunction, so that a deformable body is drawn deformed - with a symbolic positionUserFunction without
+Python; the graphicsDataUserFunction returns graphics data in global coordinates for anything else.</p></li>
+</ul>
+<p>With more than one thread (<code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span></code>), a user item whose user functions are all
+symbolic is computed in the threads of the parallel loops, as are the connectors and loads on it; a user item with a
+Python user function, and what depends on it, is computed in the main thread. The renderer draws the user
+items and what depends on them in the main thread.</p>
+</section>
+<section id="a-user-connector-and-its-markers">
+<h2>A user connector and its markers<a class="headerlink" href="#a-user-connector-and-its-markers" title="Link to this heading"></a></h2>
+<p>The forceUserFunction of ObjectConnectorUser gets the frame and the twist of each of its two markers, <code class="docutils literal notranslate"><span class="pre">(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1,</span> <span class="pre">dataCoordinates,</span> <span class="pre">parameters)</span></code>: <code class="docutils literal notranslate"><span class="pre">HT0.translation</span></code> is the global position of marker
+0, <code class="docutils literal notranslate"><span class="pre">HT0.rotation</span></code> its rotation matrix, <code class="docutils literal notranslate"><span class="pre">twist0.velocity</span></code> and <code class="docutils literal notranslate"><span class="pre">twist0.angularVelocity</span></code> its global velocities, an
+<a class="reference internal" href="../generated/cInterface/DataStructures.html#sec-ht"><span class="std std-ref">exudyn.HT</span></a> and an <a class="reference internal" href="../generated/cInterface/DataStructures.html#sec-twist"><span class="std std-ref">exudyn.Twist</span></a>. It returns the global forces on them,
+<code class="docutils literal notranslate"><span class="pre">[f0,</span> <span class="pre">f1]</span></code>, or with <code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Orientation</span></code> in <code class="docutils literal notranslate"><span class="pre">requestedMarkerType</span></code> also the torques, <code class="docutils literal notranslate"><span class="pre">[f0,</span> <span class="pre">m0,</span> <span class="pre">f1,</span> <span class="pre">m1]</span></code>; the
+connector applies them through the marker Jacobians. It is the form for spring-dampers, bushings and contacts of two
+points, and it can be recorded as symbolic user function: the recording passes a <code class="docutils literal notranslate"><span class="pre">kinematics.HT</span></code> and a
+<code class="docutils literal notranslate"><span class="pre">kinematics.Twist</span></code> with the same methods, <code class="docutils literal notranslate"><span class="pre">HT0.Relative(HT1)</span></code> the frame of marker 1 seen from marker 0,
+<code class="docutils literal notranslate"><span class="pre">kinematics.RelativeTwist(HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1)</span></code> its velocity; <code class="docutils literal notranslate"><span class="pre">twist1</span> <span class="pre">-</span> <span class="pre">twist0</span></code> is the difference of the
+velocities and of the angular velocities, and <code class="docutils literal notranslate"><span class="pre">kinematics.LocalTwist(HT0,</span> <span class="pre">twist1</span> <span class="pre">-</span> <span class="pre">twist0)</span></code> that difference in the
+frame of marker 0, as the built-in connectors take the relative velocity.</p>
+<p>For forces at points that the function computes itself, the markerAccessUserFunction of ObjectConnectorUser gets
+<code class="docutils literal notranslate"><span class="pre">markers</span></code>, one <a class="reference internal" href="../generated/cInterface/DataStructures.html#sec-connectormarker"><span class="std std-ref">ConnectorMarker</span></a> per marker of <code class="docutils literal notranslate"><span class="pre">markerNumbers</span></code>, of any number and type. It
+reads the marker - <code class="docutils literal notranslate"><span class="pre">GetPosition()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetVelocity()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetRotationMatrix()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetAngularVelocity()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GetCoordinates()</span></code>, and for a body marker <code class="docutils literal notranslate"><span class="pre">GetBodyPosition(localPosition)</span></code> anywhere on the body - and applies forces:
+<code class="docutils literal notranslate"><span class="pre">ApplyForce(force)</span></code>, <code class="docutils literal notranslate"><span class="pre">ApplyTorque(torque)</span></code>, <code class="docutils literal notranslate"><span class="pre">ApplyBodyForce(force,</span> <span class="pre">localPosition)</span></code> and <code class="docutils literal notranslate"><span class="pre">ApplyCoordinateForces(forces)</span></code>.
+A contact can so search the closest point on a flexible body and act there; userConnectorTest.py rests a ball on an
+ANCF cable this way. A ConnectorMarker is valid during the call only, and this function cannot be recorded, as it
+returns no result. <code class="docutils literal notranslate"><span class="pre">requestedMarkerType</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Position</span> <span class="pre">|</span> <span class="pre">exu.MarkerType.Orientation</span></code>, makes Assemble refuse markers that do not provide these types
+. ObjectJointUser needs no such parameter: it always takes two rigid markers.</p>
+<p>With a NodeGenericData as <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code>, the user functions get its <code class="docutils literal notranslate"><span class="pre">dataCoordinates</span></code>, the state of a contact or of
+friction, and a <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">markers,</span> <span class="pre">dataCoordinates,</span> <span class="pre">dataCoordinatesStartOfStep,</span> <span class="pre">parameters)</span></code> updates them after each Newton iteration: it returns <code class="docutils literal notranslate"><span class="pre">(dataCoordinates,</span> <span class="pre">discontinuousError)</span></code> or, with a
+step size the solver shall reduce to, <code class="docutils literal notranslate"><span class="pre">(dataCoordinates,</span> <span class="pre">discontinuousError,</span> <span class="pre">recommendedStepSize)</span></code>.
+userConnectorContactTest.py writes the contact of ObjectContactSphereSphere this way.</p>
+</section>
+<section id="a-user-joint-and-a-user-marker">
+<h2>A user joint and a user marker<a class="headerlink" href="#a-user-joint-and-a-user-marker" title="Link to this heading"></a></h2>
+<p>ObjectJointUser constrains two rigid markers by <code class="docutils literal notranslate"><span class="pre">constraintUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">HT1,</span> <span class="pre">parameters)</span></code>, the
+frames of the markers as <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code>, which returns <code class="docutils literal notranslate"><span class="pre">numberOfConstraints</span></code> equations; their derivative by the
+translations and rotation increments of the markers is given by <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code>, which an active joint needs -
+a constraint Jacobian approximated numerically gives artifacts -, and the Lagrange multipliers are the reaction
+forces. userJointTest.py writes a screw joint over several turns: the coupling of angle and translation is
+written periodic, as <span class="math notranslate nohighlight">\(\sin(\varphi - x/h) = 0\)</span>, because an angle computed by <code class="docutils literal notranslate"><span class="pre">atan2</span></code> jumps by <span class="math notranslate nohighlight">\(2\pi\)</span> at half a turn and
+gives no continuous constraint beyond it. <code class="docutils literal notranslate"><span class="pre">JointJacobianUserFunction(constraintUserFunction)</span></code> of
+<code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.userItems</span></code> gives the jacobianUserFunction from the constraint function, the derivative of the
+constraints of the varied frames, <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">-&gt;</span> <span class="pre">(I</span> <span class="pre">+</span> <span class="pre">skew(theta))</span> <span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">-&gt;</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">dp</span></code>, at zero
+variation, by <code class="docutils literal notranslate"><span class="pre">esym.Jacobian</span></code>; it computes numbers and is recorded, if the constraint function computes with both, as
+with <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code>. symbolicJointJacobianTest.py writes the screw joint so.</p>
+<p>MarkerBodyUser is a marker on any number of bodies: its <code class="docutils literal notranslate"><span class="pre">positionUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">qRef,</span> <span class="pre">qTotal,</span> <span class="pre">q_t,</span> <span class="pre">parameters)</span></code> gets the coordinates of the nodes of these bodies, body by body, and every built-in connector, joint, load
+and sensor acts at that point. <code class="docutils literal notranslate"><span class="pre">providedMarkerType</span></code> says what it provides: <code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Position</span></code>, the
+default, or <code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Position</span> <span class="pre">|</span> <span class="pre">exu.MarkerType.Orientation</span></code> with a <code class="docutils literal notranslate"><span class="pre">rotationMatrixUserFunction</span></code> for a rigid
+marker; Assemble refuses a rotation function without Orientation and Orientation without it. The Jacobian
+functions of MarkerBodyUser, NodeUser and ObjectUserBody are required where a connector or joint is on the item, through
+a marker - the rotation Jacobian if it requests the orientation -, and Assemble refuses it without them; they are not
+approximated, and a user item without connectors, a user beam with markers on its nodes, needs none.</p>
+<p>MarkerNodeUser is a coordinate marker on any number of nodes: its <code class="docutils literal notranslate"><span class="pre">coordinateUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">qRef,</span> <span class="pre">qTotal,</span> <span class="pre">q_t,</span> <span class="pre">parameters)</span></code> gets the ODE2 coordinates of these nodes, node by node, and returns a scalar, e.g. the distance
+of two points; <code class="docutils literal notranslate"><span class="pre">coordinateJacobianUserFunction</span></code> returns its derivative by these coordinates, a vector. CoordinateConstraint,
+CoordinateSpringDamper and LoadCoordinate act on it as on MarkerNodeCoordinate; a connector on it without the Jacobian
+function is refused at Assemble. The derivative of the Jacobian is not given, so a nonlinear coordinate in a
+CoordinateConstraint converges more slowly in Newton.</p>
+</section>
+<section id="sec-useritemcreator">
+<span id="user-items-with-the-interfaces-of-the-built-in-items"></span><h2>User items with the interfaces of the built-in items<a class="headerlink" href="#sec-useritemcreator" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">UserItemCreator(mbs)</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.userItems</span></code> has Create functions with the names and arguments of those of
+<code class="docutils literal notranslate"><span class="pre">mbs</span></code> - CreateGround, CreateMassPoint, CreateRigidBody, CreateSpringDamper, CreateTorsionalSpringDamper,
+CreateCartesianSpringDamper, CreateRigidBodySpringDamper, CreateSphereSphereContact, CreateRevoluteJoint,
+CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint, CreateCoordinateConstraint, CreateForce,
+CreateTorque and CreateKinematicTree, with AddKinematicTreeMarker for its markers - and creates user items instead of the built-in objects, with the same nodes,
+markers and loads. A script
+written with <code class="docutils literal notranslate"><span class="pre">creator</span> <span class="pre">=</span> <span class="pre">mbs</span></code> builds the same system of user items with <code class="docutils literal notranslate"><span class="pre">creator</span> <span class="pre">=</span> <span class="pre">UserItemCreator(mbs)</span></code>:</p>
+<ul class="simple">
+<li><p>the user functions are Python functions, so that the system runs in Exudyn as built, with the results of the
+built-in items;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">creator.Record()</span></code> replaces them by symbolic user functions, one recording per kind of item, which run at C++ speed
+and which the <a class="reference internal" href="symbolicSystem.html#sec-symbolicsystem"><span class="std std-ref">symbolic system</span></a> takes;</p></li>
+<li><p>an argument a user item does not support raises, naming it; a parameter may be a named <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic.Real</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">CreateKinematicTree</span></code> creates a kinematic tree as one user body on the node of its joint coordinates: its mass
+matrix by composite rigid bodies and its forces by the recursive Newton-Euler algorithm - gravity,
+joint forces, P and D control -, as <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code> computes them. The joint types and the parents of the links
+are constants of the user functions, so there is one recording per topology; the link data, the gravity, the joint
+forces, gains and offsets and the forces and torques per link (<code class="docutils literal notranslate"><span class="pre">linkForces</span></code>, <code class="docutils literal notranslate"><span class="pre">linkTorques</span></code>) are the parameters of the
+body. The links are drawn by a <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction</span></code>. A <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> is refused, as a Python function
+cannot be recorded with the tree; forces on the joints over time are loads on the coordinates of its node.
+With <code class="docutils literal notranslate"><span class="pre">baseNodeNumber</span></code>, a <code class="docutils literal notranslate"><span class="pre">NodeRigidBodyEP</span></code>, the base floats as in <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code>: the root links sit in
+the frame of the node, shifted by <code class="docutils literal notranslate"><span class="pre">baseOffset</span></code>, and the body adds the rows of the node’s seven coordinates; the mass of
+the base is a rigid body of its own on the node. The Euler-parameter constraint of the node is handled by the solvers,
+the implicit ones as algebraic equation and the explicit ones as described in
+<a class="reference internal" href="solver.html#sec-explicitsolver-eulerparameters"><span class="std std-ref">Euler parameters with explicit solvers</span></a>.
+<code class="docutils literal notranslate"><span class="pre">creator.AddKinematicTreeMarker(tree,</span> <span class="pre">linkNumber,</span> <span class="pre">localPosition,</span> <span class="pre">localRotation)</span></code> puts a rigid marker on a link, as
+<code class="docutils literal notranslate"><span class="pre">MarkerKinematicTreeRigid</span></code> on <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code>: a <code class="docutils literal notranslate"><span class="pre">MarkerBodyUser</span></code> on the tree with the frame of the link,
+turned by <code class="docutils literal notranslate"><span class="pre">localRotation</span></code>, at the local position and its Jacobians, recorded by <code class="docutils literal notranslate"><span class="pre">Record()</span></code> with one recording per
+link and topology. Joints,
+connectors, loads, sensors and the spheres of <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> act on the links through it. It has a copy of the
+parameters of the tree; <code class="docutils literal notranslate"><span class="pre">creator.SetKinematicTreeParameter(tree,</span> <span class="pre">name,</span> <span class="pre">value)</span></code>, with the names of <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code>
+for <code class="docutils literal notranslate"><span class="pre">mbs.SetObjectParameter</span></code> - the gravity, the joint forces, gains and offsets, the link forces and torques -, sets a
+parameter in the tree and in its markers, e.g. for the control of the joints in a <code class="docutils literal notranslate"><span class="pre">preStepUserFunction</span></code>;
+<code class="docutils literal notranslate"><span class="pre">GetKinematicTreeParameter</span></code> reads it. <code class="docutils literal notranslate"><span class="pre">Robot.CreateKinematicTree(mbs,</span> <span class="pre">userItemCreator=creator)</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.robotics</span></code>
+creates a robot as such a tree. The
+<a class="reference internal" href="symbolicSystem.html#sec-symbolicsystem"><span class="std std-ref">symbolic system</span></a> takes the tree, its markers and the connectors, distance constraints and
+loads on them. The joints of the creator - <code class="docutils literal notranslate"><span class="pre">CreateRevoluteJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrismaticJoint</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CreateSphericalJoint</span></code> and <code class="docutils literal notranslate"><span class="pre">CreateDistanceConstraint</span></code> - take such a marker in <code class="docutils literal notranslate"><span class="pre">itemNumbers</span></code> as those of <code class="docutils literal notranslate"><span class="pre">mbs</span></code> take a
+marker: it sets the position of the joint, and a joint with a frame takes a copy of it turned into that frame.</p>
+<p>The functions are described in <a class="reference internal" href="../generated/pythonUtilities/symbolics.userItems.html#sec-module-symbolics-useritems"><span class="std std-ref">Module: symbolics.userItems</span></a>.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Two mass points on springs as user bodies of one kind - each with its own mass and stiffness, gravity through the mass
+integral, drawn as spheres - with one symbolic recording of the force for both:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.advancedUtilities</span><span class="w"> </span><span class="kn">import</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">,</span> <span class="nc">ParameterLayout</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.graphics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">graphics</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+
+<span class="c1">#a mass on a spring as user body: the parameters named by a layout</span>
+<span class="n">layout</span> <span class="o">=</span> <span class="nc">ParameterLayout</span><span class="p">([(</span><span class="s1">'mass'</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s1">'stiffness'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">UFmass</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">qRef</span><span class="p">,</span> <span class="n">qTotal</span><span class="p">,</span> <span class="n">q_t</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">layout</span><span class="o">.</span><span class="nf">ToDict</span><span class="p">(</span><span class="n">parameters</span><span class="p">)[</span><span class="s1">'mass'</span><span class="p">]</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">UFforce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">qRef</span><span class="p">,</span> <span class="n">qTotal</span><span class="p">,</span> <span class="n">q_t</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">layout</span><span class="o">.</span><span class="nf">ToDict</span><span class="p">(</span><span class="n">parameters</span><span class="p">)[</span><span class="s1">'stiffness'</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">qTotal</span> <span class="o">-</span> <span class="n">qRef</span><span class="p">)</span>   <span class="c1">#the spring acts on the displacement</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">UFposition</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">localPosition</span><span class="p">,</span> <span class="n">qRef</span><span class="p">,</span> <span class="n">qTotal</span><span class="p">,</span> <span class="n">q_t</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">qTotal</span> <span class="o">+</span> <span class="n">localPosition</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">UFpositionJacobian</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">localPosition</span><span class="p">,</span> <span class="n">qRef</span><span class="p">,</span> <span class="n">qTotal</span><span class="p">,</span> <span class="n">q_t</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">UFmassIntegral</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">qRef</span><span class="p">,</span> <span class="n">qTotal</span><span class="p">,</span> <span class="n">q_t</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">layout</span><span class="o">.</span><span class="nf">ToDict</span><span class="p">(</span><span class="n">parameters</span><span class="p">)[</span><span class="s1">'mass'</span><span class="p">]</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>               <span class="c1">#int(rho J_pos dV): gravity acts on it</span>
+
+<span class="n">bodies</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([{</span><span class="s1">'mass'</span><span class="p">:</span> <span class="mf">2.</span><span class="p">,</span> <span class="s1">'stiffness'</span><span class="p">:</span> <span class="mf">50.</span><span class="p">},</span> <span class="p">{</span><span class="s1">'mass'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s1">'stiffness'</span><span class="p">:</span> <span class="mf">200.</span><span class="p">}]):</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+    <span class="n">bodies</span> <span class="o">+=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectUserBody</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">parameters</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="nf">ToVector</span><span class="p">(</span><span class="n">value</span><span class="p">),</span>
+                                            <span class="n">constantMassMatrix</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">massMatrixUserFunction</span><span class="o">=</span><span class="n">UFmass</span><span class="p">,</span>
+                                            <span class="n">forceUserFunction</span><span class="o">=</span><span class="nf">UFforce</span><span class="p">,</span> <span class="n">massIntegralUserFunction</span><span class="o">=</span><span class="n">UFmassIntegral</span><span class="p">,</span>
+                                            <span class="n">positionUserFunction</span><span class="o">=</span><span class="n">UFposition</span><span class="p">,</span> <span class="n">positionJacobianUserFunction</span><span class="o">=</span><span class="n">UFpositionJacobian</span><span class="p">,</span>
+                                            <span class="n">visualization</span><span class="o">=</span><span class="nc">VObjectUserBody</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Sphere</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)])))]</span>
+    <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadMassProportional</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyMass</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">bodies</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])),</span>
+                                     <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+
+<span class="c1">#one symbolic recording of the force serves both bodies, each with its own parameters</span>
+<span class="n">symbolicForce</span> <span class="o">=</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="nf">UFforce</span><span class="p">,</span> <span class="s1">'forceUserFunction'</span><span class="p">,</span> <span class="n">bodies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">bodies</span><span class="p">:</span>
+    <span class="n">mbs</span><span class="o">.</span><span class="nf">SetObjectParameter</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="s1">'forceUserFunction'</span><span class="p">,</span> <span class="n">symbolicForce</span><span class="p">)</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Every user item has a short example on its reference page. The test models are complete examples, each compared with a
+built-in item or an exact solution, and run alone they show their bodies and open the SolutionViewer:
+userRigidBodyTest.py (a rigid body), userANCFCable2DTest.py and userMassIntegralTest.py (a 2D ANCF cable element),
+userANCFBeam3DTest.py (a fully parametrized ANCF beam on NodeUser), userTetrahedronTest.py (a solid element),
+userParametersTest.py, userOutputVariablesTest.py, userGraphicsDataTest.py, userNodeTest.py, userConnectorTest.py,
+userJointTest.py and userMarkerTest.py,
+in <code class="docutils literal notranslate"><span class="pre">python/TestModels</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolicUserFunctions.html" class="btn btn-neutral float-left" title="Symbolic user functions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolicSolvers.html" class="btn btn-neutral float-right" title="Symbolic solvers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

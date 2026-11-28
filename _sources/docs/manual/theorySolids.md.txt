@@ -1,0 +1,296 @@
+(sec-theory-solids)=
+# Nonlinear solid elements
+
+Exudyn has geometrically nonlinear tetrahedral elements with 4 and 10 nodes (TET4, TET10) for solids: one element as
+[](#sec-item-objectsolidtetrahedron), and a whole mesh of them as one object, [](#sec-item-objectsolidfem). Both are
+computed by the same element formulas, so that a mesh and the same mesh of single elements give the same results to
+round-off. This section is the theory both share: the element, the strains, the equations, the integration, the
+materials and their history, the loads and the outputs. The item pages give what is particular to each object - its
+parameters, the layout of its data, its own options.
+
+The elements are **total Lagrangian**: all quantities are referred to the reference configuration of the mesh, the
+coordinates are the displacements of the nodes, and there is no reference frame - a large rotation of the body is
+carried by the nodes. For a body that moves as a whole with small deformation, [](#sec-item-objectffrfreducedorder)
+on modes of the same mesh is usually much cheaper; the solid elements are for large deformations, plasticity,
+contact of the mesh nodes and other nonlinear effects.
+
+## The workflow: a mesh and its objects
+
+A mesh comes from `FEMinterface` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
+an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateTetrahedralBlockMesh` for a block. `CreateSolidFEM(mbs,
+fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
+element set and, for a material with a history, one data node per element. A mesh of several materials is several
+objects on shared nodes, one per element set. The material is a material item or the number of one,
+`mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
+on the nodes of mesh elements, e.g. an inactive element as a view of one element of the mesh (section
+{ref}`sec-theory-solids-views`).
+
+## The element
+
+The nodes are in the order of Abaqus C3D4 and C3D10: the corners $0, 1, 2, 3$, positively oriented,
+$(\pv_1 - \pv_0) \times (\pv_2 - \pv_0) \cdot (\pv_3 - \pv_0) > 0$, and for TET10 the mid nodes of the edges 0-1, 1-2,
+2-0, 0-3, 1-3, 2-3. Positions in the element are given by the natural coordinates $(\xi,\, \eta,\, \zeta)$, which are
+the barycentric coordinates $L_1 = \xi$, $L_2 = \eta$, $L_3 = \zeta$, $L_0 = 1 - \xi - \eta - \zeta$; corner $k$ is at
+$L_k = 1$. The shape functions are $N_k = L_k$ for TET4, and for TET10
+
+$$
+N_k = L_k (2 L_k - 1) \ \text{at corner}\ k, \qquad N_{kl} = 4 L_k L_l \ \text{at the mid node of the edge}\ k\text{-}l .
+$$
+
+The geometry and the displacements are interpolated with the same functions (isoparametric): with the reference
+positions $\mathbf{X}_i$ and the displacements $\uv_i$ of the nodes, $\mathbf{X}(\xi) = \sum_i N_i \mathbf{X}_i$ and
+$\xv = \mathbf{X} + \sum_i N_i \uv_i$. TET10 elements may have curved edges in the reference configuration.
+
+## Strains
+
+The deformation gradient and the Green-Lagrange strain are
+
+$$
+\Fm = \Im + \sum_i \uv_i \otimes \nabla_X N_i , \qquad \Em = \frac{1}{2} \left( \Fm\tp \Fm - \Im \right) ,
+$$
+
+with the gradients $\nabla_X N_i$ in the reference configuration, computed once. They are evaluated with the
+displacements rather than with differences of positions, which keeps the round-off of a large body at rest far below
+the Newton tolerance. The rate of the strain is $\dot\Em = \mathrm{sym}(\Fm\tp \dot\Fm)$, zero for a rigid body motion.
+
+All strains and stresses are written as Voigt vectors in the order $[xx,\, yy,\, zz,\, yz,\, xz,\, xy]$, the strains with
+the engineering shear strains $2 E_{yz}$, $2 E_{xz}$, $2 E_{xy}$, the order of `FEMinterface.ComputePostProcessingModes`.
+
+With `linearKinematics`, the element is geometrically linear: the strain is the small strain
+$\Em = \frac{1}{2}(\Hm + \Hm\tp)$ of the displacement gradient $\Hm = \Fm - \Im$, and the stress is that of the
+linear elasticity $\mathbb{D}_0$ of the small-strain limit of the material, $\Sm = \mathbb{D}_0 \Em$ (with the
+history laws their small-strain versions).
+
+## The equations of motion
+
+The principle of virtual work over the reference volume $V_0$ gives for the nodal coordinates $\qv$
+
+$$
+\Mm \ddot\qv + \fv_{int}(\qv, \dot\qv) = \fv_{ext} ,
+$$
+
+with the internal forces of node $i$, of the second Piola-Kirchhoff stress $\Sm$,
+
+$$
+\fv_i = \int_{V_0} \Fm\, \Sm\, \nabla_X N_i \, \mathrm{d}V ,
+$$
+
+and the constant mass matrix $\Mm_{ij} = \int_{V_0} \rho\, N_i N_j \, \mathrm{d}V\, \Im$. With `lumpedMass`, the mass is
+the diagonal of the consistent matrix scaled to the mass of the element (HRZ lumping): $\rho V/4$ per node for TET4; for
+TET10 the corners get little mass and the mid nodes most of it - the row sums would give the corners zero mass.
+
+**Damping**, the group damping of the material ([](#sec-item-lawdampingrayleigh)): the force $\alpha \Mm \dot\qv$ and the
+viscous stress $\beta\, \mathbb{D}_0\, \dot\Em$ of the linear elasticity tensor, added to $\Sm$ in the forces; it
+vanishes for a rigid body motion. The damping ratio of a mode of the eigenfrequency $\omega$ is
+$\zeta = \alpha/(2\omega) + \beta\omega/2$.
+
+**The Jacobian** is analytic: the tangent stiffness of a law with $\mathbb{D} = \partial\Sm/\partial\Em$,
+
+$$
+\Km_{ij} = \int_{V_0} \left( \nabla_X N_i\tp\, \Sm\, \nabla_X N_j\, \Im + \Bm_i\tp\, \mathbb{D}\, \Bm_j \right) \mathrm{d}V ,
+$$
+
+the geometric and the material part, with the strain-displacement matrices $\Bm_i$ of the current $\Fm$; the
+derivatives of the damping forces by the positions and by the velocities. With `numericalJacobian` each element is
+differentiated by central differences of its forces instead, as a check. The tangents of the history laws are their
+consistent tangents (section {ref}`sec-theory-solids-history`), so that Newton's method converges quadratically also
+when the material yields.
+
+## Integration
+
+The forces and the tangent are integrated with `numberOfIntegrationPoints` points; 0 is the default, 1 point for TET4
+and 4 points for TET10. The mass uses a rule of its own, exact for elements with straight edges: 4 points for TET4 and
+14 points for TET10. The rules, in the barycentric coordinates $(L_0, L_1, L_2, L_3)$, all permutations of the values
+given, with the weights summing to $1/6$, the volume of the unit tetrahedron:
+
+| points | degree | points | weight each | used for |
+|---|---|---|---|---|
+| 1 | 1 | $(\frac{1}{4}, \frac{1}{4}, \frac{1}{4}, \frac{1}{4})$ | $\frac{1}{6}$ | the forces of TET4 (default) |
+| 4 | 2 | $(a, b, b, b)$, $a = 0.5854101966$, $b = 0.1381966011$ | $\frac{1}{24}$ | the forces of TET10 (default, as Abaqus C3D10), the mass of TET4 |
+| 5 | 3 | the centroid; $(\frac{1}{2}, \frac{1}{6}, \frac{1}{6}, \frac{1}{6})$ | $-\frac{2}{15}$; $\frac{3}{40}$ | the forces, on request |
+| 14 | 5 | $(c_1, d_1, d_1, d_1)$, $(c_2, d_2, d_2, d_2)$, $(c_3, c_3, d_3, d_3)$ | $w_1$, $w_2$, $w_3$ | the mass of TET10 (Walkington) |
+
+with $c_1 = 0.7217942491$, $d_1 = 0.0927352503$, $w_1 = 0.0122488405$; $c_2 = 0.0673422422$, $d_2 = 0.3108859193$,
+$w_2 = 0.0187813210$; $c_3 = 0.4544962959$, $d_3 = 0.0455037041$, $w_3 = 0.0070910035$. One point makes TET4 the
+constant-strain tetrahedron; 4 points integrate the linear stiffness of TET10 exactly. The integration points are the
+points of the history and of the initial stress, and those of `mbs.GetObjectOutputIntegrationPoints`.
+
+## The material
+
+The element takes one material item (`materialNumber`), which must have an active solid law. The material item gives
+at each integration point the stress $\Sm(\Em)$ and its tangent $\mathbb{D}$; its groups add the damping, the thermal
+expansion, plasticity or viscoelasticity:
+
+| law | page | stress |
+|---|---|---|
+| St. Venant-Kirchhoff | [](#sec-item-materialsolidbasic) | $\Sm = \lambda\, \mathrm{tr}(\Em)\, \Im + 2\mu\, \Em$; Hooke's law in a linear element; for small strains at large rotations |
+| compressible Neo-Hooke | [](#sec-item-materialsolidneohooke) | from $\psi(\Cm, J)$, for large strains, also in compression |
+| compressible Mooney-Rivlin | [](#sec-item-materialsolidmooneyrivlin) | from $\psi(\bar I_1, \bar I_2, J)$, with `meanDilatation` near incompressibility |
+| a user law | [](#sec-item-materialsoliduser) | the stress of a symbolic or Python function of $\Em$, $\dot\Em$ and a history |
+
+The hyperelastic laws are evaluated by the derivatives of their strain energy by the invariants of $\Cm = \Fm\tp\Fm$,
+$\Sm = 2\, \partial\psi/\partial\Cm$ and $\mathbb{D} = 4\, \partial^2\psi/\partial\Cm^2$, in closed form. The potential
+energy of an element is $\int_{V_0} \psi \, \mathrm{d}V$ with the integration rule of the forces.
+
+The combinations: `LawPlasticityJ2` needs `MaterialSolidBasic` and works without nodal temperatures and without mean
+dilatation; `LawViscoelasticMaxwell` works with every solid law but the user law, not together with plasticity, nodal
+temperatures or mean dilatation; the user law takes no $\beta$ damping and no Maxwell branches - its function gives
+viscous stresses itself.
+
+For examples and first models, `exudyn.materials.StandardMaterial` gives a `MaterialSolidBasic` with typical values of
+common materials at room temperature - steels, cast iron, aluminium, titanium, copper, glass, concrete, the plastics
+ABS, PLA and PMMA, and a soft rubber -, e.g. `mbs.AddMaterial(StandardMaterial(MaterialName.Steel))`, see
+[](#sec-materials-standardmaterial); they are no design values.
+
+Beams and plates take the material through their sections: `exudyn.materials.BeamSectionFromMaterial(material,
+sectionGeometry)` gives the [BeamSection](#sec-beamsection) of a homogeneous linear elastic section - the stiffness
+$\mathrm{diag}(EA, kGA, kGA, GJ, EI_y, EI_z)$ with the shear correction $k$ of the shape, the damping $\beta$ times the
+stiffness from the Rayleigh damping of the material, the mass and inertia per length - for a polygon, a circle or
+ellipse and a tube (`RectangularSection`, `CircularSection`, `TubeSection`); `PlateSectionFromMaterial(material,
+thickness)` the [PlateSection](#sec-platesection) of an isotropic plate. The cables, the 2D beams and the plate take a
+section as `sectionData`, the beam generators as `beamSection`, `ShellMesh` as `plateSection`
+(`TestModels/beamSectionFromMaterialTest.py`).
+
+## Thermal expansion
+
+With the nodal temperatures `temperature`, interpolated at the integration points, and the group `thermalExpansion`
+([](#sec-item-lawthermalexpansion)) of the material, a material point is stretched by
+$\vartheta = 1 + \alpha_T (T - T_0)$ without stress. The deformation gradient is split into the thermal stretch and
+the elastic part, $\Fm = \vartheta \Fm_e$, and the law is evaluated with $\Fm_e$:
+
+$$
+\Sm = \vartheta\, \Sm(\Fm_e), \qquad \mathbb{D} = \frac{1}{\vartheta}\, \mathbb{D}(\Fm_e), \qquad \psi = \vartheta^3 \psi(\Fm_e) ,
+$$
+
+per unit reference volume. A linear element subtracts the thermal strain $(\vartheta - 1)\Im$. The strain outputs are
+the total strains, the stress outputs those of the elastic part. The temperatures are prescribed: a
+`preStepUserFunction` may change them, and each change computes the reference data of the element again.
+
+## Mean dilatation
+
+With `meanDilatation` and `MaterialSolidMooneyRivlin`, whose energy is split into an isochoric and a volumetric part,
+the volumetric energy $U = \frac{K}{2}(\bar J - 1)^2$ is taken with the mean dilatation $\bar J = v / V$ of the element -
+its current volume $v = \int_{V_0} J\, \mathrm{d}V$ over its reference volume $V$ - and the isochoric part at the
+integration points: one pressure $p = K(\bar J - 1)$ per element. The element then does not lock for a bulk modulus
+$K \gg \mu$; a coarse mesh of TET10 is somewhat too soft instead (a cantilever with 16 x 2 x 2 cells and $K = 1000\mu$:
+1.03 of the converged deflection, 0.94 without), and both converge with the mesh.
+
+(sec-theory-solids-history)=
+## The history at the integration points
+
+Plasticity, viscoelasticity and a user law with history variables keep a state at each integration point, the
+**history**. It is stored in a `NodeGenericData` per element, as data coordinates, point after point: the values of
+point $g$ are the data coordinates $g\, n_h, \ldots, g\, n_h + n_h - 1$, with $n_h$ the size per point that
+`mbs.GetMaterialHistorySize(materialNumber)` gives - 7 for `LawPlasticityJ2` (the plastic strain $\Em_p$ in Voigt form
+with engineering shear, and the equivalent plastic strain $\alpha$), 6 per branch of `LawViscoelasticMaxwell` (its
+viscous strain), `numberOfHistoryVariables` of `MaterialSolidUser`. The history is part of the system state: it is
+restored with a rejected step, written to the solution file with the data coordinates and read by a restart.
+
+The scheme is that of an implicit integration of the local evolution: the forces of an element use the history of the
+**start of the step**, $\hv_0$, and compute from it and the current strain the updated history $\hv_1$ and the stress;
+the update is part of the forces, a function of the coordinates, so the Newton iteration sees a smooth equation with
+the consistent tangent, and the threads can compute the elements in any order. After the converged Newton iteration
+of a step the element computes the update once more and writes $\hv_1$ into its data node, which becomes $\hv_0$ of the
+next step.
+
+**J2 plasticity** ([](#sec-item-lawplasticityj2)), additive in the Green-Lagrange strain, $\Em = \Em_e + \Em_p$, with
+linear isotropic hardening $H$ and the radial return:
+
+1. the trial stress of the elastic strain of the start of the step, $\Sm_{tr} = \mathbb{D}_0 (\Em - \Em_{p,0})$ (plus
+   an initial stress), its deviator $\mathbf{s}$ and $q = \sqrt{\frac{3}{2}\, \mathbf{s} : \mathbf{s}}$;
+2. $f = q - (\sigma_y + H \alpha_0)$; for $f \le 0$ (within a relative $10^{-10}$) the step is elastic, $\Sm = \Sm_{tr}$;
+3. otherwise $\Delta\gamma = f / (3\mu + H)$, $\Sm = \Sm_{tr} - 3\mu \frac{\Delta\gamma}{q} \mathbf{s}$,
+   $\Em_p = \Em_{p,0} + \frac{3}{2} \frac{\Delta\gamma}{q} \mathbf{s}$ (engineering shear), $\alpha = \alpha_0 + \Delta\gamma$,
+   with the consistent tangent
+   $\mathbb{D} = \mathbb{D}_0 - 6\mu^2 \frac{\Delta\gamma}{q}\, \mathbb{I}_{dev} + 6\mu^2 \left( \frac{\Delta\gamma}{q} - \frac{1}{3\mu + H} \right) \mathbf{n} \otimes \mathbf{n}$,
+   $\mathbf{n} = \mathbf{s}/|\mathbf{s}|$.
+
+A point on the yield surface within round-off counts as elastic, so that each step starts with the elastic tangent, the
+exact one for unloading. The formulation is valid for small strains with large rotations.
+
+**Generalized Maxwell viscoelasticity** ([](#sec-item-lawviscoelasticmaxwell)): each branch $i$ adds the stress
+$2 G_i (\Em^{dev} - \Em_{v,i})$, with the viscous strain integrated by the backward Euler method over the step $\Delta t$
+(in a static solve the step of the load factor),
+$\Em_{v,i} = \Em^{dev} - \frac{\tau_i}{\tau_i + \Delta t} (\Em^{dev} - \Em_{v,i,0})$, and its consistent tangent.
+
+**The user law** ([](#sec-item-materialsoliduser)): the function gets $\hv_0$ and the history as stored now, and returns
+the stress and $\hv_1$; its optional `postNewtonUserFunction` is called at each point after a converged Newton
+iteration and may switch the history - stick and slip, a crack open or closed -, upon which the step is solved again
+(see the section on material laws of [](#sec-symbolicuserfunctions-material-laws)).
+
+## Initial stress
+
+`initialStress` gives a second Piola-Kirchhoff stress $\Sm_0$ at each integration point, which is added to the stress
+of the law, $\Sm = \Sm(\Em) + \Sm_0$, with $\mathbb{D}$ unchanged. In the reference configuration it equals the Cauchy
+stress in global coordinates; it turns with the element. It acts in the forces, in the geometric stiffness - the stress
+stiffening of a prestressed part, which `linearKinematics` does not have -, in the strain energy $\psi + \Sm_0 : \Em$,
+in the trial stress of J2 plasticity, and in the stress outputs. An initial stress that is not in equilibrium - a
+traction on a free surface - makes the body move until it is; a static solution first finds that state.
+`mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, the initial stress of another model on the
+same mesh; `InitialStressFromFunction` in `exudyn.FEM.nonlinear` evaluates a function of the reference position at the points.
+
+## Surface pressure
+
+A pressure $p$ on faces of the elements (`pressureFaces`, `pressures`) gives the nodal forces
+
+$$
+\fv_i = -p \int_A N_i\, \nv\, \mathrm{d}A = -p \int N_i \left( \xv_{,\xi} \times \xv_{,\eta} \right) \mathrm{d}\xi\, \mathrm{d}\eta ,
+$$
+
+with the shape functions $N_i$ of the 3-node or 6-node face and the outward normal $\nv$; a positive pressure pushes
+into the body. The faces are those of Abaqus C3D4 and C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1,
+3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their edges for TET10. The integral is exact,
+with 1 point for a 3-node and 6 points for a 6-node face; for a flat 3-node face
+$\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
+nothing and the mid nodes a third each. With `followerPressure` (the default) the pressure acts on the current face and
+the Jacobian contains its derivative, the follower stiffness; otherwise on the reference face, as constant forces. The
+static solver scales the pressures with its load factor, as it scales the loads; in time a `preStepUserFunction`
+changes them. The faces are computed with their element, in the parallel tasks of a mesh.
+
+## Distributed loads
+
+A `LoadDistributed` on the `MarkerBodyMass` of a solid object is integrated element by element at the points of the
+mass rule, $\Qm = \sum_g w_g\, \mathbf{N}\tp(\xi_g)\, \bv(\pv_g, \pv_{0,g}, \vv_g, \rho)$ with the weights $w_g$ of the
+reference volume, so that a field linear in the position, as the centrifugal field, is integrated exactly; its
+derivatives by the coordinates and the velocities are added at the same points. `LoadMassProportional` on
+`MarkerBodyMass` acts with the mass integrals $\int_{V_0} \rho N_k\, \mathrm{d}V$ of the nodes.
+
+## Outputs
+
+At a position $(\xi, \eta, \zeta)$ of an element: `StrainLocal` $= \Em$ and `StressLocal` $= \Sm$ of the reference
+configuration, `Strain` the Euler-Almansi strain $\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})$ and `Stress` the Cauchy
+stress $J^{-1}\Fm\Sm\Fm\tp$ in global coordinates, evaluated at the position itself from the displacements; the stresses
+are those of the elastic law, without damping. Values that exist only at the integration points - the plastic strain
+`StrainPlasticLocal`, the history `HistoryLocal`, the initial stress, the stresses of a plastic element - are taken at a
+position as the linear field fitted to the points by least squares; for TET4 with one point the value of the point.
+`Temperature` is the interpolated nodal temperature.
+
+At a node of a mesh, as for the contour colors and `SensorSuperElement`, the output of each element of the node at the
+node, averaged over these elements. With the contour component -1, a stress gives its von Mises stress and a strain
+its equivalent strain $\sqrt{\frac{2}{3}\, \mathbf{e}' : \mathbf{e}'}$ of the deviatoric part $\mathbf{e}'$.
+
+(sec-theory-solids-views)=
+## The single element and the mesh
+
+`ObjectSolidFEM` is one object for a mesh of any size: the parallel loops of the solver get one task per
+`elementsPerTask` elements, so that one mesh is computed on all threads; its mass matrix and Jacobian are sparse
+triplets, for the sparse solvers. As a body it has the position and velocity of its center of mass; the superelement
+markers (`MarkerSuperElementPosition`, `MarkerSuperElementRigid`) act on its mesh nodes, `MarkerNodePosition` on a single
+node.
+
+`ObjectSolidTetrahedron` is a body of one element: `MarkerBodyPosition`, `MarkerBodyRigid` and `SensorBody` reach any
+point in it. With `activeElement = False` it adds nothing to the equations - no mass, no forces, no distributed load -,
+while its outputs, markers and drawing work on the coordinates of its nodes: a **view** of an element of a mesh, which
+gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidTetrahedraFromFEM` adds such views with the
+data node, the temperatures and the initial stress of their element.
+
+## Accuracy and limits
+
+- TET4 with one point is the constant-strain element: stiff in bending, it needs fine meshes; TET10 with 4 points
+  converges fast. A cantilever of TET10 comes within 0.55 percent of the geometrically exact beam with a few elements
+  over the height.
+- St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
+  magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
+- Nearly incompressible materials lock without `meanDilatation`.
+- The test models that verify the theory are listed in the developer documentation of the solid elements,
+  {doc}`/docs/dev/internals/solidTetrahedra`.

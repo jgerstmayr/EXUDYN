@@ -12,7 +12,7 @@ Authors: Gerstmayr Johannes, Zwölfer Andreas
 
 ## Interface
 
-- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid)
+- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markersuperelementposition), [](#sec-item-markersuperelementrigid), [](#sec-item-markerbodyuser)
 - Nodes: see the detailed description
 
 ## Parameters
@@ -30,6 +30,8 @@ The parameters of the item; in a dictionary, its type is 'FFRF':
 | **forceUserFunction** | ObjectFFRFForceUserFunction |  | 0 | (symbol: $\fv_{user} = [\LU{0}{\fv_{\mathrm{r},user}},\; \LU{b}{\fv_{\mathrm{f},user}}]\tp \in \Rcal^{n_c}$) A Python user function which computes the generalized user force vector for the {ref}`ODE2 <ODE2>` equations; note the different coordinate systems for rigid body and flexible part; The function args are mbs, time, objectNumber, coordinates q (without reference values) and coordinate velocities q_t; see description below |
 | **massMatrixUserFunction** | ObjectFFRFMassMatrixUserFunction |  | 0 | (symbol: $\Mm_{user} \in \Rcal^{n_c\times n_c}$) A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; note the different coordinate systems as described in the {ref}`FFRF <FFRF>` mass matrix; see description below |
 | **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>` terms are computed; use this flag for user-defined definition of {ref}`FFRF <FFRF>` terms in mass matrix and quadratic velocity vector |
+| **sparseMassMatrix** | Bool |  | True | True: the mass matrix is given to the solver as sparse triplets - the triplets of `massMatrixFF` and the nonzero entries of the coupling blocks -, which is much faster for larger meshes; False: as a dense matrix of all coordinates, whose size and work grow with the square of the number of mesh coordinates; the dense matrix is used anyway with a `massMatrixUserFunction`, with `computeFFRFterms` = False or with a dense `massMatrixFF` |
+| **numericalJacobian** | Bool |  | False | False: the object computes its {ref}`ODE2 <ODE2>` Jacobian as sparse triplets - the stiffness, damping and mass matrices and the quadratic velocity terms by the mesh coordinates analytic, by the rotation parameters of the reference frame by local differences -, on Euler parameters and Tait-Bryan angles without a forceUserFunction; True: the system differentiates the object numerically, by all of its coordinates |
 | **coordinateIndexPerNode** | ArrayIndex |  | [] | this list contains the local coordinate index for every node, which is needed, e.g., for markers; the list is generated automatically every time parameters have been changed |
 | **objectIsInitialized** | Bool |  | False | ALWAYS set to False! flag used to correctly initialize all {ref}`FFRF <FFRF>` matrices; as soon as this flag is False, internal (constant) {ref}`FFRF <FFRF>` matrices are recomputed during Assemble() |
 | **mass** | UReal |  | 0. | (symbol: $m$) total mass [SI:kg] of {ref}`FFRF <FFRF>` object, auto-computed from mass matrix $\LU{b}{\Mm}$ |
@@ -241,10 +243,12 @@ for the rotation part and in body-fixed coordinates for the flexible part of the
 In case that `computeFFRFterms = True`, {eq}`eq-objectffrf-leq` can be transformed into the equations of motion,
 
 $$
+\begin{gathered}
 \left(\Mm_{user}(mbs, t, i_N, \qv,\dot \qv) + \mr{\Mm\indtt}{\Mm\indtr}{\Mm\indtf} {}{\Mm\indrr}{\Mm\indrf}
 {\mathrm{sym.}}{}{\LU{b}{\Mm}} \right) \ddot \qv +
-\mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Dm}} \dot \qv + \mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Km}} \qv =
-\fv_{v}(\qv,\dot \qv) + \vp{\fv\indr}{\LURU{0b}{\Am}{bd}{\mathrm{T}} \fv\indf} + \fv_{user}(mbs, t, i_N, \qv, \dot \qv)
+\mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Dm}} \dot \qv + \mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Km}} \qv \\
+= \fv_{v}(\qv,\dot \qv) + \vp{\fv\indr}{\LURU{0b}{\Am}{bd}{\mathrm{T}} \fv\indf} + \fv_{user}(mbs, t, i_N, \qv, \dot \qv)
+\end{gathered}
 $$ (eq-objectffrf-eom)
 
 in which `iN` represents the itemNumber (=objectNumber of ObjectFFRF in mbs) in the user function.
@@ -316,9 +320,12 @@ $$
 the finite element mesh, moved with the reference frame -, averaged with the weights of the marker;
 they are the markers for forces, connectors and joints on the flexible body. The general body markers
 `MarkerBodyPosition` and `MarkerBodyRigid` act on the **reference frame** only, the rigid body node 0,
-and not on the deformation. `MarkerBodyMass` applies a load proportional to the total mass at the
-center of mass `centerOfMass`, through the coordinates of the reference frame only: the
-flexible coordinates get no share of it.
+and not on the deformation. `MarkerBodyMass` applies a load proportional to the mass, such as gravity, to
+all nodes of the mesh: its Jacobian is $\tPhi\indt\tp \LU{b}{\Mm} \Lm$, the first three rows of the mass matrix,
+with the deformed nodal positions, so that the load acts on the coordinates of the reference frame and on the
+flexible coordinates as the loads of the mass matrix at the mesh nodes would; `centerOfMass` is the center of mass of
+the undeformed mesh. The `forceVector` has no rotational part and gives gravity only for a body with its center
+of mass at the origin of its frame.
 
 This object has no MiniExample, because it needs a finite element mesh; a complete model is
 `NGsolveFFRF.py`, with the mesh from NGsolve; it is in the examples below.
@@ -335,6 +342,8 @@ A user function, which computes a force vector depending on current time and sta
 | `q_t` | Vector $\in \Rcal^n_c$ | object velocity coordinates (time derivative of `q`) in current configuration |
 | **return value** | Vector $\in \Rcal^{n_c}$ | returns force vector for object |
 
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
+
 **Userfunction**: `massMatrixUserFunction(mbs, t, itemNumber, q, q_t)`
 A user function, which computes a mass matrix depending on current time and states of object. Can be used to create any kind of mechanical system by using the object states.
 
@@ -346,6 +355,8 @@ A user function, which computes a mass matrix depending on current time and stat
 | `q` | Vector $\in \Rcal^n_c$ | object coordinates (nodal displacement coordinates of rigid body and mesh nodes) in current configuration, without reference values |
 | `q_t` | Vector $\in \Rcal^n_c$ | object velocity coordinates (time derivative of `q`) in current configuration |
 | **return value** | NumpyMatrix $\in \Rcal^{n_c \times n_c}$ | returns mass matrix for object |
+
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 
 Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py) (TM), [`objectFFRFTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest2.py) (TM)

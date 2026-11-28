@@ -1,0 +1,551 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The curve markers inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The surface markers inside" href="surfaces.html" />
+    <link rel="prev" title="The raytracer inside" href="raytracer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The curve markers inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/curves.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-curve-markers-inside">
+<h1>The curve markers inside<a class="headerlink" href="#the-curve-markers-inside" title="Link to this heading"></a></h1>
+<p>How a curve is held in C++ (<code class="docutils literal notranslate"><span class="pre">EGeometry::Curve</span></code>), how the three curve markers put it on bodies, how their users - the
+curve joints and the tube contacts - take the coordinates of a segment, switch the segment after a step and find the
+closest points. What a user does is in the manual, <a class="reference internal" href="../../manual/theoryCurves.html"><span class="std std-doc">Curves in space</span></a>; the Python builder
+<code class="docutils literal notranslate"><span class="pre">curves.CurveBuilder</span></code> and the beam elements along a curve are in <a class="reference internal" href="beamCurves.html"><span class="std std-doc">beamCurves.md</span></a>.</p>
+<section id="the-files">
+<span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/GeometryCurve.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EGeometry::Curve</span></code>: the segments, their evaluation with the frame, the boxes, the closest point, <code class="docutils literal notranslate"><span class="pre">SwitchSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">BSplineSegmentWeights</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyCurve.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Curve</span></code>, bound in <code class="docutils literal notranslate"><span class="pre">definitions/pybindCUtilities.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/curves.py</span></code></p></td>
+<td><p>the segment matrix: <code class="docutils literal notranslate"><span class="pre">LineSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">ArcSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">HelixSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">ScrewSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">PolynomialSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">HermiteSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">TransitionSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">SplineCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">RotationMinimizingDirectors</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveState</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveBuilder</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/MarkerData.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CurveMarkerData</span></code>, what a curve marker returns</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMarker.h</span></code></p></td>
+<td><p>the curve functions of a marker of type <code class="docutils literal notranslate"><span class="pre">Marker::Curve</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeCurveData</span></code>, <code class="docutils literal notranslate"><span class="pre">FindCurveSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">SwitchCurveSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">GetCurveODE2Coordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveCoordinatesDependOnSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">GetCurveRange</span></code>, <code class="docutils literal notranslate"><span class="pre">GetCurveSegmentRange</span></code>, <code class="docutils literal notranslate"><span class="pre">GetCarrierMarkerNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeCurveJacobianDerivative</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerRigidCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerBeamCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerSuperElementCurve.cpp</span></code></p></td>
+<td><p>the three markers</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/JointCurve.h</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointCurve2D.cpp</span></code></p></td>
+<td><p>the curve joints and what they share</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CurveContactFunctions.h</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveContact.h</span></code></p></td>
+<td><p>the closest points (<code class="docutils literal notranslate"><span class="pre">CurveContact::ClosestCurvePoint</span></code>, <code class="docutils literal notranslate"><span class="pre">ClosestPointsOfCurves</span></code>, <code class="docutils literal notranslate"><span class="pre">ClosestCurvePointToCircle</span></code>) and the pair of two tubes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactSphereCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectContactCurveCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectContactCircleCurve.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectContactCurveTriangle.cpp</span></code></p></td>
+<td><p>the tube contacts</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/CSystemAssemble.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Main/CSystemData.h</span></code></p></td>
+<td><p>the coordinates of a connector on a curve marker</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/CMS.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMinterface.CurveSamples</span></code>, the samples of <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementCurve</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-curve">
+<span id="2-the-curve"></span><h2>2. The curve<a class="headerlink" href="#the-curve" title="Link to this heading"></a></h2>
+<p>A curve is a sequence of segments; segment <span class="math notranslate nohighlight">\(i\)</span> covers <span class="math notranslate nohighlight">\(s \in [s_i, s_i + L_i]\)</span> from <span class="math notranslate nohighlight">\(s = 0\)</span>. <code class="docutils literal notranslate"><span class="pre">Curve::Initialize</span></code> takes a
+matrix with one row per segment, <code class="docutils literal notranslate"><span class="pre">[type,</span> <span class="pre">length,</span> <span class="pre">data...]</span></code>, padded with zeros (a non-zero padding is refused):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>type</p></th>
+<th class="head"><p>segment</p></th>
+<th class="head"><p>data</p></th>
+<th class="head"><p>stored</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3, 5</p></td>
+<td><p>cubic, quintic polynomial</p></td>
+<td><p>the <span class="math notranslate nohighlight">\(n + 1\)</span> Bernstein control points of the position, then those of the director</p></td>
+<td><p>the control points (for the box) and the coefficients of position and director in powers of <span class="math notranslate nohighlight">\(u = (s - s_i)/L_i\)</span> (<code class="docutils literal notranslate"><span class="pre">PolynomialSegment</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>screw</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{p}_0\)</span>, <span class="math notranslate nohighlight">\(\mathbf{R}_0\)</span> (9 values by rows, checked to be a rotation), the curvature vector <span class="math notranslate nohighlight">\(\boldsymbol{\omega}\)</span> in the frame</p></td>
+<td><p>as given</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Evaluation</strong> (<code class="docutils literal notranslate"><span class="pre">Evaluate(segment,</span> <span class="pre">s,</span> <span class="pre">CurvePoint&amp;)</span></code>): <span class="math notranslate nohighlight">\(\mathbf{r}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}'\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}''\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}'''\)</span>, the frame
+<span class="math notranslate nohighlight">\([\mathbf{t}, \mathbf{n}, \mathbf{b}]\)</span> with its derivatives by <span class="math notranslate nohighlight">\(s\)</span>, the curvature vector <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}\)</span> (<span class="math notranslate nohighlight">\(\mathbf{R}' =
+\tilde{\boldsymbol{\kappa}}\mathbf{R}\)</span>) and <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}'\)</span>, at any <span class="math notranslate nohighlight">\(s\)</span>, also beyond the ends of the segment, where
+the polynomial or the screw continues.</p>
+<ul class="simple">
+<li><p><em>Polynomial</em>: Horner on the power coefficients, scaled by <span class="math notranslate nohighlight">\(1/L_i^k\)</span>. <code class="docutils literal notranslate"><span class="pre">EvaluateFrame</span></code> normalizes <span class="math notranslate nohighlight">\(\mathbf{r}'\)</span> with its
+two derivatives (<code class="docutils literal notranslate"><span class="pre">Normalize</span></code>), takes the part of the director <span class="math notranslate nohighlight">\(\mathbf{d}\)</span> normal to <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> with two derivatives,
+normalizes it to <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{b} = \mathbf{t} \times \mathbf{n}\)</span>, and <span class="math notranslate nohighlight">\(\boldsymbol{\kappa} = \frac{1}{2}\sum_i
+\mathbf{e}_i \times \mathbf{e}_i'\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}' = \frac{1}{2}\sum_i \mathbf{e}_i \times \mathbf{e}_i''\)</span>, exact for an
+orthonormal frame. A director parallel to the tangent (<span class="math notranslate nohighlight">\(|\mathbf{d}_\perp| \le 10^{-12}|\mathbf{d}|\)</span>) returns false, any
+basis with the tangent and <span class="math notranslate nohighlight">\(\boldsymbol{\kappa} = \mathbf{0}\)</span>; the markers pass this on as <code class="docutils literal notranslate"><span class="pre">frameValid</span></code>.</p></li>
+<li><p><em>Screw</em>: <span class="math notranslate nohighlight">\(\mathbf{R}(s) = \mathbf{R}_0 \exp((s - s_i)\tilde{\boldsymbol{\omega}})\)</span> (<code class="docutils literal notranslate"><span class="pre">EXUlie::ExpSO3</span></code>), <span class="math notranslate nohighlight">\(\mathbf{r} = \mathbf{p}_0 +
+\mathbf{R}_0 \int_0^{s - s_i} \exp(\sigma\tilde{\boldsymbol{\omega}})\mathbf{e}_x\, d\sigma\)</span> in closed form (<code class="docutils literal notranslate"><span class="pre">ScrewPosition</span></code>, a
+series below <span class="math notranslate nohighlight">\(\theta = |\boldsymbol{\omega}| s = 10^{-3}\)</span>), <span class="math notranslate nohighlight">\(\boldsymbol{\kappa} = \mathbf{R}\boldsymbol{\omega}\)</span> constant,
+<span class="math notranslate nohighlight">\(\mathbf{r}^{(k+1)} = \boldsymbol{\kappa} \times \mathbf{r}^{(k)}\)</span>. The parameter is the arc length.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">EvaluateSegment</span></code> and <code class="docutils literal notranslate"><span class="pre">EvaluateFrame</span></code> are static: <code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementCurve</span></code> build a cubic
+<code class="docutils literal notranslate"><span class="pre">CurveSegment</span></code> from their control points at each evaluation and evaluate it the same way.</p>
+<p><strong>Boxes</strong> (<code class="docutils literal notranslate"><span class="pre">BoundingBox</span></code>): the box of the Bernstein control points of a polynomial, which contains its convex hull for
+any degree; the cube of edge <span class="math notranslate nohighlight">\(L_i\)</span> about the middle of a screw segment. <strong><code class="docutils literal notranslate"><span class="pre">JointJump(segment,</span> <span class="pre">k)</span></code></strong> is the norm of the
+jump of <span class="math notranslate nohighlight">\(\mathbf{r}^{(k)}\)</span> between the end of a segment and the start of the next.</p>
+<p><strong>The closest point</strong> (<code class="docutils literal notranslate"><span class="pre">ClosestPoint</span></code>, used by <code class="docutils literal notranslate"><span class="pre">cUtilities</span></code> and Python; the items use the functions of section 6): a
+Newton iteration on <span class="math notranslate nohighlight">\(g(s) = (\mathbf{r} - \mathbf{x})\cdot\mathbf{r}'\)</span>, <span class="math notranslate nohighlight">\(g' = \mathbf{r}'\cdot\mathbf{r}' + (\mathbf{r} -
+\mathbf{x})\cdot\mathbf{r}''\)</span>, the step limited to a quarter of the segment, continued in the neighbouring segment,
+stopped at the ends of the curve; where <span class="math notranslate nohighlight">\(g' \le 0\)</span> or there is no convergence in <code class="docutils literal notranslate"><span class="pre">maxIterations</span></code>, a restart from the
+closest of <code class="docutils literal notranslate"><span class="pre">samplesPerSegment</span></code> + 1 points of the segment and its neighbours; the number of iterations, or -1.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">BSplineSegmentWeights(parameters,</span> <span class="pre">weights)</span></code></strong>: the weights of the points <span class="math notranslate nohighlight">\(i-2, \ldots, i+3\)</span> in the 4 Bernstein points of
+segment <span class="math notranslate nohighlight">\(i\)</span> of the cubic B-spline with knots at the parameters of the points, whose control points are the
+quasi-interpolant <span class="math notranslate nohighlight">\(\mathbf{c}_m = a\,\mathbf{p}_{m-1} + (1 - a - g)\,\mathbf{p}_m + g\,\mathbf{p}_{m+1}\)</span>,
+<span class="math notranslate nohighlight">\(a = -h_m^2/(3 h_{m-1}(h_{m-1} + h_m))\)</span>, <span class="math notranslate nohighlight">\(g = -h_{m-1}^2/(3 h_m(h_{m-1} + h_m))\)</span> - for equal spacing
+<span class="math notranslate nohighlight">\((-\mathbf{p}_{m-1} + 8\mathbf{p}_m - \mathbf{p}_{m+1})/6\)</span> - which reproduces cubic polynomials, so that the curve passes
+the points within <span class="math notranslate nohighlight">\(O(h^4)\)</span>; the Bernstein points from the control points by knot insertion. Both flexible markers use
+it (section 4).</p>
+<p>A further segment type is a further type number in <code class="docutils literal notranslate"><span class="pre">Initialize</span></code> and <code class="docutils literal notranslate"><span class="pre">EvaluateSegment</span></code>; the markers and their users see
+only the evaluation.</p>
+</section>
+<section id="the-marker-interface">
+<span id="3-the-marker-interface"></span><h2>3. The marker interface<a class="headerlink" href="#the-marker-interface" title="Link to this heading"></a></h2>
+<p>A curve marker has the type <code class="docutils literal notranslate"><span class="pre">Marker::Curve</span></code> and no point of its own: <code class="docutils literal notranslate"><span class="pre">ComputeMarkerData</span></code> returns the data of the
+carrier for <code class="docutils literal notranslate"><span class="pre">MarkerRigidCurve</span></code>, and zero Jacobians (no columns) for the flexible markers. Its users call
+<code class="docutils literal notranslate"><span class="pre">ComputeCurveData(segment,</span> <span class="pre">s,</span> <span class="pre">computeJacobian,</span> <span class="pre">CurveMarkerData&amp;,</span> <span class="pre">configuration)</span></code>, which gives, all global: the position
+and its derivatives by <span class="math notranslate nohighlight">\(s\)</span>, the frame, <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}'\)</span>, <code class="docutils literal notranslate"><span class="pre">frameValid</span></code>, the velocity and the angular
+velocity at fixed <span class="math notranslate nohighlight">\(s\)</span>, and in the current configuration only the Jacobians - <code class="docutils literal notranslate"><span class="pre">positionJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">rotationJacobian</span></code>,
+<code class="docutils literal notranslate"><span class="pre">positionJacobian_s</span></code> (by <span class="math notranslate nohighlight">\(s\)</span>) and <code class="docutils literal notranslate"><span class="pre">curvatureJacobian</span></code> (of <span class="math notranslate nohighlight">\(\boldsymbol{\kappa}\)</span> by the coordinates at fixed <span class="math notranslate nohighlight">\(s\)</span>, for the
+locked rotations of the joint). A user moving along the curve adds <span class="math notranslate nohighlight">\(\mathbf{r}'\dot s\)</span> itself.</p>
+<p><strong>The marker is stateless</strong>: the segment is an argument, and the marker evaluates that segment, also beyond its ends.
+<code class="docutils literal notranslate"><span class="pre">FindCurveSegment(s)</span></code> and <code class="docutils literal notranslate"><span class="pre">SwitchCurveSegment(segment,</span> <span class="pre">s,</span> <span class="pre">hysteresis,</span> <span class="pre">jumps)</span></code> (the segment containing <span class="math notranslate nohighlight">\(s\)</span> once <span class="math notranslate nohighlight">\(s\)</span> has
+left the current one by more than <code class="docutils literal notranslate"><span class="pre">hysteresis</span></code>, not at the ends of an open curve; the number of segments passed) are
+the switching of the users (section 5). On closed chains both work modulo the period, <code class="docutils literal notranslate"><span class="pre">jumps</span></code> the shorter way round.</p>
+<p><strong>The coordinates of a segment.</strong> <code class="docutils literal notranslate"><span class="pre">GetCurveODE2Coordinates(segment,</span> <span class="pre">ltg)</span></code> appends the ODE2 coordinates on which the
+segment depends, in the order of the columns of the Jacobians; <code class="docutils literal notranslate"><span class="pre">segment</span> <span class="pre">=</span> <span class="pre">-1</span></code> gives all coordinates of the curve.
+<code class="docutils literal notranslate"><span class="pre">CObjectConnector::GetCurveSegment(localMarker)</span></code> returns the active segment of a user, and the assembly of the LTG lists
+(<code class="docutils literal notranslate"><span class="pre">CSystemAssemble.cpp</span></code>) takes the coordinates of that segment instead of those of the marker; otherwise
+<code class="docutils literal notranslate"><span class="pre">ComputeMarkerODE2LTGarray</span></code> takes all coordinates of the curve. <code class="docutils literal notranslate"><span class="pre">CurveCoordinatesDependOnSegment()</span></code> tells a user whether
+a switch changes them. <code class="docutils literal notranslate"><span class="pre">GetCarrierMarkerNumber()</span></code> of <code class="docutils literal notranslate"><span class="pre">MarkerRigidCurve</span></code> is its marker underneath: the ODE1 and data
+coordinates and the main-thread flag (for Python user functions) are those of the carrier.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeCurveJacobianDerivative(segment,</span> <span class="pre">s,</span> <span class="pre">force,</span> <span class="pre">forceJacobian_q,</span> <span class="pre">velocity_q)</span></code> gives the change of <span class="math notranslate nohighlight">\(\mathbf{J}^{\mathrm{T}}
+\mathbf{f}\)</span> and of the velocity with the coordinates at fixed <span class="math notranslate nohighlight">\(s\)</span>, for the analytic Jacobian of <code class="docutils literal notranslate"><span class="pre">ObjectContactCircleCurve</span></code>
+(#3698); only <code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code> has it (zero on the cables and on <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code>, whose curve points are linear in the
+coordinates; the lever of <code class="docutils literal notranslate"><span class="pre">sectionOffset</span></code> on rigid-body nodes); the others return false, and the contact is then
+differentiated numerically.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerCurveOutput(marker,</span> <span class="pre">s,</span> <span class="pre">segment,</span> <span class="pre">configuration,</span> <span class="pre">jacobians)</span></code> returns <code class="docutils literal notranslate"><span class="pre">ComputeCurveData</span></code> as a dict, with the
+coordinates of the segment (<code class="docutils literal notranslate"><span class="pre">MainSystem.cpp</span></code>).</p>
+</section>
+<section id="the-three-markers">
+<span id="4-the-three-markers"></span><h2>4. The three markers<a class="headerlink" href="#the-three-markers" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>marker</p></th>
+<th class="head"><p>carrier</p></th>
+<th class="head"><p>the curve</p></th>
+<th class="head"><p>the coordinates of a segment</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerRigidCurve</span></code></p></td>
+<td><p>any rigid marker <code class="docutils literal notranslate"><span class="pre">markerNumber</span></code> (checked at Assemble: position and orientation, no curve marker)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EGeometry::Curve</span></code> of <code class="docutils literal notranslate"><span class="pre">segments</span></code>, built in <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code> and again after a parameter change, in the frame of the marker</p></td>
+<td><p>those of the carrier marker, for every segment</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code></p></td>
+<td><p>a chain <code class="docutils literal notranslate"><span class="pre">bodyNumbers</span></code> of <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable2D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> (2 or 3 nodes), <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact2D</span></code>, open or <code class="docutils literal notranslate"><span class="pre">closed</span></code></p></td>
+<td><p>the cubic B-spline of the nodes, one segment per pair of neighbouring nodes</p></td>
+<td><p>those of the nodes of the segment map, at most 6</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementCurve</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code></p></td>
+<td><p>the cubic B-spline of samples, each a weighted mean of mesh nodes, one segment between two samples</p></td>
+<td><p>the frame and the mesh nodes of the samples of the segment where the mesh nodes are nodes, else all coordinates of the body</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code class="docutils literal notranslate"><span class="pre">MarkerRigidCurve</span></code></strong> evaluates the curve in the frame and moves it: <span class="math notranslate nohighlight">\(\mathbf{r} = \mathbf{p} + \mathbf{A}\mathbf{r}_{loc}\)</span>,
+the derivatives and the frame times <span class="math notranslate nohighlight">\(\mathbf{A}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{v} + \boldsymbol{\omega} \times \mathbf{A}\mathbf{r}_{loc}\)</span>; the
+position Jacobian <span class="math notranslate nohighlight">\(\mathbf{J}_p - \widetilde{\mathbf{A}\mathbf{r}_{loc}}\mathbf{J}_r\)</span>, its derivative by <span class="math notranslate nohighlight">\(s\)</span>
+<span class="math notranslate nohighlight">\(-\widetilde{\mathbf{r}'}\mathbf{J}_r\)</span>, the curvature Jacobian <span class="math notranslate nohighlight">\(\mathbf{J}_r\)</span> columns <span class="math notranslate nohighlight">\(\times\,\boldsymbol{\kappa}\)</span> (the curvature
+vector turns with the frame). Screw segments stay exact.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code>.</strong> <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code> finds the carrier type from the first element (cable, 3D beam with slope
+nodes, rigid-body nodes in 3D or 2D), lists the chain nodes - every node of an element but its last, the middle node of
+a 3-node <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> at half its length, the last node of an open chain - and their curve parameters, the
+cumulated reference lengths of the elements. Per evaluation <code class="docutils literal notranslate"><span class="pre">BeamCurveSegmentNodes</span></code> builds the map of the segment, the 4
+Bernstein points as combinations of at most 12 entries (a node value, or the slope of a cable node):</p>
+<ul class="simple">
+<li><p>interior: <code class="docutils literal notranslate"><span class="pre">BSplineSegmentWeights</span></code> over the virtual nodes <span class="math notranslate nohighlight">\(i-2, \ldots, i+3\)</span>;</p></li>
+<li><p>beyond the ends of an open chain: on cables the cubic Hermite polynomial of the end element (positions and slopes),
+on the beams the Lagrange polynomial through up to 4 end nodes, so that the ends are not straightened; a closed
+chain takes the nodes cyclically;</p></li>
+<li><p>with <code class="docutils literal notranslate"><span class="pre">elementShape</span></code> (#3700): the shape of the element of the segment instead of the B-spline - the cubic Hermite of
+the cable, the Lagrange polynomial through the nodes of the beams -, C1 at the nodes and through them.</p></li>
+</ul>
+<p>The value of a node: the position on cables and on <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact2D</span></code> (the director the constant
+<code class="docutils literal notranslate"><span class="pre">director</span></code>); on <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> the point <span class="math notranslate nohighlight">\(\mathbf{r} + y\,\mathbf{r}_{,y} + z\,\mathbf{r}_{,z}\)</span> of <code class="docutils literal notranslate"><span class="pre">sectionOffset</span></code> and the
+director <span class="math notranslate nohighlight">\(\mathbf{r}_{,y}\)</span>; on <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code> <span class="math notranslate nohighlight">\(\mathbf{p} + \mathbf{R}[0, y, z]^{\mathrm{T}}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{R}\mathbf{e}_y\)</span> -
+so the director is the B-spline of the <span class="math notranslate nohighlight">\(y\)</span>-axes of the cross sections and the frame follows their twist. With
+<code class="docutils literal notranslate"><span class="pre">referenceSegments</span></code> the curve is the exact reference curve at <span class="math notranslate nohighlight">\(s\)</span> plus the B-spline of the nodal displacements, the
+frame by <code class="docutils literal notranslate"><span class="pre">EvaluateFrame</span></code> from the summed derivatives. The Jacobians are the weights <span class="math notranslate nohighlight">\(W_e(s)\)</span>, <span class="math notranslate nohighlight">\(W_e'(s)\)</span> of the entries
+times the node Jacobians (through <span class="math notranslate nohighlight">\(\mathbf{G}\)</span> on rigid-body nodes); the rotation Jacobian of the frame follows from the
+change of the tangent and of the director, and <code class="docutils literal notranslate"><span class="pre">curvatureJacobian</span></code> from central differences of the frame by
+<span class="math notranslate nohighlight">\(\mathbf{r}'\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}''\)</span> and, on the beams, by <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{d}'\)</span>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementCurve</span></code>.</strong> <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code> collects the mesh nodes and weights of each sample
+(<code class="docutils literal notranslate"><span class="pre">numberOfMeshNodes</span></code> per sample; equal weights by default), the reference curve, the period of a closed curve (the
+length of the reference curve, or the last parameter plus the last spacing), and per segment the mesh nodes of its
+samples, whose coordinates <code class="docutils literal notranslate"><span class="pre">CObjectSuperElement::InitializeMarkerCoordinates</span></code> gives as for the superelement markers
+(<a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a>, section 4); <code class="docutils literal notranslate"><span class="pre">PostAssemble</span></code>, after the body has its modes, makes a
+<code class="docutils literal notranslate"><span class="pre">SuperElementMarkerInterface</span></code> per sample and per segment with the columns of the segment. The segment map is that of
+<code class="docutils literal notranslate"><span class="pre">BSplineSegmentWeights</span></code>; beyond the ends of an open curve the cubic through the 4 end samples. The samples are evaluated
+as <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> in the frame of the body; with <code class="docutils literal notranslate"><span class="pre">referenceSegments</span></code> the reference curve is given in the
+body frame and turns with it, plus the B-spline of the sample displacements; the director is <code class="docutils literal notranslate"><span class="pre">director</span></code> in the body
+frame. On <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> the mesh nodes are no nodes, so every segment has the frame and all modal
+coordinates. <code class="docutils literal notranslate"><span class="pre">FEMinterface.CurveSamples</span></code> embeds a curve in a mesh: per sample the <code class="docutils literal notranslate"><span class="pre">numberOfNodes</span></code> (at least 4) nearest
+mesh nodes with the affine weights of least norm that reproduce the point (one node with weight 1 where the point is a
+node), refused where they cannot reproduce it.</p>
+</section>
+<section id="the-users-the-segment-as-a-state">
+<span id="5-the-users-the-segment-as-a-state"></span><h2>5. The users: the segment as a state<a class="headerlink" href="#the-users-the-segment-as-a-state" title="Link to this heading"></a></h2>
+<p>Every user keeps its <strong>active segment</strong> and its curve parameters in a data node and in members, and the segment does
+not change during the Newton iteration of a step: a change would change the equations, and on a flexible carrier their
+coordinates, between two iterations. The switch is in <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code>, after convergence:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SwitchCurveSegment</span></code> with <code class="docutils literal notranslate"><span class="pre">segmentHysteresis</span></code>; on a change, <code class="docutils literal notranslate"><span class="pre">PostNewtonFlags::UpdateLTGLists</span></code> if
+<code class="docutils literal notranslate"><span class="pre">CurveCoordinatesDependOnSegment()</span></code>, and the distance of the old, continued segment to the new one at <span class="math notranslate nohighlight">\(s\)</span> as the
+error of the step (for the contacts in contact, times the contact stiffness), so that
+<code class="docutils literal notranslate"><span class="pre">discontinuous.iterationTolerance</span></code> decides whether the step is repeated;</p></li>
+<li><p>a jump over more than one segment is recorded as <code class="docutils literal notranslate"><span class="pre">segmentJump</span></code> in <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.itemWarnings</span></code> (the joints);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CSystem</span></code> rebuilds the LTG lists of the item serially, with the lists of the numerical differentiation (#3757).</p></li>
+</ul>
+<p>The member that holds the segment for the current configuration (<code class="docutils literal notranslate"><span class="pre">activeSegment</span></code>, initially -1: the segment of
+<code class="docutils literal notranslate"><span class="pre">initialCurveCoordinate</span></code>, or of the start value in the data node) is not reset by a step reduction, so that the
+coordinates of the item stay those of its segment; the other configurations read the segment from the data node (-1:
+the segment that contains <span class="math notranslate nohighlight">\(s\)</span>).</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">JointCurve.h</span></code> for what it shares with <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve2D</span></code>): the data node is
+<code class="docutils literal notranslate"><span class="pre">[segment,</span> <span class="pre">s]</span></code>; <span class="math notranslate nohighlight">\(s\)</span> is the start-of-step value of data coordinate 1 plus the algebraic coordinate 0, its change in the
+step (as <code class="docutils literal notranslate"><span class="pre">ObjectJointSliding</span></code>). The algebraic coordinates: 0 the change of <span class="math notranslate nohighlight">\(s\)</span>, 1-3 the force <span class="math notranslate nohighlight">\(\boldsymbol{\lambda}\)</span>, 4-6 the
+torque multipliers with rotation constraints. The equations are those of the item page: <span class="math notranslate nohighlight">\(\mathbf{r}(s) - \mathbf{p}_{m0}\)</span>,
+the locked axes <span class="math notranslate nohighlight">\(h_k = \mathbf{a}_i\cdot\mathbf{c}_j\)</span> (turned by <code class="docutils literal notranslate"><span class="pre">twist</span></code> <span class="math notranslate nohighlight">\(\tau s\)</span> about the tangent, curvature
+<span class="math notranslate nohighlight">\(\boldsymbol{\kappa} + \tau\mathbf{c}_0\)</span>), and for <span class="math notranslate nohighlight">\(s\)</span> the tangential balance <span class="math notranslate nohighlight">\(\mathbf{r}'\cdot\boldsymbol{\lambda} + \sum_k\mu_k\,
+\partial h_k/\partial s - |\mathbf{r}'|\,f_{ax}\)</span>, or <span class="math notranslate nohighlight">\(s - s_p(t)\)</span> with <code class="docutils literal notranslate"><span class="pre">curveCoordinateUserFunction</span></code>. The equation of
+<span class="math notranslate nohighlight">\(s\)</span> is no constraint unless <span class="math notranslate nohighlight">\(s\)</span> is prescribed: <code class="docutils literal notranslate"><span class="pre">IsConstraintEquation(0)</span></code> is false then, so the initial accelerations take its residual and leave its
+coordinate zero, and the checks of the initial conditions and of the drift leave it out; the reaction forces
+(<code class="docutils literal notranslate"><span class="pre">ComputeReactionForcesConnector</span></code>) are <span class="math notranslate nohighlight">\(\mathbf{C}_q^{\mathrm{T}}\)</span> of the constraints only. <code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE</span></code> is analytic:
+the curve Jacobians at the segment, <span class="math notranslate nohighlight">\(\partial\mathbf{c}_s/\partial\mathbf{q}\)</span> from <code class="docutils literal notranslate"><span class="pre">curvatureJacobian</span></code>; with a prescribed
+<span class="math notranslate nohighlight">\(s\)</span> the row of <span class="math notranslate nohighlight">\(s\)</span> in the ODE2 part is left out of the Newton matrix. <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve2D</span></code>: 2 position equations and
+the rotation about <span class="math notranslate nohighlight">\(z\)</span>, the rest shared.</p>
+</section>
+<section id="the-closest-points-of-the-contacts">
+<span id="6-the-closest-points-of-the-contacts"></span><h2>6. The closest points of the contacts<a class="headerlink" href="#the-closest-points-of-the-contacts" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CurveContactFunctions.h</span></code>, all on the given segment continued, or with <code class="docutils literal notranslate"><span class="pre">switchSegments</span></code> (the visualization, and
+<code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code>) on the segment that contains the parameter in each iteration; at most 30 iterations, the tolerance
+<span class="math notranslate nohighlight">\(10^{-13}\)</span> of the curve range, the smallest step limit <span class="math notranslate nohighlight">\(10^{-3}\)</span> of a mean segment:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ClosestCurvePoint(point)</span></code>: Newton on <span class="math notranslate nohighlight">\((\mathbf{r} - \mathbf{x})\cdot\mathbf{r}'\)</span>, the step limited to the distance of the
+point from the curve over <span class="math notranslate nohighlight">\(|\mathbf{r}'|\)</span>, downhill by that limit where <span class="math notranslate nohighlight">\(g' \le 0\)</span>, <span class="math notranslate nohighlight">\(s\)</span> clamped to an open curve.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ClosestPointsOfCurves</span></code>: Newton on the gradient of <span class="math notranslate nohighlight">\(\frac{1}{2}|\mathbf{r}_1(s_1) - \mathbf{r}_0(s_0)|^2\)</span> in both parameters,
+the steps limited the same way; where the Hessian is not positive definite (parallel curves, a ring about an axis) <span class="math notranslate nohighlight">\(s_0\)</span>
+is kept and <span class="math notranslate nohighlight">\(s_1\)</span> goes to the point of curve 1 closest to curve 0 there (<code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">false</span></code>); a parameter at the end
+of an open curve whose step points outward stays there and the other takes its own Newton step (#3683).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ClosestCurvePointToCircle</span></code>: Newton on <span class="math notranslate nohighlight">\((\mathbf{r} - \mathbf{c}(\mathbf{r}))\cdot\mathbf{r}'\)</span> with <span class="math notranslate nohighlight">\(\mathbf{c}(\mathbf{p})\)</span> the
+point of the circle closest to <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> and its derivative.</p></li>
+</ul>
+<p>The closest point is followed from the last step, not searched; a failure is recorded in
+<code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.localIterations</span></code> (<code class="docutils literal notranslate"><span class="pre">closestPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">closestPoints</span></code>) and the contact continues with the last iterate.
+The boxes of the segments are not used by the items: a contact item has one pair of curves and follows its point.</p>
+</section>
+<section id="the-tube-contacts">
+<span id="7-the-tube-contacts"></span><h2>7. The tube contacts<a class="headerlink" href="#the-tube-contacts" title="Link to this heading"></a></h2>
+<p>All take the law of the primitive contacts, <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code> (<a class="reference internal" href="contactPrimitives.html"><span class="std std-doc">contactPrimitives.md</span></a>), with
+friction and the impact models, or a contact force user function; the data node holds the segment and the parameters
+of the closest point, the gap, the tangential velocity and the impact velocity; <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> switches the segment
+(section 5), the contact state and the friction regime as the primitive contacts do and recommends the step to the
+instant of contact.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>geometry</p></th>
+<th class="head"><p>data</p></th>
+<th class="head"><p>Jacobian</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereCurve</span></code></p></td>
+<td><p>the sphere center against the closest point, gap $</p></td>
+<td><p>\mathbf{r} - \mathbf{x}</p></td>
+<td><p>- R_s - R_c$; the contact point in the middle of the gap, the tube velocity with the rotation of the curve frame</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCurve</span></code></p></td>
+<td><p>point contact at the closest points, weighted <span class="math notranslate nohighlight">\(1 - w_l\)</span>; line contact by <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> (at most 32) midpoints of a window <code class="docutils literal notranslate"><span class="pre">lineContactLength</span></code> on curve 0, each projected on curve 1 and weighted by $w_l,\Delta s,</p></td>
+<td><p>\mathbf{r}_0’</p></td>
+<td><p><span class="math notranslate nohighlight">\(, with `lineContactStiffness`; \)</span>w_l = 1$ below <code class="docutils literal notranslate"><span class="pre">lineContactAngle</span></code>, 0 above <code class="docutils literal notranslate"><span class="pre">pointContactAngle</span></code>, linear between (Meier, Wall, Popp, CMAME 315, 2017)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCircleCurve</span></code></p></td>
+<td><p>the curve point closest to a circle of a rigid marker (axis, radius, <code class="docutils literal notranslate"><span class="pre">rimRadius</span></code>)</p></td>
+<td><p>5, as the sphere</p></td>
+<td><p>analytic on <code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code> (#3698): the closest point once, the linearized geometry with the change of <span class="math notranslate nohighlight">\(s\)</span> from the closest-point condition, the law by central differences in its inputs, <code class="docutils literal notranslate"><span class="pre">ComputeCurveJacobianDerivative</span></code>; numerical with a user function, on the other curve markers and on a circle marker without Jacobian derivative</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCurveTriangle</span></code></p></td>
+<td><p>a line load: 4 Gauss points per segment at fixed parameters against a triangle or a planar quad of a rigid marker, one-sided, the edges not acting (#3699)</p></td>
+<td><p>3 per Gauss point (gap, <span class="math notranslate nohighlight">\(v_t\)</span>, <span class="math notranslate nohighlight">\(v_{imp}\)</span>) of every segment</p></td>
+<td><p>on all coordinates of the curve; for a fixed face <span class="math notranslate nohighlight">\(-\sum w\,\mathbf{J}^{\mathrm{T}}(\partial\mathbf{f}/\partial\mathbf{r})\mathbf{J}\)</span> and the same with <span class="math notranslate nohighlight">\(\partial\mathbf{f}/\partial\mathbf{v}\)</span>, by central differences of the point force, without the derivatives of <span class="math notranslate nohighlight">\(\mathbf{J}\)</span> and the friction torques; numerical for a moving face</p></td>
+</tr>
+</tbody>
+</table>
+<p>The sphere, circle and tube-tube contacts take the coordinates of their active segments (<code class="docutils literal notranslate"><span class="pre">GetCurveSegment</span></code>);
+<code class="docutils literal notranslate"><span class="pre">ObjectContactCurveTriangle</span></code> takes all coordinates of the curve and maps the columns of each segment into them
+(<code class="docutils literal notranslate"><span class="pre">CurveColumns</span></code>).</p>
+</section>
+<section id="decisions">
+<span id="8-decisions"></span><h2>8. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the frame of the tangent and a director, no Frenet frame</p></td>
+<td><p>the Frenet frame is undefined on straight parts and needs one more derivative</p></td>
+</tr>
+<tr class="row-odd"><td><p>three markers on one curve class, the rigid curve on any rigid marker</p></td>
+<td><p>a rigid curve is one rotation and translation per call and keeps exact screws; rigid bodies, nodes, kinematic-tree links and superelement frames need nothing of their own</p></td>
+</tr>
+<tr class="row-even"><td><p>one beam marker over the chain, the coordinates of the active segment</p></td>
+<td><p>the smooth curve is built once, in the marker, not in every user; the Jacobians of a joint stay small</p></td>
+</tr>
+<tr class="row-odd"><td><p>the marker stateless, the segment a state of the user, switched only after a converged step</p></td>
+<td><p>a switch inside the Newton iteration changes equations and coordinates between iterations and does not converge</p></td>
+</tr>
+<tr class="row-even"><td><p>on flexible carriers the B-spline of the coordinates, the quasi-interpolant by default</p></td>
+<td><p>continuity without constraints on the body, which would stiffen it; the plain control points would lie off the nodes by <span class="math notranslate nohighlight">\(h^2/(6R)\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>polynomial segments in Bernstein form</p></td>
+<td><p>the box of the control points bounds any degree</p></td>
+</tr>
+<tr class="row-even"><td><p>no screw-spline segment type (exact screws with continuous curvature)</p></td>
+<td><p>quintic splines approximate circles well enough: the curvature of a closed quintic <code class="docutils literal notranslate"><span class="pre">SplineCurve</span></code> through 16 points of a circle within <span class="math notranslate nohighlight">\(3.6\cdot10^{-5}\)</span> of <span class="math notranslate nohighlight">\(1/R\)</span>; transitions make a line and an arc C2</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tests">
+<span id="9-tests"></span><h2>9. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code> (the segments, the frame, boxes, closest point, <code class="docutils literal notranslate"><span class="pre">JointJump</span></code>), <code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code> (cables, open and closed, unequal elements, the reference curve), <code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeamsTest.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> with 2 and 3 nodes, <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code>), <code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeam2DTest.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code> (<code class="docutils literal notranslate"><span class="pre">elementShape</span></code> equal to the element to <span class="math notranslate nohighlight">\(4\cdot10^{-16}\)</span>),
+<code class="docutils literal notranslate"><span class="pre">markerSuperElementCurveTest.py</span></code> (a cantilever of tetrahedra against the beam), <code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">jointCurveTracksTest.py</span></code> (closed tracks of C1, C2 and C4, the jumps of the angular velocity and acceleration),
+<code class="docutils literal notranslate"><span class="pre">jointCurve2DTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactSphereCurveTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurveCurveTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurveCurveFrictionTest.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">contactCircleCurveTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurveTriangleTest.py</span></code>; the examples <code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code>, <code class="docutils literal notranslate"><span class="pre">rollerCoaster.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code>, <code class="docutils literal notranslate"><span class="pre">flexibleBeamsFalling.py</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="raytracer.html" class="btn btn-neutral float-left" title="The raytracer inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="surfaces.html" class="btn btn-neutral float-right" title="The surface markers inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -12,7 +12,7 @@ A 3D point/slope vector node for thin ANCF (absolute nodal coordinate formulatio
 
 - Provides: `Position`, `Orientation`, `PointSlope12`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectbeamgeometricallyexact), [](#sec-item-objectancfthinplate)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfthinplate)
 
 ## Parameters
 
@@ -38,9 +38,9 @@ The parameters of `VNodePointSlope12`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors.
+Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (red and green, the x- and y-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.
 
-Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes).
+Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes), [`nodes.basisSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`general.axesTiling`](#sec-vsettingsgeneral), [`nodes.showBasis`](#sec-vsettingsnodes).
 
 ## Output variables
 
@@ -99,15 +99,17 @@ All nine coordinates are global (absolute nodal coordinates). The node is used b
 
 ### Rotation
 
-`MarkerNodeRigid` and the output variables of the rotation take an orthonormal frame of the slopes:
-$\rv_x$ normalized is its $x$-axis, $\rv_y$ orthogonalized against it and normalized its $y$-axis, and the
-$z$-axis - the normal of the surface - is their cross product. The angular velocity $\tomega$ and the rotation
-Jacobian are not the derivatives of this frame but the least-squares fit
-$\tomega = \left(-\tilde\rv_x\tilde\rv_x - \tilde\rv_y\tilde\rv_y\right)^{-1}\left(\tilde\rv_x\dot\rv_x + \tilde\rv_y\dot\rv_y\right)$,
-symmetric in the two slopes; the two agree for slopes that keep their lengths and their right angle (#2219).
-The derivative of $\Jm_{rot}\tp\vv$ with respect to the coordinates is not implemented: a connector whose
-Jacobian needs it, e.g. a `RigidBodySpringDamper` at the node with an implicit solver, raises an error; a torque
-and a joint do not need it.
+`MarkerNodeRigid` and the output variables of the rotation take the frame of the slopes $\av = \rv_x$,
+$\bv = \rv_y$, the symmetric basis of the
+two slopes: with the unit slopes $\hat\av$, $\hat\bv$, the two in-plane axes are
+$(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
+45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
+cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
+decomposition of $[\hat\av, \hat\bv]$.
+Its first two axes are the $x$- and $y$-axis, the third - the normal of the surface - the $z$-axis.
+The angular velocity $\tomega$, the rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ (in
+closed form) and the derivative of $\Jm_{rot}\tp\vv$ with respect to the coordinates (by automatic
+differentiation) are the derivatives of this frame, so joints, torques and connectors act consistently with it.
 
 ### Action on the equations of motion
 
@@ -138,3 +140,6 @@ mbs.SolveStatic()
 corner = plate.vertexNodeNumbers[1]
 exu.sys['testResult'] = mbs.GetNodeOutput(corner, exu.OutputVariableType.Displacement)[2]
 ```
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/massPointNodesTest.py) (TM)

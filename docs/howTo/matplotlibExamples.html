@@ -1,0 +1,304 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matplotlib notes for Exudyn results &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Examples" href="../generated/examples/examplesIndex.html" />
+    <link rel="prev" title="Converting videos and images with ffmpeg" href="convertVideosFfmpeg.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="misc.html">Misc</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="buildQuirks.html">Build quirks and traps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gccVsMsvcTraps.html">What MSVC accepts and GCC does not</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visualStudio2022.html">Visual Studio 2022 for Exudyn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="convertVideosFfmpeg.html">Converting videos and images with ffmpeg</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Matplotlib notes for Exudyn results</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#spyder-inline-or-a-real-window">Spyder: inline or a real window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reading-a-results-file">Reading a results file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-plot-that-is-worth-putting-in-a-paper">A plot that is worth putting in a paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#colour-marker-and-line-style-in-one-string">Colour, marker and line style in one string</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#axes-scale-limits-grid-ticks">Axes: scale, limits, grid, ticks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#two-figures-at-once">Two figures at once</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-marker-on-every-point-without-hiding-the-line">A marker on every point, without hiding the line</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#latex-in-the-labels">LaTeX in the labels</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="misc.html">Misc</a></li>
+      <li class="breadcrumb-item active">Matplotlib notes for Exudyn results</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/howTo/matplotlibExamples.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="matplotlib-notes-for-exudyn-results">
+<h1>Matplotlib notes for Exudyn results<a class="headerlink" href="#matplotlib-notes-for-exudyn-results" title="Link to this heading"></a></h1>
+<p>Recipes that come up again and again when plotting Exudyn results by hand. For sensor and solution
+files there is usually no need to write any of this:
+<code class="docutils literal notranslate"><span class="pre">exudyn.plot.PlotSensor(...)</span></code> does it, and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">plot</span> <span class="pre">file.txt</span></code> does it from a shell.
+These notes are for the cases where you want the figure exactly your way.</p>
+<section id="spyder-inline-or-a-real-window">
+<h2>Spyder: inline or a real window<a class="headerlink" href="#spyder-inline-or-a-real-window" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">matplotlib</span> <span class="n">auto</span>      <span class="c1">#plots in their own window</span>
+<span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>    <span class="c1">#plots inside the console</span>
+</pre></div>
+</div>
+<p>The same switch is in <em>Preferences → IPython console → Graphics → Backend</em>: <em>Inline</em> draws into the
+console, <em>Automatic</em> opens a window. A window is what you want for anything you will zoom into.</p>
+</section>
+<section id="reading-a-results-file">
+<h2>Reading a results file<a class="headerlink" href="#reading-a-results-file" title="Link to this heading"></a></h2>
+<p>Exudyn writes comma-separated columns with <code class="docutils literal notranslate"><span class="pre">#</span></code> comment lines, which is exactly what <code class="docutils literal notranslate"><span class="pre">np.loadtxt</span></code>
+expects:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s1">'solution/coordinatesSolution.txt'</span><span class="p">,</span> <span class="n">comments</span><span class="o">=</span><span class="s1">'#'</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s1">','</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">],</span> <span class="s1">'b-'</span><span class="p">)</span>      <span class="c1">#column 3 over time (column 0)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--list-columns</span></code> of the results monitor prints which column is which:
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">monitor</span> <span class="pre">solution/coordinatesSolution.txt</span> <span class="pre">--list-columns</span></code>.</p>
+</section>
+<section id="a-plot-that-is-worth-putting-in-a-paper">
+<h2>A plot that is worth putting in a paper<a class="headerlink" href="#a-plot-that-is-worth-putting-in-a-paper" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s1">'b-'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">)</span>   <span class="c1">#1.0 is too thick for a PDF; 0.5-0.7 is right</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'interactive test'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'time (s)'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'displacement (m)'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'major'</span><span class="p">,</span> <span class="s1">'both'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper right'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>                                    <span class="c1">#keeps the labels inside the figure</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'figure.pdf'</span><span class="p">)</span>                             <span class="c1">#.png and .svg work the same way</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">loc</span></code> takes <code class="docutils literal notranslate"><span class="pre">'upper</span> <span class="pre">left'</span></code>, <code class="docutils literal notranslate"><span class="pre">'lower</span> <span class="pre">right'</span></code>, <code class="docutils literal notranslate"><span class="pre">'center'</span></code>, and so on — plus <code class="docutils literal notranslate"><span class="pre">'best'</span></code>, which finds the
+spot with the least overlap and is slow on large data sets.</p>
+</section>
+<section id="colour-marker-and-line-style-in-one-string">
+<h2>Colour, marker and line style in one string<a class="headerlink" href="#colour-marker-and-line-style-in-one-string" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="s1">'go-'</span><span class="p">)</span>    <span class="c1">#green dots, solid line</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>colours: <code class="docutils literal notranslate"><span class="pre">b</span></code> blue, <code class="docutils literal notranslate"><span class="pre">g</span></code> green, <code class="docutils literal notranslate"><span class="pre">r</span></code> red, <code class="docutils literal notranslate"><span class="pre">c</span></code> cyan, <code class="docutils literal notranslate"><span class="pre">m</span></code> magenta, <code class="docutils literal notranslate"><span class="pre">y</span></code> yellow, <code class="docutils literal notranslate"><span class="pre">k</span></code> black, <code class="docutils literal notranslate"><span class="pre">w</span></code> white</p></li>
+<li><p>markers: <code class="docutils literal notranslate"><span class="pre">.</span></code> <code class="docutils literal notranslate"><span class="pre">o</span></code> (point, circle), <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">^</span> <span class="pre">&lt;</span> <span class="pre">&gt;</span></code> (triangles), <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">8</span> <span class="pre">*</span> <span class="pre">P</span> <span class="pre">+</span> <span class="pre">x</span> <span class="pre">D</span> <span class="pre">d</span></code></p></li>
+<li><p>lines: <code class="docutils literal notranslate"><span class="pre">-</span></code> <code class="docutils literal notranslate"><span class="pre">--</span></code> <code class="docutils literal notranslate"><span class="pre">-.</span></code> <code class="docutils literal notranslate"><span class="pre">:</span></code></p></li>
+</ul>
+<p>So <code class="docutils literal notranslate"><span class="pre">'r*--'</span></code> is red stars on a dashed line, <code class="docutils literal notranslate"><span class="pre">'ks.'</span></code> black squares on a dotted one, <code class="docutils literal notranslate"><span class="pre">'bD-.'</span></code> blue
+diamonds on a dash-dot line.</p>
+</section>
+<section id="axes-scale-limits-grid-ticks">
+<h2>Axes: scale, limits, grid, ticks<a class="headerlink" href="#axes-scale-limits-grid-ticks" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">xscale</span><span class="o">=</span><span class="s1">'log'</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s1">'log'</span><span class="p">)</span>     <span class="c1">#or 'linear'</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>                                <span class="c1">#the axes of the current figure</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'major'</span><span class="p">,</span> <span class="s1">'both'</span><span class="p">)</span>                <span class="c1">#{'major','minor','both'}, {'both','x','y'}</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">(</span><span class="n">xMin</span><span class="p">,</span> <span class="n">xMax</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylim</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">get_data_interval</span><span class="p">())</span>        <span class="c1">#exactly the range of the data</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">autoscale</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>                            <span class="c1">#ax.margins(0., 0.05) leaves a little air</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ticker</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">ticker</span><span class="o">.</span><span class="n">MaxNLocator</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>     <span class="c1">#at most 8 ticks</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">minorticks_on</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s1">'font.size'</span><span class="p">:</span> <span class="mi">12</span><span class="p">})</span>        <span class="c1">#scales every font of the figure</span>
+</pre></div>
+</div>
+</section>
+<section id="two-figures-at-once">
+<h2>Two figures at once<a class="headerlink" href="#two-figures-at-once" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">figure1</span><span class="p">,</span> <span class="n">axes1</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="p">(</span><span class="n">figure2</span><span class="p">,</span> <span class="n">axes2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+
+<span class="n">axes1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="s1">'b-'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'case 1'</span><span class="p">)</span>   <span class="c1">#phase plot</span>
+<span class="n">axes1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Phase plot'</span><span class="p">)</span>
+<span class="n">axes1</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'displacement (u)'</span><span class="p">)</span>
+<span class="n">axes1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'velocity (v)'</span><span class="p">)</span>
+<span class="n">axes1</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'major'</span><span class="p">,</span> <span class="s1">'both'</span><span class="p">)</span>
+<span class="n">axes1</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+
+<span class="n">axes2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="s1">'b-'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'case 1'</span><span class="p">)</span>   <span class="c1">#over time</span>
+<span class="n">axes2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'time (t)'</span><span class="p">)</span>
+<span class="n">axes2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'displacement (u)'</span><span class="p">)</span>
+<span class="n">axes2</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+
+<span class="n">figure1</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">figure2</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">figure1</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'phasePlot.pdf'</span><span class="p">)</span>
+<span class="n">figure2</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'displacement.pdf'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="nf">close</span><span class="p">(</span><span class="s1">'all'</span><span class="p">)</span>          <span class="c1">#and this is how you get rid of them again</span>
+</pre></div>
+</div>
+</section>
+<section id="a-marker-on-every-point-without-hiding-the-line">
+<h2>A marker on every point, without hiding the line<a class="headerlink" href="#a-marker-on-every-point-without-hiding-the-line" title="Link to this heading"></a></h2>
+<p>Three plots on top of each other: the line, a white disc, the marker. The white disc is what keeps
+the line from showing through the marker.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'blue'</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">'-'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'white'</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">'o'</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">'none'</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'blue'</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">'o'</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s1">'none'</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="n">legendElements</span> <span class="o">=</span> <span class="p">[</span><span class="n">Line2D</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'b'</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">'o'</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Line'</span><span class="p">)]</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">legendElements</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="latex-in-the-labels">
+<h2>LaTeX in the labels<a class="headerlink" href="#latex-in-the-labels" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s1">'text.usetex'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+                     <span class="s1">'font.family'</span><span class="p">:</span> <span class="s1">'serif'</span><span class="p">,</span>
+                     <span class="s1">'font.serif'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'Palatino'</span><span class="p">]})</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\bf{phase field} $\phi$'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'color'</span><span class="p">:</span> <span class="s1">'C0'</span><span class="p">,</span> <span class="s1">'fontsize'</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s1">'$-1$'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$\pm 0$'</span><span class="p">,</span> <span class="s1">'$+1$'</span><span class="p">),</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'k'</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">.30</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'gamma: $\gamma$'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'color'</span><span class="p">:</span> <span class="s1">'r'</span><span class="p">,</span> <span class="s1">'fontsize'</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>This needs a LaTeX installation; see matplotlib’s
+<a class="reference external" href="https://matplotlib.org/stable/gallery/text_labels_and_annotations/usetex_demo.html">usetex demo</a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="convertVideosFfmpeg.html" class="btn btn-neutral float-left" title="Converting videos and images with ffmpeg" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../generated/examples/examplesIndex.html" class="btn btn-neutral float-right" title="Examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

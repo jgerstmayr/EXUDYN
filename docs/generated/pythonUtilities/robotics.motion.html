@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics.motion &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Module: robotics.motion &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Module: robotics.special" href="robotics.special.html" />
+    <link rel="next" title="Module: robotics.navigation" href="robotics.navigation.html" />
     <link rel="prev" title="Module: robotics.mobile" href="robotics.mobile.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,28 +59,41 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Python Utility Functions</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
@@ -89,21 +102,30 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="robotics.future.html">Module: robotics.future</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: robotics.motion</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#class-profileconstantacceleration-in-module-robotics-motion">CLASS ProfileConstantAcceleration (in module robotics.motion)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#class-profilelinearaccelerationslist-in-module-robotics-motion">CLASS ProfileLinearAccelerationsList (in module robotics.motion)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#class-profileptp-in-module-robotics-motion">CLASS ProfilePTP (in module robotics.motion)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#class-trajectory-in-module-robotics-motion">CLASS Trajectory (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profileconstantacceleration">CLASS ProfileConstantAcceleration (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilelinearaccelerationslist">CLASS ProfileLinearAccelerationsList (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profileptp">CLASS ProfilePTP (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilepolynomial5">CLASS ProfilePolynomial5 (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilecartesianlinear-profilecartesian">CLASS ProfileCartesianLinear(_ProfileCartesian) (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilecartesiancircular-profilecartesian">CLASS ProfileCartesianCircular(_ProfileCartesian) (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilecartesianscrew-profilecartesian">CLASS ProfileCartesianScrew(_ProfileCartesian) (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilecartesianspline-profilecartesian">CLASS ProfileCartesianSpline(_ProfileCartesian) (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-profilejointpath">CLASS ProfileJointPath (in module robotics.motion)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-motion-class-trajectory">CLASS Trajectory (in module robotics.motion)</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
 </ul>
 </li>
@@ -118,6 +140,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -135,7 +158,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,7 +166,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Python Utility Functions</a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
       <li class="breadcrumb-item active">Module: robotics.motion</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/pythonUtilities/robotics.motion.md.txt" rel="nofollow"> View page source</a>
@@ -155,16 +178,16 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="module-robotics-motion">
-<span id="sec-module-robotics-motion"></span><h1>Module: robotics.motion<a class="headerlink" href="#module-robotics-motion" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-robotics-motion">
+<span id="module-robotics-motion"></span><span id="module-roboticsmotion"></span><h1>Module: robotics.motion<a class="headerlink" href="#sec-module-robotics-motion" title="Link to this heading"></a></h1>
 <p>functionality for motion including generation of trajectories with acceleration profiles,
 path planning and motion</p>
 <ul class="simple">
 <li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
 <li><p><strong>Date</strong>: 2022-02-16</p></li>
 </ul>
-<section id="class-profileconstantacceleration-in-module-robotics-motion">
-<span id="sec-module-robotics-motion-class-profileconstantacceleration"></span><h2>CLASS ProfileConstantAcceleration (in module robotics.motion)<a class="headerlink" href="#class-profileconstantacceleration-in-module-robotics-motion" title="Link to this heading"></a></h2>
+<section id="sec-module-robotics-motion-class-profileconstantacceleration">
+<span id="class-profileconstantacceleration-in-module-robotics-motion"></span><span id="class-profileconstantacceleration-in-module-roboticsmotion"></span><h2>CLASS ProfileConstantAcceleration (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profileconstantacceleration" title="Link to this heading"></a></h2>
 <p><strong>class description</strong>: class to create a constant acceleration (optimal) PTP trajectory; trajectory ignores global max. velocities and accelerations</p>
 <ul class="simple">
 <li><p><strong>input</strong>:</p>
@@ -175,24 +198,24 @@ path planning and motion</p>
 </li>
 <li><p><strong>output</strong>: returns profile object, which is then used to compute interpolated trajectory</p></li>
 </ul>
-<section id="class-function-init">
-<span id="sec-motion-profileconstantacceleration-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#class-function-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L153"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">finalCoordinates,</span> <span class="pre">duration)</span></code></a></p>
+<section id="sec-motion-profileconstantacceleration-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-profileconstantacceleration-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L155"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">finalCoordinates,</span> <span class="pre">duration)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize ProfileConstantAcceleration with vector of final coordinates and duration (time span)</p></li>
 </ul>
 </section>
-<section id="class-function-getbasicprofile">
-<span id="sec-motion-profileconstantacceleration-getbasicprofile"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#class-function-getbasicprofile" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L159"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
+<section id="sec-motion-profileconstantacceleration-getbasicprofile">
+<span id="class-function-getbasicprofile"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profileconstantacceleration-getbasicprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L161"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return a class representing profile which is used in Trajectory</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/serialRobotTest.py"><code class="docutils literal notranslate"><span class="pre">serialRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">mecanumWheelRollingDiscTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFrictionEndStopsTest.py"><code class="docutils literal notranslate"><span class="pre">robotFrictionEndStopsTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
-<section id="class-profilelinearaccelerationslist-in-module-robotics-motion">
-<span id="sec-module-robotics-motion-class-profilelinearaccelerationslist"></span><h2>CLASS ProfileLinearAccelerationsList (in module robotics.motion)<a class="headerlink" href="#class-profilelinearaccelerationslist-in-module-robotics-motion" title="Link to this heading"></a></h2>
+<section id="sec-module-robotics-motion-class-profilelinearaccelerationslist">
+<span id="class-profilelinearaccelerationslist-in-module-robotics-motion"></span><span id="class-profilelinearaccelerationslist-in-module-roboticsmotion"></span><h2>CLASS ProfileLinearAccelerationsList (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilelinearaccelerationslist" title="Link to this heading"></a></h2>
 <p><strong>class description</strong>: class to create a linear acceleration PTP profile, using a list of accelerations to define the profile; the (joint) coordinates and velocities are computed relative to values of previous profiles; ignores global max. accelerations and velocities of Trajectory</p>
 <ul class="simple">
 <li><p><strong>input</strong>:</p>
@@ -207,27 +230,28 @@ path planning and motion</p>
 </pre></div>
 </div>
 <section id="sec-motion-profilelinearaccelerationslist-init">
-<span id="id1"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-profilelinearaccelerationslist-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L186"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">accelerationList)</span></code></a></p>
+<span id="id1"></span><span id="class-function-init-1"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-profilelinearaccelerationslist-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L188"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">accelerationList)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize ProfileLinearAccelerationsList with a list of tuples containing time and acceleration vector</p></li>
 </ul>
 </section>
 <section id="sec-motion-profilelinearaccelerationslist-getbasicprofile">
-<span id="id2"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profilelinearaccelerationslist-getbasicprofile" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L197"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
+<span id="id2"></span><span id="class-function-getbasicprofile-1"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profilelinearaccelerationslist-getbasicprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L199"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return a class representing profile which is used in Trajectory</p></li>
 </ul>
 </section>
 </section>
-<section id="class-profileptp-in-module-robotics-motion">
-<span id="sec-module-robotics-motion-class-profileptp"></span><h2>CLASS ProfilePTP (in module robotics.motion)<a class="headerlink" href="#class-profileptp-in-module-robotics-motion" title="Link to this heading"></a></h2>
+<section id="sec-module-robotics-motion-class-profileptp">
+<span id="class-profileptp-in-module-robotics-motion"></span><span id="class-profileptp-in-module-roboticsmotion"></span><h2>CLASS ProfilePTP (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profileptp" title="Link to this heading"></a></h2>
 <p><strong>class description</strong>: class to create a synchronous motion PTP trajectory, using max. accelerations and max velocities; duration automatically computed</p>
 <ul class="simple">
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">finalCoordinates</span></code>: list or numpy array with final coordinates for profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">syncAccTimes</span></code>: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line (#3390)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">maxVelocities</span></code>: list or numpy array with maximum velocities; may be empty list []; used if smaller than globalMaxVelocities</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">maxAccelerations</span></code>: list or numpy array with maximum accelerations; may be empty list []; used if smaller than globalMaxAccelerations</p></li>
 </ul>
@@ -235,23 +259,139 @@ path planning and motion</p>
 <li><p><strong>output</strong>: returns profile object, which is then used to compute interpolated trajectory</p></li>
 </ul>
 <section id="sec-motion-profileptp-init">
-<span id="id3"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-profileptp-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L219"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">finalCoordinates,</span> <span class="pre">syncAccTimes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">maxVelocities</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">maxAccelerations</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
+<span id="id3"></span><span id="class-function-init-2"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-profileptp-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L222"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">finalCoordinates,</span> <span class="pre">syncAccTimes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">maxVelocities</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">maxAccelerations</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize ProfilePTP with final coordinates of motion, optionally max. velocities and accelerations just for this profile (overrides global settings)</p></li>
 </ul>
 </section>
 <section id="sec-motion-profileptp-getbasicprofile">
-<span id="id4"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profileptp-getbasicprofile" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L233"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
+<span id="id4"></span><span id="class-function-getbasicprofile-2"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profileptp-getbasicprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L234"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return a class representing profile which is used in Trajectory</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotKinematicTree.py"><code class="docutils literal notranslate"><span class="pre">serialRobotKinematicTree.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotTSD.py"><code class="docutils literal notranslate"><span class="pre">serialRobotTSD.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
 </section>
 </section>
-<section id="class-trajectory-in-module-robotics-motion">
-<span id="sec-module-robotics-motion-class-trajectory"></span><h2>CLASS Trajectory (in module robotics.motion)<a class="headerlink" href="#class-trajectory-in-module-robotics-motion" title="Link to this heading"></a></h2>
+<section id="sec-module-robotics-motion-class-profilepolynomial5">
+<span id="class-profilepolynomial5-in-module-robotics-motion"></span><span id="class-profilepolynomial5-in-module-roboticsmotion"></span><h2>CLASS ProfilePolynomial5 (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilepolynomial5" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a point-to-point profile in which each coordinate follows the polynomial of degree 5 from rest to rest, with zero velocity and acceleration at both ends (#3262): s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t - t0)/duration; the maximum velocity is 1.875 and the maximum acceleration 5.77 times (s1 - s0)/duration and (s1 - s0)/duration^2; the global maximum velocities and accelerations of Trajectory are not used</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">finalCoordinates</span></code>: list or numpy array with the coordinates at the end of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the profile</p></li>
+</ul>
+</li>
+</ul>
+<section id="sec-motion-profilepolynomial5-getbasicprofile">
+<span id="id5"></span><span id="class-function-getbasicprofile-3"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profilepolynomial5-getbasicprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L371"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the profile in Trajectory</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2trajectories.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotInverseDynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">robotInverseDynamicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py"><code class="docutils literal notranslate"><span class="pre">robotTrajectoryProfilesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py"><code class="docutils literal notranslate"><span class="pre">trajectoryBlendingCartesianTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-robotics-motion-class-profilecartesianlinear-profilecartesian">
+<span id="class-profilecartesianlinear-profilecartesian-in-module-robotics-motion"></span><span id="class-profilecartesianlinear_profilecartesian-in-module-roboticsmotion"></span><h2>CLASS ProfileCartesianLinear(_ProfileCartesian) (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilecartesianlinear-profilecartesian" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a Cartesian profile of a robot: the tool frame moves on a straight line from its frame at the start of the profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw (#3262); the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic) at each evaluation, the solution nearest to the last one evaluated, the joint velocities from the twist of the tool by the Jacobian, the accelerations by their difference in time; a ValueError if a pose of the path is out of reach. It needs a robot of the analytic inverse kinematics (6 revolute joints with a spherical wrist or of the UR geometry); a path close to a singular configuration gives large joint velocities, a jump of the joint coordinates on the path (more than 0.5 rad in 1/200 of it) raises a ValueError</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the exudyn.robotics.Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">finalHT</span></code>: the tool frame at the end, exu.HT in global coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeLaw</span></code>: ‘polynomial5’ (default) or ‘constantAcceleration’, the path parameter in time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keepConfiguration</span></code>: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration (#3272)</p></li>
+</ul>
+</li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2blending.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2trajectories.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py"><code class="docutils literal notranslate"><span class="pre">robotTrajectoryProfilesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py"><code class="docutils literal notranslate"><span class="pre">trajectoryBlendingCartesianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingTest.py"><code class="docutils literal notranslate"><span class="pre">trajectoryBlendingTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-robotics-motion-class-profilecartesiancircular-profilecartesian">
+<span id="class-profilecartesiancircular-profilecartesian-in-module-robotics-motion"></span><span id="class-profilecartesiancircular_profilecartesian-in-module-roboticsmotion"></span><h2>CLASS ProfileCartesianCircular(_ProfileCartesian) (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilecartesiancircular-profilecartesian" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a Cartesian profile of a robot (#3272): the tool position moves on the arc of the circle from its position at the start of the profile through viaPosition to the position of finalHT, the rotation of the tool from the start to that of finalHT about one fixed axis (exu.HT.InterpolateSO3), both by the time law timeLaw; the joint coordinates as in ProfileCartesianLinear; for a tool that turns with the arc, see ProfileCartesianScrew</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the exudyn.robotics.Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">viaPosition</span></code>: a point of the arc between the start and the end, in global coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">finalHT</span></code>: the tool frame at the end, exu.HT in global coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeLaw</span></code>: ‘polynomial5’ (default) or ‘constantAcceleration’, the path parameter in time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keepConfiguration</span></code>: True: the arm configuration of the start is kept, see ProfileCartesianLinear</p></li>
+</ul>
+</li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-robotics-motion-class-profilecartesianscrew-profilecartesian">
+<span id="class-profilecartesianscrew-profilecartesian-in-module-robotics-motion"></span><span id="class-profilecartesianscrew_profilecartesian-in-module-roboticsmotion"></span><h2>CLASS ProfileCartesianScrew(_ProfileCartesian) (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilecartesianscrew-profilecartesian" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a Cartesian profile of a robot (#3272): the tool frame moves as a rigid body by a screw motion from its frame at the start of the profile, the rotation by angle about the axis through axisPoint along axis together with the translation translation along it, both by the time law timeLaw; translation = 0 is the circle about the axis with the tool turning with it, angle = 0 the straight line along the axis; the joint coordinates as in ProfileCartesianLinear</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the exudyn.robotics.Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axisPoint</span></code>: a point of the screw axis, in global coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>: the direction of the screw axis, in global coordinates (normalized)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: the angle of the rotation about the axis, in rad, positive by the right-hand rule</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">translation</span></code>: the translation along the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeLaw</span></code>: ‘polynomial5’ (default) or ‘constantAcceleration’, the path parameter in time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keepConfiguration</span></code>: True: the arm configuration of the start is kept, see ProfileCartesianLinear</p></li>
+</ul>
+</li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-robotics-motion-class-profilecartesianspline-profilecartesian">
+<span id="class-profilecartesianspline-profilecartesian-in-module-robotics-motion"></span><span id="class-profilecartesianspline_profilecartesian-in-module-roboticsmotion"></span><h2>CLASS ProfileCartesianSpline(_ProfileCartesian) (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilecartesianspline-profilecartesian" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a Cartesian profile of a robot (#3272): the tool position moves on the natural cubic spline through its position at the start of the profile and the positions of viaHTs, parametrized by the length of the chords between them; the rotation of the tool by the natural cubic spline of the rotation vectors of the frames relative to the start, on the same parameter (the rotations less than pi from the start), so that the position and the angular velocity are continuous at the via frames; the path parameter by the time law timeLaw; the last frame of viaHTs is the end; the joint coordinates as in ProfileCartesianLinear</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the exudyn.robotics.Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">viaHTs</span></code>: a list of the tool frames the path passes, exu.HT in global coordinates; the last is the end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeLaw</span></code>: ‘polynomial5’ (default) or ‘constantAcceleration’, the path parameter in time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keepConfiguration</span></code>: True: the arm configuration of the start is kept, see ProfileCartesianLinear</p></li>
+</ul>
+</li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-robotics-motion-class-profilejointpath">
+<span id="class-profilejointpath-in-module-robotics-motion"></span><span id="class-profilejointpath-in-module-roboticsmotion"></span><h2>CLASS ProfileJointPath (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-profilejointpath" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a motion along a path of waypoints in joint space which does not stop at the waypoints (#3397): straight lines between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the velocity along the path is the largest one which the limits of the velocities and accelerations of the joints allow, from rest to rest (a time-optimal parametrization of the path, computed at numberOfPoints points per edge and per curve, between which the acceleration along the path is constant); it slows down where the path is curved, and stops at a corner which is not rounded. The joint velocities are continuous; the accelerations jump, as those of ProfilePTP, and exceed the limits by about 1 to 2 percent with the default numberOfPoints</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">waypoints</span></code>: the coordinates of the waypoints, one per row; the first one is where the trajectory is</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blendRadius</span></code>: the size of the rounding of each corner, relative to the shorter adjacent edge: the curve starts and ends at blendRadius/2 times its length before and after the waypoint; 1: the curves of the two corners of the shorter edge meet in its middle; 0: no rounding, the motion stops at each corner</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxVelocities</span></code>: the largest velocity per joint; empty: those of Trajectory</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxAccelerations</span></code>: the largest acceleration per joint; empty: those of Trajectory</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfPoints</span></code>: the points per edge and per curve at which the velocity along the path is computed; more points keep the limits closer and take longer to compute</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">trajectory</span> <span class="o">=</span> <span class="nc">Trajectory</span><span class="p">(</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">maxVelocities</span><span class="o">=</span><span class="p">[</span><span class="mf">1.5</span><span class="p">]</span><span class="o">*</span><span class="mi">6</span><span class="p">,</span> <span class="n">maxAccelerations</span><span class="o">=</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mi">6</span><span class="p">)</span>
+  <span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileJointPath</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">blendRadius</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<section id="sec-motion-profilejointpath-getbasicprofile">
+<span id="id6"></span><span id="class-function-getbasicprofile-4"></span><h3>Class function: GetBasicProfile<a class="headerlink" href="#sec-motion-profilejointpath-getbasicprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L720"><code class="docutils literal notranslate"><span class="pre">GetBasicProfile(self,</span> <span class="pre">initialTime,</span> <span class="pre">initialCoordinates,</span> <span class="pre">globalMaxVelocities,</span> <span class="pre">globalMaxAccelerations)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the profile in Trajectory</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-robotics-motion-class-trajectory">
+<span id="class-trajectory-in-module-robotics-motion"></span><span id="class-trajectory-in-module-roboticsmotion"></span><h2>CLASS Trajectory (in module robotics.motion)<a class="headerlink" href="#sec-module-robotics-motion-class-trajectory" title="Link to this heading"></a></h2>
 <p><strong>class description</strong>: class to define (PTP) trajectories for robots and multibody systems; trajectories are defined for a set of coordinates (e.g. joint angles or other coordinates which need to be interpolated over time)</p>
 <p><em>example</em>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#create simple trajectory for two joint coordinates:</span>
@@ -266,8 +406,8 @@ path planning and motion</p>
 </pre></div>
 </div>
 <section id="sec-motion-trajectory-init">
-<span id="id5"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-trajectory-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L313"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">initialCoordinates,</span> <span class="pre">initialTime</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">maxVelocities</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">maxAccelerations</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
+<span id="id7"></span><span id="class-function-init-3"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-motion-trajectory-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L829"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">initialCoordinates,</span> <span class="pre">initialTime</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">maxVelocities</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">maxAccelerations</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">jumpTolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot link with parameters, being self-explaining</p></li>
 <li><p><strong>input</strong>:</p>
@@ -276,83 +416,143 @@ path planning and motion</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">initialCoordinates</span></code>: initial coordinates for profile</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">maxVelocities</span></code>: list or numpy array to describe global maximum velocities per coordinate</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">maxAccelerations</span></code>: list or numpy array to describe global maximum accelerations per coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jumpTolerance</span></code>: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution (#3272)</p></li>
 </ul>
 </li>
 </ul>
 </section>
-<section id="class-function-getfinalcoordinates">
-<span id="sec-motion-trajectory-getfinalcoordinates"></span><h3>Class function: GetFinalCoordinates<a class="headerlink" href="#class-function-getfinalcoordinates" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L335"><code class="docutils literal notranslate"><span class="pre">GetFinalCoordinates(self)</span></code></a></p>
+<section id="sec-motion-trajectory-fromwaypoints">
+<span id="class-function-fromwaypoints"></span><h3>Class function: FromWaypoints<a class="headerlink" href="#sec-motion-trajectory-fromwaypoints" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L856"><code class="docutils literal notranslate"><span class="pre">FromWaypoints(cls,</span> <span class="pre">waypoints,</span> <span class="pre">maxVelocities,</span> <span class="pre">maxAccelerations,</span> <span class="pre">blend</span> <span class="pre">=</span> <span class="pre">'auto',</span> <span class="pre">blendFactor</span> <span class="pre">=</span> <span class="pre">1.,</span> <span class="pre">initialTime</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them (#3383).</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">waypoints</span></code>: the coordinates of the waypoints, one per row, at least two different ones; repeated waypoints are left out</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxVelocities</span></code>: the largest velocity per coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxAccelerations</span></code>: the largest acceleration per coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blend</span></code>: blendTimeWithNext for all profiles, ‘auto’ or a time; see Add</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blendFactor</span></code>: the blend times are multiplied by this factor; 0 stops at each waypoint</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialTime</span></code>: the time at the start</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the Trajectory</p></li>
+</ul>
+</section>
+<section id="sec-motion-trajectory-getfinalcoordinates">
+<span id="class-function-getfinalcoordinates"></span><h3>Class function: GetFinalCoordinates<a class="headerlink" href="#sec-motion-trajectory-getfinalcoordinates" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L879"><code class="docutils literal notranslate"><span class="pre">GetFinalCoordinates(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: returns the coordinates at the end of the (currently) Final profile</p></li>
 </ul>
 </section>
-<section id="class-function-add">
-<span id="sec-motion-trajectory-add"></span><h3>Class function: Add<a class="headerlink" href="#class-function-add" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L344"><code class="docutils literal notranslate"><span class="pre">Add(self,</span> <span class="pre">profile)</span></code></a></p>
+<section id="sec-motion-trajectory-add">
+<span id="class-function-add"></span><h3>Class function: Add<a class="headerlink" href="#sec-motion-trajectory-add" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L888"><code class="docutils literal notranslate"><span class="pre">Add(self,</span> <span class="pre">profile,</span> <span class="pre">blendTimeWithNext</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">blendSpace</span> <span class="pre">=</span> <span class="pre">'joint')</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: add successively profiles, using MotionProfile class</p></li>
+<li><p><strong>class function description</strong>: add successively profiles, using MotionProfile class; raises a ValueError if the profile starts at other coordinates than the trajectory ends, by more than jumpTolerance</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">profile</span></code>: the profile, e.g. ProfilePTP, ProfilePolynomial5 or ProfileCartesianLinear</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blendTimeWithNext</span></code>: the time by which the next profile starts before this one ends (#3274): in this time, the trajectory is the sum of the motions of both (the superposition of the two rest-to-rest profiles), so that it passes near the end of this profile without stopping and reaches the end of the next one exactly; at most the duration of this profile and of the next; e.g. the deceleration time of this profile, if the next one accelerates in the same time, keeps the velocity of an axis that moves on in the same direction; without a next profile it has no effect; see GetBlendings and Evaluate(t, enableBlending). ‘auto’: when the next profile is added, the largest overlap - at most the deceleration phase of this profile and the acceleration phase of the next (half their durations for the profiles without phases) - in which the blended velocities stay within the limits: the peak velocities of the two profiles, so that the blending is not faster than they are, or maxVelocities of Trajectory where they are larger (#3283). With maxVelocities of Trajectory, a given blend time whose velocities exceed these limits raises a ValueError</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blendSpace</span></code>: ‘joint’: the motions of the joints are summed; ‘cartesian’: this profile and the next are Cartesian profiles (ProfileCartesianLinear, …) of the same robot, and in the overlap the motions of the tool - its position and rotation from the start of the next profile - are summed, the joint coordinates follow by the inverse kinematics in the arm configuration of this profile; the tool then rounds the corner in the plane of two lines, while the blending of the joints lets it leave the paths (#3283)</p></li>
+</ul>
+</li>
 </ul>
 </section>
-<section id="class-function-gettimes">
-<span id="sec-motion-trajectory-gettimes"></span><h3>Class function: GetTimes<a class="headerlink" href="#class-function-gettimes" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L352"><code class="docutils literal notranslate"><span class="pre">GetTimes(self)</span></code></a></p>
+<section id="sec-motion-trajectory-gettimes">
+<span id="class-function-gettimes"></span><h3>Class function: GetTimes<a class="headerlink" href="#sec-motion-trajectory-gettimes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L991"><code class="docutils literal notranslate"><span class="pre">GetTimes(self,</span> <span class="pre">enableBlending</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: return vector of times of start/end of profiles</p></li>
+<li><p><strong>class function description</strong>: return vector of times of start/end of profiles; with blending (#3274), the start time and the times at which the profiles end, each earlier by the blend times of the profiles before it</p></li>
 </ul>
 </section>
-<section id="class-function-initialize">
-<span id="sec-motion-trajectory-initialize"></span><h3>Class function: Initialize<a class="headerlink" href="#class-function-initialize" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L360"><code class="docutils literal notranslate"><span class="pre">Initialize(self)</span></code></a></p>
+<section id="sec-motion-trajectory-hasblending">
+<span id="class-function-hasblending"></span><h3>Class function: HasBlending<a class="headerlink" href="#sec-motion-trajectory-hasblending" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1000"><code class="docutils literal notranslate"><span class="pre">HasBlending(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if a profile, which has a next one, has a blendTimeWithNext</p></li>
+</ul>
+</section>
+<section id="sec-motion-trajectory-initialize">
+<span id="class-function-initialize"></span><h3>Class function: Initialize<a class="headerlink" href="#sec-motion-trajectory-initialize" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1004"><code class="docutils literal notranslate"><span class="pre">Initialize(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize some parameters for faster evaluation</p></li>
 </ul>
 </section>
-<section id="class-function-evaluate">
-<span id="sec-motion-trajectory-evaluate"></span><h3>Class function: Evaluate<a class="headerlink" href="#class-function-evaluate" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L366"><code class="docutils literal notranslate"><span class="pre">Evaluate(self,</span> <span class="pre">t)</span></code></a></p>
+<section id="sec-motion-trajectory-evaluate">
+<span id="class-function-evaluate"></span><h3>Class function: Evaluate<a class="headerlink" href="#sec-motion-trajectory-evaluate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1086"><code class="docutils literal notranslate"><span class="pre">Evaluate(self,</span> <span class="pre">t,</span> <span class="pre">enableBlending</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return interpolation of trajectory for coordinates, velocities and accelerations at given time</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enableBlending</span></code>: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other, at rest at the end of each, to compare with the blended trajectory</p></li>
+</ul>
+</li>
 <li><p><strong>output</strong>: [s, v, a] as numpy arrays representing coordinates, velocities and accelerations</p></li>
 </ul>
 </section>
-<section id="class-function-evaluatecoordinate">
-<span id="sec-motion-trajectory-evaluatecoordinate"></span><h3>Class function: EvaluateCoordinate<a class="headerlink" href="#class-function-evaluatecoordinate" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L389"><code class="docutils literal notranslate"><span class="pre">EvaluateCoordinate(self,</span> <span class="pre">t,</span> <span class="pre">coordinate)</span></code></a></p>
+<section id="sec-motion-trajectory-evaluatecoordinate">
+<span id="class-function-evaluatecoordinate"></span><h3>Class function: EvaluateCoordinate<a class="headerlink" href="#sec-motion-trajectory-evaluatecoordinate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1115"><code class="docutils literal notranslate"><span class="pre">EvaluateCoordinate(self,</span> <span class="pre">t,</span> <span class="pre">coordinate,</span> <span class="pre">enableBlending</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return interpolation of trajectory for coordinate, including velocity and acceleration coordinate at given time</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">coordinate</span></code>: the index of the coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enableBlending</span></code>: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other</p></li>
+</ul>
+</li>
 <li><p><strong>output</strong>: [s, v, a] being scalar position, velocity and acceleration</p></li>
 <li><p><strong>notes</strong>: faster for single coordinate than Evaluate(…)</p></li>
 </ul>
 </section>
-<section id="class-function-iter">
-<span id="sec-motion-trajectory-iter"></span><h3>Class function: <strong>iter</strong><a class="headerlink" href="#class-function-iter" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L412"><code class="docutils literal notranslate"><span class="pre">__iter__(self)</span></code></a></p>
+<section id="sec-motion-trajectory-getblendings">
+<span id="class-function-getblendings"></span><h3>Class function: GetBlendings<a class="headerlink" href="#sec-motion-trajectory-getblendings" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1145"><code class="docutils literal notranslate"><span class="pre">GetBlendings(self,</span> <span class="pre">kinematicChain</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">numberOfSamples</span> <span class="pre">=</span> <span class="pre">101)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the blendings of the trajectory (#3274), one dict per profile with a blendTimeWithNext and a next profile: ‘profile’, its index; ‘startTime’ and ‘endTime’, the time in which the two profiles overlap; ‘viaCoordinates’, the end of the profile, which the blended trajectory passes near; ‘startDistance’, the distance (2-norm of the coordinates) from the via coordinates at which the blending starts; ‘minDistance’, the closest the blended trajectory comes to them; with a kinematicChain (Robot.GetKinematicChain()), also ‘viaToolPosition’, ‘toolStartDistance’ and ‘toolMinDistance’, the same for the position of the tool</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">kinematicChain</span></code>: an exudyn.cUtilities.KinematicChain of the robot, for the distances of the tool; None: the coordinates only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfSamples</span></code>: the number of times in each blending at which the distances are evaluated</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a list of dicts</p></li>
+</ul>
+</section>
+<section id="sec-motion-trajectory-iter">
+<span id="class-function-iter"></span><h3>Class function: <strong>iter</strong><a class="headerlink" href="#sec-motion-trajectory-iter" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1179"><code class="docutils literal notranslate"><span class="pre">__iter__(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: iterator allows to use for x in trajectory: … constructs</p></li>
 </ul>
 </section>
-<section id="class-function-getitem">
-<span id="sec-motion-trajectory-getitem"></span><h3>Class function: <strong>getitem</strong><a class="headerlink" href="#class-function-getitem" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L417"><code class="docutils literal notranslate"><span class="pre">__getitem__(self,</span> <span class="pre">key)</span></code></a></p>
+<section id="sec-motion-trajectory-getitem">
+<span id="class-function-getitem"></span><h3>Class function: <strong>getitem</strong><a class="headerlink" href="#sec-motion-trajectory-getitem" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1184"><code class="docutils literal notranslate"><span class="pre">__getitem__(self,</span> <span class="pre">key)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: access to profiles via operator [], allowing trajectory[0], etc.</p></li>
 </ul>
 </section>
-<section id="class-function-len">
-<span id="sec-motion-trajectory-len"></span><h3>Class function: <strong>len</strong><a class="headerlink" href="#class-function-len" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L422"><code class="docutils literal notranslate"><span class="pre">__len__(self)</span></code></a></p>
+<section id="sec-motion-trajectory-len">
+<span id="class-function-len"></span><h3>Class function: <strong>len</strong><a class="headerlink" href="#sec-motion-trajectory-len" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1189"><code class="docutils literal notranslate"><span class="pre">__len__(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: allow using len(trajectory)</p></li>
 </ul>
 </section>
-<section id="class-function-repr">
-<span id="sec-motion-trajectory-repr"></span><h3>Class function: <strong>repr</strong><a class="headerlink" href="#class-function-repr" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L428"><code class="docutils literal notranslate"><span class="pre">__repr__(self)</span></code></a></p>
+<section id="sec-motion-trajectory-repr">
+<span id="class-function-repr"></span><h3>Class function: <strong>repr</strong><a class="headerlink" href="#sec-motion-trajectory-repr" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1195"><code class="docutils literal notranslate"><span class="pre">__repr__(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: representation of Trajectory is given a list of profiles, allowing easy inspection of data</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/serialRobotTest.py"><code class="docutils literal notranslate"><span class="pre">serialRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">mecanumWheelRollingDiscTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 </section>
@@ -362,7 +562,7 @@ path planning and motion</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="robotics.mobile.html" class="btn btn-neutral float-left" title="Module: robotics.mobile" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="robotics.special.html" class="btn btn-neutral float-right" title="Module: robotics.special" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="robotics.navigation.html" class="btn btn-neutral float-right" title="Module: robotics.navigation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

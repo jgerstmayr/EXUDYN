@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: solver &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Module: solver &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,19 +16,19 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Module: utilities" href="utilities.html" />
+    <link rel="next" title="Module: symbolics.kinematics" href="symbolics.kinematics.html" />
     <link rel="prev" title="Module: signalProcessing" href="signalProcessing.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,28 +61,41 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Python Utility Functions</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
@@ -91,26 +104,29 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="robotics.future.html">Module: robotics.future</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: solver</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#function-solvererrormessage">Function: SolverErrorMessage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-solvestatic">Function: SolveStatic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-solvedynamic">Function: SolveDynamic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Function: _SolveDynamic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-solversuccess">Function: SolverSuccess</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-computelinearizedsystem">Function: ComputeLinearizedSystem</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-computeode2eigenvalues">Function: ComputeODE2Eigenvalues</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-computesystemdegreeoffreedom">Function: ComputeSystemDegreeOfFreedom</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-checksolverinfostatistics">Function: CheckSolverInfoStatistics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-solvererrormessage">Function: SolverErrorMessage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-solvestatic">Function: SolveStatic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-solvedynamic">Function: SolveDynamic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-solversuccess">Function: SolverSuccess</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-usesparselinearsolver">Function: UseSparseLinearSolver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-computelinearizedsystem">Function: ComputeLinearizedSystem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-computeode2eigenvalues">Function: ComputeODE2Eigenvalues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-computesystemdegreeoffreedom">Function: ComputeSystemDegreeOfFreedom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-checksolverinfostatistics">Function: CheckSolverInfoStatistics</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
 </ul>
 </li>
@@ -125,6 +141,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -142,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -150,7 +167,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Python Utility Functions</a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
       <li class="breadcrumb-item active">Module: solver</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/pythonUtilities/solver.md.txt" rel="nofollow"> View page source</a>
@@ -162,8 +179,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="module-solver">
-<span id="sec-module-solver"></span><h1>Module: solver<a class="headerlink" href="#module-solver" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-solver">
+<span id="module-solver"></span><h1>Module: solver<a class="headerlink" href="#sec-module-solver" title="Link to this heading"></a></h1>
 <p>The solver module provides interfaces to static, dynamic and eigenvalue solvers.
 Most of the solvers are implemented inside the C++ core.</p>
 <ul class="simple">
@@ -171,16 +188,16 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><strong>Date</strong>: 2020-12-02</p></li>
 <li><p><strong>Notes</strong>: Solver functions are included directly in exudyn and can be used with mbs.SolveStatic(…)</p></li>
 </ul>
-<section id="function-solvererrormessage">
-<span id="sec-solver-solvererrormessage"></span><h2>Function: SolverErrorMessage<a class="headerlink" href="#function-solvererrormessage" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L32"><code class="docutils literal notranslate"><span class="pre">SolverErrorMessage(solver,</span> <span class="pre">mbs,</span> <span class="pre">isStatic</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingObjects</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showCausingNodes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<section id="sec-solver-solvererrormessage">
+<span id="function-solvererrormessage"></span><h2>Function: SolverErrorMessage<a class="headerlink" href="#sec-solver-solvererrormessage" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L33"><code class="docutils literal notranslate"><span class="pre">SolverErrorMessage(solver,</span> <span class="pre">mbs,</span> <span class="pre">isStatic</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingObjects</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showCausingNodes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: (internal) helper function for unique error and helper messages</p></li>
 </ul>
 </section>
-<section id="function-solvestatic">
-<span id="sec-solver-solvestatic"></span><h2>Function: SolveStatic<a class="headerlink" href="#function-solvestatic" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L137"><code class="docutils literal notranslate"><span class="pre">SolveStatic(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">updateInitialValues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">storeSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingItems</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code></a></p>
+<section id="sec-solver-solvestatic">
+<span id="function-solvestatic"></span><h2>Function: SolveStatic<a class="headerlink" href="#sec-solver-solvestatic" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L156"><code class="docutils literal notranslate"><span class="pre">SolveStatic(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">updateInitialValues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">storeSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingItems</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: solves the static mbs problem using simulationSettings; see MainSolverStatic, <a class="reference internal" href="../structures/MainSolver.html#sec-mainsolverstatic"><span class="std std-ref">MainSolverStatic</span></a>, for further details of the static solver; this function is also available in exudyn (using exudyn.SolveStatic(…))</p></li>
 <li><p><strong>input</strong>:</p>
@@ -216,16 +233,16 @@ Most of the solvers are implemented inside the C++ core.</p>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"success ="</span><span class="p">,</span> <span class="n">success</span><span class="p">)</span>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"iterations = "</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'staticSolver'</span><span class="p">]</span><span class="o">.</span><span class="n">it</span><span class="p">)</span>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"pos="</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutputBody</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
-        <span class="n">variableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">))</span>
+        <span class="n">variableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">))</span>
 </pre></div>
 </div>
 <ul class="simple">
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.SolveStatic(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-solvestatic"><span class="std std-ref">Function: SolveStatic</span></a></p></li>
 </ul>
 </section>
-<section id="function-solvedynamic">
-<span id="sec-solver-solvedynamic"></span><h2>Function: SolveDynamic<a class="headerlink" href="#function-solvedynamic" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L216"><code class="docutils literal notranslate"><span class="pre">SolveDynamic(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">updateInitialValues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">storeSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingItems</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code></a></p>
+<section id="sec-solver-solvedynamic">
+<span id="function-solvedynamic"></span><h2>Function: SolveDynamic<a class="headerlink" href="#sec-solver-solvedynamic" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L230"><code class="docutils literal notranslate"><span class="pre">SolveDynamic(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">updateInitialValues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">storeSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showHints</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">showCausingItems</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">index2CheckConstraints</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, <a class="reference internal" href="../structures/MainSolver.html#sec-mainsolverimplicitsecondorder"><span class="std std-ref">MainSolverImplicitSecondOrder</span></a>, for further details of the dynamic solver; this function is also available in exudyn (using exudyn.SolveDynamic(…))</p></li>
 <li><p><strong>input</strong>:</p>
@@ -238,6 +255,7 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">showHints</span></code>: show additional hints, if solver fails</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">showCausingItems</span></code>: if linear solver fails, this option helps to identify objects, etc. which are related to a singularity in the linearized system matrix</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">autoAssemble</span></code>: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">index2CheckConstraints</span></code>: if True, the solver TrapezoidalIndex2, whose velocity-level (index 2) constraints let the positions drift, checks the drift of the position-level constraints during this run, as timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance (#565)</p></li>
 </ul>
 </li>
 <li><p><strong>output</strong>: (type: bool) returns True, if successful, False if fails; if storeSolver = True, mbs.sys contains dynamicSolver, which allows to investigate solver problems (see <a class="reference internal" href="../structures/CSolverStructures.html#sec-solversubstructures"><span class="std std-ref">Solver substructures</span></a> and the items described in <a class="reference internal" href="../structures/MainSolver.html#sec-mainsolverimplicitsecondorder"><span class="std std-ref">MainSolverImplicitSecondOrder</span></a>)</p></li>
@@ -263,23 +281,16 @@ Most of the solvers are implemented inside the C++ core.</p>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"success ="</span><span class="p">,</span> <span class="n">success</span><span class="p">)</span>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"iterations = "</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'dynamicSolver'</span><span class="p">]</span><span class="o">.</span><span class="n">it</span><span class="p">)</span>
   <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s2">"pos="</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutputBody</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
-        <span class="n">variableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">))</span>
+        <span class="n">variableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">))</span>
 </pre></div>
 </div>
 <ul class="simple">
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.SolveDynamic(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-solvedynamic"><span class="std std-ref">Function: SolveDynamic</span></a></p></li>
 </ul>
 </section>
-<section id="id1">
-<span id="id2"></span><h2>Function: _SolveDynamic<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L276"><code class="docutils literal notranslate"><span class="pre">_SolveDynamic(mbs,</span> <span class="pre">simulationSettings,</span> <span class="pre">solverType,</span> <span class="pre">updateInitialValues,</span> <span class="pre">storeSolver,</span> <span class="pre">showHints,</span> <span class="pre">showCausingItems,</span> <span class="pre">autoAssemble)</span></code></a></p>
-<ul class="simple">
-<li><p><strong>function description</strong>: SolveDynamic with the solver type decided and set in the settings</p></li>
-</ul>
-</section>
-<section id="function-solversuccess">
-<span id="sec-solver-solversuccess"></span><h2>Function: SolverSuccess<a class="headerlink" href="#function-solversuccess" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L367"><code class="docutils literal notranslate"><span class="pre">SolverSuccess(solverStructure)</span></code></a></p>
+<section id="sec-solver-solversuccess">
+<span id="function-solversuccess"></span><h2>Function: SolverSuccess<a class="headerlink" href="#sec-solver-solversuccess" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L387"><code class="docutils literal notranslate"><span class="pre">SolverSuccess(solverStructure)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return success (True/False) and error message of solver after SolveSteps(…), SolveSystem(…), SolveDynamic(…) or SolveStatic(…) have been called. May also be set if other higher level functions called e.g. SolveSystem(…)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -304,9 +315,16 @@ Most of the solvers are implemented inside the C++ core.</p>
 </pre></div>
 </div>
 </section>
-<section id="function-computelinearizedsystem">
-<span id="sec-solver-computelinearizedsystem"></span><h2>Function: ComputeLinearizedSystem<a class="headerlink" href="#function-computelinearizedsystem" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L410"><code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">projectIntoConstraintNullspace</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">singularValuesTolerance</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">returnConstraintJacobian</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">returnConstraintNullspace</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
+<section id="sec-solver-usesparselinearsolver">
+<span id="function-usesparselinearsolver"></span><h2>Function: UseSparseLinearSolver<a class="headerlink" href="#sec-solver-usesparselinearsolver" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L429"><code class="docutils literal notranslate"><span class="pre">UseSparseLinearSolver(simulationSettings,</span> <span class="pre">sparse)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: with sparse, set simulationSettings.linearSolver.solverType to EigenSparse, so that the solver computes sparse system matrices (#1529); returns the type before, which the caller restores</p></li>
+</ul>
+</section>
+<section id="sec-solver-computelinearizedsystem">
+<span id="function-computelinearizedsystem"></span><h2>Function: ComputeLinearizedSystem<a class="headerlink" href="#sec-solver-computelinearizedsystem" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L438"><code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">projectIntoConstraintNullspace</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">singularValuesTolerance</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">returnConstraintJacobian</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">returnConstraintNullspace</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">useSparseMatrices</span> <span class="pre">=</span> <span class="pre">False)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems</p></li>
 <li><p><strong>input</strong>:</p>
@@ -318,9 +336,10 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">returnConstraintJacobian</span></code>: if True, the returned list contains [M, K, D, C, N] where C is the constraint jacobian and N is the nullspace matrix (may be empty)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">returnConstraintNullspace</span></code>: if True, the returned list contains [M, K, D, C, N] where C is the constraint jacobian (may be empty) and N is the nullspace matrix</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">autoAssemble</span></code>: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseMatrices</span></code>: if True, the matrices are computed with the sparse solver and returned as scipy.sparse.csr_matrix, without dense matrices on the way - for large systems; needs scipy; not together with projectIntoConstraintNullspace or returnConstraintNullspace, which need a dense singular value decomposition</p></li>
 </ul>
 </li>
-<li><p><strong>output</strong>: (type: [ArrayLike, ArrayLike, ArrayLike]) [M, K, D]; list containing numpy mass matrix M, stiffness matrix K and damping matrix D; for constraints, see options with arguments above, return values may change to [M, K, D, C, N]</p></li>
+<li><p><strong>output</strong>: (type: [ArrayLike, ArrayLike, ArrayLike]) [M, K, D]; list containing numpy mass matrix M, stiffness matrix K and damping matrix D (scipy.sparse.csr_matrix with useSparseMatrices=True); for constraints, see options with arguments above, return values may change to [M, K, D, C, N]</p></li>
 <li><p><strong>notes</strong>: consider paper of Agundez, Vallejo, Freire, Mikkola, “The dependent coordinates in the linearization of constrained multibody systems: Handling and elimination”, https://www.sciencedirect.com/science/article/pii/S0020740324000791</p></li>
 </ul>
 <p><em>example</em>:</p>
@@ -352,16 +371,16 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.ComputeLinearizedSystem(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-computelinearizedsystem"><span class="std std-ref">Function: ComputeLinearizedSystem</span></a></p></li>
 </ul>
 </section>
-<section id="function-computeode2eigenvalues">
-<span id="sec-solver-computeode2eigenvalues"></span><h2>Function: ComputeODE2Eigenvalues<a class="headerlink" href="#function-computeode2eigenvalues" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L544"><code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">numberOfEigenvalues</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">constrainedCoordinates</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">convert2Frequencies</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useAbsoluteValues</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">computeComplexEigenvalues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ignoreAlgebraicEquations</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">singularValuesTolerance</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
+<section id="sec-solver-computeode2eigenvalues">
+<span id="function-computeode2eigenvalues"></span><h2>Function: ComputeODE2Eigenvalues<a class="headerlink" href="#sec-solver-computeode2eigenvalues" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L579"><code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">numberOfEigenvalues</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">constrainedCoordinates</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">convert2Frequencies</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useAbsoluteValues</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">computeComplexEigenvalues</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ignoreAlgebraicEquations</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">singularValuesTolerance</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see <a class="reference internal" href="../cInterface/SystemData.html#sec-mbs-systemdata"><span class="std std-ref">SystemData</span></a>); note that mass and stiffness matrices are computed in dense mode so far, while eigenvalues are computed according to useSparseSolver.</p></li>
+<li><p><strong>function description</strong>: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see <a class="reference internal" href="../cInterface/SystemData.html#sec-mbs-systemdata"><span class="std std-ref">SystemData</span></a>); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense).</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem containing the assembled system</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: specific simulation settings used for computation of jacobian (e.g., sparse mode in static solver enables sparse computation)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: if False (only for small systems), all eigenvalues are computed in dense mode (slow for large systems!); if True, only the numberOfEigenvalues are computed (numberOfEigenvalues must be set!); Currently, the matrices are exported only in DENSE MODE from mbs, which means that intermediate matrices may become huge for more than 5000 coordinates! NOTE that the sparsesolver accuracy is much less than the dense solver</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: if False (only for small systems), all eigenvalues are computed in dense mode (slow for large systems!); if True, only the numberOfEigenvalues are computed (numberOfEigenvalues must be set!), and mass and stiffness matrices are computed with the sparse solver and exported as scipy sparse matrices, without dense matrices on the way; NOTE that the sparsesolver accuracy is much less than the dense solver</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">numberOfEigenvalues</span></code>: number of eigenvalues and eivenvectors to be computed; if numberOfEigenvalues==0, all eigenvalues will be computed (may be impossible for larger or sparse problems!)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">constrainedCoordinates</span></code>: if this list is non-empty (and there are no algebraic equations or ignoreAlgebraicEquations=True), the integer indices represent constrained coordinates of the system, which are fixed during eigenvalue/vector computation; according rows/columns of mass and stiffness matrices are erased; in this case, algebraic equations of the system are ignored</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">convert2Frequencies</span></code>: if True, the square root is computed for eigenvalues, they are converted into frequencies (Hz), and the output is [eigenFrequencies, eigenVectors]</p></li>
@@ -413,9 +432,9 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.ComputeODE2Eigenvalues(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-computeode2eigenvalues"><span class="std std-ref">Function: ComputeODE2Eigenvalues</span></a></p></li>
 </ul>
 </section>
-<section id="function-computesystemdegreeoffreedom">
-<span id="sec-solver-computesystemdegreeoffreedom"></span><h2>Function: ComputeSystemDegreeOfFreedom<a class="headerlink" href="#function-computesystemdegreeoffreedom" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L790"><code class="docutils literal notranslate"><span class="pre">ComputeSystemDegreeOfFreedom(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">threshold</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useSVD</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">dict</span></code></a></p>
+<section id="sec-solver-computesystemdegreeoffreedom">
+<span id="function-computesystemdegreeoffreedom"></span><h2>Function: ComputeSystemDegreeOfFreedom<a class="headerlink" href="#sec-solver-computesystemdegreeoffreedom" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L836"><code class="docutils literal notranslate"><span class="pre">ComputeSystemDegreeOfFreedom(mbs,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">threshold</span> <span class="pre">=</span> <span class="pre">1e-12,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useSVD</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">autoAssemble</span> <span class="pre">=</span> <span class="pre">True)</span> <span class="pre">-&gt;</span> <span class="pre">dict</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute system DOF numerically, considering Grübler-Kutzbach formula as well as redundant constraints; uses numpy matrix rank or singular value decomposition of scipy (useSVD=True)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -459,9 +478,9 @@ Most of the solvers are implemented inside the C++ core.</p>
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.ComputeSystemDegreeOfFreedom(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-computesystemdegreeoffreedom"><span class="std std-ref">Function: ComputeSystemDegreeOfFreedom</span></a></p></li>
 </ul>
 </section>
-<section id="function-checksolverinfostatistics">
-<span id="sec-solver-checksolverinfostatistics"></span><h2>Function: CheckSolverInfoStatistics<a class="headerlink" href="#function-checksolverinfostatistics" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L920"><code class="docutils literal notranslate"><span class="pre">CheckSolverInfoStatistics(solverName,</span> <span class="pre">infoStat,</span> <span class="pre">numberOfEvaluations)</span></code></a></p>
+<section id="sec-solver-checksolverinfostatistics">
+<span id="function-checksolverinfostatistics"></span><h2>Function: CheckSolverInfoStatistics<a class="headerlink" href="#sec-solver-checksolverinfostatistics" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L966"><code class="docutils literal notranslate"><span class="pre">CheckSolverInfoStatistics(solverName,</span> <span class="pre">infoStat,</span> <span class="pre">numberOfEvaluations)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: helper function for solvers to check e.g. if high number of memory allocations happened during simulation This can happen, if large amount of sensors are attached and output is written in every time step</p></li>
 <li><p><strong>input</strong>: stat=exudyn.special.InfoStat() from previous step, numberOfEvaluations is a counter which is proportional to number of RHS evaluations in method</p></li>
@@ -474,7 +493,7 @@ Most of the solvers are implemented inside the C++ core.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="signalProcessing.html" class="btn btn-neutral float-left" title="Module: signalProcessing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="utilities.html" class="btn btn-neutral float-right" title="Module: utilities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="symbolics.kinematics.html" class="btn btn-neutral float-right" title="Module: symbolics.kinematics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

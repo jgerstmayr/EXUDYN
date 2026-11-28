@@ -64,11 +64,11 @@ exu.demos.Demo1(showAll=False)
 ```
 
 ```text
-1.12.284.dev1; Python3.13.15; Windows x86_64 FLOAT64
+1.13.59.dev1; Python3.13.15; Windows x86_64 PORTABLEMATH FLOAT64
 +++++++++++++++++++++++++++++++
-EXUDYN V1.12.284.dev1 solver: implicit second order time integration
+EXUDYN V1.13.59.dev1 solver: implicit second order time integration
 STEP100, t = 1s, timeToGo = 0s, Nit/step = 1
-Solver terminated successfully after 0.0003146 seconds.
+Solver terminated successfully after 0.0003141 seconds.
 ```
 
 Understanding the usage of functions for python object `SystemContainer` of the module `exudyn`, the following examples might help:
@@ -126,6 +126,13 @@ There are only a few very important cases where data is referenced in Exudyn , t
 `MainSystem`,
 `VisualizationSettings`, and
 `SimulationSettings` which are always references to internal C++ classes.
+The state vectors of a system are copied by default, and referenced on request:
+`mbs.systemData.GetSystemStateDict(reference=True)` gives numpy arrays that are the vectors `ODE2Coords`,
+`ODE2Coords_t`, `ODE2Coords_tt`, `ODE1Coords`, `ODE1Coords_t`, `AECoords` and `dataCoords` of the system, read and
+written in place (`d['ODE2Coords'][:] = q`), and `mbs.systemData.GetODE2Coordinates(copy=False)` the ODE2 coordinates;
+such an array is valid only until the system is assembled again, which may allocate the vectors anew, a write into it
+is not checked, and the time is not among them (`SetTime`). A loop that writes a state in every step this way saves the conversion of `SetODE2Coordinates`, which
+costs about 18 microseconds for 300 coordinates against below one microsecond.
 The following code snippets and comments should explain this behavior:
 
 ```python
@@ -151,6 +158,19 @@ del mbsCopy                        #the name is gone; the copy lives as long as 
 del SC                             #references to SystemContainer deleted; the copy goes as well
 #at this point, mbs and SC are not available any more (data will be cleaned up by Python)
 ```
+
+In short; a function or member marked `returns a reference` in the following sections is one:
+
+| what | gives |
+|---|---|
+| `SC.AddSystem()`, `SC.GetSystem(i)` | a reference to the MainSystem that `SC` holds |
+| `mbs.systemData`, `SC.visualizationSettings`, `SC.renderer` | a reference |
+| a sub-structure, e.g. `simulationSettings.timeIntegration` | a reference into the settings |
+| `s2 = simulationSettings` | a reference, as every assignment in Python |
+| `copy.copy(simulationSettings)`, `copy.deepcopy(...)` | a copy |
+| `mbs.GetObject(i)`, `mbs.GetNode(i)`, ... and every other dictionary | a copy: change an item with `mbs.SetObjectParameter(...)` |
+| `mbs.systemData.GetODE2Coordinates()`, `mbs.GetSensorStoredData(...)`, ... | a copy of the values |
+| an item given to `mbs.AddObject(...)`, `mbs.AddNode(...)`, ... | copied into the system: changing it later changes nothing |
 
 (sec-cinterface-exceptions)=
 ### Exceptions and Error Messages

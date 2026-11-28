@@ -11,4 +11,5 @@ ObjectGenericODE2
 ObjectKinematicTree
 ObjectFFRF
 ObjectFFRFreducedOrder
+ObjectSolidFEM
 ```

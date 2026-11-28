@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: interactive &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Module: interactive &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,20 +16,20 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Module: kinematicTree" href="kinematicTree.html" />
-    <link rel="prev" title="Module: misc.settingsUtilities" href="misc.settingsUtilities.html" /> 
+    <link rel="prev" title="Module: symbolics.utilities" href="symbolics.utilities.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,37 +61,52 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Python Utility Functions</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: interactive</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#function-configuredialogcolumns">Function: ConfigureDialogColumns</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-animatemodes">Function: AnimateModes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-solutionviewer">Function: SolutionViewer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-showimage">Function: ShowImage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-convertimages2video">Function: ConvertImages2Video</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-interactiveimages2video">Function: InteractiveImages2Video</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#class-interactivedialog-in-module-interactive">CLASS InteractiveDialog (in module interactive)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-configuredialogcolumns">Function: ConfigureDialogColumns</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-animatemodes">Function: AnimateModes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-solutionviewer">Function: SolutionViewer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-showimage">Function: ShowImage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-convertimages2video">Function: ConvertImages2Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-exportedimageslocation">Function: ExportedImagesLocation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-interactive-interactiveimages2video">Function: InteractiveImages2Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-interactive-class-windowcontrols">CLASS WindowControls (in module interactive)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-interactive-class-interactivedialog">CLASS InteractiveDialog (in module interactive)</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
@@ -100,15 +115,18 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="robotics.future.html">Module: robotics.future</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
 </ul>
 </li>
@@ -123,6 +141,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -140,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,7 +167,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Python Utility Functions</a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
       <li class="breadcrumb-item active">Module: interactive</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/pythonUtilities/interactive.md.txt" rel="nofollow"> View page source</a>
@@ -160,23 +179,23 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="module-interactive">
-<span id="sec-module-interactive"></span><h1>Module: interactive<a class="headerlink" href="#module-interactive" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-interactive">
+<span id="module-interactive"></span><h1>Module: interactive<a class="headerlink" href="#sec-module-interactive" title="Link to this heading"></a></h1>
 <p>Utilities for interactive simulation and results monitoring; NOTE: does not work on MacOS!</p>
 <ul class="simple">
 <li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
 <li><p><strong>Date</strong>: 2021-01-17 (created)</p></li>
 </ul>
-<section id="function-configuredialogcolumns">
-<span id="sec-interactive-configuredialogcolumns"></span><h2>Function: ConfigureDialogColumns<a class="headerlink" href="#function-configuredialogcolumns" title="Link to this heading"></a></h2>
+<section id="sec-interactive-configuredialogcolumns">
+<span id="function-configuredialogcolumns"></span><h2>Function: ConfigureDialogColumns<a class="headerlink" href="#sec-interactive-configuredialogcolumns" title="Link to this heading"></a></h2>
 <p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L43"><code class="docutils literal notranslate"><span class="pre">ConfigureDialogColumns(tkWindow)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: give the columns of a dialog’s grid their weights and minimum widths; returns the number of columns</p></li>
 </ul>
 </section>
-<section id="function-animatemodes">
-<span id="sec-interactive-animatemodes"></span><h2>Function: AnimateModes<a class="headerlink" href="#function-animatemodes" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L682"><code class="docutils literal notranslate"><span class="pre">AnimateModes(systemContainer,</span> <span class="pre">mainSystem,</span> <span class="pre">nodeNumber,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">stepsPerPeriod</span> <span class="pre">=</span> <span class="pre">30,</span> <span class="pre">showTime</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">renderWindowText</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">runMode</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">scaleAmplitude</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">systemEigenVectors</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-animatemodes">
+<span id="function-animatemodes"></span><h2>Function: AnimateModes<a class="headerlink" href="#sec-interactive-animatemodes" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L810"><code class="docutils literal notranslate"><span class="pre">AnimateModes(systemContainer,</span> <span class="pre">mainSystem,</span> <span class="pre">nodeNumber,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">stepsPerPeriod</span> <span class="pre">=</span> <span class="pre">30,</span> <span class="pre">showTime</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">renderWindowText</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">runMode</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">scaleAmplitude</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">systemEigenVectors</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: animate modes of ObjectFFRFreducedOrder, of nodal coordinates (changes periodically one nodal coordinate) or of a list of system modes provided as list of lists; for creating snapshots, press ‘Static’ and ‘Record frames’ and press ‘Run’ to save one figure in the image subfolder; for creating animations for one mode, use the same procedure but use ‘One Cycle’. Modes may be inverted by pressing according ‘+’ and ‘-’ buttons next to Amplitude.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -200,17 +219,17 @@
 <li><p><strong>output</strong>: opens interactive dialog with further settings</p></li>
 <li><p><strong>notes</strong>: Uses class InteractiveDialog in the background, which can be used to adjust animation creation. If meshes are large, animation artifacts may appear, which are resolved by using a larger update period. Press ‘Run’ to start animation; Chose ‘Mode shape’, according component for contour plot; to record one cycle for animation, choose ‘One cycle’, run once to get the according range in the contour plot, press ‘Record frames’ and press ‘Run’, now images can be found in subfolder ‘images’ (for further info on animation creation see <a class="reference internal" href="../../manual/GUI.html#sec-overview-basics-animations"><span class="std std-ref">Storing images and generating animations</span></a>); now deactivate ‘Record frames’ by pressing ‘Off’ and chose another mode</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateTests.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderShowModes.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderShowModes.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSchwabPlateTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderShowModes.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderShowModes.py</span></code></a> (TM), …</p>
 </section>
-<section id="function-solutionviewer">
-<span id="sec-interactive-solutionviewer"></span><h2>Function: SolutionViewer<a class="headerlink" href="#function-solutionviewer" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L882"><code class="docutils literal notranslate"><span class="pre">SolutionViewer(mainSystem,</span> <span class="pre">solution</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rowIncrement</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">timeout</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">runMode</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">windowSize</span> <span class="pre">=</span> <span class="pre">None)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></a></p>
+<section id="sec-interactive-solutionviewer">
+<span id="function-solutionviewer"></span><h2>Function: SolutionViewer<a class="headerlink" href="#sec-interactive-solutionviewer" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1010"><code class="docutils literal notranslate"><span class="pre">SolutionViewer(mainSystem,</span> <span class="pre">solution</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rowIncrement</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">timeout</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">runMode</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">windowSize</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">callPreStepUserFunction</span> <span class="pre">=</span> <span class="pre">False)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: open interactive dialog and visulation (animate) solution loaded with LoadSolutionFile(…); Change slider ‘Increment’ to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or ‘Static’ (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)</p></li>
+<li><p><strong>function description</strong>: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(…); Change slider ‘Increment’ to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or ‘Static’ (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mainSystem</span></code>: the system used for visualization of solution (solution is loaded into visualization state of that system)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">solution</span></code>: solution dictionary previously loaded with exudyn.utilities.LoadSolutionFile(…); will be played from first to last row; if solution==None, it tries to load the file coordinatesSolutionFileName as stored in mbs.sys[‘simulationSettings’], which are the simulationSettings of the previous simulation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solution</span></code>: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(…); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rowIncrement</span></code>: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code>: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">runOnStart</span></code>: immediately go into ‘Run’ mode</p></li>
@@ -219,15 +238,16 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">title</span></code>: if empty, it uses default; otherwise define specific title</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">checkRenderEngineStopFlag</span></code>: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">windowSize</span></code>: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">callPreStepUserFunction</span></code>: if True, the PreStepUserFunction of mainSystem is called with the time of each shown solution step before it is drawn; it may move graphics or set prescribed values (e.g. the reference position of a ground object), as it does in the simulation</p></li>
 </ul>
 </li>
-<li><p><strong>output</strong>: (type: None) updates current visualization state, renders the scene continuously (after pressing button ‘Run’)</p></li>
+<li><p><strong>output</strong>: (type: None) updates current visualization state, renders the scene continuously (after pressing button ‘Run’); the space key starts in ‘Continuous run’ and stops in ‘Static’</p></li>
 </ul>
 <p><em>example</em>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#HERE, mbs must contain same model as solution stored in solution/coordinatesSolution.txt</span>
-  <span class="c1">#adjust autoFitScence, otherwise it may lead to unwanted fit to scene</span>
-  <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">autoFitScene</span> <span class="o">=</span> <span class="kc">False</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.interactive</span><span class="w"> </span><span class="kn">import</span> <span class="nf">SolutionViewer</span> <span class="c1">#import function</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True</span>
+  <span class="c1">#or written to its solution file</span>
+  <span class="n">mbs</span><span class="o">.</span><span class="nf">SolutionViewer</span><span class="p">()</span>
+  <span class="c1">#a solution file of the same model</span>
   <span class="n">sol</span> <span class="o">=</span> <span class="nf">LoadSolutionFile</span><span class="p">(</span><span class="s1">'solution/coordinatesSolution.txt'</span><span class="p">)</span> <span class="c1">#the default solution file</span>
   <span class="n">mbs</span><span class="o">.</span><span class="nf">SolutionViewer</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span> <span class="c1">#call via MainSystem</span>
 </pre></div>
@@ -236,9 +256,9 @@
 <li><p><strong>NOTE</strong>: this function is directly available in MainSystem (mbs); it should be directly called as mbs.SolutionViewer(…). For description of the interface, see the MainSystem Python extensions, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-solutionviewer"><span class="std std-ref">Function: SolutionViewer</span></a></p></li>
 </ul>
 </section>
-<section id="function-showimage">
-<span id="sec-interactive-showimage"></span><h2>Function: ShowImage<a class="headerlink" href="#function-showimage" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1063"><code class="docutils literal notranslate"><span class="pre">ShowImage(systemContainer,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">[800,</span> <span class="pre">600],</span> <span class="pre">modelRotation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">zoomAll</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">show</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<section id="sec-interactive-showimage">
+<span id="function-showimage"></span><h2>Function: ShowImage<a class="headerlink" href="#sec-interactive-showimage" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1202"><code class="docutils literal notranslate"><span class="pre">ShowImage(systemContainer,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">[800,</span> <span class="pre">600],</span> <span class="pre">modelRotation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">zoomAll</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">show</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the current scene as an image, rendered by the raytracer without a window, and shown with matplotlib; made for notebooks, where no render window opens, and for documentation images</p></li>
 <li><p><strong>input</strong>:</p>
@@ -259,9 +279,9 @@
 </pre></div>
 </div>
 </section>
-<section id="function-convertimages2video">
-<span id="sec-interactive-convertimages2video"></span><h2>Function: ConvertImages2Video<a class="headerlink" href="#function-convertimages2video" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1116"><code class="docutils literal notranslate"><span class="pre">ConvertImages2Video(workingDir</span> <span class="pre">=</span> <span class="pre">'images',</span> <span class="pre">inputPattern</span> <span class="pre">=</span> <span class="pre">'frame%05d.png',</span> <span class="pre">outputFile</span> <span class="pre">=</span> <span class="pre">'animation.mp4',</span> <span class="pre">inputFrameRate</span> <span class="pre">=</span> <span class="pre">25,</span> <span class="pre">outputFrameRate</span> <span class="pre">=</span> <span class="pre">25,</span> <span class="pre">compressionCRF</span> <span class="pre">=</span> <span class="pre">28,</span> <span class="pre">startNumber</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">totalFrames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">videoCodec</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-convertimages2video">
+<span id="function-convertimages2video"></span><h2>Function: ConvertImages2Video<a class="headerlink" href="#sec-interactive-convertimages2video" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1255"><code class="docutils literal notranslate"><span class="pre">ConvertImages2Video(workingDir</span> <span class="pre">=</span> <span class="pre">'images',</span> <span class="pre">inputPattern</span> <span class="pre">=</span> <span class="pre">'frame%05d.png',</span> <span class="pre">outputFile</span> <span class="pre">=</span> <span class="pre">'animation.mp4',</span> <span class="pre">inputFrameRate</span> <span class="pre">=</span> <span class="pre">25,</span> <span class="pre">outputFrameRate</span> <span class="pre">=</span> <span class="pre">25,</span> <span class="pre">compressionCRF</span> <span class="pre">=</span> <span class="pre">28,</span> <span class="pre">startNumber</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">totalFrames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">videoCodec</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: function to call ffmpeg in the background and convert images to video; requires the program ffmpeg and the package ffmpeg-python (“conda install ffmpeg”, “pip install ffmpeg-python”)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -277,7 +297,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">videoCodec</span></code>: the ffmpeg encoder, e.g. ‘libx264’; None: libx264, and if that ffmpeg has no libx264 (as the one of conda-forge on macOS), h264_videotoolbox on macOS and mpeg4 on the other platforms; compressionCRF applies to libx264 only</p></li>
 </ul>
 </li>
-<li><p><strong>output</strong>: None; writes animation when finished</p></li>
+<li><p><strong>output</strong>: the path of the video written; raises FileNotFoundError if the first image, inputPattern with startNumber in workingDir, does not exist, and RuntimeError with the last line of the message of ffmpeg if it fails</p></li>
 </ul>
 <p><em>example</em>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#after successful simulation, call:</span>
@@ -286,16 +306,129 @@
   <span class="nf">ConvertImages2Video</span><span class="p">(</span><span class="n">workingDir</span><span class="o">=</span><span class="s1">'images'</span><span class="p">,</span> <span class="n">outputFile</span><span class="o">=</span><span class="s1">'test.mp4'</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/imagesToVideoTest.py"><code class="docutils literal notranslate"><span class="pre">imagesToVideoTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-interactiveimages2video">
-<span id="sec-interactive-interactiveimages2video"></span><h2>Function: InteractiveImages2Video<a class="headerlink" href="#function-interactiveimages2video" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1194"><code class="docutils literal notranslate"><span class="pre">InteractiveImages2Video(closeAfterCreation</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">11)</span></code></a></p>
+<section id="sec-interactive-exportedimageslocation">
+<span id="function-exportedimageslocation"></span><h2>Function: ExportedImagesLocation<a class="headerlink" href="#sec-interactive-exportedimageslocation" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1343"><code class="docutils literal notranslate"><span class="pre">ExportedImagesLocation(visualizationSettings)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the directory and the file pattern of the images the renderer writes with the export settings, as ConvertImages2Video takes them</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code>: SC.visualizationSettings; exportImages.saveImageFileName and saveImageFormat are read</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [workingDir, inputPattern]: the directory, with exudyn.config.outputDirectory as the renderer writes there, and the pattern such as ‘frame%05d.png’</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">workingDir</span><span class="p">,</span> <span class="n">inputPattern</span> <span class="o">=</span> <span class="nf">ExportedImagesLocation</span><span class="p">(</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="p">)</span>
+  <span class="nf">ConvertImages2Video</span><span class="p">(</span><span class="n">workingDir</span><span class="o">=</span><span class="n">workingDir</span><span class="p">,</span> <span class="n">inputPattern</span><span class="o">=</span><span class="n">inputPattern</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/imagesToVideoTest.py"><code class="docutils literal notranslate"><span class="pre">imagesToVideoTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-interactive-interactiveimages2video">
+<span id="function-interactiveimages2video"></span><h2>Function: InteractiveImages2Video<a class="headerlink" href="#sec-interactive-interactiveimages2video" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1366"><code class="docutils literal notranslate"><span class="pre">InteractiveImages2Video(closeAfterCreation</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">11,</span> <span class="pre">workingDir</span> <span class="pre">=</span> <span class="pre">'images',</span> <span class="pre">inputPattern</span> <span class="pre">=</span> <span class="pre">'frame%05d.png')</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: interactive dialog to convert generated images to videos using ffmpeg library; see also ConvertImages2Video() for meaning of values; requires ffmpeg-python to be installed</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">closeAfterCreation</span></code>: True: the dialog closes after the video is written</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fontSize</span></code>: the size of the font of the dialog</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">workingDir</span></code>: the directory of the images shown first, as an absolute path; the SolutionViewer gives the one of exportImages.saveImageFileName, see ExportedImagesLocation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inputPattern</span></code>: the pattern of the images shown first</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: None; the dialog writes the video</p></li>
 </ul>
 </section>
-<section id="class-interactivedialog-in-module-interactive">
-<span id="sec-module-interactive-class-interactivedialog"></span><h2>CLASS InteractiveDialog (in module interactive)<a class="headerlink" href="#class-interactivedialog-in-module-interactive" title="Link to this heading"></a></h2>
+<section id="sec-module-interactive-class-windowcontrols">
+<span id="class-windowcontrols-in-module-interactive"></span><h2>CLASS WindowControls (in module interactive)<a class="headerlink" href="#sec-module-interactive-class-windowcontrols" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: The buttons and sliders of the render window, each with its own Python function (#3400): the class sets the one user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with its state - 0 or 1 for a button, the value of a slider. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An element without a location is placed in a column at the left side of the window, one below the other, starting below the texts which the renderer writes at the top left corner (#3402).</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">systemContainer</span></code>: the SystemContainer whose render window shows the elements</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">columnWidth</span></code>: the width of the column of the elements without location, relative to the window width</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rowHeight</span></code>: the height of each of them, relative to the window height</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">top</span></code>: the upper edge of the column, relative to the window height from its top</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">controls</span> <span class="o">=</span> <span class="nc">WindowControls</span><span class="p">(</span><span class="n">SC</span><span class="p">)</span>
+  <span class="n">controls</span><span class="o">.</span><span class="nf">Button</span><span class="p">(</span><span class="s1">'reset'</span><span class="p">,</span> <span class="n">function</span><span class="o">=</span><span class="k">lambda</span> <span class="n">state</span><span class="p">:</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">SetODE2Coordinates</span><span class="p">(</span><span class="nf">q0</span><span class="p">))</span>
+  <span class="n">controls</span><span class="o">.</span><span class="nf">Slider</span><span class="p">(</span><span class="s1">'stiffness'</span><span class="p">,</span> <span class="n">minMax</span><span class="o">=</span><span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">],</span> <span class="n">value</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">function</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">SetObjectParameter</span><span class="p">(</span><span class="n">oSpring</span><span class="p">,</span> <span class="s1">'stiffness'</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+</pre></div>
+</div>
+<section id="sec-interactive-windowcontrols-button">
+<span id="class-function-button"></span><h3>Class function: Button<a class="headerlink" href="#sec-interactive-windowcontrols-button" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L111"><code class="docutils literal notranslate"><span class="pre">Button(self,</span> <span class="pre">text,</span> <span class="pre">location</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">function</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">toggle</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">state</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">**kwargs)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: Add a button (SC.renderer.AddButton; fontSize, color, backgroundColor and view as keyword arguments as there); function(state) is called when it is released: with 1 for a push button, with the new state 0 or 1 for a toggle button</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">text</span></code>: the label of the button</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">location</span></code>: [[x0, y0], [x1, y1]] relative to the window, from its top left corner; None: the next row of the column</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">function</span></code>: function(state), or None</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">toggle</span></code>: True: the button switches between 0 and 1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">state</span></code>: the initial state of a toggle button</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ID of the button</p></li>
+</ul>
+</section>
+<section id="sec-interactive-windowcontrols-slider">
+<span id="class-function-slider"></span><h3>Class function: Slider<a class="headerlink" href="#sec-interactive-windowcontrols-slider" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L130"><code class="docutils literal notranslate"><span class="pre">Slider(self,</span> <span class="pre">text,</span> <span class="pre">location</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">function</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">minMax</span> <span class="pre">=</span> <span class="pre">[0.,</span> <span class="pre">1.],</span> <span class="pre">value</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">format,</span> <span class="pre">**kwargs)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: Add a slider (SC.renderer.AddSlider; fontSize, color, backgroundColor and view as keyword arguments as there); function(value) is called with each new value</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">text</span></code>: the label of the slider, before its value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">location</span></code>: [[x0, y0], [x1, y1]] relative to the window, from its top left corner; None: the next row of the column</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">function</span></code>: function(value), or None</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minMax</span></code>: [min, max], the range of the value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: the initial value; None: min</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>: the value in the label, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ID of the slider</p></li>
+</ul>
+</section>
+<section id="sec-interactive-windowcontrols-state">
+<span id="class-function-state"></span><h3>Class function: State<a class="headerlink" href="#sec-interactive-windowcontrols-state" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L150"><code class="docutils literal notranslate"><span class="pre">State(self,</span> <span class="pre">controlID)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the state of a button, 0 or 1, or the value of a slider</p></li>
+</ul>
+</section>
+<section id="sec-interactive-windowcontrols-setstate">
+<span id="class-function-setstate"></span><h3>Class function: SetState<a class="headerlink" href="#sec-interactive-windowcontrols-setstate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L154"><code class="docutils literal notranslate"><span class="pre">SetState(self,</span> <span class="pre">controlID,</span> <span class="pre">state,</span> <span class="pre">callFunction</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set the state of a button or the value of a slider; with callFunction, its function is called as a click would</p></li>
+</ul>
+</section>
+<section id="sec-interactive-windowcontrols-delete">
+<span id="class-function-delete"></span><h3>Class function: Delete<a class="headerlink" href="#sec-interactive-windowcontrols-delete" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L158"><code class="docutils literal notranslate"><span class="pre">Delete(self,</span> <span class="pre">controlID)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: remove an element and its function</p></li>
+</ul>
+</section>
+<section id="sec-interactive-windowcontrols-clear">
+<span id="class-function-clear"></span><h3>Class function: Clear<a class="headerlink" href="#sec-interactive-windowcontrols-clear" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L163"><code class="docutils literal notranslate"><span class="pre">Clear(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: remove all elements and their functions; the next element without location is in the first row again</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/renderWindowControls.py"><code class="docutils literal notranslate"><span class="pre">renderWindowControls.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rendererControlsTest.py"><code class="docutils literal notranslate"><span class="pre">rendererControlsTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-interactive-class-interactivedialog">
+<span id="class-interactivedialog-in-module-interactive"></span><h2>CLASS InteractiveDialog (in module interactive)<a class="headerlink" href="#sec-module-interactive-class-interactivedialog" title="Link to this heading"></a></h2>
 <p><strong>class description</strong>: create an interactive dialog, which allows to interact with simulations the dialog has a ‘Run’ button, which initiates the simulation and a ‘Stop’ button which stops/pauses simulation; ‘Quit’ closes the simulation model for examples, see <code class="docutils literal notranslate"><span class="pre">simulateInteractively.py</span></code> and <code class="docutils literal notranslate"><span class="pre">massSpringFrictionInteractive.py</span></code> use <strong>init</strong> method to setup this class with certain buttons, edit boxes and sliders</p>
 <p><em>example</em>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#the following example is only demonstrating the structure of dialogItems and plots</span>
@@ -347,9 +480,9 @@
          <span class="s1">'sizeInches'</span><span class="p">:(</span><span class="mi">12</span><span class="p">,</span><span class="mi">12</span><span class="p">)}</span>       <span class="c1">#specific x and y size of figure in inches (using 100 dpi)</span>
 </pre></div>
 </div>
-<section id="class-function-init">
-<span id="sec-interactive-interactivedialog-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#class-function-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L127"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">mbs,</span> <span class="pre">simulationSettings,</span> <span class="pre">simulationFunction,</span> <span class="pre">dialogItems,</span> <span class="pre">plots</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">realtimeFactor</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">userStartSimulation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">showTime</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">doTimeIntegration</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">addLabelStringVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">addSliderVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">userOnChange</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useSysVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">windowSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-interactive-interactivedialog-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L224"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">mbs,</span> <span class="pre">simulationSettings,</span> <span class="pre">simulationFunction,</span> <span class="pre">dialogItems,</span> <span class="pre">plots</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.04,</span> <span class="pre">realtimeFactor</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">userStartSimulation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">showTime</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">doTimeIntegration</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">runOnStart</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">addLabelStringVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">addSliderVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">checkRenderEngineStopFlag</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">userOnChange</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useSysVariables</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">windowSize</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">userSpaceKey</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize an InteractiveDialog</p></li>
 <li><p><strong>input</strong>:</p>
@@ -373,74 +506,82 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">userOnChange</span></code>: a user function(mbs, self) which is called after period, if widget values are different from values stored in mbs.variables; this usually occurs if buttons are pressed or sliders are moved; the arguments are the MainSystem mbs and the InteractiveDialog (self)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">useSysVariables</span></code>: for internal visualization functions: in this case, variables are written to mbs.sys instead of mbs.variables</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">windowSize</span></code>: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout if nothing is stored. A size given here wins over a stored one, as a position given in a script wins for the render window</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">userSpaceKey</span></code>: a function F(dialog) called on the space key instead of starting or stopping the dialog; it calls dialog.StartSimulation() where it starts or stops, and dialog.simulationStopped says whether the dialog runs</p></li>
 </ul>
 </li>
 <li><p><strong>notes</strong>: detailed description of dialogItems and plots list/dictionary is given in commented the example below</p></li>
 </ul>
 </section>
-<section id="class-function-onquit">
-<span id="sec-interactive-interactivedialog-onquit"></span><h3>Class function: OnQuit<a class="headerlink" href="#class-function-onquit" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L432"><code class="docutils literal notranslate"><span class="pre">OnQuit(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-onquit">
+<span id="class-function-onquit"></span><h3>Class function: OnQuit<a class="headerlink" href="#sec-interactive-interactivedialog-onquit" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L537"><code class="docutils literal notranslate"><span class="pre">OnQuit(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: function called when pressing escape or closing dialog</p></li>
 </ul>
 </section>
-<section id="class-function-startsimulation">
-<span id="sec-interactive-interactivedialog-startsimulation"></span><h3>Class function: StartSimulation<a class="headerlink" href="#class-function-startsimulation" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L460"><code class="docutils literal notranslate"><span class="pre">StartSimulation(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-onspacekey">
+<span id="class-function-onspacekey"></span><h3>Class function: OnSpaceKey<a class="headerlink" href="#sec-interactive-interactivedialog-onspacekey" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L568"><code class="docutils literal notranslate"><span class="pre">OnSpaceKey(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the space key starts or stops, as the button does - or does what userSpaceKey says</p></li>
+</ul>
+</section>
+<section id="sec-interactive-interactivedialog-startsimulation">
+<span id="class-function-startsimulation"></span><h3>Class function: StartSimulation<a class="headerlink" href="#sec-interactive-interactivedialog-startsimulation" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L575"><code class="docutils literal notranslate"><span class="pre">StartSimulation(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: function called on button ‘Run’</p></li>
 </ul>
 </section>
-<section id="class-function-processwidgetstates">
-<span id="sec-interactive-interactivedialog-processwidgetstates"></span><h3>Class function: ProcessWidgetStates<a class="headerlink" href="#class-function-processwidgetstates" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L474"><code class="docutils literal notranslate"><span class="pre">ProcessWidgetStates(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-processwidgetstates">
+<span id="class-function-processwidgetstates"></span><h3>Class function: ProcessWidgetStates<a class="headerlink" href="#sec-interactive-interactivedialog-processwidgetstates" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L592"><code class="docutils literal notranslate"><span class="pre">ProcessWidgetStates(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: assign current values of radio buttons and sliders to mbs.variables or mbs.sys</p></li>
 </ul>
 </section>
-<section id="class-function-continuousrunfunction">
-<span id="sec-interactive-interactivedialog-continuousrunfunction"></span><h3>Class function: ContinuousRunFunction<a class="headerlink" href="#class-function-continuousrunfunction" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L490"><code class="docutils literal notranslate"><span class="pre">ContinuousRunFunction(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-continuousrunfunction">
+<span id="class-function-continuousrunfunction"></span><h3>Class function: ContinuousRunFunction<a class="headerlink" href="#sec-interactive-interactivedialog-continuousrunfunction" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L608"><code class="docutils literal notranslate"><span class="pre">ContinuousRunFunction(self,</span> <span class="pre">event</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: function which is repeatedly called when button ‘Run’ is pressed</p></li>
+<li><p><strong>class function description</strong>: function which is repeatedly called when button ‘Run’ is pressed; while stopped, every 0.1 s for the render window: its keys that open a dialog (V, X, H) and Q are processed in DoIdleTasks</p></li>
 </ul>
 </section>
-<section id="class-function-initializeplots">
-<span id="sec-interactive-interactivedialog-initializeplots"></span><h3>Class function: InitializePlots<a class="headerlink" href="#class-function-initializeplots" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L509"><code class="docutils literal notranslate"><span class="pre">InitializePlots(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-initializeplots">
+<span id="class-function-initializeplots"></span><h3>Class function: InitializePlots<a class="headerlink" href="#sec-interactive-interactivedialog-initializeplots" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L637"><code class="docutils literal notranslate"><span class="pre">InitializePlots(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize figure and subplots for plots structure</p></li>
 </ul>
 </section>
-<section id="class-function-updateplots">
-<span id="sec-interactive-interactivedialog-updateplots"></span><h3>Class function: UpdatePlots<a class="headerlink" href="#class-function-updateplots" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L557"><code class="docutils literal notranslate"><span class="pre">UpdatePlots(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-updateplots">
+<span id="class-function-updateplots"></span><h3>Class function: UpdatePlots<a class="headerlink" href="#sec-interactive-interactivedialog-updateplots" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L685"><code class="docutils literal notranslate"><span class="pre">UpdatePlots(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: update all subplots with current sensor values</p></li>
 </ul>
 </section>
-<section id="class-function-initializesolver">
-<span id="sec-interactive-interactivedialog-initializesolver"></span><h3>Class function: InitializeSolver<a class="headerlink" href="#class-function-initializesolver" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L614"><code class="docutils literal notranslate"><span class="pre">InitializeSolver(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-initializesolver">
+<span id="class-function-initializesolver"></span><h3>Class function: InitializeSolver<a class="headerlink" href="#sec-interactive-interactivedialog-initializesolver" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L742"><code class="docutils literal notranslate"><span class="pre">InitializeSolver(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: function to initialize solver for repeated calls</p></li>
 </ul>
 </section>
-<section id="class-function-finalizesolver">
-<span id="sec-interactive-interactivedialog-finalizesolver"></span><h3>Class function: FinalizeSolver<a class="headerlink" href="#class-function-finalizesolver" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L621"><code class="docutils literal notranslate"><span class="pre">FinalizeSolver(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-finalizesolver">
+<span id="class-function-finalizesolver"></span><h3>Class function: FinalizeSolver<a class="headerlink" href="#sec-interactive-interactivedialog-finalizesolver" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L749"><code class="docutils literal notranslate"><span class="pre">FinalizeSolver(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: stop solver (finalize correctly)</p></li>
 </ul>
 </section>
-<section id="class-function-runsimulationperiod">
-<span id="sec-interactive-interactivedialog-runsimulationperiod"></span><h3>Class function: RunSimulationPeriod<a class="headerlink" href="#class-function-runsimulationperiod" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L628"><code class="docutils literal notranslate"><span class="pre">RunSimulationPeriod(self)</span></code></a></p>
+<section id="sec-interactive-interactivedialog-runsimulationperiod">
+<span id="class-function-runsimulationperiod"></span><h3>Class function: RunSimulationPeriod<a class="headerlink" href="#sec-interactive-interactivedialog-runsimulationperiod" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L756"><code class="docutils literal notranslate"><span class="pre">RunSimulationPeriod(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: function which performs short simulation for given period</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/massSpringFrictionInteractive.py"><code class="docutils literal notranslate"><span class="pre">massSpringFrictionInteractive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py"><code class="docutils literal notranslate"><span class="pre">nMassOscillatorInteractive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/simulateInteractively.py"><code class="docutils literal notranslate"><span class="pre">simulateInteractively.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/massSpringFrictionInteractive.py"><code class="docutils literal notranslate"><span class="pre">massSpringFrictionInteractive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py"><code class="docutils literal notranslate"><span class="pre">nMassOscillatorInteractive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/simulateInteractively.py"><code class="docutils literal notranslate"><span class="pre">simulateInteractively.py</span></code></a> (Ex)</p>
 </section>
 </section>
 </section>
@@ -449,7 +590,7 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="misc.settingsUtilities.html" class="btn btn-neutral float-left" title="Module: misc.settingsUtilities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolics.utilities.html" class="btn btn-neutral float-left" title="Module: symbolics.utilities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="kinematicTree.html" class="btn btn-neutral float-right" title="Module: kinematicTree" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

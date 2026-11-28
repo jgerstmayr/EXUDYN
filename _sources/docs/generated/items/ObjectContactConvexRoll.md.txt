@@ -13,7 +13,7 @@ Author: Manzl Peter
 ## Interface
 
 - Nodes it takes: [](#sec-item-nodegenericdata)
-- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid)
+- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -25,7 +25,7 @@ The parameters of the item; in a dictionary, its type is 'ContactConvexRoll':
 | **markerNumbers** | ArrayMarkerIndex | 2 | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers used in connector; $m0$ represents the ground, which can undergo translations but not rotations, and $m1$ represents the rolling body, which has its reference point (=local position [0,0,0]) at the roll's center point |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n_d$) node number of a NodeGenericData (size=3) for 3 dataCoordinates, needed for discontinuous iteration (friction and contact) |
 | **contactStiffness** | Real |  | 0. | (symbol: $k_c$) normal contact stiffness [SI:N/m] |
-| **contactDamping** | Real |  | 0. | (symbol: $d_c$) normal contact damping [SI:N/(m s)] |
+| **contactDamping** | Real |  | 0. | (symbol: $d_c$) normal contact damping [SI:N/(m s)]; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact |
 | **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **staticFrictionOffset** | UReal |  | 0. | (symbol: $\mu_{s_off}$) static friction offset for friction model (static friction = dynamic friction + static offset), see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
 | **viscousFriction** | UReal |  | 0. | (symbol: $\mu_v$) viscous friction coefficient (velocity dependent part) for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics) |
@@ -51,7 +51,7 @@ The parameters of `VObjectContactConvexRoll`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all connectors](#sec-drawing-objectsconnector); the contact point, a small sphere.
+Drawn as [all contacts](#sec-drawing-objectscontact); the contact point, a small sphere.
 
 ## Output variables
 
@@ -80,7 +80,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Contact position | $\LU{0}{\pv}_{C}$ | Position of the Contact point C in the global frame 0 |
 | Position marker m1 to contact | $\LU{0}{\pv}_{\mathrm{m1, C}}$ | Position of the contact point C relative to the marker m1 in global frame |
 | marker m1 orientation | $\LU{0,m1}{\Rot}$ | current rotation matrix provided by marker m1 |
-| data coordinates | $\xv=[x_0,\,x_1,\,x_2]\tp$ | data coordinates for $[x_0,\,x_1]$: hold the sliding velocity in lateral and longitudinal direction of last discontinuous iteration; $x_2$: represents gap of last discontinuous iteration (in contact normal direction) |
+| data coordinates | $\xv=[x_0,\,x_1,\,x_2]\tp$ | $x_0$: the gap of the last discontinuous iteration (in contact normal direction), which decides whether the contact force acts; $x_1$, $x_2$ are not used |
 | marker m1 velocity | $\LU{0}{\vv}_{m1}$ | current global velocity which is provided by marker m1 |
 | marker m1 angular velocity | $\LU{0}{\tomega}_{m1}$ | current angular velocity vector provided by marker m1 |
 | ground normal vector | $\LU{0}{\nv}$ | normalized normal vector to the (moving, but not rotating) ground, by default [0,0,1] |
@@ -153,4 +153,4 @@ $$
 acts onto the body, resulting from the slip force acting not in the bodies center.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ConvexContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ConvexContactTest.py) (TM), [`explicitSolversPostNewton2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewton2Test.py) (TM)

@@ -11,7 +11,7 @@ A prismatic joint in 2D; allows the relative motion of two bodies, using two Rig
 ## Interface
 
 - Python names: `ObjectJointPrismatic2D` or `PrismaticJoint2D`, and `VPrismaticJoint2D` for its visualization
-- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid)
+- Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -55,9 +55,11 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Position | $\LU{0}{\pv}_{m0}$ | current global position of position marker $m0$ |
 | Velocity | $\LU{0}{\vv}_{m0}$ | current global velocity of position marker $m0$ |
 | DisplacementLocal | $\LU{J0}{\Delta\pv} = \Am_0\tp(\pv_1-\pv_0)$ | relative position of marker m1 in the frame of marker m0, which is the joint frame $J0$; its component along $\tv_0$ is Distance times $\vert \tv_0\vert $ |
-| ForceLocal | $\LU{J0}{\fv} = \Am_0\tp \nv_1 \lambda_0$ | the joint force normal to the axis, in the joint frame $J0$; as for the other joints the force on marker m0; the torque $\lambda_1$ is not included |
+| ForceLocal | $\LU{J0}{\fv} = \Am_0\tp \nv_1 \lambda_0$ | the joint force on marker m0 normal to the axis, in the joint frame $J0$; marker m1 gets the negative |
+| Torque | $\LU{0}{\ttau} = -(\tv_0 \times \nv_1)\, \lambda_1$ | the joint torque on marker m0, global, about $z$ in the plane; zero with constrainRotation=False |
 | HomogeneousTransformation | $\LU{0}{\Hm}_{J0}$ | the joint frame $J0$ as homogeneous transformation: its rotation matrix and the position of marker $m0$, as 4x4 matrix $[\LU{0}{\Rot}_{J0}\;\LU{0}{\pv}_{m0};\;\Null\tp\;1]$; the Get...Output functions return it as exu.HT, a sensor stores its 16 values row by row |
 | HomogeneousTransformationLocal | $\LU{J0}{\Hm}_{J1} = \LU{0}{\Hm}_{J0}^{-1}\,\LU{0}{\Hm}_{J1}$ | the joint frame $J1$ relative to the joint frame $J0$: the relative rotation matrix $\LU{0}{\Rot}_{J0}\tp\LU{0}{\Rot}_{J1}$ and the relative position $\LU{0}{\Rot}_{J0}\tp(\LU{0}{\pv}_{m1}-\LU{0}{\pv}_{m0})$; for a joint the identity up to its free axes and its drift; returned and stored as HomogeneousTransformation |
+| ConstraintEquation | $\cv$ | residual of the constraint equations at position level, the drift |
 
 (description-objectjointprismatic2d)=
 ## Detailed description
@@ -113,4 +115,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Coordinat
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`sliderCrank3DwithANCFbeltDrive2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py) (Ex), [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`connectorOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorOutputVariablesTest.py) (TM), [`PARTS_ATEs_moving.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/PARTS_ATEs_moving.py) (TM), [`scissorPrismaticRevolute2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/scissorPrismaticRevolute2D.py) (TM), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrankFloatingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`sliderCrank3DwithANCFbeltDrive2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py) (Ex), [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`connectorOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorOutputVariablesTest.py) (TM), [`jointForce3DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointForce3DTest.py) (TM), [`PARTS_ATEs_moving.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/PARTS_ATEs_moving.py) (TM), [`scissorPrismaticRevolute2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/scissorPrismaticRevolute2D.py) (TM), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrankFloatingTest.py) (TM)

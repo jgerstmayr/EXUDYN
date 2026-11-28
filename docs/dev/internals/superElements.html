@@ -1,0 +1,612 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The superelements inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The solid tetrahedra inside" href="solidTetrahedra.html" />
+    <link rel="prev" title="The parallel regions of the solvers" href="parallelRegions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The superelements inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/superElements.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-superelements-inside">
+<h1>The superelements inside<a class="headerlink" href="#the-superelements-inside" title="Link to this heading"></a></h1>
+<p>How ObjectGenericODE2, ObjectFFRF and ObjectFFRFreducedOrder give their mass matrix and Jacobian to the system as
+sparse triplets, how MarkerSuperElementPosition and MarkerSuperElementRigid reach their mesh nodes, and how
+MarkerSuperElementRigid computes its rotation. For whoever
+changes these items; how CSystem assembles the local Jacobians is <a class="reference internal" href="systemJacobians.html"><span class="doc">The system Jacobians inside</span></a>, what a body gives the solver
+in general is <a class="reference internal" href="userItems.html"><span class="doc">User items: what each kind gives the solver, and how the user items are built</span></a>. The interfaces with polynomial fields (FlexibleIE, PolynomialIE,
+MarkerSuperElementInterface) are in <a class="reference internal" href="interfaceElements.html"><span class="doc">The interface elements inside</span></a>.</p>
+<section id="the-objects">
+<span id="1-the-objects"></span><h2>1. The objects<a class="headerlink" href="#the-objects" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CObjectSuperElement</span></code> (<code class="docutils literal notranslate"><span class="pre">src/System/CObjectBody.h</span></code>) is the base of the three objects (and of ObjectKinematicTree, whose
+marker is in <a class="reference internal" href="systemJacobians.html"><span class="doc">The system Jacobians inside</span></a>). Its mesh nodes are what the markers see; the coordinates are those of its nodes.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>object</p></th>
+<th class="head"><p>coordinates</p></th>
+<th class="head"><p>stored matrices</p></th>
+<th class="head"><p>mass matrix to the system</p></th>
+<th class="head"><p>ODE2 Jacobian</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ObjectGenericODE2</p></td>
+<td><p>the nodes’</p></td>
+<td><p>massMatrix, stiffnessMatrix, dampingMatrix: <code class="docutils literal notranslate"><span class="pre">PyMatrixContainer</span></code>, dense or triplets as given</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CopyOrAddTriplets</span></code> in global indices, in the format given</p></td>
+<td><p>the stiffness and damping matrices in their format, or the jacobianUserFunction (<code class="docutils literal notranslate"><span class="pre">CObjectGenericODE2::ComputeJacobianODE2_ODE2</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectFFRF</p></td>
+<td><p>rigid node + 3 per mesh node</p></td>
+<td><p>massMatrixFF, stiffnessMatrixFF, dampingMatrixFF: triplets; PHItTM dense 3 x nFF</p></td>
+<td><p>triplets with <code class="docutils literal notranslate"><span class="pre">sparseMassMatrix</span></code> (Section 2)</p></td>
+<td><p>triplets, analytic (Section 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectFFRFreducedOrder</p></td>
+<td><p>rigid node + nModes</p></td>
+<td><p>the reduced matrices: triplets; modeBasis, outputVariableModeBasis: dense</p></td>
+<td><p>dense (nRigid+nModes)^2, the reduced mass matrix added by <code class="docutils literal notranslate"><span class="pre">AddToDenseMatrix</span></code></p></td>
+<td><p>dense, analytic (#3212, <a class="reference internal" href="systemJacobians.html"><span class="doc">The system Jacobians inside</span></a>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The Python side gives the matrices as triplets: <code class="docutils literal notranslate"><span class="pre">ObjectFFRFinterface.AddObjectFFRF</span></code> by
+<code class="docutils literal notranslate"><span class="pre">MatrixContainer.SetWithSparseMatrix(...,</span> <span class="pre">useDenseMatrix=False)</span></code>, <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder</span></code> by
+<code class="docutils literal notranslate"><span class="pre">SetWithDenseMatrix(...,</span> <span class="pre">useDenseMatrix=False)</span></code>, which drops exact zeros (<code class="docutils literal notranslate"><span class="pre">PyMatrixContainer.cpp</span></code>). The modes stay dense:
+they are dense by nature.</p>
+<p>The reduced-order body keeps a dense element mass matrix: it has the size of the modes, independent of the mesh, and
+triplets would not pay (#2182).</p>
+</section>
+<section id="sparse-element-matrices-the-interface-to-csystem">
+<span id="2-sparse-element-matrices-the-interface-to-csystem"></span><h2>2. Sparse element matrices: the interface to CSystem<a class="headerlink" href="#sparse-element-matrices-the-interface-to-csystem" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">EXUmath::MatrixContainer</span></code> (<code class="docutils literal notranslate"><span class="pre">src/Linalg/MatrixContainer.h</span></code>) holds a dense <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code> or a <code class="docutils literal notranslate"><span class="pre">SparseTripletMatrix</span></code>,
+switched by <code class="docutils literal notranslate"><span class="pre">useDenseMatrix</span></code>. CSystem sets it dense before each object; an object may switch it to sparse and append
+triplets <strong>in global indices</strong>, through the <code class="docutils literal notranslate"><span class="pre">ltg</span></code> argument of <code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2_ODE2</span></code>. Both
+system matrix kinds accept both (<code class="docutils literal notranslate"><span class="pre">CSystem::ComputeMassMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">AddLocalJacobianODE2</span></code>/<code class="docutils literal notranslate"><span class="pre">AppendLocalJacobianODE2</span></code>): a
+dense element matrix goes into a sparse system matrix entry by entry, n^2, and triplets into a dense system matrix one
+by one.</p>
+<p>Two functions of MatrixContainer serve the superelements (#2183), both in sparse mode, both appending without summing
+duplicates (Eigen sums them when the sparse matrix is built):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AppendSubmatrixAsTriplets(matrix,</span> <span class="pre">ltg,</span> <span class="pre">rowOffset,</span> <span class="pre">columnOffset,</span> <span class="pre">transposed)</span></code>: the nonzero entries of a dense block,
+row i at <code class="docutils literal notranslate"><span class="pre">ltg[rowOffset+i]</span></code>, or its transpose;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AppendTripletsWithOffset(tripletMatrix,</span> <span class="pre">ltg,</span> <span class="pre">rowOffset,</span> <span class="pre">columnOffset)</span></code>: a stored triplet matrix, shifted.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeItem(body,</span> <span class="pre">exu.ComputeItemType.MassMatrix)</span></code> calls <code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code> with local indices and turns triplets
+into the dense matrix of the body (<code class="docutils literal notranslate"><span class="pre">MainSystem.cpp</span></code>), so it works for every body that returns a sparse mass matrix.</p>
+<section id="the-mass-matrix-of-objectffrf">
+<h3>The mass matrix of ObjectFFRF<a class="headerlink" href="#the-mass-matrix-of-objectffrf" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">CObjectFFRF::ComputeMassMatrix</span></code> appends the blocks Mtt (3 x 3), Mtr/Mrt (3 x nRot), Mtf/Mft (3 x nFF, <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">PHItTM</span></code>),
+Mrf/Mfr (nRot x nFF), Mrr as their nonzeros, and Mff as the stored triplets of <code class="docutils literal notranslate"><span class="pre">massMatrixFF</span></code>, in global indices. The
+number of entries is nnz(Mff) plus about 14 nFF; no matrix of nFF^2 is allocated.</p>
+<p>The sparse path is taken when <code class="docutils literal notranslate"><span class="pre">sparseMassMatrix</span></code> is True (the default, #3449) and there is no <code class="docutils literal notranslate"><span class="pre">massMatrixUserFunction</span></code>,
+<code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span></code> is True and <code class="docutils literal notranslate"><span class="pre">massMatrixFF</span></code> is sparse. Otherwise the element matrix is dense of all coordinates; Mff
+is then added from the triplets by <code class="docutils literal notranslate"><span class="pre">AddToDenseMatrix</span></code>, without a dense copy.</p>
+<p>Measured: an NGsolve block 1 x 0.1 x 0.1 m of linear tetrahedra, ObjectFFRF on a spherical joint at one end, 20 steps
+of generalized-alpha with modified Newton, the numerical Jacobian; solver timers in s, <code class="docutils literal notranslate"><span class="pre">sparseMassMatrix</span></code> False / True:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>nodes</p></th>
+<th class="head"><p>linear solver</p></th>
+<th class="head text-right"><p>massMatrix False</p></th>
+<th class="head text-right"><p>True</p></th>
+<th class="head text-right"><p>total False</p></th>
+<th class="head text-right"><p>True</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>166</p></td>
+<td><p>EigenSparse</p></td>
+<td class="text-right"><p>0.024</p></td>
+<td class="text-right"><p>0.007</p></td>
+<td class="text-right"><p>0.186</p></td>
+<td class="text-right"><p>0.168</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>166</p></td>
+<td><p>EigenDense</p></td>
+<td class="text-right"><p>0.038</p></td>
+<td class="text-right"><p>0.010</p></td>
+<td class="text-right"><p>0.208</p></td>
+<td class="text-right"><p>0.179</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>486</p></td>
+<td><p>EigenSparse</p></td>
+<td class="text-right"><p>0.185</p></td>
+<td class="text-right"><p>0.022</p></td>
+<td class="text-right"><p>1.787</p></td>
+<td class="text-right"><p>1.645</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>486</p></td>
+<td><p>EigenDense</p></td>
+<td class="text-right"><p>0.327</p></td>
+<td class="text-right"><p>0.076</p></td>
+<td class="text-right"><p>2.160</p></td>
+<td class="text-right"><p>1.879</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>1525</p></td>
+<td><p>EigenSparse</p></td>
+<td class="text-right"><p>1.571</p></td>
+<td class="text-right"><p>0.080</p></td>
+<td class="text-right"><p>24.07</p></td>
+<td class="text-right"><p>22.53</p></td>
+</tr>
+</tbody>
+</table>
+<p>The coordinates agree to 1e-16. Test model <code class="docutils literal notranslate"><span class="pre">objectFFRFsparseMassMatrixTest.py</span></code> (the rotor of 115 nodes): the mass
+matrix of both paths equal to the bit, the motion with EigenDense equal to the bit, with EigenSparse within 2e-12.</p>
+</section>
+</section>
+<section id="the-ode2-jacobian-of-objectffrf-3447">
+<span id="3-the-ode2-jacobian-of-objectffrf-3447"></span><h2>3. The ODE2 Jacobian of ObjectFFRF (#3447)<a class="headerlink" href="#the-ode2-jacobian-of-objectffrf-3447" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CObjectFFRF::ComputeJacobianODE2_ODE2</span></code> returns <code class="docutils literal notranslate"><span class="pre">factorODE2</span> <span class="pre">dLHS/dq</span> <span class="pre">+</span> <span class="pre">factorODE2_t</span> <span class="pre">dLHS/dq_t</span></code> as triplets in global
+indices. With the local positions rF and velocities cF_t of the mesh nodes, omegaTilde = I x tilde(omega) (block
+diagonal over the nodes), a = omegaTilde rF, b = omegaTilde cF_t, E = rfTilde^T M omegaTilde:</p>
+<ul class="simple">
+<li><p>K and D as stored, times the factors;</p></li>
+<li><p>by the mesh coordinates, analytic: the mesh rows M (I x (tilde(omega)^2 dq + 2 tilde(omega) dq_t)), from the triplets
+of M; the translation rows A tilde(omega) PHItTM omegaTilde dq + 2 A PHItTM omegaTilde dq_t; the rotation rows per
+node i, -G^T ((tilde(omega) (tilde((M a)_i) + E_i) + 2 tilde((M b)_i)) dq_i + 2 E_i dq_t_i);</p></li>
+<li><p>by the rotation parameters and their velocities by forward differences of <code class="docutils literal notranslate"><span class="pre">ComputeFrameTerms</span></code> - the quadratic velocity
+vector and the force vector, which <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code> uses as well -, with A and G of the node’s parametrization at the
+perturbed parameters, so the direction along the Euler parameters is in it. The terms do not depend on the
+translation.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">GetAvailableJacobians</span></code> declares the functions on Euler parameters and Tait-Bryan angles, with <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span></code> and
+without a <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>; otherwise, and with <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span> <span class="pre">=</span> <span class="pre">True</span></code>, the system differentiates the object by
+all of its coordinates, a dense block. M(q) q_tt is not differentiated, as for all bodies.</p>
+<p>Measured: the block of Section 2, 20 steps, modified Newton, EigenSparse, <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span></code> True / False:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>nodes</p></th>
+<th class="head text-right"><p>jacobianODE2 True</p></th>
+<th class="head text-right"><p>False</p></th>
+<th class="head text-right"><p>total True</p></th>
+<th class="head text-right"><p>False</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>166</p></td>
+<td class="text-right"><p>0.073 s</p></td>
+<td class="text-right"><p>0.001 s</p></td>
+<td class="text-right"><p>0.167 s</p></td>
+<td class="text-right"><p>0.095 s</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>486</p></td>
+<td class="text-right"><p>0.713 s</p></td>
+<td class="text-right"><p>0.004 s</p></td>
+<td class="text-right"><p>1.596 s</p></td>
+<td class="text-right"><p>0.958 s</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>1525</p></td>
+<td class="text-right"><p>8.193 s</p></td>
+<td class="text-right"><p>0.015 s</p></td>
+<td class="text-right"><p>24.09 s</p></td>
+<td class="text-right"><p>15.96 s</p></td>
+</tr>
+</tbody>
+</table>
+<p>The coordinates agree to 1.6e-15; test model <code class="docutils literal notranslate"><span class="pre">objectFFRFanalyticJacobianTest.py</span></code>. At 1525 nodes 12.3 of the remaining
+14.2 s are the reaction forces of the spherical joint on its MarkerSuperElementPosition (#3452): the marker Jacobian
+is a dense 3 x nODE2 matrix (Section 4). ObjectFFRF is kept mainly for comparison with ObjectFFRFreducedOrder, so this
+cost is accepted.</p>
+</section>
+<section id="the-interface-of-the-superelement-markers-3450-2184">
+<span id="4-the-interface-of-the-superelement-markers-3450-2184"></span><h2>4. The interface of the superelement markers (#3450, #2184)<a class="headerlink" href="#the-interface-of-the-superelement-markers-3450-2184" title="Link to this heading"></a></h2>
+<p>A marker on mesh nodes i with weights w_i needs sums over these nodes. What depends only on the reference
+configuration and the marker parameters is computed once and kept in <code class="docutils literal notranslate"><span class="pre">SuperElementMarkerInterface</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/System/SuperElementMarkerInterface.h</span></code>), a member of each marker:</p>
+<ul class="simple">
+<li><p>p_0 = sum_i w_i p_i^ref (<code class="docutils literal notranslate"><span class="pre">referencePosition</span></code>), in the body frame;</p></li>
+<li><p>for MarkerSuperElementRigid the weighting W of the rotation: for <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> Standard the scalar
+W = sum_i w_i |p_i|^2 (<code class="docutils literal notranslate"><span class="pre">rotationFactor</span></code>), for Alternative and BestFit the inverse of W = -sum_i w_i tilde(p_i)^2
+(<code class="docutils literal notranslate"><span class="pre">rotationMatrixInverse</span></code>), p_i = p_i^ref - p_0; the weighted rotation is W^{-1} sum_i w_i p_i x (u_i - sum_j w_j u_j);</p></li>
+<li><p>for ObjectFFRFreducedOrder with <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> (default True) the matrices, 3 x nModes,
+Pm = sum_i w_i Psi_i (<code class="docutils literal notranslate"><span class="pre">positionModes</span></code>) and Rm = W^{-1} (sum_i w_i tilde(p_i) Psi_i - tilde(sum_i w_i p_i) Pm)
+(<code class="docutils literal notranslate"><span class="pre">rotationModes</span></code>): the weighted displacement is Pm zeta, the weighted rotation Rm zeta, their velocities with zeta_t;
+for BestFit, instead of Rm, the matrices of the best fit (Section 5).</p></li>
+</ul>
+<p>The flow:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CMarker::PostAssemble(cSystemData)</span></code>, called by Assemble after the objects’ <code class="docutils literal notranslate"><span class="pre">PostAssemble</span></code>, calls
+<code class="docutils literal notranslate"><span class="pre">CObjectSuperElement::InitializeMarkerInterface</span></code>; <code class="docutils literal notranslate"><span class="pre">CObjectFFRFreducedOrder</span></code> overrides it to add Pm and Rm.</p></li>
+<li><p>The marker asks the superelement for <code class="docutils literal notranslate"><span class="pre">GetMarkerLocalPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">GetMarkerLocalVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">GetMarkerLocalRotation</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GetMarkerLocalAngularVelocity</span></code> with the interface, and for its Jacobians by <code class="docutils literal notranslate"><span class="pre">GetAccessFunctionSuperElement</span></code>; the
+frame comes from <code class="docutils literal notranslate"><span class="pre">CObjectSuperElement::GetReferenceFrame</span></code>. The base class sums over the mesh nodes;
+ObjectFFRFreducedOrder multiplies Pm or Rm with the modal coordinates when the interface has them (<code class="docutils literal notranslate"><span class="pre">HasModes()</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CMarker::ParametersHaveChanged</span></code>, called by the generated <code class="docutils literal notranslate"><span class="pre">SetParameter</span></code> and <code class="docutils literal notranslate"><span class="pre">SetWithDictionary</span></code> of every marker,
+sets <code class="docutils literal notranslate"><span class="pre">isInitialized</span> <span class="pre">=</span> <span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">ValidMarkerInterface</span></code> then computes the part of the mesh nodes into a temporary on
+every evaluation, without the modes, until the next Assemble. So a changed <code class="docutils literal notranslate"><span class="pre">weightingFactors</span></code> takes effect at once.
+The interface is written only in <code class="docutils literal notranslate"><span class="pre">PostAssemble</span></code>, serially, and read in the parallel loops.</p></li>
+<li><p>The Jacobians are 3 x nODE2 of the object, dense: the translational one [I, -A tilde(p_local) G_local, A (w_i
+node Jacobians)] on ObjectFFRF and ObjectGenericODE2, [I, -A tilde(p_local) G_local, A Pm] on ObjectFFRFreducedOrder;
+the rotational one W^{-1} w_i tilde(p_i) per mesh node, or [0, A G_local, A Rm], times the tangent operator of
+Section 5. The rotational Jacobian of the base class requires a superelement without reference frame and 3
+coordinates per mesh node, so MarkerSuperElementRigid works on ObjectGenericODE2, ObjectSolidFEM and
+ObjectFFRFreducedOrder, not on ObjectFFRF.</p></li>
+<li><p>On a superelement whose mesh nodes are its nodes (ObjectGenericODE2, ObjectSolidFEM), the Jacobians of a marker have
+only the columns of the frame and of its mesh nodes (<code class="docutils literal notranslate"><span class="pre">InitializeMarkerCoordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">globalODE2Coordinates</span></code>,
+<code class="docutils literal notranslate"><span class="pre">meshNodeColumns</span></code>, called by <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code>), so a joint on a face of a large mesh is not differentiated by all
+coordinates; a mesh node given twice, or further nodes with ODE2 coordinates, fall back to all coordinates of the
+object (#3614).
+Test model <code class="docutils literal notranslate"><span class="pre">markerSuperElementCoordinatesTest.py</span></code>.</p></li>
+<li><p>The regularity check of W (<code class="docutils literal notranslate"><span class="pre">checkPreAssembleConsistenciesMarkers.cpp</span></code>) uses the same p_0, without the offset of
+<code class="docutils literal notranslate"><span class="pre">localHT</span></code>.</p></li>
+</ul>
+<p>Measured: an NGsolve block 0.2 x 0.4 x 0.4 m, Hurty-Craig-Bampton modes with RBE2 interfaces at both ends, clamped at
+one end by MarkerSuperElementRigid, a force and a torque on the other; 200 steps, modified Newton, EigenSparse;
+the marker time, <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> False / True:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>nodes</p></th>
+<th class="head text-right"><p>interface nodes</p></th>
+<th class="head text-right"><p>modes</p></th>
+<th class="head text-right"><p>False</p></th>
+<th class="head text-right"><p>True</p></th>
+<th class="head text-right"><p>factor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>676</p></td>
+<td class="text-right"><p>136 / 135</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>0.102 s</p></td>
+<td class="text-right"><p>0.003 s</p></td>
+<td class="text-right"><p>33</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>676</p></td>
+<td class="text-right"><p>136 / 135</p></td>
+<td class="text-right"><p>22</p></td>
+<td class="text-right"><p>0.236 s</p></td>
+<td class="text-right"><p>0.006 s</p></td>
+<td class="text-right"><p>38</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>2203</p></td>
+<td class="text-right"><p>327 / 329</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>0.242 s</p></td>
+<td class="text-right"><p>0.003 s</p></td>
+<td class="text-right"><p>76</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>2203</p></td>
+<td class="text-right"><p>327 / 329</p></td>
+<td class="text-right"><p>22</p></td>
+<td class="text-right"><p>0.565 s</p></td>
+<td class="text-right"><p>0.006 s</p></td>
+<td class="text-right"><p>90</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>5234</p></td>
+<td class="text-right"><p>613 / 618</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>0.484 s</p></td>
+<td class="text-right"><p>0.003 s</p></td>
+<td class="text-right"><p>148</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>5234</p></td>
+<td class="text-right"><p>613 / 618</p></td>
+<td class="text-right"><p>22</p></td>
+<td class="text-right"><p>1.102 s</p></td>
+<td class="text-right"><p>0.006 s</p></td>
+<td class="text-right"><p>171</p></td>
+</tr>
+</tbody>
+</table>
+<p>The positions agree to 2e-15; the computation at Assemble takes less than a millisecond. Test model
+<code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderMarkerModesTest.py</span></code>: the rotor with RBE2 and RBE3 interfaces and 0 to 11 eigenmodes, both
+settings within 6e-13, also with weights changed after Assemble.</p>
+</section>
+<section id="the-rotation-of-markersuperelementrigid">
+<span id="5-the-rotation-of-markersuperelementrigid"></span><h2>5. The rotation of MarkerSuperElementRigid<a class="headerlink" href="#the-rotation-of-markersuperelementrigid" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> (<code class="docutils literal notranslate"><span class="pre">MarkerRotationMode</span></code>; the integers 0 to 2 are accepted) selects how the rotation of the interface
+follows from its mesh nodes; why each mode fits which body, with the measurements, is in the manual,
+<a class="reference internal" href="../../manual/theoryModal.html#sec-theory-cms-interfacerotation"><span class="std std-ref">The rotation of an interface in joints</span></a>. With the frame <span class="math notranslate nohighlight">\(\mathbf A\)</span> of the superelement (the identity without one), the
+reference positions <span class="math notranslate nohighlight">\(\mathbf p_i = \mathbf p_i^{ref} - \mathbf p_0\)</span>, the positions <span class="math notranslate nohighlight">\(\mathbf x_i\)</span> and velocities
+<span class="math notranslate nohighlight">\(\mathbf v_i\)</span> of the mesh nodes in the frame, and their weighted means <span class="math notranslate nohighlight">\(\bar{\mathbf x}\)</span>, <span class="math notranslate nohighlight">\(\bar{\mathbf v}\)</span>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>mode</p></th>
+<th class="head"><p>rotation</p></th>
+<th class="head"><p>angular velocity in the frame</p></th>
+<th class="head"><p>rotation Jacobian in the frame</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Standard (0), deprecated</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf A\exp(\boldsymbol\theta)\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol\theta = W^{-1}\sum_i w_i\,\mathbf p_i\times(\mathbf u_i - \bar{\mathbf u})\)</span>, <span class="math notranslate nohighlight">\(W\)</span> the scalar</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T}\dot{\boldsymbol\theta}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T} W^{-1} w_i\tilde{\mathbf p}_i\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Alternative (1), default</p></td>
+<td><p>the same with the matrix <span class="math notranslate nohighlight">\(\mathbf W\)</span></p></td>
+<td><p>the same</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf T_{\exp}(\boldsymbol\theta)^{\mathrm T}\mathbf W^{-1} w_i\tilde{\mathbf p}_i\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>BestFit (2)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf A\mathbf R\)</span>, <span class="math notranslate nohighlight">\(\mathbf H = \mathbf R\mathbf S\)</span> the polar decomposition of <span class="math notranslate nohighlight">\(\mathbf H = \sum_i w_i(\mathbf x_i - \bar{\mathbf x})\mathbf p_i^{\mathrm T}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf M^{-1}\sum_i w_i(\mathbf R\mathbf p_i)\times(\mathbf v_i - \bar{\mathbf v})\)</span>, <span class="math notranslate nohighlight">\(\mathbf M = \mathrm{tr}(\mathbf S)\mathbf I - \mathbf R\mathbf S\mathbf R^{\mathrm T}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf M^{-1} w_i\,\widetilde{\mathbf R\mathbf p_i}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>(the Jacobian per mesh node, times <span class="math notranslate nohighlight">\(\mathbf A\)</span> and the node Jacobian; the frame columns as in Section 4.)</p>
+<ul class="simple">
+<li><p><strong>The consistent tangent operator</strong>: the angular velocity and the rotation Jacobian are the exact rate of the
+rotation, so that the reaction moment of a joint does no work on the marker. For <span class="math notranslate nohighlight">\(\exp(\boldsymbol\theta)\)</span> in the
+frame the operator is the transposed <span class="math notranslate nohighlight">\(\mathbf T_{\exp}^{\mathrm T}\)</span> (<code class="docutils literal notranslate"><span class="pre">EXUlie::TExpSO3</span></code>):
+<code class="docutils literal notranslate"><span class="pre">CMarkerSuperElementRigid::GetWeightedAngularVelocity</span></code> applies it to the angular velocity, <code class="docutils literal notranslate"><span class="pre">ComputeJacobians</span></code> passes
+it as <code class="docutils literal notranslate"><span class="pre">rotTangentCorrection</span></code> to <code class="docutils literal notranslate"><span class="pre">GetAccessFunctionSuperElement</span></code>, which multiplies it with <span class="math notranslate nohighlight">\(W^{-1}\)</span> in both
+approaches, in the base class and with the precomputed <code class="docutils literal notranslate"><span class="pre">rotationModes</span></code>. <code class="docutils literal notranslate"><span class="pre">GetAngularVelocityLocal</span></code> turns the angular
+velocity by the transposed relative rotation, <span class="math notranslate nohighlight">\(\exp(\boldsymbol\theta)\)</span> or <span class="math notranslate nohighlight">\(\mathbf R\)</span>. The best fit has no tangent
+operator: its formula is the exact rate of <span class="math notranslate nohighlight">\(\mathbf R\)</span> (from the skew part of
+<span class="math notranslate nohighlight">\(\dot{\mathbf H}\mathbf R^{\mathrm T}\)</span>).</p></li>
+<li><p><strong>The deprecated parameters</strong>: <code class="docutils literal notranslate"><span class="pre">rotationsExponentialMap</span></code> (default 2; 3 is the same) selects the operator - 0 a
+linearized rotation <span class="math notranslate nohighlight">\(\mathbf I + \tilde{\boldsymbol\theta}\)</span> without operator, 1 the exponential map without
+operator, 4 to 6 other variants, none consistent; <code class="docutils literal notranslate"><span class="pre">useAlternativeApproach</span></code> forwards to <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code>. Both are
+removed in 2031. <code class="docutils literal notranslate"><span class="pre">experimental.markerSuperElementRigidTexpSO3</span> <span class="pre">=</span> <span class="pre">0</span></code> leaves the operator out of the Jacobian only.</p></li>
+<li><p><strong>The polar decomposition</strong> (<code class="docutils literal notranslate"><span class="pre">CObjectSuperElement::BestFitRotationOfMatrix</span></code>): the eigenvectors <span class="math notranslate nohighlight">\(\mathbf v_k\)</span> of
+<span class="math notranslate nohighlight">\(\mathbf H^{\mathrm T}\mathbf H\)</span> by cyclic Jacobi rotations (only square roots, portable), descending;
+<span class="math notranslate nohighlight">\(\mathbf u_k = \mathbf H\mathbf v_k/|\cdot|\)</span> for the first two, orthogonalized, <span class="math notranslate nohighlight">\(\mathbf u_2 = \mathbf u_0\times\mathbf
+u_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf v_2 = \mathbf v_0\times\mathbf v_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf R = \sum_k\mathbf u_k\mathbf v_k^{\mathrm T}\)</span> - a
+rotation also for a plane node set (rank 2) and for <span class="math notranslate nohighlight">\(\det\mathbf H &lt; 0\)</span>. Mesh nodes on one line raise a ModelError.
+It returns <span class="math notranslate nohighlight">\(\mathbf R\)</span> and <span class="math notranslate nohighlight">\(\mathbf M^{-1}\)</span> with <span class="math notranslate nohighlight">\(\mathbf S\)</span> the symmetric part of <span class="math notranslate nohighlight">\(\mathbf R^{\mathrm T}\mathbf H\)</span>.
+In the reference configuration <span class="math notranslate nohighlight">\(\mathbf M = \mathbf W\)</span>, so the best fit is the finite-rotation form of the
+alternative approach; <code class="docutils literal notranslate"><span class="pre">SuperElementMarkerInterface</span></code> keeps <span class="math notranslate nohighlight">\(\mathbf W^{-1}\)</span> for it (<code class="docutils literal notranslate"><span class="pre">alternativeApproach</span></code> and
+<code class="docutils literal notranslate"><span class="pre">bestFit</span></code> set), and the check before Assemble requires <span class="math notranslate nohighlight">\(\mathbf W\)</span> regular for Alternative and BestFit.</p></li>
+<li><p><strong>The precomputed matrices of ObjectFFRFreducedOrder</strong> for BestFit (#3612): <span class="math notranslate nohighlight">\(\mathbf H\)</span> is affine in the modal
+coordinates <span class="math notranslate nohighlight">\(\mathbf q\)</span>, <span class="math notranslate nohighlight">\(\mathbf H = \mathbf H_0 + \sum_m q_m\mathbf H_m\)</span>, with
+<span class="math notranslate nohighlight">\(\mathbf H_0 = \sum_i w_i\mathbf p_i^{ref}\mathbf p_i^{\mathrm T} - \mathbf p_0(\sum_i w_i\mathbf p_i)^{\mathrm T}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf H_m = \sum_i w_i\boldsymbol\Psi_{i,m}\mathbf p_i^{\mathrm T} - \mathbf P_{m}(\sum_i w_i\mathbf p_i)^{\mathrm T}\)</span>
+(<span class="math notranslate nohighlight">\(\mathbf P_m\)</span> the column <span class="math notranslate nohighlight">\(m\)</span> of Pm), stored as <code class="docutils literal notranslate"><span class="pre">bestFitMatrix0</span></code> and <code class="docutils literal notranslate"><span class="pre">bestFitModes</span></code> (9 x nModes, entry <span class="math notranslate nohighlight">\((j, k)\)</span> of
+<span class="math notranslate nohighlight">\(\mathbf H_m\)</span> in row <span class="math notranslate nohighlight">\(3j + k\)</span>) instead of <code class="docutils literal notranslate"><span class="pre">rotationModes</span></code>. Per evaluation one <span class="math notranslate nohighlight">\(3 \times 3\)</span> matrix and one
+decomposition, independent of the number of mesh nodes; <span class="math notranslate nohighlight">\(\dot{\mathbf H} = \sum_m \dot q_m\mathbf H_m\)</span>, the angular
+velocity <span class="math notranslate nohighlight">\(\mathbf M^{-1}\,\mathrm{vec}(\mathbf R\dot{\mathbf H}^{\mathrm T})\)</span> and the Jacobian columns
+<span class="math notranslate nohighlight">\(\mathbf A\mathbf M^{-1}\mathrm{vec}(\mathbf R\mathbf H_m^{\mathrm T})\)</span>, <span class="math notranslate nohighlight">\(\mathrm{vec}(\mathbf N)_a =
+\epsilon_{abc}N_{bc}\)</span> (<code class="docutils literal notranslate"><span class="pre">SkewVectorTwice</span></code>). Without <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> the base class sums over the mesh nodes.</p></li>
+<li><p><strong>The translation of <code class="docutils literal notranslate"><span class="pre">localHT</span></code></strong> is a point fixed to the interface: the position adds <span class="math notranslate nohighlight">\(\mathbf A_I\mathbf t\)</span> with the
+rotation <span class="math notranslate nohighlight">\(\mathbf A_I\)</span> of the interface, the velocity <span class="math notranslate nohighlight">\(\boldsymbol\omega\times\mathbf A_I\mathbf t\)</span>, the position
+Jacobian <span class="math notranslate nohighlight">\(-\widetilde{\mathbf A_I\mathbf t}\,\mathbf J_{rot}\)</span>; its rotation turns the marker frame only.</p></li>
+<li><p><strong>Drawing</strong>: <code class="docutils literal notranslate"><span class="pre">GetWeightedRotations</span></code> gives <span class="math notranslate nohighlight">\(\boldsymbol\theta\)</span>, for the best fit <span class="math notranslate nohighlight">\(\log\mathbf R\)</span>; the marker is drawn
+with the rotation vector scaled by <code class="docutils literal notranslate"><span class="pre">deformationScaleFactor</span></code>, at the mesh nodes as the superelement draws them.</p></li>
+</ul>
+<p><strong>Tests and measurements</strong>: <code class="docutils literal notranslate"><span class="pre">markerSuperElementRigidSolidTest.py</span></code> (the cantilever of ObjectSolidFEM under an end
+moment, all three modes against the elastica), <code class="docutils literal notranslate"><span class="pre">markerSuperElementRigidBeamTest.py</span></code> (boxes of ObjectFFRFreducedOrder in
+joints against tetrahedra cut like the reduced model, RBE2 and RBE3; the modal best fit against the one from the mesh
+nodes), <code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderMarkerModesTest.py</span></code> (<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> False / True for all three modes). The
+study <code class="docutils literal notranslate"><span class="pre">tools/benchmarks/markerSuperElementRigidInterfaceStudy.py</span></code> compares the
+three modes at eight levels of deformation on six setups (<code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">&lt;setup&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">report</span></code>; it needs NGsolve and scipy), with
+the results in the manual; <code class="docutils literal notranslate"><span class="pre">tools/benchmarks/markerSuperElementRigidStudy.py</span></code> measures the cantilever and checks the
+rate of the best fit against differences of <span class="math notranslate nohighlight">\(\mathbf R\)</span>.</p>
+</section>
+<section id="decisions">
+<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the element matrices go to CSystem as triplets in global indices, through the existing MatrixContainer</p></td>
+<td><p>CSystem needed no change; ObjectGenericODE2 already did so</p></td>
+</tr>
+<tr class="row-odd"><td><p>the switches are object parameters - <code class="docutils literal notranslate"><span class="pre">ObjectFFRF.sparseMassMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF.numericalJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.precomputeMarkerModes</span></code> -, not flags in <code class="docutils literal notranslate"><span class="pre">exudyn.special</span></code> (#3449, #3446)</p></td>
+<td><p>they are kept with the model; both paths stay as a reference for each other</p></td>
+</tr>
+<tr class="row-even"><td><p>the reduced-order body keeps its dense element mass matrix (#2182)</p></td>
+<td><p>its size is that of the modes; the reduced matrices are triplets already</p></td>
+</tr>
+<tr class="row-odd"><td><p>the marker interface is computed at Assemble and stored in the marker, not cached lazily</p></td>
+<td><p>read-only in the parallel loops, so thread safe; a changed parameter falls back to the sums over the nodes until the next Assemble</p></td>
+</tr>
+<tr class="row-even"><td><p>the Jacobian of ObjectFFRF by the rotation parameters by differences of <code class="docutils literal notranslate"><span class="pre">ComputeFrameTerms</span></code></p></td>
+<td><p>the same function as the left-hand side, so both agree for every parametrization of the node; few columns</p></td>
+</tr>
+<tr class="row-odd"><td><p>the reaction forces on MarkerSuperElementPosition of ObjectFFRF are not optimized (#3452)</p></td>
+<td><p>ObjectFFRF is kept mainly for comparison with ObjectFFRFreducedOrder</p></td>
+</tr>
+<tr class="row-even"><td><p>the angular velocity and the rotation Jacobian of MarkerSuperElementRigid are the exact rate of its rotation, <span class="math notranslate nohighlight">\(\mathbf T_{\exp}^{\mathrm T}\)</span> in the frame (#3451, #3613)</p></td>
+<td><p>with another operator the reaction moment of a joint does work, and the alternative approach became unstable at large deformation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> Alternative is the default for all bodies, BestFit the mode for superelements without a frame, Standard deprecated (#3613)</p></td>
+<td><p>on reduced bodies the alternative approach is the closest to tetrahedra and stable; without a frame it loses the moment at large rotations, which the best fit keeps; the standard approach gives half the bending rotation of a flat face</p></td>
+</tr>
+<tr class="row-even"><td><p>the best fit is the rotation of the polar decomposition, not an incremental rotation over the steps (as the distributing coupling of ABAQUS)</p></td>
+<td><p>the same rotation for a rigid node set, without history and without dependence on the path or the step size</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="parallelRegions.html" class="btn btn-neutral float-left" title="The parallel regions of the solvers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solidTetrahedra.html" class="btn btn-neutral float-right" title="The solid tetrahedra inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -168,7 +168,8 @@ tEnd = 0.1
 h= 0.0002
 simulationSettings = exu.SimulationSettings()
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-simulationSettings.solution.file.write = True
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.02
 simulationSettings.solution.sensors.writePeriod = h*10
 simulationSettings.solution.precision = 5 #make files smaller
@@ -180,7 +181,6 @@ simulationSettings.show.computationTime = True
 simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.parallel.numberOfThreads = 1 #use 1 thread to create reproducible results (due to round off errors in sparse vector?)
 
-simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2 = False
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 
 SC.visualizationSettings.general.graphicsUpdateInterval=0.5
@@ -228,6 +228,7 @@ exu.sys['testResult'] = uSum
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 if not testIsActive:
     

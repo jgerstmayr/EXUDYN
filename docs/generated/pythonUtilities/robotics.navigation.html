@@ -1,0 +1,531 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: robotics.navigation &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: robotics.special" href="robotics.special.html" />
+    <link rel="prev" title="Module: robotics.motion" href="robotics.motion.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: robotics.navigation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-jointlimits">Function: JointLimits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-planjointpath">Function: PlanJointPath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-shortcutpath">Function: ShortcutPath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-plantopose">Function: PlanToPose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-trajectoryfrompath">Function: TrajectoryFromPath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-plangridpath">Function: PlanGridPath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-planse2path">Function: PlanSE2Path</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-pathwithheadings">Function: PathWithHeadings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-navigation-differentialdrivewheelvelocities">Function: DifferentialDriveWheelVelocities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-navigation-class-occupancygrid">CLASS OccupancyGrid (in module robotics.navigation)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-navigation-class-purepursuit">CLASS PurePursuit (in module robotics.navigation)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: robotics.navigation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/robotics.navigation.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-robotics-navigation">
+<span id="module-robotics-navigation"></span><span id="module-roboticsnavigation"></span><h1>Module: robotics.navigation<a class="headerlink" href="#sec-module-robotics-navigation" title="Link to this heading"></a></h1>
+<p>path planning and navigation of robots with known obstacles: RRT-Connect in joint space with shortcut
+smoothing for serial robots, on the collision check in C++ exudyn.cUtilities.CollisionModel (#3383);
+an occupancy grid with A* and RRT-Connect in the plane for mobile robots, pure pursuit for a differential drive (#3384)</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-11-09</p></li>
+</ul>
+<section id="sec-navigation-jointlimits">
+<span id="function-jointlimits"></span><h2>Function: JointLimits<a class="headerlink" href="#sec-navigation-jointlimits" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L29"><code class="docutils literal notranslate"><span class="pre">JointLimits(robot,</span> <span class="pre">defaultLimits</span> <span class="pre">=</span> <span class="pre">(-np.pi,</span> <span class="pre">np.pi))</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The limits of the joints of a Robot as the planners need them.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">defaultLimits</span></code>: the (lower, upper) limit of a joint which has none</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of shape (n, 2), lower and upper limit per joint</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-planjointpath">
+<span id="function-planjointpath"></span><h2>Function: PlanJointPath<a class="headerlink" href="#sec-navigation-planjointpath" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L75"><code class="docutils literal notranslate"><span class="pre">PlanJointPath(collisionModel,</span> <span class="pre">qStart,</span> <span class="pre">qGoal,</span> <span class="pre">jointLimits</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">margin</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">maxStep</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">edgeStep</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">maxIterations</span> <span class="pre">=</span> <span class="pre">20000,</span> <span class="pre">goalBias</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">seed</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A collision-free path in joint space by RRT-Connect (J. Kuffner, S. LaValle, 2000): two trees grow from the start and the goal, one to a random point and the other as far as it can to the new point of the first. The result is not optimal, see ShortcutPath.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionModel</span></code>: the exudyn.cUtilities.CollisionModel of the robot and its environment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qStart</span></code>: the joint coordinates of the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qGoal</span></code>: the joint coordinates of the goal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointLimits</span></code>: None for -pi to pi, or an array of shape (n, 2), see JointLimits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">margin</span></code>: the distance which the shapes keep</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxStep</span></code>: the largest change of a joint coordinate in an edge of the tree</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeStep</span></code>: the step of the collision check along an edge</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxIterations</span></code>: the largest number of random points</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">goalBias</span></code>: the probability of growing towards the root of the other tree instead of a random point</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span></code>: the seed of the random numbers, for a repeatable result</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints, one per row, from qStart to qGoal</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-shortcutpath">
+<span id="function-shortcutpath"></span><h2>Function: ShortcutPath<a class="headerlink" href="#sec-navigation-shortcutpath" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L130"><code class="docutils literal notranslate"><span class="pre">ShortcutPath(collisionModel,</span> <span class="pre">path,</span> <span class="pre">margin</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">edgeStep</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">iterations</span> <span class="pre">=</span> <span class="pre">200,</span> <span class="pre">seed</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A shorter path: random points anywhere on the path are connected directly wherever the straight motion in joint space is free, then waypoints which are not needed are left out.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionModel</span></code>: the exudyn.cUtilities.CollisionModel of the robot and its environment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">path</span></code>: the waypoints, one per row, as returned by PlanJointPath</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">margin</span></code>: the distance which the shapes keep</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeStep</span></code>: the step of the collision check along an edge</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iterations</span></code>: the number of random pairs of points</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span></code>: the seed of the random numbers, for a repeatable result</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints, one per row, with the first and the last one of path</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-plantopose">
+<span id="function-plantopose"></span><h2>Function: PlanToPose<a class="headerlink" href="#sec-navigation-plantopose" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L173"><code class="docutils literal notranslate"><span class="pre">PlanToPose(collisionModel,</span> <span class="pre">robot,</span> <span class="pre">qStart,</span> <span class="pre">HTgoal,</span> <span class="pre">jointLimits</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">margin</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">attempts</span> <span class="pre">=</span> <span class="pre">30,</span> <span class="pre">seed</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">**options)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A collision-free path in joint space to a pose of the tool: the free solutions of the inverse kinematics are tried, the nearest to qStart first; further keyword arguments go to PlanJointPath, e.g. maxStep.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionModel</span></code>: the exudyn.cUtilities.CollisionModel of the robot and its environment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: the Robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qStart</span></code>: the joint coordinates of the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HTgoal</span></code>: the frame of the tool at the goal, exu.HT or 4x4 matrix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointLimits</span></code>: None for those of the robot, or an array of shape (n, 2), see JointLimits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">margin</span></code>: the distance which the shapes keep</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attempts</span></code>: the number of random starts of the numerical inverse kinematics, for robots without analytic solution</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span></code>: the seed of the random numbers, for a repeatable result</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints, one per row, from qStart to the goal</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-trajectoryfrompath">
+<span id="function-trajectoryfrompath"></span><h2>Function: TrajectoryFromPath<a class="headerlink" href="#sec-navigation-trajectoryfrompath" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L212"><code class="docutils literal notranslate"><span class="pre">TrajectoryFromPath(collisionModel,</span> <span class="pre">path,</span> <span class="pre">maxVelocities,</span> <span class="pre">maxAccelerations,</span> <span class="pre">margin</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">edgeStep</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">blendRadius</span> <span class="pre">=</span> <span class="pre">1.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A Trajectory along the waypoints of a path which does not stop at them, as fast as the limits of the joints allow: ProfileJointPath rounds the corners by curves, which are checked for collisions and made smaller where needed; without rounding the motion is the path, which is free.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionModel</span></code>: the exudyn.cUtilities.CollisionModel of the robot and its environment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">path</span></code>: the waypoints, one per row</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxVelocities</span></code>: the largest velocity per joint</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxAccelerations</span></code>: the largest acceleration per joint</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">margin</span></code>: the distance which the shapes keep</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeStep</span></code>: the largest change of a joint coordinate between two checks</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blendRadius</span></code>: the size of the rounding of the corners, relative to the shorter edge at a corner, see ProfileJointPath; it is halved until the trajectory is free, then 0</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the Trajectory, for Robot.SetControl or Trajectory.Evaluate</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-plangridpath">
+<span id="function-plangridpath"></span><h2>Function: PlanGridPath<a class="headerlink" href="#sec-navigation-plangridpath" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L373"><code class="docutils literal notranslate"><span class="pre">PlanGridPath(grid,</span> <span class="pre">start,</span> <span class="pre">goal,</span> <span class="pre">connectivity</span> <span class="pre">=</span> <span class="pre">8,</span> <span class="pre">clearanceWeight</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">smooth</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The shortest path on the cells of an occupancy grid by A*. Inflate the grid by the radius of the robot before.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">grid</span></code>: the OccupancyGrid</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code>: the position [x, y] of the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">goal</span></code>: the position [x, y] of the goal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">connectivity</span></code>: 4 or 8, the neighbors of a cell; with 8, a diagonal step needs both neighbor cells beside it free</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clearanceWeight</span></code>: if &gt; 0, a cell at distance d of an obstacle costs more by clearanceWeight/d per cell, which keeps the path away from the obstacles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smooth</span></code>: if True, waypoints are left out where the straight line between the others is free</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints [x, y], one per row, from start to goal</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-planse2path">
+<span id="function-planse2path"></span><h2>Function: PlanSE2Path<a class="headerlink" href="#sec-navigation-planse2path" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L439"><code class="docutils literal notranslate"><span class="pre">PlanSE2Path(shapes,</span> <span class="pre">obstacles,</span> <span class="pre">start,</span> <span class="pre">goal,</span> <span class="pre">xRange,</span> <span class="pre">yRange,</span> <span class="pre">phiRange</span> <span class="pre">=</span> <span class="pre">(-2*np.pi,</span> <span class="pre">2*np.pi),</span> <span class="pre">margin</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">**options)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: A path of a robot in the plane in the coordinates x, y and the rotation phi by RRT-Connect, for narrow spaces in which the shape of the robot matters and a grid with the radius of the robot would be closed; further keyword arguments go to PlanJointPath, e.g. maxStep and seed.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">shapes</span></code>: the collision shapes of the robot, in its frame, in a list as for Robot.GetCollisionModel</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">obstacles</span></code>: the obstacles as for Robot.GetCollisionModel</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code>: the pose [x, y, phi] of the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">goal</span></code>: the pose [x, y, phi] of the goal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xRange</span></code>: [xMin, xMax], the range of x</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yRange</span></code>: [yMin, yMax], the range of y</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">phiRange</span></code>: the range of phi</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">margin</span></code>: the distance which the shapes keep</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints [x, y, phi], one per row, from start to goal; straight motions in these coordinates are free</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-pathwithheadings">
+<span id="function-pathwithheadings"></span><h2>Function: PathWithHeadings<a class="headerlink" href="#sec-navigation-pathwithheadings" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L465"><code class="docutils literal notranslate"><span class="pre">PathWithHeadings(path,</span> <span class="pre">initialHeading</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The poses of a differential drive along a path in the plane, which turns on the spot at each waypoint: the waypoints twice, with the heading of the segment before and after; a coordinate is a Trajectory waypoint.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">path</span></code>: the waypoints [x, y], one per row</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialHeading</span></code>: None to start in the direction of the first segment, or the heading at the start</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: array of the waypoints [x, y, phi], one per row; phi is continuous, the shorter turn is taken</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-navigation-differentialdrivewheelvelocities">
+<span id="function-differentialdrivewheelvelocities"></span><h2>Function: DifferentialDriveWheelVelocities<a class="headerlink" href="#sec-navigation-differentialdrivewheelvelocities" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L558"><code class="docutils literal notranslate"><span class="pre">DifferentialDriveWheelVelocities(v,</span> <span class="pre">omega,</span> <span class="pre">wheelRadius,</span> <span class="pre">trackWidth)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: The velocities of the two wheels of a differential drive.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">v</span></code>: the forward velocity of the center between the wheels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">omega</span></code>: the rotation velocity about the vertical axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wheelRadius</span></code>: the radius of the wheels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trackWidth</span></code>: the distance of the wheels</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (wLeft, wRight), the angular velocities of the left and the right wheel</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-robotics-navigation-class-occupancygrid">
+<span id="class-occupancygrid-in-module-robotics-navigation"></span><span id="class-occupancygrid-in-module-roboticsnavigation"></span><h2>CLASS OccupancyGrid (in module robotics.navigation)<a class="headerlink" href="#sec-module-robotics-navigation-class-occupancygrid" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: A map of the plane in square cells which are free or occupied; a mobile robot is planned as a point on the grid, after the obstacles are inflated by its radius. Attributes: occupied: boolean array, indices x and y</p>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">grid</span> <span class="o">=</span> <span class="nc">OccupancyGrid</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="mf">0.05</span><span class="p">)</span>
+  <span class="n">grid</span><span class="o">.</span><span class="nf">AddRectangle</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+  <span class="n">grid</span><span class="o">.</span><span class="nf">AddCircle</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>
+  <span class="n">grid</span><span class="o">.</span><span class="nf">Inflate</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
+  <span class="n">path</span> <span class="o">=</span> <span class="nf">PlanGridPath</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
+</pre></div>
+</div>
+<section id="sec-navigation-occupancygrid-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-navigation-occupancygrid-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L254"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">xRange,</span> <span class="pre">yRange,</span> <span class="pre">cellSize)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create an empty grid</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">xRange</span></code>: [xMin, xMax] of the map</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yRange</span></code>: [yMin, yMax] of the map</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cellSize</span></code>: the edge length of a cell</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-cellofpoint">
+<span id="class-function-cellofpoint"></span><h3>Class function: CellOfPoint<a class="headerlink" href="#sec-navigation-occupancygrid-cellofpoint" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L272"><code class="docutils literal notranslate"><span class="pre">CellOfPoint(self,</span> <span class="pre">point)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the indices (i, j) of the cell with the point; a ValueError if it is outside the grid</p></li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-centerofcell">
+<span id="class-function-centerofcell"></span><h3>Class function: CenterOfCell<a class="headerlink" href="#sec-navigation-occupancygrid-centerofcell" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L279"><code class="docutils literal notranslate"><span class="pre">CenterOfCell(self,</span> <span class="pre">cell)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the position of the center of the cell (i, j)</p></li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-addcircle">
+<span id="class-function-addcircle"></span><h3>Class function: AddCircle<a class="headerlink" href="#sec-navigation-occupancygrid-addcircle" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L283"><code class="docutils literal notranslate"><span class="pre">AddCircle(self,</span> <span class="pre">center,</span> <span class="pre">radius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: mark the cells whose centers are in a circle as occupied</p></li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-addrectangle">
+<span id="class-function-addrectangle"></span><h3>Class function: AddRectangle<a class="headerlink" href="#sec-navigation-occupancygrid-addrectangle" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L288"><code class="docutils literal notranslate"><span class="pre">AddRectangle(self,</span> <span class="pre">center,</span> <span class="pre">size,</span> <span class="pre">angle</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: mark the cells whose centers are in a rectangle as occupied</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code>: the center of the rectangle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: its two edge lengths</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: its rotation about the center</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-addobstacles">
+<span id="class-function-addobstacles"></span><h3>Class function: AddObstacles<a class="headerlink" href="#sec-navigation-occupancygrid-addobstacles" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L301"><code class="docutils literal notranslate"><span class="pre">AddObstacles(self,</span> <span class="pre">obstacles,</span> <span class="pre">zRange</span> <span class="pre">=</span> <span class="pre">(0.,</span> <span class="pre">1.),</span> <span class="pre">numberOfLayers</span> <span class="pre">=</span> <span class="pre">5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: mark the cells in which a shape is within a range of heights as occupied</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">obstacles</span></code>: a list of tuples (exudyn.cUtilities.ConvexShape, HT), as the obstacles of a CollisionModel</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zRange</span></code>: the range of the heights of the robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfLayers</span></code>: the number of heights which are checked in zRange</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-distancetransform">
+<span id="class-function-distancetransform"></span><h3>Class function: DistanceTransform<a class="headerlink" href="#sec-navigation-occupancygrid-distancetransform" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L322"><code class="docutils literal notranslate"><span class="pre">DistanceTransform(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the distance of the center of each cell to the center of the nearest occupied cell</p></li>
+<li><p><strong>output</strong>: array of the shape of occupied; zero for occupied cells, inf if the grid has no occupied cell</p></li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-inflate">
+<span id="class-function-inflate"></span><h3>Class function: Inflate<a class="headerlink" href="#sec-navigation-occupancygrid-inflate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L346"><code class="docutils literal notranslate"><span class="pre">Inflate(self,</span> <span class="pre">radius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: occupy all cells within the distance radius of an occupied cell: a robot of this radius is then planned as a point</p></li>
+</ul>
+</section>
+<section id="sec-navigation-occupancygrid-issegmentfree">
+<span id="class-function-issegmentfree"></span><h3>Class function: IsSegmentFree<a class="headerlink" href="#sec-navigation-occupancygrid-issegmentfree" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L350"><code class="docutils literal notranslate"><span class="pre">IsSegmentFree(self,</span> <span class="pre">p0,</span> <span class="pre">p1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if the straight line between two points only passes free cells inside the grid</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-robotics-navigation-class-purepursuit">
+<span id="class-purepursuit-in-module-robotics-navigation"></span><span id="class-purepursuit-in-module-roboticsnavigation"></span><h2>CLASS PurePursuit (in module robotics.navigation)<a class="headerlink" href="#sec-module-robotics-navigation-class-purepursuit" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: The pure-pursuit controller of a differential drive: the robot drives on the arc through a point of the path at the distance lookAhead ahead of it (R. C. Coulter, 1992).</p>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">controller</span> <span class="o">=</span> <span class="nc">PurePursuit</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">lookAhead</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">speed</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+  <span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">omega</span><span class="p">)</span> <span class="o">=</span> <span class="n">controller</span><span class="o">.</span><span class="nf">Control</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">phi</span><span class="p">])</span>
+</pre></div>
+</div>
+<section id="sec-navigation-purepursuit-init">
+<span id="id1"></span><span id="class-function-init-1"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-navigation-purepursuit-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L494"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">path,</span> <span class="pre">lookAhead,</span> <span class="pre">speed,</span> <span class="pre">goalTolerance</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">maxTurnRate</span> <span class="pre">=</span> <span class="pre">np.inf)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create the controller</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">path</span></code>: the waypoints [x, y], one per row</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lookAhead</span></code>: the distance of the point of the path which is followed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speed</span></code>: the forward velocity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">goalTolerance</span></code>: the distance to the end of the path at which the robot stops</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxTurnRate</span></code>: the largest absolute value of the rotation velocity</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-navigation-purepursuit-control">
+<span id="class-function-control"></span><h3>Class function: Control<a class="headerlink" href="#sec-navigation-purepursuit-control" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L532"><code class="docutils literal notranslate"><span class="pre">Control(self,</span> <span class="pre">pose)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the velocities of the robot at a pose</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pose</span></code>: [x, y, phi] of the robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (v, omega), the forward velocity and the rotation velocity; (0, 0) after the end of the path is reached</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotNavigationTest.py"><code class="docutils literal notranslate"><span class="pre">robotNavigationTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="robotics.motion.html" class="btn btn-neutral float-left" title="Module: robotics.motion" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="robotics.special.html" class="btn btn-neutral float-right" title="Module: robotics.special" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

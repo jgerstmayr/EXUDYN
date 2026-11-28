@@ -1,0 +1,604 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: machines &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: materials" href="materials.html" />
+    <link rel="prev" title="Module: lieGroupBasics" href="lieGroupBasics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: machines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-involute">Function: Involute</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-approxinvolute">Function: ApproxInvolute</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-invinvolute">Function: InvInvolute</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-metricthreadsizes">Function: MetricThreadSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-metricthread">Function: MetricThread</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-getballbearingdata">Function: GetBallBearingData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-machines-createballbearing">Function: CreateBallBearing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-machines-class-involutegear">CLASS InvoluteGear (in module machines)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-machines-class-rollerchain">CLASS RollerChain (in module machines)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-machines-class-rollerchainsprocket">CLASS RollerChainSprocket (in module machines)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-machines-class-rollerchaindrive">CLASS RollerChainDrive (in module machines)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: machines</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/machines.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-machines">
+<span id="module-machines"></span><h1>Module: machines<a class="headerlink" href="#sec-module-machines" title="Link to this heading"></a></h1>
+<p>The machines library includes helper functions and classes for
+mechanical engineering and machine elements: involute gears, ball bearings, the
+ISO metric screw threads and roller chain drives</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2023-01-06</p></li>
+</ul>
+<section id="sec-machines-involute">
+<span id="function-involute"></span><h2>Function: Involute<a class="headerlink" href="#sec-machines-involute" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L29"><code class="docutils literal notranslate"><span class="pre">Involute(x)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: compute involute (x being in radians): <span class="math notranslate nohighlight">\(y=\tan(x)-x\)</span>;</p></li>
+</ul>
+</section>
+<section id="sec-machines-approxinvolute">
+<span id="function-approxinvolute"></span><h2>Function: ApproxInvolute<a class="headerlink" href="#sec-machines-approxinvolute" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L36"><code class="docutils literal notranslate"><span class="pre">ApproxInvolute(x)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: Approximate involute for <span class="math notranslate nohighlight">\(|x| &lt; 0.02\)</span>, being more accurate than tan: <span class="math notranslate nohighlight">\(y=\tan(x)-x \approx (1/3) x^3 + (2/15) x^5\)</span>;</p></li>
+</ul>
+</section>
+<section id="sec-machines-invinvolute">
+<span id="function-invinvolute"></span><h2>Function: InvInvolute<a class="headerlink" href="#sec-machines-invinvolute" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L41"><code class="docutils literal notranslate"><span class="pre">InvInvolute(y,</span> <span class="pre">warn</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: compute inverse of involute, see Involute(x); computes <span class="math notranslate nohighlight">\(x\)</span> for given <span class="math notranslate nohighlight">\(y\)</span> in <span class="math notranslate nohighlight">\(y=\tan(x)-x\)</span> using Newton-Raphson method</p></li>
+<li><p><strong>input</strong>: y provides given value; if warn==True, a warning is displayed if no convergence is achieved</p></li>
+<li><p><strong>notes</strong>: uses Newton-Raphson method (iteratively); usually converges within 4-5 steps</p></li>
+</ul>
+</section>
+<section id="sec-machines-metricthreadsizes">
+<span id="function-metricthreadsizes"></span><h2>Function: MetricThreadSizes<a class="headerlink" href="#sec-machines-metricthreadsizes" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L299"><code class="docutils literal notranslate"><span class="pre">MetricThreadSizes()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the sizes of the ISO metric coarse threads known to MetricThread, from M2 to M60</p></li>
+<li><p><strong>output</strong>: list of strings, e.g. [‘M2’, ‘M2.5’, ‘M3’, …]</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py"><code class="docutils literal notranslate"><span class="pre">screwGraphicsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-machines-metricthread">
+<span id="function-metricthread"></span><h2>Function: MetricThread<a class="headerlink" href="#sec-machines-metricthread" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L307"><code class="docutils literal notranslate"><span class="pre">MetricThread(size)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the data of an ISO metric coarse thread and of its hexagon bolt and nut, in metres; nominal values for drawing and rough design: the pitch by ISO 261/262, the width across flats and the head height by ISO 4014, the nut height by ISO 4032; the depth is that of the basic profile of ISO 68-1, <span class="math notranslate nohighlight">\(5/8 H\)</span> with <span class="math notranslate nohighlight">\(H = \sqrt{3}/2\,P\)</span></p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: the size as string, ‘M2’ … ‘M60’ (see MetricThreadSizes()), or the nominal diameter in mm as a number</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘size’, ‘nominalDiameter’, ‘pitch’, ‘depth’, ‘minorDiameter’ (the basic minor diameter <span class="math notranslate nohighlight">\(d - 2\cdot 5/8 H\)</span>), ‘widthAcrossFlats’, ‘headHeight’, ‘nutHeight’, all lengths in metres</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">d</span> <span class="o">=</span> <span class="n">machines</span><span class="o">.</span><span class="nf">MetricThread</span><span class="p">(</span><span class="s1">'M10'</span><span class="p">)</span> <span class="c1">#d['pitch'] = 0.0015, d['widthAcrossFlats'] = 0.016</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py"><code class="docutils literal notranslate"><span class="pre">screwGraphicsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-machines-getballbearingdata">
+<span id="function-getballbearingdata"></span><h2>Function: GetBallBearingData<a class="headerlink" href="#sec-machines-getballbearingdata" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L336"><code class="docutils literal notranslate"><span class="pre">GetBallBearingData(axis,</span> <span class="pre">outsideDiameter,</span> <span class="pre">boreDiameter,</span> <span class="pre">width,</span> <span class="pre">nBalls,</span> <span class="pre">radiusBalls</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">ballsAngleOffset</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">radiusCage</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">innerGrooveRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">outerGrooveRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">innerRingShoulderRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">outerRingShoulderRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">widthCage</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">heightCage</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">innerEdgeChamfer</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">outerEdgeChamfer</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: based on some nominal data, this function computes the data for a ball bearning, using a couple of common assumptions</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">outsideDiameter</span></code>: outer radius of outer ring</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">boreDiameter</span></code>: inner radius of inner ring</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: width of bearing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radiusBalls</span></code>: radius of balls; if not provided it is assumed as 58% of (outsideDiameter-boreDiameter)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ballsAngleOffset</span></code>: angle offset for location of balls (in radiant)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radiusCage</span></code>: radius of centers of balls; if not provided it is assumed as (outsideDiameter+boreDiameter)/2</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">innerGrooveRadius</span></code>: depends on osculation (usually radiusBalls<em>1.02 … radiusBalls</em>1.04); if not provided assumed as radiusBalls*1.04</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outerGrooveRadius</span></code>: same as rGrooveInner if not provided</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">innerRingShoulderRadius</span></code>: outer radius of inner ring</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outerRingShoulderRadius</span></code>: inner radius of outer ring</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">heightCage</span></code>: radial dimension of cage (just for drawing)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">widthCage</span></code>: width of cage (just for drawing)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outerEdgeChamfer</span></code>: chamfer or radius</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">innerEdgeChamfer</span></code>: chamfer or radius</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: returns dictionary with all data as used by further bearing functions; note: ‘ballPositions’ are in the local bearing coordinate system!</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py"><code class="docutils literal notranslate"><span class="pre">ballBearningModel.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py"><code class="docutils literal notranslate"><span class="pre">ballBearingTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-machines-createballbearing">
+<span id="function-createballbearing"></span><h2>Function: CreateBallBearing<a class="headerlink" href="#sec-machines-createballbearing" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L427"><code class="docutils literal notranslate"><span class="pre">CreateBallBearing(mbs,</span> <span class="pre">bearingData,</span> <span class="pre">markerInnerRing,</span> <span class="pre">markerOuterRing,</span> <span class="pre">densityBalls,</span> <span class="pre">densityCage,</span> <span class="pre">cageInitialAngularVelocity</span> <span class="pre">=</span> <span class="pre">[0,0,0],</span> <span class="pre">ballsInitialAngularVelocity</span> <span class="pre">=</span> <span class="pre">[0,0,0],</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">[0,0,0],</span> <span class="pre">springStiffnessCage</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">springDampingCage</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">contactParametersRingBalls</span> <span class="pre">=</span> <span class="pre">{'contactStiffness':2e6,'contactDamping':2e2,'dynamicFriction':0.2,'contactStiffnessExponent':1},</span> <span class="pre">nTilesRings</span> <span class="pre">=</span> <span class="pre">32,</span> <span class="pre">nTilesGrooves</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">colorCage</span> <span class="pre">=</span> <span class="pre">[0.6,0.57,0.4,0.4],</span> <span class="pre">colorInnerRing</span> <span class="pre">=</span> <span class="pre">[0.5,0.5,0.5,1],</span> <span class="pre">colorOuterRing</span> <span class="pre">=</span> <span class="pre">[0.5,0.5,0.5,1],</span> <span class="pre">nTilesBalls</span> <span class="pre">=</span> <span class="pre">32,</span> <span class="pre">colorBalls</span> <span class="pre">=</span> <span class="pre">[0.6,0.6,0.65,1],</span> <span class="pre">addBallsBasis</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">ballsDrawRadiusFactor</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: create ball bearing in mbs using bearingData from function GetBallBearingData; requires rigid body markers for inner ring and outer ring and creates rigid bodies for cage and balls; also adds contact between balls and inner ring and balls and outer ring</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: a MainSystem where bearing objects are added</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bearingData</span></code>: dictionary as returned from GetBallBearingData; note that axis represents the local axis relative to markers markerInnerRing and markerOuterRing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">markerInnerRing</span></code>: a rigid body marker where the inner ring is attached to; this represents the bearing center position and orientation; bearing axis is relative to this marker</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">markerOuterRing</span></code>: a rigid body marker where the outer ring is attached to</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">densityBalls</span></code>: the material density for sphere rigid bodies</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">densityCage</span></code>: the material density for cage rigid body, assuming a hollow cylinder with dimensions given in bearingData; density should be adjusted to weight of cage</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cageInitialAngularVelocity</span></code>: the global initial angular velocity vector of the cage</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ballsInitialAngularVelocity</span></code>: the global initial angular velocity vector of the balls</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravity</span></code>: either [0,0,0] or otherwise the gravity added to balls and cage</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">springStiffnessCage</span></code>: if non-zero, for simplicity spring-dampers are added between balls and cage instead of contact with cage</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">springDampingCage</span></code>: if non-zero, for simplicity springs-dampers are added between balls and cage instead of contact with cage</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contactParametersRingBalls</span></code>: a dictionary with contact parameters according to ObjectContactSphereTorus, including usually contactStiffness, contactDamping, dynamicFriction, and contactStiffnessExponent</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colorCage</span></code>: cage RGBA color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTilesRings</span></code>: circumferential tiling of rings</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTilesGrooves</span></code>: tiling of grooves</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colorInnerRing</span></code>: inner ring RGBA color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colorOuterRing</span></code>: outer ring RGBA color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTilesBalls</span></code>: tiling of spheres for balls</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colorBalls</span></code>: balls RGBA color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addBallsBasis</span></code>: if True, basis vectors are added to drawing of balls, to see rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ballsDrawRadiusFactor</span></code>: a factor for drawing balls smaller to avoid drawing artifacts between rings and balls; ideally should be 1</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: returns dictionary with newly created items: objectsBalls, objectCage, innerRingBallContacts, outerRingBallContacts, objectsCageBallContact</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py"><code class="docutils literal notranslate"><span class="pre">ballBearningModel.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py"><code class="docutils literal notranslate"><span class="pre">ballBearingTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-machines-class-involutegear">
+<span id="class-involutegear-in-module-machines"></span><h2>CLASS InvoluteGear (in module machines)<a class="headerlink" href="#sec-module-machines-class-involutegear" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: class InvoluteGear is based on github project py_gear_gen, but improved for compatibility with Exudyn; Note the involute profile is generated using the coordinates with parametrization phi (not the polar angle): <span class="math notranslate nohighlight">\(x = r_b (\cos(\varphi) + \varphi * \sin(\varphi))\)</span>, <span class="math notranslate nohighlight">\(y = r_b (\sin(\varphi) - \varphi * \cos(\varphi))\)</span>, which avoids numerical computation of the involute function</p>
+<section id="sec-machines-involutegear-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-machines-involutegear-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L84"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">module</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">nTeeth</span> <span class="pre">=</span> <span class="pre">12,</span> <span class="pre">pressureAngleDeg</span> <span class="pre">=</span> <span class="pre">20,</span> <span class="pre">fillet</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">backlash</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">maxSteps</span> <span class="pre">=</span> <span class="pre">100,</span> <span class="pre">arcStepSize</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">reductionToleranceDeg</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">dedendumFactor</span> <span class="pre">=</span> <span class="pre">1.157,</span> <span class="pre">addendumFactor</span> <span class="pre">=</span> <span class="pre">1.0,</span> <span class="pre">isInternalGear</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: Initialize class with involute gear parameters, to be then generated with GenerateGear()</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">module</span></code>: module of the gear (pitch diameter / number of teeth)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTeeth</span></code>: number of teeth on the gear</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pressureAngleDeg</span></code>: pressure angle of the gear in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fillet</span></code>: radius of the fillet connecting a tooth to the root circle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backlash</span></code>: circumferential play between meshed teeth</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxSteps</span></code>: maximum steps for generating the involute profile, not all of them used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">arcStepSize</span></code>: step size for generating arcs for root</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reductionToleranceDeg</span></code>: angle tolerance for polyline reduction in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dedendumFactor</span></code>: factor for dedendum (depth below the pitch circle)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addendumFactor</span></code>: factor for addendum (height above the pitch circle)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">isInternalGear</span></code>: set flag True for internal gear</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: points closer than this distance are removed; this avoids problems with meshing later on</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-mirrormatrixv">
+<span id="class-function-mirrormatrixv"></span><h3>Class function: MirrorMatrixV<a class="headerlink" href="#sec-machines-involutegear-mirrormatrixv" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L136"><code class="docutils literal notranslate"><span class="pre">MirrorMatrixV(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: returns a 2x2 numpy array for vertical mirroring</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-rotationmatrix2d">
+<span id="class-function-rotationmatrix2d"></span><h3>Class function: RotationMatrix2D<a class="headerlink" href="#sec-machines-involutegear-rotationmatrix2d" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L141"><code class="docutils literal notranslate"><span class="pre">RotationMatrix2D(self,</span> <span class="pre">angleRad)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute 2D rotation matrix; not imported from exudyn.rigidBodyUtilities to avoid cyclic imports</p></li>
+<li><p><strong>input</strong>: angle around out-of-plane axis in radiant</p></li>
+<li><p><strong>output</strong>: 2x2 rotation matrix as np.array</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-polartocartesian">
+<span id="class-function-polartocartesian"></span><h3>Class function: PolarToCartesian<a class="headerlink" href="#sec-machines-involutegear-polartocartesian" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L153"><code class="docutils literal notranslate"><span class="pre">PolarToCartesian(self,</span> <span class="pre">polarCoordinates)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: convert polarCoordinates as [radius,angle] into Cartesian coordinates [x,y]</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-cartesiantopolar">
+<span id="class-function-cartesiantopolar"></span><h3>Class function: CartesianToPolar<a class="headerlink" href="#sec-machines-involutegear-cartesiantopolar" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L160"><code class="docutils literal notranslate"><span class="pre">CartesianToPolar(self,</span> <span class="pre">cartesianCoordinates)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: convert cartesianCoordinates [x,y] into polar coordinates as [radius,angle]</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generatehalftooth">
+<span id="class-function-generatehalftooth"></span><h3>Class function: GenerateHalfTooth<a class="headerlink" href="#sec-machines-involutegear-generatehalftooth" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L166"><code class="docutils literal notranslate"><span class="pre">GenerateHalfTooth(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate half of an involute tooth profile; later on mirrored for full tooth</p></li>
+<li><p><strong>output</strong>: numpy array of shape (2, n) representing the half-tooth profile</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generatehalfroot">
+<span id="class-function-generatehalfroot"></span><h3>Class function: GenerateHalfRoot<a class="headerlink" href="#sec-machines-involutegear-generatehalfroot" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L202"><code class="docutils literal notranslate"><span class="pre">GenerateHalfRoot(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate half of the root profile between teeth; later on mirrored for full root profile</p></li>
+<li><p><strong>output</strong>: numpy array of shape (2, n) representing the half-root profile</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generateroots">
+<span id="class-function-generateroots"></span><h3>Class function: GenerateRoots<a class="headerlink" href="#sec-machines-involutegear-generateroots" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L225"><code class="docutils literal notranslate"><span class="pre">GenerateRoots(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate roots on either side of the first tooth</p></li>
+<li><p><strong>output</strong>: list of two numpy arrays, each of shape (2, n)</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generatetooth">
+<span id="class-function-generatetooth"></span><h3>Class function: GenerateTooth<a class="headerlink" href="#sec-machines-involutegear-generatetooth" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L237"><code class="docutils literal notranslate"><span class="pre">GenerateTooth(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate a single involute tooth profile</p></li>
+<li><p><strong>output</strong>: numpy array of shape (2, n) representing the tooth profile</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generatetoothandgap">
+<span id="class-function-generatetoothandgap"></span><h3>Class function: GenerateToothAndGap<a class="headerlink" href="#sec-machines-involutegear-generatetoothandgap" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L250"><code class="docutils literal notranslate"><span class="pre">GenerateToothAndGap(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a single tooth and the adjacent root profile</p></li>
+<li><p><strong>output</strong>: numpy array of shape (2, n) representing the tooth and gap profile</p></li>
+</ul>
+</section>
+<section id="sec-machines-involutegear-generategear">
+<span id="class-function-generategear"></span><h3>Class function: GenerateGear<a class="headerlink" href="#sec-machines-involutegear-generategear" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L261"><code class="docutils literal notranslate"><span class="pre">GenerateGear(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate gear according to dimensions and return Cartesian coordinates of profile</p></li>
+<li><p><strong>output</strong>: numpy array of shape (n, 2) representing the gear outline; [x,y] coordinates are in rows of 2D numpy array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/involuteGearGraphics.py"><code class="docutils literal notranslate"><span class="pre">involuteGearGraphics.py</span></code></a> (Ex)</p>
+</section>
+</section>
+<section id="sec-module-machines-class-rollerchain">
+<span id="class-rollerchain-in-module-machines"></span><h2>CLASS RollerChain (in module machines)<a class="headerlink" href="#sec-module-machines-class-rollerchain" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a simple roller chain, given by its dimensions in metres; the roller diameter is what the contact uses, the others are for the drawing, the pin diameter also for the joints</p>
+<section id="sec-machines-rollerchain-init">
+<span id="id1"></span><span id="class-function-init-1"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-machines-rollerchain-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L612"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">pitch,</span> <span class="pre">rollerDiameter,</span> <span class="pre">innerWidth</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">pinDiameter</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">plateDepth</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">toothWidth</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">plateThickness</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">reliefF</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the chain from its dimensions; a dimension not given gets the ratio to the pitch of chain 08B</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pitch</span></code>: the distance of the pins, p</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rollerDiameter</span></code>: the outer diameter of the rollers, d1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">innerWidth</span></code>: the width between the inner plates, b1; default 0.61 p</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pinDiameter</span></code>: the diameter of the pins, d2; default 0.35 p</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plateDepth</span></code>: the height of the plates, h2; default 0.93 p</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">toothWidth</span></code>: the width of the teeth of the chain wheels, B1; default 0.93 b1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plateThickness</span></code>: the thickness of a plate, as the standards give none; default 0.12 p</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reliefF</span></code>: the depth F of the relief of the chain wheels below the pitch circle, d_s = d - 2F; default 0.63 p</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-machines-rollerchain-fromstandard">
+<span id="class-function-fromstandard"></span><h3>Class function: FromStandard<a class="headerlink" href="#sec-machines-rollerchain-fromstandard" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L638"><code class="docutils literal notranslate"><span class="pre">FromStandard(chainNumber)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the chain of a chain number of rollerChainDimensions, e.g. ‘08B’, in metres</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chainNumber</span></code>: a key of rollerChainDimensions</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: RollerChain with the dimensions of the table</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-module-machines-class-rollerchainsprocket">
+<span id="class-rollerchainsprocket-in-module-machines"></span><h2>CLASS RollerChainSprocket (in module machines)<a class="headerlink" href="#sec-module-machines-class-rollerchainsprocket" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a chain wheel for a RollerChain with the tooth form of DIN 8196 (Schlecht, Maschinenelemente 2, Fig. 22.35): per tooth gap the roller seating arc of radius r1 about the pitch point over the angle chi, at both of its ends a convex flank arc of radius r2 up to the tip circle, and the tip arc between the flanks of a tooth; gap 0 is centered on the local x-axis, the seats at the angles 2 pi j / z on the pitch circle</p>
+<section id="sec-machines-rollerchainsprocket-init">
+<span id="id2"></span><span id="class-function-init-2"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-machines-rollerchainsprocket-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L679"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">chain,</span> <span class="pre">nTeeth,</span> <span class="pre">profile</span> <span class="pre">=</span> <span class="pre">'mean',</span> <span class="pre">tipDiameter</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">seatingRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">flankRadius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">seatingAngle</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the sprocket for chain with nTeeth teeth; the limits of DIN 8196 leave room for tolerances, profile picks the values from them, and each may be given instead</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chain</span></code>: the RollerChain</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTeeth</span></code>: the number of teeth z, at least 6</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">profile</span></code>: ‘mean’ (the mean of each pair of limits), ‘minimumGap’ (r1 minimum, r2 maximum, chi maximum: the tightest seat) or ‘maximumGap’ (r1 maximum, r2 minimum, chi minimum)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tipDiameter</span></code>: d_a; default the mean of its limits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seatingRadius</span></code>: r1, instead of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flankRadius</span></code>: r2, instead of the profile</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seatingAngle</span></code>: chi in radians, instead of the profile</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-machines-rollerchainsprocket-seatangles">
+<span id="class-function-seatangles"></span><h3>Class function: SeatAngles<a class="headerlink" href="#sec-machines-rollerchainsprocket-seatangles" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L780"><code class="docutils literal notranslate"><span class="pre">SeatAngles(self,</span> <span class="pre">phase</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the angles of the seats (pitch points) of the teeth gaps, with the sprocket turned by phase</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">phase</span></code>: the angle of the sprocket in radians</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: numpy array of the z angles phase + 2 pi j / z</p></li>
+</ul>
+</section>
+<section id="sec-machines-rollerchainsprocket-generateprofile">
+<span id="class-function-generateprofile"></span><h3>Class function: GenerateProfile<a class="headerlink" href="#sec-machines-rollerchainsprocket-generateprofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L801"><code class="docutils literal notranslate"><span class="pre">GenerateProfile(self,</span> <span class="pre">pointsPerArc</span> <span class="pre">=</span> <span class="pre">8)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the closed outline as points, counterclockwise, for the drawing</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pointsPerArc</span></code>: the points of each arc of the outline (seat, flanks, tip)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: numpy array of shape (n, 2), the points of the outline without repeating the first one</p></li>
+</ul>
+</section>
+<section id="sec-machines-rollerchainsprocket-generatesegments">
+<span id="class-function-generatesegments"></span><h3>Class function: GenerateSegments<a class="headerlink" href="#sec-machines-rollerchainsprocket-generatesegments" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L817"><code class="docutils literal notranslate"><span class="pre">GenerateSegments(self,</span> <span class="pre">polynomial</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">maxSegmentAngle</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the contact segments of the outline for ObjectContactCurveCircles, counterclockwise, so that the exterior is on the right of each segment</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">polynomial</span></code>: True: each arc as quintic polynomial segments of up to maxSegmentAngle; False: straight segments</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxSegmentAngle</span></code>: the largest angle of an arc per segment, in radians; default 30 degrees (polynomial) or 5 degrees (straight)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [segmentsData, polynomialData]: numpy arrays with a row [x0, y0, x1, y1] and [alpha0, alpha1, beta0, beta1] per segment; polynomialData is None for polynomial=False</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py"><code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainDriveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainPolygonEffectTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-machines-class-rollerchaindrive">
+<span id="class-rollerchaindrive-in-module-machines"></span><h2>CLASS RollerChainDrive (in module machines)<a class="headerlink" href="#sec-module-machines-class-rollerchaindrive" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: sprockets placed in a plane and a RollerChain around them, initialized so that its joints are closed and its rollers sit in the seats: the pins on the pitch polygons of the sprockets, tight spans of whole links between them - which gives the phases of the sprockets - and the remaining links in a slack span on an arc of equal chords</p>
+<section id="sec-machines-rollerchaindrive-init">
+<span id="id3"></span><span id="class-function-init-3"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-machines-rollerchaindrive-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L848"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">chain,</span> <span class="pre">sprockets,</span> <span class="pre">nLinks</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">slackSpan</span> <span class="pre">=</span> <span class="pre">-1,</span> <span class="pre">slackSide</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">phase</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute the poses of the links and the phases of the sprockets</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chain</span></code>: the RollerChain</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sprockets</span></code>: a list of [sprocket, center, side] in the order around the chain: a RollerChainSprocket or its number of teeth, the 2D center, and the side ‘L’ or ‘R’ as in beams.CreateReevingCurve (seen in the direction of the chain: ‘L’ the chain passes on the left of the sprocket, which turns clockwise)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nLinks</span></code>: the number of links; default the taut length divided by the pitch, rounded up to an even number, or the next even number that leaves the slack span longer than its chord</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slackSpan</span></code>: the span with the slack, from sprocket slackSpan to the next; -1: from the last to the first</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slackSide</span></code>: a 2D direction to which the slack span bulges, e.g. [0,-1] downwards; default away from the centers of the sprockets</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">phase</span></code>: the angle of the sprocket after the slack span, which sets the others</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-machines-rollerchaindrive-centerdistance">
+<span id="class-function-centerdistance"></span><h3>Class function: CenterDistance<a class="headerlink" href="#sec-machines-rollerchaindrive-centerdistance" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L980"><code class="docutils literal notranslate"><span class="pre">CenterDistance(chain,</span> <span class="pre">nTeeth0,</span> <span class="pre">nTeeth1,</span> <span class="pre">nLinks)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the distance of two sprockets at which a chain of nLinks links is taut on their pitch circles, both passed on the same side: the inverse of the chain length; a RollerChainDrive at this distance has a slack span of nearly zero sag</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">chain</span></code>: the RollerChain</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTeeth0</span></code>: the number of teeth of the first sprocket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nTeeth1</span></code>: the number of teeth of the second sprocket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nLinks</span></code>: the number of links</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the center distance</p></li>
+</ul>
+</section>
+<section id="sec-machines-rollerchaindrive-createitems">
+<span id="class-function-createitems"></span><h3>Class function: CreateItems<a class="headerlink" href="#sec-machines-rollerchaindrive-createitems" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1076"><code class="docutils literal notranslate"><span class="pre">CreateItems(self,</span> <span class="pre">mbs,</span> <span class="pre">sprocketMarkers,</span> <span class="pre">contactStiffness,</span> <span class="pre">contactDamping</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">dynamicFriction</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">frictionProportionalZone</span> <span class="pre">=</span> <span class="pre">1e-3,</span> <span class="pre">contactModel</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">linkMass</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">linkInertia</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">[0,0,0],</span> <span class="pre">show</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showContact</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create the chain: the links as 2D rigid bodies with their reference point at their first pin, the revolute joints between them, and per sprocket an ObjectContactCurveCircles with all rollers as circles; the sprocket bodies are the caller’s, at the centers and turned by the phases</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sprocketMarkers</span></code>: per sprocket, in the order given, a rigid body marker at its center that turns with it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code>: the contactStiffness of ObjectContactCurveCircles: per length of the curve for the integral model, contactModel=1, the stiffness of the point for contactModel=2</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contactDamping</span></code>: the contactDamping of ObjectContactCurveCircles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code>: the friction coefficient between rollers and sprockets</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>: the regularization of the friction</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contactModel</span></code>: 1 (integral) or 2 (point), see ObjectContactCurveCircles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linkMass</span></code>: the mass of a link; default steel, 7850 kg/m^3, of two plates of pitch x plateDepth x plateThickness and a roller</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linkInertia</span></code>: the inertia of a link about its center of mass; default that of a plate with linkMass</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravity</span></code>: the gravity vector, 2D or 3D</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">show</span></code>: draw the links, alternately inner and outer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">showContact</span></code>: draw the contact curves and circles</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with the lists ‘links’ (object numbers), ‘nodes’, ‘markers’ (MarkerBodyRigid at the first pin of each link, the circles of the contacts), ‘joints’, ‘contacts’ and ‘dataNodes’</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py"><code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainDriveTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="lieGroupBasics.html" class="btn btn-neutral float-left" title="Module: lieGroupBasics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="materials.html" class="btn btn-neutral float-right" title="Module: materials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

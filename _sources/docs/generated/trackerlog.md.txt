@@ -8,14 +8,14 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.13.6
-- last change = 2026-10-09
-- Number of issues = 2921
-- Number of resolved issues = 2783 (6 in current version)
+- Exudyn version = 1.14.6
+- last change = 2026-11-27
+- Number of issues = 3782
+- Number of resolved issues = 3759 (6 in current version)
 
 ## Resolved issues and resolved bugs before version 1.13
 
-The following list contains the issues which have been **RESOLVED** in the according version. The issues of the current release, 1.13, are in the {ref}`changelog <sec-changelog>`.
+The following list contains the issues which have been **RESOLVED** in the according version. The issues of 1.13 and 1.14 are in the {ref}`changelog <sec-changelog>`.
 
 
 ### Version 1.12
@@ -29,7 +29,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - **notes:** The function signatures of the documentation show return annotations completely, e.g. CreateGround(...) -\> exudyn.ObjectIndex
   - date resolved: **2026-10-09 11:33**, date raised: 2026-10-09
 - **1.12.460** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LaTeX umlauts in the manual: Gr"ubler-Kutzbach, Br"uls (#2908)
-  - description: The maintainer, checking the PDF before 1.13 (2026-10-09): 'In the docs/theory section I found a couple of Gr”ubler-Kutzbach typos to be fixed. Please check and fix all such "o, "a and "u in the document.' Leftovers of the LaTeX conversion in theoryMultibody.md, solver.md, introduction.md and the module headers of FEM.py and kinematicTree.py (generated pages). revision2026b step RG3.42
+  - description: Found in the PDF before 1.13: Gr”ubler-Kutzbach typos in the docs/theory section, and every such "o, "a and "u of the document to be fixed. Leftovers of the LaTeX conversion in theoryMultibody.md, solver.md, introduction.md and the module headers of FEM.py and kinematicTree.py (generated pages). revision2026b step RG3.42
   - **notes:** The manual writes Grübler, Brüls, Schöberl, Zwölfer and Plücker with their letters instead of LaTeX accents, and the documentation check refuses a LaTeX accent in text
   - date resolved: **2026-10-09 10:21**, date raised: 2026-10-09
 - **1.12.459** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` macOS: after Q or ESCAPE in the SolutionViewer, its window and a 'tk' window stay visible and empty (#2906)
@@ -37,7 +37,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - **notes:** macOS: the render window and the SolutionViewer leave the screen when they are closed; confirmed on the Mac
   - date resolved: **2026-10-09 08:25**, date raised: 2026-10-08
 - **1.12.458** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the test suite of the GitHub wheels cannot fail: cibuildwheel test-command without --exit-code (#2907)
-  - description: The test-command of \[tool.cibuildwheel\] (Linux, macOS, Windows) runs runTestSuite.py -quiet -local without --exit-code, so a failing test suite leaves the wheel job of .github/workflows/wheels.yml green; the GitLab job passes it. Maintainer 2026-10-09: 'yes, add the --exit-code'. revision2026b step RG10.24
+  - description: The test-command of \[tool.cibuildwheel\] (Linux, macOS, Windows) runs runTestSuite.py -quiet -local without --exit-code, so a failing test suite leaves the wheel job of .github/workflows/wheels.yml green; the GitLab job passes it. Decided: add the --exit-code. revision2026b step RG10.24
   - **notes:** The test suite run by the GitHub wheel builds (cibuildwheel) passes --exit-code, so a failing suite fails the wheel job
   - date resolved: **2026-10-09 08:14**, date raised: 2026-10-09
 - **1.12.457** `FIX` `HIGH EFF` `resolved by: Claude-JG` linux (#2140)
@@ -9039,226 +9039,65 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` a 57 MB LaTeX build file in the history: ignore \*.synctex and refuse large files at commit (#2916)
-  - description: docs/theDoc/theDoc.synctex (56.8 MB, uncompressed SyncTeX of a LaTeX run) was committed with 8c0044f4 (revision2026 step R7.1.5) and deleted with f6c93a52 (R7.1.7); pushing master for 1.13 made GitHub warn (GH001, above the recommended 50 MB). It stays in the history - removing it would rewrite the published history. .gitignore has \*.synctex.gz but not \*.synctex; add it, and let the commit gate refuse a new tracked file above a few MB
-  - date raised: 2026-10-09
-- `TESTING` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` the cable run of perfAccessFunctionsAD is ill-conditioned: its result moves by 20% with the Newton settings (#2914)
-  - description: perfAccessFunctionsAD:cable-n200-implicit (200 ANCF cable elements, axialStiffness 1000, massPerLength 1, on spring-dampers) gives 0.004663 with the default modified Newton, 0.005112 with full Newton, 0.005388 with relativeTolerance 1e-10 and 0.005266 with both (15 s instead of 0.6 s); the fast module differs by 8.4e-7. A performance run should judge a converged result: choose parameters (stiffness, mass, step size) for which the Newton settings do not move it, then re-record its reference and timing
-  - date raised: 2026-10-09
-- `CHANGE` `HIGH EFF` `raised by: Claude-JG` joints and their Jacobians on homogeneous transformations (#2884)
-  - description: The constraint equations of the joints become functions of the relative transformation H0^-1 H1 of the two marker frames, and their Jacobians follow systematically from the relative twist - one implementation for JointGeneric, JointRevoluteZ, JointPrismaticX, the 2D joints and the rolling disc instead of one each. Successor of \#2745 (the marker interface of RG14.2). revision2026b step RG14.3
-  - date raised: 2026-10-07
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` the member functions an item must provide, checked at compile time (#2866)
-  - description: Successor of \#2498, evaluated in RG9.6: an item must implement the functions its declarations require (access function types, output variables, node type, Jacobians); today the base classes provide ~110 defaults that throw 'illegal call' at run time and no pure virtual function. Plan: a table capability -\> required functions, generated static\_asserts per item header (decltype(&CItem::F) names the class that declares F), the runtime half (every declared output variable readable) as a test model.
-  - date raised: 2026-10-05
+- `FIX` `LOW EFF` `raised by: Claude-JG` The release notes link the issue tracker page for the issues of the release, which are in the changelog (#3780)
+  - description: ReleaseNotesText points to docs/generated/trackerlog.html for 'the issues resolved since' the previous release; since \#3777 those are in CHANGELOG.md, and the tracker page holds the releases before. The notes of 1.14.5 were corrected by hand before the tag; the generator links the changelog. To be resolved after the release.
+  - date raised: 2026-11-27
+- `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
+  - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
+  - date raised: 2026-11-21
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
+  - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
+  - date raised: 2026-11-15
+- `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
+  - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.
+  - date raised: 2026-11-11
+- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Remove the deprecated joint torque loads of CreateRedundantCoordinateMBS at the end of their deprecation period (#3361)
+  - description: jointLoadUserFunctionList and createJointTorqueLoads are tested by serialRobotTest.py and movingGroundRobotTest.py. Decided: when the deprecation period ends they are removed and the two test models move to SetControl.
+  - **remarks:** deferred until 2027-01-01 (Claude-JG, 2026-11-09): the arguments are deprecated with a warning by \#3386, one release before 2027 contains both, then they are removed
+  - date raised: 2026-11-08
+- `EXTENSION` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests (#3200)
+  - description: For the advanced tests of the uniform evaluation on the GPU (revision2026c group RG14): user items of exudyn.symbolics.userItems that reproduce ObjectJointGeneric (free axes, so equations lambda = 0), ObjectConnectorHydraulicActuatorSimple (ODE1 pressures coupled with the ODE2 coordinates), ObjectConnectorReevingSystemSprings (a rope over several sheaves of rigid markers) and ObjectFFRFreducedOrder (modal coordinates, a large constant mass matrix and the quadratic velocity vector), each checked against the built-in item. Decided: low priority, after the symbolic core features; not a next step.
+  - **remarks:** revision2026c step RG14.6.1 (2026-11-11): the evaluation of the user items, extended to the contact primitives sphere-triangle, cylinder-triangle, cylinder-cylinder and cylinder-sphere, the 3D geometrically exact beam, the kinematic tree and ObjectConnectorRollingDiscPenalty, in docs/dev/design/userItems2.md: per item the user item kind, the needed interface extension, effort and order.
+  - date raised: 2026-11-01
+- `IDEA` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` A sensor that samples another sensor at a period and holds its value in a data node, updated at FinishStep (#3180)
+  - description: A zero-order hold for Exudyn in general, mainly on the C++ side: a SampleSensor with a data node takes the value of another sensor at the sampling instants and holds it between them, so that a user function or an item reads the held value as data coordinates; sensors do not update data variables now, so this sensor is treated specially at FinishStep of the integrator. Decided: an idea of low priority, without a plan step, done only when needed or when the continuous and discrete control of Exudyn is improved; not for exudyn.symbolic, where a recording has other ways to hold a value (data coordinates and the post-Newton step, \#3195).
+  - **remarks:** kept open as an idea, no plan step (2026-11-01; revision2026c step RG12.70.1 closed)
+  - date raised: 2026-10-31
+- `IDEA` `MEDIUM EFF` `raised by: Claude-JG` exudyn.symbolic: sparse matrices in the table of operations (#3168)
+  - description: Some objects work internally with sparse matrices - a 20x20 matrix mostly of zeros, recorded as a dense matrix of components, whose zeros Optimize could remove. Find how the table of operations represents and evaluates such matrices: a sparse matrix as a kind of slot (its pattern fixed at recording, the nonzero components as operands), the matrix-vector and matrix-matrix products and their derivative rules on the pattern, and the export (triplets). Not for now. \[2026-10-31, Claude-JG\]: Proposal in docs/dev/design/symbolicSystem.md section 12.7: a sparse matrix declared by esym.SparseMatrix(rows, columns, triplets) or esym.Matrix(...).Sparse(), its pattern fixed at recording; in the table a slot kind with compressed rows and codes for A v, A^T v, s A, A + B, A\[i,j\] and the dense matrix; the derivative nnz x n on the pattern; results equal to the dense product to the bit; triplets in the export; after \#3176.
+  - date raised: 2026-10-29
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Evaluate the kinds of a symbolic system by one Numba-compiled function per kind, with explicit integration (#3139)
+  - description: The numpy code of exudyn.misc.symbolicExport per kind compiled by numba.njit, a parallel loop over the objects of a kind through the LTG and parameter tables; explicit integration with a constant mass matrix factored once or the matrix-free product from the residuals; Numba optional at the point of use. Formerly revision2026c step RG12.51.6. Design docs/dev/design/uniformEvaluation.md section 1.
+  - date raised: 2026-10-28
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Evaluate a symbolic system by uniform array operations with CuPy on the GPU (#3138)
+  - description: The arrays and index arrays of the numpy evaluation (uniform evaluation by levels) run by CuPy on the GPU, optional at the point of use; checked against numpy by a tolerance, as the GPU's sin, cos, sqrt and fused multiply-adds do not give the bits of the CPU, and sums by atomic adds differ between runs; double and single precision measured. Design docs/dev/design/uniformEvaluation.md.
+  - date raised: 2026-10-28
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Evaluate a symbolic system by uniform array operations with numpy on the CPU, for one state and for ensembles (#3137)
+  - description: The forces and the mass matrices of the bodies of a SymbolicSystem as a graph of scalar operations, scheduled in levels and evaluated per level and kind of operation by numpy ufuncs on arrays of nodes x states; first as an experiment in docs/dev/design on an example system, then in exudyn.misc once the form is chosen, with ensembles of states in the explicit solver. Design docs/dev/design/uniformEvaluation.md.
+  - date raised: 2026-10-28
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` Make \* of symbolic vectors and matrices the product of the components, as numpy, and remove special.deprecations.symbolicStarProduct (#3016)
+  - description: \* of two symbolic vectors (or with a matrix) raises a TypeError since the issue before, so that scripts change to dot(), @ and multiply(); in about two to three years, when the problems have shown up, \* becomes the component-wise product as in numpy, and the deprecation flag symbolicStarProduct is removed.
+  - **remarks:** Delayed on purpose: the plan step RG12.6 is closed, the issue waits for its deadline 2029-01-01.; deferred until 2029-01-01 (Claude-JG, 2026-10-17): \* of symbolic vectors becomes the product of the components once the scripts that used it for the scalar product have shown up through the TypeError of \#3015
+  - date raised: 2026-10-17
+- `CHANGE` `raised by: Claude-JG` General markers for curves, surfaces and volumes instead of the Cable2D markers (#2980)
+  - description: revision2026c step RG9.7 (docs/dev/design/pythonUserItems.md 5.3): MarkerBodyCable2DShape and MarkerBodyCable2DCoordinates serve ObjectANCFCable2D only; a marker that gives the shape of a body, positions at varying local coordinates and their Jacobians, so that contact and sliding joints work on beams, plates, shells and general flexible surfaces.
+  - **remarks:** 2026-10-25 (\#3097): docs/dev/design/pythonUserItems.md is merged into docs/dev/internals/userItems.md; its section 5.3 is there in section 5 (cable markers, a general shape marker).
+  - date raised: 2026-10-12
 - `CHANGE` <span class="textorange">`NORMAL`</span> `HUGE EFF` `raised by: Claude-JG` objects compute from coordinates passed in, instead of reading them from their nodes (#2746)
   - description: The maintainer, 2026-09-29: CObject::ComputeODE2LHS (bodies, not connectors) getting the coordinates directly instead of retrieving them from the nodes, which enables simpler automatic differentiation. A real performance question with several cases: objects with one node (MassPoint, RigidBody, ...) can use linked data, while finite elements etc. would get displacement and velocity coordinates from the interface. First an evaluation step - what is there now, what are the best options. revision2026b group RG15.
+  - **remarks:** revision2026c step RG11.7 closed 2026-11-09: a remark in group RG5, a measured performance step only
   - date raised: 2026-09-29
 - `TESTING` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` the ROS examples were last tested in 2023 and nobody can run them (#2511)
   - description: ROSMassPoint.py; ROSTurtle.py and ROSMobileManipulator.py were written and tested in 2023 against ROS1 noetic. They have not been run since: the maintainer has no ROS installation; and ExampleSkipReason() skips anything importing rospy; so the automated example run never touches them either. Their supplementary files - the ROS nodes; the launch file and the STL geometry - had been in an Examples/supplementary folder that no longer exists; the headers still pointed at it until revision2026 step R5.18.4 moved them to python/Examples/testData/ROS/ and said so. Each file now carries a STATUS note: it is a working illustration of how the coupling is put together; not something that runs unchanged - topic names; message types and the node layout have to be adapted to the installation and the ROS version. ROS1 noetic reached end of life in May 2025; so the open question is whether these should be ported to ROS2 or marked historical. Needs somebody with a ROS installation.
   - date raised: 2026-09-18
-- `EXTENSION` `LOW EFF` shells (#2349)
-  - description: adjust comments to fit to internal exudyn format
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-08-05
-- `EXTENSION` `MEDIUM EFF` itemInterface (#2342)
-  - description: replace CopyDictLevel1 with function that takes visualization and VItemClass in all self.visualization inits and either call VItemClass(\*\*visualization) if visualization is a dict, or store VItemClass object; this would enable to accept visualization as dict with only non-default values set; add try-except for dict-based call
-  - **remarks:** planned as revision2026b step RG12.44 (triage 2026-10-07)
-  - date raised: 2026-04-17
-- `FIX` `LOW EFF` SliderCrank Benchmark (#2326)
-  - description: adapt TestModels/sliderCrank3Dbenchmark.py to revised IFToMM model
-  - **remarks:** planned as revision2026b step RG2.6 (triage 2026-10-07)
-  - date raised: 2026-03-23
-- `DOCU` `LOW EFF` GenericJoint (#2325)
-  - description: improve documentation, in particular about order of axes for case of 1 and 2 rotation axes constrained
-  - **remarks:** planned as revision2026b step RG13.9 (triage 2026-10-07)
-  - date raised: 2026-03-23
-- `EXTENSION` `HIGH EFF` Add ObjectJointSliding (#2317)
-  - description: Add implementation and tests for SlidingJoint with thick ANCF beam
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
-- `EXTENSION` `MEDIUM EFF` Add ObjectJointSliding (#2316)
-  - description: Add tests for SlidingJoint with thin ANCF cable
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
-- `EXTENSION` `HIGH EFF` Add ObjectJointSliding (#2315)
-  - description: Extend SlidingJoint for rotation case
-  - **remarks:** planned as revision2026b step RG4.22 (triage 2026-10-07)
-  - date raised: 2026-03-02
-- `EXTENSION` `LOW EFF` graphics (#2305)
-  - description: Add error checks for isfinite for all point data imported in PyWriteBodyGraphicsDataList
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-02-15
-- `EXTENSION` `LOW EFF` graphics (#2304)
-  - description: add hints (object type, etc.) to PyWriteBodyGraphicsDataList in VisualizationSystemContainer to simplify error localisation
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-02-15
-- `EXTENSION` `MEDIUM EFF` graphics (#2281)
-  - description: add functionality to make consistent triangles with same orientation (all computed normals are outbound or inbound); used to heal imported geometries
-  - **remarks:** planned as revision2026b step RG6.12 (triage 2026-10-07)
-  - date raised: 2026-02-11
-- `DOCU` `LOW EFF` GetURDFrobotData (#2267)
-  - description: add detailed description to function, in particular to returned dict
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-02-04
-- `EXTENSION` `LOW EFF` SystemContainer (#2259)
-  - description: add option to constructor whether to attach to renderer or not (if used purely for computations, like in InverseKinematics
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-02-02
-- `CHANGE` `LOW EFF` camera (#2247)
-  - description: add documentation for model-centric and camera-centric views
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-01-31
-- `EXTENSION` `MEDIUM EFF` GLFWClient (#2244)
-  - description: add ruler to renderer, only for case where axes are parallel to x, y and z (i.e. 90 degree rotations)
-  - **remarks:** planned as revision2026b step RG6.12 (triage 2026-10-07)
-  - date raised: 2026-01-31
-- `EXTENSION` `MEDIUM EFF` explicit solver (#2238)
-  - description: add adaptive step refinement for case of divergence - define limit for velocities/solution increment to decide step refinement (+ nan/inf)
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2026-01-27
-- `EXTENSION` `LOW EFF` computeInitialAccelerations (#2234)
-  - description: add WARNING for inconsistent initial velocities - which usually cause heavy oscillations in constraint forces
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-01-21
-- `TESTING` `MEDIUM EFF` ANCFThinPlate (#2230)
-  - description: add hemispheric test problem; compare to literature
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-18
-- `TESTING` `MEDIUM EFF` ANCFThinPlate (#2229)
-  - description: add cylindrical test problem; compare to ANCFCable2D
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-18
-- `EXTENSION` `LOW EFF` Symmetric basis (#2228)
-  - description: add a function to compute a basis for two given non-parallel vectors; the average of the two vectors is computed from averaging normalized vectors (=mid axis) and according projections; used for NodeSlope12
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2026-01-18
-- `EXTENSION` `MEDIUM EFF` ANCFThinPlate (#2226)
-  - description: compute optimal slopes scaling in ShellMesh functionality
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-16
-- `EXTENSION` `HIGH EFF` symbolic (#2223)
-  - description: add vector and matrix functionality for Diff()
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2026-01-16
-- `EXTENSION` `MEDIUM EFF` NodePointSlope12 (#2219)
-  - description: correct average Rotation and RotationJacobian to be symmetric w.r.t. both slopes
-  - **remarks:** RG13.3 (2026-10-05): GetRotationJacobianTTimesVector\_q of NodePointSlope12 is not implemented - a RigidBodySpringDamper at the node with an implicit solver raises NotImplementedFeatureError; the angular velocity is the least-squares fit, the rotation the Gram-Schmidt frame of slope x - the description says so now; planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-13
-- `EXTENSION` `LOW EFF` ANCFThinPlate (#2218)
-  - description: add access function for rotation
-  - **remarks:** planned as revision2026b step RG4.20.5 (triage 2026-10-07)
-  - date raised: 2026-01-13
-- `CHECK` `LOW EFF` perspective (#2204)
-  - description: check OpenGL visibility problems with larger zoom (is this the 0.1 limit?)
-  - **remarks:** planned as revision2026b step RG6.8.8 (triage 2026-10-07)
-  - date raised: 2026-01-08
-- `EXTENSION` `LOW EFF` OpenGL view (#2194)
-  - description: add manual offsets for zNear and zFar, to adjust visible objects
-  - **remarks:** planned as revision2026b step RG6.8.8 (triage 2026-10-07)
-  - date raised: 2026-01-06
-- `EXTENSION` `MEDIUM EFF` MarkerSuperElementRigid (#2184)
-  - description: highly improve efficiency for larger number of nodes by adding according precomputed transformations
-  - **remarks:** planned as revision2026b step RG5.4 (triage 2026-10-07)
-  - date raised: 2026-01-04
-- `EXTENSION` `MEDIUM EFF` SparseTripletMatrix (#2183)
-  - description: add functions AddSparseTripletMatrix with parameters like AddToDenseMatrix; also add functions AddSubmatrix() and AddTransposedSubmatrix to add dense submatrices for ObjectFFRFreducedOrder
-  - **remarks:** planned as revision2026b step RG5.4 (triage 2026-10-07)
-  - date raised: 2026-01-04
-- `EXTENSION` `MEDIUM EFF` ObjectFFRFreducedOrder (#2182)
-  - description: improve efficiency by using internal sparse triplets for mass matrix in C++ code
-  - **remarks:** planned as revision2026b step RG5.4 (triage 2026-10-07)
-  - date raised: 2026-01-04
-- `EXTENSION` `HIGH EFF` OpenGL (#2155)
-  - description: add textures to renderer (and add reset function), using numpy binary array representing RGB/RGBA image; reference numbers are then used in triangle lists
-  - **remarks:** planned as revision2026b step RG6.11 (triage 2026-10-07)
-  - date raised: 2025-11-02
-- `EXTENSION` `HIGH EFF` OpenGL (#2154)
-  - description: add textures for triangle lists, using texture reference number and coordinates, according to standard format
-  - **remarks:** planned as revision2026b step RG6.11 (triage 2026-10-07)
-  - date raised: 2025-11-02
-- `EXTENSION` `MEDIUM EFF` ObjectContact (#2131)
-  - description: add rolling resistance
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-07-05
-- `EXTENSION` `LOW EFF` Screw graphics (#2120)
-  - description: add function to generate graphics for screw
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-07-02
 - `EXTENSION` `HIGH EFF` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
-- `EXTENSION` `MEDIUM EFF` Chain drive (#2106)
-  - description: add function to create chain gears as well as geometry from chain drive; calculate length similar to reeving system, but with two chains (and kinck) to compensate length
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-06-21
-- `EXTENSION` `MEDIUM EFF` ContactSphereTriangle (#2097)
-  - description: add frictionStiffness similar to bristle model in ANCF contact
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-06-15
-- `EXTENSION` `MEDIUM EFF` GetDictionary (#2075)
-  - description: add read/write dict access for new structures SC.renderer and exudyn.config
-  - **remarks:** planned as revision2026b step RG12.44 (triage 2026-10-07)
-  - date raised: 2025-06-02
-- `EXTENSION` `MEDIUM EFF` solver timers (#2007)
-  - description: add special timer for Python user functions, as solver timer for python does not include user functions
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2025-05-10
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
   - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-04-15
-- `CHANGE` `MEDIUM EFF` solver (#1977)
-  - description: check if solver can raise full solver error message in exception, in order to alleviate tracing during automated code evaluation in SolveStatic and SolveDynamic
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2025-03-30
-- `EXTENSION` `MEDIUM EFF` URDF (#1941)
-  - description: include parent names and create correct parent indices in URDF files by using link name lists; store list of base link names as well and do reordering
-  - **remarks:** planned as revision2026b step RG12.45 (triage 2026-10-07)
-  - date raised: 2024-11-12
-- `EXTENSION` `MEDIUM EFF` URDF import (#1932)
-  - description: GetURDFrobotData: add tool transformations accordingly (currently shown with no consecutive transformations)
-  - **remarks:** planned as revision2026b step RG12.45 (triage 2026-10-07)
-  - date raised: 2024-11-10
-- `EXTENSION` `MEDIUM EFF` URDF import (#1931)
-  - description: GetURDFrobotData: check for import of other scene information than mesh; check for import of collision
-  - **remarks:** planned as revision2026b step RG12.45 (triage 2026-10-07)
-  - date raised: 2024-11-10
-- `EXTENSION` `MEDIUM EFF` ContactSphereSphere (#1920)
-  - description: add autodiff Jacobian
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-11-02
-- `EXAMPLE` `MEDIUM EFF` co-simulation (#1912)
-  - description: add simple model of two mass-spring-dampers to show simulator coupling of two implicit-explicit mbs, similar to issue 1905
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2024-10-26
-- `CHECK` `HIGH EFF` total coordinates (#1910)
-  - description: consider a solver option which continuously provides total coordinates during iterations which could be used in user functions or globally and also be linked instead of copied; add an exception if the respective option is not switched on; by default, only add an empty Vector currentState.ODE2CoordsTotal
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-10-26
-- `EXTENSION` `HIGH EFF` Reference/link data (#1904)
-  - description: evaluate further options to link to internal data, such as objects, nodes, etc.; possibly with GetObjectParameter(...) and similar functions possibly automated; this would highly speed up user functions as it reduces the number of exudyn function calls
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-10-19
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1896)
-  - description: add option to completely freeze searchTree bins if all velocities are below a certain threshold; mark these contact objects as inactive by checking activity from time to time; reactivate bins only if item at boundary exceeds velocity limit at active boundary
-  - date raised: 2024-10-16
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1894)
-  - description: add n\*max(velocity)\*stepSize safety for bounding box, in order to update some objects less frequently (when max dist is reached)
-  - date raised: 2024-10-16
-- `EXTENSION` `MEDIUM EFF` Load/Save HDF5 (#1892)
-  - description: Add Data structures like MatrixContainer, Vector3DList, etc.
-  - **remarks:** planned as revision2026b step RG12.46 (triage 2026-10-07)
-  - date raised: 2024-10-13
-- `EXTENSION` `HIGH EFF` MatrixContainer (#1864)
-  - description: consider functionality to link to dense numpy matrix; possibly by using the allocatedSize in ResizableMatrix to indicate linking rather than allocation
-  - **remarks:** planned as revision2026b step RG12.46 (triage 2026-10-07)
-  - date raised: 2024-10-02
-- `EXTENSION` `HIGH EFF` MatrixContainer (#1863)
-  - description: consider functionality to link to sparse CSR scipy matrix rather than using the current CSR format - as a minimal solution do copying on C++ level; Problem: scipy CSR uses other format than Exudyns Triplets
-  - **remarks:** planned as revision2026b step RG12.46 (triage 2026-10-07)
-  - date raised: 2024-10-02
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)
   - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -9271,301 +9110,17 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: consider paper of Agundez, Vallejo, Freire, Mikkola in International Journal of Mechanical Sciences, Vol 268, 2024 for computation of linearized system and eigenmodes. Test case with bicycle
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2024-02-07
-- `EXTENSION` `HIGH EFF` C++ user functions (#1769)
-  - description: Add cpp user functions fully to PythonUserFunctionBase capabilities
-  - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
-  - date raised: 2024-02-02
-- `EXTENSION` `HIGH EFF` C++ user functions (#1768)
-  - description: Add pybind object as container for Cpp user functions, similar to autogenerated SetUserFunction
-  - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
-  - date raised: 2024-02-02
-- `EXTENSION` `HIGH EFF` C++ user functions (#1767)
-  - description: add file for cpp user functions, registration mechanism like timers
-  - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
-  - date raised: 2024-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#1764)
-  - description: add pickle functionality
-  - date raised: 2024-01-31
-- `EXTENSION` `HIGH EFF` C++ user functions (#1751)
-  - description: check injection of user functions with special item-function method, and separate cpp file holding prototypes of those functions, which may be injected accordingly; use mechanism to record user functions in exudyn.functions.userCpp.SpringDamper
-  - **remarks:** planned as revision2026b step RG8.10 (triage 2026-10-07)
-  - date raised: 2024-01-29
-- `EXTENSION` `HUGE EFF` Parameter type (#1722)
-  - description: add exudyn.Parameter for all parameters occuring in items, such as referencePosition, physicsMass, etc.; this helps to avoid strings in user functions to access parameter and may allow to use  more efficient case/switch in GetObjectParameter(...)
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-12-09
-- `EXAMPLE` `MEDIUM EFF` Mainsystem extensions (#1720)
-  - description: change create2D functions into separate Create functions
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-12-08
-- `EXAMPLE` `MEDIUM EFF` generated examples (#1719)
-  - description: add set of generically generated examples, generated examples
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-12-08
-- `EXTENSION` `HIGH EFF` ItemIndices (#1676)
-  - description: consider overriding \_\_getattr\_\_ and \_\_setattr\_\_ methods through pybind (or in Python with patching); this should allow to access data directly mapped via the dictionary
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-10-29
-- `EXTENSION` `HIGH EFF` ItemIndices (#1675)
-  - description: consider adding MainSystem\* to indices; this would allow to directly operate on Nodes
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-10-29
-- `CHANGE` `LOW EFF` license.ext (#1674)
-  - description: split into internal and external licenses
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-10-29
-- `EXTENSION` `LOW EFF` velocityOffset (#1631)
-  - description: add to CartesianSpringDamper, RigidBodySpringDamper
-  - **remarks:** planned as revision2026b step RG18.2 (triage 2026-10-07)
-  - date raised: 2023-06-26
-- `EXTENSION` `LOW EFF` static members (#1614)
-  - description: LinearSolver GeneralMatrixEXUdense::FactorizeNew has static ResizableMatrix m, which should be turned into class members; add reset method to free memory at solver finalization
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2023-06-11
-- `EXTENSION` `HIGH EFF` KinematicTree (#1549)
-  - description: consider extension w.r.t. rigid body node at basis (Lie group node in explicit integration...); add baseNode (default=invalid), inertia could be added via a separate rigid body?
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-05-02
-- `EXTENSION` `MEDIUM EFF` ODE1 loads (#1548)
-  - description: fully add Jacobian functionality for ODE1 loads and add test for ODE1 loads or recycle one
-  - **remarks:** planned as revision2026b step RG4.23 (triage 2026-10-07)
-  - date raised: 2023-05-01
-- `EXTENSION` `MEDIUM EFF` solver (#1529)
-  - description: solver functions GetSystemJacobian() and GetSystemMassMatrix() need to be extended with arg sparseTriplets=False; if True, it will return CSR sparse triplets, useful for large matrices, e.g. in eigenvalue computation in linearized system
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2023-04-26
-- `CHANGE` `LOW EFF` StaticSolver (#1493)
-  - description: add exception in case that Lie group nodes are used with static solver, which cannot work
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2023-04-06
 - `EXTENSION` `MEDIUM EFF` CoordinateSpringDamperExt (#1415)
   - description: add flag for stepSizeRecommendation, where 0 is no recommendation, -1 is automatic and \>0 is a directly recommended step size
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2023-01-22
-- `EXTENSION` `MEDIUM EFF` InteractiveDialog (#1414)
-  - description: extend for explicit solver; needs internally different setup of solvers; use dynamicSolverType with default generalizedAlpha changable to Newmark/Index2 as well as explicit solvers
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2023-01-22
-- `EXTENSION` `HIGH EFF` Register Items (#1241)
-  - description: consider mechanism to self-register items: objects, nodes, ...; same a swith TimerStructure registration; this allows to add user-defined objects without touching the overall code
-  - **remarks:** planned as revision2026b step RG8.1 (triage 2026-10-07)
-  - date raised: 2022-08-24
-- `EXTENSION` <span class="textred">`HIGH`</span> `MEDIUM EFF` parallel / multithreaded (#1203)
-  - description: C++: add multithreading for JacobianODE2 (analytic jacobians)
-  - **remarks:** planned as revision2026b step RG5.3 (triage 2026-10-07)
-  - date raised: 2022-07-12
-- `EXTENSION` <span class="textred">`HIGH`</span> `MEDIUM EFF` parallel / multithreaded (#1202)
-  - description: C++: add multithreading for JacobianAE
-  - **remarks:** planned as revision2026b step RG5.3 (triage 2026-10-07)
-  - date raised: 2022-07-12
-- `EXTENSION` `MEDIUM EFF` generalizedAlpha scaling (#1194)
-  - description: turn on/off scaling in interface to test symmetric solver speedup
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-07-11
-- `EXTENSION` `MEDIUM EFF` ContactFrictionCircleCable2D (#1189)
-  - description: add velocity offset to MarkerCable2DShape
-  - **remarks:** planned as revision2026b step RG18.2 (triage 2026-10-07)
-  - date raised: 2022-07-08
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` c++ user elements (#1140)
-  - description: add auto registration for C++ user items
-  - **remarks:** planned as revision2026b step RG8.1 (triage 2026-10-07)
-  - date raised: 2022-06-12
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` c++ user elements (#1139)
-  - description: add description regarding which functions are needed to add C++ user elements
-  - **remarks:** planned as revision2026b step RG8.9 (triage 2026-10-07)
-  - date raised: 2022-06-12
-- `EXTENSION` `HUGE EFF` GenericObject (#1104)
-  - description: add most general generic object containing ODE1, ODE2 and AE equations + unknowns; jacobianAE as user functions
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-05-23
-- `EXTENSION` `HIGH EFF` ANCFBeam3D (#1087)
-  - description: complete implementation of all functions (rigid marker, etc.)
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-05-16
-- `EXTENSION` `MEDIUM EFF` BeamSectionGeometry (#1078)
-  - description: add BeamSectionGeometry to 2D beam elements
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-05-09
-- `EXTENSION` <span class="textred">`HIGH`</span> `LOW EFF` Reference and copy (#1061)
-  - description: add information to theDoc regarding copying and referencing objects, such as mbs, GetObject(...), etc.; add info into description C/R into generatePyBindings?
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2022-04-30
 - `EXTENSION` `MEDIUM EFF` ObjectConnectorCoordinateVector (#1032)
   - description: cleanup, consider better UF and check implementation with theory (jac?)
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2022-04-04
-- `EXTENSION` `HIGH EFF` Contact switching (#1008)
-  - description: Test improved contact integration method with resolution of switching and correction of integration of discontinuous forces; compare to switching point resolution
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-03-26
-- `EXTENSION` <span class="textred">`HIGH`</span> `LOW EFF` MarkerNodeCoordinate (#990)
-  - description: add option addReferenceCoordinates=False to include reference value in coordinate
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2022-03-16
-- `EXTENSION` `MEDIUM EFF` ComputeConstraintJacobianDerivative (#988)
-  - description: make sparse version similar to numerically differentiated single objects in JacobianODE2RHS
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2022-03-15
-- `DOCU` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` ALEANCFCable2D (#987)
-  - description: add description - specifically regarding OutputVariables, special terms not available in ANCFCable2D (and add reference to ASME CND paper)
-  - **remarks:** planned as revision2026b step RG13.9 (triage 2026-10-07)
-  - date raised: 2022-03-15
-- `CHANGE` `LOW EFF` update mecanumWheelRollingDiscTest (#948)
-  - description: update w.r.t. Trajectory class and TorsionalSpringDamper
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2022-02-21
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#937)
-  - description: add option to draw contact forces
-  - date raised: 2022-02-10
-- `EXTENSION` `MEDIUM EFF` GeneralContact ANCF (#927)
-  - description: test if 3 maxTangentialVelocities in 3-point Lobatto integration lead to better Newton performance
-  - date raised: 2022-02-04
-- `EXTENSION` `MEDIUM EFF` RollingDiscPenalty (#926)
-  - description: rollingFrictionViscous only works for rolls with axis parallel to z-Plane; add MISSING formulas to Docu and adapt formulation
-  - **remarks:** planned as revision2026b step RG4.24 (triage 2026-10-07)
-  - date raised: 2022-02-03
-- `CHANGE` `MEDIUM EFF` GeneralContact (#912)
-  - description: add second CCactiveSetError mode, which computes error for given active set ==\> error for PostNewton computed (error in assumed conditions forces)
-  - date raised: 2022-02-02
-- `EXTENSION` `HIGH EFF` GeneralContact (#911)
-  - description: implement contact laws
-  - date raised: 2022-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#910)
-  - description: implement recommended step size (with error bound and separate min stepsize to avoid too small steps
-  - date raised: 2022-02-02
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#909)
-  - description: add functionality to store/restore contact state for start of time step
-  - date raised: 2022-02-02
-- `EXTENSION` `HIGH EFF` GeneralContact (#907)
-  - description: add implicit Trig-Sphere contact
-  - date raised: 2022-02-02
-- `EXTENSION` `LOW EFF` GeneralContact (#904)
-  - description: PostNewton (sphere-sphere, ancf-circle): add if clause to switch off contact in case of negative contact force
-  - date raised: 2022-01-31
-- `CHANGE` `MEDIUM EFF` GeneralContact (#867)
-  - description: change deltaV terms in ANCFCable and TrigSphere contact to fit signs used in docu
-  - date raised: 2022-01-17
-- `EXTENSION` `MEDIUM EFF` GeneralContact (#859)
-  - description: split searchtree into regions, proportional to number of threads (FinalizeContact); use 2 splits in x, 2 splits in y, etc. until uneven number left; add class Box3Dindexed:Box3D, which adds index for region in searchtree; add access in GeneralContact for adding bounding box, creating the index; index is -1, if overlapping, filled in serially
-  - date raised: 2022-01-13
-- `EXTENSION` `MEDIUM EFF` ParallelFor (#858)
-  - description: use ParallelFor with costs argument in GeneralContact and CSystem, to optimize usage
-  - **remarks:** planned as revision2026b step RG5.3 (triage 2026-10-07)
-  - date raised: 2022-01-13
-- `DOCU` `HIGH EFF` Jacobian documentation (#845)
-  - description: add documentation to object and connector jacobians
-  - **remarks:** planned as revision2026b step RG14.3 (triage 2026-10-07)
-  - date raised: 2021-12-23
-- `EXTENSION` `HIGH EFF` GeneralContact regularized friction (#841)
-  - description: extend regularized friction (Haff-Werner) to integrated form using either Cundall-Stack friction or breaking tangential springs
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact add cone (#836)
-  - description: for 3D cables add cone (including cylinder) to contact with 3D cables
-  - date raised: 2021-12-19
-- `EXTENSION` `MEDIUM EFF` GeneralContact add dissipative laws (#835)
-  - description: add common dissipative (coeff of restitution, etc. laws to contact
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact add contact laws (#834)
-  - description: add Hertzian contact laws to contacts, using separate enum for contact laws and additional parameter
-  - date raised: 2021-12-19
-- `EXTENSION` `HIGH EFF` GeneralContact rolling pivoting (#833)
-  - description: add rolling and pivoting (drilling, boring) friction to spheres and triangles
-  - date raised: 2021-12-17
-- `EXTENSION` `MEDIUM EFF` velocityOffset (#829)
-  - description: add velocity offset to all spring dampers in order to replace many user functions with preStepUserFunctions
-  - **remarks:** planned as revision2026b step RG18.2 (triage 2026-10-07)
-  - date raised: 2021-12-15
-- `EXTENSION` `MEDIUM EFF` MatrixContainer (#782)
-  - description: add SetWithNGsolveSparseMatrix; add an interface to directly convert from NGsolve matrix, also converting coordinate storage xxyyzz
-  - **remarks:** planned as revision2026b step RG12.46 (triage 2026-10-07)
-  - date raised: 2021-10-27
-- `EXTENSION` `MEDIUM EFF` ContactCoordinate (#737)
-  - description: check if is very close to switching, perform switching for end of step and set error very small; if immediate swichting after beginning of step, do not set stepRecommendation to avoid step reduction; repeat step; time integration: if recommended step is set, reduction is performed in first iteration, otherwise iterate
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-08-13
-- `EXTENSION` `MEDIUM EFF` CollectCurrentNodeData (#710)
-  - description: implement CollectCurrentNodeData for NodeRigidBody2D, optimize CollectCurrentNodeData for all rigid body nodes
-  - **remarks:** planned as revision2026b step RG5.1.4 (triage 2026-10-07)
-  - date raised: 2021-07-08
-- `DOCU` `MEDIUM EFF` ObjectContactFrictionCircleCable2D (#627)
-  - description: add description, connector equations and figure
-  - **remarks:** planned as revision2026b step RG13.9 (triage 2026-10-07)
-  - date raised: 2021-04-21
-- `DOCU` `MEDIUM EFF` GenericJoint (#626)
-  - description: add more description on constraint configurations, coordinate transformations and figures for GenericJoint
-  - **remarks:** planned as revision2026b step RG13.9 (triage 2026-10-07)
-  - date raised: 2021-04-21
-- `DOCU` `MEDIUM EFF` ObjectRigidBody (#625)
-  - description: revise equations of motion and add figure for COM and local coordinates
-  - **remarks:** planned as revision2026b step RG13.9 (triage 2026-10-07)
-  - date raised: 2021-04-15
-- `EXTENSION` `HIGH EFF` sensor dependencies (#614)
-  - description: add functionality to compute sensor-dependencies (for LTG computation), used in controller connectors? alternatively add dependentNodes to existing connectors
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-03-21
-- `EXTENSION` `LOW EFF` recommendedStepSize (#608)
-  - description: add recommendedStepSize to ContactCoordinate element
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-03-20
-- `CHECK` `MEDIUM EFF` ObjectFFRF (#591)
-  - description: Check forceVector and gravity forces in comparison to paper
-  - **remarks:** planned as revision2026b step RG2.6 (triage 2026-10-07)
-  - date raised: 2021-02-21
-- `EXTENSION` `MEDIUM EFF` initialAccelerations (#574)
-  - description: add dg/dq\*(dot q) term for initial accelerations in velocity level constraints; check with rolling coin
-  - **remarks:** planned as revision2026b step RG4.21 (triage 2026-10-07)
-  - date raised: 2021-02-07
-- `EXTENSION` `MEDIUM EFF` Drift inspector (#565)
-  - description: add functionality to check whether drift gets too large
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-01-29
-- `EXTENSION` `HIGH EFF` Gen alpha2 (#561)
-  - description: setup new generalized alpha integrator with GGL
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2021-01-26
-- `TESTING` `MEDIUM EFF` Lie group tests2 (#559)
-  - description: add Lie group integrator flybar governor
-  - **remarks:** planned as revision2026b step RG2.6 (triage 2026-10-07)
-  - date raised: 2021-01-26
-- `EXTENSION` `MEDIUM EFF` item number textures (#517)
-  - description: add special textures for item numbers
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2020-12-22
-- `EXTENSION` `MEDIUM EFF` Add user marker (#314)
-  - description: add user marker
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2020-01-10
-- `EXTENSION` `MEDIUM EFF` constraints derivatives (#303)
-  - description: add consistent flag, if constraints have velocity coordinate dependence or if they explicitly depend on time (needs additional derivatives for consistent initial accelerations)!
-  - **remarks:** planned as revision2026b step RG4.21 (triage 2026-10-07)
-  - date raised: 2019-12-26
-- `EXTENSION` `MEDIUM EFF` static computation (#260)
-  - description: add consistent flag to markerdata computation, ODE2RHS computation, etc. for static computation, which does not compute information on velocities then.
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2019-09-10
-- `CHANGE` `MEDIUM EFF` PostNewtonStep (#252)
-  - description: post newton step object functions shall be called from solver including a ResizableVector& dataVariables to be changed; post newton function shall not use direct write access to nodal data coordinates
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2019-08-27
-- `EXTENSION` `MEDIUM EFF` Jacobians (#194)
-  - description: Make unique member function names for rotation/orientation jacobians in nodes and bodies
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2019-06-25
-- `EXTENSION` `MEDIUM EFF` SlimArray (#161)
-  - description: Add template specializations to SlimArray\<T,2..4\> similar to SlimVector to speed up initialization of short vectors
-  - **remarks:** planned as revision2026b step RG5.1.4 (triage 2026-10-07)
-  - date raised: 2019-06-02
-- `CHECK` `MEDIUM EFF` Vector performance (#142)
-  - description: check Vector operator\[\], and ConstVector performance regarding inlining
-  - **remarks:** planned as revision2026b step RG5.1.4 (triage 2026-10-07)
-  - date raised: 2019-05-21
-- `CHANGE` `LOW EFF` Linalg Override (#123)
-  - description: Add override statement to all derived classes in linalg for safety
-  - **remarks:** planned as revision2026b step RG18.1 (triage 2026-10-07)
-  - date raised: 2019-05-13
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `LOW EFF` `raised by: Claude-JG` the release run dirties the working tree, so its tag step refuses (#2915)
-  - description: exudev release --tag 1.13.2: after the run python/exudyn/\_\_init\_\_.pyi and symbolic.pyi showed as modified with identical content (line endings only) - most likely setup.py rewrote them inside the manylinux Docker build, which runs on the Windows checkout; the tag step then found a dirty tree and no tag v1.13.2 was created. setup.py should write the stubs only when their content changes (or with the line endings of the file), and the release should check the tree before the tag step and say why it does not tag
-  - date raised: 2026-10-09
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
+  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27).
+  - date raised: 2026-11-27

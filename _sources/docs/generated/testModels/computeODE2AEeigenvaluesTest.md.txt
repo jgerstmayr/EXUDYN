@@ -141,6 +141,8 @@ SC.visualizationSettings.openGL.multiSampling=4
 simulationSettings = exu.SimulationSettings()
 simulationSettings.solution.sensors.writePeriod = 1e-3
 simulationSettings.timeIntegration.numberOfSteps=1000
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 
 [eigenValues, eVectors] = mbs.ComputeODE2Eigenvalues()
 evNumerical = np.sqrt(eigenValues) / (2*np.pi)
@@ -153,7 +155,7 @@ if not testIsActive:
     f = 1./period
     exu.Print('frequency simulated=',f)
     
-    # mbs.SolutionViewer()
+    mbs.SolutionViewer()
 
 u += evNumerical[0]/100
 exu.Print('result of computeODE2AEeigenvaluesTest:', u)

@@ -1,0 +1,539 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: curves &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: surfaces" href="surfaces.html" />
+    <link rel="prev" title="Module: beams" href="beams.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: curves</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-curvematrix">Function: CurveMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-curvestate">Function: CurveState</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-polynomialsegment">Function: PolynomialSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-screwsegment">Function: ScrewSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-linesegment">Function: LineSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-arcsegment">Function: ArcSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-helixsegment">Function: HelixSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-hermitesegment">Function: HermiteSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-transitionsegment">Function: TransitionSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-rotationminimizingdirectors">Function: RotationMinimizingDirectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-curves-splinecurve">Function: SplineCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-curves-class-curvebuilder">CLASS CurveBuilder (in module curves)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: curves</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/curves.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-curves">
+<span id="module-curves"></span><h1>Module: curves<a class="headerlink" href="#sec-module-curves" title="Link to this heading"></a></h1>
+<p>The constructors of curves in 3D for the curve markers: the matrix of the segments that exudyn.cUtilities.Curve
+and the curve markers take, one row per segment - screw segments (lines, circular arcs, helices), polynomial
+segments from Hermite data, quintic transitions between two curves, and C2 cubic and C4 quintic splines
+through points, with a rotation-minimizing director.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-11-22</p></li>
+</ul>
+<section id="sec-curves-curvematrix">
+<span id="function-curvematrix"></span><h2>Function: CurveMatrix<a class="headerlink" href="#sec-curves-curvematrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L55"><code class="docutils literal notranslate"><span class="pre">CurveMatrix(segments)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the matrix of a curve from its segments, one row per segment as PolynomialSegment, ScrewSegment, … return them, padded with zeros to the longest row; the curve markers and exudyn.cUtilities.Curve take it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">segments</span></code>: a list of rows of segments, or of matrices of several segments (CurveMatrix or SplineCurve)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the numpy array with one row per segment</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py"><code class="docutils literal notranslate"><span class="pre">flexibleBeamsFalling.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py"><code class="docutils literal notranslate"><span class="pre">contactBeamImpactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCircleCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCurveFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCurveTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-curves-curvestate">
+<span id="function-curvestate"></span><h2>Function: CurveState<a class="headerlink" href="#sec-curves-curvestate" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L75"><code class="docutils literal notranslate"><span class="pre">CurveState(segments,</span> <span class="pre">s</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the curve at the curve parameter s (default: its end), evaluated with the segment that contains s, as the dict of exudyn.cUtilities.Curve.Evaluate: ‘position’ (r, r’, r’’, r’’’ by s), ‘frame’, ‘frame_s’, ‘curvature’, ‘curvature_s’; for chaining segments and for TransitionSegment</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">segments</span></code>: the matrix of the curve (CurveMatrix), or the row of one segment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">s</span></code>: the curve parameter, None for the end of the curve</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the dict of the curve at s</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-curves-polynomialsegment">
+<span id="function-polynomialsegment"></span><h2>Function: PolynomialSegment<a class="headerlink" href="#sec-curves-polynomialsegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L92"><code class="docutils literal notranslate"><span class="pre">PolynomialSegment(controlPoints,</span> <span class="pre">directorPoints,</span> <span class="pre">length)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a polynomial segment in Bernstein form, cubic or quintic</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">controlPoints</span></code>: the 4 (cubic) or 6 (quintic) control points of the position, as rows of 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">directorPoints</span></code>: the control points of the director, as many as controlPoints</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the range of the curve parameter s of the segment</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+</section>
+<section id="sec-curves-screwsegment">
+<span id="function-screwsegment"></span><h2>Function: ScrewSegment<a class="headerlink" href="#sec-curves-screwsegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L113"><code class="docutils literal notranslate"><span class="pre">ScrewSegment(position,</span> <span class="pre">rotationMatrix,</span> <span class="pre">curvature,</span> <span class="pre">length)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a screw segment: the frame R(s) = R0 exp(s omega~) along the unit tangent R(s) e_x, exact in position, frame, curvature and torsion</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">position</span></code>: the position at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationMatrix</span></code>: R0, the frame at the start; its first column is the tangent</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">curvature</span></code>: omega, the curvature vector in the frame: [torsion, 0, curvature] gives a helix with the normal in the second column of the frame, [0, 0, 1/radius] a circular arc, zeros a line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the arc length of the segment</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+</section>
+<section id="sec-curves-linesegment">
+<span id="function-linesegment"></span><h2>Function: LineSegment<a class="headerlink" href="#sec-curves-linesegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L135"><code class="docutils literal notranslate"><span class="pre">LineSegment(start,</span> <span class="pre">end,</span> <span class="pre">normal</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a straight segment from start to end, a screw segment without curvature</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code>: the point at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">end</span></code>: the point at the end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: a vector not parallel to the line, whose part normal to it is the normal of the frame; None for any</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py"><code class="docutils literal notranslate"><span class="pre">flexibleBeamsFalling.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py"><code class="docutils literal notranslate"><span class="pre">contactBeamImpactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCircleCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCurveFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveTriangleTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveTriangleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereCurveTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-curves-arcsegment">
+<span id="function-arcsegment"></span><h2>Function: ArcSegment<a class="headerlink" href="#sec-curves-arcsegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L150"><code class="docutils literal notranslate"><span class="pre">ArcSegment(start,</span> <span class="pre">tangent,</span> <span class="pre">normal,</span> <span class="pre">radius,</span> <span class="pre">angle)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a circular arc, a screw segment</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code>: the point at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangent</span></code>: the direction at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the direction from the start towards the center (its part normal to tangent)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: the radius</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: the angle of the arc in radians</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurve2DTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurve2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTracksTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-curves-helixsegment">
+<span id="function-helixsegment"></span><h2>Function: HelixSegment<a class="headerlink" href="#sec-curves-helixsegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L167"><code class="docutils literal notranslate"><span class="pre">HelixSegment(start,</span> <span class="pre">tangent,</span> <span class="pre">normal,</span> <span class="pre">curvature,</span> <span class="pre">torsion,</span> <span class="pre">length)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a helix, a screw segment with constant curvature and torsion</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code>: the point at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangent</span></code>: the direction at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the principal normal at the start (its part normal to tangent), towards the axis of the helix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">curvature</span></code>: the curvature, 1/radius of the osculating circle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">torsion</span></code>: the torsion; a helix of radius a and pitch 2 pi c has curvature a/(a^2+c^2) and torsion c/(a^2+c^2)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the arc length</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-curves-hermitesegment">
+<span id="function-hermitesegment"></span><h2>Function: HermiteSegment<a class="headerlink" href="#sec-curves-hermitesegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L191"><code class="docutils literal notranslate"><span class="pre">HermiteSegment(position0,</span> <span class="pre">position1,</span> <span class="pre">tangent0,</span> <span class="pre">tangent1,</span> <span class="pre">length</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">secondDerivative0</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">secondDerivative1</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">director0</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">director1</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a polynomial segment from Hermite data at its ends: cubic from the positions and the first derivatives by s, quintic with the second derivatives as well; the director interpolated linearly between director0 and director1</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">position0</span></code>: the position at the start</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">position1</span></code>: the position at the end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangent0</span></code>: the first derivative by the curve parameter s at the start (a unit vector for s the arc length)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangent1</span></code>: the first derivative by s at the end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the range of s; None for the distance of the ends</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">secondDerivative0</span></code>: the second derivative by s at the start; give both or none</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">secondDerivative1</span></code>: the second derivative by s at the end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">director0</span></code>: the director at the start; None for a normal of tangent0</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">director1</span></code>: the director at the end; None for director0</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-curves-transitionsegment">
+<span id="function-transitionsegment"></span><h2>Function: TransitionSegment<a class="headerlink" href="#sec-curves-transitionsegment" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L228"><code class="docutils literal notranslate"><span class="pre">TransitionSegment(state0,</span> <span class="pre">state1,</span> <span class="pre">length</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a quintic segment from the end of one curve to the start of another with the same position, tangent and curvature at both ends (the role of the clothoid in track design), so that the curve stays C2 from a line into an arc; the director from the normals of the frames</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">state0</span></code>: the curve at the start, as CurveState returns it, e.g. CurveState(curve0)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">state1</span></code>: the curve at the end, e.g. CurveState(curve1, 0)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the range of s; None for the distance of the ends</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the segment, for CurveMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-curves-rotationminimizingdirectors">
+<span id="function-rotationminimizingdirectors"></span><h2>Function: RotationMinimizingDirectors<a class="headerlink" href="#sec-curves-rotationminimizingdirectors" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L245"><code class="docutils literal notranslate"><span class="pre">RotationMinimizingDirectors(positions,</span> <span class="pre">tangents,</span> <span class="pre">normal0</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">closed</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the rotation-minimizing frame along points of a curve by the double reflection of Wang et al. (2008): the normal of each point from the previous one, without rotation about the tangent</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">positions</span></code>: the points of the curve, as rows, dense enough to follow it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangents</span></code>: the tangents at the points</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal0</span></code>: the normal at the first point (its part normal to the first tangent); None for any</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">closed</span></code>: True for a closed curve: the end twist, the angle between the normal carried around the curve and normal0, is distributed linearly over the points, so that the normals close</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the unit normals at the points, as rows, and the end twist in radians (0 for an open curve)</p></li>
+</ul>
+</section>
+<section id="sec-curves-splinecurve">
+<span id="function-splinecurve"></span><h2>Function: SplineCurve<a class="headerlink" href="#sec-curves-splinecurve" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L327"><code class="docutils literal notranslate"><span class="pre">SplineCurve(points,</span> <span class="pre">degree</span> <span class="pre">=</span> <span class="pre">3,</span> <span class="pre">closed</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">directors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">normal0</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the matrix of a spline through points: cubic (degree=3), C2, or quintic (degree=5), C4, with the curve parameter s the length of the chords between the points (close to the arc length); an open curve with the natural ends (the derivatives from (degree+1)/2 to degree-1 zero at both ends), a closed curve periodic</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points, as rows of 3 coordinates, at least 2 (open) or 3 (closed); a closed curve returns to the first point</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">degree</span></code>: 3 or 5</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">closed</span></code>: True for a closed curve</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">directors</span></code>: the directors at the points, as rows, interpolated by the same spline; None for the rotation-minimizing director (RotationMinimizingDirectors) starting with normal0, with the end twist distributed for a closed curve</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal0</span></code>: the normal at the first point, if directors is None; None for any</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix of the segments, one per pair of neighbouring points</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py"><code class="docutils literal notranslate"><span class="pre">rollerCoaster.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py"><code class="docutils literal notranslate"><span class="pre">curvesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTracksTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-curves-class-curvebuilder">
+<span id="class-curvebuilder-in-module-curves"></span><h2>CLASS CurveBuilder (in module curves)<a class="headerlink" href="#sec-module-curves-class-curvebuilder" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a curve built piece by piece for exudyn.curves, independent of items: each piece starts with the position and the frame where the previous one ends, so the curve is continuous in position, tangent and director; Segments() gives the matrix of the segments for MarkerRigidCurve, MarkerBeamCurve, cUtilities.Curve and beams.GenerateBeamElementsAlongCurve. The frame is [t, n, b], the unit tangent, the director n (the local y-axis of a cross section) and b = t x n. The director follows the pieces without twist (rotation-minimizing) unless a twist or frames are given; with up, the pieces through points take the part of up normal to the tangent as director. Lines, arcs, helices and twists are exact screw segments; Points and Function are quintic splines, C2 inside and with the curvature of the previous piece at the start; a jump of the curvature between pieces (a line into an arc) is removed by a Transition piece.</p>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+  <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.curves</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">curves</span>
+  <span class="n">c</span> <span class="o">=</span> <span class="n">curves</span><span class="o">.</span><span class="nc">CurveBuilder</span><span class="p">(</span><span class="n">position</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">tangent</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">up</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+  <span class="n">c</span><span class="o">.</span><span class="nf">Line</span><span class="p">(</span><span class="mf">2.</span><span class="p">)</span>
+  <span class="n">c</span><span class="o">.</span><span class="nf">Transition</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">bank</span><span class="o">=-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>   <span class="c1">#from the line into the curvature of the arc, to the left (+y)</span>
+  <span class="n">c</span><span class="o">.</span><span class="nf">Arc</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">bank</span><span class="o">=-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+  <span class="n">c</span><span class="o">.</span><span class="nf">Helix</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pitch</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">turns</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+  <span class="n">c</span><span class="o">.</span><span class="nf">Points</span><span class="p">([[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]])</span>
+  <span class="n">segments</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="nf">Segments</span><span class="p">()</span>
+</pre></div>
+</div>
+<section id="sec-curves-curvebuilder-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-curves-curvebuilder-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L422"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">position</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tangent</span> <span class="pre">=</span> <span class="pre">[1,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">up</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the builder at the start of the curve</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">position</span></code>: the start of the curve</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationMatrix</span></code>: the frame [t, n, b] at the start as a 3x3 matrix; None for the frame of tangent and up</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tangent</span></code>: the tangent at the start, if rotationMatrix is None</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">up</span></code>: a direction whose part normal to the tangent is the director: at the start, if rotationMatrix is None, and at the points of Points and Function; None for any normal at the start and the rotation-minimizing director</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-line">
+<span id="class-function-line"></span><h3>Class function: Line<a class="headerlink" href="#sec-curves-curvebuilder-line" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L464"><code class="docutils literal notranslate"><span class="pre">Line(self,</span> <span class="pre">length)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a straight piece of length along the current tangent</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-twist">
+<span id="class-function-twist"></span><h3>Class function: Twist<a class="headerlink" href="#sec-curves-curvebuilder-twist" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L469"><code class="docutils literal notranslate"><span class="pre">Twist(self,</span> <span class="pre">angle,</span> <span class="pre">length)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a straight piece of length along which the director turns by angle (radians) about the tangent</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-arc">
+<span id="class-function-arc"></span><h3>Class function: Arc<a class="headerlink" href="#sec-curves-curvebuilder-arc" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L474"><code class="docutils literal notranslate"><span class="pre">Arc(self,</span> <span class="pre">radius,</span> <span class="pre">angle,</span> <span class="pre">bank</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a circular arc of radius and angle (radians), towards the director turned by bank (radians) about the tangent: bank 0 bends towards n, pi/2 towards b = t x n (with up = z: to the right), -pi/2 to the left; the frame turns with the arc, without twist</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-helix">
+<span id="class-function-helix"></span><h3>Class function: Helix<a class="headerlink" href="#sec-curves-curvebuilder-helix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L481"><code class="docutils literal notranslate"><span class="pre">Helix(self,</span> <span class="pre">radius,</span> <span class="pre">pitch,</span> <span class="pre">turns,</span> <span class="pre">bank</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">rightHanded</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a helix of radius and pitch (the rise per turn) with turns turns, starting along the current tangent, its axis on the side of the director turned by bank; the director of the helix is its principal normal (the frame of the screw), towards the axis</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-transition">
+<span id="class-function-transition"></span><h3>Class function: Transition<a class="headerlink" href="#sec-curves-curvebuilder-transition" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L492"><code class="docutils literal notranslate"><span class="pre">Transition(self,</span> <span class="pre">length,</span> <span class="pre">radius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">bank</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a quintic piece of length from the current curvature to the curvature 1/radius (None: a straight end) towards the director turned by bank, the curvature changing linearly along it as in a clothoid; it joins a line and an arc with continuous curvature (C2)</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-points">
+<span id="class-function-points"></span><h3>Class function: Points<a class="headerlink" href="#sec-curves-curvebuilder-points" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L545"><code class="docutils literal notranslate"><span class="pre">Points(self,</span> <span class="pre">points,</span> <span class="pre">frames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">twist</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a C2 quintic spline from the current position through points; the tangent and the second derivative at each point from the circle through it and its neighbours, so that circles and lines are kept to round-off; the curve parameter close to the arc length</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the further points, as rows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frames</span></code>: None, or for each point a rotation matrix or homogeneous transformation whose first column is the tangent and whose second column the director there</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist</span></code>: the angle (radians) by which the director turns about the tangent over the piece</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the builder, for the next piece</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-function">
+<span id="class-function-function"></span><h3>Class function: Function<a class="headerlink" href="#sec-curves-curvebuilder-function" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L602"><code class="docutils literal notranslate"><span class="pre">Function(self,</span> <span class="pre">r,</span> <span class="pre">t0,</span> <span class="pre">t1,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">twist</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">maxSegments</span> <span class="pre">=</span> <span class="pre">4096)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a curve r(t) for t from t0 to t1, as a C2 quintic spline whose curve parameter is the arc length: the points at equal arc length, with the tangent and the curvature of r there; the number of segments doubled until the largest deviation from r at the middles of the segments is below tolerance, which deviations then records; the curve is moved so that r(t0) lies at the current position, and it should start along the current tangent for a smooth joint</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>: a function of t returning [x, y, z]; with exu.symbolic.Real (exudyn.symbolic.sin, …) the first derivative is exact, else by central differences</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t0</span></code>: the start of the parameter</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t1</span></code>: the end of the parameter</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest deviation from r</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">twist</span></code>: the angle (radians) by which the director turns about the tangent over the piece</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxSegments</span></code>: the largest number of segments</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the builder, for the next piece</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-close">
+<span id="class-function-close"></span><h3>Class function: Close<a class="headerlink" href="#sec-curves-curvebuilder-close" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L674"><code class="docutils literal notranslate"><span class="pre">Close(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a quintic piece from the current position back to the start, with the tangents, curvatures and directors of both ends, so that the curve is closed and C2 at the start (for a C1 start, the start of the first piece)</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-segments">
+<span id="class-function-segments"></span><h3>Class function: Segments<a class="headerlink" href="#sec-curves-curvebuilder-segments" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L692"><code class="docutils literal notranslate"><span class="pre">Segments(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the matrix of the segments, for the curve markers, cUtilities.Curve and GenerateBeamElementsAlongCurve</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-length">
+<span id="class-function-length"></span><h3>Class function: Length<a class="headerlink" href="#sec-curves-curvebuilder-length" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L697"><code class="docutils literal notranslate"><span class="pre">Length(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the curve parameter at the end, the sum of the lengths of the segments</p></li>
+</ul>
+</section>
+<section id="sec-curves-curvebuilder-state">
+<span id="class-function-state"></span><h3>Class function: State<a class="headerlink" href="#sec-curves-curvebuilder-state" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L701"><code class="docutils literal notranslate"><span class="pre">State(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the position, the frame and the second derivative by the arc length at the current end of the curve</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionGeneratorsTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionGeneratorsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py"><code class="docutils literal notranslate"><span class="pre">curveBuilderBeamsTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="beams.html" class="btn btn-neutral float-left" title="Module: beams" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="surfaces.html" class="btn btn-neutral float-right" title="Module: surfaces" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

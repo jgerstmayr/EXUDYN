@@ -292,7 +292,7 @@ mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround,
 mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                               meshNodeNumbers=np.array(nodesLeft), #these are the meshNodeNumbers
                                               weightingFactors=weightsNodesLeft,
-                                              offset=-femInterface.GetNodePositionsMean(nodesLeft),
+                                              localHT=HTtranslate(-femInterface.GetNodePositionsMean(nodesLeft)),
                                              ))
 oJoint = mbs.AddObject(GenericJoint(markerNumbers=[mGround, mLeft], 
                             constrainedAxes = [1,1,1,1,1,0],

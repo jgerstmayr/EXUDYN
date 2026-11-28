@@ -6,7 +6,7 @@
 (sec-item-objectancfthinplate)=
 # ObjectANCFThinPlate
 
-OBJECT UNDER CONSTRUCTION: A 3D thin Kirchhoff plate finite element based on the absolute nodal coordinate formulation, using 4 nodes of type NodePointSlope12. The geometry as well as (deformed and distorted) reference configuration is given by the nodes. The localPosition follows unit-coordinates in the range [-1,1] for X, Y and Z coordinates; the thickness of the plate is h; This element is under construction.
+A 3D thin Kirchhoff plate finite element based on the absolute nodal coordinate formulation, using 4 nodes of type NodePointSlope12. The geometry as well as (deformed and distorted) reference configuration is given by the nodes. The localPosition follows unit-coordinates in the range [-1,1] for X, Y and Z coordinates; the thickness of the plate is h.
 ```{image} /docs/figures/itemImages/ObjectANCFThinPlate.png
 :width: 500
 ```
@@ -14,7 +14,7 @@ OBJECT UNDER CONSTRUCTION: A 3D thin Kirchhoff plate finite element based on the
 ## Interface
 
 - Nodes it takes: [](#sec-item-nodepointslope12)
-- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition)
+- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -34,6 +34,7 @@ The parameters of the item; in a dictionary, its type is 'ANCFThinPlate':
 | **slopesScalingY** | Vector4D | 4 | [-1.,-1.,-1.,-1.] | scaling of y-slopes at each element node; flat elements: half of the side length of the element; curved: optimal values such that curved geometry is best approximated; if negative (default) values are used, length is computed from node distances. |
 | **nodeNumbers** | NodeIndex4 | 4 | [invalid (-1), invalid (-1), invalid (-1), invalid (-1)] | 4 NodePointSlope12 node numbers, with local (xi,eta) coordinates as [(-1,-1),(1,-1),(1,1),(-1,1)] |
 | **useReducedOrderIntegration** | Index |  | 0 | integration of the virtual work: 0 - Gauss 5 x 5 points for the membrane and the bending terms; 1 - Lobatto 3 x 3 points for the membrane and Gauss 2 x 2 for the bending terms (disjoint points, against membrane locking); 2 - the same as 1 |
+| **sectionData** | PlateSection |  | None | a [PlateSection](#sec-platesection) which gives the section parameters, for the item class only (the dictionary of the item has the parameters): `thickness` = `thickness`, `density` = `density`, `massProportionalDamping` = `massProportionalDamping`, `stiffnessProportionalDamping` = `stiffnessProportionalDamping`, `bendingStiffnessProportionalDamping` = `bendingStiffnessProportionalDamping`, `strainCoefficients` = `strainCoefficients`, `curvatureCoefficients` = `curvatureCoefficients`; either the section or these parameters, those not given with their defaults; a section together with one of them, two entries that must be equal and differ, or a coupling between the entries used raise a ValueError |
 | **visualization** | VObjectANCFThinPlate |  |  | parameters for visualization of item |
 
 
@@ -50,9 +51,9 @@ The parameters of `VObjectANCFThinPlate`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); the mid surface, or with `bodies.shells.drawSolid` both surfaces and the edges at `bodies.shells.thicknessFactor` times the thickness, as n x n quads per element, n = `bodies.shells.inPlaneTiling`, at least 2; the outline of the element as lines with `view0.scene.showMeshEdges`. The contour at the thickness coordinate `bodies.shells.contourZeta` on the top, its negative on the bottom; with `bodies.shells.reducedInterpolation` the strain-type outputs interpolated bilinearly from the corners of the element; with `bodies.shells.drawNormal` the contour value along the normal of the mid surface as lines.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); the mid surface, or with `bodies.shells.drawSolid` both surfaces and the edges at `bodies.shells.thicknessFactor` times the thickness, as n x n quads per element, n = `bodies.shells.inPlaneTiling`, at least 2, with the displacements scaled by `bodies.deformationScaleFactor`; the outline of the element as lines with `view0.scene.showMeshEdges`. The contour at the thickness coordinate `bodies.shells.contourZeta` on the top, its negative on the bottom; with `bodies.shells.reducedInterpolation` the strain-type outputs interpolated bilinearly from the corners of the element; with `bodies.shells.drawNormal` the contour value along the normal of the mid surface as lines.
 
-Settings beyond those of all finite elements: [`bodies.shells.contourZeta`](#sec-vsettingsshells), [`bodies.shells.drawNormal`](#sec-vsettingsshells), [`bodies.shells.drawNormalColor`](#sec-vsettingsshells), [`bodies.shells.drawNormalFactor`](#sec-vsettingsshells), [`bodies.shells.drawNormalLines`](#sec-vsettingsshells), [`bodies.shells.drawSolid`](#sec-vsettingsshells), [`bodies.shells.inPlaneTiling`](#sec-vsettingsshells), [`bodies.shells.reducedInterpolation`](#sec-vsettingsshells), [`bodies.shells.thicknessFactor`](#sec-vsettingsshells), [`contour.nodesColored`](#sec-vsettingscontour), [`openGL.faceEdgesColor`](#sec-vsettingsopengl), [`view0.scene.showMeshEdges`](#sec-vsettingsscene).
+Settings beyond those of all finite elements: [`bodies.deformationScaleFactor`](#sec-vsettingsbodies), [`bodies.shells.contourZeta`](#sec-vsettingsshells), [`bodies.shells.drawNormal`](#sec-vsettingsshells), [`bodies.shells.drawNormalColor`](#sec-vsettingsshells), [`bodies.shells.drawNormalFactor`](#sec-vsettingsshells), [`bodies.shells.drawNormalLines`](#sec-vsettingsshells), [`bodies.shells.drawSolid`](#sec-vsettingsshells), [`bodies.shells.inPlaneTiling`](#sec-vsettingsshells), [`bodies.shells.reducedInterpolation`](#sec-vsettingsshells), [`bodies.shells.thicknessFactor`](#sec-vsettingsshells), [`contour.nodesColored`](#sec-vsettingscontour), [`openGL.faceEdgesColor`](#sec-vsettingsopengl), [`view0.scene.showMeshEdges`](#sec-vsettingsscene).
 
 ## Output variables
 
@@ -68,6 +69,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Velocity | $\LU{0}{\vv(x,y,z)} = \LU{0}{\dot \rv(x,y,z)}$ | global velocity vector of local position |
 | Director1 | $\rv_x(x,y,z)$ | (axial) slope vector of local position (at $z$=0) |
 | Director2 | $\rv_y(x,y,z)$ | (axial) slope vector of local position (at $z$=0) |
+| RotationMatrix | $\LU{0b}{\Am}$ | rotation matrix of the frame of the slopes $\rv_x$, $\rv_y$ at the mid-surface point of the local position, their symmetric basis; its third axis is the normal; in vector form (row-major) |
+| AngularVelocity | $\LU{0}{\tomega}$ | global angular velocity of the frame of the slopes at the mid-surface point of the local position |
+| AngularVelocityLocal | $\LU{b}{\tomega}$ | local angular velocity of the frame of the slopes at the mid-surface point of the local position |
 | StrainLocal | $[\varepsilon_{11},\, \varepsilon_{22},\, 0,\, 0,\, 0,\, \gamma_{12}]\tp$ | strains at the thickness coordinate $\zeta$ of the local position, $\teps - \zeta\,\frac{h}{2}\,\tkappa$, relative to the reference configuration |
 | CurvatureLocal | $[\kappa_{xx},\, \kappa_{yy},\, \kappa_{xy}]\tp$ | curvatures of the mid-surface relative to the reference configuration, positive where the surface bends towards its normal |
 | ForceLocal | $[N_{xx},\, N_{yy},\, N_{xy}]\tp$ | membrane force resultants per length in the local frame, from the membrane strains relative to the reference configuration |
@@ -79,8 +83,6 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 (description-objectancfthinplate)=
 ## Detailed description
-
-**This element is under construction**, as its class description says.
 
 ### Nodes and coordinates
 
@@ -128,6 +130,10 @@ $\beta_\kappa \Dm_\kappa \dot\tkappa$ to the moments, evaluated in the current c
 rigid-body motion. The Jacobian is computed by automatic differentiation with respect to the coordinates and, for
 the damping, the velocities.
 
+A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
+of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
+and with a variable thickness.
+
 ### Outputs through the thickness
 
 At $\zeta \in [-1,1]$: `StrainLocal` $= \teps - \zeta\,\frac{h}{2}\,\tkappa$ and `StressLocal`
@@ -139,9 +145,27 @@ signs of `ObjectANCFCable2D`, $\kappa = w''$ and $\varepsilon = \varepsilon_m - 
 
 ### Limitations
 
-Under construction; for output variables, the local position is given in $[-1,1]^3$. The gradients of the 12
+For output variables, the local position is given in $[-1,1]^3$. The gradients of the 12
 thickness values are per unit length along the slopes of the nodes; the thickness function of `ShellMesh` gives
 them so.
+
+### Verification
+
+The test models check the element against the benchmarks of the literature: the large deflection of a cantilever
+strip against ObjectANCFCable2D and Sze et al. (2004), and the strip under an end moment
+(ANCFThinPlateCantileverTest.py); the slit annular plate under a lifting line force (ANCFThinPlateSlitAnnularPlateTest.py),
+the hemispherical shell with a hole under radial forces, also the linear case of MacNeal and Harder
+(ANCFThinPlateHemisphericalShellTest.py), and the pinched cylinder with rigid diaphragms
+(ANCFThinPlatePinchedCylinderTest.py), all of Sze et al. (2004); the static cantilever and the eigenfrequencies of the
+square plate of Schwab et al. (2007) (ANCFThinPlateSchwabPlateTest.py); a plate of linearly varying thickness falling
+under gravity (ANCFThinPlateFallingTaperedPlateTest.py); the frame of the slopes and torques
+(ANCFThinPlateRotationTest.py).
+
+### Development
+
+The element is developed by Johannes Gerstmayr together with Michael Pieber, who contributed the variable thickness,
+the benchmark test models (cantilever, slit annular plate, hemispherical shell, pinched cylinder, the plate of Schwab
+et al., falling tapered plate) and the mass-proportional load from the mass matrix.
 
 (miniexample-objectancfthinplate)=
 ## Mini example

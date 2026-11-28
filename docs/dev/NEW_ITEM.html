@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How to set up a new item &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>How to set up a new item &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Manual GUI check before a release" href="GUI_MANUAL_CHECK.html" />
-    <link rel="prev" title="Development workflow" href="WORKFLOW.html" /> 
+    <link rel="next" title="Development and release workflow" href="DEVELOPMENT.html" />
+    <link rel="prev" title="Exudyn coding style and conventions" href="CODING_STYLE.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -76,10 +78,8 @@
 <li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">How to set up a new item</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#first-in-python">0. First in Python</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#how-it-works">1. How it works</a></li>
@@ -89,15 +89,14 @@
 <li class="toctree-l3"><a class="reference internal" href="#build-and-test">5. Build and test</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -106,6 +105,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -123,7 +123,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,14 +148,14 @@
 <code class="docutils literal notranslate"><span class="pre">.cpp</span></code>, build, test.</strong> The details of each part are in the documents linked here; this page says what
 to do in which order.</p>
 <section id="first-in-python">
-<h2>0. First in Python<a class="headerlink" href="#first-in-python" title="Link to this heading"></a></h2>
+<span id="0-first-in-python"></span><h2>0. First in Python<a class="headerlink" href="#first-in-python" title="Link to this heading"></a></h2>
 <p>Try the model with the generic items and user functions: <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>/<code class="docutils literal notranslate"><span class="pre">ODE1</span></code> with user
 functions for a body or a system, <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateVector</span></code> for a constraint, a spring-damper
 with a force user function for a connector, <code class="docutils literal notranslate"><span class="pre">SensorUserFunction</span></code> for a sensor. A C++ item is worth it
 when that prototype works <strong>and is too slow</strong>.</p>
 </section>
 <section id="how-it-works">
-<h2>1. How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<span id="1-how-it-works"></span><h2>1. How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <p>An item is one <code class="docutils literal notranslate"><span class="pre">ItemDefinition(...)</span></code> in <code class="docutils literal notranslate"><span class="pre">definitions/itemDefs&lt;Kind&gt;.py</span></code>. The generators read it and
 write everything that follows from it; the computation is hand-written C++.</p>
 <table class="docutils align-default">
@@ -211,7 +211,7 @@ write everything that follows from it; the computation is hand-written C++.</p>
 <p>Never edit a generated file; a hand edit is overwritten by the next generation.</p>
 </section>
 <section id="the-definition">
-<h2>2. The definition<a class="headerlink" href="#the-definition" title="Link to this heading"></a></h2>
+<span id="2-the-definition"></span><h2>2. The definition<a class="headerlink" href="#the-definition" title="Link to this heading"></a></h2>
 <p>Copy the definition of the item that is most like yours, in the same file, and change it. The
 vocabulary is in <a class="reference internal" href="../../definitions/README.html"><span class="std std-doc">definitions/README.md</span></a>.</p>
 <ul class="simple">
@@ -241,7 +241,7 @@ variable; the generator writes <code class="docutils literal notranslate"><span 
 </ul>
 </section>
 <section id="generate">
-<h2>3. Generate<a class="headerlink" href="#generate" title="Link to this heading"></a></h2>
+<span id="3-generate"></span><h2>3. Generate<a class="headerlink" href="#generate" title="Link to this heading"></a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="o">/</span><span class="n">regenerate</span><span class="o">.</span><span class="n">py</span> <span class="o">--</span><span class="n">check</span>     <span class="c1"># validates the definitions, generates, reports what changed</span>
 <span class="n">exudev</span> <span class="n">generate</span> <span class="o">--</span><span class="nb">all</span><span class="o">-</span><span class="n">checks</span>           <span class="c1"># the same with all checks</span>
@@ -251,7 +251,7 @@ variable; the generator writes <code class="docutils literal notranslate"><span 
 the text rules. Then read the page, <code class="docutils literal notranslate"><span class="pre">docs/generated/items/&lt;Item&gt;.md</span></code>.</p>
 </section>
 <section id="the-c">
-<h2>4. The C++<a class="headerlink" href="#the-c" title="Link to this heading"></a></h2>
+<span id="4-the-c"></span><h2>4. The C++<a class="headerlink" href="#the-c" title="Link to this heading"></a></h2>
 <p>Copy the <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> of the same item as in step 2 and rewrite its functions; the class declarations are
 in the generated headers.</p>
 <table class="docutils align-default">
@@ -287,12 +287,17 @@ in the generated headers.</p>
 </tr>
 </tbody>
 </table>
+<p>What the declarations require is checked when the item is compiled: its generated header asserts, for
+every member function that its types, its access function types and its output variables require, that the
+item does not inherit the default of the base class, which raises “illegal call” - e.g. <code class="docutils literal notranslate"><span class="pre">AngularVelocity_qt</span></code>
+requires <code class="docutils literal notranslate"><span class="pre">GetAngularVelocityLocal</span></code> of a body. The table is <code class="docutils literal notranslate"><span class="pre">RequiredMemberFunctions</span></code> in
+<code class="docutils literal notranslate"><span class="pre">tools/generators/itemHeaderEmitter.py</span></code>; a failed assertion names the declaration and the function (#2866).</p>
 <p>Checks of parameters and of the items it is attached to go into <code class="docutils literal notranslate"><span class="pre">CheckPreAssembleConsistency</span></code>, with
 a message that names the parameter; errors raised from C++ follow
 <a class="reference internal" href="CODING_STYLE.html"><span class="std std-doc">CODING_STYLE.md</span></a> §10.</p>
 </section>
 <section id="build-and-test">
-<h2>5. Build and test<a class="headerlink" href="#build-and-test" title="Link to this heading"></a></h2>
+<span id="5-build-and-test"></span><h2>5. Build and test<a class="headerlink" href="#build-and-test" title="Link to this heading"></a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">build</span> <span class="o">--</span><span class="n">env</span> <span class="n">venvExuP313</span>
 <span class="n">exudev</span> <span class="n">test</span> <span class="o">--</span><span class="n">env</span> <span class="n">venvExuP313</span>          <span class="c1"># runs the MiniExample; add its value to runTestSuiteRefSol.py</span>
 </pre></div>
@@ -307,8 +312,8 @@ a message that names the parameter; errors raised from C++ follow
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="WORKFLOW.html" class="btn btn-neutral float-left" title="Development workflow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="GUI_MANUAL_CHECK.html" class="btn btn-neutral float-right" title="Manual GUI check before a release" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="CODING_STYLE.html" class="btn btn-neutral float-left" title="Exudyn coding style and conventions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DEVELOPMENT.html" class="btn btn-neutral float-right" title="Development and release workflow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SystemData &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>SystemData &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,23 +59,26 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ command interface</a><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html">General information</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">SystemData</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#systemdata-access-coordinates">SystemData: Access coordinates</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#systemdata-get-object-ltg-coordinate-mappings">SystemData: Get object LTG coordinate mappings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-mbs-systemdata-coordinates">SystemData: Access coordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-systemdata-objectltg">SystemData: Get object LTG coordinate mappings</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="Symbolic.html">Symbolic</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GeneralContact.html">GeneralContact</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html">Data structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
 </ul>
@@ -84,7 +87,7 @@
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -96,6 +99,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -113,7 +117,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -121,7 +125,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ command interface</a></li>
+          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ interface</a></li>
       <li class="breadcrumb-item active">SystemData</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/cInterface/SystemData.md.txt" rel="nofollow"> View page source</a>
@@ -133,8 +137,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/pybindEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="systemdata">
-<span id="sec-mbs-systemdata"></span><h1>SystemData<a class="headerlink" href="#systemdata" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-mbs-systemdata">
+<span id="systemdata"></span><h1>SystemData<a class="headerlink" href="#sec-mbs-systemdata" title="Link to this heading"></a></h1>
 <p>A data structure of a MainSystem which mainly allows access to states and details of items (objects, nodes, loads, etc.). In particular access is given to system coordinates in all configurations, object and node coordinates, as well as to local-to-global (LTG) coordinate indices. Here, ODE2 represents second order differential equations (and coordinates), ODE1 for first order ODEs, AE represents algebraic equations, and Data is used for data (=history) variables that represent contact states or plastic deformation which is no classical state. The SystemData structure allows advanced access to this data, which HAS TO BE USED WITH CARE, as unexpected results and system crash might happen.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>               <span class="c1">#EXUDYN package including C++ core part</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.itemInterface</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span> <span class="c1">#conversion of data to exudyn dictionaries</span>
@@ -217,6 +221,12 @@ object 0 Data LTG=[]
 </pre></div>
 </div>
 </li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">NumberOfMaterials()</span></code></strong>: return number of materials in system</p>
+<p><em>Example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">NumberOfMaterials</span><span class="p">())</span>
+</pre></div>
+</div>
+</li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">NumberOfSensors()</span></code></strong>: return number of sensors in system</p>
 <p><em>Example</em>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">NumberOfSensors</span><span class="p">())</span>
@@ -274,6 +284,13 @@ object 0 Data LTG=[]
 </pre></div>
 </div>
 </li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AddODE1LoadDependencies(loadNumber,</span> <span class="pre">globalODE1coordinates)</span></code></strong>: advanced function for adding special dependencies of loads onto ODE1 coordinates, taking a list / numpy array of global ODE1 coordinates, as AddODE2LoadDependencies does for ODE2 coordinates; it needs to be called after Assemble(); only affects implicit or static solvers if timeIntegration.computeLoadsJacobian or staticSolver.computeLoadsJacobian is set to 1 or 2; the Jacobian of a load on ODE1 coordinates includes the ODE1 coordinates of its node without it</p>
+<p><em>Example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">nodeLTG1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetNodeLTGODE1</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">AddODE1LoadDependencies</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="n">nodeLTG1</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Info()</span></code></strong>: print detailed information on every item; for short information use print(mbs)</p>
 <p><em>Example</em>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">Info</span><span class="p">()</span>
@@ -287,8 +304,8 @@ object 0 Data LTG=[]
 </div>
 </li>
 </ul>
-<section id="systemdata-access-coordinates">
-<span id="sec-mbs-systemdata-coordinates"></span><h2>SystemData: Access coordinates<a class="headerlink" href="#systemdata-access-coordinates" title="Link to this heading"></a></h2>
+<section id="sec-mbs-systemdata-coordinates">
+<span id="systemdata-access-coordinates"></span><h2>SystemData: Access coordinates<a class="headerlink" href="#sec-mbs-systemdata-coordinates" title="Link to this heading"></a></h2>
 <p>This section provides access functions to global coordinate vectors. Assigning invalid values or using wrong vector size might lead to system crash and unexpected results.</p>
 <p>The class <strong>MainSystemData</strong> has the following <strong>functions and structures</strong> regarding <strong>coordinate access</strong>:</p>
 <ul>
@@ -404,8 +421,8 @@ object 0 Data LTG=[]
 </li>
 </ul>
 </section>
-<section id="systemdata-get-object-ltg-coordinate-mappings">
-<span id="sec-systemdata-objectltg"></span><h2>SystemData: Get object LTG coordinate mappings<a class="headerlink" href="#systemdata-get-object-ltg-coordinate-mappings" title="Link to this heading"></a></h2>
+<section id="sec-systemdata-objectltg">
+<span id="systemdata-get-object-ltg-coordinate-mappings"></span><h2>SystemData: Get object LTG coordinate mappings<a class="headerlink" href="#sec-systemdata-objectltg" title="Link to this heading"></a></h2>
 <p>This section provides access functions the <a class="reference internal" href="../abbreviations.html#ltg"><span class="std std-ref">LTG</span></a>-lists for every object (body, constraint, …) in the system. For details on the <a class="reference internal" href="../abbreviations.html#ltg"><span class="std std-ref">LTG</span></a> mapping, see <a class="reference internal" href="../../manual/introduction.html#sec-overview-ltgmapping"><span class="std std-ref">Mapping between local and global coordinate indices</span></a>.</p>
 <p>The class <strong>MainSystemData</strong> has the following <strong>functions and structures</strong> regarding <strong>object LTG coordinate mappings</strong>:</p>
 <ul>

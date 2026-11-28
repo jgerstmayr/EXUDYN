@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Items reference manual &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Items reference manual &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,10 +59,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -75,13 +77,15 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -93,6 +97,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -110,7 +115,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -129,9 +134,9 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="items-reference-manual">
-<span id="sec-item-reference-manual"></span><h1>Items reference manual<a class="headerlink" href="#items-reference-manual" title="Link to this heading"></a></h1>
-<p>Reference manual for: objects, nodes, markers, loads and sensors</p>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-reference-manual">
+<span id="items-reference-manual"></span><h1>Items reference manual<a class="headerlink" href="#sec-item-reference-manual" title="Link to this heading"></a></h1>
+<p>Reference manual for: objects, nodes, markers, loads, sensors and materials</p>
 <p>This chapter includes the reference manual for all objects (bodies/constraints), nodes, markers, loads and sensors (<strong>= items</strong>).
 For description of types (e.g., the meaning of <code class="docutils literal notranslate"><span class="pre">Vector3D</span></code> or <code class="docutils literal notranslate"><span class="pre">NumpyMatrix</span></code>), see <a class="reference internal" href="../../manual/notation.html#sec-typesdescriptions"><span class="std std-ref">Common types</span></a>.</p>
 <div class="toctree-wrapper compound">
@@ -154,6 +159,7 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="NodeGenericAE.html">NodeGenericAE</a></li>
 <li class="toctree-l2"><a class="reference internal" href="NodeGenericData.html">NodeGenericData</a></li>
 <li class="toctree-l2"><a class="reference internal" href="NodePointGround.html">NodePointGround</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NodeUser.html">NodeUser</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a><ul>
@@ -165,6 +171,7 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="ObjectRotationalMass1D.html">ObjectRotationalMass1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectRigidBody.html">ObjectRigidBody</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectRigidBody2D.html">ObjectRigidBody2D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectUserBody.html">ObjectUserBody</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a><ul>
@@ -173,11 +180,13 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectFFRF.html">ObjectFFRF</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectFFRFreducedOrder.html">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectSolidFEM.html">ObjectSolidFEM</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="objectObjectGeneral.html">General info for all objects</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectGenericODE1.html">ObjectGenericODE1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectGenericDAE.html">ObjectGenericDAE</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a><ul>
@@ -189,6 +198,7 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectSolidTetrahedron.html">ObjectSolidTetrahedron</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a><ul>
@@ -196,13 +206,45 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html">ObjectConnectorCartesianSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html">ObjectConnectorInterfaceSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamper.html">ObjectConnectorCoordinateSpringDamper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamperExt.html">ObjectConnectorCoordinateSpringDamperExt</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorGravity.html">ObjectConnectorGravity</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html">ObjectConnectorHydraulicActuatorSimple</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorUser.html">ObjectConnectorUser</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorReevingSystemSprings.html">ObjectConnectorReevingSystemSprings</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintGeneral.html">General info for all constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointInterface.html">ObjectJointInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinate.html">ObjectConnectorCoordinate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinateVector.html">ObjectConnectorCoordinateVector</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="objectJointGeneral.html">General info for all joints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointSliding.html">ObjectJointSliding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointCurve.html">ObjectJointCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointCurve2D.html">ObjectJointCurve2D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="objectContactGeneral.html">General info for all contacts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
@@ -211,28 +253,20 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ObjectContactCurveCircles.html">ObjectContactCurveCircles</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="objectConstraintGeneral.html">General info for all constraints</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinate.html">ObjectConnectorCoordinate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectConnectorCoordinateVector.html">ObjectConnectorCoordinateVector</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="objectJointGeneral.html">General info for all joints</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointSliding.html">ObjectJointSliding</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="markerIndex.html">Marker</a><ul>
@@ -250,11 +284,20 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MarkerBodyBeamShape.html">MarkerBodyBeamShape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="loadIndex.html">Load</a><ul>
@@ -263,6 +306,7 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="LoadTorqueVector.html">LoadTorqueVector</a></li>
 <li class="toctree-l2"><a class="reference internal" href="LoadMassProportional.html">LoadMassProportional</a></li>
 <li class="toctree-l2"><a class="reference internal" href="LoadCoordinate.html">LoadCoordinate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LoadDistributed.html">LoadDistributed</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="sensorIndex.html">Sensor</a><ul>
@@ -277,12 +321,27 @@ For description of types (e.g., the meaning of <code class="docutils literal not
 <li class="toctree-l2"><a class="reference internal" href="SensorUserFunction.html">SensorUserFunction</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="materialIndex.html">Materials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="materialGeneral.html">General info for all materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MaterialSolidBasic.html">MaterialSolidBasic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MaterialSolidNeoHooke.html">MaterialSolidNeoHooke</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MaterialSolidMooneyRivlin.html">MaterialSolidMooneyRivlin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MaterialSolidUser.html">MaterialSolidUser</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LawDampingRayleigh.html">LawDampingRayleigh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LawThermalExpansion.html">LawThermalExpansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LawPlasticityJ2.html">LawPlasticityJ2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LawViscoelasticMaxwell.html">LawViscoelasticMaxwell</a></li>
+</ul>
+</li>
 </ul>
 </div>
 <section id="parameter-changes">
 <h2>Parameter changes<a class="headerlink" href="#parameter-changes" title="Link to this heading"></a></h2>
 <p>The item parameters that were renamed or are deprecated; each still works and gives a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, and the page of the item lists it below its parameters:</p>
 <ul class="simple">
+<li><p><a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>: <code class="docutils literal notranslate"><span class="pre">offset</span></code> is deprecated (since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface</p></li>
+<li><p><a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>: <code class="docutils literal notranslate"><span class="pre">rotationsExponentialMap</span></code> is deprecated (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it</p></li>
+<li><p><a class="reference internal" href="MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>: <code class="docutils literal notranslate"><span class="pre">useAlternativeApproach</span></code> → <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> (changed in version 1.13.796, removed in 2031)</p></li>
 <li><p><a class="reference internal" href="ObjectALEANCFCable2D.html#sec-item-objectaleancfcable2d"><span class="std std-ref">ObjectALEANCFCable2D</span></a>: <code class="docutils literal notranslate"><span class="pre">physicsAddALEvariation</span></code> → <code class="docutils literal notranslate"><span class="pre">addALEvariation</span></code> (changed in version 1.12.258, removed in 2031)</p></li>
 <li><p><a class="reference internal" href="ObjectALEANCFCable2D.html#sec-item-objectaleancfcable2d"><span class="std std-ref">ObjectALEANCFCable2D</span></a>: <code class="docutils literal notranslate"><span class="pre">physicsAxialDamping</span></code> → <code class="docutils literal notranslate"><span class="pre">axialDamping</span></code> (changed in version 1.12.258, removed in 2031)</p></li>
 <li><p><a class="reference internal" href="ObjectALEANCFCable2D.html#sec-item-objectaleancfcable2d"><span class="std std-ref">ObjectALEANCFCable2D</span></a>: <code class="docutils literal notranslate"><span class="pre">physicsAxialStiffness</span></code> → <code class="docutils literal notranslate"><span class="pre">axialStiffness</span></code> (changed in version 1.12.258, removed in 2031)</p></li>

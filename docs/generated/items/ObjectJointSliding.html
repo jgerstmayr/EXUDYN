@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectJointSliding &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ObjectJointSliding &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,19 +16,19 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../../_static/js/rtd_search_config.js"></script>
       <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectJointSliding2D" href="ObjectJointSliding2D.html" />
+    <link rel="next" title="ObjectJointCurve" href="ObjectJointCurve.html" />
     <link rel="prev" title="ObjectJointPrismatic2D" href="ObjectJointPrismatic2D.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -61,10 +61,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
@@ -78,25 +80,31 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectJointGeneral.html">General info for all joints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectJointSliding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve.html">ObjectJointCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve2D.html">ObjectJointCurve2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -108,6 +116,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -125,7 +134,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -146,9 +155,9 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="objectjointsliding">
-<span id="sec-item-objectjointsliding"></span><h1>ObjectJointSliding<a class="headerlink" href="#objectjointsliding" title="Link to this heading"></a></h1>
-<p>A specialized 3D sliding joint between a list of beam elements (updated marker1) and a position-based marker (marker0); the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the cable element at the beginning of the timestep.</p>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectjointsliding">
+<span id="objectjointsliding"></span><h1>ObjectJointSliding<a class="headerlink" href="#sec-item-objectjointsliding" title="Link to this heading"></a></h1>
+<p>DEPRECATED since 1.13.870: removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements. A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -203,7 +212,7 @@
 <td><p>ArrayIndex</p></td>
 <td><p>3</p></td>
 <td><p>[1,1,1]</p></td>
-<td><p>flags for constrained rotation about x, y and z-axis: if flag=1, add constraint on rotation of marker m0 relative to respective axis; flag=0: sliding body can rotate freely about this axis; for ANCFCable, rotation about x-axis cannot be constrained</p></td>
+<td><p>flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) can be locked on the ANCF beam, not on the ANCF cable (#2315, #2317)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>constrainTranslations</strong></p></td>
 <td><p>ArrayIndex</p></td>
@@ -294,14 +303,18 @@
 <td><p>global sliding coordinate along all elements; the maximum sliding coordinate is equivalent to the reference lengths of all sliding elements</p></td>
 </tr>
 <tr class="row-odd"><td><p>Force</p></td>
-<td><p></p></td>
-<td><p>joint force vector (3D)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\fv} = \tlambda\)</span></p></td>
+<td><p>the joint force on marker m0, the sliding point, global; marker m1, the cable or beam, gets the negative at the sliding position</p></td>
+</tr>
+<tr class="row-even"><td><p>ConstraintEquation</p></td>
+<td><p><span class="math notranslate nohighlight">\(\cv\)</span></p></td>
+<td><p>residual of the constraint equations at position level, the drift</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="detailed-description">
-<span id="description-objectjointsliding"></span><h2>Detailed description<a class="headerlink" href="#detailed-description" title="Link to this heading"></a></h2>
+<section id="description-objectjointsliding">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectjointsliding" title="Link to this heading"></a></h2>
 <section id="definition-of-quantities">
 <h3>Definition of quantities<a class="headerlink" href="#definition-of-quantities" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
@@ -398,87 +411,79 @@
 <p>Assume we have given the sliding coordinate <span class="math notranslate nohighlight">\(s\)</span> (e.g., as a guess of the Newton method or beginning of the time step).
 The element sliding coordinate (in the local coordinates of the current sliding element) is computed as</p>
 <div class="math notranslate nohighlight">
-\[
-s_{el} = s + x_{data1} - d_{m1} = s_g - d_{m1}.
-\]</div>
+\[s_{el} = s + x_{data1} - d_{m1} = s_g - d_{m1}.\]</div>
 <p>The vector (=difference; error) between the marker <span class="math notranslate nohighlight">\(m0\)</span> and the marker <span class="math notranslate nohighlight">\(m1\)</span> (=<span class="math notranslate nohighlight">\(\rv_{ANCF}\)</span>) positions reads</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Delta\pv} = \LUR{0}{\rv}{ANCF} - \LU{0}{\pv}_{m0}
-\]</div>
+\[\LU{0}{\Delta\pv} = \LUR{0}{\rv}{ANCF} - \LU{0}{\pv}_{m0}\]</div>
 <p>The vector (=difference; error) between the marker <span class="math notranslate nohighlight">\(m0\)</span> and the marker <span class="math notranslate nohighlight">\(m1\)</span> velocities reads</p>
 <div class="math notranslate nohighlight">
-\[
-\LU{0}{\Delta\vv} = \LUR{0}{\dot\rv}{ANCF} - \LU{0}{\vv}_{m0}
-\]</div>
+\[\LU{0}{\Delta\vv} = \LUR{0}{\dot\rv}{ANCF} - \LU{0}{\vv}_{m0}\]</div>
 </section>
 <section id="connector-constraint-equations-useclassicalformulation-true">
-<h3>Connector constraint equations (useClassicalFormulation=True)<a class="headerlink" href="#connector-constraint-equations-useclassicalformulation-true" title="Link to this heading"></a></h3>
+<span id="connector-constraint-equations-useclassicalformulationtrue"></span><h3>Connector constraint equations (useClassicalFormulation=True)<a class="headerlink" href="#connector-constraint-equations-useclassicalformulation-true" title="Link to this heading"></a></h3>
 <p>The 3D sliding joint is implemented having 7 equations, using the special algebraic coordinates <span class="math notranslate nohighlight">\(\zv\)</span>.
 The algebraic equations read</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
 \LU{0}{\Delta\pv} \!&amp;=\! \Null, \quad \mbox{... three index 3 eqs $\ra$ sliding body stays on cable}\\
 \vr{\lambda_1}{\lambda_2}{\lambda_3} \cdot  \LURU{0}{\rv}{ANCF}{\prime} - |\LURU{0}{\rv}{ANCF}{\prime}| \cdot f_\mathrm{ax} \!&amp;=\! 0, \quad \mbox{... three index 1 equ.
 $\ra$ force in sliding dir.=$f_\mathrm{ax}$}  \\
-\end{aligned}
-\end{split}\]</div>
-<p>No index 2 case exists, because no time derivative exists for <span class="math notranslate nohighlight">\(s_{el}\)</span>. The jacobian matrices for algebraic and <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates read</p>
+\end{aligned}\end{split}\]</div>
+<p>No index 2 case exists, because no time derivative exists for <span class="math notranslate nohighlight">\(s_{el}\)</span>. The coordinate of the equation of <span class="math notranslate nohighlight">\(s\)</span> is the
+change of the sliding coordinate in the step, not a multiplier: the joint applies to the bodies only the reaction
+forces of the position and rotation constraints, <span class="math notranslate nohighlight">\(\Cm_\qv\tp\)</span> of their rows times their multipliers.
+The jacobian matrices for algebraic and <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates read</p>
 <p>if <code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">False</span></code>, the algebraic equations are changed to:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
 \lambda_0 &amp;= 0,   \\
-\ldots &amp;&amp; ,   \\
+\ldots &amp; ,   \\
 \lambda_5 &amp;= 0,   \\
 s &amp;= 0
-\end{aligned}
-\end{split}\]</div>
-<p>In case that <code class="docutils literal notranslate"><span class="pre">constrainRotations=[0,0,0]</span></code>, the Lagrange multipliers for rotations are set</p>
+\end{aligned}\end{split}\]</div>
+<p>In case that <code class="docutils literal notranslate"><span class="pre">constrainRotations=[0,0,0]</span></code>, the joint has 4 algebraic equations and no Lagrange multipliers for
+rotations. If any flag is 1, it has 7, and the multiplier of each rotation that is not locked is set to zero,
+<span class="math notranslate nohighlight">\(\lambda_{3+k} = 0\)</span>. The rotations about the local <span class="math notranslate nohighlight">\(y\)</span>- and <span class="math notranslate nohighlight">\(z\)</span>-axis of marker <span class="math notranslate nohighlight">\(m0\)</span> are locked by keeping the slope
+of the beam perpendicular to the other two axes of marker <span class="math notranslate nohighlight">\(m0\)</span>, so that its local <span class="math notranslate nohighlight">\(x\)</span>-axis follows the beam,
+for <code class="docutils literal notranslate"><span class="pre">constrainRotations[1]</span> <span class="pre">=</span> <span class="pre">1</span></code>:</p>
 <div class="math notranslate nohighlight">
-\[
-\left[\lambda_3,\lambda_4,\lambda_5\right] = \Null
-\]</div>
-<p>In case that any flag in <code class="docutils literal notranslate"><span class="pre">constrainRotations</span></code> is equal to 1, the constraints read
-for <code class="docutils literal notranslate"><span class="pre">constrainRotations[0]</span> <span class="pre">=</span> <span class="pre">1</span></code>:</p>
+\[\LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0\]</div>
+<p>for <code class="docutils literal notranslate"><span class="pre">constrainRotations[2]</span> <span class="pre">=</span> <span class="pre">1</span></code>:</p>
 <div class="math notranslate nohighlight">
-\[
-\LURU{0}{\rv}{ANCF,y}{\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
-\]</div>
-<p>for <code class="docutils literal notranslate"><span class="pre">constrainRotations[1]</span> <span class="pre">=</span> <span class="pre">1</span></code>:</p>
+\[\LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0} = 0\]</div>
+<p>The equation of the sliding coordinate is the derivative of the constraints, weighted with their multipliers, by
+the sliding coordinate, so it contains the locked rotations as well:</p>
 <div class="math notranslate nohighlight">
-\[
-\LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0
-\]</div>
-<p>for <code class="docutils literal notranslate"><span class="pre">constrainRotations[2]</span> <span class="pre">=</span> <span class="pre">0</span></code>:</p>
-<div class="math notranslate nohighlight">
-\[
-\LURU{0}{\rv}{ANCF}{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0} = 0
-\]</div>
+\[\vr{\lambda_0}{\lambda_1}{\lambda_2} \cdot \LURU{0}{\rv}{ANCF}{\prime}
++ \lambda_4 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1}
++ \lambda_5 \, \LURU{0}{\rv}{ANCF}{\prime\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{1}{0}
+- |\LURU{0}{\rv}{ANCF}{\prime}| \cdot f_\mathrm{ax} = 0,\]</div>
+<p>with the terms of <span class="math notranslate nohighlight">\(\lambda_4\)</span> and <span class="math notranslate nohighlight">\(\lambda_5\)</span> only for locked rotations. Marker <span class="math notranslate nohighlight">\(m0\)</span> must then be a rigid body
+marker. The rotation about the local <span class="math notranslate nohighlight">\(x\)</span>-axis (<code class="docutils literal notranslate"><span class="pre">constrainRotations[0]</span></code>) needs a beam with a cross-section: on an ANCF
+beam (<code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code>) the cross-section vector <span class="math notranslate nohighlight">\(\rv_y\)</span> stays perpendicular to the <span class="math notranslate nohighlight">\(z\)</span>-axis of marker <span class="math notranslate nohighlight">\(m0\)</span>,
+<span class="math notranslate nohighlight">\(\rv_y\tp \LU{0,m0}{\Rot} \vr{0}{0}{1} = 0\)</span>, and its sliding equation gets
+<span class="math notranslate nohighlight">\(\lambda_3 \, \rv_y^{\prime\mathrm{T}} \LU{0,m0}{\Rot} \vr{0}{0}{1}\)</span>; the ANCF cable has no cross-section, so the flag
+must be 0 on it. The axis of the ANCF beam is linear in each element, so its slope - and with it a body with locked
+rotations - changes from one element to the next (#2315, #2317).</p>
 </section>
 <section id="post-newton-step">
 <h3>Post Newton Step<a class="headerlink" href="#post-newton-step" title="Link to this heading"></a></h3>
 <p>After the Newton solver has converged, a PostNewtonStep is performed for the element, which
 updates the marker <span class="math notranslate nohighlight">\(m1\)</span> index if necessary.</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
 s_{el} &lt; 0 \quad \ra \quad x_{data0}\;-\!\!=1 \\
 s_{el} &gt; L \quad \ra \quad x_{data0}\;+\!\!=1
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>Furthermore, it is checked, if <span class="math notranslate nohighlight">\(x_{data0}\)</span> becomes smaller than zero, which raises a warning and keeps <span class="math notranslate nohighlight">\(x_{data0}=0\)</span>.
 The same results if <span class="math notranslate nohighlight">\(x_{data0}\ge sn\)</span>, then <span class="math notranslate nohighlight">\(x_{data0} = sn\)</span>.
 Finally, the data coordinate is updated in order to provide the starting value for the next step,</p>
 <div class="math notranslate nohighlight">
-\[
-x_{data1} \;+\!\!= s.
-\]</div>
+\[x_{data1} \;+\!\!= s.\]</div>
 </section>
 </section>
-<section id="mini-example">
-<span id="miniexample-objectjointsliding"></span><h2>Mini example<a class="headerlink" href="#mini-example" title="Link to this heading"></a></h2>
+<section id="miniexample-objectjointsliding">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectjointsliding" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#the shape of 3D ANCF cable elements for a sliding joint: a mass point slides along a clamped, stiff cable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.beams</span><span class="w"> </span><span class="kn">import</span> <span class="nf">GenerateBeamElementsAlongLine</span>
 <span class="n">cable</span> <span class="o">=</span> <span class="nc">ObjectANCFCable</span><span class="p">(</span><span class="n">massPerLength</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">bendingStiffness</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span> <span class="n">axialStiffness</span><span class="o">=</span><span class="mf">1e6</span><span class="p">)</span>
@@ -501,10 +506,10 @@ x_{data1} \;+\!\!= s.
 <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
 
 <span class="c1">#the mass slides: x = 0.6 + F/(2m)*t^2 at t=1, the stiff cable deflects little</span>
-<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#1.1</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#1.1</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py"><code class="docutils literal notranslate"><span class="pre">slidingJointReactionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py"><code class="docutils literal notranslate"><span class="pre">slidingJointRotationTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -513,7 +518,7 @@ x_{data1} \;+\!\!= s.
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectJointPrismatic2D.html" class="btn btn-neutral float-left" title="ObjectJointPrismatic2D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectJointSliding2D.html" class="btn btn-neutral float-right" title="ObjectJointSliding2D" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectJointCurve.html" class="btn btn-neutral float-right" title="ObjectJointCurve" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conda environments for Exudyn &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Conda environments for Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Building the documentation" href="sphinxDocs.html" />
-    <link rel="prev" title="Contributing to Exudyn" href="../../CONTRIBUTING.html" /> 
+    <link rel="prev" title="The diagnostics of a run inside" href="../dev/internals/diagnostics.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -81,7 +83,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#dependency-policy">Dependency policy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#the-standard-environment">The standard environment</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#documentation-toolchain-only">Documentation toolchain only</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#optional-packages-via-the-exudyn-extras">Optional packages via the Exudyn extras</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-install-extras">Optional packages via the Exudyn extras</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#spyder-kernel-versions">Spyder kernel versions</a></li>
@@ -90,6 +92,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -107,7 +110,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -160,7 +163,7 @@ install requirements.</p>
 <td><p>FEM mesh import and <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>numpy-stl</p></td>
-<td><p>STL import/export</p></td>
+<td><p>the optional second STL reader, <code class="docutils literal notranslate"><span class="pre">graphics.FromSTLfile(...,</span> <span class="pre">useNumpySTL=True)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>numba</p></td>
 <td><p>a few accelerated example kernels</p></td>
@@ -214,8 +217,8 @@ pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> 
 <td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">--pdf</span></code>, which needs a LaTeX installation; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">figures</span></code>, which compiles a changed flow chart, too</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pydoclint</span></code> (pinned; the baseline holds its messages)</p></td>
-<td><p>CI <code class="docutils literal notranslate"><span class="pre">check_docstrings</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pydoclint</span></code>, <code class="docutils literal notranslate"><span class="pre">ruff</span></code>, <code class="docutils literal notranslate"><span class="pre">mypy</span></code> (pinned; the baselines in <code class="docutils literal notranslate"><span class="pre">tools/ci/</span></code> hold their messages)</p></td>
+<td><p>CI <code class="docutils literal notranslate"><span class="pre">check_docstrings</span></code>; <code class="docutils literal notranslate"><span class="pre">tools/checkPython.py</span></code> (ruff, and mypy’s <code class="docutils literal notranslate"><span class="pre">stubtest</span></code> with <code class="docutils literal notranslate"><span class="pre">--stubs</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">build</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">setuptools&gt;=77</span></code>, <code class="docutils literal notranslate"><span class="pre">wheel</span></code>, <code class="docutils literal notranslate"><span class="pre">pybind11&lt;3.0</span></code>, <code class="docutils literal notranslate"><span class="pre">tomli</span></code>, <code class="docutils literal notranslate"><span class="pre">cibuildwheel</span></code></p></td>
@@ -229,8 +232,12 @@ pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> 
 <td><p><code class="docutils literal notranslate"><span class="pre">spyder-kernels</span></code>, <code class="docutils literal notranslate"><span class="pre">ipykernel</span></code>, <code class="docutils literal notranslate"><span class="pre">ipywidgets</span></code></p></td>
 <td><p>Spyder and Jupyter</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
-<td><p>all of the above, plus <code class="docutils literal notranslate"><span class="pre">scipy==1.15.2</span></code> (any scipy on macOS and Python 3.14+), <code class="docutils literal notranslate"><span class="pre">jinja2</span></code>, <code class="docutils literal notranslate"><span class="pre">griffe</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">release</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">twine&gt;=6.1</span></code>, <code class="docutils literal notranslate"><span class="pre">pkginfo&gt;=1.12</span></code>, which read the metadata of the wheels</p></td>
+<td><p>the upload to PyPI, <a class="reference internal" href="../dev/RELEASE.html"><span class="std std-doc">RELEASE.md</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
+<td><p>all of the above except <code class="docutils literal notranslate"><span class="pre">release</span></code>, plus <code class="docutils literal notranslate"><span class="pre">scipy==1.15.2</span></code> (any scipy on macOS and Python 3.14+), <code class="docutils literal notranslate"><span class="pre">jinja2</span></code>, <code class="docutils literal notranslate"><span class="pre">griffe</span></code></p></td>
 <td><p>the development environment</p></td>
 </tr>
 </tbody>
@@ -262,22 +269,16 @@ Xft build of conda-forge draws them smoothly:</p>
 <div><p><strong>spyder-kernels</strong> in the <code class="docutils literal notranslate"><span class="pre">ide</span></code> group is <code class="docutils literal notranslate"><span class="pre">3.*</span></code>, matching Spyder 6; for an older Spyder see the
 table below and install the matching version afterwards.</p>
 </div></blockquote>
-<p>Test environments per Python version are named <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP314</span></code> and carry an Exudyn build
-for that version. <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code> of <code class="docutils literal notranslate"><span class="pre">exudev</span></code> means these five; a newer Python is used when named, e.g.
-<code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">315</span></code> with <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> (3.15 and 3.16 are accepted), until wheels are built for it (#2891).</p>
+<p>Test environments per Python version are named <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> and carry an Exudyn build
+for that version. <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code> of <code class="docutils literal notranslate"><span class="pre">exudev</span></code> means these six; a newer Python is used when named, e.g.
+<code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">316</span></code> with <code class="docutils literal notranslate"><span class="pre">venvP316</span></code>, until wheels are built for it (#2891).</p>
 <section id="documentation-toolchain-only">
 <h3>Documentation toolchain only<a class="headerlink" href="#documentation-toolchain-only" title="Link to this heading"></a></h3>
-<p>If an existing environment only needs the docs tools added, from the repository root:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>docs
-</pre></div>
-</div>
-<p>Build the HTML documentation from the repository root:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>.<span class="w"> </span>_build<span class="w"> </span>-E
-</pre></div>
-</div>
+<p>If an existing environment only needs the docs tools, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--group</span> <span class="pre">docs</span></code> from the repository root adds them;
+building the documentation is in <a class="reference internal" href="sphinxDocs.html"><span class="std std-doc">sphinxDocs.md</span></a>.</p>
 </section>
-<section id="optional-packages-via-the-exudyn-extras">
-<span id="sec-install-extras"></span><h3>Optional packages via the Exudyn extras<a class="headerlink" href="#optional-packages-via-the-exudyn-extras" title="Link to this heading"></a></h3>
+<section id="sec-install-extras">
+<span id="optional-packages-via-the-exudyn-extras"></span><h3>Optional packages via the Exudyn extras<a class="headerlink" href="#sec-install-extras" title="Link to this heading"></a></h3>
 <p>The optional dependencies are declared in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, so they can be installed by name
 instead of being listed by hand:</p>
 <table class="docutils align-default">
@@ -291,13 +292,13 @@ instead of being listed by hand:</p>
 <td><p>what most models need: scipy (eigenvalues, sparse matrices, FEM) and matplotlib (plots, <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code>) - <strong>recommended to start with</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn[tests]</span></code></p></td>
-<td><p>the above plus exactly what <code class="docutils literal notranslate"><span class="pre">TestModels/</span></code> needs: h5py, networkx, psutil, ngsolve</p></td>
+<td><p>the above plus exactly what <code class="docutils literal notranslate"><span class="pre">TestModels/</span></code> needs: h5py, networkx, psutil, ngsolve, sympy (code export), setuptools (its compiler finder, for the C++ of the code export)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn[common]</span></code></p></td>
-<td><p>the above plus what frequently used features need: numpy-stl (STL import), tqdm (optimization progress), ffmpeg-python (video export; the program itself: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">ffmpeg</span></code>) - <strong>to use most features</strong></p></td>
+<td><p>the above plus what frequently used features need: tqdm (optimization progress), ffmpeg-python (video export; the program itself: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">ffmpeg</span></code>), pillow (<code class="docutils literal notranslate"><span class="pre">graphics.ImageFromFile</span></code>) - <strong>to use most features</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn[all]</span></code></p></td>
-<td><p>the above plus everything else the package and the Examples refer to: pymeshlab, roboticstoolbox-python, spatialmath-python, numba, dispy, mpi4py</p></td>
+<td><p>the above plus everything else the package and the Examples refer to: numpy-stl (the optional STL reader of <code class="docutils literal notranslate"><span class="pre">useNumpySTL=True</span></code>), pymeshlab, roboticstoolbox-python, spatialmath-python, numba, dispy, mpi4py</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn[rl]</span></code></p></td>
 <td><p>reinforcement learning: torch, stable-baselines3, gymnasium, gym, tensorboard</p></td>
@@ -359,7 +360,8 @@ conda<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </
 </section>
 <section id="manylinux-wheels-auditwheel">
 <h2>manylinux wheels (auditwheel)<a class="headerlink" href="#manylinux-wheels-auditwheel" title="Link to this heading"></a></h2>
-<p>Now normally done with Docker; kept here for reference.</p>
+<p>The release wheels for Linux are built in the manylinux docker image (<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">linux</span></code>, <a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a>). A wheel
+built on the machine itself is turned into a manylinux wheel by auditwheel:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>auditwheel<span class="w"> </span>patchelf
 
 auditwheel<span class="w"> </span>repair<span class="w"> </span>/mnt/c/DATA/cpp/Exudyn_git/dist/exudyn-1.10.19.dev1-cp314-cp314-linux_x86_64.whl
@@ -373,7 +375,7 @@ auditwheel<span class="w"> </span>repair<span class="w"> </span>/mnt/c/DATA/cpp/
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../../CONTRIBUTING.html" class="btn btn-neutral float-left" title="Contributing to Exudyn" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../dev/internals/diagnostics.html" class="btn btn-neutral float-left" title="The diagnostics of a run inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="sphinxDocs.html" class="btn btn-neutral float-right" title="Building the documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

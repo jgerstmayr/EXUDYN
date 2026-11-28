@@ -203,6 +203,7 @@ mbs.Assemble()
 
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 testIsActive = True
 tEnd = 0.1

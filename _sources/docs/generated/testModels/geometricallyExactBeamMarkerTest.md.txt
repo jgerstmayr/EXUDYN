@@ -15,7 +15,8 @@ You can view and download this file on Github: [geometricallyExactBeamMarkerTest
 #           the equivalent loads on the nodes. (1) a flexible pendulum under gravity through
 #           LoadMassProportional, against gravity as nodal forces; (2) a cantilever with a tip force
 #           and a tip torque on the last element's end, against the same on the last node; (3) a force
-#           at the middle of an element, against half of it on each of its nodes.
+#           at the middle of an element, against half of it on each of its nodes. Run directly, the
+#           SolutionViewer shows the pendulum (1) with gravity through LoadMassProportional.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-09-29
@@ -28,6 +29,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -72,8 +74,12 @@ def Pendulum(throughElements):
     s.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
     s.timeIntegration.numberOfSteps = 200; s.timeIntegration.endTime = 0.5
     s.solution.file.write = False
+    s.solution.storeInternal = not testIsActive and throughElements #for the SolutionViewer
     s.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveDynamic(s)
+    if not testIsActive and throughElements:
+        SC.visualizationSettings.general.renderWindowString = 'pendulum, gravity through LoadMassProportional'
+        mbs.SolutionViewer()
     return mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Position)
 
 
@@ -101,6 +107,7 @@ def Cantilever(case, throughElements):
     s.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
     s.staticSolver.numberOfLoadSteps = 10
     s.staticSolver.newton.relativeTolerance = 1e-10
+    s.solution.file.write = False
     mbs.SolveStatic(s)
     return mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Position)
 
@@ -111,7 +118,7 @@ for (name, solve) in [('pendulum', lambda through: Pendulum(through)),
                       ('cantilever, element middle', lambda through: Cantilever('middle', through))]:
     pElements = solve(True)
     pNodes = solve(False)
-    exu.Print(name + ': tip', pElements.round(8), ', difference element loads - node loads:', np.linalg.norm(pElements - pNodes))
+    exu.Print(name + ': tip', pElements.round(8), ', difference element loads - node loads:', cMath.norm(pElements - pNodes))
     testResult += sum(pElements)
 
 exu.Print('solution of geometricallyExactBeamMarkerTest=', testResult)

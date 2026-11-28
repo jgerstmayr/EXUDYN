@@ -22,7 +22,7 @@ path planning and motion
 (sec-motion-profileconstantacceleration---init--)=
 ### Class function: __init__
 
-[`__init__(self, finalCoordinates, duration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L153)
+[`__init__(self, finalCoordinates, duration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L155)
 
 - **class function description**: initialize ProfileConstantAcceleration with vector of final coordinates and duration (time span)
 
@@ -30,12 +30,12 @@ path planning and motion
 (sec-motion-profileconstantacceleration-getbasicprofile)=
 ### Class function: GetBasicProfile
 
-[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L159)
+[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L161)
 
 - **class function description**: return a class representing profile which is used in Trajectory
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py) (Ex), [`mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mobileMecanumWheelRobotWithLidar.py) (Ex), [`ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py) (Ex), [`serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py) (Ex), [`serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py) (Ex), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`serialRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/serialRobotTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`robotFrictionEndStopsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFrictionEndStopsTest.py) (TM), ...
 
 
 (sec-module-robotics.motion-class-profilelinearaccelerationslist)=
@@ -57,7 +57,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 (sec-motion-profilelinearaccelerationslist---init--)=
 ### Class function: __init__
 
-[`__init__(self, accelerationList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L186)
+[`__init__(self, accelerationList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L188)
 
 - **class function description**: initialize ProfileLinearAccelerationsList with a list of tuples containing time and acceleration vector
 
@@ -65,7 +65,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 (sec-motion-profilelinearaccelerationslist-getbasicprofile)=
 ### Class function: GetBasicProfile
 
-[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L197)
+[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L199)
 
 - **class function description**: return a class representing profile which is used in Trajectory
 
@@ -77,6 +77,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 
 - **input**:
   - `finalCoordinates`: list or numpy array with final coordinates for profile
+  - `syncAccTimes`: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line (#3390)
   - `maxVelocities`: list or numpy array with maximum velocities; may be empty list []; used if smaller than globalMaxVelocities
   - `maxAccelerations`: list or numpy array with maximum accelerations; may be empty list []; used if smaller than globalMaxAccelerations
 - **output**: returns profile object, which is then used to compute interpolated trajectory
@@ -84,7 +85,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 (sec-motion-profileptp---init--)=
 ### Class function: __init__
 
-[`__init__(self, finalCoordinates, syncAccTimes = True, maxVelocities = [], maxAccelerations = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L219)
+[`__init__(self, finalCoordinates, syncAccTimes = True, maxVelocities = [], maxAccelerations = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L222)
 
 - **class function description**: initialize ProfilePTP with final coordinates of motion, optionally max. velocities and accelerations just for this profile (overrides global settings)
 
@@ -92,12 +93,127 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 (sec-motion-profileptp-getbasicprofile)=
 ### Class function: GetBasicProfile
 
-[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L233)
+[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L234)
 
 - **class function description**: return a class representing profile which is used in Trajectory
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py) (Ex), [`serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py) (Ex), [`serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py) (Ex), [`serialRobotKinematicTree.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotKinematicTree.py) (Ex), [`serialRobotTSD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotTSD.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex)
+
+
+(sec-module-robotics.motion-class-profilepolynomial5)=
+## CLASS ProfilePolynomial5 (in module robotics.motion)
+
+**class description**: a point-to-point profile in which each coordinate follows the polynomial of degree 5 from rest to rest, with zero velocity and acceleration at both ends (#3262): s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t - t0)/duration; the maximum velocity is 1.875 and the maximum acceleration 5.77 times (s1 - s0)/duration and (s1 - s0)/duration^2; the global maximum velocities and accelerations of Trajectory are not used
+
+- **input**:
+  - `finalCoordinates`: list or numpy array with the coordinates at the end of the profile
+  - `duration`: the time of the profile
+
+(sec-motion-profilepolynomial5-getbasicprofile)=
+### Class function: GetBasicProfile
+
+[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L371)
+
+- **class function description**: the profile in Trajectory
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotInverseDynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotInverseDynamicsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py) (TM)
+
+
+(sec-module-robotics.motion-class-profilecartesianlinear(-profilecartesian))=
+## CLASS ProfileCartesianLinear(_ProfileCartesian) (in module robotics.motion)
+
+**class description**: a Cartesian profile of a robot: the tool frame moves on a straight line from its frame at the start of the profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw (#3262); the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic) at each evaluation, the solution nearest to the last one evaluated, the joint velocities from the twist of the tool by the Jacobian, the accelerations by their difference in time; a ValueError if a pose of the path is out of reach. It needs a robot of the analytic inverse kinematics (6 revolute joints with a spherical wrist or of the UR geometry); a path close to a singular configuration gives large joint velocities, a jump of the joint coordinates on the path (more than 0.5 rad in 1/200 of it) raises a ValueError
+
+- **input**:
+  - `robot`: the exudyn.robotics.Robot
+  - `finalHT`: the tool frame at the end, exu.HT in global coordinates
+  - `duration`: the time of the profile
+  - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
+  - `keepConfiguration`: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration (#3272)
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/staubliTX2blending.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py) (Ex), [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py) (TM), [`trajectoryBlendingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingTest.py) (TM)
+
+
+(sec-module-robotics.motion-class-profilecartesiancircular(-profilecartesian))=
+## CLASS ProfileCartesianCircular(_ProfileCartesian) (in module robotics.motion)
+
+**class description**: a Cartesian profile of a robot (#3272): the tool position moves on the arc of the circle from its position at the start of the profile through viaPosition to the position of finalHT, the rotation of the tool from the start to that of finalHT about one fixed axis (exu.HT.InterpolateSO3), both by the time law timeLaw; the joint coordinates as in ProfileCartesianLinear; for a tool that turns with the arc, see ProfileCartesianScrew
+
+- **input**:
+  - `robot`: the exudyn.robotics.Robot
+  - `viaPosition`: a point of the arc between the start and the end, in global coordinates
+  - `finalHT`: the tool frame at the end, exu.HT in global coordinates
+  - `duration`: the time of the profile
+  - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
+  - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+
+
+(sec-module-robotics.motion-class-profilecartesianscrew(-profilecartesian))=
+## CLASS ProfileCartesianScrew(_ProfileCartesian) (in module robotics.motion)
+
+**class description**: a Cartesian profile of a robot (#3272): the tool frame moves as a rigid body by a screw motion from its frame at the start of the profile, the rotation by angle about the axis through axisPoint along axis together with the translation translation along it, both by the time law timeLaw; translation = 0 is the circle about the axis with the tool turning with it, angle = 0 the straight line along the axis; the joint coordinates as in ProfileCartesianLinear
+
+- **input**:
+  - `robot`: the exudyn.robotics.Robot
+  - `axisPoint`: a point of the screw axis, in global coordinates
+  - `axis`: the direction of the screw axis, in global coordinates (normalized)
+  - `angle`: the angle of the rotation about the axis, in rad, positive by the right-hand rule
+  - `translation`: the translation along the axis
+  - `duration`: the time of the profile
+  - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
+  - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+
+
+(sec-module-robotics.motion-class-profilecartesianspline(-profilecartesian))=
+## CLASS ProfileCartesianSpline(_ProfileCartesian) (in module robotics.motion)
+
+**class description**: a Cartesian profile of a robot (#3272): the tool position moves on the natural cubic spline through its position at the start of the profile and the positions of viaHTs, parametrized by the length of the chords between them; the rotation of the tool by the natural cubic spline of the rotation vectors of the frames relative to the start, on the same parameter (the rotations less than pi from the start), so that the position and the angular velocity are continuous at the via frames; the path parameter by the time law timeLaw; the last frame of viaHTs is the end; the joint coordinates as in ProfileCartesianLinear
+
+- **input**:
+  - `robot`: the exudyn.robotics.Robot
+  - `viaHTs`: a list of the tool frames the path passes, exu.HT in global coordinates; the last is the end
+  - `duration`: the time of the profile
+  - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
+  - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+
+
+(sec-module-robotics.motion-class-profilejointpath)=
+## CLASS ProfileJointPath (in module robotics.motion)
+
+**class description**: a motion along a path of waypoints in joint space which does not stop at the waypoints (#3397): straight lines between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the velocity along the path is the largest one which the limits of the velocities and accelerations of the joints allow, from rest to rest (a time-optimal parametrization of the path, computed at numberOfPoints points per edge and per curve, between which the acceleration along the path is constant); it slows down where the path is curved, and stops at a corner which is not rounded. The joint velocities are continuous; the accelerations jump, as those of ProfilePTP, and exceed the limits by about 1 to 2 percent with the default numberOfPoints
+
+- **input**:
+  - `waypoints`: the coordinates of the waypoints, one per row; the first one is where the trajectory is
+  - `blendRadius`: the size of the rounding of each corner, relative to the shorter adjacent edge: the curve starts and ends at blendRadius/2 times its length before and after the waypoint; 1: the curves of the two corners of the shorter edge meet in its middle; 0: no rounding, the motion stops at each corner
+  - `maxVelocities`: the largest velocity per joint; empty: those of Trajectory
+  - `maxAccelerations`: the largest acceleration per joint; empty: those of Trajectory
+  - `numberOfPoints`: the points per edge and per curve at which the velocity along the path is computed; more points keep the limits closer and take longer to compute
+
+*example*:
+
+```python
+  trajectory = Trajectory(path[0], maxVelocities=[1.5]*6, maxAccelerations=[4]*6)
+  trajectory.Add(ProfileJointPath(path, blendRadius=1))
+```
+
+
+(sec-motion-profilejointpath-getbasicprofile)=
+### Class function: GetBasicProfile
+
+[`GetBasicProfile(self, initialTime, initialCoordinates, globalMaxVelocities, globalMaxAccelerations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L720)
+
+- **class function description**: the profile in Trajectory
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-trajectory)=
@@ -124,7 +240,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory---init--)=
 ### Class function: __init__
 
-[`__init__(self, initialCoordinates, initialTime = 0, maxVelocities = [], maxAccelerations = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L313)
+[`__init__(self, initialCoordinates, initialTime = 0, maxVelocities = [], maxAccelerations = [], jumpTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L829)
 
 - **class function description**: initialize robot link with parameters, being self-explaining
 - **input**:
@@ -132,12 +248,29 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
   - `initialCoordinates`: initial coordinates for profile
   - `maxVelocities`: list or numpy array to describe global maximum velocities per coordinate
   - `maxAccelerations`: list or numpy array to describe global maximum accelerations per coordinate
+  - `jumpTolerance`: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution (#3272)
+
+
+(sec-motion-trajectory-fromwaypoints)=
+### Class function: FromWaypoints
+
+[`FromWaypoints(cls, waypoints, maxVelocities, maxAccelerations, blend = 'auto', blendFactor = 1., initialTime = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L856)
+
+- **class function description**: A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them (#3383).
+- **input**:
+  - `waypoints`: the coordinates of the waypoints, one per row, at least two different ones; repeated waypoints are left out
+  - `maxVelocities`: the largest velocity per coordinate
+  - `maxAccelerations`: the largest acceleration per coordinate
+  - `blend`: blendTimeWithNext for all profiles, 'auto' or a time; see Add
+  - `blendFactor`: the blend times are multiplied by this factor; 0 stops at each waypoint
+  - `initialTime`: the time at the start
+- **output**: the Trajectory
 
 
 (sec-motion-trajectory-getfinalcoordinates)=
 ### Class function: GetFinalCoordinates
 
-[`GetFinalCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L335)
+[`GetFinalCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L879)
 
 - **class function description**: returns the coordinates at the end of the (currently) Final profile
 
@@ -145,23 +278,35 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory-add)=
 ### Class function: Add
 
-[`Add(self, profile)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L344)
+[`Add(self, profile, blendTimeWithNext = 0., blendSpace = 'joint')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L888)
 
-- **class function description**: add successively profiles, using MotionProfile class
+- **class function description**: add successively profiles, using MotionProfile class; raises a ValueError if the profile starts at other coordinates than the trajectory ends, by more than jumpTolerance
+- **input**:
+  - `profile`: the profile, e.g. ProfilePTP, ProfilePolynomial5 or ProfileCartesianLinear
+  - `blendTimeWithNext`: the time by which the next profile starts before this one ends (#3274): in this time, the trajectory is the sum of the motions of both (the superposition of the two rest-to-rest profiles), so that it passes near the end of this profile without stopping and reaches the end of the next one exactly; at most the duration of this profile and of the next; e.g. the deceleration time of this profile, if the next one accelerates in the same time, keeps the velocity of an axis that moves on in the same direction; without a next profile it has no effect; see GetBlendings and Evaluate(t, enableBlending). 'auto': when the next profile is added, the largest overlap - at most the deceleration phase of this profile and the acceleration phase of the next (half their durations for the profiles without phases) - in which the blended velocities stay within the limits: the peak velocities of the two profiles, so that the blending is not faster than they are, or maxVelocities of Trajectory where they are larger (#3283). With maxVelocities of Trajectory, a given blend time whose velocities exceed these limits raises a ValueError
+  - `blendSpace`: 'joint': the motions of the joints are summed; 'cartesian': this profile and the next are Cartesian profiles (ProfileCartesianLinear, ...) of the same robot, and in the overlap the motions of the tool - its position and rotation from the start of the next profile - are summed, the joint coordinates follow by the inverse kinematics in the arm configuration of this profile; the tool then rounds the corner in the plane of two lines, while the blending of the joints lets it leave the paths (#3283)
 
 
 (sec-motion-trajectory-gettimes)=
 ### Class function: GetTimes
 
-[`GetTimes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L352)
+[`GetTimes(self, enableBlending = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L991)
 
-- **class function description**: return vector of times of start/end of profiles
+- **class function description**: return vector of times of start/end of profiles; with blending (#3274), the start time and the times at which the profiles end, each earlier by the blend times of the profiles before it
+
+
+(sec-motion-trajectory-hasblending)=
+### Class function: HasBlending
+
+[`HasBlending(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1000)
+
+- **class function description**: True if a profile, which has a next one, has a blendTimeWithNext
 
 
 (sec-motion-trajectory-initialize)=
 ### Class function: Initialize
 
-[`Initialize(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L360)
+[`Initialize(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1004)
 
 - **class function description**: initialize some parameters for faster evaluation
 
@@ -169,26 +314,45 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory-evaluate)=
 ### Class function: Evaluate
 
-[`Evaluate(self, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L366)
+[`Evaluate(self, t, enableBlending = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1086)
 
 - **class function description**: return interpolation of trajectory for coordinates, velocities and accelerations at given time
+- **input**:
+  - `t`: the time
+  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other, at rest at the end of each, to compare with the blended trajectory
 - **output**: [s, v, a] as numpy arrays representing coordinates, velocities and accelerations
 
 
 (sec-motion-trajectory-evaluatecoordinate)=
 ### Class function: EvaluateCoordinate
 
-[`EvaluateCoordinate(self, t, coordinate)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L389)
+[`EvaluateCoordinate(self, t, coordinate, enableBlending = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1115)
 
 - **class function description**: return interpolation of trajectory for coordinate, including velocity and acceleration coordinate at given time
+- **input**:
+  - `t`: the time
+  - `coordinate`: the index of the coordinate
+  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other
 - **output**: [s, v, a] being scalar position, velocity and acceleration
 - **notes**: faster for single coordinate than Evaluate(...)
+
+
+(sec-motion-trajectory-getblendings)=
+### Class function: GetBlendings
+
+[`GetBlendings(self, kinematicChain = None, numberOfSamples = 101)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1145)
+
+- **class function description**: the blendings of the trajectory (#3274), one dict per profile with a blendTimeWithNext and a next profile: 'profile', its index; 'startTime' and 'endTime', the time in which the two profiles overlap; 'viaCoordinates', the end of the profile, which the blended trajectory passes near; 'startDistance', the distance (2-norm of the coordinates) from the via coordinates at which the blending starts; 'minDistance', the closest the blended trajectory comes to them; with a kinematicChain (Robot.GetKinematicChain()), also 'viaToolPosition', 'toolStartDistance' and 'toolMinDistance', the same for the position of the tool
+- **input**:
+  - `kinematicChain`: an exudyn.cUtilities.KinematicChain of the robot, for the distances of the tool; None: the coordinates only
+  - `numberOfSamples`: the number of times in each blending at which the distances are evaluated
+- **output**: a list of dicts
 
 
 (sec-motion-trajectory---iter--)=
 ### Class function: __iter__
 
-[`__iter__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L412)
+[`__iter__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1179)
 
 - **class function description**: iterator allows to use for x in trajectory: ... constructs
 
@@ -196,7 +360,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory---getitem--)=
 ### Class function: __getitem__
 
-[`__getitem__(self, key)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L417)
+[`__getitem__(self, key)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1184)
 
 - **class function description**: access to profiles via operator [], allowing trajectory[0], etc.
 
@@ -204,7 +368,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory---len--)=
 ### Class function: __len__
 
-[`__len__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L422)
+[`__len__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1189)
 
 - **class function description**: allow using len(trajectory)
 
@@ -212,9 +376,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`serialRobot
 (sec-motion-trajectory---repr--)=
 ### Class function: __repr__
 
-[`__repr__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L428)
+[`__repr__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1195)
 
 - **class function description**: representation of Trajectory is given a list of profiles, allowing easy inspection of data
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py) (Ex), [`mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mobileMecanumWheelRobotWithLidar.py) (Ex), [`ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py) (Ex), [`serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotFlexible.py) (Ex), [`serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInteractiveLimits.py) (Ex), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`serialRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/serialRobotTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM), ...

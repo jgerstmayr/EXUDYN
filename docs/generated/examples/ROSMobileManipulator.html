@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROSMobileManipulator.py &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ROSMobileManipulator.py &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -79,6 +81,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul class="current">
@@ -118,11 +121,17 @@
 <li class="toctree-l2"><a class="reference internal" href="ComputeSensitivitiesExample.html">ComputeSensitivitiesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurvePolynomial.html">contactCurvePolynomial.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurveWithLongCurve.html">contactCurveWithLongCurve.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contactPrimitivesShowcase.html">contactPrimitivesShowcase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="coordinateSpringDamper.html">coordinateSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="craneReevingSystem.html">craneReevingSystem.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curveMarkersDemo.html">curveMarkersDemo.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dispyParameterVariationExample.html">dispyParameterVariationExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="doublePendulum2D.html">doublePendulum2D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="finiteSegmentMethod.html">finiteSegmentMethod.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoPlasticCantilever.html">flexBodyDemoPlasticCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoSlidingRails.html">flexBodyDemoSlidingRails.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoTiedBodies.html">flexBodyDemoTiedBodies.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexibleBeamsFalling.html">flexibleBeamsFalling.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexiblePendulumANCF.html">flexiblePendulumANCF.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexibleRotor3Dtest.html">flexibleRotor3Dtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fourBarMechanism3D.html">fourBarMechanism3D.py</a></li>
@@ -147,6 +156,7 @@
 <li class="toctree-l2"><a class="reference internal" href="massSpringFrictionInteractive.html">massSpringFrictionInteractive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="minimizeExample.html">minimizeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html">mobileMecanumWheelRobotWithLidar.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mobileRobotsNavigation.html">mobileRobotsNavigation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mouseInteractionExample.html">mouseInteractionExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mpi4pyExample.html">mpi4pyExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="multiMbsTest.html">multiMbsTest.py</a></li>
@@ -183,6 +193,7 @@
 <li class="toctree-l2"><a class="reference internal" href="particlesTest.html">particlesTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D.html">particlesTest3D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D2.html">particlesTest3D2.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pathPlanningUR5.html">pathPlanningUR5.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum.html">pendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum2Dconstraint.html">pendulum2Dconstraint.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulumGeomExactBeam2D.html">pendulumGeomExactBeam2D.py</a></li>
@@ -193,10 +204,12 @@
 <li class="toctree-l2"><a class="reference internal" href="pistonEngine.html">pistonEngine.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plotSensorExamples.html">plotSensorExamples.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pymeshlabFileImport.html">pymeshlabFileImport.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quadrupedsFloatingBase.html">quadrupedsFloatingBase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystem.html">reevingSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystemOpen.html">reevingSystemOpen.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reinforcementLearningRobot.html">reinforcementLearningRobot.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rendererNOGLFWexample.html">rendererNOGLFWexample.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="renderWindowControls.html">renderWindowControls.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigid3Dexample.html">rigid3Dexample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyIMUtest.html">rigidBodyIMUtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidPendulum.html">rigidPendulum.py</a></li>
@@ -205,9 +218,12 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Dnutation.html">rigidRotor3Dnutation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Drunup.html">rigidRotor3Drunup.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rollerBearningModel.html">rollerBearningModel.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoaster.html">rollerCoaster.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoasterFlexible.html">rollerCoasterFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSMassPoint.html">ROSMassPoint.py</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">ROSMobileManipulator.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSTurtle.html">ROSTurtle.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scopeExample.html">scopeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotFlexible.html">serialRobotFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInteractiveLimits.html">serialRobotInteractiveLimits.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInverseKinematics.html">serialRobotInverseKinematics.py</a></li>
@@ -222,19 +238,28 @@
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html">sliderCrank3DwithANCFbeltDrive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html">sliderCrank3DwithANCFbeltDrive2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="slidercrankWithMassSpring.html">slidercrankWithMassSpring.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMCantilever.html">solidFEMCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMPlasticClip.html">solidFEMPlasticClip.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerMultipleSimulations.html">solutionViewerMultipleSimulations.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solutionViewerPreStepUserFunction.html">solutionViewerPreStepUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerTest.html">solutionViewerTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solverFunctionsTestEigenvalues.html">solverFunctionsTestEigenvalues.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spotReinforcementLearning.html">spotReinforcementLearning.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMasspointSystem.html">SpringDamperMasspointSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMassUserFunction.html">SpringDamperMassUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html">springDamperUserFunctionNumbaJIT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springMassFriction.html">springMassFriction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springsDeactivateConnectors.html">springsDeactivateConnectors.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringWithConstraints.html">SpringWithConstraints.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2blending.html">staubliTX2blending.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2trajectories.html">staubliTX2trajectories.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernor2.html">stiffFlyballGovernor2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernorKT.html">stiffFlyballGovernorKT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stlFileImport.html">stlFileImport.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="switchingConstraintsPendulum.html">switchingConstraintsPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemExportRobot.html">symbolicSystemExportRobot.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html">symbolicSystemRigidBodyPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemSpringDamper.html">symbolicSystemSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctionMasses.html">symbolicUserFunctionMasses.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPclientTest.html">TCPIPclientTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPexudynMatlab.html">TCPIPexudynMatlab.py</a></li>
@@ -244,6 +269,7 @@
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulum.html">testGymDoublePendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulumEnv.html">testGymDoublePendulumEnv.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testHDF5loadSave.html">testHDF5loadSave.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="texturesExample.html">texturesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tippeTop.html">tippeTop.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorialNeuralNetwork.html">tutorialNeuralNetwork.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="universalJoint.html">universalJoint.py</a></li>
@@ -263,7 +289,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -283,9 +309,9 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="rosmobilemanipulator-py">
-<span id="examples-rosmobilemanipulator"></span><h1>ROSMobileManipulator.py<a class="headerlink" href="#rosmobilemanipulator-py" title="Link to this heading"></a></h1>
-<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/ROSMobileManipulator.py">ROSMobileManipulator.py</a></p>
+<section class="tex2jax_ignore mathjax_ignore" id="examples-rosmobilemanipulator">
+<span id="rosmobilemanipulator-py"></span><span id="rosmobilemanipulatorpy"></span><h1>ROSMobileManipulator.py<a class="headerlink" href="#examples-rosmobilemanipulator" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/robotics/ROSMobileManipulator.py">ROSMobileManipulator.py</a></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
 <span class="linenos">  2</span><span class="c1"># This is an EXUDYN python example</span>
 <span class="linenos">  3</span><span class="c1">#</span>
@@ -344,7 +370,7 @@
 <span class="linenos"> 56</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.robotics.mobile</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mobile</span>
 <span class="linenos"> 57</span>
 <span class="linenos"> 58</span><span class="c1"># ROS imports</span>
-<span class="linenos"> 59</span><span class="kn">from</span><span class="w"> </span><span class="nn">geometry_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Twist</span>
+<span class="linenos"> 59</span><span class="kn">from</span><span class="w"> </span><span class="nn">geometry_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="nc">Twist</span>
 <span class="linenos"> 60</span><span class="kn">from</span><span class="w"> </span><span class="nn">geometry_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pose</span>
 <span class="linenos"> 61</span><span class="kn">from</span><span class="w"> </span><span class="nn">std_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">String</span>
 <span class="linenos"> 62</span>
@@ -362,8 +388,8 @@
 <span class="linenos"> 74</span>        <span class="c1"># twist subscriber: cmd_vel</span>
 <span class="linenos"> 75</span>        <span class="n">twistSubsrciberBase</span> <span class="o">=</span> <span class="s1">''</span> 
 <span class="linenos"> 76</span>        <span class="n">twistSubsrciberTopic</span> <span class="o">=</span> <span class="s1">'cmd_vel'</span>     <span class="c1"># topic to subscribe </span>
-<span class="linenos"> 77</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cmd_vel</span> <span class="o">=</span> <span class="n">Twist</span><span class="p">()</span>              <span class="c1"># data type of topic, must be named: self.twistSubscriberTopic</span>
-<span class="linenos"> 78</span>        <span class="bp">self</span><span class="o">.</span><span class="n">myTwistSubscriber</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="nf">InitSubscriber</span><span class="p">(</span><span class="n">twistSubsrciberBase</span><span class="p">,</span><span class="n">twistSubsrciberTopic</span><span class="p">,</span><span class="n">Twist</span><span class="p">)</span>
+<span class="linenos"> 77</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cmd_vel</span> <span class="o">=</span> <span class="nc">Twist</span><span class="p">()</span>              <span class="c1"># data type of topic, must be named: self.twistSubscriberTopic</span>
+<span class="linenos"> 78</span>        <span class="bp">self</span><span class="o">.</span><span class="n">myTwistSubscriber</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="nf">InitSubscriber</span><span class="p">(</span><span class="n">twistSubsrciberBase</span><span class="p">,</span><span class="n">twistSubsrciberTopic</span><span class="p">,</span><span class="nc">Twist</span><span class="p">)</span>
 <span class="linenos"> 79</span>        <span class="c1"># string subsriber: my_string</span>
 <span class="linenos"> 80</span>        <span class="n">stringSubsrciberBase</span> <span class="o">=</span> <span class="s1">''</span>
 <span class="linenos"> 81</span>        <span class="n">stringSubsrciberTopic</span> <span class="o">=</span> <span class="s1">'my_string'</span>     <span class="c1"># topic to subscribe </span>
@@ -560,7 +586,7 @@
 <span class="linenos">272</span>        <span class="k">return</span> <span class="kc">True</span>
 <span class="linenos">273</span>    <span class="n">sPlatformPosition</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'platformpos'</span><span class="p">,</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mobileRobotBackDic</span><span class="p">[</span><span class="s1">'mPlatformList'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> 
 <span class="linenos">274</span>                                                        <span class="n">fileName</span><span class="o">=</span><span class="n">mobRobSolutionPath</span> <span class="o">+</span> <span class="s1">'/rollingDiscCarPos.txt'</span><span class="p">,</span> 
-<span class="linenos">275</span>                                                        <span class="n">outputVariableType</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">,</span> <span class="n">writeToFile</span> <span class="o">=</span> <span class="n">sensorWriteToFile</span><span class="p">,</span><span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="linenos">275</span>                                                        <span class="n">outputVariableType</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">,</span> <span class="n">writeToFile</span> <span class="o">=</span> <span class="n">sensorWriteToFile</span><span class="p">,</span><span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 <span class="linenos">276</span>    <span class="n">sPlatformVelocity</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'platformvelo'</span><span class="p">,</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mobileRobotBackDic</span><span class="p">[</span><span class="s1">'mPlatformList'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> 
 <span class="linenos">277</span>                                                        <span class="n">fileName</span><span class="o">=</span><span class="n">mobRobSolutionPath</span> <span class="o">+</span> <span class="s1">'/rollingDiscCarVel.txt'</span><span class="p">,</span> 
 <span class="linenos">278</span>                                                        <span class="n">outputVariableType</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Velocity</span><span class="p">,</span> <span class="n">writeToFile</span> <span class="o">=</span> <span class="n">sensorWriteToFile</span><span class="p">,</span><span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>   
@@ -572,7 +598,7 @@
 <span class="linenos">284</span>    <span class="k">if</span> <span class="mi">1</span><span class="p">:</span> 
 <span class="linenos">285</span>        <span class="n">mode</span><span class="o">=</span><span class="s1">'newDH'</span>
 <span class="linenos">286</span>        <span class="n">qOffset</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
-<span class="linenos">287</span>        <span class="n">q0</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="mf">1e-15</span>  <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="mf">1.5</span><span class="o">/</span><span class="mi">2</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">]</span> <span class="c1">#zero angle configuration</span>
+<span class="linenos">287</span>        <span class="nf">q0</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="mf">1e-15</span>  <span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="mf">1.5</span><span class="o">/</span><span class="mi">2</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">,</span><span class="mi">0</span><span class="o">-</span> <span class="mf">1e-15</span> <span class="p">]</span> <span class="c1">#zero angle configuration</span>
 <span class="linenos">288</span>        <span class="n">tx</span> <span class="o">=</span> <span class="mf">0.03</span>
 <span class="linenos">289</span>        <span class="n">zOff</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.2</span>
 <span class="linenos">290</span>        <span class="n">toolSize</span><span class="o">=</span> <span class="p">[</span><span class="n">tx</span><span class="o">*</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span><span class="mf">0.12</span><span class="p">]</span>
@@ -591,7 +617,7 @@
 <span class="linenos">303</span>            <span class="n">base</span> <span class="o">=</span> <span class="nc">RobotBase</span><span class="p">(</span><span class="nc">HT</span><span class="o">=</span><span class="n">basePoseHT</span><span class="p">),</span> <span class="c1">#visualization=VRobotBase(graphicsData=graphicsBaseList)),</span>
 <span class="linenos">304</span>            <span class="n">tool</span> <span class="o">=</span> <span class="nc">RobotTool</span><span class="p">(</span><span class="nc">HT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.155</span><span class="p">]),</span> <span class="c1">#  @ HTrotateZ(np.pi/2), </span>
 <span class="linenos">305</span>                            <span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotTool</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="n">graphicsToolList</span><span class="p">)),</span>
-<span class="linenos">306</span>            <span class="n">referenceConfiguration</span> <span class="o">=</span> <span class="n">q0</span><span class="p">)</span> <span class="c1">#referenceConfiguration created with 0s automatically</span>
+<span class="linenos">306</span>            <span class="n">referenceConfiguration</span> <span class="o">=</span> <span class="nf">q0</span><span class="p">)</span> <span class="c1">#referenceConfiguration created with 0s automatically</span>
 <span class="linenos">307</span>        <span class="n">robot</span> <span class="o">=</span> <span class="nf">LinkDict2Robot</span><span class="p">(</span><span class="n">myRobotList</span><span class="p">,</span> <span class="n">robotClass</span><span class="o">=</span><span class="n">robot</span><span class="p">)</span>
 <span class="linenos">308</span>        <span class="c1">#control parameters, per joint:</span>
 <span class="linenos">309</span>        <span class="n">fc</span><span class="o">=</span><span class="mf">0.5</span>
@@ -604,8 +630,8 @@
 <span class="linenos">316</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="nf">NumberOfLinks</span><span class="p">()):</span>
 <span class="linenos">317</span>            <span class="n">robot</span><span class="o">.</span><span class="n">links</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">PDcontrol</span> <span class="o">=</span> <span class="p">(</span><span class="n">Pcontrol</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">Dcontrol</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
 <span class="linenos">318</span>        <span class="c1">#trajectory generated with optimal acceleration profiles:</span>
-<span class="linenos">319</span>        <span class="n">trajectory</span> <span class="o">=</span> <span class="nc">Trajectory</span><span class="p">(</span><span class="n">initialCoordinates</span><span class="o">=</span><span class="n">q0</span><span class="p">,</span> <span class="n">initialTime</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="linenos">320</span>        <span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileConstantAcceleration</span><span class="p">(</span><span class="n">q0</span><span class="p">,</span><span class="mf">0.5</span><span class="p">))</span>
+<span class="linenos">319</span>        <span class="n">trajectory</span> <span class="o">=</span> <span class="nc">Trajectory</span><span class="p">(</span><span class="n">initialCoordinates</span><span class="o">=</span><span class="nf">q0</span><span class="p">,</span> <span class="n">initialTime</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">320</span>        <span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileConstantAcceleration</span><span class="p">(</span><span class="nf">q0</span><span class="p">,</span><span class="mf">0.5</span><span class="p">))</span>
 <span class="linenos">321</span>        <span class="n">jointList</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">robot</span><span class="o">.</span><span class="nf">NumberOfLinks</span><span class="p">()</span> <span class="c1">#this list must be filled afterwards with the joint numbers in the mbs!</span>
 <span class="linenos">322</span>        <span class="k">def</span><span class="w"> </span><span class="nf">ComputeMBSstaticRobotTorques</span><span class="p">(</span><span class="n">robot</span><span class="p">):</span>
 <span class="linenos">323</span>            <span class="n">q</span><span class="o">=</span><span class="p">[]</span>
@@ -633,7 +659,7 @@
 <span class="linenos">345</span>                                        <span class="n">outputVariableType</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">TorqueLocal</span><span class="p">,</span> <span class="n">writeToFile</span><span class="o">=</span><span class="n">sensorWriteToFile</span><span class="p">))</span>
 <span class="linenos">346</span>            <span class="c1"># mbs.SetObjectParameter(torsionalSDlist[i], 'offset', q0[i] + qOffset[i])</span>
 <span class="linenos">347</span>        <span class="n">mEndeffektor</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'Endeffektor'</span><span class="p">,</span> <span class="n">bodyNumber</span><span class="o">=</span><span class="n">robotDict</span><span class="p">[</span><span class="s1">'bodyList'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.157</span><span class="p">]))</span>
-<span class="linenos">348</span>        <span class="n">sEndeffektor</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mEndeffektor</span><span class="p">,</span> <span class="n">writeToFile</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">))</span>
+<span class="linenos">348</span>        <span class="n">sEndeffektor</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mEndeffektor</span><span class="p">,</span> <span class="n">writeToFile</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">))</span>
 <span class="linenos">349</span>        <span class="c1"># robotics toolbox by Peter Corke </span>
 <span class="linenos">350</span>        <span class="n">UR5_rtb</span> <span class="o">=</span> <span class="n">rtb</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">DH</span><span class="o">.</span><span class="n">UR5</span><span class="p">()</span>
 <span class="linenos">351</span>        <span class="n">UR5_rtb</span><span class="o">.</span><span class="n">tool</span> <span class="o">=</span> <span class="n">SE3</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.2</span><span class="p">])</span>
@@ -641,12 +667,12 @@
 <span class="linenos">353</span>            <span class="n">vm</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">1.1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="mi">6</span>
 <span class="linenos">354</span>            <span class="n">am</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span> <span class="o">*</span> <span class="mf">0.6</span><span class="p">]</span><span class="o">*</span><span class="mi">6</span>
 <span class="linenos">355</span>            <span class="n">nAttempts</span> <span class="o">=</span> <span class="mi">10</span>
-<span class="linenos">356</span>            <span class="n">qNew</span> <span class="o">=</span> <span class="n">UR5_rtb</span><span class="o">.</span><span class="n">ikine_LM</span><span class="p">(</span><span class="n">TArm</span><span class="p">,</span> <span class="n">q0</span> <span class="o">=</span> <span class="n">qLast</span><span class="p">)</span> <span class="c1"># , q0=qLast-qOffset)</span>
+<span class="linenos">356</span>            <span class="n">qNew</span> <span class="o">=</span> <span class="n">UR5_rtb</span><span class="o">.</span><span class="n">ikine_LM</span><span class="p">(</span><span class="n">TArm</span><span class="p">,</span> <span class="nf">q0</span> <span class="o">=</span> <span class="n">qLast</span><span class="p">)</span> <span class="c1"># , q0=qLast-qOffset)</span>
 <span class="linenos">357</span>            <span class="n">iAttempt</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="linenos">358</span>            <span class="k">if</span> <span class="ow">not</span><span class="p">(</span><span class="n">qNew</span><span class="o">.</span><span class="n">success</span><span class="p">):</span> 
 <span class="linenos">359</span>                <span class="k">for</span> <span class="n">iAttempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">nAttempts</span><span class="p">):</span> 
 <span class="linenos">360</span>                    <span class="c1"># randomize initial angles to try to get a solution for the inverse kinematics</span>
-<span class="linenos">361</span>                    <span class="n">qNew</span> <span class="o">=</span> <span class="n">UR5_rtb</span><span class="o">.</span><span class="n">ikine_LM</span><span class="p">(</span><span class="n">TArm</span><span class="p">,</span> <span class="n">q0</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span> <span class="c1"># , q0=qLast-qOffset)</span>
+<span class="linenos">361</span>                    <span class="n">qNew</span> <span class="o">=</span> <span class="n">UR5_rtb</span><span class="o">.</span><span class="n">ikine_LM</span><span class="p">(</span><span class="n">TArm</span><span class="p">,</span> <span class="nf">q0</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span> <span class="c1"># , q0=qLast-qOffset)</span>
 <span class="linenos">362</span>                    <span class="k">if</span> <span class="n">qNew</span><span class="o">.</span><span class="n">success</span><span class="p">:</span> 
 <span class="linenos">363</span>                        <span class="k">break</span>
 <span class="linenos">364</span>                <span class="k">if</span> <span class="ow">not</span><span class="p">(</span><span class="n">qNew</span><span class="o">.</span><span class="n">success</span><span class="p">):</span> 
@@ -780,7 +806,7 @@
 <span class="linenos">492</span>                <span class="n">pEE</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sEndeffektor</span><span class="p">)</span>
 <span class="linenos">493</span>                <span class="n">distanceGrasp</span> <span class="o">=</span> <span class="n">pEE</span> <span class="o">-</span> <span class="n">PosObj</span> <span class="o">-</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
 <span class="linenos">494</span>                <span class="c1"># print('distance grasp = ', distanceGrasp)</span>
-<span class="linenos">495</span>                <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">distanceGrasp</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span> <span class="c1"># distance of grasp to  </span>
+<span class="linenos">495</span>                <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">distanceGrasp</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span> <span class="c1"># distance of grasp to  </span>
 <span class="linenos">496</span>                    <span class="nb">print</span><span class="p">(</span><span class="s1">'grasp successful!'</span><span class="p">)</span>    
 <span class="linenos">497</span>                    <span class="c1"># activate constraint for grasp </span>
 <span class="linenos">498</span>                    <span class="n">RotEE</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">robotDict</span><span class="p">[</span><span class="s1">'nodeList'</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">RotationMatrix</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">])</span>
@@ -807,7 +833,7 @@
 <span class="linenos">519</span>            <span class="n">myROSInterface</span><span class="o">.</span><span class="nf">PublishPoseUpdate</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span><span class="n">t</span><span class="p">)</span>
 <span class="linenos">520</span>            <span class="n">PreStepUFWheel</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
 <span class="linenos">521</span>            
-<span class="linenos">522</span>            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-5</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
+<span class="linenos">522</span>            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-5</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
 <span class="linenos">523</span>                <span class="k">if</span> <span class="ow">not</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'flagBrakeActive'</span><span class="p">]):</span> 
 <span class="linenos">524</span>                    <span class="n">activateBrakes</span><span class="p">(</span><span class="n">cWheelBrakes</span><span class="p">,</span> <span class="n">WheelSpringDamper</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
 <span class="linenos">525</span>                    <span class="n">mbs</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'flagBrakeActive'</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>                  

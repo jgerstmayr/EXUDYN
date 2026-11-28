@@ -17,7 +17,7 @@ Load with (3D) torque vector; attached to rigidbody-based marker.
 ## Interface
 
 - Python names: `LoadTorqueVector` or `Torque`, and `VTorque` for its visualization
-- Markers it acts on: those providing `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markerkinematictreerigid)
+- Markers it acts on: those providing `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -81,6 +81,8 @@ A user function, which computes the torque vector depending on time and object p
 | `t` | Real | current time in mbs |
 | `loadVector` | Vector3D | $\ttau$ copied from object; WARNING: this parameter does not work in combination with static computation, as it is changed by the solver over step time |
 | **return value** | Vector3D | computed torque vector |
+
+A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 *Example*:
 

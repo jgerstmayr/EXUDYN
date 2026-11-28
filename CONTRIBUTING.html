@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contributing to Exudyn &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Contributing to Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="_static/documentation_options.js?v=6ef18a28"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Conda environments for Exudyn" href="docs/howTo/condaEnvironments.html" />
+    <link rel="next" title="Internals" href="docs/dev/internals/README.html" />
     <link rel="prev" title="exudev — the Exudyn maintainer driver" href="tools/exudev/README.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/references.html">References</a></li>
 </ul>
@@ -76,12 +78,11 @@
 <li class="toctree-l1 current"><a class="reference internal" href="docs/dev/README.html">Exudyn developer documentation</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/GETTING_STARTED.html">Getting started as a developer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/dev/DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/dev/DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tools/generators/README.html">tools/generators/ — the new generator code</a></li>
@@ -93,9 +94,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#licence">Licence</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="docs/dev/README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docs/dev/internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="docs/dev/README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -104,6 +103,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="docs/howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -121,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">Exudyn1.13.6</a>
+          <a href="index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -206,6 +206,17 @@ how Exudyn reports an error, and which of the exception types a new check should
 <li><p><a class="reference internal" href="docs/dev/WORKFLOW.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">docs/dev/WORKFLOW.md</span></code></span></a> — the issue tracker, the version numbering and the
 gates a change passes before it is committed.</p></li>
 </ul>
+<p>An issue of the tracker is not raised or resolved in a contribution - its number and the version are the
+maintainer’s. A change proposes them instead, and you stay the author of both (#3083):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">propose</span> <span class="pre">&quot;title&quot;</span> <span class="pre">&quot;description&quot;</span> <span class="pre">--type</span> <span class="pre">BUG</span> <span class="pre">--author</span> <span class="pre">NAME</span></code> writes a file without a number into
+<code class="docutils literal notranslate"><span class="pre">tools/issueTracker/issues/proposed/</span></code>; the maintainer’s next raise gives it its number;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">propose-resolution</span> <span class="pre">ISSUE</span> <span class="pre">&quot;release</span> <span class="pre">notes&quot;</span> <span class="pre">--author</span> <span class="pre">NAME</span></code> proposes the resolution of an open issue (its
+number) or of an issue the change proposes itself (the name of its file); the maintainer applies it after the merge,
+with the date of the merge;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/checkIssues.py</span> <span class="pre">--contribution</span> <span class="pre">master</span></code> checks that the change touches no numbered issue and no version
+file; the workflow <code class="docutils literal notranslate"><span class="pre">.github/workflows/contribution.yml</span></code> runs the same check on every pull request from a fork (#3084).</p></li>
+</ul>
 <p>The short form of those gates, which is what a pull request is checked against:</p>
 <ol class="arabic simple">
 <li><p><strong>Never edit a generated file.</strong> Change what it is generated from and run
@@ -235,7 +246,7 @@ licence as the rest of the project.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="tools/exudev/README.html" class="btn btn-neutral float-left" title="exudev — the Exudyn maintainer driver" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="docs/howTo/condaEnvironments.html" class="btn btn-neutral float-right" title="Conda environments for Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="docs/dev/internals/README.html" class="btn btn-neutral float-right" title="Internals" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

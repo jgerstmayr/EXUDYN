@@ -1,0 +1,421 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The system Jacobians inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The scopes of the render window" href="scope.html" />
+    <link rel="prev" title="The symmetric basis of two slope vectors" href="symmetricBasis.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The system Jacobians inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/systemJacobians.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-system-jacobians-inside">
+<h1>The system Jacobians inside<a class="headerlink" href="#the-system-jacobians-inside" title="Link to this heading"></a></h1>
+<p>How CSystem assembles the Jacobian of the implicit and static solvers from the local Jacobians of the items
+(<code class="docutils literal notranslate"><span class="pre">src/Main/CSystemJacobians.cpp</span></code>), and why it is built so. What a user sets is <a class="reference internal" href="../../manual/solver.html#sec-systemjacobian"><span class="std std-ref">The system Jacobian</span></a>.</p>
+<section id="the-functions">
+<span id="1-the-functions"></span><h2>1. The functions<a class="headerlink" href="#the-functions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>rows</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code></p></td>
+<td><p>ODE2</p></td>
+<td><p>per object <code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE2</span></code> and <code class="docutils literal notranslate"><span class="pre">AddLocalJacobianODE2</span></code>; then the loads (<code class="docutils literal notranslate"><span class="pre">JacobianODE2Loads</span></code>, with <code class="docutils literal notranslate"><span class="pre">computeLoadsJacobian</span></code>) and GeneralContact</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">JacobianODE1RHS</span></code></p></td>
+<td><p>ODE1</p></td>
+<td><p>per object <code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE1</span></code> and <code class="docutils literal notranslate"><span class="pre">AddLocalJacobianODE1</span></code>; then <code class="docutils literal notranslate"><span class="pre">JacobianODE1Loads</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">JacobianAE</span></code></p></td>
+<td><p>AE, and the transposed block in the ODE2 and ODE1 rows</p></td>
+<td><p>per constraint, body with algebraic equations and node with algebraic equations (Euler parameters) <code class="docutils literal notranslate"><span class="pre">ComputeObjectJacobianAE</span></code> / <code class="docutils literal notranslate"><span class="pre">ComputeNodeJacobianAE</span></code> and <code class="docutils literal notranslate"><span class="pre">AddLocalJacobianAE</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalJacobianAE</span></code> and the branches of <code class="docutils literal notranslate"><span class="pre">doSystemWideDifferentiation</span></code></p></td>
+<td><p>all</p></td>
+<td><p>the system residual differentiated by every coordinate; the AE block of the reaction forces from the unit Lagrange multipliers (<code class="docutils literal notranslate"><span class="pre">ComputeODE2ProjectedReactionForces</span></code>), with the factors of the solver</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">LocalJacobian</span></code> says where each block of an object is: its own (<code class="docutils literal notranslate"><span class="pre">temp.jacobianODE2Container</span></code>), the numerical one of
+CSystem (<code class="docutils literal notranslate"><span class="pre">temp.localJacobian</span></code>), the coupling block by the ODE1 coordinates (<code class="docutils literal notranslate"><span class="pre">temp.localJacobianODE1</span></code>).</p></li>
+<li><p>The object decides how its block is computed, through virtual functions of CObject: <code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE2</span></code>
+(default: <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2_ODE2</span></code> if the object declares the function flags in <code class="docutils literal notranslate"><span class="pre">GetAvailableJacobians</span></code>),
+<code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianAE</span></code> (default: <code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE</span></code> of a body with algebraic equations); CObjectConnector and
+CObjectConstraint override them with the connector interface or the path of the marker data.</p></li>
+<li><p>An object that returns false is differentiated numerically by CSystem by its coordinates without duplicates
+(<code class="docutils literal notranslate"><span class="pre">GetLocalToGlobalODE2NumDiff</span></code>, #1424), with the Lie group nodes composed (<code class="docutils literal notranslate"><span class="pre">AddNumDiffLieGroup</span></code>). This perturbs the
+global state, so it is serial; it is not in CObject because it needs the Lie group composition of CSystem.</p></li>
+</ul>
+</section>
+<section id="the-connector-interface">
+<span id="2-the-connector-interface"></span><h2>2. The connector interface<a class="headerlink" href="#the-connector-interface" title="Link to this heading"></a></h2>
+<p>A connector’s ODE2 rows are <span class="math notranslate nohighlight">\(J\tp f\)</span>, with the force <span class="math notranslate nohighlight">\(f(p, v)\)</span> of the marker kinematics. Its Jacobian</p>
+<div class="math notranslate nohighlight">
+\[\frac{\partial (J\tp f)}{\partial \dot q} = J\tp \frac{\partial f}{\partial v} J, \qquad
+\frac{\partial (J\tp f)}{\partial q} = J\tp \frac{\partial f}{\partial p} J
+  + \left.\frac{\partial (J\tp f)}{\partial q}\right|_{f}
+  + J\tp \frac{\partial f}{\partial v} \frac{\partial v}{\partial q}\]</div>
+<p>is computed by <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2Connector</span></code> in parallel, as it does not touch the system state:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\partial f/\partial p\)</span>, <span class="math notranslate nohighlight">\(\partial f/\partial v\)</span> by automatic differentiation of the force (<code class="docutils literal notranslate"><span class="pre">ComputeConnectorForce...Diff</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ItemConnectorInterface(jacobian='automatic')</span></code>, #2745), or by a local numerical differentiation of the force by the
+marker kinematics (<code class="docutils literal notranslate"><span class="pre">jacobian='numerical'</span></code>): the contacts, the rolling disc, ConnectorCoordinateSpringDamperExt and
+the intrinsic RigidBodySpringDamper, whose logarithm of SE(3) has no automatic derivative at zero relative motion.</p></li>
+<li><p>The second term is the Jacobian derivative of the markers, with <code class="docutils literal notranslate"><span class="pre">jacobianConnectorDerivative</span></code> (on by default:
+without it objectFFRFTest needed 69 instead of 54 Newton iterations, objectFFRFreducedOrderTest 840 instead of 799).</p></li>
+<li><p>The third, dv/dq, only where the connector requests it (<code class="docutils literal notranslate"><span class="pre">velocityDerivative=True</span></code>: friction, rolling): its size is
+<span class="math notranslate nohighlight">\(\partial f/\partial v\)</span> times a velocity of the moving frame, which is large for regularized friction. Without it
+rotatingTableTest needed 1083889 instead of 26740 Newton iterations; for the spring-dampers it changed no Newton
+count of the test suite. <code class="docutils literal notranslate"><span class="pre">CMarker::GetVelocity_q</span></code> gives it - zero where the Jacobian is constant, closed forms for
+the rigid nodes (<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code>); a marker returning false leaves the connector to CSystem.</p></li>
+<li><p><strong>The direction along the Euler parameters.</strong> The rotation matrix of the Euler parameters is not normalized,
+<code class="docutils literal notranslate"><span class="pre">dA/de</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">(A</span> <span class="pre">-</span> <span class="pre">I)</span></code>, while the marker Jacobians have no such direction (<code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">0</span></code>). The predictor of every time
+step leaves the unit sphere, so the first Newton increment has a part along e: without it rollingCoinPenaltyTest
+needed 12036 instead of 9654 iterations. <code class="docutils literal notranslate"><span class="pre">CMarker::GetRadialKinematics</span></code> gives the derivatives of position and rotation
+along e and the row <code class="docutils literal notranslate"><span class="pre">e^T/(e^T</span> <span class="pre">e)</span></code>; the chains add one force evaluation per Euler parameter marker. The superelement
+markers (MarkerSuperElementRigid, MarkerSuperElementPosition) give it through the reference frame
+(<code class="docutils literal notranslate"><span class="pre">CObjectSuperElement::GetMarkerRadialKinematics</span></code>): the marker is the frame times what the mesh nodes give in it.
+They have no dv/dq: it needs the kinematics of the mesh nodes at other coordinates than those of the system, and a
+connector that requests it is differentiated by CSystem. For constraints the
+part goes into the rows of the equations only (<code class="docutils literal notranslate"><span class="pre">temp.localJacobianAE_ODE2radial</span></code>): the reaction forces have none,
+and with it restartFileTest and userJointTest did not converge.</p></li>
+<li><p><strong>Constraints on rigid markers</strong> (#2884): <code class="docutils literal notranslate"><span class="pre">ConstraintEquationsDerivativesRigid</span></code> (CObjectConnector.cpp) gives the
+equations and their rows in the 12 variations [dp0, dtheta0, dp1, dtheta1] (<code class="docutils literal notranslate"><span class="pre">RigidMarkersDerivatives</span></code>), for both
+<code class="docutils literal notranslate"><span class="pre">ConstraintJacobianRigidMarkers</span></code> and <code class="docutils literal notranslate"><span class="pre">ConstraintReactionForcesRigidMarkers</span></code>: analytic from
+<code class="docutils literal notranslate"><span class="pre">CObjectConstraint::ComputeConstraintEquationsRigidDerivatives</span></code> where the constraint has it - the 3D joints, on the
+relative frame of their joint frames, <code class="docutils literal notranslate"><span class="pre">src/System/JointRelativeFrame.h</span></code> -, else by automatic differentiation of
+<code class="docutils literal notranslate"><span class="pre">ComputeConstraintEquationsRigidDiff</span></code> (<code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;12&gt;</span></code>). The velocity level of the joints is the same rows times the
+twists. A chain of 400 Euler parameter bodies, 200 steps, generalized-alpha with modified Newton, automatic /
+analytic: JointRevoluteZ 1.06 / 0.85 s (reaction forces 0.39 / 0.19 s), JointGeneric revolute 1.00 / 0.87 s,
+universal 1.08 / 1.00 s, JointPrismaticX 0.18 / 0.15 s; with full Newton the factorization dominates, 6.0 / 5.8 s.
+The rest is the kinematics and Jacobians of the markers and their projection.</p></li>
+<li><p>The Lie group node NodeRigidBodyRotVecLG (#3217): its rotation velocity coordinates are the local angular velocity
+omega, and the system differentiates its rotation coordinates by the local composition A Exp(delta). So
+<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code> gives d(A v)/d delta = -A v~ for the angular velocity and the velocity of a point, and
+<code class="docutils literal notranslate"><span class="pre">CObjectRigidBody::ComputeJacobianODE2_ODE2LieGroup</span></code> the gyroscopic forces by omega (omega~ J - (J omega)~) and,
+for a center of mass, the force A w by omega and by delta; JacobianODE2Loads differentiates the loads by the
+composition too (<code class="docutils literal notranslate"><span class="pre">SetNumDiffObjectLieGroup</span></code>), as the mass proportional load of a body with a center of mass turns
+with it. A chain of 200 bodies with spherical joints, 200 steps of full Newton: 1.96 / 1.24 s, 0.83 s with 4 threads.</p></li>
+<li><p>ObjectFFRFreducedOrder (#3212): <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2_ODE2</span></code> with the reduced stiffness and damping matrices, the
+derivatives of the quadratic velocity vector by the modal coordinates and their velocities analytic (the formulas in
+the comment of the function; W = S (I x omega) once, O(9 m^2) for m modes), by the rotation parameters and their
+velocities by forward differences of <code class="docutils literal notranslate"><span class="pre">ComputeQuadraticVelocityVector</span></code>, which <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code> uses too, at the
+rotation and G of the node’s parametrization; the Euler angle terms with G_t, which the left-hand side does not
+have, are not in it either. Within 1e-8 of the system-wide Jacobian on Euler parameters and Tait-Bryan angles.
+perfObjectFFRFreducedOrder (2000 steps), numerical / own: 8 modes 0.35 / 0.32 s (modified Newton), 1.13 / 0.92 s
+(full); 24 modes 2.40 / 1.63 s, 13.4 / 6.85 s; the same Newton iterations. The rest of the time is the mass matrix
+and the markers, so the quadratic velocity terms are not simplified; <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span></code> is the switch back.</p></li>
+<li><p>ObjectKinematicTree (#3211): <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2_ODE2</span></code> by forward differences of the inverse dynamics
+<code class="docutils literal notranslate"><span class="pre">ComputeMassMatrixAndODE2LHS(...,</span> <span class="pre">qTotal,</span> <span class="pre">q_t,</span> <span class="pre">q_tt)</span></code> - the recursive Newton-Euler forces with the accelerations of
+the joints - in temporaries of the thread, so in the parallel assembly; with <code class="docutils literal notranslate"><span class="pre">jacobianMassMatrixDerivative</span></code> (the
+default) at the current accelerations, so that it contains d(M q_tt)/dq, which the other Jacobians leave out. An
+analytic derivative of the recursion (by the derivatives of the link motions) is not done: the differences cost
+2n evaluations of O(n), as the mass matrix, and the measured gain is the term, not the arithmetic. Measured
+(generalized-alpha, full Newton, a CartesianSpringDamper from every link to the ground), the system’s numerical
+Jacobian / the tree’s: 20 links, 200 steps, 664 / 571 iterations, 0.170 / 0.149 s, 0.100 / 0.088 s with four
+threads; 60 links, 50 steps, 1591 / 317 iterations, 6.07 / 1.18 s, 4.27 / 0.46 s with four threads - the mass
+matrix of a long chain depends strongly on its coordinates, and without the term the Newton method needs some 30
+iterations per step. With a floating base or a forceUserFunction the Jacobian stays that of the system.</p></li>
+<li><p>The floating base of ObjectKinematicTree (#1549): <code class="docutils literal notranslate"><span class="pre">baseNodeNumber</span></code>, a 3D rigid body node; the coordinates of the
+tree are the joint coordinates and those of the base node. <code class="docutils literal notranslate"><span class="pre">BaseMotion</span></code> gives the placement and the motion of the
+base in its frame - <span class="math notranslate nohighlight">\((\omega, A^T \dot p)\)</span> and its time derivative -, the parent motion of the root links in the
+kinematics; in the forces the bias acceleration of the base, <span class="math notranslate nohighlight">\(\dot G_{local}\dot\theta\)</span> and <span class="math notranslate nohighlight">\(-\omega \times v\)</span>, with the
+gravity, and the forces of the root links on the base by the transposed motion subspace, <span class="math notranslate nohighlight">\(A f\)</span> and
+<span class="math notranslate nohighlight">\(G_{local}^T n\)</span>; in the mass matrix the composite inertia of the whole tree in the base, its block <span class="math notranslate nohighlight">\(S^T I S\)</span> and the
+couplings with the joints, the force of the composite inertia of a joint carried into the base. The marker
+Jacobians get the columns of the base; their derivatives by the base coordinates are not given
+(<code class="docutils literal notranslate"><span class="pre">CMarker::HasJacobianDerivative</span></code>, false for MarkerKinematicTreeRigid then), so the connectors on them are
+differentiated by the system. Checked (kinematicTreeFloatingBaseTest.py) against a redundant model of rigid bodies
+and revolute joints on Lie group nodes, Euler parameters and Tait-Bryan angles, to the error of the time
+integration, which falls by 16 for 4 times the steps; RK44 with the explicit Lie group integration on the Lie group
+node.</p></li>
+<li><p>MarkerKinematicTreeRigid (#3216): <code class="docutils literal notranslate"><span class="pre">CObjectKinematicTree::JacobianColumnDerivative</span></code> gives the derivative of a
+Jacobian column of a link’s chain by a joint coordinate - a revolute joint above turns the column about its axis, a
+prismatic one leaves it, a joint at or below moves the point -, from which the marker has the Jacobian derivative
+(<code class="docutils literal notranslate"><span class="pre">JacobianDerivativeAvailable</span></code>) and <code class="docutils literal notranslate"><span class="pre">GetVelocity_q</span></code>, so that connectors on it are on the connector interface and in
+the parallel assembly; within 2e-8 of the system-wide Jacobian, also at velocities with a contact (dv/dq). The marker
+functions read the frames of the links from the cache of the tree, which <code class="docutils literal notranslate"><span class="pre">CSystem::PreComputeItems</span></code> validates
+serially before the parallel loops (#3229, userFunctions.md).</p></li>
+<li><p>ConnectorHydraulicActuatorSimple: the force by automatic differentiation, the block by the pressures analytic
+(<code class="docutils literal notranslate"><span class="pre">CObject::ComputeJacobianODE2_ODE1</span></code> with the system and temporary data, which finds the marker Jacobians in
+temp.markerTemp); the pressure equations analytic by <code class="docutils literal notranslate"><span class="pre">CObjectConnector::ComputeJacobianODE1RHSConnector</span></code> (#3214),
+which <code class="docutils literal notranslate"><span class="pre">CSystem::ComputeLocalJacobianODE1</span></code> calls for a connector with ODE1_ODE1_function: by the pressures, by the
+stroke and its velocity, chained with the marker Jacobians, the direction along the Euler parameters and dv/dq of the
+markers - false, numerical, for a marker without dv/dq. The derivative of the valve flow, sqrt of the pressure
+difference, is limited at a difference of 1e-8 times the system pressure. The Newton iterations are those of the
+numerical Jacobian; HydraulicActuator2Arms with full Newton 1.00 instead of 1.23 s.</p></li>
+</ul>
+</section>
+<section id="the-parallel-assembly">
+<span id="3-the-parallel-assembly"></span><h2>3. The parallel assembly<a class="headerlink" href="#the-parallel-assembly" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>ODE2 rows (#1203): <code class="docutils literal notranslate"><span class="pre">listComputeObjectODE2LhsNoUF</span></code> in <code class="docutils literal notranslate"><span class="pre">ParallelFor</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE2</span></code> with <code class="docutils literal notranslate"><span class="pre">analyticOnly</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AppendLocalJacobianODE2</span></code> into triplets per thread; the objects that need a numerical block and those with Python
+functions afterwards, serially.</p></li>
+<li><p>AE rows (#1202): <code class="docutils literal notranslate"><span class="pre">objectsConstraintWithAENoUF</span></code> and <code class="docutils literal notranslate"><span class="pre">nodesODE2WithAE</span></code> in one <code class="docutils literal notranslate"><span class="pre">ParallelFor</span></code>, <code class="docutils literal notranslate"><span class="pre">AppendLocalJacobianAE</span></code>
+per thread (<code class="docutils literal notranslate"><span class="pre">LocalJacobianAEBlocks</span></code>, shared with <code class="docutils literal notranslate"><span class="pre">AddLocalJacobianAE</span></code>); the bodies with algebraic equations and the
+constraints with Python functions serially.</p></li>
+<li><p>Above <code class="docutils literal notranslate"><span class="pre">parallel.multithreadedLowerLimitJacobians</span></code> items (default 20), split by <code class="docutils literal notranslate"><span class="pre">GetTaskSplit</span></code> into
+<code class="docutils literal notranslate"><span class="pre">taskSplitTasksPerThread</span></code> (16) tasks per thread of equal numbers of items, which the threads take as they become
+free. No cost per item (#858): at 16 tasks per thread items of different cost even out.</p></li>
+<li><p>Measured: 2000 joints on Euler parameter bodies 2.44 / 0.34 ms for 1 / 8 threads; 2000 free rigid bodies (their own
+Jacobian by automatic differentiation, #3209) 1.57 ms numerical and serial, 0.39 / 0.06 ms for 1 / 8 threads; an
+ANCF cable of 2000 elements with spring-dampers 20.9 / 4.6 ms.</p></li>
+</ul>
+</section>
+<section id="the-checks">
+<span id="4-the-checks"></span><h2>4. The checks<a class="headerlink" href="#the-checks" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">doSystemWideDifferentiation</span></code> is the reference: python/testing/test_systemJacobians.py compares every block of the
+local Jacobians with it for small models of the item types, at zero and nonzero velocities, and the parallel
+assembly with the serial one.</p></li>
+<li><p>d(C_q^T lambda)/dq and /dq_t with <code class="docutils literal notranslate"><span class="pre">constraintReactionDerivative</span></code> (#3230): <code class="docutils literal notranslate"><span class="pre">CSystem::JacobianODE2ReactionForces</span></code>,
+called at the end of <code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code> (also with doSystemWideDifferentiation), differentiates
+<code class="docutils literal notranslate"><span class="pre">ComputeObjectReactionForces</span></code> of each object of <code class="docutils literal notranslate"><span class="pre">listObjectProjectedReactionForcesODE2</span></code> and the reaction forces of
+the nodes with algebraic equations by their own coordinates (<code class="docutils literal notranslate"><span class="pre">SetNumDiffObjectLieGroup</span></code>, the Lie group nodes by the
+composition) and velocities, serially. Measured with full / modified Newton, off / on: fourBarMechanismIftomm 1058 /
+802 and 2739 / 2719 iterations, 0.023 / 0.031 s; bricardMechanism, sliderCrank3Dbenchmark, serialRobotTest,
+rigidBodyCOMtest, sphericalJointTest, kinematicTreeAndMBStest, superElementRigidJointTest and
+revoluteJointPrismaticJointTest within 3 iterations, with full Newton 1.4 to 2.6 times the time; so off by default.</p></li>
+<li><p>What none of the Jacobians contains: d(M q_tt)/dq - symbolicMassMatrixDerivativeTest.py: three rigid bodies on
+Tait-Bryan angles spinning at some 30 rad/s, generalized-alpha, full Newton, 200 steps, 417 iterations with the exact
+Jacobian of SymbolicSystem, 614 without the term, as SolveDynamic (#3228) -; dependencies outside the coordinates of an
+item (a user function reading a sensor) only the system-wide one.</p></li>
+</ul>
+</section>
+<section id="the-arrays-of-the-connector-interface-flatarray">
+<span id="5-the-arrays-of-the-connector-interface-flatarray"></span><h2>5. The arrays of the connector interface: FlatArray<a class="headerlink" href="#the-arrays-of-the-connector-interface-flatarray" title="Link to this heading"></a></h2>
+<p>The virtual functions of the connector interface in <code class="docutils literal notranslate"><span class="pre">src/System/CObjectConnector.h</span></code> - <code class="docutils literal notranslate"><span class="pre">ComputeConnectorForce{Position,</span> <span class="pre">Rigid,Coordinate}</span></code> and their <code class="docutils literal notranslate"><span class="pre">Diff</span></code> versions, <code class="docutils literal notranslate"><span class="pre">ComputeConnectorForcesCoordinate</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputeConstraintEquations{Position,Rigid,Coordinate}</span></code> with their <code class="docutils literal notranslate"><span class="pre">Diff</span></code> versions and
+<code class="docutils literal notranslate"><span class="pre">ComputeConstraintEquationsRigidDerivatives</span></code> - receive the marker kinematics, and return the forces and torques, as
+<code class="docutils literal notranslate"><span class="pre">FlatArray&lt;T&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">src/Utilities/FlatArray.h</span></code>, #3368): a pointer to items owned by someone else and their number.</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">ComputeConnectorForceRigid</span><span class="p">(</span><span class="n">FlatArray</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">MarkerRigid</span><span class="o">&lt;</span><span class="n">Real</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">markers</span><span class="p">,</span><span class="w"> </span><span class="n">Real</span><span class="w"> </span><span class="n">t</span><span class="p">,</span>
+<span class="w">	</span><span class="n">FlatArray</span><span class="o">&lt;</span><span class="n">Vector3D</span><span class="o">&gt;</span><span class="w"> </span><span class="n">forces</span><span class="p">,</span><span class="w"> </span><span class="n">FlatArray</span><span class="o">&lt;</span><span class="n">Vector3D</span><span class="o">&gt;</span><span class="w"> </span><span class="n">torques</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>What it offers:</strong> <code class="docutils literal notranslate"><span class="pre">NumberOfItems()</span></code>, <code class="docutils literal notranslate"><span class="pre">operator[]</span></code>, <code class="docutils literal notranslate"><span class="pre">begin()</span></code>/<code class="docutils literal notranslate"><span class="pre">end()</span></code> and <code class="docutils literal notranslate"><span class="pre">GetDataPointer()</span></code> (nullptr if
+empty); no resize, append, math, comparison or output. <code class="docutils literal notranslate"><span class="pre">ResizableArray</span></code> and <code class="docutils literal notranslate"><span class="pre">SlimArray</span></code> own their items and
+<code class="docutils literal notranslate"><span class="pre">LinkedDataVector</span></code> is the same idea for <code class="docutils literal notranslate"><span class="pre">Real</span></code> with math; FlatArray transports any <code class="docutils literal notranslate"><span class="pre">T</span></code>, and has the member names of
+the other array classes, so that templates use it in the same way.</p></li>
+<li><p><strong>Constructed from</strong> a pointer and a number, a local C array (<code class="docutils literal notranslate"><span class="pre">MarkerRigid&lt;Real&gt;</span> <span class="pre">kinematics[2]</span></code>, the usual case in
+CObjectConnector.cpp), a <code class="docutils literal notranslate"><span class="pre">SlimArray</span></code>, a <code class="docutils literal notranslate"><span class="pre">ResizableArray</span></code>, or a <code class="docutils literal notranslate"><span class="pre">FlatArray&lt;U&gt;</span></code> - this one adds const:
+<code class="docutils literal notranslate"><span class="pre">FlatArray&lt;const</span> <span class="pre">X&gt;</span></code> from <code class="docutils literal notranslate"><span class="pre">FlatArray&lt;X&gt;</span></code>. A local array passed to a template function, such as
+<code class="docutils literal notranslate"><span class="pre">MarkerDataFromKinematics</span></code> (MarkerData.h) or the spring functions of the spring-dampers, needs the explicit
+<code class="docutils literal notranslate"><span class="pre">FlatArray&lt;const</span> <span class="pre">MarkerRigid&lt;Real&gt;&gt;(markers)</span></code>, as a template argument is not deduced through a conversion.</p></li>
+<li><p><strong>Passed by value</strong> - a pointer and an Index, as cheap as a raw pointer. The constness of the items is
+that of <code class="docutils literal notranslate"><span class="pre">T</span></code>: <code class="docutils literal notranslate"><span class="pre">FlatArray&lt;const</span> <span class="pre">MarkerRigid&lt;Real&gt;&gt;</span></code> for what is read, <code class="docutils literal notranslate"><span class="pre">FlatArray&lt;Vector3D&gt;</span></code> for what is written.
+<code class="docutils literal notranslate"><span class="pre">operator[]</span></code> is const and returns <code class="docutils literal notranslate"><span class="pre">T&amp;</span></code> in both cases, as the class does not own the items; unlike the const access of
+<code class="docutils literal notranslate"><span class="pre">SlimArray</span></code>, it never copies, and a <code class="docutils literal notranslate"><span class="pre">MarkerRigid</span></code> is too large to copy.</p></li>
+<li><p><strong>The range</strong> is checked by <code class="docutils literal notranslate"><span class="pre">operator[]</span></code> with <code class="docutils literal notranslate"><span class="pre">CHECKandTHROW</span></code>, an <code class="docutils literal notranslate"><span class="pre">ExudynInternalError</span></code>, which the fast module
+compiles out like the checks of the other array classes; so it costs nothing there. An item does not check
+<code class="docutils literal notranslate"><span class="pre">markers.NumberOfItems()</span> <span class="pre">==</span> <span class="pre">2</span></code>: where a formula is for exactly two markers (<code class="docutils literal notranslate"><span class="pre">markers[1].position</span> <span class="pre">-</span> <span class="pre">markers[0].position</span></code>) the index check catches a wrong number. Loops over all forces and torques run over the array,
+<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">(auto&amp;</span> <span class="pre">force</span> <span class="pre">:</span> <span class="pre">forces)</span> <span class="pre">{</span> <span class="pre">force.SetAll(0.);</span> <span class="pre">}</span></code>.</p></li>
+<li><p>The declarations of the items are generated from the <code class="docutils literal notranslate"><span class="pre">args=</span></code> strings of <code class="docutils literal notranslate"><span class="pre">definitions/itemDefsObjects.py</span></code>, which
+carry the FlatArray types. The callers in CObjectConnector.cpp keep their local arrays of two markers and their loops
+over the two markers.</p></li>
+<li><p>Measured against raw pointers without a size (contactPrimitivesTableTest, revoluteJointPrismaticJointTest,
+springDamperUserFunctionTest, best of 7): the same times within the spread of the runs, in the default and in the
+fast module. Unit test: <code class="docutils literal notranslate"><span class="pre">src/Tests/AllArrayUnitTests.h</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symmetricBasis.html" class="btn btn-neutral float-left" title="The symmetric basis of two slope vectors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="scope.html" class="btn btn-neutral float-right" title="The scopes of the render window" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

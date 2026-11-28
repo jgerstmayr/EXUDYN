@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deprecations &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Deprecations &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="definitions/ — the item and structure definitions as Python" href="../../definitions/README.html" />
-    <link rel="prev" title="Manual GUI check before a release" href="../dev/GUI_MANUAL_CHECK.html" /> 
+    <link rel="prev" title="Decisions" href="../dev/DECISIONS.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 </ul>
@@ -76,26 +78,23 @@
 <li class="toctree-l1 current"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../dev/GETTING_STARTED.html">Getting started as a developer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../dev/BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../dev/ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../dev/CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../dev/NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Deprecations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#functions-and-arguments-of-the-python-library-40">Functions and arguments of the Python library (40)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functions-and-arguments-of-the-python-library-45">Functions and arguments of the Python library (45)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#functions-of-the-c-module-26">Functions of the C++ module (26)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#item-parameters-76">Item parameters (76)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#settings-151">Settings (151)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#item-parameters-83">Item parameters (83)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#settings-163">Settings (163)</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../dev/README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dev/internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../dev/README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -104,6 +103,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -121,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -141,11 +141,11 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/deprecationsEmitter.py from definitions/ and python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="deprecations">
-<span id="sec-dev-deprecations"></span><h1>Deprecations<a class="headerlink" href="#deprecations" title="Link to this heading"></a></h1>
-<p>Every name of Exudyn that is deprecated, with the version it was deprecated in and the year it is removed. A use warns once per session and is counted in <code class="docutils literal notranslate"><span class="pre">exudyn.sys['deprecationUse']</span></code>; <code class="docutils literal notranslate"><span class="pre">tools/checkDeprecations.py</span></code> fails for a deprecation whose year has come, which then has to be removed. How to deprecate something: <code class="docutils literal notranslate"><span class="pre">CODING_STYLE.md</span></code> §10.5. The version is 1.11.0 for what was deprecated before the history of this repository begins.</p>
-<section id="functions-and-arguments-of-the-python-library-40">
-<h2>Functions and arguments of the Python library (40)<a class="headerlink" href="#functions-and-arguments-of-the-python-library-40" title="Link to this heading"></a></h2>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-dev-deprecations">
+<span id="deprecations"></span><h1>Deprecations<a class="headerlink" href="#sec-dev-deprecations" title="Link to this heading"></a></h1>
+<p>Every name of Exudyn that is deprecated, with the version it was deprecated in and the year it is removed. A use warns once per session and is counted in <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.deprecation</span></code>; <code class="docutils literal notranslate"><span class="pre">tools/checkDeprecations.py</span></code> fails for a deprecation whose year has come, which then has to be removed. How to deprecate something: <code class="docutils literal notranslate"><span class="pre">CODING_STYLE.md</span></code> §10.5. The version is 1.11.0 for what was deprecated before the history of this repository begins.</p>
+<section id="functions-and-arguments-of-the-python-library-45">
+<h2>Functions and arguments of the Python library (45)<a class="headerlink" href="#functions-and-arguments-of-the-python-library-45" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>name</p></th>
@@ -156,29 +156,29 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.roboticsCore.CreateRedundantCoordinateMBS.createJointTorqueLoads</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2027</p></td>
+<td><p>Robot.SetControl</p></td>
+<td><p>python/exudyn/robotics/roboticsCore.py</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.roboticsCore.CreateRedundantCoordinateMBS.jointLoadUserFunctionList</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2027</p></td>
+<td><p>Robot.SetControl</p></td>
+<td><p>python/exudyn/robotics/roboticsCore.py</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.CMS.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef</span></code></p></td>
 <td><p>1.11.0</p></td>
 <td><p>2029</p></td>
 <td><p>rotationMatrixRef</p></td>
-<td><p>python/exudyn/FEM.py</p></td>
+<td><p>python/exudyn/FEM/CMS.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.CSRtoScipySparseCSR</span></code></p></td>
-<td><p>1.11.0</p></td>
-<td><p>2029</p></td>
-<td><p>SparseTripletsToScipySparseCSR</p></td>
-<td><p>python/exudyn/FEM.py</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.ReadNodesFromAbaqusInp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.importers.ReadNodesFromAbaqusInp</span></code></p></td>
 <td><p>1.11.0</p></td>
 <td><p>2029</p></td>
 <td><p>FEMinterface.ImportFromAbaqusInputFile</p></td>
-<td><p>python/exudyn/FEM.py</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FEM.mode='NPY'</span></code></p></td>
-<td><p>1.11.0</p></td>
-<td><p>2029</p></td>
-<td><p>mode=’NPZ’</p></td>
-<td><p>python/exudyn/FEM.py</p></td>
+<td><p>python/exudyn/FEM/importers.py</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">basicUtilities.AddSensorRecorder</span></code></p></td>
 <td><p>1.11.0</p></td>
@@ -270,127 +270,157 @@
 <td><p>LinkDict2Robot</p></td>
 <td><p>python/exudyn/robotics/models.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCartesianSpringDamper.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.models.ManipulatorPANDA</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2029</p></td>
+<td><p>ManipulatorFrankaEmikaPanda</p></td>
+<td><p>python/exudyn/robotics/models.py</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.roboticsCore.__init__</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2029</p></td>
+<td><p>Robot.InverseKinematicsNumerical</p></td>
+<td><p>python/exudyn/robotics/roboticsCore.py</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.utilities.GetRoboticsToolboxInternalModel</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2029</p></td>
+<td><p>robotics.urdfImport.GetRoboticsToolboxInternalModel</p></td>
+<td><p>python/exudyn/robotics/utilities.py</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.utilities.GetURDFrobotData</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2029</p></td>
+<td><p>robotics.urdfImport.GetURDFrobotData</p></td>
+<td><p>python/exudyn/robotics/utilities.py</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robotics.utilities.LoadURDFrobot</span></code></p></td>
+<td><p>1.13.0</p></td>
+<td><p>2029</p></td>
+<td><p>robotics.urdfImport.LoadURDFrobot</p></td>
+<td><p>python/exudyn/robotics/utilities.py</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCartesianSpringDamper.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCoordinateConstraint.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCoordinateConstraint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCoordinateConstraint.factorValue1</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateCoordinateConstraint.factorValue1</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>factor1</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateDistanceConstraint.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateDistanceConstraint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateForce.bodyNumber</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateForce.bodyNumber</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumber</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateGenericJoint.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateGenericJoint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateMassPoint.physicsMass</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateMassPoint.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreatePrismaticJoint.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreatePrismaticJoint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRevoluteJoint.bodyNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRevoluteJoint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRigidBodySpringDamper.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRigidBodySpringDamper.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRigidBodySpringDamper.intrinsicFormulation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRigidBodySpringDamper.intrinsicFormulation</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>useIntrinsicFormulation</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRollingDiscPenalty.rollingFrictionViscous</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateRollingDiscPenalty.rollingFrictionViscous</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>rollingViscousFriction</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereQuadContact.bodyNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereQuadContact.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereQuadContact.radiusSphere</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereQuadContact.radiusSphere</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>sphereRadius</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereSphereContact.bodyNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereSphereContact.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereTriangleContact.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereTriangleContact.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereTriangleContact.radiusSphere</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphereTriangleContact.radiusSphere</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>sphereRadius</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphericalJoint.bodyNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSphericalJoint.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSpringDamper.bodyNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateSpringDamper.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateTorque.bodyNumber</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateTorque.bodyNumber</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumber</p></td>
 <td><p>python/exudyn/misc/mainSystemExtensions.py</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateTorsionalSpringDamper.bodyNumbers</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MainSystem.CreateTorsionalSpringDamper.bodyNumbers</span></code></p></td>
 <td><p>1.12.337</p></td>
 <td><p>2031</p></td>
 <td><p>itemNumbers</p></td>
@@ -570,8 +600,8 @@
 </tbody>
 </table>
 </section>
-<section id="item-parameters-76">
-<h2>Item parameters (76)<a class="headerlink" href="#item-parameters-76" title="Link to this heading"></a></h2>
+<section id="item-parameters-83">
+<h2>Item parameters (83)<a class="headerlink" href="#item-parameters-83" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>name</p></th>
@@ -582,6 +612,42 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerBodyBeamShape</span></code></p></td>
+<td><p>1.13.870</p></td>
+<td><p>2027</p></td>
+<td><p>removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve</p></td>
+<td><p>definitions (MarkerBodyBeamShape)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointSliding</span></code></p></td>
+<td><p>1.13.870</p></td>
+<td><p>2027</p></td>
+<td><p>removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements</p></td>
+<td><p>definitions (ObjectJointSliding)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid.rotationMode</span> <span class="pre">=</span> <span class="pre">0</span></code></p></td>
+<td><p>1.13.796</p></td>
+<td><p>2029</p></td>
+<td><p>rotationMode = Alternative, or BestFit for large rotations of the interface</p></td>
+<td><p>definitions (MarkerSuperElementRigid)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid.offset</span></code></p></td>
+<td><p>1.13.802</p></td>
+<td><p>2031</p></td>
+<td><p>use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface</p></td>
+<td><p>definitions (MarkerSuperElementRigid)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid.rotationsExponentialMap</span></code></p></td>
+<td><p>1.13.796</p></td>
+<td><p>2031</p></td>
+<td><p>leave it out: the rotation is the exponential map and its angular velocity the rate of it</p></td>
+<td><p>definitions (MarkerSuperElementRigid)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid.useAlternativeApproach</span></code></p></td>
+<td><p>1.13.796</p></td>
+<td><p>2031</p></td>
+<td><p>rotationMode</p></td>
+<td><p>definitions (MarkerSuperElementRigid)</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectALEANCFCable2D.physicsAddALEvariation</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
@@ -900,139 +966,145 @@
 <td><p>give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectConnectorTorsionalSpringDamper)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTorus.radiusSphere</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCircles.contactModel</span> <span class="pre">=</span> <span class="pre">0</span></code></p></td>
+<td><p>1.13.815</p></td>
+<td><p>2031</p></td>
+<td><p>contactModel = 1, the integral model, as which 0 is computed, or 2, the point model</p></td>
+<td><p>definitions (ObjectContactCurveCircles)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTorus.radiusSphere</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>sphereRadius</p></td>
 <td><p>definitions (ObjectContactSphereTorus)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTriangle.radiusSphere</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTriangle.radiusSphere</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>sphereRadius</p></td>
 <td><p>definitions (ObjectContactSphereTriangle)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsCenterOfMass</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsCenterOfMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>centerOfMass</p></td>
 <td><p>definitions (ObjectFFRFreducedOrder)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsCenterOfMassTilde</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsCenterOfMassTilde</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>centerOfMassTilde</p></td>
 <td><p>definitions (ObjectFFRFreducedOrder)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsInertia</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsInertia</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>inertia</p></td>
 <td><p>definitions (ObjectFFRFreducedOrder)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsMass</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectFFRFreducedOrder)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric.rotationMarker0</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric.rotationMarker0</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointGeneric)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric.rotationMarker1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric.rotationMarker1</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointGeneric)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointPrismaticX.rotationMarker0</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointPrismaticX.rotationMarker0</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointPrismaticX)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointPrismaticX.rotationMarker1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointPrismaticX.rotationMarker1</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointPrismaticX)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointRevoluteZ.rotationMarker0</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointRevoluteZ.rotationMarker0</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointRevoluteZ)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointRevoluteZ.rotationMarker1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointRevoluteZ.rotationMarker1</span></code></p></td>
 <td><p>1.12.244</p></td>
 <td><p>2031</p></td>
 <td><p>give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))</p></td>
 <td><p>definitions (ObjectJointRevoluteZ)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointSliding2D.classicalFormulation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointSliding2D.classicalFormulation</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>useClassicalFormulation</p></td>
 <td><p>definitions (ObjectJointSliding2D)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMass1D.physicsMass</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMass1D.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectMass1D)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMassPoint.physicsMass</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMassPoint.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectMassPoint)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMassPoint2D.physicsMass</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectMassPoint2D.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectMassPoint2D)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsCenterOfMass</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsCenterOfMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>centerOfMass</p></td>
 <td><p>definitions (ObjectRigidBody)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsInertia</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsInertia</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>inertia</p></td>
 <td><p>definitions (ObjectRigidBody)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsMass</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectRigidBody)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsCenterOfMass</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsCenterOfMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>centerOfMass</p></td>
 <td><p>definitions (ObjectRigidBody2D)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsInertia</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsInertia</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>inertia</p></td>
 <td><p>definitions (ObjectRigidBody2D)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsMass</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D.physicsMass</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>mass</p></td>
 <td><p>definitions (ObjectRigidBody2D)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRotationalMass1D.physicsInertia</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRotationalMass1D.physicsInertia</span></code></p></td>
 <td><p>1.12.258</p></td>
 <td><p>2031</p></td>
 <td><p>inertia</p></td>
@@ -1041,8 +1113,8 @@
 </tbody>
 </table>
 </section>
-<section id="settings-151">
-<h2>Settings (151)<a class="headerlink" href="#settings-151" title="Link to this heading"></a></h2>
+<section id="settings-163">
+<h2>Settings (163)<a class="headerlink" href="#settings-163" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>name</p></th>
@@ -1053,634 +1125,658 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.colorBarPrecision</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.symbolicStarProduct</span></code></p></td>
+<td><p>1.13.115</p></td>
+<td><p>2029</p></td>
+<td><p>dot() or &#64; for the products, multiply() for the product of the components</p></td>
+<td><p>definitions/pybindModule.py</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.colorBarPrecision</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>contour.advanced.colorBarPrecision</p></td>
 <td><p>definitions (VSettingsContour)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.colorBarTiling</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.colorBarTiling</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>contour.advanced.colorBarTiling</p></td>
 <td><p>definitions (VSettingsContour)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.showColorBar</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContour.showColorBar</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>contour.advanced.showColorBar</p></td>
 <td><p>definitions (VSettingsContour)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.drawCoordinateSystem</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.drawCoordinateSystem</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.drawCoordinateSystem</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.drawWorldBasis</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.drawWorldBasis</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.drawWorldBasis</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.showComputationInfo</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.showComputationInfo</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.showComputationInfo</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.textSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.textSize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.globalFontSize</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.worldBasisSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.worldBasisSize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.worldBasisSize</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.highlightColor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.highlightColor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.highlightColor</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.highlightOtherColor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.highlightOtherColor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.highlightOtherColor</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.joystickScaleRotation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.joystickScaleRotation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.joystickScaleRotation</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.joystickScaleTranslation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.joystickScaleTranslation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.joystickScaleTranslation</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.keypressRotationStep</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.keypressRotationStep</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.keypressRotationStep</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.keypressTranslationStep</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.keypressTranslationStep</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.keypressTranslationStep</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.lockModelView</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.lockModelView</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.lockModelView</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.mouseMoveRotationFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.mouseMoveRotationFactor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.mouseMoveRotationFactor</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.pauseWithSpacebar</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.pauseWithSpacebar</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.pauseWithSpacebar</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionHighlights</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionHighlights</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.selectionHighlights</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionLeftMouse</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionLeftMouse</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.selectionLeftMouse</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionLeftMouseItemTypes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionLeftMouseItemTypes</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.selectionLeftMouseItemTypes</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionRightMouse</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionRightMouse</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.selectionRightMouse</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionRightMouseGraphicsData</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.selectionRightMouseGraphicsData</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.selectionRightMouseGraphicsData</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarker</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarker</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.trackMarker</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerMbsNumber</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerMbsNumber</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.trackMarkerMbsNumber</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerOrientation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerOrientation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.trackMarkerOrientation</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerPosition</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.trackMarkerPosition</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.trackMarkerPosition</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.zoomStepFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsInteractive.zoomStepFactor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.advanced.zoomStepFactor</p></td>
 <td><p>definitions (VSettingsInteractive)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneColor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneColor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.clippingPlaneColor</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneDistance</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneDistance</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.clippingPlaneDistance</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneNormal</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.clippingPlaneNormal</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.clippingPlaneNormal</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.depthSorting</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.depthSorting</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.depthSorting</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLight0</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLight0</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.enable</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLight1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLight1</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.enable</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLighting</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.enableLighting</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.enableLighting</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.facesTransparent</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.facesTransparent</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.facesTransparent</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialCenterPoint</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialCenterPoint</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.initialCenterPoint</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialMaxSceneSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialMaxSceneSize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.initialMaxSceneSize</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialModelRotation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialModelRotation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.initialModelRotation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialZoom</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.initialZoom</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.initialZoom</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0ambient</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0ambient</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
-<td><p>openGL.dummy</p></td>
+<td><p>(no effect)</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0constantAttenuation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0constantAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.constantAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0diffuse</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0diffuse</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.diffuse</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0linearAttenuation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0linearAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.linearAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0position</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0position</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.position</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0quadraticAttenuation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0quadraticAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.quadraticAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0specular</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light0specular</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.specular</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1ambient</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1ambient</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
-<td><p>openGL.dummy</p></td>
+<td><p>(no effect)</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1constantAttenuation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1constantAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.constantAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1diffuse</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1diffuse</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.diffuse</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1linearAttenuation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1linearAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.linearAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1position</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1position</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.position</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1quadraticAttenuation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1quadraticAttenuation</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.quadraticAttenuation</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1specular</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.light1specular</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light1.specular</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightModelLocalViewer</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightModelLocalViewer</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.lightModelLocalViewer</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightModelTwoSide</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightModelTwoSide</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.lightModelTwoSide</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightPositionsInCameraFrame</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lightPositionsInCameraFrame</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.useCameraFrame</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lineSmooth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.lineSmooth</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.lineSmooth</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.materialAmbientAndDiffuse</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.materialAmbientAndDiffuse</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.materialSpecular</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.perspective</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.perspective</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.perspective</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.polygonOffset</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.polygonOffset</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.polygonOffset</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadeModelSmooth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadeModelSmooth</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.shadeModelSmooth</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadow</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadow</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.shadow</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadowPolygonOffset</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.shadowPolygonOffset</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.shadowPolygonOffset</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showFaceEdges</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showFaceEdges</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.showFaceEdges</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showFaces</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showFaces</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.showFaces</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showLines</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showLines</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.showLines</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showMeshEdges</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showMeshEdges</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.showMeshEdges</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showMeshFaces</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.showMeshFaces</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.scene.showMeshFaces</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.textLineSmooth</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.textLineSmooth</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.textLineSmooth</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.textLineWidth</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsOpenGL.textLineWidth</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.advanced.textLineWidth</p></td>
 <td><p>definitions (VSettingsOpenGL)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.ambientLightColor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.ambientLightColor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.lightModelAmbient</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.backgroundColorReflections</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.backgroundColorReflections</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.backgroundColorReflections</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.enable</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.enable</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.camera.useRaytracer</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.lightRadius</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.lightRadius</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>openGL.light0.lightRadius</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.searchTreeFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.searchTreeFactor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.searchTreeFactor</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.shadowScalingFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.shadowScalingFactor</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.shadowScalingFactor</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.shadowSmoothingSteps</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.shadowSmoothingSteps</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.shadowSmoothingSteps</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.showText</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.showText</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.showText</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.tilesPerThread</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.tilesPerThread</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.tilesPerThread</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.zBiasLines</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.zBiasLines</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>raytracer.advanced.zBiasLines</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.zOffsetCamera</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsRaytracer.zOffsetCamera</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
-<td><p>openGL.dummy</p></td>
+<td><p>(no effect)</p></td>
 <td><p>definitions (VSettingsRaytracer)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.alwaysOnTop</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.alwaysOnTop</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.alwaysOnTop</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.ignoreKeys</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.ignoreKeys</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.ignoreKeys</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.keyPressUserFunction</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.keyPressUserFunction</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>interactive.keyPressUserFunction</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.limitWindowToScreenSize</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.limitWindowToScreenSize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>general.limitWindowToScreenSize</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.maximize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.maximize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.maximize</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.reallyQuitTimeLimit</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.reallyQuitTimeLimit</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>general.reallyQuitTimeLimit</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.renderWindowSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.renderWindowSize</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.renderWindowSize</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showMouseCoordinates</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showMouseCoordinates</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.showMouseCoordinates</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showRenderStateInfo</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showRenderStateInfo</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.showRenderStateInfo</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showWindow</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.showWindow</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>view0.window.showWindow</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.startupTimeout</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsWindowDeprecated.startupTimeout</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>general.rendererStartupTimeout</p></td>
 <td><p>definitions (VSettingsWindowDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VisualizationSettings.window</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VisualizationSettings.window</span></code></p></td>
 <td><p>1.10.80</p></td>
 <td><p>2030</p></td>
 <td><p>Deprecated visualization settings for window; DO NOT USE</p></td>
 <td><p>definitions (VisualizationSettings)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.computeEndOfStepAccelerations</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.computeEndOfStepAccelerations</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>timeIntegration.explicit.computeEndOfStepAccelerations</p></td>
 <td><p>definitions (ExplicitIntegrationSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.computeMassMatrixInversePerBody</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.computeMassMatrixInversePerBody</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>timeIntegration.explicit.computeMassMatrixInversePerBody</p></td>
 <td><p>definitions (ExplicitIntegrationSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.dynamicSolverType</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.dynamicSolverType</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>timeIntegration.solverType</p></td>
 <td><p>definitions (ExplicitIntegrationSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.eliminateConstraints</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.eliminateConstraints</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>timeIntegration.explicit.eliminateConstraints</p></td>
 <td><p>definitions (ExplicitIntegrationSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.useLieGroupIntegration</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ExplicitIntegrationSettingsDeprecated.useLieGroupIntegration</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>timeIntegration.explicit.useLieGroupIntegration</p></td>
 <td><p>definitions (ExplicitIntegrationSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.ignoreSingularJacobian</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.ignoreSingularJacobian</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>linearSolver.ignoreSingularJacobian</p></td>
 <td><p>definitions (LinearSolverSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.pivotThreshold</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.pivotThreshold</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>linearSolver.pivotThreshold</p></td>
 <td><p>definitions (LinearSolverSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.reuseAnalyzedPattern</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.reuseAnalyzedPattern</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>linearSolver.reuseAnalyzedPattern</p></td>
 <td><p>definitions (LinearSolverSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.showCausingItems</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearSolverSettingsDeprecated.showCausingItems</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>linearSolver.showCausingItems</p></td>
 <td><p>definitions (LinearSolverSettingsDeprecated)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NewtonSettings.newtonResidualMode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NewtonSettings.newtonResidualMode</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>residualMode</p></td>
 <td><p>definitions (NewtonSettings)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NewtonSettings.useNewtonSolver</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NewtonSettings.useNewtonSolver</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
 <td><p>active</p></td>
 <td><p>definitions (NewtonSettings)</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalDifferentiationSettings.forAE</span></code></p></td>
+<td><p>1.13.304</p></td>
+<td><p>2031</p></td>
+<td><p>(no effect)</p></td>
+<td><p>definitions (NumericalDifferentiationSettings)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalDifferentiationSettings.forODE2</span></code></p></td>
+<td><p>1.13.304</p></td>
+<td><p>2031</p></td>
+<td><p>(no effect)</p></td>
+<td><p>definitions (NumericalDifferentiationSettings)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalDifferentiationSettings.forODE2Connectors</span></code></p></td>
+<td><p>1.13.304</p></td>
+<td><p>2031</p></td>
+<td><p>(no effect)</p></td>
+<td><p>definitions (NumericalDifferentiationSettings)</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NumericalDifferentiationSettings.forODE2connectors</span></code></p></td>
 <td><p>1.12.256</p></td>
 <td><p>2031</p></td>
-<td><p>forODE2Connectors</p></td>
+<td><p>(no effect)</p></td>
 <td><p>definitions (NumericalDifferentiationSettings)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Parallel.multithreadedLLimitJacobians</span></code></p></td>
@@ -1941,6 +2037,42 @@
 <td><p>timeIntegration.realtime.active</p></td>
 <td><p>definitions (TimeIntegrationSettings)</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.colorSpheres</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.color.spheres</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.colorTori</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.color.tori</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.colorTriangles</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.color.triangles</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.showSpheres</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.show.spheres</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.showTori</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.show.tori</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsContact.showTriangles</span></code></p></td>
+<td><p>1.13.454</p></td>
+<td><p>2031</p></td>
+<td><p>contact.show.triangles</p></td>
+<td><p>definitions (VSettingsContact)</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.linuxDisplayScaleFactor</span></code></p></td>
 <td><p>1.12.445</p></td>
 <td><p>2031</p></td>
@@ -1950,8 +2082,20 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsGeneral.useWindowsDisplayScaleFactor</span></code></p></td>
 <td><p>1.12.445</p></td>
 <td><p>2031</p></td>
-<td><p>openGL.dummyBool</p></td>
+<td><p>(no effect)</p></td>
 <td><p>definitions (VSettingsGeneral)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.userFunctionListArguments</span></code></p></td>
+<td><p>1.13.104</p></td>
+<td><p>2031</p></td>
+<td><p>the read-only numpy arrays of the arguments; copy one to change it</p></td>
+<td><p>definitions/pybindModule.py</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.special.solver.multiThreadingLoadBalancing</span></code></p></td>
+<td><p>1.13.812</p></td>
+<td><p>2031</p></td>
+<td><p>simulationSettings.parallel.useLoadBalancing</p></td>
+<td><p>definitions/pybindModule.py</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VSettingsDialogs.fontScalingMacOS</span></code></p></td>
 <td><p>1.12.15</p></td>
@@ -1968,7 +2112,7 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../dev/GUI_MANUAL_CHECK.html" class="btn btn-neutral float-left" title="Manual GUI check before a release" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../dev/DECISIONS.html" class="btn btn-neutral float-left" title="Decisions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../../definitions/README.html" class="btn btn-neutral float-right" title="definitions/ — the item and structure definitions as Python" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

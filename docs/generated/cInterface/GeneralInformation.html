@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General information &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>General information &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Exudyn module" href="Exudyn.html" />
-    <link rel="prev" title="Python-C++ command interface" href="cInterfaceIndex.html" /> 
+    <link rel="next" title="Exudyn module functions" href="Exudyn.html" />
+    <link rel="prev" title="Python-C++ interface" href="cInterfaceIndex.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ command interface</a><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">General information</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#general-information-on-python-c-interface">General information on Python-C++ interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-generalpythoninterface">General information on Python-C++ interface</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
@@ -75,6 +77,7 @@
 <li class="toctree-l2"><a class="reference internal" href="Symbolic.html">Symbolic</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GeneralContact.html">GeneralContact</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html">Data structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
 </ul>
@@ -83,7 +86,7 @@
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -95,6 +98,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -112,7 +116,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -120,7 +124,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ command interface</a></li>
+          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ interface</a></li>
       <li class="breadcrumb-item active">General information</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/cInterface/GeneralInformation.md.txt" rel="nofollow"> View page source</a>
@@ -135,8 +139,8 @@
 <section class="tex2jax_ignore mathjax_ignore" id="general-information">
 <h1>General information<a class="headerlink" href="#general-information" title="Link to this heading"></a></h1>
 <p>This chapter lists the basic interface functions which can be used to set up a Exudyn model in Python.</p>
-<section id="general-information-on-python-c-interface">
-<span id="sec-generalpythoninterface"></span><h2>General information on Python-C++ interface<a class="headerlink" href="#general-information-on-python-c-interface" title="Link to this heading"></a></h2>
+<section id="sec-generalpythoninterface">
+<span id="general-information-on-python-c-interface"></span><h2>General information on Python-C++ interface<a class="headerlink" href="#sec-generalpythoninterface" title="Link to this heading"></a></h2>
 <p>This chapter lists the basic interface functions which can be used to set up
 a Exudyn model in Python. Note that some functions or classes will be used in examples, which are explained in detail later on.
 In the following, some basic steps and concepts for usage are shown, references to all functions are placed hereafter:</p>
@@ -179,11 +183,11 @@ In the following, some basic steps and concepts for usage are shown, references 
 <span class="p">[</span><span class="n">mbsDemo</span><span class="p">,</span> <span class="n">SCdemo</span><span class="p">]</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">demos</span><span class="o">.</span><span class="nf">Demo2</span><span class="p">(</span><span class="n">showAll</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1.12.284.dev1; Python3.13.15; Windows x86_64 FLOAT64
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1.13.59.dev1; Python3.13.15; Windows x86_64 PORTABLEMATH FLOAT64
 +++++++++++++++++++++++++++++++
-EXUDYN V1.12.284.dev1 solver: implicit second order time integration
+EXUDYN V1.13.59.dev1 solver: implicit second order time integration
 STEP100, t = 1s, timeToGo = 0s, Nit/step = 1
-Solver terminated successfully after 0.0003146 seconds.
+Solver terminated successfully after 0.0003141 seconds.
 </pre></div>
 </div>
 <p>Understanding the usage of functions for python object <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code> of the module <code class="docutils literal notranslate"><span class="pre">exudyn</span></code>, the following examples might help:</p>
@@ -211,8 +215,8 @@ Solver terminated successfully after 0.0003146 seconds.
 </pre></div>
 </div>
 <p>If you run a parameter variation (check <code class="docutils literal notranslate"><span class="pre">Examples/parameterVariationExample.py</span></code>), you may reset or delete the created <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> <code class="docutils literal notranslate"><span class="pre">mbs</span></code> and the <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code> <code class="docutils literal notranslate"><span class="pre">SC</span></code> before creating new instances in order to avoid memory growth.</p>
-<section id="item-index">
-<span id="sec-itemindex"></span><h3>Item index<a class="headerlink" href="#item-index" title="Link to this heading"></a></h3>
+<section id="sec-itemindex">
+<span id="item-index"></span><h3>Item index<a class="headerlink" href="#sec-itemindex" title="Link to this heading"></a></h3>
 <p>Many functions will work with node numbers (<code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>), object numbers (<code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>),marker numbers (<code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>) and others. These numbers are special Python objects, which have been introduced in order to avoid mixing up, e.g., node and object numbers.</p>
 <p>For example, the command <code class="docutils literal notranslate"><span class="pre">mbs.AddNode(...)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>. For these indices, the following rules apply:</p>
 <ul class="simple">
@@ -226,8 +230,8 @@ Solver terminated successfully after 0.0003146 seconds.
 <li><p>If you are unsure about the type of an index, use <code class="docutils literal notranslate"><span class="pre">ni.GetTypeString()</span></code> to show the index type.</p></li>
 </ul>
 </section>
-<section id="copying-and-referencing-c-objects">
-<span id="sec-generalpythoninterface-copyref"></span><h3>Copying and referencing C++ objects<a class="headerlink" href="#copying-and-referencing-c-objects" title="Link to this heading"></a></h3>
+<section id="sec-generalpythoninterface-copyref">
+<span id="copying-and-referencing-c-objects"></span><h3>Copying and referencing C++ objects<a class="headerlink" href="#sec-generalpythoninterface-copyref" title="Link to this heading"></a></h3>
 <p>As a key concept to working with Exudyn , most data which is retrieved by C++ interface functions is copied.
 Experienced Python users may know that it is a key concept to Python to often use references instead of copying, which is
 sometimes error-prone but offers a computationally efficient behavior.
@@ -236,6 +240,13 @@ There are only a few very important cases where data is referenced in Exudyn , t
 <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code>,
 <code class="docutils literal notranslate"><span class="pre">VisualizationSettings</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">SimulationSettings</span></code> which are always references to internal C++ classes.
+The state vectors of a system are copied by default, and referenced on request:
+<code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetSystemStateDict(reference=True)</span></code> gives numpy arrays that are the vectors <code class="docutils literal notranslate"><span class="pre">ODE2Coords</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ODE2Coords_t</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE2Coords_tt</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE1Coords</span></code>, <code class="docutils literal notranslate"><span class="pre">ODE1Coords_t</span></code>, <code class="docutils literal notranslate"><span class="pre">AECoords</span></code> and <code class="docutils literal notranslate"><span class="pre">dataCoords</span></code> of the system, read and
+written in place (<code class="docutils literal notranslate"><span class="pre">d['ODE2Coords'][:]</span> <span class="pre">=</span> <span class="pre">q</span></code>), and <code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetODE2Coordinates(copy=False)</span></code> the ODE2 coordinates;
+such an array is valid only until the system is assembled again, which may allocate the vectors anew, a write into it
+is not checked, and the time is not among them (<code class="docutils literal notranslate"><span class="pre">SetTime</span></code>). A loop that writes a state in every step this way saves the conversion of <code class="docutils literal notranslate"><span class="pre">SetODE2Coordinates</span></code>, which
+costs about 18 microseconds for 300 coordinates against below one microsecond.
 The following code snippets and comments should explain this behavior:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>                        <span class="c1">#for real copying</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
@@ -260,9 +271,43 @@ The following code snippets and comments should explain this behavior:</p>
 <span class="c1">#at this point, mbs and SC are not available any more (data will be cleaned up by Python)</span>
 </pre></div>
 </div>
+<p>In short; a function or member marked <code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code> in the following sections is one:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>what</p></th>
+<th class="head"><p>gives</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SC.AddSystem()</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.GetSystem(i)</span></code></p></td>
+<td><p>a reference to the MainSystem that <code class="docutils literal notranslate"><span class="pre">SC</span></code> holds</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mbs.systemData</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.renderer</span></code></p></td>
+<td><p>a reference</p></td>
+</tr>
+<tr class="row-even"><td><p>a sub-structure, e.g. <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration</span></code></p></td>
+<td><p>a reference into the settings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s2</span> <span class="pre">=</span> <span class="pre">simulationSettings</span></code></p></td>
+<td><p>a reference, as every assignment in Python</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">copy.copy(simulationSettings)</span></code>, <code class="docutils literal notranslate"><span class="pre">copy.deepcopy(...)</span></code></p></td>
+<td><p>a copy</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mbs.GetObject(i)</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.GetNode(i)</span></code>, … and every other dictionary</p></td>
+<td><p>a copy: change an item with <code class="docutils literal notranslate"><span class="pre">mbs.SetObjectParameter(...)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetODE2Coordinates()</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.GetSensorStoredData(...)</span></code>, …</p></td>
+<td><p>a copy of the values</p></td>
+</tr>
+<tr class="row-odd"><td><p>an item given to <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.AddNode(...)</span></code>, …</p></td>
+<td><p>copied into the system: changing it later changes nothing</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="exceptions-and-error-messages">
-<span id="sec-cinterface-exceptions"></span><h3>Exceptions and Error Messages<a class="headerlink" href="#exceptions-and-error-messages" title="Link to this heading"></a></h3>
+<section id="sec-cinterface-exceptions">
+<span id="exceptions-and-error-messages"></span><h3>Exceptions and Error Messages<a class="headerlink" href="#sec-cinterface-exceptions" title="Link to this heading"></a></h3>
 <p>There are several levels of type and argument checks, leading to different types of errors and exceptions. The according error messages are non-unique, because they may be raised in Python modules or in C++, and they may be raised on different levels of the code. Error messages depend on Python version and on your iPython console. Very often the exception may be called <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, but it mustnot mean that it is a wrong error, but it could also be, e.g., a wrong order of function calls.</p>
 <p>As an example, a type conversion error is raised when providing wrong argument types, e.g., try <code class="docutils literal notranslate"><span class="pre">exu.config.Version('abc')</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
@@ -285,7 +330,7 @@ The following code snippets and comments should explain this behavior:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">=========================================</span>
 <span class="n">User</span> <span class="n">ERROR</span> <span class="p">[</span><span class="n">file</span> <span class="s1">'C:\Users\username\AppData\Local\Temp\ipykernel_24988</span><span class="se">\2</span><span class="s1">838049308.py'</span><span class="p">,</span> <span class="n">line</span> <span class="mi">1</span><span class="p">]:</span> 
 <span class="n">Error</span> <span class="ow">in</span> <span class="nf">AddObject</span><span class="p">(</span><span class="o">...</span><span class="p">):</span>
-<span class="n">Check</span> <span class="n">your</span> <span class="n">python</span> <span class="n">code</span> <span class="p">(</span><span class="n">negative</span> <span class="n">indices</span><span class="p">,</span> <span class="n">invalid</span> <span class="ow">or</span> <span class="n">undefined</span> <span class="n">parameters</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+<span class="nf">Check</span> <span class="n">your</span> <span class="n">python</span> <span class="n">code</span> <span class="p">(</span><span class="n">negative</span> <span class="n">indices</span><span class="p">,</span> <span class="n">invalid</span> <span class="ow">or</span> <span class="n">undefined</span> <span class="n">parameters</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
 
 <span class="o">=========================================</span>
 
@@ -307,8 +352,8 @@ The following code snippets and comments should explain this behavior:</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="cInterfaceIndex.html" class="btn btn-neutral float-left" title="Python-C++ command interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="Exudyn.html" class="btn btn-neutral float-right" title="Exudyn module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="cInterfaceIndex.html" class="btn btn-neutral float-left" title="Python-C++ interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Exudyn.html" class="btn btn-neutral float-right" title="Exudyn module functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

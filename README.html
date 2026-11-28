@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exudyn &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="_static/documentation_options.js?v=6ef18a28"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/references.html">References</a></li>
 </ul>
@@ -79,6 +81,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="docs/howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -96,7 +99,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">Exudyn1.13.6</a>
+          <a href="index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -121,30 +124,45 @@
 <p><strong>A flexible multibody dynamics systems simulation code with Python and C++</strong></p>
 <p><strong>Developers</strong>, after cloning: start with <a class="reference external" href="docs/dev/GETTING_STARTED.md">docs/dev/GETTING_STARTED.md</a> - from a clone to a build and a passing test run.</p>
 <p><strong>Since version 1.11.0, Exudyn is heavily developed with Anthropic’s Claude Code</strong>: code,
-workflows, documentation, tests and examples.</p>
+workflows, documentation, tests and examples. <strong>Users and developers working with an AI coding
+assistant</strong> start it in the root of the repository: <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code> there leads a user to the manual,
+the reference pages and the examples, and a developer to the plan and the rules.</p>
 <ul class="simple">
-<li><p>Exudyn version = 1.13.6 (Newborn)</p></li>
+<li><p>Exudyn version = 1.14.6 (Parker)</p></li>
 <li><p><strong>University of Innsbruck</strong>, Department of Mechatronics, Innsbruck, Austria</p></li>
 </ul>
-<p><strong>Update on Exudyn V1.12</strong>: a revision of the whole project - star imports now export only what a module defines (add <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">numpy</span> <span class="pre">as</span> <span class="pre">np</span></code> and friends to older scripts), <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">info</span></code> reports an installation, exceptions say what kind of problem they are, the documentation is Markdown and there is a <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>; the wheels and the documentation are built by GitHub CI. The full list is in the <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html">revisions chapter</a>.</p>
-<p><strong>Update on Exudyn V1.9.0</strong>: newer examples use <code class="docutils literal notranslate"><span class="pre">exudyn.graphics</span></code> instead of <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> functions. FEM now uses internally in mass and stiffness matrices the scipy sparse csr matrices.</p>
+<p><strong>Reproducible results</strong>: Exudyn computes <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, … with its own portable functions, so a model gives the same results on every platform; <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code> gives them to Python, see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/generated/cInterface/Exudyn.html#why-own-math-in-exudyn">why own math in Exudyn</a>.</p>
+<p><strong>New in Exudyn V1.14</strong> - the full list, and what can break a script, is in the <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html#sec-revisions-1-14">revisions chapter</a>:</p>
 <ul class="simple">
+<li><p><strong>Nonlinear solids and materials as items</strong>: <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> (Tet4, Tet10) on material items - St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin, user laws -, with plasticity, viscoelasticity, thermal expansion, initial stress and surface pressure; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theorySolids.html">solid elements</a></p></li>
+<li><p><strong>The package exudyn.FEM</strong>: mass and stiffness matrices without NGsolve, and the interface elements FlexibleIE and PolynomialIE, which join reduced bodies - and a reduced body to a nonlinear one - by a joint or an elastic layer; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryModal.html">component mode synthesis</a></p></li>
+<li><p><strong>Curves and surfaces</strong>: curve markers on rigid bodies, beams and superelements with <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code> (sliders, roller coasters, bodies on flexible rails), surface markers on rigid bodies, plates and meshes, and the contacts of spheres, circles and tubes with them; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryCurves.html">curves</a> and <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theorySurfaces.html">surfaces</a></p></li>
+<li><p><strong>3D beams</strong>: <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> with 3 nodes and a precurved reference, beams along curves, sections from a material, tubes in contact</p></li>
+<li><p><strong>Contact between primitive shapes</strong> - spheres, cylinders, cones, capsules, convex polytopes, triangles - with rolling and drilling resistance, bristle friction, plastic contact with adhesion, and a lubricated journal bearing; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryContact.html">contact</a></p></li>
+<li><p><strong>Robotics, revised</strong>: kinematics, inverse kinematics and inverse dynamics in C++, Cartesian paths, the URDF import with collision shapes, path planning and navigation, more robot models; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/robotics.html">robotics</a></p></li>
+<li><p><strong>Solvers</strong>: the implicit Runge-Kutta solvers <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>, <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> with automatic step size, MKL PARDISO, the solution kept in memory, and <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics</span></code> for what happened in a run; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/solver.html">solvers</a></p></li>
+<li><p><strong>User items and the symbolic system</strong>: user bodies, nodes, connectors, joints and markers, and <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics</span></code> with <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>, its solvers and the export of the equations to C++; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/symbolicSystem.html">the symbolic system</a></p></li>
+<li><p><strong>The renderer</strong>: an icon bar, scopes, buttons and sliders, textures, a ruler, and a faster raytracer with soft shadows</p></li>
 <li><p><strong>Exudyn</strong> is <em>free, open source</em> and with plenty of <em>documentation</em>, <em>examples</em>, and <em>test models</em></p></li>
-<li><p><strong>pre-built</strong> for Python 3.10 - 3.14 under <strong>Windows</strong> , <strong>Linux</strong> and <strong>MacOS</strong> available ( older versions available for Python &gt;= 3.6); to build wheels yourself, see <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/dev/BUILD.md">docs/dev/BUILD.md</a></p></li>
+<li><p><strong>pre-built</strong> for Python 3.10 - 3.15 under <strong>Windows</strong> , <strong>Linux</strong> and <strong>MacOS</strong> available ( older versions available for Python &gt;= 3.6); to build wheels yourself, see <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/dev/BUILD.md">docs/dev/BUILD.md</a></p></li>
 <li><p>Exudyn can be linked to any other Python package, but we explicitly mention: <a class="reference external" href="https://github.com/NGSolve/ngsolve">NGsolve</a>, <a class="reference external" href="https://github.com/openai">OpenAI</a>, <a class="reference external" href="https://github.com/openai/gym">OpenAI gym</a>, <a class="reference external" href="https://github.com/petercorke/robotics-toolbox-python">Robotics Toolbox (Peter Corke)</a>, <a class="reference external" href="https://github.com/pybind/pybind11">Pybind11</a></p></li>
 </ul>
-<p><a class="reference internal" href="_images/pistonEngine.gif"><img alt="pic1" src="_images/pistonEngine.gif" width="200" /></a> <a class="reference internal" href="_images/hydraulic2arm.gif"><img alt="pic2" src="_images/hydraulic2arm.gif" width="200" /></a> <a class="reference internal" href="_images/particles2M.gif"><img alt="pic3" src="_images/particles2M.gif" width="120" /></a> <a class="reference internal" href="_images/shaftGear.png"><img alt="pic4" src="_images/shaftGear.png" width="160" /></a> <a class="reference internal" href="_images/rotor_runup_plot3.png"><img alt="pic5" src="_images/rotor_runup_plot3.png" width="190" /></a> <a class="reference internal" href="_images/DrawSystemGraphExample.png"><img alt="pic6" src="_images/DrawSystemGraphExample.png" width="240" /></a></p>
+<div class="line-block">
+<div class="line"><a class="reference internal" href="_images/flexBodyDemoPlasticCantilever.gif"><img alt="pic8" src="_images/flexBodyDemoPlasticCantilever.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/flexBodyDemoSlidingRails.gif"><img alt="pic9" src="_images/flexBodyDemoSlidingRails.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/flexBodyDemoTiedBodies.gif"><img alt="pic10" src="_images/flexBodyDemoTiedBodies.gif" style="width: 200px;" /></a></div>
+<div class="line"><a class="reference internal" href="_images/pistonEngine.gif"><img alt="pic1" src="_images/pistonEngine.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/hydraulic2arm.gif"><img alt="pic2" src="_images/hydraulic2arm.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/particles2M.gif"><img alt="pic3" src="_images/particles2M.gif" style="width: 120px;" /></a></div>
+<div class="line"><a class="reference internal" href="_images/shaftGear.png"><img alt="pic4" src="_images/shaftGear.png" style="width: 130px;" /></a> <a class="reference internal" href="_images/rotor_runup_plot3.png"><img alt="pic5" src="_images/rotor_runup_plot3.png" style="width: 150px;" /></a> <a class="reference internal" href="_images/DrawSystemGraphExample.png"><img alt="pic6" src="_images/DrawSystemGraphExample.png" style="width: 200px;" /></a></div>
+</div>
+<p>The first row is new in 1.14 (<code class="docutils literal notranslate"><span class="pre">python/Examples/flexBodyDemo*.py</span></code>): an elasto-plastic <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> bar hit by a ball, a carriage on flexible reduced rails, a pendulum of reduced pieces tied by interface elements with a rubber end.</p>
 <p>How to cite:</p>
 <ul class="simple">
 <li><p>Johannes Gerstmayr. Exudyn – A C++ based Python package for flexible multibody systems. Multibody System Dynamics, Vol. 60, pp. 533-561, 2024. <a class="reference external" href="https://doi.org/10.1007/s11044-023-09937-1">https://doi.org/10.1007/s11044-023-09937-1</a></p></li>
 </ul>
-<p>The full documentation is the HTML documentation on <a class="reference external" href="https://exudyn.readthedocs.io/">Read the Docs</a> : the user manual, the reference manual of all items, the Python utility functions and the Python-C++ command interface.</p>
+<p>The full documentation is the HTML documentation on <a class="reference external" href="https://exudyn.readthedocs.io/">Read the Docs</a> : the user manual, the reference manual of all items, the Exudyn Python modules and the Python-C++ interface.</p>
 <p>For license, see LICENSE.txt in the root github folder on github!</p>
-<p>If you like using Exudyn, please add a <em>star</em> on github and follow us on
-<a class="reference external" href="https://twitter.com/RExudyn">Twitter &#64;RExudyn</a> !</p>
+<p>If you like using Exudyn, please add a <em>star</em> on GitHub!</p>
 <p>In addition to the tutorials in the documentation, many ( <strong>250+</strong> ) examples can be downloaded on github under python/Examples and python/TestModels . They are also on ReadTheDocs.</p>
 <p>Note that <strong>ChatGPT</strong> and other large language models know Exudyn quite well. They are able to build parts of your code or even full models, see <a class="reference external" href="https://doi.org/10.1007/s11044-023-09962-0">https://doi.org/10.1007/s11044-023-09962-0</a></p>
-<p>Tutorial videos can be found in the <a class="reference external" href="https://www.youtube.com/playlist?list=PLZduTa9mdcmOh5KVUqatD9GzVg_jtl6fx">YouTube channel of Exudyn</a> !</p>
+<p>Tutorial videos can be found in the <a class="reference external" href="https://www.youtube.com/channel/UCsQD2bIPBXB_4J23WtqKkVw/playlists">YouTube channel of Exudyn</a> !</p>
 <p><strong>NOTE</strong>: <strong>NumPy</strong> switched to version 2.x which causes problems with packages that are not adapted to NumPy 2.x.
 The current version of Exudyn is already compatible with NumPy 2.x AND 1.x, however, some external packages (SciPy, robotics tools, etc.) may cause problems, therefore you could still use Numpy 1.26 (not available for Python &gt;= 3.13).</p>
 <p><strong>NOTE</strong>: We finally like to emphasize that this is an open source library; we receive no specific money and most developements are done during free (=night) time; some models are simplifications that work for our needs, but may not be appropriate in your case; some models are under development (usually stated in the documentation) or may have bugs, therefore do not fully rely on all elements of the library!</p>

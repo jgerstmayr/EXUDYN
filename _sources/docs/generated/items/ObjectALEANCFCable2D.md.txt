@@ -11,7 +11,7 @@ A 2D cable finite element using 2 nodes of type NodePoint2DSlope1 and a axially 
 ## Interface
 
 - Python names: `ObjectALEANCFCable2D` or `ALECable2D`, and `VALECable2D` for its visualization
-- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid)
+- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markerbodyuser)
 - Nodes: see the detailed description
 
 ## Parameters
@@ -35,6 +35,7 @@ The parameters of the item; in a dictionary, its type is 'ALEANCFCable2D':
 | **nodeNumbers** | NodeIndex3 | 3 | [invalid (-1), invalid (-1), invalid (-1)] | two node numbers ANCF cable element, third node=ALE GenericODE2 node |
 | **useReducedOrderIntegration** | Index |  | 0 | 0/false: use Gauss order 9 integration for virtual work of axial forces, order 5 for virtual work of bending moments; 1/true: use Gauss order 7 integration for virtual work of axial forces, order 3 for virtual work of bending moments |
 | **strainIsRelativeToReference** | Real |  | 0. | (symbol: $f\cRef$) if set to 1., a pre-deformed reference configuration is considered as the stressless state; if set to 0., the straight configuration plus the values of $\varepsilon_0$ and $\kappa_0$ serve as a reference geometry; allows also values between 0. and 1. |
+| **sectionData** | BeamSection |  | None | a [BeamSection](#sec-beamsection) which gives the section parameters, for the item class only (the dictionary of the item has the parameters): `massPerLength` = `massPerLength`, `bendingStiffness` = `stiffnessMatrix[5][5]`, `axialStiffness` = `stiffnessMatrix[0][0]`, `bendingDamping` = `dampingMatrix[5][5]`, `axialDamping` = `dampingMatrix[0][0]`; either the section or these parameters, those not given with their defaults; a section together with one of them, two entries that must be equal and differ, or a coupling between the entries used raise a ValueError |
 | **visualization** | VObjectALEANCFCable2D |  |  | parameters for visualization of item |
 
 
@@ -54,7 +55,7 @@ The parameters of `VObjectALEANCFCable2D`, given as `visualization`:
 
 Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); a band of height `drawHeight` along the axis, of `bodies.beams.axialTiling` segments, or a line if `drawHeight` is 0; the `bodies.beams.drawVertical...` settings draw a value (e.g. a force) across it.
 
-Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`bodies.beams.crossSectionFilled`](#sec-vsettingsbeams), [`bodies.beams.crossSectionTiling`](#sec-vsettingsbeams), [`bodies.beams.drawVertical`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalColor`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalFactor`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalLines`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalOffset`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalValues`](#sec-vsettingsbeams), [`bodies.beams.reducedAxialInterploation`](#sec-vsettingsbeams), [`general.rendererPrecision`](#sec-vsettingsgeneral).
+Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`bodies.beams.crossSectionFilled`](#sec-vsettingsbeams), [`bodies.beams.crossSectionTiling`](#sec-vsettingsbeams), [`bodies.beams.drawVertical`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalColor`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalFactor`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalLines`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalOffset`](#sec-vsettingsbeams), [`bodies.beams.drawVerticalValues`](#sec-vsettingsbeams), [`bodies.beams.reducedAxialInterploation`](#sec-vsettingsbeams), [`bodies.deformationScaleFactor`](#sec-vsettingsbodies), [`general.rendererPrecision`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -96,8 +97,8 @@ to the nodal coordinates, the cable can be fixed, while still the axial componen
 If you apply a LoadForce using a MarkerPosition, the force is acting on the beam finite element, but not on the axially moving coordinate.
 In contrast to the latter, the ObjectJointALEMoving2D and the MarkerBodyMass are acting on the moving coordinate as well.
 
-A detailed paper on this element is yet under submission, but a similar formulation can be found in [PechsteinGerstmayr2013ale] and
-the underlying beam element is identical to ObjectANCFCable2D.
+In the equations of motion, the element adds to those of ObjectANCFCable2D the inertia terms of the material moving with the Eulerian velocity, which couple the nodal accelerations with the one of the ALE coordinate, and the convective terms, which are proportional to this velocity and to its square; the formulation is given in [PechsteinGerstmayr2013ale], and the underlying beam element is identical to ObjectANCFCable2D.
+The local position of the output variables is fixed on the element and does not move with the material; `Velocity` includes the Eulerian term, the axial motion itself is the coordinate of the ALE node.
 
 (miniexample-objectaleancfcable2d)=
 ## Mini example

@@ -1,0 +1,381 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The package exudyn.FEM inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ObjectANCFBeam inside" href="ancfBeam.html" />
+    <link rel="prev" title="Materials and sections inside" href="materials.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The package exudyn.FEM inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/femPackage.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-package-exudyn-fem-inside">
+<span id="the-package-exudynfem-inside"></span><h1>The package exudyn.FEM inside<a class="headerlink" href="#the-package-exudyn-fem-inside" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/</span></code> is organized: its modules, the class <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> composed of mixins, the rules of the
+dependencies, the material arguments, the matrices from <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, the weights of the interface nodes and the
+two ways to add a reduced body. For whoever adds a function to the package; the user side is the manual,
+<a class="reference internal" href="../../manual/theoryModal.html#sec-theory-cms"><span class="std std-ref">Model order reduction and component mode synthesis</span></a>, and the generated page of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>. The C++ items it feeds are in
+<a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a> (ObjectFFRF, ObjectFFRFreducedOrder, the superelement markers) and
+<a class="reference internal" href="solidTetrahedra.html"><span class="std std-doc">solidTetrahedra.md</span></a> (ObjectSolidFEM).</p>
+<section id="the-modules">
+<span id="1-the-modules"></span><h2>1. The modules<a class="headerlink" href="#the-modules" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__.py</span></code></p></td>
+<td><p>the check of SciPy, the star imports of the topic files, <code class="docutils literal notranslate"><span class="pre">__all__</span></code> as a literal (for the type checkers), <code class="docutils literal notranslate"><span class="pre">nonlinear</span></code> as a submodule</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FEMcore.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMinterface(_MeshMixin,</span> <span class="pre">_ImportMixin,</span> <span class="pre">_NGsolveMixin,</span> <span class="pre">_CMSMixin)</span></code>: <code class="docutils literal notranslate"><span class="pre">__init__</span></code> with all data members, <code class="docutils literal notranslate"><span class="pre">GetDictionary</span></code>/<code class="docutils literal notranslate"><span class="pre">SetWithDictionary</span></code>, <code class="docutils literal notranslate"><span class="pre">SaveToFile</span></code>/<code class="docutils literal notranslate"><span class="pre">LoadFromFile</span></code>, <code class="docutils literal notranslate"><span class="pre">GetMassMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">GetStiffnessMatrix</span></code>, the scaling, node masses and supports, <code class="docutils literal notranslate"><span class="pre">NumberOfNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodePositions...</span></code>, <code class="docutils literal notranslate"><span class="pre">GetRigidBodyInertia</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateLinearFEMObjectGenericODE2</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mesh.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_MeshMixin</span></code>: node selection (<code class="docutils literal notranslate"><span class="pre">GetNodeAtPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesInPlane</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesInCube</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnLine</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnCylinder</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnCircle</span></code>), node weights, surfaces (<code class="docutils literal notranslate"><span class="pre">GetSurfaceTriangles</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSurfaceTriangles6</span></code>, <code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements</span></code>), <code class="docutils literal notranslate"><span class="pre">CreateTetrahedralBlockMesh</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSolidElements</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces</span></code>; <code class="docutils literal notranslate"><span class="pre">_SolidElementsSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">_ConvertHexToTrigs</span></code>, <code class="docutils literal notranslate"><span class="pre">_ConvertTetToTrigs</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">misc.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SparseTripletsToScipySparseCSR</span></code>, <code class="docutils literal notranslate"><span class="pre">CompressedRowSparseToDenseMatrix</span></code>, the private sparse and file-mode helpers; numpy, SciPy and exudyn only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">importers.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_ImportMixin</span></code> (Abaqus <code class="docutils literal notranslate"><span class="pre">.inp</span></code> and matrices, Ansys exports) and the low-level Ansys readers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ngsolveInterface.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_NGsolveMixin</span></code> (<code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve</span></code>, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, <code class="docutils literal notranslate"><span class="pre">CreateNonlinearFEMObjectGenericODE2NGsolve</span></code>), <code class="docutils literal notranslate"><span class="pre">KirchhoffMaterial</span></code>, the conversion of the material arguments; the only module that imports <code class="docutils literal notranslate"><span class="pre">ngsolve</span></code>/<code class="docutils literal notranslate"><span class="pre">netgen</span></code>, inside its functions</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CMS.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_CMSMixin</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeEigenModesWithBoundaryNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code> (RBE2, RBE3, FlexibleIE, PolynomialIE), <code class="docutils literal notranslate"><span class="pre">GetInterface</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes</span></code>, <code class="docutils literal notranslate"><span class="pre">CurveSamples</span></code>, <code class="docutils literal notranslate"><span class="pre">GetGyroscopicMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code>; the classes <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code>, <code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection</span></code>, <code class="docutils literal notranslate"><span class="pre">CMSObjectComputeNorm</span></code>, <code class="docutils literal notranslate"><span class="pre">InterfaceQuadrature</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FFRF.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFinterface</span></code> (the full ObjectFFRF), the user-function path of the reduced-order FFRF (section 5)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSolidTetrahedraFromFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">InitialStressFromFunction</span></code>: the solid elements on a mesh; not in the star import, imported as <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code>, so that its interface can mature before it is promoted</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> is one class over several files.</strong> The mixins are private classes of the topic files with methods
+only - no <code class="docutils literal notranslate"><span class="pre">__init__</span></code>; the data members are defined in <code class="docutils literal notranslate"><span class="pre">FEMinterface.__init__</span></code>, the one place that documents them.
+<code class="docutils literal notranslate"><span class="pre">SaveToFile</span></code> writes dicts and arrays, not the class, so the layout of the classes does not reach the stored files.</p>
+<p><strong>The rules of the dependencies.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FEMcore.py</span></code> imports the mixins and composes the class; a mixin file never imports <code class="docutils literal notranslate"><span class="pre">FEMcore</span></code>. A module function that
+needs a <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> takes it as an argument.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">misc.py</span></code> depends only on numpy, SciPy and exudyn; every other file may use it.</p></li>
+<li><p>Only <code class="docutils literal notranslate"><span class="pre">ngsolveInterface.py</span></code> reaches NGsolve, inside its functions, so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.FEM</span></code> never needs it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> reads a <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> and uses <code class="docutils literal notranslate"><span class="pre">mesh.py</span></code>; <code class="docutils literal notranslate"><span class="pre">CMS.py</span></code> calls <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> inside a method, never the
+other way round.</p></li>
+<li><p>C++ is reached through items and <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code>; no pybind code in the package.</p></li>
+<li><p>SciPy is required: the mass and stiffness matrices are None or SciPy CSR matrices, <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> raises an
+ImportError naming SciPy and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">scipy</span></code> without it. Exudyn imports <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> only inside the functions
+that need it (<code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>), so the rest keeps numpy as its only mandatory dependency.</p></li>
+</ul>
+<p><strong>The tooling that knows the package.</strong> <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> lists <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> among the packages; the documentation generator
+parses <code class="docutils literal notranslate"><span class="pre">'FEM/'</span></code> as one page of all its files and puts the methods of the mixins under <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code>
+(<code class="docutils literal notranslate"><span class="pre">utilityDocsModel.py</span></code>, <code class="docutils literal notranslate"><span class="pre">_ParseDocstrings</span></code> with <code class="docutils literal notranslate"><span class="pre">mixins</span></code>), so the anchors <code class="docutils literal notranslate"><span class="pre">sec-fem-...</span></code> that item descriptions cite stay;
+<code class="docutils literal notranslate"><span class="pre">tools/checkAll.py</span></code> checks the <code class="docutils literal notranslate"><span class="pre">__all__</span></code> of each file; <code class="docutils literal notranslate"><span class="pre">python/testing/test_femPublicInterface.py</span></code> checks the names
+and method signatures against the interface of the release 1.13.6 (<code class="docutils literal notranslate"><span class="pre">femInterface1136.json</span></code>): new parameters come last
+with a default, the names removed on purpose are listed with their replacement in <code class="docutils literal notranslate"><span class="pre">docs/manual/revisions.md</span></code>.</p>
+</section>
+<section id="the-matrices-from-objectsolidfem">
+<span id="2-the-matrices-from-objectsolidfem"></span><h2>2. The matrices from ObjectSolidFEM<a class="headerlink" href="#the-matrices-from-objectsolidfem" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">FEMinterface.ComputeMassAndStiffnessMatrices(material,</span> <span class="pre">numberOfIntegrationPoints=0,</span> <span class="pre">lumpedMass=False)</span></code> (#3729) builds a
+temporary <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code>, adds <code class="docutils literal notranslate"><span class="pre">nonlinear.CreateSolidFEM</span></code> per element set on shared nodes with
+<code class="docutils literal notranslate"><span class="pre">linearKinematics=True</span></code>, and takes <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem(useSparseMatrices=True)</span></code>: SciPy CSR matrices without dense
+intermediates, <span class="math notranslate nohighlight">\(\Km = -\partial \fv/\partial\qv\)</span> as for the other bodies, nothing else in the system. <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>
+adds one <code class="docutils literal notranslate"><span class="pre">NodePoint</span></code> per mesh node in the order of <code class="docutils literal notranslate"><span class="pre">nodes['Position']</span></code>, so the coordinates of the system are the rows
+of the matrices. <code class="docutils literal notranslate"><span class="pre">material</span></code> is a material item, its dict or <code class="docutils literal notranslate"><span class="pre">{elementSet:</span> <span class="pre">material}</span></code>, not a material number (no <code class="docutils literal notranslate"><span class="pre">mbs</span></code>
+is given); the same material is then given to <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> for the full model, so that the reduced and the full
+model come from one material.</p>
+<p>After it every computation on <code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>/<code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code> runs without NGsolve: the eigenmodes, Hurty-Craig-Bampton
+(RBE2, RBE3, the interface elements), <code class="docutils literal notranslate"><span class="pre">GetGyroscopicMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">GetRigidBodyInertia</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code>. For
+straight-edged elements the matrices equal those of NGsolve on the same mesh: the TET10 stiffness is exact with the
+4-point rule, the mass with the mass rule (<code class="docutils literal notranslate"><span class="pre">solidFEMMassStiffnessTest.py</span></code>; <code class="docutils literal notranslate"><span class="pre">solidFEMTest.py</span></code> checks the tangent against
+the Abaqus stiffness of C3D4/C3D10 to 1e-15).</p>
+</section>
+<section id="the-weights-of-the-interface-nodes">
+<span id="3-the-weights-of-the-interface-nodes"></span><h2>3. The weights of the interface nodes<a class="headerlink" href="#the-weights-of-the-interface-nodes" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GetNodeWeightsFromSurfaceAreas</span></code> gives each 3-node surface triangle’s area <span class="math notranslate nohighlight">\(A\)</span> by a third to its corners. A quadratic
+mesh has its 6-node faces in <code class="docutils literal notranslate"><span class="pre">surface[0]['Trigs6']</span></code> for every source - the NGsolve import, <code class="docutils literal notranslate"><span class="pre">CreateTetrahedralBlockMesh</span></code>,
+the Abaqus import through <code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements</span></code> - and a 6-node face gives <span class="math notranslate nohighlight">\(A/19\)</span> to each corner and <span class="math notranslate nohighlight">\(16A/57\)</span> to each
+mid node (#3730): the lumped (HRZ) mass of the face, its diagonal scaled to the area. The consistent integral of the
+quadratic shape functions - 0 at the corners, <span class="math notranslate nohighlight">\(A/3\)</span> at the mid nodes - would leave the corners without weight, and the
+corner triangles alone the mid nodes. Measured: a TET10 beam under an end moment with RBE3 (Poisson’s ratio 0, so that
+pure bending is exact in TET10) gives the end rotation to 0.2 %, the corner triangles alone to 5 %
+(<code class="docutils literal notranslate"><span class="pre">solidFEMInterfaceWeightsTest.py</span></code>). The same weights go to <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> (<code class="docutils literal notranslate"><span class="pre">weightingFactors</span></code>), to the
+RBE3 modes and to <code class="docutils literal notranslate"><span class="pre">GetInterface</span></code> (#3732), whose interfaces the interface elements FlexibleIE and PolynomialIE and
+their markers take (<a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements</span></code> finds the faces of one element only by counting the faces by their sorted nodes, in linear
+time, and orients them outward whatever the orientation of the elements (#3753, #3758); <code class="docutils literal notranslate"><span class="pre">_SolidElementsSurface</span></code> gives the
+surface of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> in the same way.</p>
+</section>
+<section id="materials">
+<span id="4-materials"></span><h2>4. Materials<a class="headerlink" href="#materials" title="Link to this heading"></a></h2>
+<p>Every function that takes a material accepts a material item (<code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic(...)</span></code>), its dict, or
+<code class="docutils literal notranslate"><span class="pre">{elementSetName:</span> <span class="pre">material}</span></code> for several regions, and a material number where it knows the <code class="docutils literal notranslate"><span class="pre">mbs</span></code> (M11 of
+<a class="reference internal" href="materials.html"><span class="std std-doc">materials.md</span></a>): <code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve(...,</span> <span class="pre">material=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes(material=...)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModesNGsolve(fes,</span> <span class="pre">material=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices(material)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CreateNonlinearFEMObjectGenericODE2NGsolve(...,</span> <span class="pre">material=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">nonlinear.CreateSolidFEM(mbs,</span> <span class="pre">fem,</span> <span class="pre">material)</span></code>. The
+<code class="docutils literal notranslate"><span class="pre">material</span></code> argument is the last parameter, so that the signatures of 1.13.6 stay valid; the old arguments (<code class="docutils literal notranslate"><span class="pre">density</span></code>,
+<code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code>, <code class="docutils literal notranslate"><span class="pre">poissonsRatio</span></code>, the dict <code class="docutils literal notranslate"><span class="pre">materials</span></code>) default to None, exactly one way is given (#3731).</p>
+<p>Inside, <code class="docutils literal notranslate"><span class="pre">ngsolveInterface._KirchhoffMaterialOf</span></code> turns any of these into a <code class="docutils literal notranslate"><span class="pre">KirchhoffMaterial</span></code>: the data carrier of the
+NGsolve workflow - one linear elastic material, or with <code class="docutils literal notranslate"><span class="pre">materials=</span></code> and <code class="docutils literal notranslate"><span class="pre">fes=</span></code> the NGsolve coefficient functions of
+several regions, which also takes material items -, with <code class="docutils literal notranslate"><span class="pre">Strain2Stress</span></code>, <code class="docutils literal notranslate"><span class="pre">StrainVector2StressVector</span></code>,
+<code class="docutils literal notranslate"><span class="pre">LameParameters</span></code>; it is not a material item and is not converted to one.</p>
+</section>
+<section id="two-ways-to-add-a-reduced-body">
+<span id="5-two-ways-to-add-a-reduced-body"></span><h2>5. Two ways to add a reduced body<a class="headerlink" href="#two-ways-to-add-a-reduced-body" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder</span></code> creates <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> with <code class="docutils literal notranslate"><span class="pre">computeFFRFterms=True</span></code>,
+the C++ path. The user-function path - the mass matrix and the forces of the reduced body as Python user functions, the
+simple way to extend the reduced body, which the community uses - is the function
+<code class="docutils literal notranslate"><span class="pre">FFRF._AddObjectFFRFreducedOrderWithUserFunctions(interface,</span> <span class="pre">exu,</span> <span class="pre">mbs,</span> <span class="pre">...)</span></code> with <code class="docutils literal notranslate"><span class="pre">_UFmassFFRFreducedOrder</span></code> and
+<code class="docutils literal notranslate"><span class="pre">_UFforceFFRFreducedOrder</span></code>, which read the data of the interface; the class keeps the methods
+<code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrderWithUserFunctions</span></code>, <code class="docutils literal notranslate"><span class="pre">UFmassFFRFreducedOrder</span></code> and <code class="docutils literal notranslate"><span class="pre">UFforceFFRFreducedOrder</span></code>, which call them
+(#3726). <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code> is the recommended function and imports the package when it is called.</p>
+</section>
+<section id="decisions">
+<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>D1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">importers.py</span></code> (<code class="docutils literal notranslate"><span class="pre">import</span></code> is a keyword); an <code class="docutils literal notranslate"><span class="pre">exporters.py</span></code> only with a VTU export.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">misc.py</span></code>, imported relatively inside the package, so it does not clash with <code class="docutils literal notranslate"><span class="pre">exudyn.misc</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>D3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateSolidFEM(mbs,</span> <span class="pre">fem,</span> <span class="pre">material,</span> <span class="pre">...)</span></code> a function of <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs</span></code> first as in the <code class="docutils literal notranslate"><span class="pre">mbs.Create...</span></code> functions.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D4</p></td>
+<td><p>The internal names of 1.13.6 dropped or made private at the move, not forwarded; <code class="docutils literal notranslate"><span class="pre">revisions.md</span></code> names the replacements.</p></td>
+</tr>
+<tr class="row-even"><td><p>D5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KirchhoffMaterial</span></code> keeps its name and lives in <code class="docutils literal notranslate"><span class="pre">ngsolveInterface.py</span></code>; every function also takes material items.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D6</p></td>
+<td><p>The user-function path of the reduced-order FFRF and <code class="docutils literal notranslate"><span class="pre">CreateNonlinearFEMObjectGenericODE2NGsolve</span></code> are kept: the latter is the starting point of NGsolve-based implementations, <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> the C++ way.</p></td>
+</tr>
+<tr class="row-even"><td><p>D7</p></td>
+<td><p>No dependency added for the importers: the formats are read by parsers of the package; no <code class="docutils literal notranslate"><span class="pre">meshio</span></code>, <code class="docutils literal notranslate"><span class="pre">gmsh</span></code> or <code class="docutils literal notranslate"><span class="pre">pypardiso</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D8</p></td>
+<td><p>No <code class="docutils literal notranslate"><span class="pre">rotordynamics.py</span></code>: the gyroscopic matrix and the Campbell diagram stay in <code class="docutils literal notranslate"><span class="pre">CMS.py</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>D9</p></td>
+<td><p>No computational homogenization; the unification meant is that of the implementation and its interface.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D10</p></td>
+<td><p>A VTU export is an option, not planned; it first needs the decision what is exported.</p></td>
+</tr>
+<tr class="row-even"><td><p>D11</p></td>
+<td><p>NumPy 2 is the standard: no NPY file mode, NPZ only.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D12</p></td>
+<td><p>SciPy is required by <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>, imported at the top with a clear ImportError; the old CSR format of before 1.8.69 and its helpers are removed.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">ngsolveInterface.py</span></code> rather than <code class="docutils literal notranslate"><span class="pre">NGsolve.py</span></code>, which on case-insensitive file systems is too close to <code class="docutils literal notranslate"><span class="pre">ngsolve</span></code>;
+<code class="docutils literal notranslate"><span class="pre">CMS.py</span></code> and <code class="docutils literal notranslate"><span class="pre">FFRF.py</span></code> as abbreviations the coding style allows; mixins rather than wrapper methods (two places per
+function) or module functions (100+ call sites changed).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="materials.html" class="btn btn-neutral float-left" title="Materials and sections inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ancfBeam.html" class="btn btn-neutral float-right" title="ObjectANCFBeam inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

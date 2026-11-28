@@ -1,0 +1,399 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarkerBeamCurve &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="MarkerSuperElementCurve" href="MarkerSuperElementCurve.html" />
+    <link rel="prev" title="MarkerSuperElementSurface" href="MarkerSuperElementSurface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="itemsIndex.html">Items reference manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nodeIndex.html">Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="markerIndex.html">Marker</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="markerGeneral.html">General info for all markers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyMass.html">MarkerBodyMass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyPosition.html">MarkerBodyPosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyRigid.html">MarkerBodyRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodePosition.html">MarkerNodePosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRigid.html">MarkerNodeRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinate.html">MarkerNodeCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinates.html">MarkerNodeCoordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeODE1Coordinate.html">MarkerNodeODE1Coordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRotationCoordinate.html">MarkerNodeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html">MarkerBodiesRelativeTranslationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyBeamShape.html">MarkerBodyBeamShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
+          <li class="breadcrumb-item"><a href="markerIndex.html">Marker</a></li>
+      <li class="breadcrumb-item active">MarkerBeamCurve</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/items/MarkerBeamCurve.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-markerbeamcurve">
+<span id="markerbeamcurve"></span><h1>MarkerBeamCurve<a class="headerlink" href="#sec-item-markerbeamcurve" title="Link to this heading"></a></h1>
+<p>A curve along a chain of beam elements - ANCF cables (ObjectANCFCable, ObjectANCFCable2D), ObjectANCFBeam with 2 or 3 nodes, ObjectBeamGeometricallyExact, ObjectBeamGeometricallyExact2D -, curvature continuous across the elements: the cubic B-spline of the positions of the nodes of the chain, which deforms with the beam, or a reference curve plus the B-spline of the displacements of the nodes; on the 3D beams the curve passes a point of the cross section and its frame follows the twist of the cross sections. The marker is evaluated at a curve parameter s and a segment, one segment between two neighboring nodes, as MarkerRigidCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians; a segment depends on the coordinates of the 6 nodes nearest to it, which are the coordinates of a joint on it. Its users are ObjectJointCurve and the tube contacts; mbs.GetMarkerCurveOutput evaluates it.</p>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The parameters of the item; in a dictionary, its type is ‘BeamCurve’:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>String</p></td>
+<td><p></p></td>
+<td><p>‘’</p></td>
+<td><p>marker’s unique name</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bodyNumbers</strong></p></td>
+<td><p>ArrayObjectIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes), ObjectBeamGeometricallyExact or ObjectBeamGeometricallyExact2D (2 or 3 nodes)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>closed</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>true for a closed chain (a belt), whose last element ends at the first node</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>elementShape</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>director</strong></p></td>
+<td><p>Vector3D</p></td>
+<td><p>3</p></td>
+<td><p>[0.,0.,1.]</p></td>
+<td><p>on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sectionOffset</strong></p></td>
+<td><p>Vector2D</p></td>
+<td><p>2</p></td>
+<td><p>[0.,0.]</p></td>
+<td><p>on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point <span class="math notranslate nohighlight">\([y,\, z]\)</span> of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>referenceSegments</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<td><p>VMarkerBeamCurve</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>parameters for visualization of item</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-parameters">
+<h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
+<p>The parameters of <code class="docutils literal notranslate"><span class="pre">VMarkerBeamCurve</span></code>, given as <code class="docutils literal notranslate"><span class="pre">visualization</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>show</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>pointsPerSegment</strong></p></td>
+<td><p>PInt</p></td>
+<td><p></p></td>
+<td><p>8</p></td>
+<td><p>the number of points per segment of the drawn curve</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>color</strong></p></td>
+<td><p>Float4</p></td>
+<td><p>4</p></td>
+<td><p>[-1.,-1.,-1.,-1.]</p></td>
+<td><p>RGBA color of the curve; R=-1.f means, that the default color of the markers is used</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="drawing">
+<h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
+<p>Drawn as <a class="reference internal" href="markerGeneral.html#sec-drawing-markers"><span class="std std-ref">all markers</span></a>.</p>
+</section>
+<section id="description-markerbeamcurve">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-markerbeamcurve" title="Link to this heading"></a></h2>
+<p>How the curves are built, their frame and continuity, and how the users switch the segments: <a class="reference internal" href="../../manual/theoryCurves.html#sec-theory-curves"><span class="std std-ref">Curves in space</span></a>.</p>
+<section id="the-curve-along-the-beam">
+<h3>The curve along the beam<a class="headerlink" href="#the-curve-along-the-beam" title="Link to this heading"></a></h3>
+<p>The elements <span class="math notranslate nohighlight">\(e_0, \ldots, e_{n-1}\)</span> of <code class="docutils literal notranslate"><span class="pre">bodyNumbers</span></code> form a chain, the last node of each the first of the next;
+with <code class="docutils literal notranslate"><span class="pre">closed</span></code>, the last node of the last element is the first of the first. The nodes of the chain are the nodes of
+the elements in their order, for the 3-node ObjectANCFBeam and ObjectBeamGeometricallyExact2D left, middle, right. The node <span class="math notranslate nohighlight">\(k\)</span> has the curve parameter
+<span class="math notranslate nohighlight">\(t_k\)</span>, the sum of the reference lengths of the elements before it, the middle node of a 3-node element at the half of
+its length, and segment <span class="math notranslate nohighlight">\(i\)</span> is the part between the nodes <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(i+1\)</span>, on <span class="math notranslate nohighlight">\(s \in [t_i,\, t_{i+1}]\)</span> - one segment
+per element of a 2-node chain, two per 3-node element. With the current positions <span class="math notranslate nohighlight">\(\pv_k\)</span> of the nodes, the curve is the cubic B-spline with the knots
+<span class="math notranslate nohighlight">\(t_k\)</span>, whose control points are the local quasi-interpolant</p>
+<div class="math notranslate nohighlight">
+\[\cv_k = \alpha_k \pv_{k-1} + (1 - \alpha_k - \gamma_k)\, \pv_k + \gamma_k \pv_{k+1}, \quad
+\alpha_k = -\frac{h_k^2}{3 h_{k-1} (h_{k-1} + h_k)}, \;
+\gamma_k = -\frac{h_{k-1}^2}{3 h_k (h_{k-1} + h_k)} ,\]</div>
+<p><span class="math notranslate nohighlight">\(h_k = t_{k+1} - t_k\)</span>, which reproduces cubic polynomials, so that the curve passes the nodes within <span class="math notranslate nohighlight">\(O(h^4)\)</span>; for
+equal elements <span class="math notranslate nohighlight">\(\cv_k = (-\pv_{k-1} + 8 \pv_k - \pv_{k+1})/6\)</span>. The curve of segment <span class="math notranslate nohighlight">\(i\)</span>, from
+<span class="math notranslate nohighlight">\(\cv_{i-1}, \ldots, \cv_{i+2}\)</span> by knot insertion, is <span class="math notranslate nohighlight">\(\rv(s) = \sum_{l=0}^{3} B_l(u)\, \bv_l\)</span> with the Bernstein polynomials <span class="math notranslate nohighlight">\(B_l\)</span> of
+<span class="math notranslate nohighlight">\(u = (s - t_i)/h_i\)</span>; for equal elements</p>
+<div class="math notranslate nohighlight">
+\[\bv_0 = \frac{\cv_{i-1} + 4 \cv_i + \cv_{i+1}}{6}, \;
+\bv_1 = \frac{2 \cv_i + \cv_{i+1}}{3}, \;
+\bv_2 = \frac{\cv_i + 2 \cv_{i+1}}{3}, \;
+\bv_3 = \frac{\cv_i + 4 \cv_{i+1} + \cv_{i+2}}{6} .\]</div>
+<p>It is continuous with its first and second derivative across the elements, so that a body guided along it has a
+continuous angular velocity and acceleration, while the cable itself is only <span class="math notranslate nohighlight">\(C^1\)</span>. Segment <span class="math notranslate nohighlight">\(i\)</span> depends on the
+nodes <span class="math notranslate nohighlight">\(i-2, \ldots, i+3\)</span>; at the ends of an open chain the missing nodes are points of the cubic polynomial of the
+end element of a cable, continued beyond the end by the lengths of that element, from the positions and slopes of its two
+nodes - a cubic deformation of the cable is reproduced exactly up to the ends; on the other beams they are points
+of the polynomial through the 4 end nodes (fewer on a shorter chain), which reproduces cubic polynomials as well. A closed chain takes the nodes
+cyclically, and its curve parameter runs on beyond the length of the chain, segment <span class="math notranslate nohighlight">\(i\)</span> evaluated at the <span class="math notranslate nohighlight">\(s\)</span> of the
+turn nearest to it.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">referenceSegments</span></code>, a curve of exudyn.curves on <span class="math notranslate nohighlight">\([0,\, t_n]\)</span> that passes the reference positions of the nodes
+at their parameters <span class="math notranslate nohighlight">\(t_k\)</span> (checked at Assemble), the curve is this reference curve plus the B-spline, as above, of
+the displacements of the nodes from their reference positions: exact in the reference configuration, an arc stays
+an arc. The frame is that of the tangent and the unit part of the director normal to it, and their cross product, as
+in a polynomial curve segment of exudyn.cUtilities.Curve. On the cables the director is the constant <code class="docutils literal notranslate"><span class="pre">director</span></code>.</p>
+<p>On ObjectBeamGeometricallyExact2D the points <span class="math notranslate nohighlight">\(\pv_k\)</span> are the positions of its NodeRigidBody2D nodes in the plane
+<span class="math notranslate nohighlight">\(z = 0\)</span>, without a cross section (<code class="docutils literal notranslate"><span class="pre">sectionOffset</span></code> zero), and the director is the constant <code class="docutils literal notranslate"><span class="pre">director</span></code>, as on
+ObjectANCFCable2D: with the default <span class="math notranslate nohighlight">\([0,\, 0,\, 1]\)</span> the normal of the frame is the normal of the plane and the
+binormal lies in it; the rotation coordinates of the nodes do not enter the curve.</p>
+</section>
+<section id="the-curve-of-the-elements">
+<h3>The curve of the elements<a class="headerlink" href="#the-curve-of-the-elements" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">elementShape</span></code>, segment <span class="math notranslate nohighlight">\(i\)</span> is the shape of the element it belongs to, with the same Bernstein form: on a
+cable the cubic Hermite polynomial of the positions <span class="math notranslate nohighlight">\(\pv_i\)</span>, <span class="math notranslate nohighlight">\(\pv_{i+1}\)</span> and slopes <span class="math notranslate nohighlight">\(\pv'_i\)</span>, <span class="math notranslate nohighlight">\(\pv'_{i+1}\)</span> of its
+two nodes, <span class="math notranslate nohighlight">\(\bv_0 = \pv_i\)</span>, <span class="math notranslate nohighlight">\(\bv_1 = \pv_i + \frac{h_i}{3} \pv'_i\)</span>, <span class="math notranslate nohighlight">\(\bv_2 = \pv_{i+1} - \frac{h_i}{3} \pv'_{i+1}\)</span>,
+<span class="math notranslate nohighlight">\(\bv_3 = \pv_{i+1}\)</span> - the curve of the cable itself, continuous with its tangent at the nodes, not with its
+curvature; on the other beams the Lagrange polynomial through the points <span class="math notranslate nohighlight">\(\pv_k\)</span> of the nodes of the element, linear
+between the two nodes of ObjectBeamGeometricallyExact (whose axis between the nodes follows the interpolation on
+SE(3)) and of ObjectBeamGeometricallyExact2D, quadratic over a 3-node ObjectANCFBeam or
+ObjectBeamGeometricallyExact2D, the axis of the element. The director is interpolated in the same
+way. A segment depends on the nodes of its element only: a force of a joint acts there, as on the element itself,
+and the angular velocity of a guided body jumps at the nodes where the tangent turns.</p>
+</section>
+<section id="the-cross-section-on-the-3d-beams">
+<h3>The cross section on the 3D beams<a class="headerlink" href="#the-cross-section-on-the-3d-beams" title="Link to this heading"></a></h3>
+<p>ObjectANCFBeam and ObjectBeamGeometricallyExact have a cross section at each node, with the axes <span class="math notranslate nohighlight">\(\yv_k\)</span> and <span class="math notranslate nohighlight">\(\zv_k\)</span>:
+the slopes <span class="math notranslate nohighlight">\(\rv_{y,k}\)</span>, <span class="math notranslate nohighlight">\(\rv_{z,k}\)</span> of <code class="docutils literal notranslate"><span class="pre">NodePointSlope23</span></code>, or the columns of the rotation matrix of the rigid-body
+node. The curve passes the point of the cross section at <code class="docutils literal notranslate"><span class="pre">sectionOffset</span></code> <span class="math notranslate nohighlight">\(= [y_o,\, z_o]\)</span>: <span class="math notranslate nohighlight">\(\pv_k\)</span> above is
+<span class="math notranslate nohighlight">\(\rv_k + y_o \yv_k + z_o \zv_k\)</span>, a rail on the surface of the beam. The director is the B-spline of the <span class="math notranslate nohighlight">\(\yv_k\)</span>, built
+as the curve: the normal of the frame is the part of the <span class="math notranslate nohighlight">\(y\)</span>-axis of the cross section normal to the tangent, and
+the frame turns with the twist of the beam; <code class="docutils literal notranslate"><span class="pre">director</span></code> is not used.</p>
+<p>The curve is linear in the nodal points (and at the open ends of a cable the slopes), <span class="math notranslate nohighlight">\(\rv(s) = \sum_e W_e(s)\, \pv_e\)</span>, so
+the position Jacobian is <span class="math notranslate nohighlight">\(W_e(s)\)</span> times the Jacobians of the <span class="math notranslate nohighlight">\(\pv_e\)</span> and its derivative by <span class="math notranslate nohighlight">\(s\)</span> is <span class="math notranslate nohighlight">\(W_e'(s)\)</span> times them;
+the points are linear in the coordinates of the cables and of ObjectANCFBeam, and on rigid-body nodes
+<span class="math notranslate nohighlight">\(\delta(\Rm \vv) = -\widetilde{\Rm \vv}\, \Gm\, \delta\qv\)</span>, with their rotation Jacobian <span class="math notranslate nohighlight">\(\Gm\)</span>; the same for the
+director. The angular velocity of the frame and its Jacobian follow from the change of the tangent and of the
+director, the Jacobian of the curvature vector from those of <span class="math notranslate nohighlight">\(\rv'\)</span>, <span class="math notranslate nohighlight">\(\rv''\)</span> and of the director and its derivative.</p>
+<p>The segment, and with it the coordinates of a user, are switched by the user after a step (ObjectJointCurve:
+PostNewtonStep), which then updates its coordinates. The curve is drawn with pointsPerSegment points per segment.</p>
+</section>
+</section>
+<section id="miniexample-markerbeamcurve">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-markerbeamcurve" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a curve along 4 cable elements on a straight line of length 2, from x=0 to x=2</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePointSlope1</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="o">*</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+<span class="n">elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectANCFCable</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">nodes</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]],</span> <span class="n">length</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">massPerLength</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                          <span class="n">bendingStiffness</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axialStiffness</span><span class="o">=</span><span class="mi">100</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="n">mCurve</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBeamCurve</span><span class="p">(</span><span class="n">bodyNumbers</span><span class="o">=</span><span class="n">elements</span><span class="p">))</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="c1">#the point at s = 1.2 in segment 2</span>
+<span class="n">curve</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetMarkerCurveOutput</span><span class="p">(</span><span class="n">mCurve</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">curve</span><span class="p">[</span><span class="s1">'position'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#1.2</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py"><code class="docutils literal notranslate"><span class="pre">flexibleBeamsFalling.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py"><code class="docutils literal notranslate"><span class="pre">contactBeamImpactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCircleCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveTriangleTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveTriangleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurve2DTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurve2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeam2DTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeam2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeamsTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeamsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="MarkerSuperElementSurface.html" class="btn btn-neutral float-left" title="MarkerSuperElementSurface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MarkerSuperElementCurve.html" class="btn btn-neutral float-right" title="MarkerSuperElementCurve" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

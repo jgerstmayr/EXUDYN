@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Renderer, graphics and visualization &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Renderer, graphics and visualization &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,14 +16,14 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../_static/js/rtd_search_config.js"></script>
       <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,44 +59,51 @@
 <li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Renderer, graphics and visualization</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#the-renderer-window">The renderer window</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#renderer-and-3d-graphics">Renderer and 3D graphics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#mouse-input">Mouse input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#keyboard-input">Keyboard input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#visualization-settings-dialog">Visualization settings dialog</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#execute-command-and-help">Execute command and help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-graphics-rendererwindow">The renderer window</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-renderer">Renderer and 3D graphics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-gui-sec-mouseinput">Mouse input</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-gui-sec-keyboardinput">Keyboard input</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-gui-sec-iconbar">Icon bar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-gui-scopes">Scopes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-gui-controls">Buttons and sliders</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-visualizationsettings">Visualization settings dialog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-commandandhelp">Execute command and help</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#the-model-view">The model view</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#render-state">Render state</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#storing-the-model-view">Storing the model view</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#camera-following-objects-and-interacting-with-model-view">Camera following objects and interacting with model view</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-graphics-modelview">The model view</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-renderstate">Render state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-renderer-modelsize">Tiny and huge models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-renderer-modelcameracentric">Model-centric and camera-centric view</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-storingmodelview">Storing the model view</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-advanced-camerafollowing">Camera following objects and interacting with model view</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#images-animations-and-the-solution-viewer">Images, animations and the solution viewer</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#solution-viewer">Solution viewer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#storing-images-and-generating-animations">Storing images and generating animations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-graphics-imagesanimations">Images, animations and the solution viewer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-solutionviewer">Solution viewer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-animations">Storing images and generating animations</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#how-to-add-graphics">How to add graphics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#sec-graphics-addgraphics">How to add graphics</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#graphics-user-functions-via-python">Graphics user functions via Python</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#color-rgba-and-alpha-transparency">Color, RGBA and alpha-transparency</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#character-encoding-utf-8">Character encoding: UTF-8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-colorrgba">Color, RGBA and alpha-transparency</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-utf8">Character encoding: UTF-8</a></li>
 </ul>
 </li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -108,6 +115,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -125,7 +133,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,21 +151,21 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="renderer-graphics-and-visualization">
-<span id="sec-graphicsvisualization"></span><h1>Renderer, graphics and visualization<a class="headerlink" href="#renderer-graphics-and-visualization" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-graphicsvisualization">
+<span id="renderer-graphics-and-visualization"></span><h1>Renderer, graphics and visualization<a class="headerlink" href="#sec-graphicsvisualization" title="Link to this heading"></a></h1>
 <p>Everything about what you see: the window the renderer opens, the view it shows, the
 images and animations it can save, and how to draw your own geometry. The renderer draws
 the visualization state of the <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> <code class="docutils literal notranslate"><span class="pre">mbs</span></code> into a 3D window, and more than 200
 parameters control what it draws, see
 <a class="reference internal" href="#sec-overview-basics-visualizationsettings"><span class="std std-ref">Visualization settings dialog</span></a>.</p>
-<section id="the-renderer-window">
-<span id="sec-graphics-rendererwindow"></span><h2>The renderer window<a class="headerlink" href="#the-renderer-window" title="Link to this heading"></a></h2>
+<section id="sec-graphics-rendererwindow">
+<span id="the-renderer-window"></span><h2>The renderer window<a class="headerlink" href="#sec-graphics-rendererwindow" title="Link to this heading"></a></h2>
 <p>The window itself, and everything that is operated in it. For the raytracer, which draws the same model offline and at a higher quality, see <a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-raytracing"><span class="std std-ref">Raytracing</span></a>.</p>
-<section id="renderer-and-3d-graphics">
-<span id="sec-overview-basics-renderer"></span><h3>Renderer and 3D graphics<a class="headerlink" href="#renderer-and-3d-graphics" title="Link to this heading"></a></h3>
+<section id="sec-overview-basics-renderer">
+<span id="renderer-and-3d-graphics"></span><h3>Renderer and 3D graphics<a class="headerlink" href="#sec-overview-basics-renderer" title="Link to this heading"></a></h3>
 <p>A 3D renderer is attached to the simulation. Visualization is started with  <code class="docutils literal notranslate"><span class="pre">SC.renderer.Start()</span></code>, see the examples and tutorials.
 In order to show your model in the render window, you have to provide 3D graphics data to the bodies. Flexible bodies (e.g., FFRF-like) can visualize their meshes. Further items (nodes, markers, …) can be visualized with default settings, however, often you have to turn on drawing or enlarge default sizes to make items visible. Item number can also be shown.
-Finally, since version 1.6.188, sensor traces (trajectories) can be shown in the render window, see the <code class="docutils literal notranslate"><span class="pre">VisualizationSettings</span></code> in  <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-visualizationsettingsmain"><span class="std std-ref">Visualization settings</span></a>.</p>
+Finally, sensor traces (trajectories) can be shown in the render window, see the <code class="docutils literal notranslate"><span class="pre">VisualizationSettings</span></code> in  <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-visualizationsettingsmain"><span class="std std-ref">Visualization settings</span></a>.</p>
 <p>The renderer uses an OpenGL window of a library called GLFW, which is platform-independent.
 The renderer is set up in a minimalistic way, just to ensure that you can check that the modeling is correct.</p>
 <p><strong>Note</strong>:</p>
@@ -165,7 +173,7 @@ The renderer is set up in a minimalistic way, just to ensure that you can check 
 <li><p>For closing the render window, press key ‘Q’ or Escape or just close the window.</p></li>
 <li><p>There is no way to contruct models inside the renderer (no ‘GUI’).</p></li>
 <li><p>Try to avoid huge number of triangles in STL files or by creating large number of complex objects, such as spheres or cylinders.</p></li>
-<li><p>After <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.reallyQuitTimeLimit</span></code> seconds a ‘do you really want to quit’ dialog opens for safety on pressing ‘Q’; if no tkinter is available, you just have to press ‘Q’ twice. For closing the window, you need to click a second time on the close button of the window after <code class="docutils literal notranslate"><span class="pre">reallyQuitTimeLimit</span></code> seconds (usually 900 seconds).</p></li>
+<li><p>After <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.reallyQuitTimeLimit</span></code> seconds a ‘do you really want to quit’ dialog opens for safety on pressing ‘Q’ or Escape while a simulation runs; pressing the key a second time within 2 seconds quits without it, also without tkinter. To close the window with its close button while a simulation runs, you need to click a second time after <code class="docutils literal notranslate"><span class="pre">reallyQuitTimeLimit</span></code> seconds (usually 900 seconds).</p></li>
 </ul>
 <p>Here are the <strong>main features of the renderer</strong>, using keyboard and mouse, for details see <a class="reference internal" href="#sec-graphicsvisualization"><span class="std std-ref">Renderer, graphics and visualization</span></a>:</p>
 <ul class="simple">
@@ -198,8 +206,8 @@ which is why it is strongly recommended to:</p>
 <li><p>set all <code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code> <strong>before start of renderer</strong></p></li>
 </ul>
 </section>
-<section id="mouse-input">
-<span id="sec-gui-sec-mouseinput"></span><h3>Mouse input<a class="headerlink" href="#mouse-input" title="Link to this heading"></a></h3>
+<section id="sec-gui-sec-mouseinput">
+<span id="mouse-input"></span><h3>Mouse input<a class="headerlink" href="#sec-gui-sec-mouseinput" title="Link to this heading"></a></h3>
 <p>The following table includes the mouse functions; it is generated from the one table of bindings in
 <code class="docutils literal notranslate"><span class="pre">exudyn.misc.keyBindings</span></code>, which the help dialog of the render window shows as well:</p>
 <!-- GENERATED by tools/generators/keyBindingsEmitter.py from python/exudyn/misc/keyBindings.py - do not edit -->
@@ -219,17 +227,29 @@ which is why it is strongly recommended to:</p>
 <td><p>select item</p></td>
 <td><p>mouse click on any node, object, etc. to see its basic information in the status line; selection is deactivated if mouse coordinates are shown (see F3)</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>right mouse button</strong></p></td>
+<tr class="row-even"><td><p><strong>SHIFT + left mouse button</strong></p></td>
+<td><p>zoom to region</p></td>
+<td><p>hold SHIFT and drag a rectangle with the left mouse button; on release, the rectangle fills the window</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>right mouse button</strong></p></td>
 <td><p>rotate model</p></td>
 <td><p>keep right mouse button pressed to rotate the model around the current <span class="math notranslate nohighlight">\(X_1\)</span>/<span class="math notranslate nohighlight">\(X_2\)</span> axes</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>right mouse button</strong></p></td>
+<tr class="row-even"><td><p><strong>right mouse button</strong></p></td>
 <td><p>show item dictionary</p></td>
 <td><p>(short) press and release on an item; opens the edit dialog if it is activated in visualizationSettings</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>mouse wheel</strong></p></td>
+<tr class="row-odd"><td><p><strong>mouse wheel</strong></p></td>
 <td><p>zoom</p></td>
 <td><p>use the mouse wheel to zoom (on touch screens ‘pinch-to-zoom’ might work as well)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>left button, wheel</strong></p></td>
+<td><p>buttons and sliders</p></td>
+<td><p>a button acts when released over it, a slider follows the mouse while it is dragged, and the mouse wheel over a slider changes it by 1/100 of its range (with CTRL 1/1000); over a button or slider, the mouse does not move or zoom the model</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>wheel, left button</strong></p></td>
+<td><p>zoom and move a scope</p></td>
+<td><p>while the simulation is paused or finished, the mouse wheel over a scope zooms it about the mouse (with SHIFT only the horizontal axis, with CTRL only the vertical one) and dragging with the left mouse button moves its lines; a double click, or the simulation continuing, shows the ranges of its settings again</p></td>
 </tr>
 </tbody>
 </table>
@@ -242,8 +262,8 @@ see <code class="docutils literal notranslate"><span class="pre">visualizationSe
 The interface only works, if the device maps 6 coordinates to the joystick input of GLFW (tested with 3DCONNEXION mouse).</p>
 </section>
 </section>
-<section id="keyboard-input">
-<span id="sec-gui-sec-keyboardinput"></span><h3>Keyboard input<a class="headerlink" href="#keyboard-input" title="Link to this heading"></a></h3>
+<section id="sec-gui-sec-keyboardinput">
+<span id="keyboard-input"></span><h3>Keyboard input<a class="headerlink" href="#sec-gui-sec-keyboardinput" title="Link to this heading"></a></h3>
 <p>The following table includes the keyboard shortcuts available in the window; it is generated from the
 same table as the help dialog, which opens with the key <strong>H</strong>:</p>
 <!-- GENERATED by tools/generators/keyBindingsEmitter.py from python/exudyn/misc/keyBindings.py - do not edit -->
@@ -407,6 +427,14 @@ same table as the help dialog, which opens with the key <strong>H</strong>:</p>
 <td><p>show mouse coordinates</p></td>
 <td><p>shown in the status line</p></td>
 </tr>
+<tr class="row-even"><td><p><strong>CTRL+A</strong></p></td>
+<td><p>zoom to the selected item</p></td>
+<td><p>centers the view on the item selected with the left mouse button and zooms such that it fills the window, as SC.renderer.ZoomToItem (#3027)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>F5</strong></p></td>
+<td><p>show ruler</p></td>
+<td><p>a ruler along the bottom and the left border, in model units; in an axis-aligned view with the coordinates of the view, else with the distance from its end; only with perspective 0 (#2244)</p></td>
+</tr>
 <tr class="row-even"><td><p><strong>CTRL+F3</strong></p></td>
 <td><p>show model view parameters</p></td>
 <td><p>shown in the status line: zoom, rotationVector (rot) and centerPoint (pos), as they are needed by <code class="docutils literal notranslate"><span class="pre">renderer.SetModelView(zoom,</span> <span class="pre">rot,</span> <span class="pre">pos)</span></code> to restore a view after the renderer started</p></td>
@@ -414,8 +442,158 @@ same table as the help dialog, which opens with the key <strong>H</strong>:</p>
 </tbody>
 </table>
 </section>
-<section id="visualization-settings-dialog">
-<span id="sec-overview-basics-visualizationsettings"></span><h3>Visualization settings dialog<a class="headerlink" href="#visualization-settings-dialog" title="Link to this heading"></a></h3>
+<section id="sec-gui-sec-iconbar">
+<span id="icon-bar"></span><h3>Icon bar<a class="headerlink" href="#sec-gui-sec-iconbar" title="Link to this heading"></a></h3>
+<p>When the mouse comes near the right border of the render window without a button pressed, an icon bar folds in;
+it folds out shortly after the mouse leaves it. With the raytracer, whose frames are slow, it appears and disappears
+at once. Each icon does what its key does, and the mouse over an icon shows what it
+does and the key.</p>
+<p>Four icons have a <strong>second layer</strong>: when the mouse stays 0.3 seconds on one of them, a row of icons of the same size
+opens to its left, at its height. The row stays while the mouse is on it, and closes when the mouse goes to another
+icon of the bar or 0.3 seconds after it went elsewhere; it is shown only where the window is wide enough for it. A
+click on the icon itself does what its tooltip says. From the top:</p>
+<ul class="simple">
+<li><p><strong>quit</strong>: closes the renderer, as ESCAPE;</p></li>
+<li><p><strong>zoom all</strong> (A) and <strong>zoom to a region</strong>: after the icon, two clicks into the window are the corners of the
+region, which then fills the window (a right click cancels); dragging a rectangle with the left mouse button and
+SHIFT held does the same without the icon; CTRL+A zooms to the item selected with the mouse;</p></li>
+<li><p><strong>views</strong>: the second layer has the views in the planes XY, YX, YZ, ZY, XZ and ZX and the 3D view (CTRL+1,
+CTRL+4, CTRL+3, CTRL+6, CTRL+2, CTRL+5, CTRL+7); with SHIFT, the view in a plane from behind; a click on the icon
+takes the last view again;</p></li>
+<li><p><strong>ruler</strong> (F5) and <strong>mouse coordinates</strong> (F3);</p></li>
+<li><p><strong>display</strong>: the second layer switches the <strong>lines</strong>, <strong>edges</strong> and <strong>faces</strong> of the scene, <strong>transparent faces</strong>
+and the <strong>shadow</strong> - 0.25 for <code class="docutils literal notranslate"><span class="pre">openGL.light0</span></code>, or no shadow of any light; a click on the icon switches the last one
+again;</p></li>
+<li><p><strong>contour plot</strong>: the second layer sets <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> to none or to Position <span class="math notranslate nohighlight">\(p\)</span>, Displacement <span class="math notranslate nohighlight">\(u\)</span>,
+DisplacementLocal <span class="math notranslate nohighlight">\({}^b u\)</span>, Velocity <span class="math notranslate nohighlight">\(v\)</span>, Acceleration <span class="math notranslate nohighlight">\(a\)</span>, CurvatureLocal <span class="math notranslate nohighlight">\({}^b\kappa\)</span>, ForceLocal <span class="math notranslate nohighlight">\({}^b f\)</span>,
+TorqueLocal <span class="math notranslate nohighlight">\({}^b\tau\)</span>, StressLocal <span class="math notranslate nohighlight">\({}^b\sigma\)</span> or StrainLocal <span class="math notranslate nohighlight">\({}^b\varepsilon\)</span>, where <span class="math notranslate nohighlight">\(b\)</span> marks the body frame;
+the icon shows the symbol of the current one; a click on the icon switches the contour plot off, and on again with
+the last variable; a component the new variable does not have becomes -1;</p></li>
+<li><p><strong>contour component</strong>: the second layer sets <code class="docutils literal notranslate"><span class="pre">contour.outputVariableComponent</span></code>: -1 for the norm (Mises for a
+stress, eq for the equivalent strain), then x, y, z of a vector, xx, yy, zz, yz, xz, xy of a stress or strain in
+the Voigt order, 0, 1, … of coordinates, and 0 / x, 1 / y, … where the kind of the variable is not clear; the
+icon shows the current component, a click takes the next one. A new variable or component starts the range of
+the contour plot anew;</p></li>
+<li><p><strong>graphics update interval</strong>: each click takes the next of 0.02, 0.1, 0.5, 2 and 100 seconds (keys 1 to 5) and,
+sorted in, the interval the model set when the bar was first drawn; the icon shows the number of the current one
+in this list and the tooltip the list;</p></li>
+<li><p><strong>show nodes, bodies, connectors, markers, loads, sensors</strong> (N, B, C, M, L, S); with SHIFT, their numbers
+(CTRL+N, …), which the icon marks with #;</p></li>
+<li><p><strong>scopes</strong>: the sensor values plotted in the window, see <a class="reference internal" href="#sec-gui-scopes"><span class="std std-ref">Scopes</span></a>;</p></li>
+<li><p><strong>visualization settings</strong>: opens the dialog, as V;</p></li>
+<li><p><strong>CFG0</strong> to <strong>CFG3</strong>: switch to one of the four configurations stored in <code class="docutils literal notranslate"><span class="pre">~/.exudyn/config.json</span></code>, to
+its settings and its model view, as far as it stores them; CTRL and the icon store the current
+settings and model view in it, see <a class="reference internal" href="userSettings.html#sec-usersettings-storedconfigurations"><span class="std std-ref">Stored configurations CFG0 to CFG3</span></a>.</p></li>
+</ul>
+<p>An icon that switches something on is drawn pressed while it is on. The bar is not part of saved images unless
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarAndControlsInImages</span></code> is True, see <a class="reference internal" href="#sec-gui-controls"><span class="std std-ref">Buttons and sliders</span></a>; the
+tooltips have the size of the version string, <code class="docutils literal notranslate"><span class="pre">window.globalFontSize</span></code> times 0.75 at the display scaling.
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showIconBar</span></code> (per view: <code class="docutils literal notranslate"><span class="pre">view1</span></code>, … for the other views) switches it off. In
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.general</span></code>, <code class="docutils literal notranslate"><span class="pre">iconBarScaling</span></code> scales the icons relative to the display scaling of the monitor
+times <code class="docutils literal notranslate"><span class="pre">displayScaleFactor</span></code> - they are made smaller where the window is not high enough for all of them -,
+<code class="docutils literal notranslate"><span class="pre">iconBarFoldDistance</span></code> sets how near to the border the mouse must come, and <code class="docutils literal notranslate"><span class="pre">iconBarTimeout</span></code> how many milliseconds the
+bar stays after the mouse left it.</p>
+</section>
+<section id="sec-gui-scopes">
+<span id="scopes"></span><h3>Scopes<a class="headerlink" href="#sec-gui-scopes" title="Link to this heading"></a></h3>
+<p>A scope plots stored sensor values in a region of the render window, faster than matplotlib and as part of the
+saved images, so that an animation of the solution viewer shows the plots with the model. Each view has three
+scopes, <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.scope0</span></code>, <code class="docutils literal notranslate"><span class="pre">scope1</span></code> and <code class="docutils literal notranslate"><span class="pre">scope2</span></code> (<code class="docutils literal notranslate"><span class="pre">view1</span></code>, … for the other views), shown
+with <code class="docutils literal notranslate"><span class="pre">window.showScopes</span></code> or the scope icon of the icon bar. OpenGL and the raytracer draw them alike.</p>
+<ul class="simple">
+<li><p><strong>The sensors</strong> of a scope are rows of integers, <code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY]</span></code> for a component over time, or
+<code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY,</span> <span class="pre">sensorX,</span> <span class="pre">componentX,</span> <span class="pre">mbsNumber]</span></code>, with <code class="docutils literal notranslate"><span class="pre">sensorX</span> <span class="pre">=</span> <span class="pre">-1</span></code> for the time; <code class="docutils literal notranslate"><span class="pre">componentY</span> <span class="pre">=</span> <span class="pre">-1</span></code> plots
+all components. <code class="docutils literal notranslate"><span class="pre">[[0,</span> <span class="pre">1],</span> <span class="pre">[2,</span> <span class="pre">3]]</span></code> plots component 1 of sensor 0 and component 3 of sensor 2, the components
+counted from 0 without the time. Only sensors with <code class="docutils literal notranslate"><span class="pre">storeInternal=True</span></code> keep their values; for another one, the
+console and the window say once that it is not shown.</p></li>
+<li><p><strong>The legend</strong> writes the name of the sensor and, for a sensor of more than one component, the component:
+<code class="docutils literal notranslate"><span class="pre">m0.Pos-X</span></code>, and <code class="docutils literal notranslate"><span class="pre">m0.Pos-Y</span> <span class="pre">over</span> <span class="pre">m0.Pos-X</span></code> for a line over another sensor; a sensor name that says what it measures
+makes the legend.</p></li>
+<li><p><strong>Without any sensor list</strong> in the three scopes of the view, they show the first three sensors of mbs 0 that store
+their values, one per scope, with all their components - a look at the results without a setting.</p></li>
+<li><p><strong>The values</strong> are those up to the visualization time, as the sensor traces show them; <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> limits them
+to the last seconds, and a plot over time then scrolls. <code class="docutils literal notranslate"><span class="pre">minMaxX</span></code> and <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code> fix the ranges, both 0 fits them
+to the values. Over time, <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> values are drawn per pixel of the width (1 by default); more are reduced
+to the minimum and the maximum of each pixel column, so that peaks stay. Over another sensor every stored value is
+drawn, and with <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> below 1 every (1/<code class="docutils literal notranslate"><span class="pre">xResolution</span></code>)-th, e.g. every 5th for 0.2.</p></li>
+<li><p><strong>The place and the axes</strong> of each scope: <code class="docutils literal notranslate"><span class="pre">location</span></code>, <code class="docutils literal notranslate"><span class="pre">[[xmin,</span> <span class="pre">ymin],</span> <span class="pre">[xmax,</span> <span class="pre">ymax]]</span></code> relative to the window from
+its top left corner (the defaults are the right third of the width, a third of the height each, so that the three
+scopes fill the height), <code class="docutils literal notranslate"><span class="pre">useGrid</span></code>
+(0, 1 at the ticks, 2 also at the sub-ticks), <code class="docutils literal notranslate"><span class="pre">xLabel</span></code>, <code class="docutils literal notranslate"><span class="pre">yLabel</span></code> and <code class="docutils literal notranslate"><span class="pre">showLegend</span></code>. The label of the vertical axis is
+drawn upwards left of the tick labels: <code class="docutils literal notranslate"><span class="pre">yLabel</span></code>, or if it is empty the output variable that all lines of the scope
+show, such as <code class="docutils literal notranslate"><span class="pre">Position</span></code> or <code class="docutils literal notranslate"><span class="pre">Velocity</span> <span class="pre">Y</span></code>; lines of different variables, loads and user function sensors get none.</p></li>
+<li><p><strong>The look of all scopes</strong> is in <code class="docutils literal notranslate"><span class="pre">visualizationSettings.sensors.scopes</span></code>: <code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code>, <code class="docutils literal notranslate"><span class="pre">frameColor</span></code>,
+<code class="docutils literal notranslate"><span class="pre">axesColor</span></code>, <code class="docutils literal notranslate"><span class="pre">lineWidth</span></code> and <code class="docutils literal notranslate"><span class="pre">fontSizeFactor</span></code>, the font size relative to <code class="docutils literal notranslate"><span class="pre">window.globalFontSize</span></code> of the view. The
+lines take 16 colors, the first seven those of <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code>, and are dotted beyond 16 lines and dashed beyond 32.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">showScopes</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">scope0</span><span class="o">.</span><span class="n">sensors</span> <span class="o">=</span> <span class="p">[[</span><span class="n">sPosition</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">sVelocity</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span> <span class="c1">#y-components over time</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">scope1</span><span class="o">.</span><span class="n">sensors</span> <span class="o">=</span> <span class="p">[[</span><span class="n">sVelocity</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sPosition</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span> <span class="c1">#velocity over position</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">window</span><span class="o">.</span><span class="n">scope1</span><span class="o">.</span><span class="n">xLabel</span> <span class="o">=</span> <span class="s1">'position (m)'</span>
+</pre></div>
+</div>
+<p><strong>Static graphics</strong> in the coordinates of the graph - a threshold, an analytic reference, a marked value - are set
+with <code class="docutils literal notranslate"><span class="pre">SC.renderer.scopes</span></code>, see <a class="reference internal" href="../generated/cInterface/Renderer.html#sec-rendererscopes"><span class="std std-ref">RendererScopes</span></a>: one list of dicts of the types <code class="docutils literal notranslate"><span class="pre">'Line'</span></code> (a polyline,
+with a <code class="docutils literal notranslate"><span class="pre">name</span></code> also in the legend), <code class="docutils literal notranslate"><span class="pre">'Text'</span></code> and <code class="docutils literal notranslate"><span class="pre">'Point'</span></code> (a circle of <code class="docutils literal notranslate"><span class="pre">radius</span></code> pixels), each with the <code class="docutils literal notranslate"><span class="pre">view</span></code> and the
+<code class="docutils literal notranslate"><span class="pre">scope</span></code> it belongs to, its <code class="docutils literal notranslate"><span class="pre">color</span></code> and whether it is drawn in <code class="docutils literal notranslate"><span class="pre">front</span></code> of the sensor lines. They are clipped to the
+plot and do not change the automatic range; they are not settings and stay until <code class="docutils literal notranslate"><span class="pre">ClearGraphics()</span></code> or <code class="docutils literal notranslate"><span class="pre">SC.Reset()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">scopes</span><span class="o">.</span><span class="nf">SetGraphics</span><span class="p">([</span>
+    <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'Line'</span><span class="p">,</span> <span class="s1">'points'</span><span class="p">:</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]],</span> <span class="s1">'color'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'limit'</span><span class="p">},</span> <span class="c1">#view 0, scope 0</span>
+    <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'Text'</span><span class="p">,</span> <span class="s1">'position'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">],</span> <span class="s1">'text'</span><span class="p">:</span> <span class="s1">'limit'</span><span class="p">,</span> <span class="s1">'color'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
+    <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'Point'</span><span class="p">,</span> <span class="s1">'position'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s1">'radius'</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s1">'scope'</span><span class="p">:</span> <span class="mi">2</span><span class="p">}])</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">scopeExample.py</span></code> plots a double pendulum while it is simulated - the heights over the last 5 seconds, a velocity,
+and the paths of the masses with the circle of the first mass and the reach of the second as static lines - and
+shows the same plots in the solution viewer afterwards.</p>
+<p><strong>Zoom and move a scope</strong>: while the simulation is idle - paused with SPACE, finished, or the solution viewer
+stopped, so that no new state arrives -, the mouse wheel over the plot of a scope zooms it about the mouse, with SHIFT
+only the horizontal axis and with CTRL only the vertical one, and dragging with the left mouse button moves its lines.
+The tick labels follow. A double click on the scope, a new state of the simulation, or a change of the <code class="docutils literal notranslate"><span class="pre">location</span></code>,
+<code class="docutils literal notranslate"><span class="pre">minMaxX</span></code> or <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code> of the scope shows the ranges of its settings again; the zoomed ranges are kept in the render
+state of the view, not in the settings. Outside the scopes, or while the simulation runs, the mouse acts on the
+model as before.</p>
+</section>
+<section id="sec-gui-controls">
+<span id="buttons-and-sliders"></span><h3>Buttons and sliders<a class="headerlink" href="#sec-gui-controls" title="Link to this heading"></a></h3>
+<p>Buttons and sliders drawn in the render window, as the icon bar, let a model be changed while it is simulated,
+without a separate dialog. <code class="docutils literal notranslate"><span class="pre">SC.renderer.AddButton</span></code> and <code class="docutils literal notranslate"><span class="pre">SC.renderer.AddSlider</span></code> add one and return its ID:</p>
+<ul class="simple">
+<li><p><strong>location</strong> <code class="docutils literal notranslate"><span class="pre">[[x0,</span> <span class="pre">y0],</span> <span class="pre">[x1,</span> <span class="pre">y1]]</span></code>, its corners relative to the window from its top left corner, so that it
+scales with the window; the <strong>text</strong> is centered, in <strong>fontSize</strong> points as <code class="docutils literal notranslate"><span class="pre">window.globalFontSize</span></code>, scaled with the
+display scaling; <strong>color</strong> is the color of the text and <strong>backgroundColor</strong> that of the element, whose alpha value
+is its transparency;</p></li>
+<li><p>a <strong>button</strong> is a push button, which sends 1 when it is released over it, or with <code class="docutils literal notranslate"><span class="pre">toggle=True</span></code> switches its state
+between 0 and 1;</p></li>
+<li><p>a <strong>slider</strong> has a value in <code class="docutils literal notranslate"><span class="pre">minMax</span></code>, which follows the mouse while it is dragged, and which the mouse wheel over
+it changes by 1/100 of the range (1/1000 with CTRL); <code class="docutils literal notranslate"><span class="pre">format</span></code> writes the value after the text, a Python format
+with <code class="docutils literal notranslate"><span class="pre">{}</span></code> or <code class="docutils literal notranslate"><span class="pre">{:.Nf}</span></code>, <code class="docutils literal notranslate"><span class="pre">{:.Ne}</span></code>, <code class="docutils literal notranslate"><span class="pre">{:.Ng}</span></code>.</p></li>
+</ul>
+<p>All elements call <strong>one user function</strong>, <code class="docutils literal notranslate"><span class="pre">SC.renderer.SetControlUserFunction(f)</span></code> with <code class="docutils literal notranslate"><span class="pre">f(controlID,</span> <span class="pre">data)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">data</span> <span class="pre">=</span> <span class="pre">[state,</span> <span class="pre">0,</span> <span class="pre">0]</span></code>: 0 or 1 for a button, the value of a slider. As the key press function, it is called in the
+main (Python) thread, from a queue that the renderer fills, while a simulation runs or in
+<code class="docutils literal notranslate"><span class="pre">SC.renderer.DoIdleTasks()</span></code>; of a slider that is dragged only its last value waits. <code class="docutils literal notranslate"><span class="pre">SetControlState</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GetControlState</span></code>, <code class="docutils literal notranslate"><span class="pre">GetControls</span></code>, <code class="docutils literal notranslate"><span class="pre">DeleteControl</span></code> and <code class="docutils literal notranslate"><span class="pre">ClearControls</span></code> change and read them from Python;
+<code class="docutils literal notranslate"><span class="pre">SC.renderer.GetDictionary()</span></code> contains them, without the user function.</p>
+<p>The mouse acts on the icon bar first, then on the buttons and sliders, then on the scopes, and only then on the
+model, so that a click on a button never rotates the model. The elements are not part of saved images, unless
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarAndControlsInImages</span></code> is True, which puts them and the icon bar into the saved
+images and into <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>; the scopes have their own switch, <code class="docutils literal notranslate"><span class="pre">window.showScopes</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.interactive.WindowControls</span></code> gives each element its own Python function and places the elements without a
+location in a column at the left side of the window, below the texts of the renderer; its argument <code class="docutils literal notranslate"><span class="pre">top</span></code> sets the
+upper edge of the column, relative to the window height:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.interactive</span><span class="w"> </span><span class="kn">import</span> <span class="nc">WindowControls</span>
+<span class="n">controls</span> <span class="o">=</span> <span class="nc">WindowControls</span><span class="p">(</span><span class="n">SC</span><span class="p">)</span>
+<span class="n">controls</span><span class="o">.</span><span class="nf">Slider</span><span class="p">(</span><span class="s1">'stiffness'</span><span class="p">,</span> <span class="n">minMax</span><span class="o">=</span><span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2000</span><span class="p">],</span> <span class="n">value</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+                <span class="n">function</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">SetObjectParameter</span><span class="p">(</span><span class="n">oSpring</span><span class="p">,</span> <span class="s1">'stiffness'</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+<span class="n">controls</span><span class="o">.</span><span class="nf">Button</span><span class="p">(</span><span class="s1">'gravity'</span><span class="p">,</span> <span class="n">toggle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                <span class="n">function</span><span class="o">=</span><span class="k">lambda</span> <span class="n">state</span><span class="p">:</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">SetLoadParameter</span><span class="p">(</span><span class="n">lGravity</span><span class="p">,</span> <span class="s1">'loadVector'</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="o">*</span><span class="n">mass</span><span class="o">*</span><span class="n">state</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">renderWindowControls.py</span></code> changes a mass on a spring-damper with sliders and buttons while it is simulated.</p>
+</section>
+<section id="sec-overview-basics-visualizationsettings">
+<span id="visualization-settings-dialog"></span><h3>Visualization settings dialog<a class="headerlink" href="#sec-overview-basics-visualizationsettings" title="Link to this heading"></a></h3>
 <p>Visualization settings are used for user interaction with the model. E.g., the nodes, markers, loads, etc., can be visualized for every model. There are default values, e.g., for the size of nodes, which may be inappropriate for your model. Therefore, you can adjust those parameters. In some cases, huge models require simpler graphics representation, in order not to slow down performance – e.g., the number of faces to represent a cylinder should be small if there are 10000s of cylinders drawn. Even computation performance can be slowed down, if visualization takes lots of CPU power. However, visualization is performed in a separate thread, which usually does not influence the computation exhaustively.</p>
 <p>Details on visualization settings and its substructures are provided in <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-visualizationsettingsmain"><span class="std std-ref">Visualization settings</span></a>. These settings may also be edited by pressing ‘V’ in the active render window (does not work, if there is no active render loop using, e.g., <code class="docutils literal notranslate"><span class="pre">SC.renderer.DoIdleTasks()</span></code> ).
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">dialogs</span> <span class="pre">vis</span></code> opens the same dialog with no model and no renderer, which is the way
@@ -519,8 +697,8 @@ next hit, and the drop-down beside it lists the hits so that one can be picked.<
 <p><code class="docutils literal notranslate"><span class="pre">python/Notebooks/snippets/visualization.ipynb</span></code></p>
 </div>
 </section>
-<section id="execute-command-and-help">
-<span id="sec-overview-basics-commandandhelp"></span><h3>Execute command and help<a class="headerlink" href="#execute-command-and-help" title="Link to this heading"></a></h3>
+<section id="sec-overview-basics-commandandhelp">
+<span id="execute-command-and-help"></span><h3>Execute command and help<a class="headerlink" href="#sec-overview-basics-commandandhelp" title="Link to this heading"></a></h3>
 <p>In addition to the Visualization settings dialog, a simple help window opens upon pressing key ‘H’.
 It is also possible to execute single Python commands during simulation by pressing ‘X’, which opens a dialog, saying ‘Exudyn Command Window’.
 Note that the dialog may appear behind the visualization window!
@@ -580,11 +758,11 @@ As a rule of thumb, all variables that are not stored inside the solvers structu
 Specifically, <code class="docutils literal notranslate"><span class="pre">newton</span></code> and <code class="docutils literal notranslate"><span class="pre">discontinuous</span></code> settings cannot be changed on the fly as they are copied internally.</p>
 </section>
 </section>
-<section id="the-model-view">
-<span id="sec-graphics-modelview"></span><h2>The model view<a class="headerlink" href="#the-model-view" title="Link to this heading"></a></h2>
+<section id="sec-graphics-modelview">
+<span id="the-model-view"></span><h2>The model view<a class="headerlink" href="#sec-graphics-modelview" title="Link to this heading"></a></h2>
 <p>What the camera looks at, how a view is kept, and how it can be made to follow the model.</p>
-<section id="render-state">
-<span id="sec-renderstate"></span><h3>Render state<a class="headerlink" href="#render-state" title="Link to this heading"></a></h3>
+<section id="sec-renderstate">
+<span id="render-state"></span><h3>Render state<a class="headerlink" href="#sec-renderstate" title="Link to this heading"></a></h3>
 <p>The system container function <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetState()</span></code> returns a dictionary with current information on the renderer.
 This information is updated whenever the renderer performs redrawing or when according changes in the renderer are performed.</p>
 <p>After <code class="docutils literal notranslate"><span class="pre">SC.renderer.Start()</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetState()</span></code> returns a dictionary such as this one - here of a renderer that
@@ -592,7 +770,7 @@ opened no window:</p>
 <!-- GENERATED by tools/generators/notebookEmitter.py from python/Notebooks/snippets/visualization.ipynb - do not edit -->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
 <span class="n">renderState</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">GetState</span><span class="p">()</span>
-<span class="k">for</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="n">renderState</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="n">renderState</span><span class="o">.</span><span class="nf">items</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s1">'='</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -649,8 +827,72 @@ containing a modified dictionary:</p>
 </ul>
 <p><span class="math notranslate nohighlight">\(^*\)</span>Note that values with an asterisk are only available if the renderer has already been started using <code class="docutils literal notranslate"><span class="pre">SC.renderer.Start()</span></code>.</p>
 </section>
-<section id="storing-the-model-view">
-<span id="sec-overview-basics-storingmodelview"></span><h3>Storing the model view<a class="headerlink" href="#storing-the-model-view" title="Link to this heading"></a></h3>
+<section id="sec-renderer-modelsize">
+<span id="tiny-and-huge-models"></span><h3>Tiny and huge models<a class="headerlink" href="#sec-renderer-modelsize" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> and the automatic near and far planes follow the size of the scene, so that a model of a few millimeters is
+shown as one of a few meters. Two settings are lengths, against scenes without size - points drawn in pixels, texts:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.minSceneSize</span></code> (default 0.01): a scene is not smaller than this; for a model of less
+than about 1 cm, set it to about a tenth of the model size;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.boundingBoxZoomAllOffset</span></code> (default 0.001): the margin of <code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> around the scene;
+usually <code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllFactor</span></code> (default 1.2, relative) decides; for a model of less than about 1 cm, set it to
+about a hundredth of the model size.</p></li>
+</ul>
+<p>For huge models nothing needs to be set; for very large or very small node or connector sizes, see
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.nodes.defaultSize</span></code> and <code class="docutils literal notranslate"><span class="pre">connectors.defaultSize</span></code>.</p>
+</section>
+<section id="sec-renderer-modelcameracentric">
+<span id="model-centric-and-camera-centric-view"></span><h3>Model-centric and camera-centric view<a class="headerlink" href="#sec-renderer-modelcameracentric" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.modelCentricView</span></code> (per view: <code class="docutils literal notranslate"><span class="pre">view1</span></code>, …) chooses what moves when the view
+changes - the model in front of a fixed camera, or a camera inside the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>model-centric view (<code class="docutils literal notranslate"><span class="pre">modelCentricView</span> <span class="pre">=</span> <span class="pre">True</span></code>, default)</p></th>
+<th class="head"><p>camera-centric view (<code class="docutils literal notranslate"><span class="pre">modelCentricView</span> <span class="pre">=</span> <span class="pre">False</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>what moves</p></td>
+<td><p>the model: <code class="docutils literal notranslate"><span class="pre">modelRotation</span></code> and <code class="docutils literal notranslate"><span class="pre">centerPoint</span></code> of the render state, changed by the mouse, the keys and <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code>, rotate and shift the model in front of the camera</p></td>
+<td><p>the camera: it sits at <code class="docutils literal notranslate"><span class="pre">camera.cameraPosition</span></code> (model coordinates) and is turned by <code class="docutils literal notranslate"><span class="pre">modelRotation</span></code>; the model stays where it is</p></td>
+</tr>
+<tr class="row-odd"><td><p>what is visible</p></td>
+<td><p>the whole scene: the camera stays far enough away, the near and far planes lie <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">maxSceneSize</span> <span class="pre">*</span> <span class="pre">zMaxSceneFactor</span></code> in front of and behind the focal plane</p></td>
+<td><p>what lies in front of the camera: the near plane is at the smallest distance to the eye, 0.1 or <code class="docutils literal notranslate"><span class="pre">0.001*maxSceneSize</span></code> if that is smaller</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perspective</span></code> &gt; 0</p></td>
+<td><p>the eye is <code class="docutils literal notranslate"><span class="pre">zoom/perspective</span></code> in front of the focal plane; the zoom moves the eye, the angle of view stays (<code class="docutils literal notranslate"><span class="pre">tan</span></code> of half the angle = <code class="docutils literal notranslate"><span class="pre">perspective</span></code>)</p></td>
+<td><p>the eye is the camera; the zoom acts as the zoom of a lens (<code class="docutils literal notranslate"><span class="pre">tan</span></code> of half the angle = <code class="docutils literal notranslate"><span class="pre">perspective*zoom/(0.5*maxSceneSize)</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code></p></td>
+<td><p>centers the scene and sets the zoom</p></td>
+<td><p>also puts the camera, in a perspective view, in front of the center of the scene, at the distance at which it shows the whole scene</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trackMarker</span></code></p></td>
+<td><p>the scene follows the marker</p></td>
+<td><p>the camera follows the marker: <code class="docutils literal notranslate"><span class="pre">cameraPosition</span></code> is relative to its tracked position, in model coordinates</p></td>
+</tr>
+</tbody>
+</table>
+<p>The camera-centric view is the view of a driver or of a camera inside a model - a vehicle, a robot cell, a building -,
+mostly with perspective; for everything else the model-centric view is the simpler one. <code class="docutils literal notranslate"><span class="pre">nearFarPlaneOffset</span></code> overrides
+the computed near and far planes in both views, its third value 1 switching them on. With <code class="docutils literal notranslate"><span class="pre">trackMarkerOrientation</span></code>
+set, the view also turns with the marker, in both views. The raytracer uses the same projection as OpenGL, and
+the shadows stay correct where the camera-centric view clips them at the near or far plane.</p>
+<p>A camera that moves with a vehicle (marker <code class="docutils literal notranslate"><span class="pre">mVehicle</span></code>), 2 behind and 0.5 above it; where it looks is turned by the
+mouse or set by <code class="docutils literal notranslate"><span class="pre">SC.renderer.SetModelView(rotationVector=...)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">camera</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">camera</span>
+<span class="n">camera</span><span class="o">.</span><span class="n">modelCentricView</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">camera</span><span class="o">.</span><span class="n">perspective</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">camera</span><span class="o">.</span><span class="n">trackMarker</span> <span class="o">=</span> <span class="n">mVehicle</span>
+<span class="n">camera</span><span class="o">.</span><span class="n">cameraPosition</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span>   <span class="c1">#relative to the marker, in model coordinates</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">autoFitScene</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1">#ZoomAll at the start would set cameraPosition</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-overview-basics-storingmodelview">
+<span id="storing-the-model-view"></span><h3>Storing the model view<a class="headerlink" href="#sec-overview-basics-storingmodelview" title="Link to this heading"></a></h3>
 <p>The <strong>simplest way to store the model view</strong> is to <strong>press CTRL-F3</strong> when the renderer is running, to get the code for setting the model view printed to the console, e.g.,
 (on macOS, CTRL+F3 is a shortcut of the system, <em>Move focus to the Dock</em>, and does not reach the renderer; use the
 button <strong>store model view</strong> of the visualization settings dialog, key <code class="docutils literal notranslate"><span class="pre">V</span></code>, or switch the shortcut off in the system
@@ -693,7 +935,7 @@ A simple way is to reload the stored render state (model view) after simulating 
 </div>
 <hr class="docutils" />
 <p>Whenever <code class="docutils literal notranslate"><span class="pre">SC.renderer.Start()</span></code> is called, the renderState is reset (because it is assumed that the model has been changed and the previous view is invalid). However, you always can store and restore the renderstate manually.
-Since version 1.10.98, the <code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> and <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code> also work without starting the renderer (using only the raytracer). However, note that <code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> and <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code> have to be called before the raytracer call RedrawAndGetImage(True) or after renderer.Start() using regular OpenGL.</p>
+<code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> and <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code> also set the view without a running renderer, for the raytracer, see <a class="reference internal" href="introductionAdvanced.html#sec-raytracer-usage"><span class="std std-ref">Using the raytracer</span></a>.</p>
 <p>If you wish to include all details of your view, like to rotation, you can obtain the current model view from the console after a simulation, e.g.,</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  In[1] : SC.renderer.GetState()
   Out[1]:
@@ -729,8 +971,8 @@ Now copy the output and set this with <code class="docutils literal notranslate"
 see also <a class="reference internal" href="#sec-renderstate"><span class="std std-ref">Render state</span></a>.</p>
 <hr class="docutils" />
 </section>
-<section id="camera-following-objects-and-interacting-with-model-view">
-<span id="sec-overview-advanced-camerafollowing"></span><h3>Camera following objects and interacting with model view<a class="headerlink" href="#camera-following-objects-and-interacting-with-model-view" title="Link to this heading"></a></h3>
+<section id="sec-overview-advanced-camerafollowing">
+<span id="camera-following-objects-and-interacting-with-model-view"></span><h3>Camera following objects and interacting with model view<a class="headerlink" href="#sec-overview-advanced-camerafollowing" title="Link to this heading"></a></h3>
 <p>For some models, it may be advantageous to track the translation and/or rotation of certain bodies, e.g., for cars, (wheeled) robots or bicycles.
 Since Exudyn 1.4.18 you can attach view to a marker, using the visualization setting</p>
 <!-- GENERATED by tools/generators/notebookEmitter.py from python/Notebooks/snippets/visualization.ipynb - do not edit -->
@@ -749,11 +991,11 @@ As this needs to be done during redraw of every frame, it is conveniently done i
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#mbs.variables['nTrackNode'] contains node number</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">UFgraphics</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">objectNum</span><span class="p">):</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'nTrackNode'</span><span class="p">]</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Position</span><span class="p">,</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">,</span>
                           <span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Visualization</span><span class="p">)</span>
     <span class="n">rs</span><span class="o">=</span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">GetState</span><span class="p">()</span> <span class="c1">#get current render state</span>
     <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rs</span><span class="p">[</span><span class="s1">'modelRotation'</span><span class="p">])</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">p</span> <span class="c1">#transform point into model view coordinates</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">p</span> <span class="c1">#transform point into model view coordinates</span>
     <span class="n">rs</span><span class="p">[</span><span class="s1">'centerPoint'</span><span class="p">]</span><span class="o">=</span><span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span>
     <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">SetState</span><span class="p">(</span><span class="n">rs</span><span class="p">)</span>  <span class="c1">#modify render state</span>
     <span class="k">return</span> <span class="p">[]</span>
@@ -770,11 +1012,11 @@ As this needs to be done during redraw of every frame, it is conveniently done i
 <p>NOTE that this approach is slower and it may lead to a (usually silient) crash after closing the renderer, as the renderer thread is somehow coupled to Python which is prohibited from Python side.</p>
 </section>
 </section>
-<section id="images-animations-and-the-solution-viewer">
-<span id="sec-graphics-imagesanimations"></span><h2>Images, animations and the solution viewer<a class="headerlink" href="#images-animations-and-the-solution-viewer" title="Link to this heading"></a></h2>
+<section id="sec-graphics-imagesanimations">
+<span id="images-animations-and-the-solution-viewer"></span><h2>Images, animations and the solution viewer<a class="headerlink" href="#sec-graphics-imagesanimations" title="Link to this heading"></a></h2>
 <p>Looking at a solution after it was computed, and taking pictures of it.</p>
-<section id="solution-viewer">
-<span id="sec-overview-basics-solutionviewer"></span><h3>Solution viewer<a class="headerlink" href="#solution-viewer" title="Link to this heading"></a></h3>
+<section id="sec-overview-basics-solutionviewer">
+<span id="solution-viewer"></span><h3>Solution viewer<a class="headerlink" href="#sec-overview-basics-solutionviewer" title="Link to this heading"></a></h3>
 <p>Exudyn offers a convenient WYSIWYS – ‘What you See is What you Simulate’ interface, showing you the computation results during simulation in the render window.
 If you are running large models, it may be more convenient to watch results after simulation has been finished.
 For this, you can use</p>
@@ -798,8 +1040,8 @@ For this, you can use</p>
 <li><p>In the ‘Static’ mode, drag the slider ‘Solution steps’ to view the solution steps</p></li>
 <li><p>In the ‘Continuous run’ mode, the player runs in an infinite loop</p></li>
 <li><p>In the ‘One cycle’ mode, the player runs from the current position to the end; this is perfectly suited to record series of images for <strong>creating animations</strong>, see <a class="reference internal" href="#sec-overview-basics-animations"><span class="std std-ref">Storing images and generating animations</span></a> and works together with the visualization settings dialog.</p></li>
-<li><p>In the ‘Record animation’ mode, the player records frames that are shown in the render window; before pressing on ‘Record animation’, press ‘Stop’ and switch to ‘One cycle’. Then put the solution steps slider to the first frame and press ‘Record animation’, which stores images in the current subfolder ‘images’ as ‘frame00001.png’ with increasing number, using PNG by default. The number is increased and can only be reset after new start of SolutionViewer.</p></li>
-<li><p>The button ‘Make mp4’ allows to directly generate animation files, see next section.</p></li>
+<li><p>With ‘Record frames’, the player records the frames shown in the render window; before pressing ‘Record frames’, press ‘Stop’ and switch to ‘One cycle’. Then put the solution steps slider to the first frame and press ‘Record frames’, which stores the images at <code class="docutils literal notranslate"><span class="pre">exportImages.saveImageFileName</span></code> (default <code class="docutils literal notranslate"><span class="pre">images/frame</span></code>, in <code class="docutils literal notranslate"><span class="pre">exudyn.config.outputDirectory</span></code> if that is set) as ‘frame00000.png’ with increasing number, using PNG by default. The number is increased and can only be reset after new start of SolutionViewer.</p></li>
+<li><p>The button ‘Make mp4’ opens the dialog that converts the recorded images into a video, with the directory and the file pattern of the images that ‘Record frames’ writes (<code class="docutils literal notranslate"><span class="pre">exudyn.interactive.ExportedImagesLocation</span></code>); see next section.</p></li>
 <li><p>The sliders follow the width of the window. <code class="docutils literal notranslate"><span class="pre">SolutionViewer(...,</span> <span class="pre">windowSize=[width,</span> <span class="pre">height])</span></code> gives
 the window a size; otherwise it opens at the size stored for it in <code class="docutils literal notranslate"><span class="pre">~/.exudyn/config.json</span></code> - by
 <strong>store positions</strong> of the settings dialog, or when it closes while
@@ -834,8 +1076,8 @@ total columns to be imported = 9 , array size of file = 10
 </div>
 <p>An example for the <code class="docutils literal notranslate"><span class="pre">SolutionViewer</span></code> is integrated into the <code class="docutils literal notranslate"><span class="pre">Examples/</span></code> directory, see <code class="docutils literal notranslate"><span class="pre">solutionViewerTest.py</span></code>.</p>
 </section>
-<section id="storing-images-and-generating-animations">
-<span id="sec-overview-basics-animations"></span><h3>Storing images and generating animations<a class="headerlink" href="#storing-images-and-generating-animations" title="Link to this heading"></a></h3>
+<section id="sec-overview-basics-animations">
+<span id="storing-images-and-generating-animations"></span><h3>Storing images and generating animations<a class="headerlink" href="#sec-overview-basics-animations" title="Link to this heading"></a></h3>
 <p>In many dynamics simulations, it is very helpful to create animations in order to better understand the motion of bodies. Specifically, the animation can be used to visualize the model much slower or faster than the model is computed.</p>
 <p>Images can be stored conveniently either in the way shown below for series of images, or using the SolutionViewer, <a class="reference internal" href="#sec-overview-basics-solutionviewer"><span class="std std-ref">Solution viewer</span></a>.
 For single images, you can use</p>
@@ -846,9 +1088,8 @@ For single images, you can use</p>
 If the renderer is active, you directly get a snapshot of the current view.</p>
 <section id="software-rendering">
 <h4>Software rendering<a class="headerlink" href="#software-rendering" title="Link to this heading"></a></h4>
-<p>Setting the flag <code class="docutils literal notranslate"><span class="pre">useRaytracer=True</span></code> in <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>, the software raytracer will be used – see <a class="reference internal" href="introductionAdvanced.html#sec-overview-basics-raytracing"><span class="std std-ref">Raytracing</span></a> for more details.
-If the renderer has not yet been started, you ONLY can use the raytracer for image retrieval, however, you should use <code class="docutils literal notranslate"><span class="pre">renderer.ZoomAll</span></code> and <code class="docutils literal notranslate"><span class="pre">renderer.SetModelView</span></code> to adjust the view previously.
-However, the pure raytracer capability allows to retrieve images without opening the render window, which may be annoying in automated image retrieval or on HPC environments where openGL may not be available.</p>
+<p>Setting the flag <code class="docutils literal notranslate"><span class="pre">useRaytracer=True</span></code> in <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>, the software raytracer will be used; without a started renderer it is the only way to get an image, and the view is set before with <code class="docutils literal notranslate"><span class="pre">ZoomAll</span></code> or <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code> - see <a class="reference internal" href="introductionAdvanced.html#sec-raytracer-usage"><span class="std std-ref">Using the raytracer</span></a>.
+It retrieves images without opening the render window, as wanted in automated image retrieval or on HPC environments where OpenGL may not be available.</p>
 <p>Retrieved images can be conveniently used with <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code> for further manipulation or storing, also see examples:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
@@ -894,14 +1135,16 @@ take the encoder of macOS, <code class="docutils literal notranslate"><span clas
 </ul>
 <p>The images are written to <code class="docutils literal notranslate"><span class="pre">exportImages.saveImageFileName</span></code> (default <code class="docutils literal notranslate"><span class="pre">images/frame</span></code>), relative to the current
 directory of Python - in a terminal the directory the script was started from - or to
-<code class="docutils literal notranslate"><span class="pre">exudyn.config.outputDirectory</span></code> if that is set.
+<code class="docutils literal notranslate"><span class="pre">exudyn.config.outputDirectory</span></code> if that is set; <code class="docutils literal notranslate"><span class="pre">ExportedImagesLocation(SC.visualizationSettings)</span></code> gives that
+directory and the file pattern. <code class="docutils literal notranslate"><span class="pre">ConvertImages2Video</span></code> returns the path of the video and raises an error if the
+first image is not found or ffmpeg fails, which the dialog shows.
 See the <a class="reference internal" href="#sec-graphicsvisualization"><span class="std std-ref">GUI chapter</span></a> for the visualization settings that
 control image export.</p>
 </section>
 </section>
 </section>
-<section id="how-to-add-graphics">
-<span id="sec-graphics-addgraphics"></span><h2>How to add graphics<a class="headerlink" href="#how-to-add-graphics" title="Link to this heading"></a></h2>
+<section id="sec-graphics-addgraphics">
+<span id="how-to-add-graphics"></span><h2>How to add graphics<a class="headerlink" href="#sec-graphics-addgraphics" title="Link to this heading"></a></h2>
 <p>Drawing geometry of your own. The dictionary format the drawing functions take is described in <a class="reference internal" href="introductionAdvanced.html#sec-graphicsdata"><span class="std std-ref">GraphicsData</span></a>.</p>
 <section id="graphics-user-functions-via-python">
 <h3>Graphics user functions via Python<a class="headerlink" href="#graphics-user-functions-via-python" title="Link to this heading"></a></h3>
@@ -913,8 +1156,8 @@ control image export.</p>
 </ul>
 <p>Note that all kinds of <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction</span></code>s need to be called from the main (=computation) process as Python functions may not be called from separate threads (GIL). Therefore, the computation thread is interrupted to execute the <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction</span></code> between two time steps, such that the graphics Python user function can be executed. There is a timeout variable for this interruption of the computation with a warning if scenes get too complicated.</p>
 </section>
-<section id="color-rgba-and-alpha-transparency">
-<span id="sec-overview-basics-colorrgba"></span><h3>Color, RGBA and alpha-transparency<a class="headerlink" href="#color-rgba-and-alpha-transparency" title="Link to this heading"></a></h3>
+<section id="sec-overview-basics-colorrgba">
+<span id="color-rgba-and-alpha-transparency"></span><h3>Color, RGBA and alpha-transparency<a class="headerlink" href="#sec-overview-basics-colorrgba" title="Link to this heading"></a></h3>
 <p>Many functions and objects include color information. In order to allow alpha-transparency, all colors contain a list of 4 RGBA values, all values being in the range [0..1]:</p>
 <ul class="simple">
 <li><p>red (R) channel</p></li>
@@ -926,8 +1169,8 @@ control image export.</p>
 Color predefinitions are found in <code class="docutils literal notranslate"><span class="pre">graphics.py</span></code>, e.g., using <code class="docutils literal notranslate"><span class="pre">graphics.color.red</span></code> or <code class="docutils literal notranslate"><span class="pre">graphics.color.steelblue</span></code> as well a list of 16 colors <code class="docutils literal notranslate"><span class="pre">graphics.colorList</span></code>, which is convenient to be used in a loop creating objects.
 The names <code class="docutils literal notranslate"><span class="pre">color4red</span></code>, <code class="docutils literal notranslate"><span class="pre">color4steelblue</span></code>, …, <code class="docutils literal notranslate"><span class="pre">color4list</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.graphicsDataUtilities</span></code> are deprecated; they are the same values.</p>
 </section>
-<section id="character-encoding-utf-8">
-<span id="sec-utf8"></span><h3>Character encoding: UTF-8<a class="headerlink" href="#character-encoding-utf-8" title="Link to this heading"></a></h3>
+<section id="sec-utf8">
+<span id="character-encoding-utf-8"></span><h3>Character encoding: UTF-8<a class="headerlink" href="#sec-utf8" title="Link to this heading"></a></h3>
 <p>Character encoding is a major issue in computer systems, as different languages need a huge amount of different characters,
 see the amusing blog of Joel Spolsky:
 <a class="reference external" href="https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/">The Absolute Minimum Every Software Developer Absolutely, Positively Must Know About Unicode …</a>

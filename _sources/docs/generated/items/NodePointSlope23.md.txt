@@ -12,7 +12,7 @@ A 3D point/slope vector node for spatial, shear and cross-section deformable ANC
 
 - Provides: `Position`, `Orientation`, `PointSlope23`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfbeam), [](#sec-item-objectbeamgeometricallyexact)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfbeam)
 
 ## Parameters
 
@@ -38,9 +38,9 @@ The parameters of `VNodePointSlope23`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors.
+Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (green and blue, the y- and z-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.
 
-Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes).
+Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes), [`nodes.basisSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`general.axesTiling`](#sec-vsettingsgeneral), [`nodes.showBasis`](#sec-vsettingsnodes).
 
 ## Output variables
 
@@ -101,11 +101,16 @@ All nine coordinates are global (absolute nodal coordinates). The node is used b
 
 ### Rotation
 
-`MarkerNodeRigid` and the output variables of the rotation take the orthonormal frame of the slopes:
-$\rv_z$ normalized is its $z$-axis, $\rv_y$ orthogonalized against it and normalized its $y$-axis, and the
-$x$-axis is their cross product. The angular velocity $\tomega$ and the rotation Jacobian
-$\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so joints and torques act
-consistently with it (#2763).
+`MarkerNodeRigid` and the output variables of the rotation take the frame of the slopes $\av = \rv_y$,
+$\bv = \rv_z$, the symmetric basis of the
+two slopes: with the unit slopes $\hat\av$, $\hat\bv$, the two in-plane axes are
+$(\hat\uv \pm \hat\vv)/\sqrt 2$ with $\hat\uv$, $\hat\vv$ the normalized sum and difference of $\hat\av$ and $\hat\bv$ - at
+45 degrees to their bisector, the first as close to $\hat\av$ as the second to $\hat\bv$ -, and the third axis is their
+cross product. The frame is symmetric in the two slopes, independent of their lengths, and the rotation of the polar
+decomposition of $[\hat\av, \hat\bv]$.
+Its first two axes are the $y$- and $z$-axis, the third the $x$-axis. The angular velocity $\tomega$ and the
+rotation Jacobian $\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so joints
+and torques act consistently with it.
 
 ### Action on the equations of motion
 
@@ -143,4 +148,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(n1, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`rightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rightAngleFrame.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamJacobianTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`beamDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py) (TM), [`beamSectionOutputDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionOutputDrawingTest.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py) (TM), ...

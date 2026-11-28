@@ -27,7 +27,7 @@ sensor = mbs.AddSensor(SensorBody(bodyNumber=rigid, storeInternal=True,
 The enumeration type  OutputVariableType is used for selecting output values, e.g., for GetObjectOutput(...) or for selecting variables for contour plot.
 
 Available output variables and the interpreation of the output variable can be found at the object definitions.
-The OutputVariableType does not provide information about the size of the output variable, which can be either scalar or a list (vector). For vector output quantities, the contour plot option offers an additional parameter for selection of the component of the OutputVariableType. The components are usually out of \{0,1,2\}, representing \{x,y,z\} components (e.g., of displacements, velocities, ...), or \{0,1,2,3,4,5\} representing \{xx,yy,zz,yz,xz,xy\} components (e.g., of strain or stress). In order to compute a norm, chose component=-1, which will result in the quadratic norm for other vectors and to a norm specified for stresses (if no norm is defined for an outputVariable, it does not compute anything)
+The OutputVariableType does not provide information about the size of the output variable, which can be either scalar or a list (vector). For vector output quantities, the contour plot option offers an additional parameter for selection of the component of the OutputVariableType. The components are usually out of \{0,1,2\}, representing \{x,y,z\} components (e.g., of displacements, velocities, ...), or \{0,1,2,3,4,5\} representing \{xx,yy,zz,yz,xz,xy\} components (e.g., of strain or stress). In order to compute a norm, chose component=-1, which will result in the quadratic norm for other vectors and to a norm specified for stresses (if no norm is defined for an outputVariable, it does not compute anything) The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **OutputVariableType** has the following **functions and structures**:
@@ -59,14 +59,23 @@ The class **OutputVariableType** has the following **functions and structures**:
 - **`ForceLocal`**: measure local force, e.g., in joint or beam (resultant force)
 - **`Torque`**: measure torque, e.g., in joint or beam (resultant couple/moment)
 - **`TorqueLocal`**: measure local torque, e.g., in joint or beam (resultant couple/moment)
+- **`Strain`**: measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates
+- **`Stress`**: measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress
 - **`StrainLocal`**: measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain
 - **`StressLocal`**: measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress
+- **`StrainPlasticLocal`**: measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain
+- **`Temperature`**: measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node
+- **`HistoryLocal`**: measure the history variables of a material law, e.g., those of MaterialSolidUser at the integration points of a solid finite element, at a local position or a mesh node; the component chooses one of them
 - **`CurvatureLocal`**: measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame
 - **`ConstraintEquation`**: evaluates constraint equation (=current deviation or drift of constraint equation)
 - **`KineticEnergy`**: measure kinetic energy of a body, position independent
 - **`PotentialEnergy`**: measure potential (=elastic) energy of a body or connector, position independent
 - **`HomogeneousTransformation`**: measure the homogeneous transformation of a node, body point or marker: its rotation matrix A and position p as the 4x4 matrix [A p; 0 1]; the Get...Output functions return it as exu.HT, a sensor stores its 16 components row by row; every item with Position and RotationMatrix provides it
 - **`HomogeneousTransformationLocal`**: measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation
+- **`UserType0`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType1`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType2`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType3`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 
 
 (sec-inspecttype)=
@@ -89,7 +98,7 @@ The class **InspectType** has the following **functions and structures**:
 (sec-computeitemtype)=
 ## ComputeItemType
 
-The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node).
+The enumeration type ComputeItemType selects what mbs.ComputeItem(itemIndex, what, ...) computes for an item at the current state of the system; matrices and vectors refer to the coordinates of the item (its local-to-global ODE2 coordinates, mbs.systemData.GetObjectLTGODE2, or the coordinates of the node); for a marker, those of its objects or nodes, for MarkerSuperElementPosition and MarkerSuperElementRigid on a superelement whose mesh nodes are nodes those of its reference frame and mesh nodes.
 
 
 The class **ComputeItemType** has the following **functions and structures**:
@@ -100,13 +109,15 @@ The class **ComputeItemType** has the following **functions and structures**:
 - **`MassWeightedPositionJacobian`**: the integral of the density times the position Jacobian over a body, as the mass-proportional load uses it
 - **`ODE2LHS`**: the left-hand side of the second order equations of an object - a body, or the forces of a connector projected on its markers -, with the sign of ComputeODE2LHS
 - **`MassMatrix`**: the mass matrix of a body
-- **`AlgebraicEquations`**: the algebraic equations of a constraint, or of a body with algebraic equations
+- **`AlgebraicEquations`**: the algebraic equations of a constraint, of a body or of a node with algebraic equations (Euler parameters), at position level
 - **`ConstraintJacobian`**: the Jacobian of the algebraic equations by the ODE2 coordinates (by the velocities for a constraint at velocity level)
 - **`ReactionForces`**: the reaction forces C_q^T lambda of a constraint, with the current Lagrange multipliers
 - **`Kinematics`**: the marker data of a marker, without Jacobians, as a dict: position, velocity, rotationMatrix and angularVelocityLocal where the marker has an orientation, value and value_t for a coordinate marker
 - **`CoordinateJacobian`**: the Jacobian of a coordinate marker by the coordinates it acts on
 - **`JacobianODE2`**: the analytic Jacobian d(ODE2LHS)/dq of a body or connector, where it has one - the one the solver uses; for the others, NumericalJacobian of ODE2LHS
 - **`JacobianODE2_t`**: the analytic Jacobian d(ODE2LHS)/dq_t of a body or connector, where it has one
+- **`AlgebraicEquations_t`**: the algebraic equations at velocity level, as with useIndex2Constraints: the time derivative of a position-level constraint, the equations of a velocity-level constraint; of a constraint, a body or a node with algebraic equations
+- **`ConstraintDrift`**: the drift of the position-level constraints: AlgebraicEquations, zero for the equations of a velocity-level constraint (rolling disc, velocityLevel=True), as the solver checks it with checkConstraintDrift
 
 
 (sec-configurationtype)=
@@ -145,7 +156,7 @@ The class **ItemType** has the following **functions and structures**:
 (sec-nodetype)=
 ## NodeType
 
-The enumeration type  NodeType is used for defining node types for 3D rigid bodies.
+The enumeration type  NodeType is used for defining node types for 3D rigid bodies. The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **NodeType** has the following **functions and structures**:
@@ -169,12 +180,16 @@ The class **NodeType** has the following **functions and structures**:
 - **`PointSlope1`**: node with 1 slope vector
 - **`PointSlope12`**: node with 2 slope vectors in x and y direction
 - **`PointSlope23`**: node with 2 slope vectors in y and z direction
+- **`UserType0`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType1`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType2`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType3`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 
 
 (sec-markertype)=
 ## MarkerType
 
-The enumeration type MarkerType lists the properties of a marker as bits; a connector or load requests a combination of them (GetRequestedMarkerType), which the marker type must contain.
+The enumeration type MarkerType lists the properties of a marker as bits; a connector or load requests a combination of them (GetRequestedMarkerType), which the marker type must contain. The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **MarkerType** has the following **functions and structures**:
@@ -202,6 +217,12 @@ The class **MarkerType** has the following **functions and structures**:
 - **`HasPostNewton`**: the PostNewton function has to be called
 - **`Beam2DShape`**: access to 2D beam shape
 - **`Beam3DShape`**: access to 3D beam shape
+- **`Curve`**: a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)
+- **`Surface`**: a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)
+- **`UserType0`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType1`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType2`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+- **`UserType3`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 
 
 (sec-jointtype)=
@@ -262,19 +283,25 @@ The class **DynamicSolverType** has the following **functions and structures**:
 - **`ODE23`**: an explicit Runge Kutta method with automatic step size selection with 3rd order of accuracy and 2nd order error estimation, see Bogacki and Shampine, 1989; also known as ODE23 in MATLAB
 - **`DOPRI5`**: an explicit Runge Kutta method with automatic step size selection with 5th order of accuracy and 4th order error estimation, see  Dormand and Prince, 'A Family of Embedded Runge-Kutta Formulae.', J. Comp. Appl. Math. 6, 1980
 - **`DVERK6`**: [NOT IMPLEMENTED YET] an explicit Runge Kutta solver of 6th order with 5th order error estimation; includes adaptive step selection
-- **`VelocityVerlet`**: [TEST phase] a special explicit time integration scheme, the 'velocity Verlet' method (similar to leap frog method), with second order accuracy for conservative second order differential equations, often used for particle dynamics and contact; implementation uses Explicit Euler for ODE1 equations
+- **`VelocityVerlet`**: a special explicit time integration scheme, the 'velocity Verlet' method (similar to leap frog method), with second order accuracy for conservative second order differential equations and first order if forces depend on velocities (damping, gyroscopic terms), often used for particle dynamics and contact; implementation uses Explicit Euler for ODE1 equations
+- **`TrapezoidalGGL`**: an implicit solver for index 3 problems: the trapezoidal rule with the constraints and the velocity constraints at the end of the step, the positions moved onto the constraints by a second multiplier (GGL stabilization); order 2, without numerical damping; automatic step size by the error of the embedded trapezoidal solution
+- **`LobattoIIIA4`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIA with three stages (start, middle, end of the step), the constraints and the velocity constraints at the end of the step; order 4 in positions and velocities, without numerical damping; automatic step size by an error estimate of the order of the method
+- **`LobattoIIIC4GGL`**: an implicit Runge-Kutta solver for index 3 problems: Lobatto IIIC with three implicit stages, the constraints and velocity constraints at each stage with the GGL stabilization; order 4 in positions and velocities, L-stable (damps fast modes); automatic step size as LobattoIIIA4
+- **`Radau3`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; order 3, L-stable; automatic step size as LobattoIIIA4
+- **`Radau5`**: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4
 
 
 (sec-crosssectiontype)=
 ## CrossSectionType
 
-The enumeration type  CrossSectionType is used for defining beam cross section types.
+The enumeration type  CrossSectionType is used for defining beam cross section types. The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **CrossSectionType** has the following **functions and structures**:
 
 - **`Polygon`**: cross section profile defined by polygon
 - **`Circular`**: cross section is circle or elliptic
+- **`Tube`**: cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius
 
 
 (sec-keycode)=
@@ -308,7 +335,7 @@ The class **KeyCode** has the following **functions and structures**:
 (sec-linearsolvertype)=
 ## LinearSolverType
 
-The enumeration type  LinearSolverType is used for selecting linear solver types, which are dense or sparse solvers.
+The enumeration type  LinearSolverType is used for selecting linear solver types, which are dense or sparse solvers. The values are bits; | and & combine them into an int, as in C++.
 
 
 The class **LinearSolverType** has the following **functions and structures**:
@@ -318,6 +345,34 @@ The class **LinearSolverType** has the following **functions and structures**:
 - **`EigenSparse`**: use sparse matrices and according solvers; additional overhead for very small multibody systems; specifically, memory allocation is performed during a factorization process
 - **`EigenSparseSymmetric`**: use sparse matrices and according solvers; NOTE: this is the symmetric mode, which assumes symmetric system matrices; this is EXPERIMENTAL and should only be used of user knows that the system matrices are (nearly) symmetric; does not work with scaled GeneralizedAlpha matrices; does not work with constraints, as it must be symmetric positive definite
 - **`EigenDense`**: use Eigen's LU factorization with partial pivoting (faster than EXUdense) or full pivot (if linearSolver.ignoreSingularJacobian=True; is much slower, but can resolve overdetermined and underdetermined problems!); NOTE: in the default partial pivoting mode a singular matrix is NOT detected - Eigen provides no invertibility check there - so the solver continues with an undefined result instead of reporting a singular jacobian; use EXUdense or EigenSparse if that must be reported, or full pivot (ignoreSingularJacobian=True), which resolves the singular system by least squares on purpose
+- **`PardisoMKL`**: use sparse matrices as EigenSparse, factorized and solved by Intel MKL PARDISO, which the user installs into the Python environment (pip install mkl, or conda install mkl; x86-64 only) and which Exudyn loads at run time; faster than EigenSparse for frequent factorizations of large systems (full Newton, contact), slower in the back-substitution; the residual is checked after the first factorization of a pattern and periodically, and a failure falls back to SparseLU with a warning; exudyn.special.solver.PardisoInfo() tells whether MKL is found, and exudyn.special.solver holds the settings; EXPERIMENTAL
+
+
+(sec-textureinterpretation)=
+## TextureInterpretation
+
+The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it; the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey.
+
+
+The class **TextureInterpretation** has the following **functions and structures**:
+
+- **`Grey`**: one channel, the brightness; multiplied with the color of the triangle it shades a colored surface
+- **`RGB`**: three channels, the color; opaque
+- **`RGBA`**: four channels, the color and A the opacity; transparent where A < 1, multiplied with the alpha of the triangle
+- **`RGBAMask`**: four channels, the color and A a mask: a pixel with A < 0.5 is not drawn, the others are opaque; for cut-out shapes without the sorting that transparency needs
+
+
+(sec-textureflags)=
+## TextureFlags
+
+The enumeration type TextureFlags lists the options of a texture, passed to SC.renderer.AddTexture; with none, a texture is filtered linearly, repeated outside the texture coordinates 0 to 1, and multiplied with the color of the triangle, as OpenGL does by default. The values are bits; | and & combine them into an int, as in C++.
+
+
+The class **TextureFlags** has the following **functions and structures**:
+
+- **`Nearest`**: the nearest pixel instead of linear interpolation; sharp pixels, e.g. for a checkerboard or a pixel image
+- **`Clamp`**: texture coordinates outside 0 to 1 take the color of the border instead of repeating the texture
+- **`Replace`**: the texture replaces the color of the triangle instead of being multiplied with it; the triangle color and the lighting are not applied
 
 
 (sec-contacttypeindex)=
@@ -332,3 +387,68 @@ The class **ContactTypeIndex** has the following **functions and structures**:
 - **`IndexANCFCable2D`**: ANCFCable2D contact items
 - **`IndexTrigsRigidBodyBased`**: triangles attached to rigid body (or rigid body marker)
 - **`IndexEndOfEnumList`**: signals end of list
+
+
+(sec-contactimpactmodel)=
+## ContactImpactModel
+
+The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well. In all models the linear contactDamping is added, if it is not zero.
+
+
+The class **ContactImpactModel** has the following **functions and structures**:
+
+- **`Linear`**: the linear model: the contact stiffness and only the linear contactDamping
+- **`HuntCrossley`**: the model of Hunt and Crossley: a damping proportional to the penetration, from the restitution coefficient and the impact velocity
+- **`GonthierCarvalhoMartins`**: the mixed model of Gonthier et al. and Carvalho and Martins, much more accurate for the coefficient of restitution in the full range (0, 1]
+
+
+(sec-journalbearingmodel)=
+## JournalBearingModel
+
+The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well.
+
+
+The class **JournalBearingModel** has the following **functions and structures**:
+
+- **`Short`**: the infinitely short bearing of Ocvirk, for a length/diameter ratio below about 0.5
+- **`Long`**: the infinitely long bearing of Sommerfeld, with the half-film (Guembel) condition
+
+
+(sec-contactprimitivetype)=
+## ContactPrimitiveType
+
+The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well.
+
+
+The class **ContactPrimitiveType** has the following **functions and structures**:
+
+- **`Sphere`**: a sphere of the radius
+- **`Capsule`**: a capsule: the radius and the length between the centers of its half spheres
+- **`Cylinder`**: a finite cylinder of the radius and the length
+- **`Cone`**: a truncated cone with the length, the radius at -length/2 and radius1 at +length/2
+
+
+(sec-distributedloadtype)=
+## DistributedLoadType
+
+The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well.
+
+
+The class **DistributedLoadType** has the following **functions and structures**:
+
+- **`Acceleration`**: a constant acceleration, the force density rho a; parameters = [ax, ay, az]
+- **`Centrifugal`**: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
+- **`UserFunction`**: the field of loadUserFunction
+
+
+(sec-markerrotationmode)=
+## MarkerRotationMode
+
+The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well.
+
+
+The class **MarkerRotationMode** has the following **functions and structures**:
+
+- **`Standard`**: deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face
+- **`Alternative`**: the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame
+- **`BestFit`**: the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM

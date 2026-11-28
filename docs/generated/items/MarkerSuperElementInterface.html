@@ -1,0 +1,382 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarkerSuperElementInterface &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="MarkerKinematicTreeRigid" href="MarkerKinematicTreeRigid.html" />
+    <link rel="prev" title="MarkerSuperElementRigid" href="MarkerSuperElementRigid.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="itemsIndex.html">Items reference manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nodeIndex.html">Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="markerIndex.html">Marker</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="markerGeneral.html">General info for all markers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyMass.html">MarkerBodyMass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyPosition.html">MarkerBodyPosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyRigid.html">MarkerBodyRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodePosition.html">MarkerNodePosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRigid.html">MarkerNodeRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinate.html">MarkerNodeCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinates.html">MarkerNodeCoordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeODE1Coordinate.html">MarkerNodeODE1Coordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRotationCoordinate.html">MarkerNodeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html">MarkerBodiesRelativeTranslationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MarkerSuperElementInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyBeamShape.html">MarkerBodyBeamShape</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
+          <li class="breadcrumb-item"><a href="markerIndex.html">Marker</a></li>
+      <li class="breadcrumb-item active">MarkerSuperElementInterface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/items/MarkerSuperElementInterface.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-markersuperelementinterface">
+<span id="markersuperelementinterface"></span><h1>MarkerSuperElementInterface<a class="headerlink" href="#sec-item-markersuperelementinterface" title="Link to this heading"></a></h1>
+<p>An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.</p>
+<section id="interface">
+<h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Provides: <code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Orientation</span></code>, <code class="docutils literal notranslate"><span class="pre">Coordinates</span></code></p></li>
+<li><p>Connectors, constraints and loads that can use it: <a class="reference internal" href="ObjectConnectorSpringDamper.html#sec-item-objectconnectorspringdamper"><span class="std std-ref">ObjectConnectorSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html#sec-item-objectconnectorcartesianspringdamper"><span class="std std-ref">ObjectConnectorCartesianSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html#sec-item-objectconnectorrigidbodyspringdamper"><span class="std std-ref">ObjectConnectorRigidBodySpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html#sec-item-objectconnectorinterfacespringdamper"><span class="std std-ref">ObjectConnectorInterfaceSpringDamper</span></a>, <a class="reference internal" href="ObjectJointInterface.html#sec-item-objectjointinterface"><span class="std std-ref">ObjectJointInterface</span></a>, <a class="reference internal" href="ObjectConnectorLinearSpringDamper.html#sec-item-objectconnectorlinearspringdamper"><span class="std std-ref">ObjectConnectorLinearSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html#sec-item-objectconnectortorsionalspringdamper"><span class="std std-ref">ObjectConnectorTorsionalSpringDamper</span></a>, <a class="reference internal" href="ObjectConnectorGravity.html#sec-item-objectconnectorgravity"><span class="std std-ref">ObjectConnectorGravity</span></a>, <a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html#sec-item-objectconnectorhydraulicactuatorsimple"><span class="std std-ref">ObjectConnectorHydraulicActuatorSimple</span></a>, <a class="reference internal" href="ObjectJointUser.html#sec-item-objectjointuser"><span class="std std-ref">ObjectJointUser</span></a>, <a class="reference internal" href="ObjectConnectorDistance.html#sec-item-objectconnectordistance"><span class="std std-ref">ObjectConnectorDistance</span></a>, <a class="reference internal" href="ObjectConnectorCoordinateVector.html#sec-item-objectconnectorcoordinatevector"><span class="std std-ref">ObjectConnectorCoordinateVector</span></a>, <a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html#sec-item-objectconnectorrollingdiscpenalty"><span class="std std-ref">ObjectConnectorRollingDiscPenalty</span></a>, <a class="reference internal" href="ObjectContactConvexRoll.html#sec-item-objectcontactconvexroll"><span class="std std-ref">ObjectContactConvexRoll</span></a>, <a class="reference internal" href="ObjectContactSphereSphere.html#sec-item-objectcontactspheresphere"><span class="std std-ref">ObjectContactSphereSphere</span></a>, <a class="reference internal" href="ObjectContactSphereTorus.html#sec-item-objectcontactspheretorus"><span class="std std-ref">ObjectContactSphereTorus</span></a>, <a class="reference internal" href="ObjectContactSphereTriangle.html#sec-item-objectcontactspheretriangle"><span class="std std-ref">ObjectContactSphereTriangle</span></a>, <a class="reference internal" href="ObjectContactSphereCylinder.html#sec-item-objectcontactspherecylinder"><span class="std std-ref">ObjectContactSphereCylinder</span></a>, <a class="reference internal" href="ObjectContactCylinderCylinder.html#sec-item-objectcontactcylindercylinder"><span class="std std-ref">ObjectContactCylinderCylinder</span></a>, <a class="reference internal" href="ObjectContactConeCone.html#sec-item-objectcontactconecone"><span class="std std-ref">ObjectContactConeCone</span></a>, <a class="reference internal" href="ObjectContactConeTriangle.html#sec-item-objectcontactconetriangle"><span class="std std-ref">ObjectContactConeTriangle</span></a>, <a class="reference internal" href="ObjectContactConvexConvex.html#sec-item-objectcontactconvexconvex"><span class="std std-ref">ObjectContactConvexConvex</span></a>, <a class="reference internal" href="ObjectContactPrimitiveConvex.html#sec-item-objectcontactprimitiveconvex"><span class="std std-ref">ObjectContactPrimitiveConvex</span></a>, <a class="reference internal" href="ObjectContactCylinderTriangle.html#sec-item-objectcontactcylindertriangle"><span class="std std-ref">ObjectContactCylinderTriangle</span></a>, <a class="reference internal" href="ObjectJournalBearing.html#sec-item-objectjournalbearing"><span class="std std-ref">ObjectJournalBearing</span></a>, <a class="reference internal" href="ObjectContactCurveCircles.html#sec-item-objectcontactcurvecircles"><span class="std std-ref">ObjectContactCurveCircles</span></a>, <a class="reference internal" href="ObjectJointGeneric.html#sec-item-objectjointgeneric"><span class="std std-ref">ObjectJointGeneric</span></a>, <a class="reference internal" href="ObjectJointRevoluteZ.html#sec-item-objectjointrevolutez"><span class="std std-ref">ObjectJointRevoluteZ</span></a>, <a class="reference internal" href="ObjectJointPrismaticX.html#sec-item-objectjointprismaticx"><span class="std std-ref">ObjectJointPrismaticX</span></a>, <a class="reference internal" href="ObjectJointHelicalZ.html#sec-item-objectjointhelicalz"><span class="std std-ref">ObjectJointHelicalZ</span></a>, <a class="reference internal" href="ObjectJointSpherical.html#sec-item-objectjointspherical"><span class="std std-ref">ObjectJointSpherical</span></a>, <a class="reference internal" href="ObjectJointRollingDisc.html#sec-item-objectjointrollingdisc"><span class="std std-ref">ObjectJointRollingDisc</span></a>, <a class="reference internal" href="ObjectJointRevolute2D.html#sec-item-objectjointrevolute2d"><span class="std std-ref">ObjectJointRevolute2D</span></a>, <a class="reference internal" href="ObjectJointPrismatic2D.html#sec-item-objectjointprismatic2d"><span class="std std-ref">ObjectJointPrismatic2D</span></a>, <a class="reference internal" href="LoadForceVector.html#sec-item-loadforcevector"><span class="std std-ref">LoadForceVector</span></a>, <a class="reference internal" href="LoadTorqueVector.html#sec-item-loadtorquevector"><span class="std std-ref">LoadTorqueVector</span></a></p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The parameters of the item; in a dictionary, its type is ‘SuperElementInterface’:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>String</p></td>
+<td><p></p></td>
+<td><p>‘’</p></td>
+<td><p>marker’s unique name</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bodyNumber</strong></p></td>
+<td><p>ObjectIndex</p></td>
+<td><p></p></td>
+<td><p>invalid (-1)</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_b\)</span>) the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>meshNodeNumbers</strong></p></td>
+<td><p>ArrayIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\([k_0,\,\ldots,\,k_{n_m-1}]\tp\)</span>) the <span class="math notranslate nohighlight">\(n_m\)</span> mesh nodes of the interface, e.g. interface[‘nodes’] of FEMinterface.GetInterface</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>weightingFactors</strong></p></td>
+<td><p>Vector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\([w_{0},\,\ldots,\,w_{n_m-1}]\tp\)</span>) the weights of the mesh nodes, with the sum 1, e.g. interface[‘weights’]</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>interfaceFields</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\([\tPhi_0,\,\ldots,\,\tPhi_{k-1}]\)</span>) the <span class="math notranslate nohighlight">\(k\)</span> fields of the interface as columns, <span class="math notranslate nohighlight">\(3 n_m\)</span> rows - x, y, z of each mesh node in the body frame -, e.g. interface[‘fields’]; no columns: the marker gives no amplitudes</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>interfaceFieldCoefficients</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the fields as polynomials in the coordinates <span class="math notranslate nohighlight">\((u, v)\)</span> of the interface, <span class="math notranslate nohighlight">\(3k\)</span> rows - row <span class="math notranslate nohighlight">\(3j + c\)</span> the component <span class="math notranslate nohighlight">\(c\)</span> of field <span class="math notranslate nohighlight">\(j\)</span> in the body frame - and a column per monomial <span class="math notranslate nohighlight">\(u^a v^{e-a}\)</span>, <span class="math notranslate nohighlight">\(e = 0, \ldots, d\)</span>, <span class="math notranslate nohighlight">\(a = e, \ldots, 0\)</span>, e.g. interface[‘coefficients’]; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>interfaceAxes</strong></p></td>
+<td><p>Matrix3D</p></td>
+<td><p>9</p></td>
+<td><p>[[1,0,0], [0,1,0], [0,0,1]]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\([\ev_1,\, \ev_2,\, \nv]\)</span>) the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface[‘axes’]</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>interfaceLength</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(L_I\)</span>) the length of the interface, the unit of <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, e.g. interface[‘length’]; 0: no coordinates <span class="math notranslate nohighlight">\((u, v)\)</span>, the marker cannot be evaluated between its nodes</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>localHT</strong></p></td>
+<td><p>HomogeneousTransformation</p></td>
+<td><p></p></td>
+<td><p>None (identity)</p></td>
+<td><p>the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>rotationMode</strong></p></td>
+<td><p>MarkerRotationMode</p></td>
+<td><p></p></td>
+<td><p>MarkerRotationMode.Alternative</p></td>
+<td><p>how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>visualization</strong></p></td>
+<td><p>VMarkerSuperElementInterface</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>parameters for visualization of item</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-parameters">
+<h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
+<p>The parameters of <code class="docutils literal notranslate"><span class="pre">VMarkerSuperElementInterface</span></code>, given as <code class="docutils literal notranslate"><span class="pre">visualization</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>show</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="drawing">
+<h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
+<p>Drawn as <a class="reference internal" href="markerGeneral.html#sec-drawing-markers"><span class="std std-ref">all markers</span></a>; its frame at the weighted position of its mesh nodes, without the deformation scale factor.</p>
+</section>
+<section id="description-markersuperelementinterface">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-markersuperelementinterface" title="Link to this heading"></a></h2>
+<section id="the-pose-and-the-field-amplitudes">
+<h3>The pose and the field amplitudes<a class="headerlink" href="#the-pose-and-the-field-amplitudes" title="Link to this heading"></a></h3>
+<p>The position, the rotation and the velocities are those of a MarkerSuperElementRigid with the same mesh nodes,
+weights, <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> and <code class="docutils literal notranslate"><span class="pre">localHT</span></code>. Besides, the marker gives the amplitudes <span class="math notranslate nohighlight">\(\av\)</span> of the <span class="math notranslate nohighlight">\(k\)</span> fields
+<span class="math notranslate nohighlight">\(\tPhi_j\)</span> of the interface, the weighted projections of the displacements of its mesh nodes in the body frame,</p>
+<div class="math notranslate nohighlight">
+\[a_j = \sum_i w_i\, \tPhi_j^{(i)} \cdot \LU{b}{\uv^{(i)}} , \quad j = 0, \ldots, k-1 ,\]</div>
+<p>with the field values <span class="math notranslate nohighlight">\(\tPhi_j^{(i)}\)</span> of <code class="docutils literal notranslate"><span class="pre">interfaceFields</span></code>. With fields orthonormal to the rigid motions in the
+inner product weighted by <span class="math notranslate nohighlight">\(w_i\)</span>, as FEMinterface.GetInterface computes them, the amplitudes do not see a rigid
+motion of the interface. On ObjectFFRFreducedOrder, <span class="math notranslate nohighlight">\(\LU{b}{\uv^{(i)}} = \tPsi^{(i)} \qv_m\)</span> with the modal
+coordinates <span class="math notranslate nohighlight">\(\qv_m\)</span>, so that <span class="math notranslate nohighlight">\(\av = \Am \qv_m\)</span> with a constant matrix <span class="math notranslate nohighlight">\(\Am\)</span>, computed at Assemble; their Jacobian
+by the coordinates of the body has <span class="math notranslate nohighlight">\(\Am\)</span> in the columns of the modal coordinates and zeros in those of the rigid
+body node. On ObjectSolidFEM, which has no frame, the displacements are those relative to the best-fit rigid motion
+of the interface, <span class="math notranslate nohighlight">\(\uv^{(i)} = \Rot\tp (\xv^{(i)} - \bar\xv) - (\mathbf{X}^{(i)} - \bar{\mathbf{X}})\)</span>, with the rotation <span class="math notranslate nohighlight">\(\Rot\)</span> of
+<code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> BestFit (required there) and the weighted means <span class="math notranslate nohighlight">\(\bar\xv\)</span>, <span class="math notranslate nohighlight">\(\bar{\mathbf{X}}\)</span> of the current and the reference
+positions; the Jacobian is <span class="math notranslate nohighlight">\(w_i \tPhi_j^{(i)T} \Rot\tp\)</span> in the columns of the mesh nodes, without the derivative of
+<span class="math notranslate nohighlight">\(\Rot\)</span>, which the fields, orthogonal to the rotations, do not see to first order. The amplitudes and their velocities
+are the coordinates of the marker (OutputVariableType Coordinates, Coordinates_t).</p>
+</section>
+<section id="the-fields-between-the-nodes">
+<h3>The fields between the nodes<a class="headerlink" href="#the-fields-between-the-nodes" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">interfaceLength</span></code> <span class="math notranslate nohighlight">\(L_I &gt; 0\)</span>, the marker knows the coordinates <span class="math notranslate nohighlight">\((u, v)\)</span> of the interface, along the in-plane
+axes <span class="math notranslate nohighlight">\(\ev_1\)</span>, <span class="math notranslate nohighlight">\(\ev_2\)</span> of <code class="docutils literal notranslate"><span class="pre">interfaceAxes</span></code> from the weighted center of its nodes, over <span class="math notranslate nohighlight">\(L_I\)</span>; with
+<code class="docutils literal notranslate"><span class="pre">interfaceFieldCoefficients</span></code>, its fields are polynomials in them,
+<span class="math notranslate nohighlight">\(\tPhi_j(u, v) = \sum_{a + b \le d} \cv_{j,ab}\, u^a v^b\)</span>, which ObjectConnectorInterfaceSpringDamper evaluates
+at any integration point. FEMinterface.GetInterface gives the axes, the length and the coefficients, the
+least-squares fit of the fields at the nodes, exact for a plane interface.</p>
+</section>
+<section id="what-it-is-for">
+<h3>What it is for<a class="headerlink" href="#what-it-is-for" title="Link to this heading"></a></h3>
+<p>ObjectConnectorInterfaceSpringDamper joins two such markers by a layer over the interface, ObjectJointInterface by
+their poses and their amplitudes, so that two reduced bodies
+cut at an interface deform as one body; the modes of <code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.FlexibleIE</span></code> with the same fields carry
+the deformation of the interface. Any connector on a Position and Orientation marker takes it as a rigid marker,
+and ObjectConnectorCoordinateVector its amplitudes.</p>
+</section>
+</section>
+<section id="miniexample-markersuperelementinterface">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-markersuperelementinterface" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.FEM</span><span class="w"> </span><span class="kn">import</span> <span class="nc">FEMinterface</span><span class="p">,</span> <span class="nc">ObjectFFRFreducedOrderInterface</span><span class="p">,</span> <span class="nc">HCBstaticModeSelection</span>
+<span class="c1">#a block of tetrahedra reduced with a flexible interface element at each end</span>
+<span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMinterface</span><span class="p">()</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">CreateTetrahedralBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">1e6</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+<span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])]</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">FlexibleIE</span><span class="p">,</span>
+                                  <span class="n">interfaceFields</span><span class="o">=</span><span class="p">[</span><span class="s1">'stretch'</span><span class="p">])</span>
+<span class="n">body</span> <span class="o">=</span> <span class="nc">ObjectFFRFreducedOrderInterface</span><span class="p">(</span><span class="n">fem</span><span class="p">)</span><span class="o">.</span><span class="nf">AddObjectFFRFreducedOrder</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>
+<span class="n">tip</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="n">interfaces</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">mTip</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerSuperElementInterface</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">body</span><span class="p">[</span><span class="s1">'oFFRFreducedOrder'</span><span class="p">],</span> <span class="n">meshNodeNumbers</span><span class="o">=</span><span class="n">tip</span><span class="p">[</span><span class="s1">'nodes'</span><span class="p">],</span>
+                                                 <span class="n">weightingFactors</span><span class="o">=</span><span class="n">tip</span><span class="p">[</span><span class="s1">'weights'</span><span class="p">],</span> <span class="n">interfaceFields</span><span class="o">=</span><span class="n">tip</span><span class="p">[</span><span class="s1">'fields'</span><span class="p">]))</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="c1">#the tip face is in its reference configuration: no stretch</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="nf">GetMarkerOutput</span><span class="p">(</span><span class="n">mTip</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">)))</span> <span class="c1">#0</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoTiedBodies.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoTiedBodies.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceJointFFRFTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceLayerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceSpringDamperFFRFTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="MarkerSuperElementRigid.html" class="btn btn-neutral float-left" title="MarkerSuperElementRigid" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MarkerKinematicTreeRigid.html" class="btn btn-neutral float-right" title="MarkerKinematicTreeRigid" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

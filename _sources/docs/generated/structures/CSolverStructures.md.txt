@@ -43,6 +43,7 @@ CSolverTimer has the following items:
 | `ToString()` | String |  | converts the current timings to a string |
 | `total` | Real | 0. | total time measured between start and end of computation (static/dynamics) |
 | `totalJacobian` | Real | 0. | time for all jacobian computations |
+| `userFunctions` | Real | 0. | time spent in user functions of items and of the system (e.g. preStep), called in the computation thread; within the other timers (not counted in sum) |
 | `useTimer` | bool | True | flag to decide, whether the timer is used (true) or not |
 | `visualization` | Real | 0. | time spent for visualization in computation thread |
 | `writeSolution` | Real | 0. | time for writing solution |
@@ -128,12 +129,18 @@ SolverOutputData has the following items:
 
 | name | type / return type | default / arguments | description |
 |---|---|---|---|
+| `constraintDriftItem` | String | '' | the item of constraintDriftMaximum, as object 5 or node 3 |
+| `constraintDriftMaximum` | Real | -1. | the largest drift of the position-level constraints found by timeIntegration.generalizedAlpha.checkConstraintDrift in this run; -1 if not checked |
+| `constraintDriftTime` | Real | -1. | the time of constraintDriftMaximum |
 | `cpuLastTimePrinted` | Real | 0. | CPU time when output has been printed last time |
 | `cpuSolverStartTime` | Real | 0. | CPU start time of main solver (not including initial conditions); cpuSolverStartTime-cpuStartTime gives time for initialization |
 | `cpuStartTime` | Real | 0. | CPU start time of computation (starts counting at computation of initial conditions) |
 | `finishedSuccessfully` | bool | False | flag is false until solver functions SolveSteps)...) or SolveSystem(...) finished successfully (can be used as external trigger) |
+| `initialConstraintsResidualPosition` | Real | -1. | the largest absolute residual of the constraints with the initial positions, computed at the start of the time integration if timeIntegration.generalizedAlpha.checkInitialConstraints is True; -1 if not computed |
+| `initialConstraintsResidualVelocity` | Real | -1. | the largest absolute residual of the velocity-level constraints with the initial velocities, after their projection if timeIntegration.generalizedAlpha.projectInitialVelocities is True; -1 if not computed |
 | `initializationSuccessful` | bool | False | flag is set during call to InitializeSolver(...); reasons for failure are multiple, either inconsistent solver settings are used, files cannot be written (file locked), or initial conditions could not be computed |
 | `InitializeData()` | void |  | initialize SolverOutputData by assigning default values |
+| `initialVelocitiesProjected` | bool | False | True if the initial velocities have been projected onto the constraints (timeIntegration.generalizedAlpha.projectInitialVelocities) |
 | `lastDiscontinuousIterationsCount` | Index | 0 | discontinuous iterations count when written to console (or file) last time |
 | `lastImageRecorded` | Real | 0. | simulation time when last image has been recorded |
 | `lastNewtonJacobiCount` | Index | 0 | jacobian update count when written to console (or file) last time |
@@ -145,7 +152,8 @@ SolverOutputData has the following items:
 | `multiThreadingMode` | Index | 0 | multithreading mode that has been used: 0=None (serial), 1=multithreading, 2=multithreading with load balancing; (modes new since 2025-06, V1.9.198) |
 | `numberOfThreadsUsed` | Index | 1 | number of threads that have been used in simulation |
 | `restartTime` | Real | -1. | simulation time from which the solver continued with the restart file (solution.restart.continueIfAvailable); -1 if it started at the start time |
-| `simulationStoppedByUser` | bool | False | flag (initialized false) is set true when user stops the simulation (press Q, Escape, etc.) |
+| `simulationStoppedByCtrlC` | bool | False | flag (initialized false) is set true when the user stopped the simulation by CTRL-C in the console or by the interrupt of an IPython kernel (Spyder); see exudyn.special.solver.throwErrorWithCtrlC |
+| `simulationStoppedByUser` | bool | False | flag (initialized false) is set true when user stops the simulation (press Q, Escape, CTRL-C, etc.) |
 | `simulationStoppedByUserFunction` | bool | False | flag (initialized false) is set true when a user function (PreStep, PostNewton, etc.) sends termination signal |
 | `simulationTimeout` | bool | False | flag (initialized false) is set true when exudyn.special.solver.timeout is reached (and timeout is >= 0) |
 | `stepInformation` | Index | 0 | this is a copy of the solvers stepInformation used for console output |

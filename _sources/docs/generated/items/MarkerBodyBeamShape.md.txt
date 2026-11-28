@@ -6,7 +6,7 @@
 (sec-item-markerbodybeamshape)=
 # MarkerBodyBeamShape
 
-A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
+DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve. A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
 
 ## Interface
 
@@ -38,14 +38,15 @@ Drawn as [all markers](#sec-drawing-markers); spheres at the points of the beam 
 
 ### Attached to
 
-A spatial ANCF cable element, `ObjectANCFCable`; the marker is made for `ObjectJointSliding`, which
-evaluates the shape functions itself, and it serves no other beam: the implementation evaluates the
-shape functions of `ObjectANCFCable`. `Assemble()` refuses it on any other body.
+A spatial ANCF cable element, `ObjectANCFCable`, or a spatial ANCF beam element of 2 nodes, `ObjectANCFBeam`; the
+marker is made for `ObjectJointSliding`, which evaluates the shape functions itself. `Assemble()` refuses it on
+any other body and on the 3-node `ObjectANCFBeam`.
 
 ### Marker quantities
 
-The coordinates of the element - position and slope of both nodes, **including** their reference
-values - and their velocities, and the length of the element.
+The coordinates of the element - of both nodes, **including** their reference values: position and slope for the
+cable, position and the cross-section vectors $\rv_y$, $\rv_z$ for the beam - and their velocities, and the
+length of the element.
 
 ### Jacobians
 
@@ -82,4 +83,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py) (TM), [`markerBeamCurveElementShapeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py) (TM), [`markerBeamCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py) (TM), [`slidingJointReactionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointReactionTest.py) (TM), [`slidingJointRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/slidingJointRotationTest.py) (TM)

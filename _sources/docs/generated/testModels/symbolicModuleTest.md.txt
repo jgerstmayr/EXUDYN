@@ -21,6 +21,7 @@ You can view and download this file on Github: [symbolicModuleTest.py](https://g
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', True)
 
@@ -29,6 +30,8 @@ import numpy as np
 import math
 
 #reset counters:
+esym.variables.Reset() #the named variables of scripts run before in this process, which would be deleted below (#3208)
+import gc; gc.collect()
 esym.Real.__newCount = 0
 esym.Real.__deleteCount = 0
 esym.Vector.__newCount = 0
@@ -57,6 +60,16 @@ def Evaluate(value):
     if type(value) == np.ndarray:
         value = value.copy() #requires copy, to store results!
     return value
+
+#vectors are compared by their components: == of symbolic vectors is refused, as numpy compares the components (#3015)
+def AllEqual(v, w):
+    result = 1
+    for i in range(len(v)):
+        result = result*(v[i] == w[i])
+    return result
+
+def AnyNotEqual(v, w):
+    return 1 - AllEqual(v, w)
 
 def Min(a,b):
     return a if a<b else b
@@ -273,17 +286,17 @@ if vectorTests:
                 
             if case == 0:
                 w.SetVector([4.2,-1.2])
-                d = 3.3*v+a*w+(v*w)*v
-                x[0] += d.NormL2()
-                x[1] += Evaluate(v == v )
-                x[1] += Evaluate(v == Vector([1,2.1]) )
-                x[1] += Evaluate(v != Vector([1,2.1]) )
-                x[1] += Evaluate(v == Vector([1,2.]) )
-                x[1] += Evaluate(v != Vector([1,2.]) )
+                d = 3.3*v+a*w+(v@w)*v
+                x[0] = Evaluate(x[0] + d.NormL2()) #a component of a vector without expression is set to a number (#3017)
+                x[1] = Evaluate(x[1] + AllEqual(v, v))
+                x[1] = Evaluate(x[1] + AllEqual(v, Vector([1,2.1])))
+                x[1] = Evaluate(x[1] + AnyNotEqual(v, Vector([1,2.1])))
+                x[1] = Evaluate(x[1] + AllEqual(v, Vector([1,2.])))
+                x[1] = Evaluate(x[1] + AnyNotEqual(v, Vector([1,2.])))
             else:
                 w = np.array([4.2,-1.2])
                 d = 3.3*v+a*w+(v@w)*v
-                x[0] += np.linalg.norm(d)
+                x[0] += cMath.norm(d)
                 x[1] += (v == v ).all()
                 x[1] += (v == Vector([1,2.1]) ).all()
                 x[1] += (v != Vector([1,2.1]) ).any()
@@ -297,7 +310,7 @@ if vectorTests:
             result[case] += [Evaluate(v-w)]
             if case==0: 
                 n = w.NumberOfItems()
-                result[case] += [Evaluate(v*w)]
+                result[case] += [Evaluate(v@w)]
                 # print('v0:',x)
             if case==1: 
                 n = len(w)
@@ -322,13 +335,8 @@ if vectorTests:
             result[case] += [Evaluate(v+w)]
             result[case] += [Evaluate(v-w)]
 
-            if case==0: 
-                result[case] += [Evaluate(v*w)]
-                result[case] += [Evaluate(v.MultComponents(w))]
-                
-            if case==1: 
-                result[case] += [Evaluate(v@w)]
-                result[case] += [Evaluate(v*w)]
+            result[case] += [Evaluate(v@w)]
+            result[case] += [Evaluate(np.multiply(v, w))] #the product of the components, alike for both (#3015)
             
             result[case] += [Evaluate(v)]
             result[case] += [Evaluate(-v)]
@@ -344,14 +352,14 @@ if vectorTests:
             result[case] += [Evaluate(u)]
             u -= v
             result[case] += [Evaluate(u)]
-            result[case] += [Evaluate(u==v)]
-            result[case] += [Evaluate(u!=v)]
+            result[case] += [Evaluate(AllEqual(u, v))]
+            result[case] += [Evaluate(AnyNotEqual(u, v))]
             u *= a
             result[case] += [Evaluate(u)]
             u *= 1/3
             result[case] += [Evaluate(u)]
-            result[case] += [Evaluate(u==v)]
-            result[case] += [Evaluate(u!=v)]
+            result[case] += [Evaluate(AllEqual(u, v))]
+            result[case] += [Evaluate(AnyNotEqual(u, v))]
 
             #MATRIX MATRIX MATRIX
             M = Matrix(np.array([[2.,0.1,0.33],
@@ -386,14 +394,9 @@ if vectorTests:
             result[case] += [Evaluate(M*0.5)]
             result[case] += [Evaluate(M+N)]
             result[case] += [Evaluate(M-N)]
-            if case==0: 
-                result[case] += [Evaluate(M*N)]
-                result[case] += [Evaluate(M*v)]
-                result[case] += [Evaluate(v*M)]
-            if case==1: 
-                result[case] += [Evaluate(M@N)]
-                result[case] += [Evaluate(M@v)]
-                result[case] += [Evaluate(v@M)]
+            result[case] += [Evaluate(M@N)]
+            result[case] += [Evaluate(M@v)]
+            result[case] += [Evaluate(v@M)]
                 
             P = 0.*M
             result[case] += [Evaluate(P)]
@@ -412,7 +415,7 @@ if vectorTests:
         for i in range(len(result[0])):
             res = [result[0][i],result[1][i]]
             s = 'correct'
-            sumResults += np.linalg.norm(res[0])
+            sumResults += cMath.norm(res[0])
             #if (res[0] != res[1]).any():  #problem with 1e-16 errors
             wrong = False
             #the tolerance is RELATIVE to the magnitude being compared; with the absolute 1e-15 that
@@ -421,8 +424,8 @@ if vectorTests:
             #numpy sum. It did pass under numpy 2.4.6 and failed under 2.2.4 with a difference of
             #1.78e-15, on a byte-identical exudyn binary (#2501). A real symbolic/numeric mismatch
             #is O(1); the few ulp of a different summation order are not what this test is about.
-            scale = max(np.linalg.norm(res[0]), np.linalg.norm(res[1]), 1.)
-            if np.linalg.norm(res[0] - res[1]) > 1e-14*scale:
+            scale = max(cMath.norm(res[0]), cMath.norm(res[1]), 1.)
+            if cMath.norm(res[0] - res[1]) > 1e-14*scale:
                 s = '\\diff:\n'
                 s += str(res[0]-res[1])
                 cntWrong+=1
@@ -449,29 +452,94 @@ def ExtendedSymbolicChecks():
     for value in [0.3, 1.7, -0.8]:
         x = SymReal('x', value)
         cases = [(x*x*x, 3*value**2),
-                 (esym.sin(x)*esym.cos(x), math.cos(2*value)),
-                 (esym.exp(x)/x, math.exp(value)/value - math.exp(value)/value**2),
+                 (esym.sin(x)*esym.cos(x), cMath.cos(2*value)),
+                 (esym.exp(x)/x, cMath.exp(value)/value - cMath.exp(value)/value**2),
                  (esym.sqrt(x*x+1), value/math.sqrt(value**2+1)),
                  ]
         for (f, analytic) in cases:
             wrong += Check(abs(f.Diff(x) - analytic) < 1e-12, 'Diff value ' + str(value))
 
-        #pow is differentiated as exp(exponent*log(base)), so its derivative is NaN for base<=0 -
-        #a deliberate answer, not a failure, and nothing said so before
+        #pow with an exponent constant in x: b*a^(b-1)*da also for a base <= 0 (#3135); an exponent depending on x
+        #needs log(a), so that its derivative is NaN for a base <= 0
         f = esym.pow(x, 4)
+        wrong += Check(abs(f.Diff(x) - 4*value**3) < 1e-12, 'Diff pow value ' + str(value))
+        f = esym.pow(x, x)
         if value > 0:
-            wrong += Check(abs(f.Diff(x) - 4*value**3) < 1e-12, 'Diff pow value ' + str(value))
+            wrong += Check(abs(f.Diff(x) - value**value*(cMath.log(value) + 1)) < 1e-12, 'Diff pow x^x value ' + str(value))
         else:
-            wrong += Check(math.isnan(f.Diff(x)), 'Diff pow of a negative base is NaN')
+            wrong += Check(math.isnan(f.Diff(x)), 'Diff pow x^x of a base <= 0 is NaN')
 
         #the derivative follows the variable, just as the value does
         f = esym.sin(x*x)
         x.SetValue(0.5)
-        wrong += Check(abs(f.Diff(x) - math.cos(0.25)*1.) < 1e-12, 'Diff after SetValue')
+        wrong += Check(abs(f.Diff(x) - cMath.cos(0.25)*1.) < 1e-12, 'Diff after SetValue')
 
         #a variable the expression does not contain contributes nothing
         y = SymReal('y', value)
         wrong += Check(f.Diff(y) == 0., 'Diff of an unrelated variable')
+
+    #--- Diff of every operator and function against a central difference (#3075), and of atan2 with
+    #either argument, whose sign was wrong (#3076)
+    x = SymReal('x', 0.4)
+    y = SymReal('y', 0.7)
+    expressions = [x + y*x, x - y*x, x*y*x, y/x, +x*x, -x*x, esym.abs(x - 1), esym.sign(x)*x, esym.sqrt(x),
+                   esym.exp(x), esym.log(x), esym.sin(x), esym.cos(x), esym.tan(x), esym.asin(x), esym.acos(x),
+                   esym.atan(x), esym.sinh(x), esym.cosh(x), esym.tanh(x), esym.asinh(x), esym.acosh(x + 1),
+                   esym.atanh(x), esym.pow(x, y), esym.pow(y, x), x**3, esym.atan2(x, y), esym.atan2(y, x),
+                   esym.atan2(x, -y), esym.IfThenElse(x < 1, x*x, x), esym.IfThenElse(x > 1, x*x, x), SymReal(3.) + x]
+    h = 1e-6
+    for f in expressions:
+        f_x = f.Diff(x)
+        x.SetValue(0.4 + h)
+        fPlus = f.Evaluate()
+        x.SetValue(0.4 - h)
+        fMinus = f.Evaluate()
+        x.SetValue(0.4)
+        wrong += Check(abs(f_x - (fPlus - fMinus)/(2*h)) < 1e-8, 'Diff of ' + str(f))
+
+    #the piecewise constant functions have the derivative zero, where it exists, as in EvaluateJacobian; mod, min and
+    #max have none and refuse it (#3171)
+    for f in [esym.round(x), esym.ceil(x), esym.floor(x), esym.isfinite(x), esym.Not(x), x < y, x <= y, x > y, x >= y,
+              x == y, x != y]:
+        wrong += Check(f.Diff(x) == 0., 'Diff of ' + str(f) + ' is zero')
+    for f in [esym.mod(x, y), esym.min(x, y), esym.max(x, y)]:
+        try:
+            f.Diff(x)
+            wrong += Check(False, 'Diff of ' + str(f) + ' must raise')
+        except Exception as e:
+            wrong += Check('has no derivative' in str(e), 'Diff of ' + str(f) + ' raises: ' + str(e))
+
+    #--- the cross product (#3070), pi (#3071) and IfThenElse with numbers (#3072)
+    a = esym.Vector('a', [1., 2., 3.])
+    b = esym.Vector('b', [-0.5, 0.25, 2.])
+    for c in [esym.cross(a, b), esym.cross(a, [-0.5, 0.25, 2.]), esym.cross([1., 2., 3.], b)]:
+        wrong += Check(np.max(np.abs(np.array(c.Evaluate()) - np.cross([1., 2., 3.], [-0.5, 0.25, 2.]))) == 0., 'cross')
+    c = esym.cross(a, b)
+    a.SetVector([0., 1., 0.])
+    wrong += Check(list(c.Evaluate()) == [2., 0., 0.5], 'a recorded cross product follows its vectors')
+    try:
+        esym.cross(esym.Vector([1., 2.]), b)
+        wrong += Check(False, 'a cross product of 2 components must raise')
+    except ValueError:
+        pass
+    wrong += Check(esym.pi == math.pi, 'pi')
+    wrong += Check(esym.IfThenElse(x < 1, 1., x).Evaluate() == 1. and esym.IfThenElse(x > 1, 1., 2).Evaluate() == 2.
+                   and esym.IfThenElse(x > 1, x, 2.5).Evaluate() == 2.5 and esym.IfThenElse(1, 1.5, x).Evaluate() == 1.5
+                   and esym.IfThenElse(0, 1.5, 3.).Evaluate() == 3., 'IfThenElse with numbers')
+    f = esym.IfThenElse(x < 1, 1., x)
+    x.SetValue(2.)
+    wrong += Check(f.Evaluate() == 2., 'a recorded IfThenElse with a number follows its condition')
+    x.SetValue(0.4)
+    #a Python if, and, or, not on a symbolic value raises while recording; a number is a condition (#3096)
+    for (condition, text) in [(lambda: 1 if x > 1 else 0, 'if'), (lambda: x > 0 and x < 1, 'and'),
+                              (lambda: x < 0 or x > 1, 'or'), (lambda: not x, 'not')]:
+        try:
+            condition()
+            wrong += Check(False, 'a Python ' + text + ' on a symbolic value must raise while recording')
+        except TypeError:
+            pass
+    wrong += Check(bool(SymReal(2.)) and not bool(SymReal(0.)), 'a symbolic number is a condition by its value')
+    wrong += Check((1 if x.Evaluate() > 1 else 0) == 0, 'a decision at recording with Evaluate()')
 
     #--- the VariableSet, which no test touched so far
     variables = esym.VariableSet()
@@ -496,6 +564,7 @@ def ExtendedSymbolicChecks():
     x.SetValue(5.)
     wrong += Check(f.Evaluate() == 4., 'an unrecorded expression does NOT follow its variable')
     wrong += Check(float(str(f)) == 4., 'an unrecorded expression prints its value')
+    wrong += Check((1 if x > 3 else 0) == 1 and not (x < 3), 'an unrecorded comparison is a condition (#3096)')
     esym.SetRecording(True)
 
     #--- __str__ prints the expression tree
@@ -534,6 +603,7 @@ if True:
     del a,b,c,d,f
     del u,v,w,x
     del M,N,P
+    esym.variables.Reset() #the named variables are kept in their scope, esym.variables (#3208)
 
     #check sum of new/delete
     newDelSum = 0

@@ -244,21 +244,20 @@ The Jacobian thus reads (**NOTE** that only terms marked in **green** are curren
 
 $$
   \termA{ \Jm_{c}  = \frac{\partial \fv_{LHS}}{\partial \qv}
-           = \mp{\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m0}}}
-                {\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m1}}}
-                {\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\ttau_{f,j}}\right)}{\partial \qv_{m0}}}
-                {\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\ttau_{f,j}}\right)}{\partial \qv_{m1}}}}
+           = \mp{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m0}}}{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m1}}}
+                {\frac{\partial \fv_{m1,LHS}}{\partial \qv_{m0}}}{\frac{\partial \fv_{m1,LHS}}{\partial \qv_{m1}}} }
+  \, ,
 $$
 
 The single terms may be expressed as
 
 $$
 \begin{aligned}
-  &&\termA{\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m0,1}} } = \\
-  &&-\frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\fv_c}
-  \termC{-\LU{0}{\Jm_{pos,m0}\tp}} \termA{\frac{\partial \LU{0}{\fv_c}}{\partial \qv_{m0,1}}}
-  +\frac{\partial \LU{0}{\Jm_{rot,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\ttau_{f,i}}
-  +\termC{\LU{0}{\Jm_{rot,m0}\tp}} \termA{\frac{\partial \LU{0}{\ttau_{f,i}}}{\partial \qv_{m0,1}}}
+  \termA{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m0,1}} }
+  &= -\frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\fv_c}
+     \termC{-\LU{0}{\Jm_{pos,m0}\tp}} \termA{\frac{\partial \LU{0}{\fv_c}}{\partial \qv_{m0,1}}} \\
+  &\quad +\frac{\partial \LU{0}{\Jm_{rot,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\ttau_{f,i}}
+     +\termC{\LU{0}{\Jm_{rot,m0}\tp}} \termA{\frac{\partial \LU{0}{\ttau_{f,i}}}{\partial \qv_{m0,1}}}
   \, ,
 \end{aligned}
 $$
@@ -275,7 +274,7 @@ $$
 
 in which $\LU{0}{\bar \fv_c} = \LU{0}{\fv_c}$, but assumed to be a constant and not depending on $\qv$ in the computation of derivatives.
 Note that derivatives for position Jacobians, e.g., $\frac{\partial \LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\bar \fv_c}}{\partial \qv_{m0}}$ or rotation
-Jacobians are provided by the according markers (will be described there in the near future).
+Jacobians are provided by the markers.
 
 For the jacobians, we need to compute the derivatives of the following terms (terms that are implemented are marked in green; black terms are not implemented or unused) (to keep derivations short, we use $\LU{0}{\Jm_{pos}}$, which represents $-\LU{0}{\Jm_{pos,m0}}$ in case of
 $\frac{\partial }{\partial \qv_{m0}}$ and $\LU{0}{\Jm_{pos,m1}}$ in case of $\frac{\partial }{\partial \qv_{m1}}$):
@@ -341,10 +340,12 @@ $$
 - $f_c = k_c \cdot g + d_c \cdot v_n$:
 
 $$
-    \termA{\diffmOI{f_c} } =
-    \termC{k_c \diffmOI{g} + d_c \diffmOI{v_n} } =
-    \termC{k_c \cdot \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \left(
-     \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} \right)}
+\begin{aligned}
+    \termA{\diffmOI{f_c} } &=
+    \termC{k_c \diffmOI{g} + d_c \diffmOI{v_n} } \\
+    &= \termC{k_c \cdot \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp
+     \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} }
+\end{aligned}
 $$
 
 
@@ -362,11 +363,10 @@ $$
 $$
 \begin{aligned}
     \diffmOI{\LU{0}{\vv_t}} &=
-    -\LU{0}{\nv_0} \otimes \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right) \left(\frac{1}{L}\left(\Im - \LU{0}{\nv}\otimes \LU{0}{\nv} \right) \LU{0}{\Jm_{pos}}        \right)\\
-    && -v_n \left(\frac{1}{L}\left(\Im - \LU{0}{\nv}\otimes \LU{0}{\nv} \right) \LU{0}{\Jm_{pos}}        \right)
-    -v_n \cdot \left(\frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
-        \right) \\
-    && + r_{i,j} \cdot \left( -\frac{1}{L}\LU{0}{\tilde \tomega}_{i,j}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right)  + \LU{0}{\tilde \nv_0} \diffmOI{\LU{0}{\tomega}_{i,j}} \right)
+    -\LU{0}{\nv_0} \otimes \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
+    -v_n \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} \\
+    &\quad + r_{i,j} \cdot \left( -\frac{1}{L}\LU{0}{\tilde \tomega}_{i,j}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
+      + \LU{0}{\tilde \nv_0} \diffmOI{\LU{0}{\tomega}_{i,j}} \right)
 \end{aligned}
 $$
 
@@ -402,45 +402,45 @@ Thus, the jacobian of the contact force $\LU{0}{\fv_c}$ reads (note the diadic p
 $$
 \begin{aligned}
  \termC{ \diffmOI{\LU{0}{\fv_c}} } &=
-   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmOI{f_c}+
-  f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
-  &= \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right)
-         \left( k_c \diffmOI{g} + d_c \diffmOI{v_n} \right) +
-        f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right)
-        } \\
+   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmOI{f_c} } \\
+  &\quad \termC{ + f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
+  &= \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
+         \left( k_c \diffmOI{g} + d_c \diffmOI{v_n} \right) } \\
+  &\quad \termC{ + f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
   &=
   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
          \left(k_c \cdot \LU{0}{\nv_0\tp} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp
-         \left( \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right)  \right) \right)
-         \LU{0}{\Jm_{pos}}  + f_c \cdot \left( \ldots \right)
-        }
+         \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \right) \LU{0}{\Jm_{pos}} } \\
+  &\quad \termC{ + f_c \cdot \left( \ldots \right) }
 \end{aligned}
 $$
 
 The jacobian for the contact force $\LU{0}{\fv_c}$ w.r.t. velocity marker coordinates reads, note that $\LU{0}{\nv_0} \otimes \LU{0}{\nv_0} - \Im = -\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)$,
 
 $$
-  \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0,1}} =
-  \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial \LU{0}{f_c}}{\partial \dot \qv_{m0,1}} -
-  f_c \cdot \left(\delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0,1}} \right) }
+\begin{aligned}
+  \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0,1}} }
+  &= \termC{ \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_c}{\partial \dot \qv_{m0,1}} } \\
+  &\quad \termC{ - f_c \, \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0,1}} }
+\end{aligned}
 $$
 
 $$
 \begin{aligned}
   \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0}} }
   &=   \termC{ -d_c \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
-  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}}\right) - } \\
-  &&
-  \termC{ f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}}\right) } \\
+  &\quad
+  \termC{ - f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
   \left( -\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)
   \LU{0}{\Jm_{pos,m0}} + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right)
   }
  \\
   \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m1}} }
   &=   \termC{ d_c \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
-  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}}\right) - } \\
-  &&
-  \termC{ f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}}\right) } \\
+  &\quad
+  \termC{ - f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
   \left( \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)
   \LU{0}{\Jm_{pos,m1}} + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right)
   }
@@ -450,8 +450,10 @@ $$
  The jacobians for torques are computed for the case that friction is in the regularized small velocity state ($\delta_f=1$), while otherwise derivatives of $\LU{0}{\ttau_{f,(i,j)}}$ are zero,
 
 $$
-  \LU{0}{\ttau_{f,i}} = (-r_i^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right), \quad
-  \LU{0}{\ttau_{f,j}} = (-r_j^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right)
+\begin{aligned}
+  \LU{0}{\ttau_{f,i}} &= (-r_i^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) , \\
+  \LU{0}{\ttau_{f,j}} &= (-r_j^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) ,
+\end{aligned}
 $$
 
 in case of no friction or constant friction forces, $\delta_f=0$.
@@ -461,11 +463,10 @@ $$
 \begin{aligned}
     \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \qv_{m0,1}}
     &=\frac{\partial \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) }{\partial \qv_{m0,1}} \\
-   &= \left(-r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}}\right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) +
-    \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (...)
- \\
-   &= \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\tilde \vv_t} \right) \left(r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}} \right) +
-    \left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (...)
+   &= \left(-r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}}\right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \\
+   &\quad + \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (\ldots) \\
+   &= \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\tilde \vv_t} \right) \left(r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}} \right) \\
+   &\quad + \left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (\ldots)
 \end{aligned}
 $$
 
@@ -474,22 +475,22 @@ and (note that $\LU{0}{\tilde \nv_0} \LU{0}{\nv_0} = \Null$),
 $$
 \begin{aligned}
     \termC{ \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \dot \qv_{m0}}  }
-   &=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial    \dot \qv_{m0}} - \diffmOt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right)  }\\
+   &=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0}}
+     - \diffmOt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right) } \\
    &=\termC{ \left(r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
-    \left( - \LU{0}{\Jm_{pos,m0}}
-    + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right)  - d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0} \LU{0}{\Jm_{pos,m0}} ) \right)
-    }
+    \left( - \LU{0}{\Jm_{pos,m0}} + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right) \right. } \\
+   &\quad \termC{ \left. - d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}} ) \right) }
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
     \termC{ \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \dot \qv_{m1}} }
-   &=\termC{\left(-r_ {(i,j)} \cdot \tilde \nv_0 \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial    \dot \qv_{m1}} - \diffmIt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t}  \right)  }\\
-   &=\termC{ \left(r_ {(i,j)} \cdot \tilde \nv_0 \right) \left(f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
-    \left( \LU{0}{\Jm_{pos,m1}}
-    + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right) + d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0} \LU{0}{\Jm_{pos,m1}} ) \right)
-    }
+   &=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m1}}
+     - \diffmIt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right) } \\
+   &=\termC{ \left(r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left(f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+    \left( \LU{0}{\Jm_{pos,m1}} + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right) \right. } \\
+   &\quad \termC{ \left. + d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}} ) \right) }
 \end{aligned}
 $$
 
@@ -602,6 +603,123 @@ $$
 $$
 
 Jacobians for the derivative of contact forces w.r.t. marker positions and rotations only include the main dependencies of normal and tangential forces.
+
+(sec-contact-primitives)=
+## Contact between primitive shapes
+
+The primitive contacts couple two rigid markers, each carrying a shape in its frame, by a penalty force: spheres,
+finite cylinders and truncated cones (centered at their marker along its local z axis), triangles and their infinite
+planes, and convex polytopes given by points and triangles. They are single items - one item per pair of shapes - and
+need no search; `GeneralContact` is the choice for many bodies.
+
+| item | marker 0 | marker 1 | options |
+|---|---|---|---|
+| `ObjectContactSphereSphere` | sphere | sphere | `isHollowSphere1`, adhesive elasto-plastic model |
+| `ObjectContactSphereTriangle` | sphere | triangle | `infinitePlane` |
+| `ObjectContactSphereTorus` | sphere | torus | sphere inside the tube |
+| `ObjectContactSphereCylinder` | sphere | cylinder | |
+| `ObjectContactCylinderCylinder` | cylinder or capsule | cylinder or capsule | `isHollowCylinder1`, `isCapsule0`, `isCapsule1` |
+| `ObjectContactCylinderTriangle` | cylinder | triangle | `infinitePlane` |
+| `ObjectContactConeCone` | truncated cone | truncated cone | `isHollowCone1` |
+| `ObjectContactConeTriangle` | truncated cone | triangle | `infinitePlane` |
+| `ObjectContactConvexConvex` | convex polytope | convex polytope | |
+| `ObjectContactPrimitiveConvex` | sphere, capsule, cylinder or truncated cone | convex polytope | `primitiveType` |
+| `ObjectJournalBearing` | journal | bearing | lubricated, see below |
+
+The Create functions `mbs.CreateSphereSphereContact`, `CreateSphereTriangleContact`, `CreateSphereCylinderContact`,
+`CreateCylinderCylinderContact`, `CreateCylinderTriangleContact`, `CreateConeConeContact`, `CreateConeTriangleContact`,
+`CreateConvexConvexContact` and `CreatePrimitiveConvexContact` add an item with its markers and its data node, of the size the item needs: two bodies,
+nodes or markers, the shapes at a local position on them, a cylinder or a cone along a local axis, the points of
+triangles and polytopes in the frame of their body - for a polytope, from `graphics.ToPointsAndTrigs` of its graphics.
+
+### Distance
+
+The signed distance $g$ of two convex shapes - negative for a penetration -, their closest points and the unit normal
+$\nv$ from shape 0 to shape 1 are computed by the algorithm of Gilbert, Johnson and Keerthi (GJK) on the cores of the
+shapes, the sphere a point, and, where the cores overlap, by the expanding polytope algorithm (EPA), which gives the
+penetration depth. The curved sides of cylinders and cones are refined by alternating projections of the closest
+points and, in penetration, by moving shape 1 out along the normal; the sphere and the cylinder have a closed form.
+The same functions are available without a system as `exudyn.cUtilities.Distance` of two `exudyn.cUtilities.ConvexShape`
+in their frames, and every primitive contact has the output variable `Distance`, also while it is deactivated
+(`activeConnector = False`).
+
+### Contact points
+
+A sphere touches at one point. A cylinder, a cone or a polytope may touch along a line or a face, and one point at the
+deepest place would jump between the ends of the line and stop the Newton iteration; such contacts have up to 4 contact
+points (8 for polytopes and hollow shapes), each with its own gap $g_k$, normal and point on each shape:
+
+- **a cylinder or cone on a face** (the plane or a triangle, the cap of the other cylinder or cone): the deepest point
+  of the lower rim and the other end of the side line through it, clipped to the face, and two points of the lower rim
+  at $\pm 120$ degrees - a roller rests on the two ends of its line, a standing cylinder on three points of its rim;
+- **side on side**: along the side line of shape 0, the ends of the interval where it penetrates shape 1 and its
+  deepest point, which carries only the penetration beyond the line of the ends, so that crossed shapes touch at one
+  point and parallel shapes at two;
+- **inside a hollow shape**: on each rim of the inner shape, within the hollow one, the point towards the eccentricity
+  and the points at $\pm 120$ degrees;
+- **polytopes**: where the normal is that of a face of one shape, the points of the other shape over that face;
+- otherwise the closest points of GJK and EPA.
+
+The stiffness is that of each point, so a line contact on two points is twice as stiff as a point contact.
+
+### Contact law
+
+For each contact point in contact, the normal force follows from the penetration $\delta = -g$,
+
+$$
+f_N = k_c\, \delta^{n_\mathrm{exp}} - d_c\, \dot g + f_\mathrm{impact} ,
+$$
+
+with `contactStiffness` $k_c$, `contactStiffnessExponent` $n_\mathrm{exp}$, `contactDamping` $d_c$ and the term of the
+impact model `impactModel` (`exu.ContactImpactModel`: `Linear`, `HuntCrossley`, `GonthierCarvalhoMartins`), which uses
+the restitution coefficient and the velocity at impact. The regularized Coulomb friction with `dynamicFriction` $\mu_d$
+acts against the tangential relative velocity at the contact point, proportional to it below
+`frictionProportionalZone`, as in the section on regularized friction above. With
+`contactPlasticityRatio` $\lambda_P > 0$, the adhesive elasto-plastic model of `ObjectContactSphereSphere` replaces the
+elastic law: loading with $k_c$, unloading and reloading with $K_2 = k_c/(1 - \lambda_P)$ from the plastic overlap
+$\lambda_P \delta_{max}$, adhesion and a constant pull-off force.
+
+The force acts on marker 0 at the contact point, the middle of the points on both shapes, and its negative on
+marker 1; the outputs `Force` and `Torque` are the sums on marker 0.
+
+### The data node and the active set
+
+The contact state is kept in a `NodeGenericData` with a block of 3 coordinates per contact point - the gap, the norm of
+the tangential velocity and the impact velocity of the last post Newton step -, 4 with the plastic overlap. During the
+Newton iterations of a step, contact and the friction regime are those of the data node; the post Newton step updates
+them and repeats the step where they changed (the discontinuous iteration), and it proposes the step size of the
+contact switch.
+
+### User functions
+
+`contactForceUserFunction(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impactVelocity)` replaces the law
+for each contact point and returns the force on marker 0; the item keeps the geometry and the contact state. It can be a
+symbolic user function, which is evaluated in C++.
+
+### Drawing
+
+An item with `visualization` `show=True` draws the shapes switched on in `visualizationSettings.contact.show` (`triangles`,
+`spheres`, `tori`, `cylinders`, `cones`) in the colors of `contact.color`, and, with
+`contact.showContactForces`, the force of each contact point: the force on marker 0 as a red arrow and the force on
+marker 1 as a green one, their heads meeting at the contact point, `contactForcesFactor` long per newton and of the
+radius `contactForcesRadius`. The forces are those of the state shown, with the contact state from the gaps; an item
+with a user function of the force draws none, as the renderer cannot call it.
+
+### Journal bearing
+
+`ObjectJournalBearing` is a revolute joint with clearance $c = R_B - R_J$ between a journal and a bearing, whose axis is
+the local z axis of marker 1. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or
+of the infinitely long bearing (Sommerfeld), `exu.JournalBearingModel`, as functions of the eccentricity ratio
+$\varepsilon = e/c$, its rate, the rate of the attitude angle and the sum of the angular velocities of journal and
+bearing, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
+load $W$ the short bearing gives
+
+$$
+W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,
+$$
+
+with the viscosity $\mu$, the angular velocity $\omega$, the journal radius $R$ and the length $L$. A rigid rotor whirls
+at eccentricity ratios below about 0.8; the `forceUserFunction` adds further bearing models.
 
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 
@@ -797,9 +915,12 @@ $$
 - $\ANCFdkO = \frac{1}{L_k} \ANCFdk$:
 
 $$
-    \diffANCFmI{ \ANCFdkO } = \diffANCFmI{\frac{1}{L_k} \ANCFdk } =
+\begin{aligned}
+    \diffANCFmI{ \ANCFdkO } &= \diffANCFmI{\frac{1}{L_k} \ANCFdk } =
     - \frac{1}{L_k^2}\ANCFdk \otimes \left(\ANCFdkOtp \diffANCFdk \right)
-    + \frac{1}{L_k} \diffANCFdk = \frac{1}{L_k} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \diffANCFdk
+    + \frac{1}{L_k} \diffANCFdk \\
+    &= \frac{1}{L_k} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \diffANCFdk
+\end{aligned}
 $$
 
 - $g= L_k - (r + h_{1/2})$:
@@ -878,10 +999,11 @@ We introduce a factor $\delta_f$, which is $\delta_f=1$ in the regularized small
 
 $$
 \begin{aligned}
-    \termA{ \diffANCFmIt{\fv_f} } &= \termA{ \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ (-f_{c,k} \LU{0}{\vv_t}) } } \approx
-    \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ \LU{0}{\vv_t} } } \\
-    \termC{ \diffANCFt{\fv_f} } &\approx& \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})} } \\
-    \termC{ \diffmIt{\fv_f} } &\approx& \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(-\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}} + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
+    \termA{ \diffANCFmIt{\fv_f} } &= \termA{ \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ (-f_{c,k} \LU{0}{\vv_t}) } }
+    \approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ \LU{0}{\vv_t} } } \\
+    \termC{ \diffANCFt{\fv_f} } &\approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})} } \\
+    \termC{ \diffmIt{\fv_f} } &\approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(-\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}}
+      + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
 \end{aligned}
 $$
 
@@ -890,10 +1012,9 @@ The term $\LU{0}{\fv_k}$ gives:
 $$
 \begin{aligned}
     \termA{\frac{\partial \LU{0}{\fv_k}}{\partial \qv_{ANCF,m1}} } &=
-    \termC{f_k \cdot} \left(\termA{ \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_{c,k}}{\partial \qv_{ANCF,m1}} } +
-    f_{c,k} \cdot \frac{\partial \ANCFdkO}{\partial \qv_{ANCF,m1}} +
-    \diffANCFmI{\LU{0}{\fv_f}} \right) \\
-    &\approx& \termC{f_k \cdot k_c \cdot \left( \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \diffANCFmI{\LU{0}{\dv_{k}}} \right) }
+    \termC{f_k \cdot} \left(\termA{ \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_{c,k}}{\partial \qv_{ANCF,m1}} }
+    + f_{c,k} \cdot \frac{\partial \ANCFdkO}{\partial \qv_{ANCF,m1}} + \diffANCFmI{\LU{0}{\fv_f}} \right) \\
+    &\approx \termC{f_k \cdot k_c \cdot \left( \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \diffANCFmI{\LU{0}{\dv_{k}}} \right) }
 \end{aligned}
 $$
 
@@ -904,8 +1025,8 @@ $$
     \termA{\diffANCFt{\LU{0}{\fv_k}} } &=
     \termC{f_k \cdot \left(d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffANCFt{v_n}  +
     \diffANCFt{\LU{0}{\fv_f}} \right) } \\
-    &\approx& \termC{f_k \cdot \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO -
-    \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \right)\diffANCFt{\ANCFdkt}  }
+    &\approx \termC{f_k \cdot \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \right. } \\
+    &\quad \termC{ \left. - \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \right)\diffANCFt{\ANCFdkt} }
 \end{aligned}
 $$
 
@@ -914,9 +1035,9 @@ $$
     \termA{\diffmIt{\LU{0}{\fv_k}} } &=
     \termC{f_k \cdot \left(d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmIt{v_n}  +
     \diffmIt{\LU{0}{\fv_f}} \right) } \\
-    &\approx& \termC{f_k \cdot \left( \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO  -
-    \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO\right) \right) \diffmIt{\ANCFdkt}\right.  }\\
-    && \termC{\left.  + \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
+    &\approx \termC{f_k \cdot \left( \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \right. \right. } \\
+    &\quad \termC{ \left. \left. - \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO\right) \right) \diffmIt{\ANCFdkt}
+      + \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
 \end{aligned}
 $$
 
@@ -924,10 +1045,10 @@ The single jacobian terms w.r.t. $\qv_{ANCF}$ and $\qv_{m1}$ may be expressed as
 
 $$
 \begin{aligned}
-  &&\termA{\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}{\partial \qv_{ANCF,m1}}} = \\
-  &&\frac{\partial \LU{0}{\Jm_{pos,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\fv_{circ}}
+  &\termA{\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}{\partial \qv_{ANCF,m1}}} = \\
+  &\quad \frac{\partial \LU{0}{\Jm_{pos,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\fv_{circ}}
   +\termC{\LU{0}{\Jm_{pos,m1}\tp}} \termA{\frac{\partial \LU{0}{\fv_{circ}}}{\partial \qv_{ANCF,m1}}}
-  +\frac{\partial \LU{0}{\Jm_{rot,m1}\tp}}{\partial \qv_{m0,1}} \LU{0}{\tv_{circ}}
+  +\frac{\partial \LU{0}{\Jm_{rot,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\tv_{circ}}
   +\termC{\LU{0}{\Jm_{rot,m1}\tp}} \termA{\frac{\partial \LU{0}{\tv_{circ}}}{\partial \qv_{ANCF,m1}}}
 \end{aligned}
 $$
@@ -947,7 +1068,7 @@ $$
 \begin{aligned}
   \diffANCFmI{\LU{0}{\fv_{ANCF}} } &= \termC{\sum_k \LU{0}{\Sm(x_{k})\tp}} \termA{\frac{\partial \LU{0}{\fv_k}}{\partial \qv_{ANCF,m1}}}, \\
   \termA{\diffANCFmI{ \LU{0}{\fv_{circ}} } } &= \termA{ \sum_k \diffANCFmI{ \LU{0}{\fv_k} } }, \\
-  \termA{\frac{\partial  \LU{0}{\tv_{circ}} }{\partial \qv_{ANCF,m1}}} &\approx&
+  \termA{\frac{\partial  \LU{0}{\tv_{circ}} }{\partial \qv_{ANCF,m1}}} &\approx
   \sum_k \left( \termC{r_j \cdot  \LU{0}{\tilde \dv_{0,k}} } \termA{\diffANCFmI{\LU{0}{\fv_k}} } -
                 r_j \cdot \LU{0}{\tilde \fv_k} \diffANCFmI{\LU{0}{\dv_{0,k}} } \right)
 \end{aligned}

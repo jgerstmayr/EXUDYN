@@ -1,0 +1,336 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics: a serial robot &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Robotics: path planning and navigation" href="tutorialPathPlanning.html" />
+    <link rel="prev" title="Robotics" href="../../manual/robotics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../manual/robotics.html">Robotics</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#the-modules">The modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#a-robot">A robot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#kinematics-and-dynamics-without-a-model">Kinematics and dynamics without a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#models-in-exudyn">Models in Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../manual/robotics.html#trajectories-control-and-sensors">Trajectories, control and sensors</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Robotics: a serial robot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorialPathPlanning.html">Robotics: path planning and navigation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#sec-robotics-urdf">Robots from URDF files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#sec-robotics-planning">Path planning and navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#sec-robotics-ros">ROS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../manual/robotics.html#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../manual/robotics.html">Robotics</a></li>
+      <li class="breadcrumb-item active">Robotics: a serial robot</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/notebooks/tutorialRobotics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/notebookEmitter.py from python/Notebooks/tutorialRobotics.ipynb - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="notebook-tutorialrobotics">
+<span id="robotics-a-serial-robot"></span><h1>Robotics: a serial robot<a class="headerlink" href="#notebook-tutorialrobotics" title="Link to this heading"></a></h1>
+<p>Notebook <code class="docutils literal notranslate"><span class="pre">python/Notebooks/tutorialRobotics.ipynb</span></code>.</p>
+<p>The Puma560 of <code class="docutils literal notranslate"><span class="pre">exudyn.robotics.models</span></code> as a <code class="docutils literal notranslate"><span class="pre">Robot</span></code>: its kinematics and inverse kinematics without a model, a
+trajectory of a joint space and a Cartesian motion with blending, the robot as kinematic tree with the joint control
+and the compensation of its dynamics, and the joint coordinates measured by sensors. The outputs below each cell are
+those of the last run.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.graphics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">graphics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics</span><span class="w"> </span><span class="kn">import</span> <span class="nc">Robot</span><span class="p">,</span> <span class="nc">RobotBase</span><span class="p">,</span> <span class="nc">VRobotBase</span><span class="p">,</span> <span class="nc">RobotTool</span><span class="p">,</span> <span class="nc">VRobotTool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics.models</span><span class="w"> </span><span class="kn">import</span> <span class="nf">ManipulatorPuma560</span><span class="p">,</span> <span class="nf">LinkDict2Robot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics.motion</span><span class="w"> </span><span class="kn">import</span> <span class="nc">Trajectory</span><span class="p">,</span> <span class="nc">ProfileConstantAcceleration</span><span class="p">,</span> <span class="nc">ProfileCartesianLinear</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.interactive</span><span class="w"> </span><span class="kn">import</span> <span class="nf">ShowImage</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+</pre></div>
+</div>
+<section id="the-robot">
+<h2>The robot<a class="headerlink" href="#the-robot" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LinkDict2Robot</span></code> builds a <code class="docutils literal notranslate"><span class="pre">Robot</span></code> from the dictionary of a model: the links by their Denavit-Hartenberg parameters,
+masses, centers of mass, inertias, joint limits and the P and D values of the joint control. The robot given as
+<code class="docutils literal notranslate"><span class="pre">robotClass</span></code> brings gravity, a base and a tool with their graphics; <code class="docutils literal notranslate"><span class="pre">initialConfiguration='qn'</span></code> starts it in one of
+the configurations the model names, the nominal configuration of the Robotics Toolbox with the arm bent forward
+(<code class="docutils literal notranslate"><span class="pre">friction=True</span></code> would give the joints the friction of the model).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">toolGraphics</span> <span class="o">=</span> <span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.06</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.02</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.035</span><span class="p">,</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">darkgrey</span><span class="p">),</span>
+                <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.02</span><span class="p">,</span><span class="o">-</span><span class="mf">0.02</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span><span class="mf">0.006</span><span class="p">,</span><span class="mf">0.06</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">lightgrey</span><span class="p">),</span>
+                <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span><span class="o">-</span><span class="mf">0.02</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span><span class="mf">0.006</span><span class="p">,</span><span class="mf">0.06</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">lightgrey</span><span class="p">)]</span>
+<span class="n">baseGraphics</span> <span class="o">=</span> <span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.6</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.6</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">grey</span><span class="p">),</span>
+                <span class="n">graphics</span><span class="o">.</span><span class="nf">CheckerBoard</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.6</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">nTiles</span><span class="o">=</span><span class="mi">8</span><span class="p">)]</span>
+<span class="n">robot</span> <span class="o">=</span> <span class="nf">LinkDict2Robot</span><span class="p">(</span><span class="nf">ManipulatorPuma560</span><span class="p">(),</span>
+                       <span class="n">robotClass</span><span class="o">=</span><span class="nc">Robot</span><span class="p">(</span><span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">],</span>
+                                        <span class="n">base</span><span class="o">=</span><span class="nc">RobotBase</span><span class="p">(</span><span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotBase</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="n">baseGraphics</span><span class="p">)),</span>
+                                        <span class="n">tool</span><span class="o">=</span><span class="nc">RobotTool</span><span class="p">(</span><span class="nc">HT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.05</span><span class="p">]),</span>
+                                                       <span class="n">visualization</span><span class="o">=</span><span class="nc">VRobotTool</span><span class="p">(</span><span class="n">graphicsData</span><span class="o">=</span><span class="n">toolGraphics</span><span class="p">))),</span>
+                       <span class="n">initialConfiguration</span><span class="o">=</span><span class="s1">'qn'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'links:'</span><span class="p">,</span> <span class="n">robot</span><span class="o">.</span><span class="nf">NumberOfLinks</span><span class="p">(),</span> <span class="s1">', q0 ='</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="nf">q0</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>links: 6 , q0 = [ 0.      0.7854 -3.1416  0.      0.7854  0.    ]
+</pre></div>
+</div>
+</section>
+<section id="kinematics-without-a-model">
+<h2>Kinematics without a model<a class="headerlink" href="#kinematics-without-a-model" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GetKinematicChain()</span></code> gives the kinematics in C++: the tool frame, the Jacobian, the static torques of gravity and the
+inverse dynamics, each in a few microseconds. It needs no <code class="docutils literal notranslate"><span class="pre">mbs</span></code>; create it again after the robot is changed.
+<code class="docutils literal notranslate"><span class="pre">ToolHT(q)</span></code> is the homogeneous transformation of the tool, <code class="docutils literal notranslate"><span class="pre">exu.HT</span></code>, with <code class="docutils literal notranslate"><span class="pre">.rotation</span></code> and <code class="docutils literal notranslate"><span class="pre">.translation</span></code> in global
+coordinates. The analytic inverse kinematics finds all configurations of a tool frame - up to 8 for the Puma560 with
+its spherical wrist; with <code class="docutils literal notranslate"><span class="pre">qReference</span></code>, the angles are shifted by multiples of <span class="math notranslate nohighlight">\(2\pi\)</span> to be nearest to it and the
+nearest one comes first. A pose that cannot be reached gives no solutions.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">chain</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="nf">GetKinematicChain</span><span class="p">()</span>  <span class="c1">#the kinematics in C++, an exudyn.cUtilities.KinematicChain</span>
+<span class="nf">q0</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="nf">q0</span>                      <span class="c1">#the initial joint coordinates, here the configuration 'qn'</span>
+<span class="nf">HT0</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="nf">ToolHT</span><span class="p">(</span><span class="nf">q0</span><span class="p">)</span>             <span class="c1">#the tool frame in q0</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'tool position in q0:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="nf">HT0</span><span class="o">.</span><span class="n">translation</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'static torques in q0:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="nf">StaticTorques</span><span class="p">(</span><span class="nf">q0</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="c1">#the goal: the same rotation of the tool, its position moved by 0.1, 0.2, -0.15 m</span>
+<span class="n">HTgoal</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="nf">HT0</span><span class="o">.</span><span class="n">rotation</span><span class="p">,</span> <span class="n">translation</span><span class="o">=</span><span class="nf">HT0</span><span class="o">.</span><span class="n">translation</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.15</span><span class="p">]))</span>
+<span class="n">solutions</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="nf">InverseKinematicsAnalytic</span><span class="p">(</span><span class="n">HTgoal</span><span class="p">,</span> <span class="n">qReference</span><span class="o">=</span><span class="nf">q0</span><span class="p">)</span>  <span class="c1">#one solution per row, nearest to q0 first</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">solutions</span><span class="p">),</span> <span class="s1">'configurations reach the goal; the nearest:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">solutions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tool position in q0: [ 0.6463 -0.1501 -0.0144]
+static torques in q0: [ 0.000e+00 -3.164e+01 -6.035e+00 -0.000e+00 -2.800e-02 -0.000e+00]
+8 configurations reach the goal; the nearest: [ 0.2882  0.3877 -2.7716  0.3875  0.8514 -0.2628]
+</pre></div>
+</div>
+</section>
+<section id="a-trajectory">
+<h2>A trajectory<a class="headerlink" href="#a-trajectory" title="Link to this heading"></a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code> gives the joint coordinates, velocities and accelerations in time, <code class="docutils literal notranslate"><span class="pre">Evaluate(t)</span></code> returning <code class="docutils literal notranslate"><span class="pre">[q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt]</span></code>. It starts at <code class="docutils literal notranslate"><span class="pre">initialCoordinates</span></code> at <code class="docutils literal notranslate"><span class="pre">initialTime</span></code> and consists of profiles added one after the other, each
+starting where the one before ends:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ProfileConstantAcceleration(q,</span> <span class="pre">duration)</span></code> moves all joints to <code class="docutils literal notranslate"><span class="pre">q</span></code> in the given time, accelerating in the first
+half and decelerating in the second (<code class="docutils literal notranslate"><span class="pre">ProfilePTP</span></code> instead computes the duration from maximum velocities and
+accelerations);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ProfileCartesianLinear(robot,</span> <span class="pre">HT,</span> <span class="pre">duration)</span></code> moves the tool on a straight line to the frame <code class="docutils literal notranslate"><span class="pre">HT</span></code>, with a smooth
+time law (a polynomial of fifth order by default); the joint coordinates follow from the analytic inverse kinematics
+in the arm configuration of the start.</p></li>
+</ul>
+<p>Here the joints move to the goal of the inverse kinematics, the tool moves on a line and the joints move back to <code class="docutils literal notranslate"><span class="pre">q0</span></code>.
+<code class="docutils literal notranslate"><span class="pre">blendTimeWithNext</span></code> lets the next profile start before the present one has ended: in this time the motions of both
+are summed, so that the robot passes near the via point without stopping and still reaches the end of the next
+profile exactly. <code class="docutils literal notranslate"><span class="pre">GetTimes</span></code> gives the start time and the times at which the profiles end, the blending included;
+<code class="docutils literal notranslate"><span class="pre">GetBlendings</span></code> says how close the blended trajectory comes to the via point, with the kinematic chain also for the
+tool.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trajectory</span> <span class="o">=</span> <span class="nc">Trajectory</span><span class="p">(</span><span class="n">initialCoordinates</span><span class="o">=</span><span class="nf">q0</span><span class="p">,</span> <span class="n">initialTime</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>  <span class="c1">#at rest in q0 until 0.2 s</span>
+<span class="c1">#to the goal in 0.8 s; the next profile starts 0.2 s before this one ends:</span>
+<span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileConstantAcceleration</span><span class="p">(</span><span class="n">solutions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.8</span><span class="p">),</span> <span class="n">blendTimeWithNext</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="c1">#the tool 0.2 m along -x on a straight line, its rotation kept, in 0.8 s:</span>
+<span class="n">HTline</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="n">HTgoal</span><span class="o">.</span><span class="n">rotation</span><span class="p">,</span> <span class="n">translation</span><span class="o">=</span><span class="n">HTgoal</span><span class="o">.</span><span class="n">translation</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileCartesianLinear</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">HTline</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>
+<span class="n">trajectory</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="nc">ProfileConstantAcceleration</span><span class="p">(</span><span class="nf">q0</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>  <span class="c1">#the joints back to q0, stop there</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'profiles end at'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">round</span><span class="p">(</span><span class="n">trajectory</span><span class="o">.</span><span class="nf">GetTimes</span><span class="p">(),</span> <span class="mi">3</span><span class="p">),</span> <span class="s1">'s'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="o">.</span><span class="nf">GetBlendings</span><span class="p">(</span><span class="n">chain</span><span class="p">):</span>  <span class="c1">#one dict per blending</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'blending: the tool passes the via point at'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s1">'toolMinDistance'</span><span class="p">],</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">'m'</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>profiles end at [0.2 1.  1.6 2.4] s
+blending: the tool passes the via point at 0.0082 m
+</pre></div>
+</div>
+</section>
+<section id="the-model-its-control-and-its-sensors">
+<h2>The model, its control and its sensors<a class="headerlink" href="#the-model-its-control-and-its-sensors" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CreateKinematicTree</span></code> builds the robot in minimal coordinates, one <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code> with the joint coordinates
+in the order of the links, starting in <code class="docutils literal notranslate"><span class="pre">q0</span></code> (<code class="docutils literal notranslate"><span class="pre">CreateRedundantCoordinateMBS</span></code> would build rigid bodies and joints).
+<code class="docutils literal notranslate"><span class="pre">SetControl</span></code> gives the PD control of the joints the trajectory: the P and D values of the links pull the joints
+towards the coordinates and velocities of the trajectory. <code class="docutils literal notranslate"><span class="pre">compensation='dynamic'</span></code> adds the joint torques of the
+inverse dynamics with the velocities and accelerations of the trajectory as a feed-forward, so that the control only
+corrects the errors; <code class="docutils literal notranslate"><span class="pre">'static'</span></code> would add only the torques that hold the robot against gravity. <code class="docutils literal notranslate"><span class="pre">PreStepControl</span></code> is
+the PreStepUserFunction that evaluates the trajectory and sets these values in every step. <code class="docutils literal notranslate"><span class="pre">AddSensors</span></code> adds one
+sensor per output variable, each measuring that quantity for all joints, and returns their numbers in a dict with the
+output variables as keys: <code class="docutils literal notranslate"><span class="pre">Coordinates</span></code> are the joint angles, <code class="docutils literal notranslate"><span class="pre">Force</span></code> the joint torques of the control and the
+compensation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">robot</span><span class="o">.</span><span class="nf">CreateKinematicTree</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>                          <span class="c1">#the robot in minimal coordinates</span>
+<span class="n">robot</span><span class="o">.</span><span class="nf">SetControl</span><span class="p">(</span><span class="n">trajectory</span><span class="p">,</span> <span class="n">compensation</span><span class="o">=</span><span class="s1">'dynamic'</span><span class="p">)</span>    <span class="c1">#PD control towards the trajectory, plus inverse dynamics</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SetPreStepUserFunction</span><span class="p">(</span><span class="n">robot</span><span class="o">.</span><span class="nf">PreStepControl</span><span class="p">)</span>        <span class="c1">#applies the control in every step</span>
+<span class="n">sensors</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="nf">AddSensors</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="p">[</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nc">Force</span><span class="p">])</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">show</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">scene</span><span class="o">.</span><span class="n">drawWorldBasis</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">view</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">exu</span><span class="o">.</span><span class="n">rigidBodyUtilities</span><span class="o">.</span><span class="nf">RotationMatrixX</span><span class="p">(</span><span class="o">-</span><span class="mf">1.2</span><span class="p">)</span> <span class="o">@</span> <span class="n">exu</span><span class="o">.</span><span class="n">rigidBodyUtilities</span><span class="o">.</span><span class="nf">RotationMatrixZ</span><span class="p">(</span><span class="o">-</span><span class="mf">2.4</span><span class="p">))</span><span class="o">.</span><span class="nf">T</span>
+<span class="n">image</span> <span class="o">=</span> <span class="nf">ShowImage</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1280</span><span class="p">,</span> <span class="mi">960</span><span class="p">],</span> <span class="n">modelRotation</span><span class="o">=</span><span class="n">view</span><span class="p">)</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../../../_images/tutorialRobotics_0.png"><img alt="../../../_images/tutorialRobotics_0.png" src="../../../_images/tutorialRobotics_0.png" style="width: 640px;" />
+</a>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tEnd</span> <span class="o">=</span> <span class="n">trajectory</span><span class="o">.</span><span class="nf">GetTimes</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.3</span>  <span class="c1">#the end of the last profile, and 0.3 s at rest</span>
+<span class="n">simulationSettings</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SimulationSettings</span><span class="p">()</span>
+<span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">numberOfSteps</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">tEnd</span><span class="o">/</span><span class="mf">0.002</span><span class="p">)</span>
+<span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">endTime</span> <span class="o">=</span> <span class="n">tEnd</span>
+<span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">verboseMode</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">writePeriod</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+
+<span class="c1">#each row of the sensor data: the time, then the 6 joint angles; compared with q of the trajectory at that time</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorStoredData</span><span class="p">(</span><span class="n">sensors</span><span class="p">[</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">])</span>
+<span class="n">error</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="n">trajectory</span><span class="o">.</span><span class="nf">Evaluate</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">])[</span><span class="mi">0</span><span class="p">]))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'the largest deviation from the trajectory:'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="s1">'rad'</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>the largest deviation from the trajectory: 5e-05 rad
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mbs</span><span class="o">.</span><span class="nf">PlotSensor</span><span class="p">(</span><span class="n">sensors</span><span class="p">[</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">],</span> <span class="n">components</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)),</span>
+               <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'q'</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)],</span> <span class="n">yLabel</span><span class="o">=</span><span class="s1">'joint angles (rad)'</span><span class="p">,</span> <span class="n">closeAll</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../../../_images/tutorialRobotics_1.png"><img alt="../../../_images/tutorialRobotics_1.png" src="../../../_images/tutorialRobotics_1.png" style="width: 640px;" />
+</a>
+<p>The joint torques of the drives follow from the same sensors, the sum of the PD control and the compensation acting
+on each joint. <code class="docutils literal notranslate"><span class="pre">mbs.SolutionViewer()</span></code> replays the motion in the render window. The examples <code class="docutils literal notranslate"><span class="pre">staubliTX2blending.py</span></code>, <code class="docutils literal notranslate"><span class="pre">serialRobotKinematicTree.py</span></code> and <code class="docutils literal notranslate"><span class="pre">serialRobotTSD.py</span></code> go
+further.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mbs</span><span class="o">.</span><span class="nf">PlotSensor</span><span class="p">(</span><span class="n">sensors</span><span class="p">[</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nc">Force</span><span class="p">],</span> <span class="n">components</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)),</span>
+               <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'tau'</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)],</span> <span class="n">yLabel</span><span class="o">=</span><span class="s1">'joint torques (Nm)'</span><span class="p">)</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../../../_images/tutorialRobotics_2.png"><img alt="../../../_images/tutorialRobotics_2.png" src="../../../_images/tutorialRobotics_2.png" style="width: 640px;" />
+</a>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../manual/robotics.html" class="btn btn-neutral float-left" title="Robotics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="tutorialPathPlanning.html" class="btn btn-neutral float-right" title="Robotics: path planning and navigation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

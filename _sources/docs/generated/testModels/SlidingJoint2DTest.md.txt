@@ -14,7 +14,8 @@ You can view and download this file on Github: [SlidingJoint2DTest.py](https://g
 #           `ObjectJointSliding2D`, which moves the contact from one element to the next as it goes:
 #           the vertical position of its centre of mass after a short dynamic step.
 #           The model compares against a reference value written into it, so its
-#           result is that difference and its reference solution is 0 (#2632).
+#           result is that difference and its reference solution is 0 (#2632). Run directly, the
+#           SolutionViewer shows the body sliding along the cable.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2019-11-01, reworked 2026-09-24
@@ -140,7 +141,7 @@ simulationSettings.solution.file.write=False
 fact = 200
 simulationSettings.timeIntegration.numberOfSteps = 1*fact
 simulationSettings.timeIntegration.endTime = 0.001*fact*0.5
-simulationSettings.solution.file.write = True
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = simulationSettings.timeIntegration.endTime/fact
 simulationSettings.timeIntegration.verboseMode = 1
 
@@ -166,7 +167,7 @@ error = 0
 if nRigid != -1:
     u = mbs.GetNodeOutput(nRigid, exu.OutputVariableType.Position) #tip node
     if True: 
-        error = u[1] - (-0.14920183348514676 ) #2021-09-27: new JacobianODE2RHS
+        error = u[1] - (-0.14920182283535172) #2026-11-19: the sliding coordinate is no multiplier in the reaction forces (#3603); 2021-09-27: -0.14920183348514676, new JacobianODE2RHS
         #error = u[1] -(-0.14920182499994944 ) #2021-02-06: -0.14920182499994944 (1e-9 different from old solver) 
     elif True:
         error = u[1] - (-0.14920182666080586) #2021-02-04: -0.14920182666080586
@@ -179,6 +180,7 @@ if nRigid != -1:
 if not testIsActive: 
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 testResult = abs(error)
 exu.Print('solution of SlidingJoint2DTest=', testResult)

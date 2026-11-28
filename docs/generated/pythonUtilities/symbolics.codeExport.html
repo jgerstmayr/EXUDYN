@@ -1,0 +1,347 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.codeExport &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: symbolics.systemModel" href="symbolics.systemModel.html" />
+    <link rel="prev" title="Module: symbolics.advancedSolvers" href="symbolics.advancedSolvers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.codeExport</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-codeexport-write">Function: Write</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-codeexport-tofunction">Function: ToFunction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-codeexport-tosympy">Function: ToSympy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-codeexport-scalarize">Function: Scalarize</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-codeexport-writescalarprogram">Function: WriteScalarProgram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-symbolics-codeexport-class-scalargraph">CLASS ScalarGraph (in module symbolics.codeExport)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.codeExport</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.codeExport.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-codeexport">
+<span id="module-symbolics-codeexport"></span><span id="module-symbolicscodeexport"></span><h1>Module: symbolics.codeExport<a class="headerlink" href="#sec-module-symbolics-codeexport" title="Link to this heading"></a></h1>
+<p>Writes symbolic expressions and recorded symbolic user functions as code, from the structure of their flat
+program (#3087, #3088): exudyn.symbolic.GetFlatProgramData(expressions) or
+UserFunction.GetFlatProgramData(). Entry k of its ‘operations’ is node k of the recording, the tK of
+GetFlatProgram(); an operation refers to its operands by their numbers, which are always smaller than k.
+The formats:
+‘Python’   the text of GetFlatProgram() and str(), not executable (bare function names);
+‘symbolic’ Python with exudyn.symbolic: called with symbolic arguments, it records the same graph;
+‘numpy’    Python with numpy, runs without Exudyn;
+‘sympy’    Python that builds sympy expressions; sympy writes C, C++, Fortran, Julia, Matlab, LaTeX, …
+Every format computes what Exudyn computes: mod is C fmod, round rounds halves away from zero, a comparison
+is the number 0 or 1, IfThenElse is true for a condition other than 0; an exudyn.symbolic.LookupTable is
+written with its values, by a function of the program in numpy and sympy (#3175).
+exudyn.symbolic.GetFlatProgram(…, format=…), UserFunction.GetFlatProgram(format=…) and
+ToString(format=…) of exudyn.symbolic.Real, Vector and Matrix call Write(); the format ‘Python’ of
+GetFlatProgram() and ToString() is written by C++, and Write() gives the same text.
+The scalar form (#3523): Scalarize() writes the vector and matrix operations of a flat program as scalar
+operations into a ScalarGraph, which computes each operation once and combines numbers; WriteScalarProgram()
+writes it as C++ (format ‘C++’ of Write()) or as Python of scalar statements (Write(…, ‘numpy’,
+scalar=True)), which Numba compiles.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-10-25 (created)</p></li>
+</ul>
+<section id="sec-codeexport-write">
+<span id="function-write"></span><h2>Function: Write<a class="headerlink" href="#sec-codeexport-write" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L224"><code class="docutils literal notranslate"><span class="pre">Write(data,</span> <span class="pre">format</span> <span class="pre">=</span> <span class="pre">'Python',</span> <span class="pre">flatten</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">expressionOnly</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">scalar</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: write the flat program of symbolic expressions or of a recorded user function as code; for exudyn.symbolic.Real, Vector and Matrix, ToString(format) calls it, for user functions and expressions GetFlatProgram(format=…)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the structure of exudyn.symbolic.GetFlatProgramData(…) or UserFunction.GetFlatProgramData()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>: ‘Python’ (the text of GetFlatProgram()), ‘symbolic’, ‘numpy’ or ‘sympy’ (executable Python), or ‘C++’ (the scalar form of WriteScalarProgram(), a function template and a double function for C)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flatten</span></code>: True: one line per operation, each node computed once; False: each result as one expression</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the function of an executable format; default: the name of the user function, or F</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">expressionOnly</span></code>: True: only the expression of the first result, as ToString() gives it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scalar</span></code>: True with format ‘numpy’: the scalar form of WriteScalarProgram(), which Numba compiles</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the code as str; for an executable format a function with the arguments of the user function, or of the named variables of the expressions, and the other named variables it reads - of mbs.symbolicVariables for a user function, of exudyn.symbolic.variables else - as keyword arguments (as arguments in C++)</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicScalarExportTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-codeexport-tofunction">
+<span id="function-tofunction"></span><h2>Function: ToFunction<a class="headerlink" href="#sec-codeexport-tofunction" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L299"><code class="docutils literal notranslate"><span class="pre">ToFunction(data,</span> <span class="pre">format</span> <span class="pre">=</span> <span class="pre">'numpy',</span> <span class="pre">flatten</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">scalar</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">jit</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Python function of an executable format, as Write() gives it as text</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the structure of exudyn.symbolic.GetFlatProgramData(…) or UserFunction.GetFlatProgramData()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>: ‘symbolic’, ‘numpy’ or ‘sympy’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flatten</span></code>: as in Write()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scalar</span></code>: True with format ‘numpy’: the scalar form, as in Write()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jit</span></code>: with the scalar form, a compiler applied to the function and to its helper functions, numba.njit for example; None: the function as Python</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the function, with the arguments of the user function or of the named variables</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicLookupTableTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicScalarExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSparseMatrixProductTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemEquationsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemEquationsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-codeexport-tosympy">
+<span id="function-tosympy"></span><h2>Function: ToSympy<a class="headerlink" href="#sec-codeexport-tosympy" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L329"><code class="docutils literal notranslate"><span class="pre">ToSympy(data)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the results as sympy expressions, with a sympy symbol per argument: x for a number, the components q[0], q[1], … of a vector q as a column sympy.Matrix, M[0][0], … of a matrix M; sympy must be installed</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the structure of exudyn.symbolic.GetFlatProgramData(…) or UserFunction.GetFlatProgramData()</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (arguments, results): a dict of the argument names to their symbols (None for the MainSystem) and the list of the results; a named variable that is no argument is a symbol as well</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-codeexport-scalarize">
+<span id="function-scalarize"></span><h2>Function: Scalarize<a class="headerlink" href="#sec-codeexport-scalarize" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L476"><code class="docutils literal notranslate"><span class="pre">Scalarize(data,</span> <span class="pre">graph</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">inputs</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the results of a flat program as scalar operations: vectors and matrices as lists of their components, each an operation on numbers; the sums of products in the order of the C++ code</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the structure of exudyn.symbolic.GetFlatProgramData(…) or UserFunction.GetFlatProgramData()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">graph</span></code>: a ScalarGraph to add to, so that several programs share their operations; default: a new one</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inputs</span></code>: the nodes of the variables by name, a node (number) or a list (vector) or a list of rows (matrix);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">default</span></code>: an input node per number, component of a vector and entry of a matrix of the arguments and named variables of data</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (graph, results): per result of data a node (Real), a list of nodes (Vector) or a list of rows (Matrix)</p></li>
+</ul>
+</section>
+<section id="sec-codeexport-writescalarprogram">
+<span id="function-writescalarprogram"></span><h2>Function: WriteScalarProgram<a class="headerlink" href="#sec-codeexport-writescalarprogram" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L628"><code class="docutils literal notranslate"><span class="pre">WriteScalarProgram(data,</span> <span class="pre">language</span> <span class="pre">=</span> <span class="pre">'C++',</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">graph</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">results</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the scalar form of a flat program as code: one statement per operation, each computed once, numbers combined; C++ as a function template on the type Real (double, or a type of automatic differentiation) and a function of double for C and ctypes, of the standard library only; Python of scalar statements on math and numpy, which Numba compiles together with its helper functions _Sign, _Round and _LookupTable (ToFunction(…, jit=numba.njit)). The arguments: a number by value, a vector as an array, a matrix as an array of its rows (C++) or a 2D array (Python); the named variables that are no arguments follow the arguments (in Python as keyword arguments with their present value). The results: in C++ arrays given by the caller after the arguments, a number as an array of one; in Python returned, as numpy arrays. A MainSystem argument (of a user function) is kept in Python only.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: the structure of exudyn.symbolic.GetFlatProgramData(…) or UserFunction.GetFlatProgramData()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">language</span></code>: ‘C++’ or ‘Python’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the function; default: the name of the user function, or F</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sparse</span></code>: True: a matrix result as the values of its pattern, the entries that are not the number 0, row by row;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">False</span></code>: all its entries, row by row</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">graph</span></code>: the graph of Scalarize(data), if it is known already; default: Scalarize(data) is called</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">results</span></code>: the results of Scalarize(data), given with graph</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict: ‘code’ the code as str, ‘operations’ the number of scalar operations, ‘patterns’ per result name the list of (row, column) of its values for a matrix (all entries if not sparse), None for a number or vector</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicScalarExportTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-symbolics-codeexport-class-scalargraph">
+<span id="class-scalargraph-in-module-symbolics-codeexport"></span><span id="class-scalargraph-in-module-symbolicscodeexport"></span><h2>CLASS ScalarGraph (in module symbolics.codeExport)<a class="headerlink" href="#sec-module-symbolics-codeexport-class-scalargraph" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the scalar operations of programs: node k is a tuple (op, operands, value) - op ‘input’ (value: the input, for example (‘q’, (2,)) for q[2]), ‘number’ (value: the number), ‘LookupTable’ (value: the table) or an operation of exudyn.symbolic on numbers (‘select’ is IfThenElse), operands the numbers of the nodes it reads, always smaller than k. A node with the same operation and operands is computed once, an operation on numbers is a number, and x<em>0, x</em>1, x/1, x+0 and x-0 are simplified (x*0 is 0 also for an x that is not finite); the zeros of a matrix are therefore numbers, and its pattern is that of the other entries</p>
+<section id="sec-codeexport-scalargraph-add">
+<span id="class-function-add"></span><h3>Class function: Add<a class="headerlink" href="#sec-codeexport-scalargraph-add" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L405"><code class="docutils literal notranslate"><span class="pre">Add(self,</span> <span class="pre">op,</span> <span class="pre">operands</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">value</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the node of an operation; returns its number</p></li>
+</ul>
+</section>
+<section id="sec-codeexport-scalargraph-sum">
+<span id="class-function-sum"></span><h3>Class function: Sum<a class="headerlink" href="#sec-codeexport-scalargraph-sum" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L427"><code class="docutils literal notranslate"><span class="pre">Sum(self,</span> <span class="pre">terms)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the sum of nodes, from the first to the last, as the C++ loops sum</p></li>
+</ul>
+</section>
+<section id="sec-codeexport-scalargraph-iszero">
+<span id="class-function-iszero"></span><h3>Class function: IsZero<a class="headerlink" href="#sec-codeexport-scalargraph-iszero" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L434"><code class="docutils literal notranslate"><span class="pre">IsZero(self,</span> <span class="pre">node)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if the node is the number 0</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="symbolics.advancedSolvers.html" class="btn btn-neutral float-left" title="Module: symbolics.advancedSolvers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolics.systemModel.html" class="btn btn-neutral float-right" title="Module: symbolics.systemModel" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

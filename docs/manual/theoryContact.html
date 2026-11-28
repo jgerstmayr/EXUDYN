@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modeling of contact in Exudyn &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Modeling of contact in Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,19 +16,19 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../_static/js/rtd_search_config.js"></script>
       <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\mathrm{start\\;of\\;step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color{green}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Solvers" href="solver.html" />
+    <link rel="next" title="Curves in space" href="theoryCurves.html" />
     <link rel="prev" title="Model order reduction and component mode synthesis" href="theoryModal.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -61,30 +61,36 @@
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Modeling of contact in Exudyn</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#contact-of-meshed-rigid-bodies">Contact of meshed rigid bodies</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#regularized-friction">Regularized friction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sphere-sphere-contact-equations">Sphere-sphere contact: equations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sphere-triangle-contact-equations">Sphere-triangle contact: equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#seccontactspheresphere">Sphere-sphere contact: equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#seccontactspheretriangle">Sphere-triangle contact: equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-contact-primitives">Contact between primitive shapes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1">Contact relations for ANCF cable <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -96,6 +102,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -113,7 +120,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -132,8 +139,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="modeling-of-contact-in-exudyn">
-<span id="seccontacttheory"></span><h1>Modeling of contact in Exudyn<a class="headerlink" href="#modeling-of-contact-in-exudyn" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="seccontacttheory">
+<span id="modeling-of-contact-in-exudyn"></span><h1>Modeling of contact in Exudyn<a class="headerlink" href="#seccontacttheory" title="Link to this heading"></a></h1>
 <p>The <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> module, see <a class="reference internal" href="../generated/cInterface/GeneralContact.html#sec-generalcontact"><span class="std std-ref">GeneralContact</span></a>,  which is</p>
 <ul class="simple">
 <li><p><strong>still under developement, consider with care!</strong></p></li>
@@ -144,7 +151,7 @@
 <span id="fig-available-contact"></span><a class="reference internal image-reference" href="../../_images/contactAvailable.svg"><img alt="../../_images/contactAvailable.svg" src="../../_images/contactAvailable.svg" width="650" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 26 </span><span class="caption-text">Contact: possible coupling of geometrical objects in Exudyn.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 31 </span><span class="caption-text">Contact: possible coupling of geometrical objects in Exudyn.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The implemented and possible couplings of contact objects are:</p>
@@ -179,27 +186,25 @@ In order to realize contact between meshed rigid bodies, both body-attached mesh
 </ul>
 <p>Note that one can create several, independent contact objects.
 Hereafter, spheres, triangles, … are added with appropriate functions, see <a class="reference internal" href="../generated/cInterface/GeneralContact.html#sec-generalcontact"><span class="std std-ref">GeneralContact</span></a>.
-Note that triangles need to be correctly numbered (see correct normals in <a class="reference internal" href="introductionAdvanced.html#fig-trianglenormals"><span class="std std-numref">Fig. 8</span></a>),
+Note that triangles need to be correctly numbered (see correct normals in <a class="reference internal" href="introductionAdvanced.html#fig-trianglenormals"><span class="std std-numref">Fig. 10</span></a>),
 which defines inside/outside of a triangluar mesh.</p>
 </section>
 <section id="regularized-friction">
 <h2>Regularized friction<a class="headerlink" href="#regularized-friction" title="Link to this heading"></a></h2>
 <p>Within a regularized friction law, similar to a well known law attributed to Haff-Werner, the friction force <span class="math notranslate nohighlight">\(\fv_f\)</span> is computed from static (dry) friction coefficient <span class="math notranslate nohighlight">\(\mu_s\)</span> and the friction regularization velocity (global regularization coefficient stored in <code class="docutils literal notranslate"><span class="pre">GeneralContact.frictionProportionalZone</span></code>) <span class="math notranslate nohighlight">\(v_{\mu,reg}\)</span></p>
 <div class="math notranslate nohighlight" id="equation-eq-generalcontactregularizedfriction">
-<span class="eqno">(32)<a class="headerlink" href="#equation-eq-generalcontactregularizedfriction" title="Link to this equation"></a></span>\[\begin{split}
-\begin{aligned}
+<span class="eqno">(32)<a class="headerlink" href="#equation-eq-generalcontactregularizedfriction" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
   v_t &amp;= |\LU{0}{\vv_t}|, \\
   \fv_f(v_t, |f_c|, \mu_s, v_{\mu,reg}, v_t, \LU{0}{\vv_t} ) &amp;=
   \begin{cases}
     \frac{\mu_s \cdot |f_c|}{v_{\mu,reg}}\LU{0}{\vv_t}, \quad \mathrm{if} \quad v_t &lt; v_{\mu,reg} \\
     \mu_s \cdot |f_c| \frac{\LU{0}{\vv_t}}{v_t} , \quad \mathrm{else}
   \end{cases}
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p><strong>Note</strong> that the following equations represent the computed contact relations in high detail, but minor cases and flags, such as the <code class="docutils literal notranslate"><span class="pre">intraSpheresContact</span></code> are not described here, but must be carefully considered in the description of <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code>, see <a class="reference internal" href="../generated/cInterface/GeneralContact.html#sec-generalcontact"><span class="std std-ref">GeneralContact</span></a>.</p>
 </section>
-<section id="sphere-sphere-contact-equations">
-<span id="seccontactspheresphere"></span><h2>Sphere-sphere contact: equations<a class="headerlink" href="#sphere-sphere-contact-equations" title="Link to this heading"></a></h2>
+<section id="seccontactspheresphere">
+<span id="sphere-sphere-contact-equations"></span><h2>Sphere-sphere contact: equations<a class="headerlink" href="#seccontactspheresphere" title="Link to this heading"></a></h2>
 <p>The contact model between two spheres follows a penalty formulation, using a spring and optional damper to model the contact.
 Currently, only linear springs are utilized, however, the user is free to modify the equations in the code to model any nonlinear case as well.
 The equations for sphere-sphere contact in contact normal direction are very similar to the <code class="docutils literal notranslate"><span class="pre">ObjectConnectorSpringDamper</span></code>, see <a class="reference internal" href="../generated/items/ObjectConnectorSpringDamper.html#sec-item-objectconnectorspringdamper"><span class="std std-ref">ObjectConnectorSpringDamper</span></a>.
@@ -343,42 +348,35 @@ Input parameters for this contact model are</p>
 </ul>
 <p>Note that quantities <span class="math notranslate nohighlight">\(^*\)</span> are only computed if contact is active.</p>
 <section id="contact-relations-for-sphere-g-i-marker-m0-and-sphere-g-j-marker-m1">
-<h3>Contact relations for sphere <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)<a class="headerlink" href="#contact-relations-for-sphere-g-i-marker-m0-and-sphere-g-j-marker-m1" title="Link to this heading"></a></h3>
+<span id="contact-relations-for-sphere--marker--and-sphere--marker-"></span><h3>Contact relations for sphere <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)<a class="headerlink" href="#contact-relations-for-sphere-g-i-marker-m0-and-sphere-g-j-marker-m1" title="Link to this heading"></a></h3>
 <p>If contact is active, we compute the global position of the contact point (considering also penetration, a more consistent contact point would be <span class="math notranslate nohighlight">\(\LU{0}{\pv_{c}^*} = \LU{0}{\pv_{m0}} + (r_i - \frac{p}{2}) \cdot \nv_0\)</span>, subtracting the half penetration.), (note that we have to consider the penetration when computing the contact points, attributing penetration equally to both sides; we introduce therefore the modified radii <span class="math notranslate nohighlight">\(r_i^* = r_i-\frac{p}{2}\)</span> and <span class="math notranslate nohighlight">\(r_j^* = r_j-\frac{p}{2}\)</span>.)</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\pv_{c}} = \LU{0}{\pv_{m0}} + r_i^* \cdot \nv_0 \, ,
-\]</div>
+\[  \LU{0}{\pv_{c}} = \LU{0}{\pv_{m0}} + r_i^* \cdot \nv_0 \, ,\]</div>
 <figure class="align-default" id="id2">
 <span id="fig-contact-spheres"></span><a class="reference internal image-reference" href="../../_images/generalContactSpheres.svg"><img alt="../../_images/generalContactSpheres.svg" src="../../_images/generalContactSpheres.svg" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 27 </span><span class="caption-text">Geometrical relations for contact of two spheres <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(j\)</span> with according markers <span class="math notranslate nohighlight">\(m0\)</span> and <span class="math notranslate nohighlight">\(m1\)</span>.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 32 </span><span class="caption-text">Geometrical relations for contact of two spheres <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(j\)</span> with according markers <span class="math notranslate nohighlight">\(m0\)</span> and <span class="math notranslate nohighlight">\(m1\)</span>.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>the velocities of the spheres at the contact point (In case of no friction, the angular velocities are not included in these relations),</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \LU{0}{\vv_{c,i}} &amp;= \LU{0}{\vv_i} + \left( \LU{0,m0}{\Am} \LU{m0}{\tomega}_{i} \right) \times
                \left( \LU{0}{\pv_c} - \LU{0}{\pv_i} \right)
               = \LU{0}{\vv_i} + r_i^* \cdot \left( \LU{0,m0}{\Am} \LU{m0}{\tomega}_{i} \right) \times \LU{0}{\nv_0}, \\
   \LU{0}{\vv_{c,j}} &amp;= \LU{0}{\vv_j} + \left( \LU{0,m1}{\Am} \LU{m1}{\tomega}_{j} \right) \times
                \left( \LU{0}{\pv_c} - \LU{0}{\pv_j} \right)
               = \LU{0}{\vv_j} - r_j^* \cdot \left( \LU{0,m1}{\Am} \LU{m1}{\tomega}_{j} \right) \times \LU{0}{\nv_0},
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>the velocity in contact normal direction, which can be computed from sphere’s center points,</p>
 <div class="math notranslate nohighlight">
-\[
-  v_n = \LU{0}{\nv_0\tp} \left( \LU{0}{\vv_j} - \LU{0}{\vv_i} \right)
+\[  v_n = \LU{0}{\nv_0\tp} \left( \LU{0}{\vv_j} - \LU{0}{\vv_i} \right)
       = \LU{0}{\nv_0\tp} \left( \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} \right)
-  \, ,
-\]</div>
+  \, ,\]</div>
 <p>the velocity in tangential direction, considering the tangential velocities,</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \LU{0}{\vv_t} &amp;= \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} - v_n \cdot \LU{0}{\nv_0}
   = \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left(\LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} \right), \\
   &amp;= \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right)
@@ -388,175 +386,135 @@ Input parameters for this contact model are</p>
   \left( \LU{0}{\vv_j} + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j}
         -\LU{0}{\vv_i} + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i} \right)
   \, ,
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>the effective contact stiffness coefficient based on the stiffness <span class="math notranslate nohighlight">\(k_i\)</span> of sphere <span class="math notranslate nohighlight">\(i\)</span> and stiffness <span class="math notranslate nohighlight">\(k_j\)</span> of sphere <span class="math notranslate nohighlight">\(j\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-  k_c = \frac{k_i \cdot k_j}{k_i + k_j} \, ,
-\]</div>
+\[  k_c = \frac{k_i \cdot k_j}{k_i + k_j} \, ,\]</div>
 <p>and the effective contact damping coefficient (Note that this simplicial damping law is used according to the idea of parallel dampers, because serial dampers would not allow to adjust damping for different particles) based on the damping <span class="math notranslate nohighlight">\(k_i\)</span> of sphere <span class="math notranslate nohighlight">\(i\)</span> and damping <span class="math notranslate nohighlight">\(k_j\)</span> of sphere <span class="math notranslate nohighlight">\(j\)</span></p>
 <div class="math notranslate nohighlight">
-\[
-  d_c = d_i + d_j \, .
-\]</div>
+\[  d_c = d_i + d_j \, .\]</div>
 <p>The contact force (negative contact pressure) is computed from gap <span class="math notranslate nohighlight">\(g\)</span> and normal velocity <span class="math notranslate nohighlight">\(v_n\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-  f_c = k_c \cdot g + d_c \cdot v_n \, ,
-\]</div>
+\[  f_c = k_c \cdot g + d_c \cdot v_n \, ,\]</div>
 <p>and the total vectorial contact force is computed with the help of <a class="reference internal" href="#equation-eq-generalcontactregularizedfriction">(32)</a>, defining the friction force <span class="math notranslate nohighlight">\(\fv_f(v_t, |f_c|, \mu_s, v_{\mu,reg}, v_t, \LU{0}{\vv_t} )\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\fv_c} = f_c \cdot \nv_0 + \fv_f
-  \, .
-\]</div>
+\[  \LU{0}{\fv_c} = f_c \cdot \nv_0 + \fv_f
+  \, .\]</div>
 <p>The torque due to friction for sphere <span class="math notranslate nohighlight">\(i\)</span> and sphere <span class="math notranslate nohighlight">\(j\)</span> results into (note that both signs are the same and that <span class="math notranslate nohighlight">\(\LU{0}{\fv_f}\)</span> could be replaced by <span class="math notranslate nohighlight">\(\fv_c\)</span>)</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\ttau_{f,i}} = (-r_i^* \cdot \nv_0) \times \LU{0}{\fv_f}, \quad
+\[  \LU{0}{\ttau_{f,i}} = (-r_i^* \cdot \nv_0) \times \LU{0}{\fv_f}, \quad
   \LU{0}{\ttau_{f,j}} = (-r_j^* \cdot \nv_0) \times \LU{0}{\fv_f}
-  \, .
-\]</div>
+  \, .\]</div>
 </section>
 <section id="generalized-forces-due-to-contact">
 <h3>Generalized forces due to contact<a class="headerlink" href="#generalized-forces-due-to-contact" title="Link to this heading"></a></h3>
 <p>Based on the contact pressure and the friction forces, forces and torques are applied via the markers’ Jacobians, resulting in generalized forces to whatever the marker is attached to.</p>
 <p>The generalized forces to the marker <span class="math notranslate nohighlight">\(m0\)</span> and <span class="math notranslate nohighlight">\(m1\)</span> (sphere <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(j\)</span>) are computed as</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \fv_{m0,LHS} = -\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} +
                  \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}, \\
   \fv_{m1,LHS} = \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_c} +
                  \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\ttau_{f,j}} \, .
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 </section>
 <section id="jacobi-matrix-for-sphere-g-i-and-sphere-g-j">
-<h3>Jacobi matrix for sphere <span class="math notranslate nohighlight">\(g_i\)</span> and sphere <span class="math notranslate nohighlight">\(g_j\)</span><a class="headerlink" href="#jacobi-matrix-for-sphere-g-i-and-sphere-g-j" title="Link to this heading"></a></h3>
+<span id="jacobi-matrix-for-sphere--and-sphere-"></span><h3>Jacobi matrix for sphere <span class="math notranslate nohighlight">\(g_i\)</span> and sphere <span class="math notranslate nohighlight">\(g_j\)</span><a class="headerlink" href="#jacobi-matrix-for-sphere-g-i-and-sphere-g-j" title="Link to this heading"></a></h3>
 <p>For implicit time integration, the (contact) Jacobian (Here, we only consider the local Jacobian related to the coordinates underlying the two markers <span class="math notranslate nohighlight">\(m0\)</span> and <span class="math notranslate nohighlight">\(m1\)</span>; in the implementation, the parts of the Jacobian are added to the sparse system) represents the derivative of the generalized forces</p>
 <div class="math notranslate nohighlight">
-\[
-  \fv_{LHS} = \vp{\fv_{m0,LHS}}{\fv_{m1,LHS}}
-\]</div>
+\[  \fv_{LHS} = \vp{\fv_{m0,LHS}}{\fv_{m1,LHS}}\]</div>
 <p>with respect to the generalized coordinates affected by the two markers,</p>
 <div class="math notranslate nohighlight">
-\[
-  \qv = \vp{\qv_{m0}}{\qv_{m1}} \, .
-\]</div>
+\[  \qv = \vp{\qv_{m0}}{\qv_{m1}} \, .\]</div>
 <p>The Jacobian thus reads (<strong>NOTE</strong> that only terms marked in <strong>green</strong> are currently fully implemented and terms in <strong>blue</strong> are approximated, while other terms are neglected)</p>
 <div class="math notranslate nohighlight">
-\[
-  \termA{ \Jm_{c}  = \frac{\partial \fv_{LHS}}{\partial \qv}
-           = \mp{\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m0}}}
-                {\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m1}}}
-                {\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\ttau_{f,j}}\right)}{\partial \qv_{m0}}}
-                {\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\ttau_{f,j}}\right)}{\partial \qv_{m1}}}}
-\]</div>
+\[  \termA{ \Jm_{c}  = \frac{\partial \fv_{LHS}}{\partial \qv}
+           = \mp{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m0}}}{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m1}}}
+                {\frac{\partial \fv_{m1,LHS}}{\partial \qv_{m0}}}{\frac{\partial \fv_{m1,LHS}}{\partial \qv_{m1}}} }
+  \, ,\]</div>
 <p>The single terms may be expressed as</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
-  &amp;&amp;\termA{\frac{\partial \left(-\LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\fv_c} + \LU{0}{\Jm_{rot,m0}\tp} \LU{0}{\ttau_{f,i}}\right)}{\partial \qv_{m0,1}} } = \\
-  &amp;&amp;-\frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\fv_c}
-  \termC{-\LU{0}{\Jm_{pos,m0}\tp}} \termA{\frac{\partial \LU{0}{\fv_c}}{\partial \qv_{m0,1}}}
-  +\frac{\partial \LU{0}{\Jm_{rot,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\ttau_{f,i}}
-  +\termC{\LU{0}{\Jm_{rot,m0}\tp}} \termA{\frac{\partial \LU{0}{\ttau_{f,i}}}{\partial \qv_{m0,1}}}
+\[\begin{split}\begin{aligned}
+  \termA{\frac{\partial \fv_{m0,LHS}}{\partial \qv_{m0,1}} }
+  &amp;= -\frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\fv_c}
+     \termC{-\LU{0}{\Jm_{pos,m0}\tp}} \termA{\frac{\partial \LU{0}{\fv_c}}{\partial \qv_{m0,1}}} \\
+  &amp;\quad +\frac{\partial \LU{0}{\Jm_{rot,m0}\tp}}{\partial \qv_{m0,1}} \LU{0}{\ttau_{f,i}}
+     +\termC{\LU{0}{\Jm_{rot,m0}\tp}} \termA{\frac{\partial \LU{0}{\ttau_{f,i}}}{\partial \qv_{m0,1}}}
   \, ,
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>and similar for <span class="math notranslate nohighlight">\(m_1\)</span>.
 In order to simplify implementation (avoiding arrays with 3 indices) and improve computational efficiency,
 derivatives of Jacobians are realized as</p>
 <div class="math notranslate nohighlight">
-\[
-  \frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0}} \LU{0}{\fv_c} =
+\[  \frac{\partial \LU{0}{\Jm_{pos,m0}\tp}}{\partial \qv_{m0}} \LU{0}{\fv_c} =
   \frac{\partial \LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\bar \fv_c}}{\partial \qv_{m0}}
-  \, ,
-\]</div>
+  \, ,\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\LU{0}{\bar \fv_c} = \LU{0}{\fv_c}\)</span>, but assumed to be a constant and not depending on <span class="math notranslate nohighlight">\(\qv\)</span> in the computation of derivatives.
 Note that derivatives for position Jacobians, e.g., <span class="math notranslate nohighlight">\(\frac{\partial \LU{0}{\Jm_{pos,m0}\tp} \LU{0}{\bar \fv_c}}{\partial \qv_{m0}}\)</span> or rotation
-Jacobians are provided by the according markers (will be described there in the near future).</p>
+Jacobians are provided by the markers.</p>
 <p>For the jacobians, we need to compute the derivatives of the following terms (terms that are implemented are marked in green; black terms are not implemented or unused) (to keep derivations short, we use <span class="math notranslate nohighlight">\(\LU{0}{\Jm_{pos}}\)</span>, which represents <span class="math notranslate nohighlight">\(-\LU{0}{\Jm_{pos,m0}}\)</span> in case of
 <span class="math notranslate nohighlight">\(\frac{\partial }{\partial \qv_{m0}}\)</span> and <span class="math notranslate nohighlight">\(\LU{0}{\Jm_{pos,m1}}\)</span> in case of <span class="math notranslate nohighlight">\(\frac{\partial }{\partial \qv_{m1}}\)</span>):</p>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(L = \left(\LU{0}{\nv}\!\tp\LU{0}{\nv}\right)^\frac{1}{2}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{L} =
+\[    \termC{\diffmOI{L} =
     \diffmOI{\left(\LU{0}{\nv}\!\tp\LU{0}{\nv}\right)^\frac{1}{2} } =
     \frac{1}{L}\left(\LU{0}{\nv}\!\tp \diffmOI{\LU{0}{\nv}} \right) =
     \frac{1}{L}\left(\LU{0}{\nv}\!\tp \LU{0}{\Jm_{pos}} \right) =
-    \left(\LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} \right) }
-\]</div>
+    \left(\LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} \right) }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(L^{-1} = \left(\LU{0}{\nv}\!\tp\LU{0}{\nv}\right)^{-\frac{1}{2}}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{L^{-1}} =
+\[    \termC{\diffmOI{L^{-1}} =
     \diffmOI{\left(\LU{0}{\nv}\!\tp\LU{0}{\nv}\right)^{-\frac{1}{2}} } =
     -\frac{1}{ L^3}\left(\LU{0}{\nv}\!\tp \diffmOI{\LU{0}{\nv}} \right) =
-    -\frac{1}{ L^2}\left(\LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} \right) }
-\]</div>
+    -\frac{1}{ L^2}\left(\LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} \right) }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\LU{0}{\nv} = \LU{0}{\pv}_{j} - \LU{0}{\pv}_{i}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{\LU{0}{\nv}} = \LU{0}{\Jm_{pos}} }
-\]</div>
+\[    \termC{\diffmOI{\LU{0}{\nv}} = \LU{0}{\Jm_{pos}} }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\LU{0}{\nv_0} = \frac{1}{L} \LU{0}{\nv}\)</span>: (NOTE: dyadic product <span class="math notranslate nohighlight">\(\otimes\)</span>)</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{\LU{0}{\nv_0}} =
+\[    \termC{\diffmOI{\LU{0}{\nv_0}} =
         -\frac{1}{L^3}\left(\LU{0}{\nv}\otimes \LU{0}{\nv} \right) \LU{0}{\Jm_{pos}}
         +\frac{1}{L} \LU{0}{\Jm_{pos}}
         =
         \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
-        }
-\]</div>
+        }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(g = L - r_i + r_j\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{g} = \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} }
-\]</div>
+\[    \termC{\diffmOI{g} = \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(v_n = \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \LU{0}{\nv_0}\)</span> (<strong>NOTE</strong>: only valid in case that markers are attached to node or body reference point!!!):</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmOI{v_n} =
+\[    \termC{\diffmOI{v_n} =
     \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \left(
      \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
-       \right)  }
-\]</div>
+       \right)  }\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \termC{
-    \diffmOIt{v_n} = \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos}} }
-\]</div>
+\[    \termC{
+    \diffmOIt{v_n} = \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos}} }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(f_c = k_c \cdot g + d_c \cdot v_n\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termA{\diffmOI{f_c} } =
-    \termC{k_c \diffmOI{g} + d_c \diffmOI{v_n} } =
-    \termC{k_c \cdot \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \left(
-     \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} \right)}
-\]</div>
+\[\begin{split}\begin{aligned}
+    \termA{\diffmOI{f_c} } &amp;=
+    \termC{k_c \diffmOI{g} + d_c \diffmOI{v_n} } \\
+    &amp;= \termC{k_c \cdot \LU{0}{\nv_0}\!\tp \LU{0}{\Jm_{pos}} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp
+     \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} }
+\end{aligned}\end{split}\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \diffmOIt{f_c} =
-     \termC{d_c \diffmOIt{v_n} =  d_c \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos}} }
-\]</div>
+\[    \diffmOIt{f_c} =
+     \termC{d_c \diffmOIt{v_n} =  d_c \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos}} }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\LU{0}{\vv_t} = \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} - v_n \cdot \LU{0}{\nv_0}=
 \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right)
@@ -564,22 +522,18 @@ Jacobians are provided by the according markers (will be described there in the 
       + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \diffmOI{\LU{0}{\vv_t}} &amp;=
-    -\LU{0}{\nv_0} \otimes \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right) \left(\frac{1}{L}\left(\Im - \LU{0}{\nv}\otimes \LU{0}{\nv} \right) \LU{0}{\Jm_{pos}}        \right)\\
-    &amp;&amp; -v_n \left(\frac{1}{L}\left(\Im - \LU{0}{\nv}\otimes \LU{0}{\nv} \right) \LU{0}{\Jm_{pos}}        \right)
-    -v_n \cdot \left(\frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
-        \right) \\
-    &amp;&amp; + r_{i,j} \cdot \left( -\frac{1}{L}\LU{0}{\tilde \tomega}_{i,j}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right)  + \LU{0}{\tilde \nv_0} \diffmOI{\LU{0}{\tomega}_{i,j}} \right)
-\end{aligned}
-\end{split}\]</div>
+    -\LU{0}{\nv_0} \otimes \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
+    -v_n \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}} \\
+    &amp;\quad + r_{i,j} \cdot \left( -\frac{1}{L}\LU{0}{\tilde \tomega}_{i,j}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \LU{0}{\Jm_{pos}}
+      + \LU{0}{\tilde \nv_0} \diffmOI{\LU{0}{\tomega}_{i,j}} \right)
+\end{aligned}\end{split}\]</div>
 <ul class="simple">
 <li><p>velocity coordinate derivatives for <span class="math notranslate nohighlight">\(\LU{0}{\vv_t}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termC{\frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0}} } &amp;= \termC{
     \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left(-\LU{0}{\Jm_{pos,m0}} \right)
     + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}}
@@ -588,114 +542,98 @@ Jacobians are provided by the according markers (will be described there in the 
     \termC{\frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m1}} } &amp;= \termC{
     \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left(\LU{0}{\Jm_{pos,m1}} \right)
     + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} }
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>The contact force reads (note that because <span class="math notranslate nohighlight">\(f_c\)</span> is always negative, the sign of regularization term is negative),</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-  \LU{0}{\fv_c} = f_c \cdot \LU{0}{\nv_0} + \fv_f
+\[\begin{split}  \LU{0}{\fv_c} = f_c \cdot \LU{0}{\nv_0} + \fv_f
                 =
               \begin{cases}
                 f_c \left(\LU{0}{\nv_0} - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right), \quad \mathrm{if} \quad |\LU{0}{\vv_t}| &lt; v_{\mu,reg} \\
                 f_c \cdot \LU{0}{\nv_0} + \fv_f, \quad \mbox{else with $\fv_f = const.$}
-              \end{cases}
-\end{split}\]</div>
+              \end{cases}\end{split}\]</div>
 <p>Thus we introduce a factor <span class="math notranslate nohighlight">\(\delta_f\)</span>, which is <span class="math notranslate nohighlight">\(\delta_f=1\)</span> in the regularized small velocity state, and in the saturated (constant) friction force we use <span class="math notranslate nohighlight">\(\delta_f=0\)</span>.
 Thus, the jacobian of the contact force <span class="math notranslate nohighlight">\(\LU{0}{\fv_c}\)</span> reads (note the diadic product <span class="math notranslate nohighlight">\(\otimes\)</span>),</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
  \termC{ \diffmOI{\LU{0}{\fv_c}} } &amp;=
-   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmOI{f_c}+
-  f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
-  &amp;= \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right)
-         \left( k_c \diffmOI{g} + d_c \diffmOI{v_n} \right) +
-        f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right)
-        } \\
+   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmOI{f_c} } \\
+  &amp;\quad \termC{ + f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
+  &amp;= \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
+         \left( k_c \diffmOI{g} + d_c \diffmOI{v_n} \right) } \\
+  &amp;\quad \termC{ + f_c \left(\diffmOI{\LU{0}{\nv_0}} - \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffmOI{\LU{0}{\vv_t}} \right) } \\
   &amp;=
   \termC{\left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
          \left(k_c \cdot \LU{0}{\nv_0\tp} + d_c \cdot \left( \LU{0}{\vv}_j - \LU{0}{\vv}_i \right)\tp
-         \left( \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right)  \right) \right)
-         \LU{0}{\Jm_{pos}}  + f_c \cdot \left( \ldots \right)
-        }
-\end{aligned}
-\end{split}\]</div>
+         \frac{1}{L}\left(\Im - \LU{0}{\nv_0}\otimes \LU{0}{\nv_0} \right) \right) \LU{0}{\Jm_{pos}} } \\
+  &amp;\quad \termC{ + f_c \cdot \left( \ldots \right) }
+\end{aligned}\end{split}\]</div>
 <p>The jacobian for the contact force <span class="math notranslate nohighlight">\(\LU{0}{\fv_c}\)</span> w.r.t. velocity marker coordinates reads, note that <span class="math notranslate nohighlight">\(\LU{0}{\nv_0} \otimes \LU{0}{\nv_0} - \Im = -\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-  \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0,1}} =
-  \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial \LU{0}{f_c}}{\partial \dot \qv_{m0,1}} -
-  f_c \cdot \left(\delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0,1}} \right) }
-\]</div>
+\[\begin{split}\begin{aligned}
+  \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0,1}} }
+  &amp;= \termC{ \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_c}{\partial \dot \qv_{m0,1}} } \\
+  &amp;\quad \termC{ - f_c \, \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0,1}} }
+\end{aligned}\end{split}\]</div>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m0}} }
   &amp;=   \termC{ -d_c \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
-  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}}\right) - } \\
-  &amp;&amp;
-  \termC{ f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}}\right) } \\
+  &amp;\quad
+  \termC{ - f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
   \left( -\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)
   \LU{0}{\Jm_{pos,m0}} + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right)
   }
  \\
   \termC{ \frac{\partial \LU{0}{\fv_c}}{\partial \dot \qv_{m1}} }
   &amp;=   \termC{ d_c \left(\LU{0}{\nv_0} - \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes
-  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}}\right) - } \\
-  &amp;&amp;
-  \termC{ f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+  \left( \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}}\right) } \\
+  &amp;\quad
+  \termC{ - f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
   \left( \left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0} \right)
   \LU{0}{\Jm_{pos,m1}} + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right)
   }
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>The jacobians for torques are computed for the case that friction is in the regularized small velocity state (<span class="math notranslate nohighlight">\(\delta_f=1\)</span>), while otherwise derivatives of <span class="math notranslate nohighlight">\(\LU{0}{\ttau_{f,(i,j)}}\)</span> are zero,</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\ttau_{f,i}} = (-r_i^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right), \quad
-  \LU{0}{\ttau_{f,j}} = (-r_j^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right)
-\]</div>
+\[\begin{split}\begin{aligned}
+  \LU{0}{\ttau_{f,i}} &amp;= (-r_i^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) , \\
+  \LU{0}{\ttau_{f,j}} &amp;= (-r_j^* \cdot \LU{0}{\nv_0}) \times \left( -f_c \cdot\delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) ,
+\end{aligned}\end{split}\]</div>
 <p>in case of no friction or constant friction forces, <span class="math notranslate nohighlight">\(\delta_f=0\)</span>.
 The jacobians follow from (accordingly for <span class="math notranslate nohighlight">\(\ttau_{f,i}\)</span>, <span class="math notranslate nohighlight">\(\ttau_{f,j}\)</span> and derivatives w.r.t <span class="math notranslate nohighlight">\(\qv_{m0,1}\)</span>):</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \qv_{m0,1}}
     &amp;=\frac{\partial \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) }{\partial \qv_{m0,1}} \\
-   &amp;= \left(-r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}}\right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) +
-    \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (...)
- \\
-   &amp;= \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\tilde \vv_t} \right) \left(r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}} \right) +
-    \left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (...)
-\end{aligned}
-\end{split}\]</div>
+   &amp;= \left(-r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}}\right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \\
+   &amp;\quad + \left(-r_ {(i,j)} \cdot \LU{0}{\nv_0} \right) \times \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (\ldots) \\
+   &amp;= \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\tilde \vv_t} \right) \left(r_ {(i,j)} \frac{\partial \LU{0}{\nv_0}}{\partial \qv_{m0,1}} \right) \\
+   &amp;\quad + \left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \qv_{m0,1}}\right) + \diffmOI{f_c} (\ldots)
+\end{aligned}\end{split}\]</div>
 <p>and (note that <span class="math notranslate nohighlight">\(\LU{0}{\tilde \nv_0} \LU{0}{\nv_0} = \Null\)</span>),</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termC{ \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \dot \qv_{m0}}  }
-   &amp;=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial    \dot \qv_{m0}} - \diffmOt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right)  }\\
+   &amp;=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m0}}
+     - \diffmOt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right) } \\
    &amp;=\termC{ \left(r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
-    \left( - \LU{0}{\Jm_{pos,m0}}
-    + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right)  - d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0} \LU{0}{\Jm_{pos,m0}} ) \right)
-    }
-\end{aligned}
-\end{split}\]</div>
+    \left( - \LU{0}{\Jm_{pos,m0}} + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m0}} \right) \right. } \\
+   &amp;\quad \termC{ \left. - d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m0}} ) \right) }
+\end{aligned}\end{split}\]</div>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termC{ \frac{\partial \LU{0}{\ttau_{f,(i,j)}}}{\partial \dot \qv_{m1}} }
-   &amp;=\termC{\left(-r_ {(i,j)} \cdot \tilde \nv_0 \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial    \dot \qv_{m1}} - \diffmIt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t}  \right)  }\\
-   &amp;=\termC{ \left(r_ {(i,j)} \cdot \tilde \nv_0 \right) \left(f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
-    \left( \LU{0}{\Jm_{pos,m1}}
-    + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right) + d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0} \LU{0}{\Jm_{pos,m1}} ) \right)
-    }
-\end{aligned}
-\end{split}\]</div>
+   &amp;=\termC{\left(-r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left( -f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \frac{\partial \LU{0}{\vv_t}}{\partial \dot \qv_{m1}}
+     - \diffmIt{f_c} \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\vv_t} \right) } \\
+   &amp;=\termC{ \left(r_ {(i,j)} \cdot \LU{0}{\tilde \nv_0} \right) \left(f_c \cdot \delta_f \frac{\mu_s}{v_{\mu,reg}}
+    \left( \LU{0}{\Jm_{pos,m1}} + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\Jm_{rot,m1}} \right) \right. } \\
+   &amp;\quad \termC{ \left. + d_c\delta_f \frac{\mu_s}{v_{\mu,reg}} \cdot \LU{0}{\vv_t} \otimes (\LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos,m1}} ) \right) }
+\end{aligned}\end{split}\]</div>
 </section>
 </section>
-<section id="sphere-triangle-contact-equations">
-<span id="seccontactspheretriangle"></span><h2>Sphere-triangle contact: equations<a class="headerlink" href="#sphere-triangle-contact-equations" title="Link to this heading"></a></h2>
+<section id="seccontactspheretriangle">
+<span id="sphere-triangle-contact-equations"></span><h2>Sphere-triangle contact: equations<a class="headerlink" href="#seccontactspheretriangle" title="Link to this heading"></a></h2>
 <p>The sphere-triangle contact model follows a penalty formulation, using a spring and optional damper to model the unilateral contact behavior. Note that the model can be used for for planar (2D) contact between circles and lineas accordingly, where triangles are placed perpendicular to the <span class="math notranslate nohighlight">\(X-Y\)</span> plane, representing lines for the contact with circles.
 Currently, only linear springs are utilized, however, the user is free to modify the equations in the code to model any nonlinear</p>
 <p>The spheres are attached to a position-based marker, as they are the same spheres as in the sphere-sphere contact.
@@ -752,80 +690,218 @@ The function for the minimal distance reads</p>
 </ul>
 <p>We compute the vector between the two points,</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\tdelta_p} = \LU{0}{\pv_{p}} - \LU{0}{\pv_{s,i}}
-\]</div>
+\[  \LU{0}{\tdelta_p} = \LU{0}{\pv_{p}} - \LU{0}{\pv_{s,i}}\]</div>
 <p>and the distance</p>
 <div class="math notranslate nohighlight">
-\[
-  d = |\LU{0}{\tdelta_p}|
-\]</div>
+\[  d = |\LU{0}{\tdelta_p}|\]</div>
 <p>Contact is only considered, if <span class="math notranslate nohighlight">\(d &lt; r\)</span>.</p>
 <p>In case of contact, we compute the normalized vector</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\tdelta_{p0}} = \frac{1}{d} \LU{0}{\tdelta_{p}}
-\]</div>
+\[  \LU{0}{\tdelta_{p0}} = \frac{1}{d} \LU{0}{\tdelta_{p}}\]</div>
 <p>as well as the penetration</p>
 <div class="math notranslate nohighlight">
-\[
-  \Delta = r_i - d
-\]</div>
+\[  \Delta = r_i - d\]</div>
 <p>In the case of a linear model, the normal contact force results as</p>
 <div class="math notranslate nohighlight">
-\[
-  f_n = -k \cdot \Delta^p - d \cdot \dot \Delta
-\]</div>
+\[  f_n = -k \cdot \Delta^p - d \cdot \dot \Delta\]</div>
 <p>in which <span class="math notranslate nohighlight">\(p\)</span> is the exponent of the penetration, which is set to <span class="math notranslate nohighlight">\(1\)</span> by default, but could have different values according to the geometry (however, this has to be adjusted in the C++ part).</p>
 <p>For tangential contact and damping, the relative velocity has to be computed.
 The velocity of the sphere at the contact point reads</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\pv_{sp}} = \left( \LU{0s}{\Am} \LU{s}{\tomega_s} \right) \times \left( \LU{0}{\pv_{p}} - \LU{0}{\pv_{s,i}}  \right)
-  + \LU{0}{\vv_{s,i}}
-\]</div>
+\[  \LU{0}{\pv_{sp}} = \left( \LU{0s}{\Am} \LU{s}{\tomega_s} \right) \times \left( \LU{0}{\pv_{p}} - \LU{0}{\pv_{s,i}}  \right)
+  + \LU{0}{\vv_{s,i}}\]</div>
 <p>Here, <span class="math notranslate nohighlight">\(\LU{0}{\vv_{s,i}}\)</span> is the sphere’s velocity at the midpoint.
 The velocity of the rigid body (at which the triangle is attached) at the contact point reads</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\pv_{tp}} = \left( \LU{0r}{\Am} \LU{r}{\tomega_r} \right) \times \left( \LU{0}{\pv_{p}} - \LU{0}{\pv_r}  \right)
-  + \LU{0}{\vv_{r}}
-\]</div>
+\[  \LU{0}{\pv_{tp}} = \left( \LU{0r}{\Am} \LU{r}{\tomega_r} \right) \times \left( \LU{0}{\pv_{p}} - \LU{0}{\pv_r}  \right)
+  + \LU{0}{\vv_{r}}\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\LU{0}{\vv_{r}}\)</span> is the rigid body’s velocity at the reference point and <span class="math notranslate nohighlight">\(\LU{0}{\pv_r}\)</span> is the rigid body’s reference point.</p>
 <p>From the latter two quantities, we are able to compute the penetration velocity</p>
 <div class="math notranslate nohighlight">
-\[
-  \dot \Delta = \LU{0}{\tdelta_{p0}\tp} \left( \LU{0}{\pv_{sp}} - \LU{0}{\pv_{tp}} \right)
-\]</div>
+\[  \dot \Delta = \LU{0}{\tdelta_{p0}\tp} \left( \LU{0}{\pv_{sp}} - \LU{0}{\pv_{tp}} \right)\]</div>
 <p>The tangent velocity vector is then computed as</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\tdelta_{vt}} = \left( \LU{0}{\pv_{sp}} - \LU{0}{\pv_{tp}} \right) - \dot \Delta \LU{0}{\tdelta_{p0}}
-\]</div>
+\[  \LU{0}{\tdelta_{vt}} = \left( \LU{0}{\pv_{sp}} - \LU{0}{\pv_{tp}} \right) - \dot \Delta \LU{0}{\tdelta_{p0}}\]</div>
 <p>The friction model follows again <a class="reference internal" href="#equation-eq-generalcontactregularizedfriction">(32)</a>, defining the friction force <span class="math notranslate nohighlight">\(\LU{0}{\fv_f}(v_t, |f_c|, \mu_s, v_{\mu,reg}, v_t, \LU{0}{\vv_t} )\)</span>, and resulting in the contact force</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\fv_c} = f_c \cdot \LU{0}{\tdelta_{p0}} + \LU{0}{\fv_f}
-  \, .
-\]</div>
+\[  \LU{0}{\fv_c} = f_c \cdot \LU{0}{\tdelta_{p0}} + \LU{0}{\fv_f}
+  \, .\]</div>
 <p>The torque due to friction for sphere marker <span class="math notranslate nohighlight">\(i\)</span> and for triangle <span class="math notranslate nohighlight">\(j\)</span> rigid body results into (note that both signs are the same and that <span class="math notranslate nohighlight">\(\LU{0}{\fv_f}\)</span> could be replaced by <span class="math notranslate nohighlight">\(\LU{0}{\fv_c}\)</span>)</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\ttau_{f,i}} = \LU{0}{\tdelta_p} \times \LU{0}{\fv_f}, \quad
+\[  \LU{0}{\ttau_{f,i}} = \LU{0}{\tdelta_p} \times \LU{0}{\fv_f}, \quad
   \LU{0}{\ttau_{f,j}} = \left(  \LU{0}{\pv_{p}} - \LU{0}{\pv_r} \right) \times \LU{0}{\fv_f}
-  \, .
-\]</div>
+  \, .\]</div>
 <p>Jacobians for the derivative of contact forces w.r.t. marker positions and rotations only include the main dependencies of normal and tangential forces.</p>
 </section>
+<section id="sec-contact-primitives">
+<span id="contact-between-primitive-shapes"></span><h2>Contact between primitive shapes<a class="headerlink" href="#sec-contact-primitives" title="Link to this heading"></a></h2>
+<p>The primitive contacts couple two rigid markers, each carrying a shape in its frame, by a penalty force: spheres,
+finite cylinders and truncated cones (centered at their marker along its local z axis), triangles and their infinite
+planes, and convex polytopes given by points and triangles. They are single items - one item per pair of shapes - and
+need no search; <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is the choice for many bodies.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>marker 0</p></th>
+<th class="head"><p>marker 1</p></th>
+<th class="head"><p>options</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSphere</span></code></p></td>
+<td><p>sphere</p></td>
+<td><p>sphere</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">isHollowSphere1</span></code>, adhesive elasto-plastic model</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTriangle</span></code></p></td>
+<td><p>sphere</p></td>
+<td><p>triangle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTorus</span></code></p></td>
+<td><p>sphere</p></td>
+<td><p>torus</p></td>
+<td><p>sphere inside the tube</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereCylinder</span></code></p></td>
+<td><p>sphere</p></td>
+<td><p>cylinder</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCylinderCylinder</span></code></p></td>
+<td><p>cylinder or capsule</p></td>
+<td><p>cylinder or capsule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">isHollowCylinder1</span></code>, <code class="docutils literal notranslate"><span class="pre">isCapsule0</span></code>, <code class="docutils literal notranslate"><span class="pre">isCapsule1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCylinderTriangle</span></code></p></td>
+<td><p>cylinder</p></td>
+<td><p>triangle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactConeCone</span></code></p></td>
+<td><p>truncated cone</p></td>
+<td><p>truncated cone</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">isHollowCone1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactConeTriangle</span></code></p></td>
+<td><p>truncated cone</p></td>
+<td><p>triangle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactConvexConvex</span></code></p></td>
+<td><p>convex polytope</p></td>
+<td><p>convex polytope</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectContactPrimitiveConvex</span></code></p></td>
+<td><p>sphere, capsule, cylinder or truncated cone</p></td>
+<td><p>convex polytope</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">primitiveType</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code></p></td>
+<td><p>journal</p></td>
+<td><p>bearing</p></td>
+<td><p>lubricated, see below</p></td>
+</tr>
+</tbody>
+</table>
+<p>The Create functions <code class="docutils literal notranslate"><span class="pre">mbs.CreateSphereSphereContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphereTriangleContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphereCylinderContact</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CreateCylinderCylinderContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateCylinderTriangleContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateConeConeContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateConeTriangleContact</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CreateConvexConvexContact</span></code> and <code class="docutils literal notranslate"><span class="pre">CreatePrimitiveConvexContact</span></code> add an item with its markers and its data node, of the size the item needs: two bodies,
+nodes or markers, the shapes at a local position on them, a cylinder or a cone along a local axis, the points of
+triangles and polytopes in the frame of their body - for a polytope, from <code class="docutils literal notranslate"><span class="pre">graphics.ToPointsAndTrigs</span></code> of its graphics.</p>
+<section id="distance">
+<h3>Distance<a class="headerlink" href="#distance" title="Link to this heading"></a></h3>
+<p>The signed distance <span class="math notranslate nohighlight">\(g\)</span> of two convex shapes - negative for a penetration -, their closest points and the unit normal
+<span class="math notranslate nohighlight">\(\nv\)</span> from shape 0 to shape 1 are computed by the algorithm of Gilbert, Johnson and Keerthi (GJK) on the cores of the
+shapes, the sphere a point, and, where the cores overlap, by the expanding polytope algorithm (EPA), which gives the
+penetration depth. The curved sides of cylinders and cones are refined by alternating projections of the closest
+points and, in penetration, by moving shape 1 out along the normal; the sphere and the cylinder have a closed form.
+The same functions are available without a system as <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Distance</span></code> of two <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.ConvexShape</span></code>
+in their frames, and every primitive contact has the output variable <code class="docutils literal notranslate"><span class="pre">Distance</span></code>, also while it is deactivated
+(<code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">False</span></code>).</p>
+</section>
+<section id="contact-points">
+<h3>Contact points<a class="headerlink" href="#contact-points" title="Link to this heading"></a></h3>
+<p>A sphere touches at one point. A cylinder, a cone or a polytope may touch along a line or a face, and one point at the
+deepest place would jump between the ends of the line and stop the Newton iteration; such contacts have up to 4 contact
+points (8 for polytopes and hollow shapes), each with its own gap <span class="math notranslate nohighlight">\(g_k\)</span>, normal and point on each shape:</p>
+<ul class="simple">
+<li><p><strong>a cylinder or cone on a face</strong> (the plane or a triangle, the cap of the other cylinder or cone): the deepest point
+of the lower rim and the other end of the side line through it, clipped to the face, and two points of the lower rim
+at <span class="math notranslate nohighlight">\(\pm 120\)</span> degrees - a roller rests on the two ends of its line, a standing cylinder on three points of its rim;</p></li>
+<li><p><strong>side on side</strong>: along the side line of shape 0, the ends of the interval where it penetrates shape 1 and its
+deepest point, which carries only the penetration beyond the line of the ends, so that crossed shapes touch at one
+point and parallel shapes at two;</p></li>
+<li><p><strong>inside a hollow shape</strong>: on each rim of the inner shape, within the hollow one, the point towards the eccentricity
+and the points at <span class="math notranslate nohighlight">\(\pm 120\)</span> degrees;</p></li>
+<li><p><strong>polytopes</strong>: where the normal is that of a face of one shape, the points of the other shape over that face;</p></li>
+<li><p>otherwise the closest points of GJK and EPA.</p></li>
+</ul>
+<p>The stiffness is that of each point, so a line contact on two points is twice as stiff as a point contact.</p>
+</section>
+<section id="contact-law">
+<h3>Contact law<a class="headerlink" href="#contact-law" title="Link to this heading"></a></h3>
+<p>For each contact point in contact, the normal force follows from the penetration <span class="math notranslate nohighlight">\(\delta = -g\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[f_N = k_c\, \delta^{n_\mathrm{exp}} - d_c\, \dot g + f_\mathrm{impact} ,\]</div>
+<p>with <code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code> <span class="math notranslate nohighlight">\(k_c\)</span>, <code class="docutils literal notranslate"><span class="pre">contactStiffnessExponent</span></code> <span class="math notranslate nohighlight">\(n_\mathrm{exp}\)</span>, <code class="docutils literal notranslate"><span class="pre">contactDamping</span></code> <span class="math notranslate nohighlight">\(d_c\)</span> and the term of the
+impact model <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> (<code class="docutils literal notranslate"><span class="pre">exu.ContactImpactModel</span></code>: <code class="docutils literal notranslate"><span class="pre">Linear</span></code>, <code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code>, <code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code>), which uses
+the restitution coefficient and the velocity at impact. The regularized Coulomb friction with <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> <span class="math notranslate nohighlight">\(\mu_d\)</span>
+acts against the tangential relative velocity at the contact point, proportional to it below
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, as in the section on regularized friction above. With
+<code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code> <span class="math notranslate nohighlight">\(\lambda_P &gt; 0\)</span>, the adhesive elasto-plastic model of <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSphere</span></code> replaces the
+elastic law: loading with <span class="math notranslate nohighlight">\(k_c\)</span>, unloading and reloading with <span class="math notranslate nohighlight">\(K_2 = k_c/(1 - \lambda_P)\)</span> from the plastic overlap
+<span class="math notranslate nohighlight">\(\lambda_P \delta_{max}\)</span>, adhesion and a constant pull-off force.</p>
+<p>The force acts on marker 0 at the contact point, the middle of the points on both shapes, and its negative on
+marker 1; the outputs <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> are the sums on marker 0.</p>
+</section>
+<section id="the-data-node-and-the-active-set">
+<h3>The data node and the active set<a class="headerlink" href="#the-data-node-and-the-active-set" title="Link to this heading"></a></h3>
+<p>The contact state is kept in a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> with a block of 3 coordinates per contact point - the gap, the norm of
+the tangential velocity and the impact velocity of the last post Newton step -, 4 with the plastic overlap. During the
+Newton iterations of a step, contact and the friction regime are those of the data node; the post Newton step updates
+them and repeats the step where they changed (the discontinuous iteration), and it proposes the step size of the
+contact switch.</p>
+</section>
+<section id="user-functions">
+<h3>User functions<a class="headerlink" href="#user-functions" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">contactForceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">gap,</span> <span class="pre">gap_t,</span> <span class="pre">normal,</span> <span class="pre">tangentialVelocity,</span> <span class="pre">impactVelocity)</span></code> replaces the law
+for each contact point and returns the force on marker 0; the item keeps the geometry and the contact state. It can be a
+symbolic user function, which is evaluated in C++.</p>
+</section>
+<section id="drawing">
+<h3>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h3>
+<p>An item with <code class="docutils literal notranslate"><span class="pre">visualization</span></code> <code class="docutils literal notranslate"><span class="pre">show=True</span></code> draws the shapes switched on in <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show</span></code> (<code class="docutils literal notranslate"><span class="pre">triangles</span></code>,
+<code class="docutils literal notranslate"><span class="pre">spheres</span></code>, <code class="docutils literal notranslate"><span class="pre">tori</span></code>, <code class="docutils literal notranslate"><span class="pre">cylinders</span></code>, <code class="docutils literal notranslate"><span class="pre">cones</span></code>) in the colors of <code class="docutils literal notranslate"><span class="pre">contact.color</span></code>, and, with
+<code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code>, the force of each contact point: the force on marker 0 as a red arrow and the force on
+marker 1 as a green one, their heads meeting at the contact point, <code class="docutils literal notranslate"><span class="pre">contactForcesFactor</span></code> long per newton and of the
+radius <code class="docutils literal notranslate"><span class="pre">contactForcesRadius</span></code>. The forces are those of the state shown, with the contact state from the gaps; an item
+with a user function of the force draws none, as the renderer cannot call it.</p>
+</section>
+<section id="journal-bearing">
+<h3>Journal bearing<a class="headerlink" href="#journal-bearing" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code> is a revolute joint with clearance <span class="math notranslate nohighlight">\(c = R_B - R_J\)</span> between a journal and a bearing, whose axis is
+the local z axis of marker 1. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or
+of the infinitely long bearing (Sommerfeld), <code class="docutils literal notranslate"><span class="pre">exu.JournalBearingModel</span></code>, as functions of the eccentricity ratio
+<span class="math notranslate nohighlight">\(\varepsilon = e/c\)</span>, its rate, the rate of the attitude angle and the sum of the angular velocities of journal and
+bearing, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009); a penalty contact acts where <span class="math notranslate nohighlight">\(e &gt; c\)</span>. For a steady
+load <span class="math notranslate nohighlight">\(W\)</span> the short bearing gives</p>
+<div class="math notranslate nohighlight">
+\[W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,\]</div>
+<p>with the viscosity <span class="math notranslate nohighlight">\(\mu\)</span>, the angular velocity <span class="math notranslate nohighlight">\(\omega\)</span>, the journal radius <span class="math notranslate nohighlight">\(R\)</span> and the length <span class="math notranslate nohighlight">\(L\)</span>. A rigid rotor whirls
+at eccentricity ratios below about 0.8; the <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> adds further bearing models.</p>
+</section>
+</section>
 <section id="contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1">
-<h2>Contact relations for ANCF cable <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)<a class="headerlink" href="#contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1" title="Link to this heading"></a></h2>
-<p>If contact is active, we have two relative axial reference coordinates <span class="math notranslate nohighlight">\(s_0\)</span> and <span class="math notranslate nohighlight">\(s_1\)</span>, which define start and end location at the beam, for which the span in between intersects with the circle, see <a class="reference internal" href="#fig-contact-ancf2dcircle"><span class="std std-numref">Fig. 28</span></a>.
+<span id="contact-relations-for-ancf-cable--marker--and-sphere--marker-"></span><h2>Contact relations for ANCF cable <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)<a class="headerlink" href="#contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1" title="Link to this heading"></a></h2>
+<p>If contact is active, we have two relative axial reference coordinates <span class="math notranslate nohighlight">\(s_0\)</span> and <span class="math notranslate nohighlight">\(s_1\)</span>, which define start and end location at the beam, for which the span in between intersects with the circle, see <a class="reference internal" href="#fig-contact-ancf2dcircle"><span class="std std-numref">Fig. 33</span></a>.
 The intersection points are either computed based on the exact 6th order polynomial equations or using a set of linear segments for interpolation.
 In this model, due to the active set strategy, the reference coordinates spanning <span class="math notranslate nohighlight">\([s_0,\, s_1]\)</span> are kept fixed, even though that they would change during Newton iterations.</p>
 <figure class="align-default" id="id3">
 <span id="fig-contact-ancf2dcircle"></span><img alt="../../_images/generalContactANCF2Dcircle.svg" src="../../_images/generalContactANCF2Dcircle.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 28 </span><span class="caption-text">Geometrical relations for contact of ANCFCable2D <span class="math notranslate nohighlight">\(i\)</span> and circle <span class="math notranslate nohighlight">\(j\)</span> with according marker <span class="math notranslate nohighlight">\(m1\)</span>;
+<p><span class="caption-number">Fig. 33 </span><span class="caption-text">Geometrical relations for contact of ANCFCable2D <span class="math notranslate nohighlight">\(i\)</span> and circle <span class="math notranslate nohighlight">\(j\)</span> with according marker <span class="math notranslate nohighlight">\(m1\)</span>;
 case a) shows a cable with nodes <span class="math notranslate nohighlight">\(n_0\)</span> and <span class="math notranslate nohighlight">\(n_1\)</span>, partially penetrating at the midspan of the cable;
 case b) shows the case of a cable where node <span class="math notranslate nohighlight">\(n_0\)</span> is inside the cable.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
@@ -833,306 +909,227 @@ case b) shows the case of a cable where node <span class="math notranslate nohig
 <p>Normal contact and tangential friction forces are then computed based on integrals over the coordinates <span class="math notranslate nohighlight">\([s_0,\, s_1]\)</span>.
 The integration is performed over <span class="math notranslate nohighlight">\(n_{ip}\)</span> integration points <span class="math notranslate nohighlight">\(x_k \in [x_{i0},\, x_{i1},\, \ldots]\)</span>. In case of a 3 point Lobatto integration, we chose the integration points</p>
 <div class="math notranslate nohighlight">
-\[
-  x_k \in [s_0, (s_0+s_1)/2, s_1] \, .
-\]</div>
+\[  x_k \in [s_0, (s_0+s_1)/2, s_1] \, .\]</div>
 <p>According weights are</p>
 <div class="math notranslate nohighlight">
-\[
-  w_k \in [1/3, 4/3, 1/3] \, .
-\]</div>
+\[  w_k \in [1/3, 4/3, 1/3] \, .\]</div>
 <p>The ANCF cable provides the global position of an integration point <span class="math notranslate nohighlight">\(k \in \{i0,\, i1,\, \ldots\}\)</span> via</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\rv(x_{k})} = \LU{0}{\Sm(x_{k})} \qv
-\]</div>
+\[  \LU{0}{\rv(x_{k})} = \LU{0}{\Sm(x_{k})} \qv\]</div>
 <p>with ANCF shape function matrix <span class="math notranslate nohighlight">\(\Sm\)</span> and current ANCF coordinates <span class="math notranslate nohighlight">\(\qv\)</span>.
 Note that in the simplified case with linear segments, <span class="math notranslate nohighlight">\(\LU{0}{\rv(x_{k})}\)</span> is computed from linear interpolation of the segment which is attached to the cable.
 The velocity is computed in the same way,</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\dot \rv(x_{k})} = \LU{0}{\Sm(x_{k})} \dot\qv
-\]</div>
+\[  \LU{0}{\dot \rv(x_{k})} = \LU{0}{\Sm(x_{k})} \dot\qv\]</div>
 <p>again using linear interpolation of the velocities along the straight segment, if linear segments are used.</p>
 <p>In order to perform the integration of contact forces due to penetration as well as tangential (friction) forces, we iterate over all integration points, and sum up the according generalized forces on the cable and the circle marker object.</p>
 <p>The integration factor for integration point <span class="math notranslate nohighlight">\(k\)</span> follows from</p>
 <div class="math notranslate nohighlight">
-\[
-  f_k = \frac{s_1 - s_0}{2} w_k \, ,
-\]</div>
+\[  f_k = \frac{s_1 - s_0}{2} w_k \, ,\]</div>
 <p>assuming axial stretch of the cable element being moderately small.
 The vector <span class="math notranslate nohighlight">\(\ANCFdk\)</span> which points from the center of the circle to the cable (integration) point reads</p>
 <div class="math notranslate nohighlight">
-\[
-  \ANCFdk = \LU{0}{\rv(x_{k})} - \LU{0}{\pv_j}
-\]</div>
+\[  \ANCFdk = \LU{0}{\rv(x_{k})} - \LU{0}{\pv_j}\]</div>
 <p>The velocity of the circle at the contact integration point <span class="math notranslate nohighlight">\(k\)</span> follows as</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\vv_{c,k}} = \LU{0}{\vv_j} + \left( \LU{0,m0}{\Am} \LU{m0}{\tomega}_{j} \right) \times \ANCFdk
-\]</div>
+\[  \LU{0}{\vv_{c,k}} = \LU{0}{\vv_j} + \left( \LU{0,m0}{\Am} \LU{m0}{\tomega}_{j} \right) \times \ANCFdk\]</div>
 <p>The distance <span class="math notranslate nohighlight">\(L\)</span> between cable and circle center point, gap <span class="math notranslate nohighlight">\(g\)</span> and the contact normal vector read</p>
 <div class="math notranslate nohighlight">
-\[
-  L_k = |\ANCFdk|, \quad g= L_k - (r + h_{1/2}), \quad \LU{0}{\dv_{0,k}} = \frac{1}{L_k} \ANCFdk
-\]</div>
+\[  L_k = |\ANCFdk|, \quad g= L_k - (r + h_{1/2}), \quad \LU{0}{\dv_{0,k}} = \frac{1}{L_k} \ANCFdk\]</div>
 <p>with the half height of the ANCF element <span class="math notranslate nohighlight">\(h_{1/2}\)</span>, which gives additional penetration. Note that this height is added on the side of the circle, which virtually represents a larger circle, behaving slightly different from a cable with thickness <span class="math notranslate nohighlight">\(h\)</span>.</p>
 <p>The velocity in contact normal direction reads (note that we use the velocity of the circle’s center point),</p>
 <div class="math notranslate nohighlight">
-\[
-  v_n = \LU{0}{\dv_{0,k}} \left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_j \right)
-\]</div>
+\[  v_n = \LU{0}{\dv_{0,k}} \left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_j \right)\]</div>
 <p>The contact force (tension! is always negative) follows in the simplistic case of a linear contact model as</p>
 <div class="math notranslate nohighlight" id="equation-eq-generalcontactasfc">
-<span class="eqno">(33)<a class="headerlink" href="#equation-eq-generalcontactasfc" title="Link to this equation"></a></span>\[
-  f_{c,k} = k_c \cdot g  + d \cdot v_n
-\]</div>
+<span class="eqno">(33)<a class="headerlink" href="#equation-eq-generalcontactasfc" title="Link to this equation"></a></span>\[  f_{c,k} = k_c \cdot g  + d \cdot v_n\]</div>
 <p>with contact stiffness <span class="math notranslate nohighlight">\(k_c\)</span> and contact normal damping <span class="math notranslate nohighlight">\(d_c\)</span>.</p>
 <p>In case of tangential friction, the tangential velocity reads</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \vv_{t,k} &amp;= \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_{c,k} - v_n \cdot \LU{0}{\dv_{0,k}}
   = \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} - \left( \LU{0,m0}{\Am} \LU{m0}{\tomega}_{j} \right) \times \ANCFdk - v_n \cdot \LU{0}{\dv_{0,k}} \\
   &amp;= -\left(\LU{0}{\dv_{0,k}} \otimes \LU{0}{\dv_{0,k}} -\Im \right) \left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_{c,k} \right)
       +\LU{0}{\tilde \dv_k} \LU{0,m0}{\Am} \LU{m0}{\tomega}_{j}
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>and the friction force is computed from <a class="reference internal" href="#equation-eq-generalcontactregularizedfriction">(32)</a> using the contact pressure <span class="math notranslate nohighlight">\(-f_{c,k}\)</span> from <a class="reference internal" href="#equation-eq-generalcontactasfc">(33)</a>, while otherwise <span class="math notranslate nohighlight">\(\LU{0}{\fv_f} = \Null\)</span>.</p>
 <p>The force vector for the contact point for integration point <span class="math notranslate nohighlight">\(k\)</span>, including integration weight <span class="math notranslate nohighlight">\(f_k\)</span> (this is done, because all further terms are proportional to <span class="math notranslate nohighlight">\(\fv_k\)</span>.) thus reads</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\fv_k} = f_k \cdot \left(f_{c,k} \cdot \LU{0}{\dv_{0,k}} + \LU{0}{\fv_f} \right)
-\]</div>
+\[  \LU{0}{\fv_k} = f_k \cdot \left(f_{c,k} \cdot \LU{0}{\dv_{0,k}} + \LU{0}{\fv_f} \right)\]</div>
 <p>The total force and torque on the circle <span class="math notranslate nohighlight">\(j\)</span> is found by summation over all integration points <span class="math notranslate nohighlight">\(k\)</span>,</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\fv_{circ}} = \sum_k \LU{0}{\fv_{circ,k}}  = \sum_k \LU{0}{\fv_k}, \quad
-  \LU{0}{\tv_{circ}} = \sum_k \LU{0}{\tv_{circ,k}}  = \sum_k \left( r_j \cdot \LU{0}{\dv_{0,k}} \right) \times \LU{0}{\fv_k}
-\]</div>
+\[  \LU{0}{\fv_{circ}} = \sum_k \LU{0}{\fv_{circ,k}}  = \sum_k \LU{0}{\fv_k}, \quad
+  \LU{0}{\tv_{circ}} = \sum_k \LU{0}{\tv_{circ,k}}  = \sum_k \left( r_j \cdot \LU{0}{\dv_{0,k}} \right) \times \LU{0}{\fv_k}\]</div>
 <p>and the contribution to the generalized forces of the ANCF cable element (with generalized coordinates <span class="math notranslate nohighlight">\(\qv_{ANCF}\)</span>) read</p>
 <div class="math notranslate nohighlight">
-\[
-  \fv_{ANCF} = \sum_k \fv_{ANCF,k} = \sum_k \LU{0}{\Sm(x_{k})\tp} \cdot \LU{0}{\fv_k}
-\]</div>
+\[  \fv_{ANCF} = \sum_k \fv_{ANCF,k} = \sum_k \LU{0}{\Sm(x_{k})\tp} \cdot \LU{0}{\fv_k}\]</div>
 <p>The generalized <a class="reference internal" href="../generated/abbreviations.html#lhs"><span class="std std-ref">LHS</span></a> forces for marker <span class="math notranslate nohighlight">\(m1\)</span> (with generalized coordinates <span class="math notranslate nohighlight">\(\qv_{m1}\)</span>) thus read</p>
 <div class="math notranslate nohighlight">
-\[
-  \fv_{m1,LHS} = \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} +
-                 \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}} \, .
-\]</div>
+\[  \fv_{m1,LHS} = \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} +
+                 \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}} \, .\]</div>
 <p>The Jacobian matrix for the circle-ANCF contact on position level thus reads (terms that are implemented are marked in green; black terms are not implemented or unused),</p>
 <div class="math notranslate nohighlight">
-\[
-  \termA{
+\[  \termA{
   \Jm_{c}  = \mp{\diffANCF{ \LU{0}{\fv_{ANCF}} }}
                 {\diffmI{   \LU{0}{\fv_{ANCF}} }}
                 {-\diffANCF{ \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}}
                 {\diffmI{ \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}}
-                }
-\]</div>
+                }\]</div>
 <p>and on velocity level, it follows as</p>
 <div class="math notranslate nohighlight">
-\[
-  \termA{
+\[  \termA{
   \Jm_{c}  = \mp{\diffANCFt{ \LU{0}{\fv_{ANCF}} }}
                 {\diffmIt{   \LU{0}{\fv_{ANCF}} }}
                 {-\diffANCFt{ \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}}
                 {\diffmIt{ \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}}
-                }
-\]</div>
+                }\]</div>
 <p>For the calculation of the jacobian, the derivatives of the following terms are needed:</p>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\ANCFdk = \LU{0}{\rv(x_{k})} - \LU{0}{\pv_j} \)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCF{\ANCFdk} = \diffANCF{\LU{0}{\rv(x_{k})} - \LU{0}{\pv_j} }
-    = \LU{0}{\Sm(x_{k})}
-\]</div>
+\[    \diffANCF{\ANCFdk} = \diffANCF{\LU{0}{\rv(x_{k})} - \LU{0}{\pv_j} }
+    = \LU{0}{\Sm(x_{k})}\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \diffmI{\ANCFdk} = \diffmI{\LU{0}{\rv(x_{k})} - \LU{0}{\pv_j} }
-    = -\LU{0}{\Jm_{pos,m1}}
-\]</div>
+\[    \diffmI{\ANCFdk} = \diffmI{\LU{0}{\rv(x_{k})} - \LU{0}{\pv_j} }
+    = -\LU{0}{\Jm_{pos,m1}}\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\ANCFdkt = \LU{0}{\dot \rv(x_{k})} - \LU{0}{\dot \vv_j} \)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFt{\ANCFdkt} = \diffANCF{\LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} }
-    = \LU{0}{\Sm(x_{k})}
-\]</div>
+\[    \diffANCFt{\ANCFdkt} = \diffANCF{\LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} }
+    = \LU{0}{\Sm(x_{k})}\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \diffmIt{\ANCFdkt} = \diffmI{\LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} }
-    = -\LU{0}{\Jm_{pos,m1}}
-\]</div>
+\[    \diffmIt{\ANCFdkt} = \diffmI{\LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} }
+    = -\LU{0}{\Jm_{pos,m1}}\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(L_k = |\ANCFdk| = \left(\LU{0}{\dv_k\tp} \ANCFdk \right) ^{1/2}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFmI{ |\ANCFdk| } = \frac{1}{L_k}\left(\LU{0}{\dv_k\tp} \diffANCFdk \right) =
-    \ANCFdkOtp \diffANCFdk
-\]</div>
+\[    \diffANCFmI{ |\ANCFdk| } = \frac{1}{L_k}\left(\LU{0}{\dv_k\tp} \diffANCFdk \right) =
+    \ANCFdkOtp \diffANCFdk\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(L_k^{-1} = \left(\LU{0}{\dv_k\tp} \ANCFdk \right) ^{-1/2}\)</span> (note different sign as in <span class="math notranslate nohighlight">\(L\)</span>-term due to <span class="math notranslate nohighlight">\(-1/2\)</span>):</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFmI{ L_k^{-1} } = \diffANCFmI{\left(\LU{0}{\dv_k\tp} \ANCFdk \right) ^{-1/2} } =
-    -\frac{1}{L_k}\left(\ANCFdkOtp \diffANCFdk \right)
-\]</div>
+\[    \diffANCFmI{ L_k^{-1} } = \diffANCFmI{\left(\LU{0}{\dv_k\tp} \ANCFdk \right) ^{-1/2} } =
+    -\frac{1}{L_k}\left(\ANCFdkOtp \diffANCFdk \right)\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\ANCFdkO = \frac{1}{L_k} \ANCFdk\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFmI{ \ANCFdkO } = \diffANCFmI{\frac{1}{L_k} \ANCFdk } =
+\[\begin{split}\begin{aligned}
+    \diffANCFmI{ \ANCFdkO } &amp;= \diffANCFmI{\frac{1}{L_k} \ANCFdk } =
     - \frac{1}{L_k^2}\ANCFdk \otimes \left(\ANCFdkOtp \diffANCFdk \right)
-    + \frac{1}{L_k} \diffANCFdk = \frac{1}{L_k} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \diffANCFdk
-\]</div>
+    + \frac{1}{L_k} \diffANCFdk \\
+    &amp;= \frac{1}{L_k} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \diffANCFdk
+\end{aligned}\end{split}\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(g= L_k - (r + h_{1/2})\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFmI{ g } = \diffANCFmI{ L_k } =
-    \ANCFdkOtp \diffANCFdk
-\]</div>
+\[    \diffANCFmI{ g } = \diffANCFmI{ L_k } =
+    \ANCFdkOtp \diffANCFdk\]</div>
 <ul class="simple">
 <li><p>velocity at circle contact point <span class="math notranslate nohighlight">\(k\)</span>: <span class="math notranslate nohighlight">\(\LU{0}{\vv_{c,k}} = \LU{0}{\vv_j} + \left( \LU{0,m1}{\Am} \LU{m1}{\tomega}_{j} \right) \times \ANCFdk = \LU{0}{\vv_j} - \LU{0}{\tilde \dv_k} \LU{0,m1}{\Am} \LU{m1}{\tomega}_{j} \)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffmIt{ \LU{0}{\vv_{c,k}} } =\LU{0}{\Jm_{pos,m1}}  - \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}}
-\]</div>
+\[    \diffmIt{ \LU{0}{\vv_{c,k}} } =\LU{0}{\Jm_{pos,m1}}  - \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}}\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(v_n = \ANCFdkO \left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_{c,k} \right)\)</span>: (the approximate sign is used, because <span class="math notranslate nohighlight">\(\LU{0}{\vv}_{c,k}\)</span> includes a normal component if ANCF cable is not fully tangential, which is not considered here.)</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFmIt{ v_n } = \ANCFdkO \diffANCFt{\left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_{c,k} \right) }
+\[    \diffANCFmIt{ v_n } = \ANCFdkO \diffANCFt{\left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_{c,k} \right) }
     \approx
-        \ANCFdkOtp \diffANCFdk
-\]</div>
+        \ANCFdkOtp \diffANCFdk\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\vv_{t,k} = \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv}_j - v_n \cdot \ANCFdkO =
 \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \left( \LU{0}{\dot \rv(x_{k})} - \LU{0}{\vv_j} \right)
     +\LU{0}{\tilde \dv_k} \LU{0}{\tomega}_{j} \)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \diffANCFt{\vv_{t,k} } = \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})}
-\]</div>
+\[    \diffANCFt{\vv_{t,k} } = \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})}\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \diffmIt{\vv_{t,k} } = -\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}} + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}}
-\]</div>
+\[    \diffmIt{\vv_{t,k} } = -\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}} + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}}\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(f_{c,k} = k_c \cdot g  + d_c \cdot v_n\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
-\[
-    \termA{ \diffANCF{ f_{c,k} } } = \termC{ k_c \cdot \diffANCF{ g } }  + d_c \cdot \diffANCF{ v_n }
-    \approx \termC{ k_c \cdot \LU{0}{\dv_{k,0}\tp} \LU{0}{\Sm(x_{k})} }
-\]</div>
+\[    \termA{ \diffANCF{ f_{c,k} } } = \termC{ k_c \cdot \diffANCF{ g } }  + d_c \cdot \diffANCF{ v_n }
+    \approx \termC{ k_c \cdot \LU{0}{\dv_{k,0}\tp} \LU{0}{\Sm(x_{k})} }\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \termA{ \diffmI{ f_{c,k} } } = \termC{ k_c \cdot \diffmI{ p } }  + d_c \cdot \diffmI{ v_n }
-    \approx \termC{ -k_c \cdot \LU{0}{\dv_{k,0}\tp} \LU{0}{\Jm_{pos,m1}} }
-\]</div>
+\[    \termA{ \diffmI{ f_{c,k} } } = \termC{ k_c \cdot \diffmI{ p } }  + d_c \cdot \diffmI{ v_n }
+    \approx \termC{ -k_c \cdot \LU{0}{\dv_{k,0}\tp} \LU{0}{\Jm_{pos,m1}} }\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffANCFt{ f_{c,k} } = d_c \cdot \diffANCFt{ v_n } = d_c \cdot \ANCFdkO \LU{0}{\Sm(x_{k})} }
-\]</div>
+\[    \termC{\diffANCFt{ f_{c,k} } = d_c \cdot \diffANCFt{ v_n } = d_c \cdot \ANCFdkO \LU{0}{\Sm(x_{k})} }\]</div>
 <div class="math notranslate nohighlight">
-\[
-    \termC{\diffmIt{ f_{c,k} } = d_c \cdot \diffmIt{ v_n } = -d_c \cdot \ANCFdkO \LU{0}{\Jm_{pos,m1}} }
-\]</div>
+\[    \termC{\diffmIt{ f_{c,k} } = d_c \cdot \diffmIt{ v_n } = -d_c \cdot \ANCFdkO \LU{0}{\Jm_{pos,m1}} }\]</div>
 <p>The contact force reads (note that because <span class="math notranslate nohighlight">\(f_c\)</span> is always negative, the sign of regularization term is negative),</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-  \LU{0}{\fv_k} = f_k \cdot \left( f_{c,k} \cdot \ANCFdkO + \fv_f \right)
+\[\begin{split}  \LU{0}{\fv_k} = f_k \cdot \left( f_{c,k} \cdot \ANCFdkO + \fv_f \right)
                 =
               \begin{cases}
                 f_k \cdot f_{c,k} \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right), \quad \mathrm{if} \quad |\LU{0}{\vv_t}| &lt; v_{\mu,reg} \\
                 f_k \cdot \left( f_{c,k} \cdot \ANCFdkO + \fv_f \right), \quad \mbox{else with $\fv_f = const.$}
-              \end{cases}
-\end{split}\]</div>
+              \end{cases}\end{split}\]</div>
 <p>We introduce a factor <span class="math notranslate nohighlight">\(\delta_f\)</span>, which is <span class="math notranslate nohighlight">\(\delta_f=1\)</span> in the regularized small velocity state, and in the saturated (constant) friction force we use <span class="math notranslate nohighlight">\(\delta_f=0\)</span>. Thus, the derivative of <span class="math notranslate nohighlight">\(\fv_f\)</span>, using <span class="math notranslate nohighlight">\(|f_{c,k}| = -f_{c,k}\)</span>, reads:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
-    \termA{ \diffANCFmIt{\fv_f} } &amp;= \termA{ \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ (-f_{c,k} \LU{0}{\vv_t}) } } \approx
-    \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ \LU{0}{\vv_t} } } \\
-    \termC{ \diffANCFt{\fv_f} } &amp;\approx&amp; \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})} } \\
-    \termC{ \diffmIt{\fv_f} } &amp;\approx&amp; \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(-\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}} + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
-\end{aligned}
-\end{split}\]</div>
+\[\begin{split}\begin{aligned}
+    \termA{ \diffANCFmIt{\fv_f} } &amp;= \termA{ \delta_f \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ (-f_{c,k} \LU{0}{\vv_t}) } }
+    \approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \diffANCFmIt{ \LU{0}{\vv_t} } } \\
+    \termC{ \diffANCFt{\fv_f} } &amp;\approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Sm(x_{k})} } \\
+    \termC{ \diffmIt{\fv_f} } &amp;\approx \termC{ -\delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(-\left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \LU{0}{\Jm_{pos,m1}}
+      + \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
+\end{aligned}\end{split}\]</div>
 <p>The term <span class="math notranslate nohighlight">\(\LU{0}{\fv_k}\)</span> gives:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termA{\frac{\partial \LU{0}{\fv_k}}{\partial \qv_{ANCF,m1}} } &amp;=
-    \termC{f_k \cdot} \left(\termA{ \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_{c,k}}{\partial \qv_{ANCF,m1}} } +
-    f_{c,k} \cdot \frac{\partial \ANCFdkO}{\partial \qv_{ANCF,m1}} +
-    \diffANCFmI{\LU{0}{\fv_f}} \right) \\
-    &amp;\approx&amp; \termC{f_k \cdot k_c \cdot \left( \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \diffANCFmI{\LU{0}{\dv_{k}}} \right) }
-\end{aligned}
-\end{split}\]</div>
+    \termC{f_k \cdot} \left(\termA{ \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \frac{\partial f_{c,k}}{\partial \qv_{ANCF,m1}} }
+    + f_{c,k} \cdot \frac{\partial \ANCFdkO}{\partial \qv_{ANCF,m1}} + \diffANCFmI{\LU{0}{\fv_f}} \right) \\
+    &amp;\approx \termC{f_k \cdot k_c \cdot \left( \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \diffANCFmI{\LU{0}{\dv_{k}}} \right) }
+\end{aligned}\end{split}\]</div>
 <p>and the velocity terms yield</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termA{\diffANCFt{\LU{0}{\fv_k}} } &amp;=
     \termC{f_k \cdot \left(d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffANCFt{v_n}  +
     \diffANCFt{\LU{0}{\fv_f}} \right) } \\
-    &amp;\approx&amp; \termC{f_k \cdot \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO -
-    \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \right)\diffANCFt{\ANCFdkt}  }
-\end{aligned}
-\end{split}\]</div>
+    &amp;\approx \termC{f_k \cdot \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \right. } \\
+    &amp;\quad \termC{ \left. - \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO \right) \right)\diffANCFt{\ANCFdkt} }
+\end{aligned}\end{split}\]</div>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
     \termA{\diffmIt{\LU{0}{\fv_k}} } &amp;=
     \termC{f_k \cdot \left(d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \diffmIt{v_n}  +
     \diffmIt{\LU{0}{\fv_f}} \right) } \\
-    &amp;\approx&amp; \termC{f_k \cdot \left( \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO  -
-    \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO\right) \right) \diffmIt{\ANCFdkt}\right.  }\\
-    &amp;&amp; \termC{\left.  + \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
-\end{aligned}
-\end{split}\]</div>
+    &amp;\approx \termC{f_k \cdot \left( \left( d_c \cdot \left(\ANCFdkO - \frac{\mu_s}{v_{\mu,reg}}\LU{0}{\vv_t} \right) \otimes \ANCFdkO \right. \right. } \\
+    &amp;\quad \termC{ \left. \left. - \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \left(\Im - \ANCFdkO \otimes \ANCFdkO\right) \right) \diffmIt{\ANCFdkt}
+      + \delta_f f_{c,k} \frac{\mu_s}{v_{\mu,reg}} \LU{0}{\tilde \dv_k} \LU{0}{\Jm_{rot,m1}} \right) }
+\end{aligned}\end{split}\]</div>
 <p>The single jacobian terms w.r.t. <span class="math notranslate nohighlight">\(\qv_{ANCF}\)</span> and <span class="math notranslate nohighlight">\(\qv_{m1}\)</span> may be expressed as</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
-  &amp;&amp;\termA{\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}{\partial \qv_{ANCF,m1}}} = \\
-  &amp;&amp;\frac{\partial \LU{0}{\Jm_{pos,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\fv_{circ}}
+\[\begin{split}\begin{aligned}
+  &amp;\termA{\frac{\partial \left( \LU{0}{\Jm_{pos,m1}\tp} \LU{0}{\fv_{circ}} + \LU{0}{\Jm_{rot,m1}\tp} \LU{0}{\tv_{circ}}\right)}{\partial \qv_{ANCF,m1}}} = \\
+  &amp;\quad \frac{\partial \LU{0}{\Jm_{pos,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\fv_{circ}}
   +\termC{\LU{0}{\Jm_{pos,m1}\tp}} \termA{\frac{\partial \LU{0}{\fv_{circ}}}{\partial \qv_{ANCF,m1}}}
-  +\frac{\partial \LU{0}{\Jm_{rot,m1}\tp}}{\partial \qv_{m0,1}} \LU{0}{\tv_{circ}}
+  +\frac{\partial \LU{0}{\Jm_{rot,m1}\tp}}{\partial \qv_{ANCF,m1}} \LU{0}{\tv_{circ}}
   +\termC{\LU{0}{\Jm_{rot,m1}\tp}} \termA{\frac{\partial \LU{0}{\tv_{circ}}}{\partial \qv_{ANCF,m1}}}
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 <p>Note that similar relations follow for the time derivatives <span class="math notranslate nohighlight">\(\frac{\partial}{\partial \dot \qv_{ANCF,m1}}\left( \right) \)</span>.</p>
 <p>The derivatives of <span class="math notranslate nohighlight">\(\LU{0}{\fv_{ANCF}}\)</span>, <span class="math notranslate nohighlight">\(\LU{0}{\fv_{circ}}\)</span>, and</p>
 <div class="math notranslate nohighlight">
-\[
-  \LU{0}{\tv_{circ}} = \sum_k r_j \cdot  \ANCFdkO \times \LU{0}{\fv_k} =
-                       \sum_k r_j \cdot  \LU{0}{\tilde \dv_{0,k}} \LU{0}{\fv_k}
-\]</div>
+\[  \LU{0}{\tv_{circ}} = \sum_k r_j \cdot  \ANCFdkO \times \LU{0}{\fv_k} =
+                       \sum_k r_j \cdot  \LU{0}{\tilde \dv_{0,k}} \LU{0}{\fv_k}\]</div>
 <p>follow from</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
   \diffANCFmI{\LU{0}{\fv_{ANCF}} } &amp;= \termC{\sum_k \LU{0}{\Sm(x_{k})\tp}} \termA{\frac{\partial \LU{0}{\fv_k}}{\partial \qv_{ANCF,m1}}}, \\
   \termA{\diffANCFmI{ \LU{0}{\fv_{circ}} } } &amp;= \termA{ \sum_k \diffANCFmI{ \LU{0}{\fv_k} } }, \\
-  \termA{\frac{\partial  \LU{0}{\tv_{circ}} }{\partial \qv_{ANCF,m1}}} &amp;\approx&amp;
+  \termA{\frac{\partial  \LU{0}{\tv_{circ}} }{\partial \qv_{ANCF,m1}}} &amp;\approx
   \sum_k \left( \termC{r_j \cdot  \LU{0}{\tilde \dv_{0,k}} } \termA{\diffANCFmI{\LU{0}{\fv_k}} } -
                 r_j \cdot \LU{0}{\tilde \fv_k} \diffANCFmI{\LU{0}{\dv_{0,k}} } \right)
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 </section>
 </section>
 
@@ -1141,7 +1138,7 @@ The vector <span class="math notranslate nohighlight">\(\ANCFdk\)</span> which p
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="theoryModal.html" class="btn btn-neutral float-left" title="Model order reduction and component mode synthesis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="solver.html" class="btn btn-neutral float-right" title="Solvers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="theoryCurves.html" class="btn btn-neutral float-right" title="Curves in space" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

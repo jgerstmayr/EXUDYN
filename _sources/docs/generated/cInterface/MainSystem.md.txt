@@ -29,7 +29,7 @@ The class **MainSystem** has the following **functions and structures**:
 - **`GetRenderEngineStopFlag()`**: get the current stop simulation flag; True=user wants to stop simulation
 - **`SetRenderEngineStopFlag(stopFlag)`**: set the current stop simulation flag; set to False, in order to continue a previously user-interrupted simulation
 - **`ActivateRendering(flag = True)`**: activate (flag=True) or deactivate (flag=False) rendering for this system
-- **`SetPreStepUserFunction(value)`**: Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators; for higher order Runge-Kutta methods, step time will be available only in object-user functions. The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators
+- **`SetPreStepUserFunction(value)`**: Sets a user function PreStepUserFunction(mbs, t) executed at beginning of every computation step; in normal case return True; return False to stop simulation after current step; set to 0 (integer) in order to erase user function. Note that the time t in the args is already the end of the step, which allows to compute forces consistently with trapezoidal integrators. A value set here is constant during the step: the multi-stage solvers (Runge-Kutta, explicit and implicit) evaluate the system at stage times and lose their order, and a constraint offset set here may not converge; prescribe values that change with time by time user functions of the items or set them in the PreStageUserFunction, see the section Prescribed values and the stage times of the solver chapter. The PreStepUserFunction is recommended e.g., for prescribing forces or set values of actuators with generalized-alpha and the trapezoidal solvers
 
   *Example*:
 
@@ -70,7 +70,7 @@ The class **MainSystem** has the following **functions and structures**:
   ```
 
 - **`GetPostNewtonUserFunction(asDict = False)`**: Returns the postNewtonUserFunction.
-- **`SetPreNewtonResidualUserFunction(value)`**: Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers. This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.
+- **`SetPreNewtonResidualUserFunction(value)`**: Sets a user function PreNewtonResidualUserFunction(mbs, t, newtonIt, discontinuousIt) executed prior to computation of the Newton residual in implicit or static solvers; in the implicit Runge-Kutta solvers once per residual of all stages, with the time of the end of the step. This function returns nothing. The arguments newtonIt and discontinuousIt may be used to distinguish if the call is done at the beginning of a discontinuous iteration (newtonIt=0) or during Newton iterations (newtonIt>0). The typical use case would be to modify objects or loads in every iteration. Note that this user function is not called during Jacobian computation. If needed, the jacobian can be modified with the user function set by SetSystemJacobianUserFunction.
 
   *Example*:
 
@@ -81,6 +81,17 @@ The class **MainSystem** has the following **functions and structures**:
   ```
 
 - **`GetPreNewtonResidualUserFunction(asDict = False)`**: Returns the preNewtonResidualUserFunction.
+- **`SetPreStageUserFunction(value)`**: Sets a user function PreStageUserFunction(mbs, t) executed at the time t of each stage, before the system is evaluated there: at each stage of the explicit and implicit Runge-Kutta solvers, before each residual of generalized-alpha, the trapezoidal and the static solvers, and at the end of each step; it returns nothing; set to 0 (integer) in order to erase the user function. Values set here (loads, parameters of objects, control targets) follow the stage times, so the multi-stage solvers keep their order; it is called several times per step and per Newton iteration, so it shall be cheap and depend only on t and the system state. A constraint whose offset is set here sees no velocity of the offset; use offsetUserFunction with offsetUserFunction_t for prescribed constraints. See the section Prescribed values and the stage times of the solver chapter.
+
+  *Example*:
+
+  ```python
+  def PreStageUserFunction(mbs, t):
+      mbs.SetLoadParameter(load, 'loadVector', [10*np.sin(2*t),0,0])
+  mbs.SetPreStageUserFunction(PreStageUserFunction)
+  ```
+
+- **`GetPreStageUserFunction(asDict = False)`**: Returns the preStageUserFunction.
 - **`SetSystemJacobianUserFunction(value)`**: Sets a user function SystemJacobianUserFunction(mbs, t, factorODE2, factorODE2_t, factorODE1) executed after computation of the Newton jacobian of a static solver or an implicit timeintegrator; The function shall return additional terms for the jacobian at RHS, e.g., related to dependencies that are added by the user in the PreNewtonResidualUserFunction; RHS means that for a spring with stiffness K, the jacobian would be -K as it is computed for the RHS, see the RHS-LHS convention. If you like to completely replace the jacobian, consider using the solver's user function SetUserFunctionComputeNewtonJacobian which can be used to replace the jacobian computation; the factors factorODE2, factorODE2_t, factorODE1 must be multiplied with quantities related to ODE2 coordinates (like stiffness terms), ODE2_t velocity coordinates (like damping terms) and ODE1 quantities. The functions returns a MatrixContainer, for which the sparse format is recommended for efficiency reasons.
 
   *Example*:
@@ -92,8 +103,8 @@ The class **MainSystem** has the following **functions and structures**:
   ```
 
 - **`GetSystemJacobianUserFunction(asDict = False)`**: Returns the systemJacobianUserFunction.
-- **`AddGeneralContact()`**: add a new general contact, used to enable efficient contact computation between objects (nodes or markers)
-- **`GetGeneralContact(generalContactNumber)`**: get read/write access to GeneralContact with index generalContactNumber stored in mbs; Examples shows how to access the GeneralContact object added with last AddGeneralContact() command:
+- **`AddGeneralContact()`**: add a new general contact, used to enable efficient contact computation between objects (nodes or markers) (`returns a reference`)
+- **`GetGeneralContact(generalContactNumber)`**: get read/write access to GeneralContact with index generalContactNumber stored in mbs; Examples shows how to access the GeneralContact object added with last AddGeneralContact() command: (`returns a reference`)
 
   *Example*:
 
@@ -116,10 +127,11 @@ The class **MainSystem** has the following **functions and structures**:
 
 - **`systemIsConsistent`**: this flag is used by solvers to decide, whether the system is in a solvable state; this flag is set to False as long as Assemble() has not been called; any modification to the system, such as Add...(), Modify...(), etc. will set the flag to False again; this flag can be modified (set to True), if a change of e.g.~an object (change of stiffness) or load (change of force) keeps the system consistent, but would normally lead to systemIsConsistent=False
 - **`interactiveMode`**: set this flag to True in order to invoke a Assemble() command in every system modification, e.g., AddNode, AddObject, ModifyNode, ...; this helps that the system can be visualized in interactive mode.
-- **`variables`**: this dictionary may be used by the user to store model-specific data, in order to avoid global Python variables in complex models; mbs.variables["myvar"] = 42
-- **`sys`**: this dictionary is used by exudyn Python libraries, e.g., solvers, to avoid global Python variables
+- **`variables`**: this dictionary may be used by the user to store model-specific data, in order to avoid global Python variables in complex models; mbs.variables["myvar"] = 42  (`returns a reference`)
+- **`symbolicVariables`**: the scope of the named symbolic variables of the model, an exudyn.symbolic.VariableSet: esym.Real(name, value, scope=mbs) creates one there, or takes the one of that name and sets its value; the symbolic user functions of the model read only these named variables and their arguments, and SymbolicSystem takes its parameters from them; mbs.Reset() empties it, and it is part of the dictionary and the pickle of the system
+- **`sys`**: this dictionary is used by exudyn Python libraries, e.g., solvers, to avoid global Python variables  (`returns a reference`)
 - **`solverSignalJacobianUpdate`**: this flag is used by solvers to decide, whether the jacobian should be updated; at beginning of simulation and after jacobian computation, this flag is set automatically to False; use this flag to indicate system changes, e.g., during time integration
-- **`systemData`**: Access to SystemData structure; enables access to number of nodes, objects, ... and to (current, initial, reference, ...) state variables (ODE2, AE, Data,...)
+- **`systemData`**: Access to SystemData structure; enables access to number of nodes, objects, ... and to (current, initial, reference, ...) state variables (ODE2, AE, Data,...) (`returns a reference`)
 
 
 (sec-mainsystem-pythonextensionscreate)=
@@ -146,7 +158,7 @@ b1=mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000, sideLengths=[0.1,0.
 (sec-mainsystemextensions-createground)=
 ### Function: CreateGround
 
-[`CreateGround(mbs, name = '', referencePosition = None, referenceRotationMatrix = None, graphicsDataList = [], graphicsDataUserFunction = 0, show = True, referenceHT = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L282)
+[`CreateGround(mbs, name = '', referencePosition = None, referenceRotationMatrix = None, graphicsDataList = [], graphicsDataUserFunction = 0, show = True, referenceHT = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L288)
 
 - **function description**: helper function to create a ground object, using arguments of ObjectGround; this function is mainly added for consistency with other mainSystemExtensions - NOTE that this function is added to MainSystem via Python function MainSystemCreateGround.
 - **input**:
@@ -175,13 +187,13 @@ b1=mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000, sideLengths=[0.1,0.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`appendSystemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/appendSystemTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateDeformationScaleTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createmasspoint)=
 ### Function: CreateMassPoint
 
-[`CreateMassPoint(mbs, name = '', referencePosition = [0.,0.,0.], initialDisplacement = [0.,0.,0.], initialVelocity = [0.,0.,0.], mass = 0, gravity = [0.,0.,0.], graphicsDataList = [], drawSize = -1, color = [-1.,-1.,-1.,-1.], show = True, create2D = False, returnDict = False, physicsMass = None) -> Union[dict, exudyn.ObjectIndex]`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L350)
+[`CreateMassPoint(mbs, name = '', referencePosition = [0.,0.,0.], initialDisplacement = [0.,0.,0.], initialVelocity = [0.,0.,0.], mass = 0, gravity = [0.,0.,0.], graphicsDataList = [], drawSize = -1, color = [-1.,-1.,-1.,-1.], show = True, create2D = False, returnDict = False, physicsMass = None) -> Union[dict, exudyn.ObjectIndex]`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L356)
 
 - **function description**: helper function to create 2D or 3D mass point object and node, using arguments as in NodePoint and MassPoint - NOTE that this function is added to MainSystem via Python function MainSystemCreateMassPoint.
 - **input**:
@@ -222,13 +234,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`cartesianSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamper.py) (Ex), [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`appendSystemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/appendSystemTest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`createContactSphereSphere.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createContactSphereSphere.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`cartesianSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamper.py) (Ex), [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`appendSystemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/appendSystemTest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`constraintDriftTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/constraintDriftTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createrigidbody)=
 ### Function: CreateRigidBody
 
-[`CreateRigidBody(mbs, name = '', referencePosition = None, referenceRotationMatrix = None, initialVelocity = [0.,0.,0.], initialAngularVelocity = [0.,0.,0.], initialDisplacement = None, initialRotationMatrix = None, inertia = None, gravity = [0.,0.,0.], nodeType = exudyn.NodeType.RotationEulerParameters, graphicsDataList = [], graphicsDataUserFunction = 0, drawSize = -1, color = [-1.,-1.,-1.,-1.], show = True, create2D = False, returnDict = False, referenceHT = None, initialHT = None) -> Union[dict, exudyn.ObjectIndex]`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L481)
+[`CreateRigidBody(mbs, name = '', referencePosition = None, referenceRotationMatrix = None, initialVelocity = [0.,0.,0.], initialAngularVelocity = [0.,0.,0.], initialDisplacement = None, initialRotationMatrix = None, inertia = None, gravity = [0.,0.,0.], nodeType = exudyn.NodeType.RotationEulerParameters, graphicsDataList = [], graphicsDataUserFunction = 0, drawSize = -1, color = [-1.,-1.,-1.,-1.], show = True, create2D = False, returnDict = False, referenceHT = None, initialHT = None) -> Union[dict, exudyn.ObjectIndex]`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L487)
 
 - **function description**: helper function to create 3D (or 2D) rigid body object and node; all quantities are global (angular velocity, etc.); use this function to easily create a rigid body; graphics can be directly obtained from inertia object, e.g. in case of cylindrical or cuboid shape - NOTE that this function is added to MainSystem via Python function MainSystemCreateRigidBody.
 - **input**:
@@ -279,13 +291,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutori
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createspringdamper)=
 ### Function: CreateSpringDamper
 
-[`CreateSpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], referenceLength = None, stiffness = 0., damping = 0., force = 0., velocityOffset = 0., springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L732)
+[`CreateSpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], referenceLength = None, stiffness = 0., damping = 0., force = 0., velocityOffset = 0., springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L741)
 
 - **function description**: helper function to create SpringDamper connector, using arguments from ObjectConnectorSpringDamper; similar interface as CreateDistanceConstraint(...), see there for for further information - NOTE that this function is added to MainSystem via Python function MainSystemCreateSpringDamper.
 - **input**:
@@ -336,13 +348,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`contactCurveWithLongCurve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurveWithLongCurve.py) (Ex), [`springMassFriction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/springMassFriction.py) (Ex), [`appendSystemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/appendSystemTest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`computeItemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/computeItemTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutorial2024.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/basicTutorial2024.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`contactCurveWithLongCurve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurveWithLongCurve.py) (Ex), [`renderWindowControls.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/renderWindowControls.py) (Ex), [`appendSystemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/appendSystemTest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`computeItemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/computeItemTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createcartesianspringdamper)=
 ### Function: CreateCartesianSpringDamper
 
-[`CreateCartesianSpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], stiffness = [0.,0.,0.], damping = [0.,0.,0.], offset = [0.,0.,0.], springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L846)
+[`CreateCartesianSpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], stiffness = [0.,0.,0.], damping = [0.,0.,0.], offset = [0.,0.,0.], springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L855)
 
 - **function description**: helper function to create CartesianSpringDamper connector, using arguments from ObjectConnectorCartesianSpringDamper - NOTE that this function is added to MainSystem via Python function MainSystemCreateCartesianSpringDamper.
 - **input**:
@@ -395,7 +407,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
 (sec-mainsystemextensions-createrigidbodyspringdamper)=
 ### Function: CreateRigidBodySpringDamper
 
-[`CreateRigidBodySpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], stiffness = np.zeros((6,6)), damping = np.zeros((6,6)), offset = [0.,0.,0.,0.,0.,0.], rotationMatrixJoint = np.eye(3), useGlobalFrame = True, useIntrinsicFormulation = True, springForceTorqueUserFunction = 0, postNewtonStepUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, intrinsicFormulation = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L942)
+[`CreateRigidBodySpringDamper(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], stiffness = np.zeros((6,6)), damping = np.zeros((6,6)), offset = [0.,0.,0.,0.,0.,0.], rotationMatrixJoint = np.eye(3), useGlobalFrame = True, useIntrinsicFormulation = True, springForceTorqueUserFunction = 0, postNewtonStepUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, intrinsicFormulation = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L951)
 
 - **function description**: helper function to create RigidBodySpringDamper connector, using arguments from ObjectConnectorRigidBodySpringDamper, see there for the full documentation - NOTE that this function is added to MainSystem via Python function MainSystemCreateRigidBodySpringDamper.
 - **input**:
@@ -423,18 +435,41 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
 *example*:
 
 ```python
-  #coming later
+  import exudyn as exu
+  from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+  import numpy as np
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  b0 = mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000,
+                                                   sideLengths=[1,0.1,0.1]),
+                           referencePosition = [8,0,0],
+                           initialAngularVelocity = [0,1,2],
+                           gravity = [0,-9.81,0],
+                           graphicsDataList = [exu.graphics.Brick(size=[1,0.1,0.1],
+                                                                    color=exu.graphics.color.green)])
+  oGround = mbs.AddObject(ObjectGround())
+  #a bushing at the left end of the bar
+  mbs.CreateRigidBodySpringDamper(itemNumbers=[oGround, b0],
+                                  localPosition0=[7.5,0,0],
+                                  localPosition1=[-0.5,0,0],
+                                  stiffness=np.diag([1e4,1e4,1e4,1e3,1e3,1e3]),
+                                  damping=np.diag([10,10,10,1,1,1]))
+  mbs.Assemble()
+  simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+  simulationSettings.timeIntegration.numberOfSteps = 1000
+  simulationSettings.timeIntegration.endTime = 2
+  mbs.SolveDynamic(simulationSettings = simulationSettings)
 ```
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorFrameOutputsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`rigidBodySpringDamperIntrinsic.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodySpringDamperIntrinsic.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorFrameOutputsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`linearSolverDropThresholdTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearSolverDropThresholdTest.py) (TM), [`modelLibrary.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py) (TM), [`parallelResidualTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/parallelResidualTest.py) (TM), [`pythonUserFunctionArgumentsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pythonUserFunctionArgumentsTest.py) (TM), [`rigidBodySpringDamperIntrinsic.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodySpringDamperIntrinsic.py) (TM), ...
 
 
 (sec-mainsystemextensions-createtorsionalspringdamper)=
 ### Function: CreateTorsionalSpringDamper
 
-[`CreateTorsionalSpringDamper(mbs, name = '', itemNumbers = [None, None], position = [0.,0.,0.], axis = [0.,0.,0.], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., torque = 0., useGlobalFrame = True, springTorqueUserFunction = 0, unlimitedRotations = True, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1064)
+[`CreateTorsionalSpringDamper(mbs, name = '', itemNumbers = [None, None], position = [0.,0.,0.], axis = [0.,0.,0.], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., torque = 0., useGlobalFrame = True, springTorqueUserFunction = 0, unlimitedRotations = True, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1096)
 
 - **function description**: helper function to create TorsionalSpringDamper connector, using arguments from ObjectConnectorTorsionalSpringDamper, see there for the full documentation - NOTE that this function is added to MainSystem via Python function MainSystemCreateTorsionalSpringDamper.
 - **input**:
@@ -461,18 +496,39 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bricardMech
 *example*:
 
 ```python
-  #coming later
+  import exudyn as exu
+  from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+  import numpy as np
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  b0 = mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000,
+                                                   sideLengths=[1,0.1,0.1]),
+                           referencePosition = [9.5,0,0],
+                           initialAngularVelocity = [0,0,2],
+                           graphicsDataList = [exu.graphics.Brick(size=[1,0.1,0.1],
+                                                                    color=exu.graphics.color.steelblue)])
+  oGround = mbs.AddObject(ObjectGround())
+  mbs.CreateRevoluteJoint(itemNumbers=[oGround, b0], position=[9,0,0], axis=[0,0,1],
+                          useGlobalFrame=True, axisRadius=0.02, axisLength=0.14)
+  #a torsional spring-damper about the axis of the revolute joint
+  mbs.CreateTorsionalSpringDamper(itemNumbers=[oGround, b0], position=[9,0,0], axis=[0,0,1],
+                                  stiffness=100, damping=1)
+  mbs.Assemble()
+  simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+  simulationSettings.timeIntegration.numberOfSteps = 1000
+  simulationSettings.timeIntegration.endTime = 2
+  mbs.SolveDynamic(simulationSettings = simulationSettings)
 ```
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex), [`symbolicSystemRigidBodyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py) (Ex), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM), [`symbolicSystemEquationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemEquationsTest.py) (TM), [`symbolicSystemItemJacobiansTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemItemJacobiansTest.py) (TM), [`symbolicSystemVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemVariablesTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createlinearspringdamper)=
 ### Function: CreateLinearSpringDamper
 
-[`CreateLinearSpringDamper(mbs, name = '', itemNumbers = [None, None], position = [0.,0.,0.], axis = [1.,0.,0.], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., force = 0., useGlobalFrame = True, springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1214)
+[`CreateLinearSpringDamper(mbs, name = '', itemNumbers = [None, None], position = [0.,0.,0.], axis = [1.,0.,0.], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., force = 0., useGlobalFrame = True, springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1267)
 
 - **function description**: helper function to create a LinearSpringDamper connector, acting along an axis between two rigid bodies, using arguments from ObjectConnectorLinearSpringDamper, see there for the full documentation; usually used together with a prismatic joint - NOTE that this function is added to MainSystem via Python function MainSystemCreateLinearSpringDamper.
 - **input**:
@@ -522,7 +578,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`connectorFr
 (sec-mainsystemextensions-createrevolutejoint)=
 ### Function: CreateRevoluteJoint
 
-[`CreateRevoluteJoint(mbs, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1323)
+[`CreateRevoluteJoint(mbs, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1376)
 
 - **function description**: Create revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreateRevoluteJoint.
 - **input**:
@@ -569,10 +625,58 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`connectorFr
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/involuteGearGraphics.py) (Ex), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`computeItemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/computeItemTest.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorFrameOutputsTest.py) (TM), ...
 
 
+(sec-mainsystemextensions-createhelicaljoint)=
+### Function: CreateHelicalJoint
+
+[`CreateHelicalJoint(mbs, name = '', itemNumbers = [None, None], position = [], axis = [], pitch = 0., useGlobalFrame = True, constrainedAxes = [1,1,1,1,1], show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1486)
+
+- **function description**: Create a helical (screw) joint between two bodies, ObjectJointHelicalZ: the second body turns about the axis and moves along it by pitch per radian; position and axis in global coordinates (alternatively in body0 local coordinates) for the reference configuration of the bodies, which is the configuration of the angle zero and the axial position zero; the markers with the joint frame (the axis as z) are created - NOTE that this function is added to MainSystem via Python function MainSystemCreateHelicalJoint.
+- **input**:
+  - `mbs`: the MainSystem where joint and markers shall be created
+  - `name`: name string for joint; markers get Marker0:name and Marker1:name
+  - `itemNumbers`: a list of two items to be connected, each a rigid body or a ground object (ObjectIndex) or a rigid marker (MarkerIndex) with a localHT; with a marker, position is [], and the marker sets the position of the joint
+  - `position`: a 3D vector as list or np.array: if useGlobalFrame=True it describes the global position of the joint in reference configuration; else: local position in body0
+  - `axis`: a 3D vector as list or np.array containing the joint axis either in local body0 coordinates (useGlobalFrame=False), or in global reference configuration (useGlobalFrame=True); the second body moves by pitch per radian along this axis when it turns positively about it
+  - `pitch`: the axial translation per radian of rotation (the lead of the thread is 2*pi*pitch); negative for a left-handed thread, 0 for a revolute joint
+  - `useGlobalFrame`: if False, the position and axis vectors are defined in the local coordinate system of body0, otherwise in global (reference) coordinates
+  - `constrainedAxes`: the five flags of ObjectJointHelicalZ, [x, y, coupling, rotation about x, rotation about y] of the joint frame; 1 = constrained, 0 = free
+  - `show`: if True, connector visualization is drawn
+  - `axisRadius`: radius of axis for connector graphical representation
+  - `axisLength`: length of axis for connector graphical representation
+  - `color`: color of connector
+- **output**: (type: ObjectIndex) returns index of created joint
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+  import numpy as np
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  bNut = mbs.CreateRigidBody(inertia = InertiaCylinder(density=7800, length=0.05,
+                                                       outerRadius=0.05, innerRadius=0.02, axis=1),
+                             referencePosition = [0,1,0],
+                             gravity = [0,-9.81,0])
+  mbs.CreateHelicalJoint(itemNumbers=[oGround, bNut], position=[0,1,0], axis=[0,1,0],
+                         pitch=0.005, axisRadius=0.02, axisLength=0.2)
+  mbs.Assemble()
+  simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+  simulationSettings.timeIntegration.numberOfSteps = 1000
+  simulationSettings.timeIntegration.endTime = 1
+  mbs.SolveDynamic(simulationSettings = simulationSettings)
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`helicalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/helicalJointTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+
+
 (sec-mainsystemextensions-createprismaticjoint)=
 ### Function: CreatePrismaticJoint
 
-[`CreatePrismaticJoint(mbs, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1433)
+[`CreatePrismaticJoint(mbs, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1594)
 
 - **function description**: Create prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreatePrismaticJoint.
 - **input**:
@@ -623,7 +727,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-mainsystemextensions-createsphericaljoint)=
 ### Function: CreateSphericalJoint
 
-[`CreateSphericalJoint(mbs, name = '', itemNumbers = [None, None], position = [], constrainedAxes = [1,1,1], useGlobalFrame = True, show = True, jointRadius = 0.1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1537)
+[`CreateSphericalJoint(mbs, name = '', itemNumbers = [None, None], position = [], constrainedAxes = [1,1,1], useGlobalFrame = True, show = True, jointRadius = 0.1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1698)
 
 - **function description**: Create spherical joint between two bodies; definition of joint position in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphericalJoint.
 - **input**:
@@ -667,13 +771,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`NGsolveCreateFFRFreducedOrder.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCreateFFRFreducedOrder.py) (Ex), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`driveTrainTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/driveTrainTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`NGsolveCreateFFRFreducedOrder.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCreateFFRFreducedOrder.py) (Ex), [`solutionViewerPreStepUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solutionViewerPreStepUserFunction.py) (Ex), [`ANCFThinPlateSchwabPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`driveTrainTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/driveTrainTest.py) (TM), [`initialAccelerationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/initialAccelerationsTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-creategenericjoint)=
 ### Function: CreateGenericJoint
 
-[`CreateGenericJoint(mbs, name = '', itemNumbers = [None, None], position = [], rotationMatrixAxes = np.eye(3), constrainedAxes = [1,1,1, 1,1,1], useGlobalFrame = True, offsetUserFunction = 0, offsetUserFunction_t = 0, show = True, axesRadius = 0.1, axesLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1621)
+[`CreateGenericJoint(mbs, name = '', itemNumbers = [None, None], position = [], rotationMatrixAxes = np.eye(3), constrainedAxes = [1,1,1, 1,1,1], useGlobalFrame = True, offsetUserFunction = 0, offsetUserFunction_t = 0, show = True, axesRadius = 0.1, axesLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1782)
 
 - **function description**: Create generic joint between two bodies; definition of joint position (position) and axes (rotationMatrixAxes) in global coordinates (useGlobalFrame=True) or in local coordinates of body0 (useGlobalFrame=False), where rotationMatrixAxes is an additional rotation to body0; all markers, markerRotation and other quantities are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreateGenericJoint.
 - **input**:
@@ -723,13 +827,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`newtonsCrad
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`homogeneousTransformationInterpolation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`pistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pistonEngine.py) (Ex), [`universalJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/universalJoint.py) (Ex), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`homogeneousTransformationInterpolation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`pistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pistonEngine.py) (Ex), [`universalJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/universalJoint.py) (Ex), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateRotationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createdistanceconstraint)=
 ### Function: CreateDistanceConstraint
 
-[`CreateDistanceConstraint(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], distance = None, show = True, drawSize = -1., color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1736)
+[`CreateDistanceConstraint(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], distance = None, show = True, drawSize = -1., color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1897)
 
 - **function description**: Create distance joint between two bodies; definition of joint positions in local coordinates of bodies or nodes; if distance=None, it is computed automatically from reference length; all markers are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreateDistanceConstraint.
 - **input**:
@@ -783,13 +887,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bungeeJump.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`deleteItemsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/deleteItemsTest.py) (TM), [`initialAccelerationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/initialAccelerationsTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`newtonsCradle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/newtonsCradle.py) (Ex), [`scopeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/scopeExample.py) (Ex), [`constraintDriftTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/constraintDriftTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`deleteItemsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/deleteItemsTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createcoordinateconstraint)=
 ### Function: CreateCoordinateConstraint
 
-[`CreateCoordinateConstraint(mbs, name = '', itemNumbers = [None, None], coordinates = [None, None], offset = 0., factor1 = 1., velocityLevel = False, offsetUserFunction = 0, offsetUserFunction_t = 0, show = True, drawSize = -1., color = exudyn.graphics.color.default, factorValue1 = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1844)
+[`CreateCoordinateConstraint(mbs, name = '', itemNumbers = [None, None], coordinates = [None, None], offset = 0., factor1 = 1., velocityLevel = False, offsetUserFunction = 0, offsetUserFunction_t = 0, show = True, drawSize = -1., color = exudyn.graphics.color.default, includeReferenceCoordinates = [False, False], factorValue1 = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2005)
 
 - **function description**: Create coordinate constraint between two bodies or nodes, or one of them and the ground; markers and NodePointGround are automatically created when needed - NOTE that this function is added to MainSystem via Python function MainSystemCreateCoordinateConstraint.
 - **input**:
@@ -805,6 +909,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of node
   - `color`: color of connector
+  - `includeReferenceCoordinates`: a list of two bools, one per item: True constrains the coordinate including its reference value, e.g. the absolute position instead of the displacement (MarkerNodeCoordinate, #990)
   - `factorValue1`: deprecated name of factor1
   - `bodyNumbers`: deprecated name of itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
@@ -840,13 +945,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/involuteGearGraphics.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`contactCurveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveExample.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/involuteGearGraphics.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`contactCurveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveExample.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createrollingdisc)=
 ### Function: CreateRollingDisc
 
-[`CreateRollingDisc(mbs, name = '', bodyNumbers = [None, None], axisPosition = [], axisVector = [1,0,0], discRadius = 0., planePosition = [0,0,0], planeNormal = [0,0,1], constrainedAxes = [1,1,1], activeConnector = True, show = True, discWidth = 0.1, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L1972)
+[`CreateRollingDisc(mbs, name = '', bodyNumbers = [None, None], axisPosition = [], axisVector = [1,0,0], discRadius = 0., planePosition = [0,0,0], planeNormal = [0,0,1], constrainedAxes = [1,1,1], activeConnector = True, show = True, discWidth = 0.1, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2143)
 
 - **function description**: Create an ideal rolling disc joint between wheel rigid body and ground; the disc is infinitely thin and the ground is a perfectly flat plane; the wheel may lift off; definition of joint position and axis in global coordinates (alternatively in wheel (body1) local coordinates) for reference configuration of bodies; all markers and other quantities are automatically computed; some constraint conditions may be deactivated, e.g. to resolve redundancy of constraints for multi-wheel vehicles - NOTE that this function is added to MainSystem via Python function MainSystemCreateRollingDisc.
 - **input**:
@@ -903,7 +1008,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
 (sec-mainsystemextensions-createrollingdiscpenalty)=
 ### Function: CreateRollingDiscPenalty
 
-[`CreateRollingDiscPenalty(mbs, name = '', bodyNumbers = [None, None], axisPosition = [], axisVector = [1,0,0], discRadius = 0., planePosition = [0,0,0], planeNormal = [0,0,1], contactStiffness = 0., contactDamping = 0., dryFriction = [0,0], dryFrictionAngle = 0., dryFrictionProportionalZone = 0., viscousFriction = [0,0], rollingViscousFriction = 0., useLinearProportionalZone = False, activeConnector = True, show = True, discWidth = 0.1, color = exudyn.graphics.color.default, rollingFrictionViscous = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2079)
+[`CreateRollingDiscPenalty(mbs, name = '', bodyNumbers = [None, None], axisPosition = [], axisVector = [1,0,0], discRadius = 0., planePosition = [0,0,0], planeNormal = [0,0,1], contactStiffness = 0., contactDamping = 0., dryFriction = [0,0], dryFrictionAngle = 0., dryFrictionProportionalZone = 0., viscousFriction = [0,0], rollingViscousFriction = 0., useLinearProportionalZone = False, activeConnector = True, show = True, discWidth = 0.1, color = exudyn.graphics.color.default, rollingFrictionViscous = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2250)
 
 - **function description**: Create penalty-based rolling disc joint between wheel rigid body and ground; the disc is infinitely thin and the ground is a perfectly flat plane; the wheel may lift off; definition of joint position and axis in global coordinates (alternatively in wheel (body1) local coordinates) for reference configuration of bodies; all markers and other quantities are automatically computed - NOTE that this function is added to MainSystem via Python function MainSystemCreateRollingDiscPenalty.
 - **input**:
@@ -968,7 +1073,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
 (sec-mainsystemextensions-createspherespherecontact)=
 ### Function: CreateSphereSphereContact
 
-[`CreateSphereSphereContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], spheresRadii = [-1,-1], isHollowSphere1 = False, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, constantPullOffForce = 0, contactPlasticityRatio = 0, adhesionCoefficient = 0, adhesionExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = 0, dataInitialCoordinates = [0,0,0,0], activeConnector = True, show = False, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2215)
+[`CreateSphereSphereContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], spheresRadii = [-1,-1], isHollowSphere1 = False, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, constantPullOffForce = 0, contactPlasticityRatio = 0, adhesionCoefficient = 0, adhesionExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, dataInitialCoordinates = [0,0,0,0], activeConnector = True, show = False, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2386)
 
 - **function description**: Create penalty-based sphere-sphere contact between two rigid bodies, mass points (if friction coefficient is zero) or according nodes; the contact is based on ObjectContactSphereSphere; note that this approach is only intended to be used for small number of contact objects, while GeneralContact shall be used for large scale systems - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereSphereContact.
 - **input**:
@@ -990,7 +1095,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
   - `adhesionExponent`: exponent for adhesion coefficient [SI:1]; Edinburgh Adhesive Elasto-Plastic Model
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: number of impact model: 0) linear model (only linear damping is used); 1) Hunt-Crossley model; 2) Gonthier/EtAl-Carvalho/Martins mixed model; model 2 is much more accurate regarding the coefficient of restitution, in the full range [0,1] except for 0; NOTE: in all models, the linear contactDamping is added, if not set to zero!
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
   - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
   - `activeConnector`: flag to activate or deactivate the connector
   - `show`: if True, connector visualization is drawn
@@ -999,14 +1104,40 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
+*example*:
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createContactSphereSphere.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createContactSphereSphere.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereQuadContact2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact2.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM), [`restartFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/restartFileTest.py) (TM)
+```python
+  import exudyn as exu
+  from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+  import numpy as np
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.AddObject(ObjectGround())
+  b0 = mbs.CreateMassPoint(referencePosition = [11,1,0],
+                           initialVelocity = [0.5,0,0],
+                           mass = 1, gravity = [0,-9.81,0],
+                           drawSize = 0.4, color=exu.graphics.color.blue)
+  #a sphere of radius 0.2 falls onto a sphere of radius 0.5 fixed to the ground
+  mbs.CreateSphereSphereContact(itemNumbers=[oGround, b0],
+                                localPosition0=[11,0,0],
+                                spheresRadii=[0.5,0.2],
+                                contactStiffness=1e4, contactDamping=10)
+  mbs.Assemble()
+  simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+  simulationSettings.timeIntegration.numberOfSteps = 1000
+  simulationSettings.timeIntegration.endTime = 2
+  mbs.SolveDynamic(simulationSettings = simulationSettings)
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createContactSphereSphere.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createContactSphereSphere.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereQuadContact2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact2.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM), [`restartFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/restartFileTest.py) (TM), [`symbolicSolversAdaptiveStepTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSolversAdaptiveStepTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createspherequadcontact)=
 ### Function: CreateSphereQuadContact
 
-[`CreateSphereQuadContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], sphereRadius = 0, quadPoints = exudyn.Vector3DList([[0,0,0],[1,0,0],[1,1,0],[0,1,0]]), includeEdges = 15, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = 0, dataInitialCoordinates = [0,0,0,0], activeConnector = True, localPosition1 = [0.,0.,0.], show = False, color = exudyn.graphics.color.default, radiusSphere = None, bodyNumbers = None, bodyOrNodeList = None) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2346)
+[`CreateSphereQuadContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], sphereRadius = 0, quadPoints = exudyn.Vector3DList([[0,0,0],[1,0,0],[1,1,0],[0,1,0]]), includeEdges = 15, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, dataInitialCoordinates = [0,0,0,0], activeConnector = True, localPosition1 = [0.,0.,0.], show = False, color = exudyn.graphics.color.default, radiusSphere = None, bodyNumbers = None, bodyOrNodeList = None) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2539)
 
 - **function description**: Create penalty-based sphere-quad contact between two rigid bodies, mass points or according nodes; the contact is based on two ObjectContactSphereTriangle; note that this approach is only intended to be used for small number of contact objects, while GeneralContact shall be used for large scale systems - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereQuadContact.
 - **input**:
@@ -1024,7 +1155,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createConta
   - `contactStiffnessExponent`: exponent in normal contact model [SI:1]
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: number of impact model: 0) linear model (only linear damping is used); 1) Hunt-Crossley model; 2) Gonthier/EtAl-Carvalho/Martins mixed model; model 2 is much more accurate regarding the coefficient of restitution, in the full range [0,1] except for 0; NOTE: in all models, the linear contactDamping is added, if not set to zero!
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
   - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
   - `activeConnector`: flag to activate or deactivate the connector
   - `localPosition1`: local position (as 3D list or numpy array) of quad1 on body1; this is usually not needed and adds simply an offset to the quad coordinates
@@ -1042,7 +1173,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
 (sec-mainsystemextensions-createspheretrianglecontact)=
 ### Function: CreateSphereTriangleContact
 
-[`CreateSphereTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], sphereRadius = 0, trianglePoints = exudyn.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]), includeEdges = 7, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = 0, dataInitialCoordinates = [0,0,0,0], activeConnector = True, localPosition1 = [0.,0.,0.], show = False, color = exudyn.graphics.color.default, radiusSphere = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2476)
+[`CreateSphereTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], sphereRadius = 0, trianglePoints = exudyn.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]), includeEdges = 7, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, dataInitialCoordinates = [0,0,0,0], activeConnector = True, localPosition1 = [0.,0.,0.], infinitePlane = False, rollingFriction = 0., rollingViscousFriction = 0., drillingFriction = 0., drillingRadius = 0., drillingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., show = False, color = exudyn.graphics.color.default, radiusSphere = None, bodyNumbers = None, bodyOrNodeList = None) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2669)
 
 - **function description**: Create penalty-based sphere-triangle contact between two rigid bodies, mass points or according nodes; the contact is based on ObjectContactSphereTriangle; note that this approach is only intended to be used for small number of contact objects, while GeneralContact shall be used for large scale systems - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereTriangleContact.
 - **input**:
@@ -1051,7 +1182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
   - `itemNumbers`: the item the sphere is attached to - a body (ObjectIndex) at localPosition0, a node (NodeIndex) or a marker (MarkerIndex), for which localPosition0 is [0,0,0]; with friction, a rigid one - and the body (ObjectIndex) of the triangle
   - `localPosition0`: local position (as 3D list or numpy array) of sphere0 on body0, if not a node number
   - `sphereRadius`: radius of sphere 0 [SI:m].
-  - `trianglePoints`: triangle points as Vector3DList, list or numpy array to define the quad, defined in body1 local coordinates
+  - `trianglePoints`: triangle points as Vector3DList, list or numpy array to define the triangle, defined in body1 local coordinates
   - `includeEdges`: binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1, etc.
   - `dynamicFriction`: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, Section Module: physics
   - `frictionProportionalZone`: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), Section Module: physics
@@ -1060,10 +1191,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
   - `contactStiffnessExponent`: exponent in normal contact model [SI:1]
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: number of impact model: 0) linear model (only linear damping is used); 1) Hunt-Crossley model; 2) Gonthier/EtAl-Carvalho/Martins mixed model; model 2 is much more accurate regarding the coefficient of restitution, in the full range [0,1] except for 0; NOTE: in all models, the linear contactDamping is added, if not set to zero!
-  - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+  - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; the 4 data coordinates of the bristle are added as zeros, or the full list of 8 is given
   - `activeConnector`: flag to activate or deactivate the connector
   - `localPosition1`: local position (as 3D list or numpy array) of triangle1 on body1; this is usually not needed and adds simply an offset to the triangle coordinates
+  - `infinitePlane`: if True, the contact is with the plane of the triangle, of any size, as a floor or a wall (#3347)
+  - `rollingFriction`: dry rolling resistance coefficient [SI:1], the lever arm rollingFriction*sphereRadius (#2131)
+  - `rollingViscousFriction`: viscous rolling resistance [SI:s/m]
+  - `drillingFriction`: dry drilling resistance coefficient [SI:1], with drillingRadius
+  - `drillingRadius`: the effective radius of the contact patch for the drilling torque [SI:m]
+  - `drillingViscousFriction`: viscous drilling resistance [SI:s/m]
+  - `frictionStiffness`: the bristle stiffness of the sliding friction [SI:N/m], with dynamicFriction (#2097)
+  - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `show`: if True, connector visualization is drawn
   - `color`: color of connector
   - `radiusSphere`: deprecated name of sphereRadius
@@ -1072,15 +1211,420 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
 - **output**: (type: ObjectIndex) returns index of created joint
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM), [`createSphereQuadContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereQuadContact.py) (TM), [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+
+
+(sec-mainsystemextensions-createspherecylindercontact)=
+### Function: CreateSphereCylinderContact
+
+[`CreateSphereCylinderContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], sphereRadius = 0., cylinderRadius = 0., cylinderLength = 0., contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2905)
+
+- **function description**: Create the penalty contact of a sphere and a finite cylinder, ObjectContactSphereCylinder, with its markers and its data node (#3342); for a few contacts, while GeneralContact is made for many bodies - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereCylinderContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of the sphere and of the cylinder, each a body (ObjectIndex), a node (NodeIndex) or a marker (MarkerIndex), which is used as it is; with friction, a rigid one for the sphere
+  - `localPosition0`: the center of the sphere on item 0 [SI:m]; [0,0,0] for a node or a marker
+  - `localPosition1`: the center of the cylinder on item 1 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis1`: the axis of the cylinder on item 1, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `sphereRadius`: radius of the sphere [SI:m]
+  - `cylinderRadius`: radius of the cylinder [SI:m]
+  - `cylinderLength`: length of the cylinder [SI:m], centered at localPosition1
+  - `contactStiffness`: normal contact stiffness [SI:N/m]
+  - `contactDamping`: linear normal contact damping [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactSphereCylinder
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a ball resting on a cylinder lying along x
+  oBall = mbs.CreateRigidBody(inertia=InertiaSphere(mass=1, radius=0.1), referencePosition=[0,0,0.3], gravity=[0,0,-9.81])
+  mbs.CreateSphereCylinderContact(itemNumbers=[oBall, oGround], localPosition1=[0,0,0], localAxis1=[1,0,0],
+                                  sphereRadius=0.1, cylinderRadius=0.2, cylinderLength=1,
+                                  contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createcylindercylindercontact)=
+### Function: CreateCylinderCylinderContact
+
+[`CreateCylinderCylinderContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], cylindersRadii = [0., 0.], cylindersLengths = [0., 0.], isHollowCylinder1 = False, isCapsule0 = False, isCapsule1 = False, contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2969)
+
+- **function description**: Create the penalty contact of two finite cylinders, or of a cylinder inside a hollow one, ObjectContactCylinderCylinder, with its markers and its data node of 4 contact points, 8 with isHollowCylinder1 (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderCylinderContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of cylinder 0 and cylinder 1, each a body (ObjectIndex), a rigid node (NodeIndex) or a rigid marker (MarkerIndex), which is used as it is
+  - `localPosition0`: the center of cylinder 0 on item 0 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis0`: the axis of cylinder 0 on item 0, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `localPosition1`: the center of cylinder 1 on item 1 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis1`: the axis of cylinder 1 on item 1; [0,0,1] for a marker
+  - `cylindersRadii`: the radii of cylinder 0 and cylinder 1 [SI:m]; of the bore with isHollowCylinder1
+  - `cylindersLengths`: the lengths of cylinder 0 and cylinder 1 [SI:m], each centered at its local position
+  - `isHollowCylinder1`: if True, cylinder 0 moves inside cylinder 1, a hollow cylinder open at both ends
+  - `isCapsule0`: if True, shape 0 is a capsule, cylindersLengths[0] the length between the centers of its half spheres (#3365)
+  - `isCapsule1`: if True, shape 1 is a capsule, as isCapsule0
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderCylinder
+  - `rollingFriction`: dry rolling resistance coefficient about the axes of the cylinders [SI:1], the lever arm rollingFriction times the effective radius (#3548)
+  - `rollingViscousFriction`: viscous rolling resistance about the axes of the cylinders [SI:s/m]
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3548)
+  - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a shaft along x resting in a fixed ring
+  oShaft = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.5, outerRadius=0.05, axis=0),
+                               referencePosition=[0,0,0], gravity=[0,0,-9.81])
+  mbs.CreateCylinderCylinderContact(itemNumbers=[oShaft, oGround], localAxis0=[1,0,0], localAxis1=[1,0,0],
+                                    cylindersRadii=[0.05, 0.06], cylindersLengths=[0.5, 0.1], isHollowCylinder1=True,
+                                    contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM), [`contactCylinderCylinderRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderCylinderRollingTest.py) (TM), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createcylindertrianglecontact)=
+### Function: CreateCylinderTriangleContact
+
+[`CreateCylinderTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], cylinderRadius = 0., cylinderLength = 0., trianglePoints = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]], infinitePlane = False, localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3056)
+
+- **function description**: Create the penalty contact of a finite cylinder and a triangle or its plane, ObjectContactCylinderTriangle, with its markers and its data node of 4 contact points, of the size the parameters need (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderTriangleContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of the cylinder and of the triangle, each a body (ObjectIndex), a rigid node (NodeIndex) or a rigid marker (MarkerIndex), which is used as it is
+  - `localPosition0`: the center of the cylinder on item 0 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis0`: the axis of the cylinder on item 0, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `cylinderRadius`: radius of the cylinder [SI:m]
+  - `cylinderLength`: length of the cylinder [SI:m], centered at localPosition0
+  - `trianglePoints`: the 3 points of the triangle on item 1 [SI:m], relative to localPosition1, as list, numpy array or Vector3DList; the cylinder is on the side of the normal by the order of the points
+  - `infinitePlane`: if True, the contact is with the plane of the triangle, of any size
+  - `localPosition1`: the position on item 1 which the triangle points are relative to [SI:m]; [0,0,0] for a node or a marker
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderTriangle
+  - `rollingFriction`: dry rolling resistance coefficient about the axis of the cylinder [SI:1], the lever arm rollingFriction*cylinderRadius (#3546)
+  - `rollingViscousFriction`: viscous rolling resistance about the axis of the cylinder [SI:s/m]
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction (#3546)
+  - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a roller along y dropped on the floor, the plane z = 0
+  oRoller = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.2, outerRadius=0.1, axis=1),
+                                referencePosition=[0,0,0.12], gravity=[0,0,-9.81])
+  mbs.CreateCylinderTriangleContact(itemNumbers=[oRoller, oGround], localAxis0=[0,1,0], cylinderRadius=0.1, cylinderLength=0.2,
+                                    trianglePoints=[[0,0,0],[1,0,0],[0,1,0]], infinitePlane=True,
+                                    contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCylinderTriangleRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderTriangleRollingTest.py) (TM), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createconeconecontact)=
+### Function: CreateConeConeContact
+
+[`CreateConeConeContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], conesRadii0 = [0., 0.], conesRadii1 = [0., 0.], conesLengths = [0., 0.], isHollowCone1 = False, contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3138)
+
+- **function description**: Create the penalty contact of two truncated cones, or of a cone inside a hollow one, ObjectContactConeCone, with its markers and its data node of 4 contact points, 8 with isHollowCone1 (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeConeContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of cone 0 and cone 1, each a body (ObjectIndex), a rigid node (NodeIndex) or a rigid marker (MarkerIndex), which is used as it is
+  - `localPosition0`: the center of cone 0 on item 0 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis0`: the axis of cone 0 on item 0, from its first to its second radius, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `localPosition1`: the center of cone 1 on item 1 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis1`: the axis of cone 1 on item 1; [0,0,1] for a marker
+  - `conesRadii0`: the radii of cone 0 at the start and at the end of its axis [SI:m]; one may be 0, a pointed cone
+  - `conesRadii1`: the radii of cone 1 at the start and at the end of its axis [SI:m]; of the bore with isHollowCone1
+  - `conesLengths`: the lengths of cone 0 and cone 1 [SI:m], each centered at its local position
+  - `isHollowCone1`: if True, cone 0 moves inside cone 1, a hollow cone open at both ends
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactConeCone
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a small cone standing on the top of a fixed cone
+  oCone = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.1, outerRadius=0.04, axis=2),
+                              referencePosition=[0,0,0.16], gravity=[0,0,-9.81])
+  mbs.CreateConeConeContact(itemNumbers=[oCone, oGround], conesRadii0=[0.05, 0.02], conesRadii1=[0.2, 0.1],
+                            conesLengths=[0.1, 0.2], contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createconetrianglecontact)=
+### Function: CreateConeTriangleContact
+
+[`CreateConeTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], coneRadii = [0., 0.], coneLength = 0., trianglePoints = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]], infinitePlane = False, localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3216)
+
+- **function description**: Create the penalty contact of a truncated cone and a triangle or its plane, ObjectContactConeTriangle, with its markers and its data node of 4 contact points (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeTriangleContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of the cone and of the triangle, each a body (ObjectIndex), a rigid node (NodeIndex) or a rigid marker (MarkerIndex), which is used as it is
+  - `localPosition0`: the center of the cone on item 0 [SI:m]; [0,0,0] for a node or a marker
+  - `localAxis0`: the axis of the cone on item 0, from its first to its second radius, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `coneRadii`: the radii of the cone at the start and at the end of its axis [SI:m]; one may be 0, a pointed cone
+  - `coneLength`: length of the cone [SI:m], centered at localPosition0
+  - `trianglePoints`: the 3 points of the triangle on item 1 [SI:m], relative to localPosition1, as list, numpy array or Vector3DList; the cone is on the side of the normal by the order of the points
+  - `infinitePlane`: if True, the contact is with the plane of the triangle, of any size
+  - `localPosition1`: the position on item 1 which the triangle points are relative to [SI:m]; [0,0,0] for a node or a marker
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactConeTriangle
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a cone standing on its base on the floor, the plane z = 0
+  oCone = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.2, outerRadius=0.07, axis=2),
+                              referencePosition=[0,0,0.11], gravity=[0,0,-9.81])
+  mbs.CreateConeTriangleContact(itemNumbers=[oCone, oGround], coneRadii=[0.1, 0.03], coneLength=0.2,
+                                trianglePoints=[[0,0,0],[1,0,0],[0,1,0]], infinitePlane=True,
+                                contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createconvexconvexcontact)=
+### Function: CreateConvexConvexContact
+
+[`CreateConvexConvexContact(mbs, name = '', itemNumbers = [None, None], points0 = None, triangles0 = None, points1 = None, triangles1 = None, localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3294)
+
+- **function description**: Create the penalty contact of two convex polytopes, ObjectContactConvexConvex, with its markers and its data node of 8 contact points (#3342); the points and triangles may come from graphics.ToPointsAndTrigs of the graphics of a body - NOTE that this function is added to MainSystem via Python function MainSystemCreateConvexConvexContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
+  - `itemNumbers`: the items of polytope 0 and polytope 1, each a body (ObjectIndex), a rigid node (NodeIndex) or a rigid marker (MarkerIndex), which is used as it is
+  - `points0`: the points of polytope 0 relative to localPosition0 on item 0 [SI:m], a list or a numpy array of n x 3; their convex hull is the shape
+  - `triangles0`: the triangles of the surface of polytope 0, with outward normals, a list or a numpy array of m x 3 indices of points0
+  - `points1`: the points of polytope 1 relative to localPosition1 on item 1 [SI:m]
+  - `triangles1`: the triangles of the surface of polytope 1, with outward normals
+  - `localPosition0`: the position on item 0 which points0 are relative to [SI:m]; [0,0,0] for a node or a marker
+  - `localPosition1`: the position on item 1 which points1 are relative to [SI:m]; [0,0,0] for a node or a marker
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactConvexConvex
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3549)
+  - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
+  - `activeConnector`: flag to activate or deactivate the contact
+  - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
+  - `color`: color of the drawn shapes, unless the default
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  import exudyn.graphics as graphics
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  oGround = mbs.CreateGround()
+  #a cube dropped on a fixed slab, both from the points and triangles of their graphics
+  cube = graphics.Brick(size=[0.2]*3)
+  oCube = mbs.CreateRigidBody(inertia=InertiaCuboid(density=1000, sideLengths=[0.2]*3), referencePosition=[0,0,0.12],
+                              gravity=[0,0,-9.81], graphicsDataList=[cube])
+  (points0, triangles0) = graphics.ToPointsAndTrigs(cube)
+  (points1, triangles1) = graphics.ToPointsAndTrigs(graphics.Brick(centerPoint=[0,0,-0.05], size=[1,1,0.1]))
+  mbs.CreateConvexConvexContact(itemNumbers=[oCube, oGround], points0=points0, triangles0=triangles0,
+                                points1=points1, triangles1=triangles1, contactStiffness=1e5, contactDamping=500)
+  mbs.Assemble()
+  mbs.SolveDynamic()
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCylinderCylinderRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderCylinderRollingTest.py) (TM), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM)
+
+
+(sec-mainsystemextensions-createprimitiveconvexcontact)=
+### Function: CreatePrimitiveConvexContact
+
+[`CreatePrimitiveConvexContact(mbs, name = '', itemNumbers = [None, None], primitiveType = exu.ContactPrimitiveType.Sphere, radius = 0., radius1 = 0., length = 0., points1 = None, triangles1 = None, localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3377)
+
+- **function description**: Create the penalty contact of a sphere, capsule, cylinder or truncated cone with a convex polytope, ObjectContactPrimitiveConvex, with its markers and its data node of 4 contact points (#3364). - NOTE that this function is added to MainSystem via Python function MainSystemCreatePrimitiveConvexContact.
+- **input**:
+  - `mbs`: the MainSystem where the markers, the data node and the contact are created
+  - `name`: name of the item; the markers and the data node get names derived from it
+  - `itemNumbers`: the two bodies, nodes or markers of the shapes, [primitive, polytope]; a body or node is given a marker
+  - `primitiveType`: exu.ContactPrimitiveType: Sphere, Capsule, Cylinder or Cone; the integers 0 to 3 are accepted as well
+  - `radius`: the radius of the primitive; of the cone at the start of its axis [SI:m]
+  - `radius1`: the radius of the cone at the end of its axis [SI:m]; only used for Cone
+  - `length`: the length of the cylinder or the cone, or that of a capsule between the centers of its half spheres [SI:m]
+  - `points1`: the points of the polytope in the frame of item 1, an n x 3 list or numpy array, for example from graphics.ToPointsAndTrigs
+  - `triangles1`: the triangles of the polytope, an n x 3 integer array of indices into points1, with the normal out of the shape
+  - `localPosition0`: the center of the primitive on item 0; [0,0,0] for a marker
+  - `localAxis0`: the axis of the primitive on item 0, need not have unit length; [0,0,1] for a marker, whose z axis is the axis
+  - `localPosition1`: the offset added to points1
+  - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
+  - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
+  - `dynamicFriction`: dynamic friction coefficient of the regularized Coulomb friction
+  - `frictionProportionalZone`: velocity [SI:m/s] up to which the friction is proportional to the sliding velocity
+  - `contactStiffnessExponent`: exponent of the penetration in the normal contact force
+  - `restitutionCoefficient`: coefficient of restitution of the impact model
+  - `minimumImpactVelocity`: lower bound of the impact velocity of the impact model [SI:m/s]
+  - `impactModel`: exu.ContactImpactModel: Linear, HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well
+  - `contactPlasticityRatio`: ratio of the stiffness of first loading and of unloading of the adhesive elasto-plastic model; 0: elastic
+  - `adhesionCoefficient`: coefficient of the adhesion of the adhesive elasto-plastic model [SI:N/m]
+  - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
+  - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
+  - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactPrimitiveConvex
+  - `activeConnector`: False: no force, the output Distance is still computed
+  - `show`: True: the shapes are drawn
+  - `color`: the color of the shapes
+- **output**: (type: ObjectIndex) returns the index of the contact item; its data node is mbs.GetObject(oContact)['nodeNumber']
+
+*example*:
+
+```python
+  mbs.CreatePrimitiveConvexContact(itemNumbers=[oBall, oGround], primitiveType=exu.ContactPrimitiveType.Sphere, radius=0.1,
+                                   points1=points, triangles1=triangles, contactStiffness=1e5, contactDamping=500)
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM)
 
 
 (sec-mainsystemextensions-createkinematictree)=
 ### Function: CreateKinematicTree
 
-[`CreateKinematicTree(mbs, name = '', listOfTreeLinks = [], referenceCoordinates = None, initialCoordinates = None, initialCoordinates_t = None, gravity = [0.,0.,0.], baseOffset = [0.,0.,0.], linkForces = None, linkTorques = None, jointForceVector = None, jointPositionOffsetVector = None, jointVelocityOffsetVector = None, forceUserFunction = 0, jointRadius = 0.05, jointWidth = 0.12, colors = exudyn.graphics.color.default, colorsJoints = exudyn.graphics.color.default, baseGraphicsDataList = None, linkRoundness = 0.2, show = True) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2600)
+[`CreateKinematicTree(mbs, name = '', listOfTreeLinks = [], referenceCoordinates = None, initialCoordinates = None, initialCoordinates_t = None, gravity = [0.,0.,0.], baseOffset = [0.,0.,0.], linkForces = None, linkTorques = None, jointForceVector = None, jointPositionOffsetVector = None, jointVelocityOffsetVector = None, forceUserFunction = 0, jointRadius = 0.05, jointWidth = 0.12, colors = exudyn.graphics.color.default, colorsJoints = exudyn.graphics.color.default, baseGraphicsDataList = None, linkRoundness = 0.2, show = True) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3640)
 
-- **function description**: helper function to create 2D or 3D mass point object and node, using arguments as in NodePoint and MassPoint; uses TreeLink as defined in exudyn.rigidBodyUtilities - NOTE that this function is added to MainSystem via Python function MainSystemCreateKinematicTree.
+- **function description**: helper function to create an ObjectKinematicTree with its NodeGenericODE2 (one coordinate per joint) from a list of TreeLink, as defined in exudyn.rigidBodyUtilities; graphics for links and joints are created automatically for each TreeLink with graphicsDataList=None - NOTE that this function is added to MainSystem via Python function MainSystemCreateKinematicTree.
 - **input**:
   - `mbs`: the MainSystem where items are created
   - `name`: name string for object, node is 'Node:'+name
@@ -1090,32 +1634,29 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createItemN
   - `initialCoordinates_t`: initial velocities (e.g., of joint angles)
   - `gravity`: gravity vevtor applied to kinematic tree (always a 3D vector, no matter if 2D or 3D mass)
   - `baseOffset`: constant 3D vector representing the origin of the kinematic tree
-  - `linkForces`: Vector3DList of forces per link (at joint origin) or None
-  - `linkTorques`: Vector3DList of torques per link or None
+  - `linkForces`: Vector3DList (or list of 3D vectors) of forces per link in global coordinates, acting at the origin of the link (its joint frame), or None
+  - `linkTorques`: Vector3DList (or list of 3D vectors) of torques per link in global coordinates, or None
   - `jointForceVector`: a list or numpy array of scalar forces per joint, representing joint forces (prismatic joint) or joint torques (revolute joint)
   - `jointPositionOffsetVector`: a list or numpy array of scalar set coordinates per joint; use PreStepUserFunction to change values over time
   - `jointVelocityOffsetVector`: a list or numpy array of scalar set velocities per joint; use PreStepUserFunction to change values over time
   - `forceUserFunction`: A Python user function which computes the generalized force vector on RHS with identical action as jointForceVector; for description see ObjectKinematicTree
-  - `show`: show kinematic tree
-  - `showLinks`: set true, if links shall be shown; if graphicsDataList is empty, a standard drawing for links is used (drawing a cylinder from previous joint or base to next joint; size relative to frame size in KinematicTree visualization settings); else graphicsDataList are used per link; NOTE visualization of joint and COM frames can be modified via visualizationSettings.bodies.kinematicTree
-  - `showJoints`: set true, if joints shall be shown; if graphicsDataList is empty, a standard drawing for joints is used (drawing a cylinder for revolute joints; size relative to frame size in KinematicTree visualization settings)
   - `jointRadius`: for generic visualization of joints and links
   - `jointWidth`: for generic visualization of joints and links
   - `colors`: either one general color for kinematic tree, or list with one color per link
   - `colorsJoints`: either one color for all joints or list with one color per joint
   - `baseGraphicsDataList`: graphics for base; if None, it is computed automatically; otherwise a list of graphicsData or empty list
   - `linkRoundness`: for automatic generation of graphics for links, roundness=0 give brick-shape, roundness<1 give transition of brick to ellipsoid and roundness=1 give cylinders
-  - `show`: show kinematic tree
+  - `show`: False hides the kinematic tree (its links, joints and frames); the frames are set in visualizationSettings.bodies.kinematicTree
 - **output**: (type: ObjectIndex) returns kinematic tree object index
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`kinematicTreePendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py) (Ex), [`openAIgymNLinkAdvanced.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py) (Ex), [`openAIgymNLinkContinuous.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`kinematicTreeAndMBStest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py) (TM), [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`kinematicTreePendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py) (Ex), [`openAIgymNLinkAdvanced.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py) (Ex), [`openAIgymNLinkContinuous.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py) (Ex), [`symbolicSystemExportRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`kinematicTreeAndMBStest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py) (TM), [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-createffrfreducedorderobject)=
 ### Function: CreateFFRFReducedOrderObject
 
-[`CreateFFRFReducedOrderObject(mbs, name, femInterface, referencePosition = [0., 0., 0.], initialVelocity = [0., 0., 0.], referenceRotationMatrix = np.eye(3), initialAngularVelocity = [0., 0., 0.], massProportionalDamping = 0., stiffnessProportionalDamping = 0., gravity = [0., 0., 0.], color = exudyn.graphics.color.defaultFFRF, superElementRigidMarkersOffsets = None, showMarkers = True, verbose = False) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L2902)
+[`CreateFFRFReducedOrderObject(mbs, name, femInterface, referencePosition = [0., 0., 0.], initialVelocity = [0., 0., 0.], referenceRotationMatrix = np.eye(3), initialAngularVelocity = [0., 0., 0.], massProportionalDamping = 0., stiffnessProportionalDamping = 0., gravity = [0., 0., 0.], color = exudyn.graphics.color.defaultFFRF, rigidBodyNodeType = exu.NodeType.RotationEulerParameters, superElementRigidMarkersLocalHTs = None, showMarkers = True, verbose = False) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3765)
 
 - **function description**: Create an FFRF reduced order object; the function adds SuperElementRigid markers if boundaries are defined in the given femInterface and thus enables straightforward integration of flexible bodies into a multibody system - NOTE that this function is added to MainSystem via Python function MainSystemCreateFFRFReducedOrderObject.
 - **input**:
@@ -1130,7 +1671,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
   - `stiffnessProportionalDamping`: Rayleigh damping factor for stiffness proportional damping (multiplied with reduced stiffness matrix), added to floating frame/modal coordinates only
   - `gravity`: gravity applied to the FFRF reduced order object (always a 3D vector)
   - `color`: color with which the FFRF reduced order object is drawn (if no contour is set in the visualization settings)
-  - `superElementRigidMarkersOffsets`: if not None, adds local offsets to the created SuperElementRigid markers; if N boundaries are defined in the femInterface, a N x 3 list or np.array sets an offset for each added marker; the order of the offsets follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
+  - `rigidBodyNodeType`: node type of the rigid body node of the floating frame: exu.NodeType.RotationEulerParameters, exu.NodeType.RotationRxyz or exu.NodeType.RotationRotationVector, or one of them as string, e.g., 'NodeType.RotationRxyz'
+  - `superElementRigidMarkersLocalHTs`: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame of the interface, which the marker computes from the mesh nodes; its translation is a point fixed to the interface (an offset of the joint) and turns with it; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
   - `showMarkers`: if True, SuperElementRigid markers are drawn
   - `verbose`: if True, additional information will be printed in the console upon calling the function
 - **output**: (type: dict) dictionary mapping each created SuperElementRigid marker name to its marker number, plus an additional entry under 'FFRFReducedOrderObjectDict' containing information about the created FFRF reduced order object
@@ -1177,13 +1719,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`humanRobotI
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveCreateFFRFreducedOrder.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCreateFFRFreducedOrder.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveCreateFFRFreducedOrder.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCreateFFRFreducedOrder.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`createFFRFReducedOrderObjectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFFRFReducedOrderObjectTest.py) (TM), [`modelLibrary.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py) (TM)
 
 
 (sec-mainsystemextensions-createforce)=
 ### Function: CreateForce
 
-[`CreateForce(mbs, name = '', itemNumber = None, loadVector = [0.,0.,0.], localPosition = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None) -> exudyn.LoadIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3097)
+[`CreateForce(mbs, name = '', itemNumber = None, loadVector = [0.,0.,0.], localPosition = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None) -> exudyn.LoadIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3957)
 
 - **function description**: helper function to create force applied to a body, a node or a marker - NOTE that this function is added to MainSystem via Python function MainSystemCreateForce.
 - **input**:
@@ -1227,7 +1769,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearnin
 (sec-mainsystemextensions-createtorque)=
 ### Function: CreateTorque
 
-[`CreateTorque(mbs, name = '', itemNumber = None, loadVector = [0.,0.,0.], localPosition = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None) -> exudyn.LoadIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3181)
+[`CreateTorque(mbs, name = '', itemNumber = None, loadVector = [0.,0.,0.], localPosition = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None) -> exudyn.LoadIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L4041)
 
 - **function description**: helper function to create torque applied to a body, a node or a marker - NOTE that this function is added to MainSystem via Python function MainSystemCreateTorque.
 - **input**:
@@ -1266,13 +1808,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearnin
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createItemNumbersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py) (TM), [`helicalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/helicalJointTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM), ...
 
 
 (sec-mainsystemextensions-createdistancesensorgeometry)=
 ### Function: CreateDistanceSensorGeometry
 
-[`CreateDistanceSensorGeometry(mbs, meshPoints, meshTrigs, rigidBodyMarkerIndex, searchTreeCellSize = [8,8,8]) -> int`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3338)
+[`CreateDistanceSensorGeometry(mbs, meshPoints, meshTrigs, rigidBodyMarkerIndex, searchTreeCellSize = [8,8,8]) -> int`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L4198)
 
 - **function description**: Add geometry for distance sensor given by points and triangles (point indices) to mbs; use a rigid body marker where the geometry is put on; Creates a GeneralContact for efficient search on background. If you have several sets of points and trigs, first merge them or add them manually to the contact - NOTE that this function is added to MainSystem via Python function CreateDistanceSensorGeometry.
 - **input**:
@@ -1285,13 +1827,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearnin
 - **notes**: should be used by CreateDistanceSensor(...) and AddLidar(...) for simple initialization of GeneralContact; old name: DistanceSensorSetupGeometry(...)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mobileMecanumWheelRobotWithLidar.py) (Ex), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM)
 
 
 (sec-mainsystemextensions-createdistancesensor)=
 ### Function: CreateDistanceSensor
 
-[`CreateDistanceSensor(mbs, generalContactIndex, positionOrMarker, dirSensor, minDistance = -1e7, maxDistance = 1e7, cylinderRadius = 0, selectedTypeIndex = exudyn.ContactTypeIndex.IndexEndOfEnumList, storeInternal = False, fileName = '', measureVelocity = False, addGraphicsObject = False, drawDisplaced = True, color = exudyn.graphics.color.red) -> exudyn.SensorIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3370)
+[`CreateDistanceSensor(mbs, generalContactIndex, positionOrMarker, dirSensor, minDistance = -1e7, maxDistance = 1e7, cylinderRadius = 0, selectedTypeIndex = exudyn.ContactTypeIndex.IndexEndOfEnumList, storeInternal = False, fileName = '', measureVelocity = False, addGraphicsObject = False, drawDisplaced = True, color = exudyn.graphics.color.red) -> exudyn.SensorIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L4230)
 
 - **function description**: Function to create distance sensor based on GeneralContact in mbs; sensor can be either placed on absolute position or attached to rigid body marker; in case of marker, dirSensor is relative to the marker - NOTE that this function is added to MainSystem via Python function CreateDistanceSensor.
 - **input**:
@@ -1314,34 +1856,6 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`mobileMecan
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/distanceSensor.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM)
-
-
-(sec-mainsystemextensions-drawsystemgraph)=
-### Function: DrawSystemGraph
-
-[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3445)
-
-- **function description**: helper function which draws system graph of a MainSystem (mbs); several options let adjust the appearance of the graph; the graph visualization uses randomizer, which results in different graphs after every run! - NOTE that this function is added to MainSystem via Python function DrawSystemGraph.
-- **input**:
-  - `mbs`: MainSystem to be operated with
-  - `showLoads`: toggle appearance of loads in mbs
-  - `showSensors`: toggle appearance of sensors in mbs
-  - `useItemNames`: if True, object names are shown instead of basic object types (Node, Load, ...)
-  - `useItemTypes`: if True, object type names (MassPoint, JointRevolute, ...) are shown instead of basic object types (Node, Load, ...); Note that Node, Object, is omitted at the beginning of itemName (as compared to the reference manual); item classes become clear from the legend
-  - `addItemTypeNames`: if True, type nymes (Node, Load, etc.) are added
-  - `multiLine`: if True, labels are multiline, improving readability; ignored if showGraph = False
-  - `fontSizeFactor`: use this factor to scale fonts, allowing to fit larger graphs on the screen with values < 1
-  - `showLegend`: shows legend for different item types
-  - `layoutDistanceFactor`: this factor influences the arrangement of labels; larger distance values lead to circle-like results
-  - `layoutIterations`: more iterations lead to better arrangement of the layout, but need more time for larger systems (use 1000-10000 to get good results)
-  - `tightLayout`: if True, uses matplotlib plt.tight_layout() which may raise warning
-  - `showGraph`: if True, graph is plotted with matplotlib
-  - `addItemData`: if True, specific data is added to the graph nodes, to be used for deeper analysis of system graphs
-  - `addAnnotations`: add data node graphs (not shown), except for graphics data, item numbers, names and types (which are already available in graph data or edges)
-- **output**: (type: [Any, Any, Any]) returns [networkx, G, items] with nx being networkx, G the graph and item what is returned by nx.draw_networkx_labels(...)
-
-
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM)
 
 
 (sec-mainsystem-pythonextensions)=
@@ -1379,12 +1893,12 @@ degree of freedom         = 3
 (sec-mainsystemextensions-solutionviewer)=
 ### Function: SolutionViewer
 
-[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L882)
+[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1010)
 
-- **function description**: open interactive dialog and visulation (animate) solution loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
+- **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
 - **input**:
   - `mainSystem`: the system used for visualization of solution (solution is loaded into visualization state of that system)
-  - `solution`: solution dictionary previously loaded with exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it tries to load the file coordinatesSolutionFileName as stored in mbs.sys['simulationSettings'], which are the simulationSettings of the previous simulation
+  - `solution`: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
   - `rowIncrement`: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
   - `timeout`: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
   - `runOnStart`: immediately go into 'Run' mode
@@ -1393,28 +1907,29 @@ degree of freedom         = 3
   - `title`: if empty, it uses default; otherwise define specific title
   - `checkRenderEngineStopFlag`: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog
   - `windowSize`: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout
-- **output**: (type: None) updates current visualization state, renders the scene continuously (after pressing button 'Run')
+  - `callPreStepUserFunction`: if True, the PreStepUserFunction of mainSystem is called with the time of each shown solution step before it is drawn; it may move graphics or set prescribed values (e.g. the reference position of a ground object), as it does in the simulation
+- **output**: (type: None) updates current visualization state, renders the scene continuously (after pressing button 'Run'); the space key starts in 'Continuous run' and stops in 'Static'
 
 *example*:
 
 ```python
-  #HERE, mbs must contain same model as solution stored in solution/coordinatesSolution.txt
-  #adjust autoFitScence, otherwise it may lead to unwanted fit to scene
-  SC.visualizationSettings.general.autoFitScene = False
-  from exudyn.interactive import SolutionViewer #import function
+  #the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True
+  #or written to its solution file
+  mbs.SolutionViewer()
+  #a solution file of the same model
   sol = LoadSolutionFile('solution/coordinatesSolution.txt') #the default solution file
   mbs.SolutionViewer(sol) #call via MainSystem
 ```
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-plotsensor)=
 ### Function: PlotSensor
 
-[`PlotSensor(mbs, sensorNumbers = [], components = 0, xLabel = None, yLabel = None, labels = [], colorCodeOffset = 0, newFigure = True, closeAll = False, componentsX = [], title = '', figureName = '', fontSize = None, colors = None, lineStyles = None, lineWidths = None, markerStyles = None, markerSizes = None, markerDensity = None, rangeX = [], rangeY = [], majorTicksX = None, majorTicksY = None, offsets = [], factors = [], subPlot = [], sizeInches = None, fileName = '', useXYZcomponents = True, legendArgs = None, **kwargs) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L371)
+[`PlotSensor(mbs, sensorNumbers = [], components = 0, xLabel = None, yLabel = None, labels = [], colorCodeOffset = 0, newFigure = True, closeAll = False, componentsX = [], title = '', figureName = '', fontSize = None, colors = None, lineStyles = None, lineWidths = None, markerStyles = None, markerSizes = None, markerDensity = None, rangeX = [], rangeY = [], majorTicksX = None, majorTicksY = None, offsets = [], factors = [], subPlot = [], sizeInches = None, fileName = '', useXYZcomponents = True, legendArgs = None, **kwargs) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L372)
 
 - **function description**: Helper function for direct and easy visualization of sensor outputs, without need for loading text files, etc.; PlotSensor can be used to simply plot, e.g., the measured x-Position over time in a figure. PlotSensor provides an interface to matplotlib (which needs to be installed). Default values of many function arguments can be changed using the exudyn.plot function PlotSensorDefaults(), see there for usage. - NOTE that this function is added to MainSystem via Python function PlotSensor.
 - **input**:
@@ -1494,7 +2009,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 (sec-mainsystemextensions-solvestatic)=
 ### Function: SolveStatic
 
-[`SolveStatic(mbs, simulationSettings = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L137)
+[`SolveStatic(mbs, simulationSettings = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L156)
 
 - **function description**: solves the static mbs problem using simulationSettings; see MainSolverStatic, {ref}`sec-mainsolverstatic`, for further details of the static solver; this function is also available in exudyn (using exudyn.SolveStatic(...)) - NOTE that this function is added to MainSystem via Python function SolveStatic.
 - **input**:
@@ -1534,13 +2049,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDistance.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/3SpringsDistance.py) (Ex), [`ALEANCFpipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py) (Ex), [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`ANCFcantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py) (Ex), [`ANCFcontactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py) (Ex), [`accessFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/accessFunctionsTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDistance.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/3SpringsDistance.py) (Ex), [`ALEANCFpipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py) (Ex), [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`ANCFcantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py) (Ex), [`ANCFcontactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py) (Ex), [`accessFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/accessFunctionsTest.py) (TM), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-solvedynamic)=
 ### Function: SolveDynamic
 
-[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L216)
+[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True, index2CheckConstraints = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L230)
 
 - **function description**: solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, {ref}`sec-mainsolverimplicitsecondorder`, for further details of the dynamic solver; this function is also available in exudyn (using exudyn.SolveDynamic(...)) - NOTE that this function is added to MainSystem via Python function SolveDynamic.
 - **input**:
@@ -1552,6 +2067,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
   - `showHints`: show additional hints, if solver fails
   - `showCausingItems`: if linear solver fails, this option helps to identify objects, etc. which are related to a singularity in the linearized system matrix
   - `autoAssemble`: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
+  - `index2CheckConstraints`: if True, the solver TrapezoidalIndex2, whose velocity-level (index 2) constraints let the positions drift, checks the drift of the position-level constraints during this run, as timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance (#565)
 - **output**: (type: bool) returns True, if successful, False if fails; if storeSolver = True, mbs.sys contains dynamicSolver, which allows to investigate solver problems (see {ref}`sec-solversubstructures` and the items described in {ref}`sec-mainsolverimplicitsecondorder`)
 
 *example*:
@@ -1588,7 +2104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
 (sec-mainsystemextensions-computelinearizedsystem)=
 ### Function: ComputeLinearizedSystem
 
-[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L410)
+[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True, useSparseMatrices = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L438)
 
 - **function description**: compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems - NOTE that this function is added to MainSystem via Python function ComputeLinearizedSystem.
 - **input**:
@@ -1599,7 +2115,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
   - `returnConstraintJacobian`: if True, the returned list contains [M, K, D, C, N] where C is the constraint jacobian and N is the nullspace matrix (may be empty)
   - `returnConstraintNullspace`: if True, the returned list contains [M, K, D, C, N] where C is the constraint jacobian (may be empty) and N is the nullspace matrix
   - `autoAssemble`: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
-- **output**: (type: [ArrayLike, ArrayLike, ArrayLike]) [M, K, D]; list containing numpy mass matrix M, stiffness matrix K and damping matrix D; for constraints, see options with arguments above, return values may change to [M, K, D, C, N]
+  - `useSparseMatrices`: if True, the matrices are computed with the sparse solver and returned as scipy.sparse.csr_matrix, without dense matrices on the way - for large systems; needs scipy; not together with projectIntoConstraintNullspace or returnConstraintNullspace, which need a dense singular value decomposition
+- **output**: (type: [ArrayLike, ArrayLike, ArrayLike]) [M, K, D]; list containing numpy mass matrix M, stiffness matrix K and damping matrix D (scipy.sparse.csr_matrix with useSparseMatrices=True); for constraints, see options with arguments above, return values may change to [M, K, D, C, N]
 - **notes**: consider paper of Agundez, Vallejo, Freire, Mikkola, "The dependent coordinates in the linearization of constrained multibody systems: Handling and elimination", https://www.sciencedirect.com/science/article/pii/S0020740324000791
 
 *example*:
@@ -1631,19 +2148,19 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`FEMmaterialArgumentsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/FEMmaterialArgumentsTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM), [`sparseSystemMatricesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sparseSystemMatricesTest.py) (TM)
 
 
 (sec-mainsystemextensions-computeode2eigenvalues)=
 ### Function: ComputeODE2Eigenvalues
 
-[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L544)
+[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L579)
 
-- **function description**: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see {ref}`sec-mbs-systemdata`); note that mass and stiffness matrices are computed in dense mode so far, while eigenvalues are computed according to useSparseSolver. - NOTE that this function is added to MainSystem via Python function ComputeODE2Eigenvalues.
+- **function description**: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see {ref}`sec-mbs-systemdata`); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense). - NOTE that this function is added to MainSystem via Python function ComputeODE2Eigenvalues.
 - **input**:
   - `mbs`: the MainSystem containing the assembled system
   - `simulationSettings`: specific simulation settings used for computation of jacobian (e.g., sparse mode in static solver enables sparse computation)
-  - `useSparseSolver`: if False (only for small systems), all eigenvalues are computed in dense mode (slow for large systems!); if True, only the numberOfEigenvalues are computed (numberOfEigenvalues must be set!); Currently, the matrices are exported only in DENSE MODE from mbs, which means that intermediate matrices may become huge for more than 5000 coordinates! NOTE that the sparsesolver accuracy is much less than the dense solver
+  - `useSparseSolver`: if False (only for small systems), all eigenvalues are computed in dense mode (slow for large systems!); if True, only the numberOfEigenvalues are computed (numberOfEigenvalues must be set!), and mass and stiffness matrices are computed with the sparse solver and exported as scipy sparse matrices, without dense matrices on the way; NOTE that the sparsesolver accuracy is much less than the dense solver
   - `numberOfEigenvalues`: number of eigenvalues and eivenvectors to be computed; if numberOfEigenvalues==0, all eigenvalues will be computed (may be impossible for larger or sparse problems!)
   - `constrainedCoordinates`: if this list is non-empty (and there are no algebraic equations or ignoreAlgebraicEquations=True), the integer indices represent constrained coordinates of the system, which are fixed during eigenvalue/vector computation; according rows/columns of mass and stiffness matrices are erased; in this case, algebraic equations of the system are ignored
   - `convert2Frequencies`: if True, the square root is computed for eigenvalues, they are converted into frequencies (Hz), and the output is [eigenFrequencies, eigenVectors]
@@ -1693,13 +2210,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEig
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateTests.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`complexEigenvaluesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/complexEigenvaluesTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), [`ANCFThinPlateSchwabPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), ...
 
 
 (sec-mainsystemextensions-computesystemdegreeoffreedom)=
 ### Function: ComputeSystemDegreeOfFreedom
 
-[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L790)
+[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L836)
 
 - **function description**: compute system DOF numerically, considering Grübler-Kutzbach formula as well as redundant constraints; uses numpy matrix rank or singular value decomposition of scipy (useSVD=True) - NOTE that this function is added to MainSystem via Python function ComputeSystemDegreeOfFreedom.
 - **input**:
@@ -1741,6 +2258,60 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM)
+
+
+(sec-mainsystemextensions-computeconstraintresiduals)=
+### Function: ComputeConstraintResiduals
+
+[`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L365)
+
+- **function description**: the residuals of all algebraic equations of the system in the current state - the drift of the constraints (#565); computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a PreStepUserFunction or a SensorUserFunction during a simulation - NOTE that this function is added to MainSystem via Python function ComputeConstraintResiduals.
+- **input**:
+  - `mbs`: the MainSystem
+  - `velocityLevel`: False: the position-level constraints, ComputeItemType.ConstraintDrift - zero for the equations of velocity-level constraints (rolling disc, CoordinateConstraint with velocityLevel=True), which do not drift;
+  - `True`: the equations at velocity level, ComputeItemType.AlgebraicEquations_t
+  - `autoAssemble`: if True and mbs.systemIsConsistent=False, mbs.Assemble() is called first
+- **output**: (type: list) [residuals, items], residuals is a numpy array with one entry per algebraic equation of the system (the numbering of the Lagrange multipliers, mbs.systemData.GetAECoordinates()), items the ObjectIndex or NodeIndex of each entry
+
+*example*:
+
+```python
+  [residuals, items] = mbs.ComputeConstraintResiduals()
+  k = np.argmax(abs(residuals))
+  print('largest drift', residuals[k], 'in', items[k])
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`constraintDriftTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/constraintDriftTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
+
+
+(sec-mainsystemextensions-drawsystemgraph)=
+### Function: DrawSystemGraph
+
+[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L610)
+
+- **function description**: draw the graph of a MainSystem with matplotlib, from ComputeSystemGraph; several options adjust the appearance; the layout is random, so it differs from run to run; needs networkx and matplotlib - NOTE that this function is added to MainSystem via Python function DrawSystemGraph.
+- **input**:
+  - `mbs`: MainSystem to be operated with
+  - `showLoads`: toggle appearance of loads in mbs
+  - `showSensors`: toggle appearance of sensors in mbs
+  - `useItemNames`: if True, object names are shown instead of basic object types (Node, Load, ...)
+  - `useItemTypes`: if True, object type names (MassPoint, JointRevolute, ...) are shown instead of basic object types (Node, Load, ...); Note that Node, Object, is omitted at the beginning of itemName (as compared to the reference manual); item classes become clear from the legend
+  - `addItemTypeNames`: if True, type nymes (Node, Load, etc.) are added
+  - `multiLine`: if True, labels are multiline, improving readability; ignored if showGraph = False
+  - `fontSizeFactor`: use this factor to scale fonts, allowing to fit larger graphs on the screen with values < 1
+  - `layoutDistanceFactor`: this factor influences the arrangement of labels; larger distance values lead to circle-like results
+  - `layoutIterations`: more iterations lead to better arrangement of the layout, but need more time for larger systems (use 1000-10000 to get good results)
+  - `showLegend`: shows legend for different item types
+  - `tightLayout`: if True, uses matplotlib plt.tight_layout() which may raise warning
+  - `showGraph`: if True, graph is plotted with matplotlib
+  - `addItemData`: if True, specific data is added to the graph nodes, to be used for deeper analysis of system graphs
+  - `addAnnotations`: add data node graphs (not shown), except for graphics data, item numbers, names and types (which are already available in graph data or edges)
+- **output**: (type: [Any, Any, Any]) returns [networkx, G, items] with nx being networkx, G the graph and item what is returned by nx.draw_networkx_labels(...)
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`mainSystemExtensionsTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemExtensionsTests.py) (TM)
 
 
 (sec-mainsystem-node)=
@@ -1941,7 +2512,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   ```
 
 - **`GetObjectOutput(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!
-- **`Inspect(itemIndex, what = None)`**: what an item provides and requests (#2203): for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do
+- **`Inspect(itemIndex, what = None)`**: what an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do
 
   *Example*:
 
@@ -1950,7 +2521,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.Inspect(oSpringDamper) #all that apply
   ```
 
-- **`ComputeItem(itemIndex, what = None, localPosition = [0.,0.,0.], vector = None)`**: compute a function of an item at the current state of the system (#2779) - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.advancedUtilities.NumericalJacobian gives the numerical derivative to compare with
+- **`ComputeItem(itemIndex, what = None, localPosition = [0.,0.,0.], vector = None)`**: compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with
 
   *Example*:
 
@@ -1973,6 +2544,14 @@ The class **MainSystem** has the following **functions and structures** regardin
 
   ```python
   u = mbs.GetObjectOutputSuperElement(objectNumber = 1, variableType = exu.OutputVariableType.Position, meshNodeNumber = 12, configuration = exu.ConfigurationType.Initial)
+  ```
+
+- **`GetObjectOutputIntegrationPoints(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble()
+
+  *Example*:
+
+  ```python
+  S = mbs.GetObjectOutputIntegrationPoints(objectNumber = 1, variableType = exu.OutputVariableType.StressLocal)
   ```
 
 - **`GetObjectParameter(objectNumber, parameterName)`**: get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead
@@ -2075,6 +2654,22 @@ The class **MainSystem** has the following **functions and structures** regardin
 
   ```python
   mbs.GetMarkerOutput(markerNumber=0, variableType=exu.OutputVariableType.Position)
+  ```
+
+- **`GetMarkerCurveOutput(markerNumber, s, segment = -1, configuration = exu.ConfigurationType.Current, jacobians = False)`**: the curve of a curve marker (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve) at the curve parameter s, evaluated with segment (-1: the segment that contains s; a user of the curve passes its own segment), as a dict: 'segment', 'position' (the 4 x 3 array of the position and its derivatives by s), 'frame' (the rotation matrix of the columns tangent, normal, binormal), 'curvature' and 'curvature_s' (the curvature vector and its derivative by s), 'velocity' and 'angularVelocity' (of the curve point at fixed s), 'frameValid'; with jacobians=True also 'positionJacobian', 'positionJacobian_s' (its derivative by s) and 'rotationJacobian', by the velocity coordinates the curve at the segment depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global
+
+  *Example*:
+
+  ```python
+  mbs.GetMarkerCurveOutput(markerNumber=1, s=0.5)['position'][0]
+  ```
+
+- **`GetMarkerSurfaceOutput(markerNumber, patch, u, v, configuration = exu.ConfigurationType.Current, jacobians = False)`**: the surface of a surface marker (MarkerRigidSurface) at the parameters (u, v) of a patch, as a dict: 'position', 'r_u' and 'r_v' (its derivatives by u and v), 'r_uu', 'r_uv', 'r_vv' (the second derivatives), 'normal' (the unit normal), 'normal_u' and 'normal_v' (its derivatives), 'velocity' and 'angularVelocity' (of the surface point at fixed (u, v)), 'normalValid'; with jacobians=True also 'positionJacobian' and 'rotationJacobian', by the velocity coordinates the surface at the patch depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global
+
+  *Example*:
+
+  ```python
+  mbs.GetMarkerSurfaceOutput(markerNumber=1, patch=0, u=0.5, v=0.5)['normal']
   ```
 
 
@@ -2246,3 +2841,97 @@ The class **MainSystem** has the following **functions and structures** regardin
 - **`GetSensorStoredData(sensorNumber)`**: get sensors's internally stored data as matrix (all time points stored); rows are containing time and sensor values as obtained by sensor (e.g., time, and x, y, and z value of position)
 - **`GetSensorParameter(sensorNumber, parameterName)`**: get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual
 - **`SetSensorParameter(sensorNumber, parameterName, value)`**: set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual
+
+
+(sec-mainsystem-material)=
+## MainSystem: Material
+
+
+
+This section provides functions for adding, reading and modifying materials. A material holds the density and the laws of its groups; its type is named by its solid law (SolidBasic, SolidNeoHooke, SolidMooneyRivlin), its dictionary has the parameters of that law and the group damping. Objects refer to a material by its MaterialIndex; a change by ModifyMaterial or SetMaterialParameter acts in the next evaluation.
+
+The class **MainSystem** has the following **functions and structures** regarding **materials**:
+
+- **`AddMaterial(pyObject)`**: add a material from its dictionary (or a material class of exudyn.itemInterface); returns the material number (type MaterialIndex); the name must be unique, an empty name gives 'material<n>'
+
+  *Example*:
+
+  ```python
+  steel = mbs.AddMaterial({'materialType': 'SolidBasic', 'name': 'steel', 'density': 7850,
+    'youngsModulus': 2.1e11, 'poissonsRatio': 0.3,
+    'damping': {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})
+  ```
+
+- **`DeleteMaterial(materialNumber)`**: delete the material with materialNumber; the materials after it get the numbers one smaller, and their default names and the objects that use them follow; a material that an object uses is not deleted (a ValueError)
+
+  *Example*:
+
+  ```python
+  mbs.DeleteMaterial(materialNumber=0)
+  ```
+
+- **`GetMaterialNumber(materialName)`**: get the material's number by its name (string); an invalid index if there is none
+
+  *Example*:
+
+  ```python
+  n = mbs.GetMaterialNumber('steel')
+  ```
+
+- **`GetMaterial(materialNumber)`**: get the material's dictionary by its number, a copy
+
+  *Example*:
+
+  ```python
+  materialDict = mbs.GetMaterial(0)
+  ```
+
+- **`ModifyMaterial(materialNumber, materialDict)`**: modify the material with the keys of a dictionary; keys not given keep their values; the materialType cannot change
+
+  *Example*:
+
+  ```python
+  mbs.ModifyMaterial(materialNumber, {'youngsModulus': 7e10})
+  ```
+
+- **`GetMaterialDefaults(typeName)`**: get the default dictionary of a material type: SolidBasic, SolidNeoHooke, SolidMooneyRivlin or SolidUser; every parameter zero
+
+  *Example*:
+
+  ```python
+  materialDict = mbs.GetMaterialDefaults('SolidBasic')
+  ```
+
+- **`GetSolutionData(source = "auto")`**: get the solution of the last simulation as a dictionary as of exudyn.utilities.LoadSolutionFile, with 'data' (the rows [time, coordinates, ...]), 'columnsExported' (the sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData]), 'nColumns', 'nRows' and 'source' ('internal' or the name of the file); source='internal' gives the rows kept in memory with simulationSettings.solution.storeInternal, source='file' the solution file of the last simulation settings, and source='auto' the rows in memory unless they stopped at solution.internalSizeLimit, then the file, then the rows up to the limit; if the rows in memory have different sizes, 'data' is a list of rows and 'columnsExported' a list of their sizes
+
+  *Example*:
+
+  ```python
+  solution = mbs.GetSolutionData()
+  print(solution['nRows'], solution['source'])
+  ```
+
+- **`ResetSolutionData()`**: remove the rows of the solution kept in memory (simulationSettings.solution.storeInternal) and free their memory
+- **`GetMaterialHistorySize(materialNumber)`**: get the number of history variables per integration point of a material, which a solid element keeps in its data node: of LawPlasticityJ2, of the branches of LawViscoelasticMaxwell, numberOfHistoryVariables of MaterialSolidUser; 0 without history
+
+  *Example*:
+
+  ```python
+  nHistory = mbs.GetMaterialHistorySize(0)
+  ```
+
+- **`GetMaterialParameter(materialNumber, parameterName)`**: get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'
+
+  *Example*:
+
+  ```python
+  E = mbs.GetMaterialParameter(0, 'youngsModulus')
+  ```
+
+- **`SetMaterialParameter(materialNumber, parameterName, value)`**: set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation
+
+  *Example*:
+
+  ```python
+  mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)
+  ```

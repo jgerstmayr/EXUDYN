@@ -1,0 +1,521 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObjectContactCurveCircles and roller chain drives &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Curves for beams" href="beamCurves.html" />
+    <link rel="prev" title="The solid tetrahedra inside" href="solidTetrahedra.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">ObjectContactCurveCircles and roller chain drives</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/contactCurveCircles.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="objectcontactcurvecircles-and-roller-chain-drives">
+<h1>ObjectContactCurveCircles and roller chain drives<a class="headerlink" href="#objectcontactcurvecircles-and-roller-chain-drives" title="Link to this heading"></a></h1>
+<p>ObjectContactCurveCircles inside: the segments, the contact regions as the state of the discontinuous iteration, the
+integral and the point model, the analytic Jacobian and the bounding circles; and the roller chains of
+<code class="docutils literal notranslate"><span class="pre">exudyn.machines</span></code> built on it, with the initialization of a chain drive. What a user sets is on the item page
+<a class="reference internal" href="../../generated/items/ObjectContactCurveCircles.html"><span class="std std-doc">ObjectContactCurveCircles</span></a> (the equations of the two models, the
+friction, the state, the outputs) and on the pages of <a class="reference internal" href="../../generated/pythonUtilities/machines.html"><span class="std std-doc">exudyn.machines</span></a> and
+<a class="reference internal" href="../../generated/pythonUtilities/graphics.html"><span class="std std-doc">exudyn.graphics</span></a>; this page says how it is computed.</p>
+<section id="the-files">
+<span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">definitions/itemDefsObjects.py</span></code>: the item: parameters, outputs, the description with the equations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactCurveCircles.cpp</span></code>: the geometry, the regions, the forces, the Jacobian, the post Newton step, the drawing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesObjects.cpp</span></code>: <code class="docutils literal notranslate"><span class="pre">MainObjectContactCurveCircles::CheckPreAssembleConsistency</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/machines.py</span></code>: <code class="docutils literal notranslate"><span class="pre">rollerChainDimensions</span></code>, <code class="docutils literal notranslate"><span class="pre">RollerChain</span></code>, <code class="docutils literal notranslate"><span class="pre">RollerChainSprocket</span></code>, <code class="docutils literal notranslate"><span class="pre">RollerChainDrive</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/graphics.py</span></code>: <code class="docutils literal notranslate"><span class="pre">RollerChainSprocket</span></code>, <code class="docutils literal notranslate"><span class="pre">RollerChainLink</span></code></p></li>
+</ul>
+</section>
+<section id="the-curve">
+<span id="2-the-curve"></span><h2>2. The curve<a class="headerlink" href="#the-curve" title="Link to this heading"></a></h2>
+<p>The curve lies in the <span class="math notranslate nohighlight">\(x\)</span>-<span class="math notranslate nohighlight">\(y\)</span> plane of the frame of marker 0, a rigid marker; all quantities of the item are planar, in
+that frame. A row of <code class="docutils literal notranslate"><span class="pre">segmentsData</span></code> is the chord of a segment from <span class="math notranslate nohighlight">\(\mathbf{p}_0\)</span> to <span class="math notranslate nohighlight">\(\mathbf{p}_1\)</span>, of length <span class="math notranslate nohighlight">\(c\)</span>, with
+the unit tangent <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> and the normal <span class="math notranslate nohighlight">\(\mathbf{n} = [t_y, -t_x]^T\)</span> to the exterior, on the right of
+<span class="math notranslate nohighlight">\(\mathbf{p}_0 \to \mathbf{p}_1\)</span>. A point of the segment is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{r}(\xi) = \mathbf{p}_0 + c\,\xi\,\mathbf{t} + w(\xi)\,\mathbf{n}, \qquad \xi \in [0, 1],\]</div>
+<p>with the normal deflection <span class="math notranslate nohighlight">\(w(\xi) = \sum_{k=1}^{d} w_k \xi^k\)</span> from the row of <code class="docutils literal notranslate"><span class="pre">polynomialData</span></code> (<code class="docutils literal notranslate"><span class="pre">MakeSegment</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>columns of <code class="docutils literal notranslate"><span class="pre">polynomialData</span></code></p></th>
+<th class="head"><p>degree <span class="math notranslate nohighlight">\(d\)</span></p></th>
+<th class="head"><p>the deflection</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>straight</p></td>
+</tr>
+<tr class="row-odd"><td><p>2: <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1]\)</span></p></td>
+<td><p>3</p></td>
+<td><p>cubic Hermite: <span class="math notranslate nohighlight">\(w(0) = w(1) = 0\)</span>, the slopes <span class="math notranslate nohighlight">\(\alpha_0\)</span>, <span class="math notranslate nohighlight">\(\alpha_1\)</span> along the chord at the ends</p></td>
+</tr>
+<tr class="row-even"><td><p>4: <span class="math notranslate nohighlight">\([\alpha_0, \alpha_1, \beta_0, \beta_1]\)</span></p></td>
+<td><p>5</p></td>
+<td><p>quintic Hermite: in addition the second derivatives <span class="math notranslate nohighlight">\(\beta_0\)</span>, <span class="math notranslate nohighlight">\(\beta_1\)</span> by the chord coordinate (for small slopes the curvatures)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A curve is C1 where the slopes of adjacent segments agree, and nearly C2 with the quintic deflection; an arc of a circle
+needs 4 to 8 quintic segments where it needs 30 to 60 straight ones.</p>
+<p><strong>The chain parameter.</strong> A point has the curve parameter <span class="math notranslate nohighlight">\(u = k + \xi\)</span>, <span class="math notranslate nohighlight">\(k\)</span> the place of its segment in the chain. The
+chain is the order of <code class="docutils literal notranslate"><span class="pre">segmentsData</span></code>, or the reverse order if the segments are listed against their direction - the end
+of each the start of the one before; <code class="docutils literal notranslate"><span class="pre">ReversedChain</span></code> counts which of the two joins more neighbouring rows. Two segments
+are connected where the end of one is the start of the next to <span class="math notranslate nohighlight">\(10^{-12}\)</span> of their lengths (<code class="docutils literal notranslate"><span class="pre">Connected</span></code>); a curve whose
+last segment is connected to its first is closed.</p>
+<p><strong>The bounding circles.</strong> Each segment has a bounding circle about the middle of its chord, of radius
+<span class="math notranslate nohighlight">\(c/2 + \sum_k |w_k|\)</span>; the curve has one about the box of the segment circles. A circle outside the bounding circle of the
+curve or of a segment is skipped without a further test.</p>
+</section>
+<section id="the-contact-regions">
+<span id="3-the-contact-regions"></span><h2>3. The contact regions<a class="headerlink" href="#the-contact-regions" title="Link to this heading"></a></h2>
+<p>A point of the curve is inside circle <span class="math notranslate nohighlight">\(i\)</span> (centre <span class="math notranslate nohighlight">\(\mathbf{p}_c\)</span>, radius <span class="math notranslate nohighlight">\(R\)</span>) where
+<span class="math notranslate nohighlight">\(|\mathbf{r}(\xi) - \mathbf{p}_c| &lt; R\)</span>. <code class="docutils literal notranslate"><span class="pre">InsideIntervals</span></code> finds the intervals of <span class="math notranslate nohighlight">\(\xi\)</span> inside the circle on one segment:</p>
+<ul class="simple">
+<li><p>straight: the roots of the quadratic, clipped to <span class="math notranslate nohighlight">\([0, 1]\)</span>;</p></li>
+<li><p>polynomial: the sign changes of <span class="math notranslate nohighlight">\(|\mathbf{r}(\xi) - \mathbf{p}_c|^2 - R^2\)</span> at 16 samples, each refined by bisection;
+at most 8 intervals per segment.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeContactRegions</span></code> walks the segments in the chain order and joins an interval that starts at <span class="math notranslate nohighlight">\(\xi = 0\)</span> with the one
+of the previous connected segment that ends at <span class="math notranslate nohighlight">\(\xi = 1\)</span>, and the region at the end of a closed curve with the one at its
+start (<span class="math notranslate nohighlight">\(u_b &gt; n_s\)</span> then). A <strong>contact region</strong> is such a joined interval <span class="math notranslate nohighlight">\([u_a, u_b]\)</span>; it may run over several segments, so
+a circle across a joint has one region, not two.</p>
+<p><strong>The state.</strong> The <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> holds <span class="math notranslate nohighlight">\(2\,n_R\)</span> coordinates per circle, <span class="math notranslate nohighlight">\(n_R\)</span> = <code class="docutils literal notranslate"><span class="pre">maximumContactRegions</span></code> (default 2:
+a roller in the seat of a tooth gap has one region, a roller touching both flanks two), <span class="math notranslate nohighlight">\(u_a = -1\)</span> for an unused region.
+If a circle has more regions, the <span class="math notranslate nohighlight">\(n_R\)</span> whose middle point is closest to the centre are kept, with the item warning
+<code class="docutils literal notranslate"><span class="pre">tooManyContactRegions</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics</span></code> (category <code class="docutils literal notranslate"><span class="pre">itemWarnings</span></code>, printed once). The size of the state depends on the circles, not on
+the segments, so two rollers on one long segment are two regions of two circles.</p>
+<p><strong>The discontinuous iteration.</strong> The regions are kept during the Newton iteration of a step and are replaced in
+<code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code>:</p>
+<ul class="simple">
+<li><p>during the iteration the forces are computed on the kept regions only, with the penetration <span class="math notranslate nohighlight">\(\delta\)</span> of either sign:
+a circle that leaves the curve within an iteration is pulled back with the same stiffness, a circle without a region
+gets no force even if it penetrates. Newton thus sees one smooth function per step on a fixed domain of integration -
+no search inside the iteration, and no terms of moving interval ends in the Jacobian;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> finds the regions of the current configuration and returns the error
+<span class="math notranslate nohighlight">\(\sum_i |\mathbf{f}_i^{\mathrm{new}} - \mathbf{f}_i^{\mathrm{kept}}|\)</span>, the change of the force on each circle that the new
+regions make, both at the current positions. It is small where only the ends of a region move (the integrand vanishes
+there) and the whole force where a region appears or vanishes; the step is repeated while it is above
+<code class="docutils literal notranslate"><span class="pre">discontinuous.iterationTolerance</span></code>, so a pulling force remains at convergence only within that tolerance;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PostNewtonFlags::UpdateJacobian</span></code> is set where a region appears or vanishes; the modified Newton method updates its
+Jacobian then if <code class="docutils literal notranslate"><span class="pre">discontinuous.updateJacobianAfterSwitch</span></code> is set;</p></li>
+<li><p>the explicit solvers do no post Newton step, so the regions are never found there: the item works with the implicit
+and the static solvers, as the other contact items with data coordinates.</p></li>
+</ul>
+<p>Without the kept state Newton alternates between the soft state without contact, in which an iterate moves the circle
+deep into the curve, and the stiff state with contact, which pushes it far out again - whatever the smoothness of the
+force at the transition.</p>
+</section>
+<section id="the-forces">
+<span id="4-the-forces"></span><h2>4. The forces<a class="headerlink" href="#the-forces" title="Link to this heading"></a></h2>
+<p>The force of one point of the curve on circle <span class="math notranslate nohighlight">\(i\)</span> is computed by <code class="docutils literal notranslate"><span class="pre">ContactAt</span></code>: the penetration and its direction</p>
+<div class="math notranslate nohighlight">
+\[\delta = R - |\mathbf{p}_c - \mathbf{r}|, \qquad \mathbf{e} = \frac{\mathbf{p}_c - \mathbf{r}}{|\mathbf{p}_c - \mathbf{r}|}\]</div>
+<p>(the segment normal where the centre lies on the curve), the relative velocity
+<span class="math notranslate nohighlight">\(\mathbf{v}_{rel} = \mathbf{v}_c - (\mathbf{v}_0 + \boldsymbol{\omega}_0 \times \mathbf{r})\)</span> against the curve point moving
+with marker 0, <span class="math notranslate nohighlight">\(\dot\delta = -\mathbf{e}^T\mathbf{v}_{rel}\)</span>, and the pressure <span class="math notranslate nohighlight">\(p = k\,\delta + d\,\dot\delta\)</span> for
+<span class="math notranslate nohighlight">\(\delta &gt; 0\)</span>, at least 0 (the damping does not pull), <span class="math notranslate nohighlight">\(p = k\,\delta\)</span> for <span class="math notranslate nohighlight">\(\delta \le 0\)</span> within a kept region.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">contactModel</span></code></p></th>
+<th class="head"><p>the force on circle <span class="math notranslate nohighlight">\(i\)</span></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1, integral (default)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{f}_i = \int p\,\mathbf{e}\,\mathrm{d}s\)</span> over each region, by <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> (1 to 5, default 4) Gauss points per region and segment, the weight with $</p></td>
+<td><p>\mathbf{r}’(\xi)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2, point</p></td>
+<td><p><span class="math notranslate nohighlight">\(p\,\mathbf{e}\)</span> at the deepest point of each region</p></td>
+<td><p>of the point, N/m</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>deprecated, computed as 1, with a warning</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The integral model</strong> is the force of a Winkler bedding along the curve, of the potential
+<span class="math notranslate nohighlight">\(E = \frac{k}{2}\int \delta^2\,\mathrm{d}s\)</span>. A roller of radius <span class="math notranslate nohighlight">\(R\)</span> pressed into a seat of radius <span class="math notranslate nohighlight">\(1.01\,R\)</span> touches it over
+a long arc with small penetrations, and the stiffness grows with the length in contact, as in the real seat. <span class="math notranslate nohighlight">\(\delta\)</span>
+vanishes at the ends of a region, so the force rises from zero when contact starts and is continuous along the curve,
+across joints and across the corners of straight segments; for a rigid curve without damping and friction the energy is
+conserved up to the integration error. Every region of every circle counts, so multiple contacts need nothing special: a
+roller touching both flanks of a tooth gap, two rollers on one segment, a circle across a joint, where each segment
+integrates its own part.</p>
+<p><strong>The point model</strong> is the discrete stiffness of the classical penalty contact. The deepest point of a region is the
+closest point of each of its pieces (<code class="docutils literal notranslate"><span class="pre">ClosestPoint</span></code>: 8 samples, a golden section between the neighbouring samples and up
+to 3 Newton steps on <span class="math notranslate nohighlight">\((\mathbf{p}_c - \mathbf{r})\cdot\mathbf{r}' = 0\)</span>, since the distance is flat at its minimum and the
+golden section finds it only to about <span class="math notranslate nohighlight">\(10^{-8}\)</span>), the closest of these over the pieces. A conformal seat counts as one
+point with the depth of the deepest point - the rough approximation of a conformal contact, chosen knowingly; the point
+may jump where two depths inside one region become equal (a wavy curve).</p>
+<p><strong>Friction</strong> (<code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> <span class="math notranslate nohighlight">\(\mu\)</span>, <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(v_{reg}\)</span>) acts at the same points - the Gauss points or
+the deepest point - along <span class="math notranslate nohighlight">\(\mathbf{t}_c = [-e_y, e_x]^T\)</span>, against the tangential velocity
+<span class="math notranslate nohighlight">\(v_t = \mathbf{t}_c^T\mathbf{v}_{rel} - \omega R\)</span> of the surface point <span class="math notranslate nohighlight">\(\mathbf{p}_c - R\,\mathbf{e}\)</span> of the circle, which
+includes the rotation <span class="math notranslate nohighlight">\(\omega\)</span> of the circle body: <span class="math notranslate nohighlight">\(f_t = -\mu\,|p|\,v_t/v_{reg}\)</span> for <span class="math notranslate nohighlight">\(|v_t| &lt; v_{reg}\)</span>, else
+<span class="math notranslate nohighlight">\(-\mu\,|p|\,\mathrm{sign}(v_t)\)</span>. It has a torque <span class="math notranslate nohighlight">\(-R f_t\)</span> on the circle body; there is no sticking state.</p>
+<p><strong>The sums</strong> (<code class="docutils literal notranslate"><span class="pre">ComputeConnectorProperties</span></code>): the force and the friction torque of each circle, in the frame of marker 0;
+on the curve body their negative sum and the torque of the forces about the origin of marker 0. <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code> applies
+the force of circle <span class="math notranslate nohighlight">\(i\)</span> through the position Jacobian of its own marker <span class="math notranslate nohighlight">\(1 + i\)</span> and the torque through its rotation
+Jacobian, so the circle markers may sit off the reference point of their bodies and on bodies of different kinds; all
+markers must be rigid (position and orientation).</p>
+<p><strong>The outputs</strong> per circle: <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> (on the kept regions), <code class="docutils literal notranslate"><span class="pre">DisplacementLocal</span></code> the smallest gap to the curve and
+<code class="docutils literal notranslate"><span class="pre">VelocityLocal</span></code> its rate (<code class="docutils literal notranslate"><span class="pre">ComputeGaps</span></code>, from the current configuration over all segments, also without contact); on the
+curve body <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> in global coordinates - the load on a sprocket or a cam.</p>
+</section>
+<section id="the-jacobian">
+<span id="5-the-jacobian"></span><h2>5. The Jacobian<a class="headerlink" href="#the-jacobian" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE2</span></code> returns the Jacobian as sparse triplets, <span class="math notranslate nohighlight">\(f_{ODE2}\,\partial\mathbf{L}/\partial\mathbf{q} +
+f_{ODE2,t}\,\partial\mathbf{L}/\partial\dot{\mathbf{q}}\)</span>:</p>
+<ul class="simple">
+<li><p>the forces of a circle on its kept regions are a function of 8 local inputs (<code class="docutils literal notranslate"><span class="pre">ContactInput</span></code>): the position and the
+velocity of its centre, the angular velocity of its body, the velocity and the angular velocity of marker 0, all in
+the frame of marker 0. <code class="docutils literal notranslate"><span class="pre">ContactAt</span></code> and <code class="docutils literal notranslate"><span class="pre">CircleContact</span></code> are templated and evaluated with <code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;8&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">DReal8</span></code>);</p></li>
+<li><p>the chain rule through the markers: their position and rotation Jacobians, the turning of the frame of marker 0
+(the cross products with its rotation Jacobian), <span class="math notranslate nohighlight">\(\partial\mathbf{v}/\partial\mathbf{q}\)</span> and
+<span class="math notranslate nohighlight">\(\partial\boldsymbol{\omega}/\partial\mathbf{q}\)</span> (<code class="docutils literal notranslate"><span class="pre">GetVelocity_q</span></code>, only with damping or friction), and the derivatives of
+the marker Jacobians at the force of each marker (<code class="docutils literal notranslate"><span class="pre">ComputeMarkerDataJacobianDerivative</span></code>);</p></li>
+<li><p>in the point model the deepest point moves along the curve with the centre,
+<span class="math notranslate nohighlight">\(\partial\mathbf{r}/\partial\mathbf{p}_c = \mathbf{t}\mathbf{t}^T/(1 - d\,\kappa)\)</span>, <span class="math notranslate nohighlight">\(d\)</span> the distance and <span class="math notranslate nohighlight">\(\kappa\)</span> the
+curvature towards the centre, with <span class="math notranslate nohighlight">\(1 - d\kappa\)</span> bounded below by 0.05 for a conformal seat; at the end of a piece (a
+corner) the point stays;</p></li>
+<li><p>only the circles with a kept region contribute; where a marker lacks the derivative of its Jacobian or of its
+velocity, the function returns false and the system differentiates the item numerically.</p></li>
+</ul>
+<p>The segments of the chain, the regions and the kept forces of the post Newton step are <code class="docutils literal notranslate"><span class="pre">thread_local</span></code>, the Jacobian works
+in <code class="docutils literal notranslate"><span class="pre">temp.markerTemp</span></code> and <code class="docutils literal notranslate"><span class="pre">temp.jacobianTemp</span></code>, so a step allocates nothing.</p>
+<p><strong>Measured</strong> on a chain drive of rigid links, 1 s of 10000 steps: a Jacobian 2.1 ms numerically, 29 <span class="math notranslate nohighlight">\(\mu\)</span>s analytically;
+the run 4.62 s to 2.71 s with modified Newton (5.6 iterations per step either way), full Newton 16 times faster; the post
+Newton step 0.80 s to 0.18 s by the bounding circles and the segments made once per call. With the numerical Jacobian
+Newton stalled near a residual of <span class="math notranslate nohighlight">\(10^{-9}\)</span> at rest; the analytic one converges at the default tolerance.</p>
+</section>
+<section id="roller-chains-exudyn-machines">
+<span id="6-roller-chains-exudynmachines"></span><h2>6. Roller chains: <code class="docutils literal notranslate"><span class="pre">exudyn.machines</span></code><a class="headerlink" href="#roller-chains-exudyn-machines" title="Link to this heading"></a></h2>
+<p>The geometry is in <code class="docutils literal notranslate"><span class="pre">machines</span></code>, the drawing in <code class="docutils literal notranslate"><span class="pre">graphics</span></code>, as for <code class="docutils literal notranslate"><span class="pre">InvoluteGear</span></code>. Sources: ISO 606:1994, Table 1 (the chain
+dimensions); B. Schlecht, <em>Maschinenelemente 2</em>, Pearson, chapter 22, Fig. 22.35 and Tab. 22.29 (the tooth form of the
+chain wheels after DIN 8196).</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">RollerChain</span></code></strong> stores the dimensions in metres: <code class="docutils literal notranslate"><span class="pre">pitch</span></code> <span class="math notranslate nohighlight">\(p\)</span>, <code class="docutils literal notranslate"><span class="pre">rollerDiameter</span></code> <span class="math notranslate nohighlight">\(d_1\)</span> (the contact), <code class="docutils literal notranslate"><span class="pre">innerWidth</span></code> <span class="math notranslate nohighlight">\(b_1\)</span>,
+<code class="docutils literal notranslate"><span class="pre">pinDiameter</span></code> <span class="math notranslate nohighlight">\(d_2\)</span>, <code class="docutils literal notranslate"><span class="pre">plateDepth</span></code> <span class="math notranslate nohighlight">\(h_2\)</span>, <code class="docutils literal notranslate"><span class="pre">toothWidth</span></code> <span class="math notranslate nohighlight">\(B_1\)</span>, <code class="docutils literal notranslate"><span class="pre">plateThickness</span></code>, <code class="docutils literal notranslate"><span class="pre">reliefF</span></code> <span class="math notranslate nohighlight">\(F\)</span>; a dimension not given gets
+its ratio to the pitch of chain 08B (<span class="math notranslate nohighlight">\(B_1 = 0.93\,b_1\)</span>, the plate thickness <span class="math notranslate nohighlight">\(0.12\,p\)</span>, which neither standard gives).
+<code class="docutils literal notranslate"><span class="pre">RollerChain.FromStandard('08B')</span></code> takes them from the dict <code class="docutils literal notranslate"><span class="pre">rollerChainDimensions</span></code> (mm): series B, 05B to 32B, of ISO 606
+Table 1 (the roller and pin diameter and the plate depth maxima, the inner width a minimum, used as nominal values) with
+<span class="math notranslate nohighlight">\(B_1\)</span> and <span class="math notranslate nohighlight">\(F\)</span> of DIN 8196; no strengths, measuring forces or multiplex widths. Further chain numbers are entries of the
+dict.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">RollerChainSprocket(chain,</span> <span class="pre">nTeeth,</span> <span class="pre">profile='mean',</span> <span class="pre">...)</span></code></strong> computes the dimensions of DIN 8196 (mm in the formulas):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>quantity</p></th>
+<th class="head"><p>formula</p></th>
+<th class="head"><p>Schlecht, eq.</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pitch diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(d = p/\sin(180^\circ/z)\)</span></p></td>
+<td><p>(22.85)</p></td>
+</tr>
+<tr class="row-odd"><td><p>root diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(d_f = d - d_1\)</span></p></td>
+<td><p>(22.86)</p></td>
+</tr>
+<tr class="row-even"><td><p>tip diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(d + p(1 - 1.6/z) - d_1 \le d_a \le d + 1.25\,p - d_1\)</span></p></td>
+<td><p>(22.87), (22.88)</p></td>
+</tr>
+<tr class="row-odd"><td><p>relief diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(d_s = d - 2F\)</span></p></td>
+<td><p>(22.89)</p></td>
+</tr>
+<tr class="row-even"><td><p>seating radius</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.505\,d_1 \le r_1 \le 0.505\,d_1 + 0.069\,d_1^{1/3}\)</span></p></td>
+<td><p>(22.90), (22.91)</p></td>
+</tr>
+<tr class="row-odd"><td><p>flank radius</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.12\,d_1(z + 2) \le r_2 \le 0.008\,d_1(z^2 + 180)\)</span></p></td>
+<td><p>(22.92), (22.93)</p></td>
+</tr>
+<tr class="row-even"><td><p>seating angle</p></td>
+<td><p><span class="math notranslate nohighlight">\(120^\circ - 90^\circ/z \le \chi \le 140^\circ - 90^\circ/z\)</span></p></td>
+<td><p>(22.94), (22.95)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The term <span class="math notranslate nohighlight">\(0.069\,d_1^{1/3}\)</span> is not homogeneous and is evaluated in mm. The limits leave room for the tolerances; <code class="docutils literal notranslate"><span class="pre">profile</span></code>
+takes the mean of each pair, <code class="docutils literal notranslate"><span class="pre">'minimumGap'</span></code> (<span class="math notranslate nohighlight">\(r_1\)</span> min, <span class="math notranslate nohighlight">\(r_2\)</span> max, <span class="math notranslate nohighlight">\(\chi\)</span> max: the tightest seat) or <code class="docutils literal notranslate"><span class="pre">'maximumGap'</span></code>, and
+each value may be given instead; the tip diameter is the mean of its limits by default. Chain 08B with <span class="math notranslate nohighlight">\(z = 17\)</span>:
+<span class="math notranslate nohighlight">\(d = 69.12\)</span>, <span class="math notranslate nohighlight">\(d_f = 60.61\)</span>, <span class="math notranslate nohighlight">\(72.11 \le d_a \le 76.48\)</span>, <span class="math notranslate nohighlight">\(4.30 \le r_1 \le 4.44\)</span>, <span class="math notranslate nohighlight">\(19.4 \le r_2 \le 31.9\)</span>,
+<span class="math notranslate nohighlight">\(114.7^\circ \le \chi \le 134.7^\circ\)</span>.</p>
+<p>The profile of a tooth gap (<code class="docutils literal notranslate"><span class="pre">_ComputeGap</span></code>, <code class="docutils literal notranslate"><span class="pre">_GapArcs</span></code>): the seating arc of radius <span class="math notranslate nohighlight">\(r_1\)</span> about the pitch point over the
+angle <span class="math notranslate nohighlight">\(\chi\)</span>, symmetric to the radial line; at both of its ends a convex flank arc of radius <span class="math notranslate nohighlight">\(r_2\)</span> tangent to it, up to
+the tip circle or to the middle of the tooth, whichever comes first (found by bisection); the tip arc between the flanks.
+Gap 0 is centred on the local <span class="math notranslate nohighlight">\(x\)</span>-axis, the seats at the angles <span class="math notranslate nohighlight">\(2\pi j/z\)</span> on the pitch circle (<code class="docutils literal notranslate"><span class="pre">SeatAngles</span></code>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GenerateProfile(pointsPerArc)</span></code>: the closed outline, counterclockwise, for the drawing;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GenerateSegments(polynomial=True,</span> <span class="pre">maxSegmentAngle)</span></code>: the outline for ObjectContactCurveCircles, counterclockwise, so
+that the exterior is on the right; each arc in quintic segments of at most 30 degrees with the exact end slopes
+<span class="math notranslate nohighlight">\(\pm\tan h\)</span> and second derivatives <span class="math notranslate nohighlight">\(\mp 1/(r\cos^3 h)\)</span> (<span class="math notranslate nohighlight">\(h\)</span> half the angle of the segment), or with <code class="docutils literal notranslate"><span class="pre">polynomial=False</span></code>
+in straight segments of at most 5 degrees.</p></li>
+</ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">graphics.RollerChainSprocket</span></code></strong> extrudes the outline (<code class="docutils literal notranslate"><span class="pre">SolidExtrusion</span></code>), the width <span class="math notranslate nohighlight">\(B_1\)</span> by default, with an optional
+bore; <strong><code class="docutils literal notranslate"><span class="pre">graphics.RollerChainLink</span></code></strong> draws an inner link (inner plates and rollers) or an outer link (outer plates and
+pins), the first pin at the origin, the second at <span class="math notranslate nohighlight">\([p, 0, 0]\)</span>.</p>
+</section>
+<section id="initializing-a-chain-drive-rollerchaindrive">
+<span id="7-initializing-a-chain-drive-rollerchaindrive"></span><h2>7. Initializing a chain drive: <code class="docutils literal notranslate"><span class="pre">RollerChainDrive</span></code><a class="headerlink" href="#initializing-a-chain-drive-rollerchaindrive" title="Link to this heading"></a></h2>
+<p>A belt of ANCF elements is pretensioned by its reference strain; a chain of rigid links has a whole number of links of
+the pitch length and its pins must sit in the seats, while the length of a taut path is no multiple of the pitch and the
+sprockets have phases. <code class="docutils literal notranslate"><span class="pre">RollerChainDrive(chain,</span> <span class="pre">sprockets,</span> <span class="pre">nLinks=None,</span> <span class="pre">slackSpan=-1,</span> <span class="pre">slackSide=None,</span> <span class="pre">phase=0.)</span></code> takes
+the sprockets as <code class="docutils literal notranslate"><span class="pre">[sprocket</span> <span class="pre">or</span> <span class="pre">nTeeth,</span> <span class="pre">center,</span> <span class="pre">side]</span></code> in the order around the chain, the side <code class="docutils literal notranslate"><span class="pre">'L'</span></code>/<code class="docutils literal notranslate"><span class="pre">'R'</span></code> as in
+<code class="docutils literal notranslate"><span class="pre">beams.CreateReevingCurve</span></code>, and computes the poses so that the joints are closed and the rollers seated:</p>
+<ol class="arabic simple">
+<li><p>The common tangents of the pitch circles (<code class="docutils literal notranslate"><span class="pre">_Tangent</span></code>) and the wraps give the taut length.</p></li>
+<li><p>The walk starts on the sprocket after the slack span, turned by <code class="docutils literal notranslate"><span class="pre">phase</span></code>: the pins in its seats from the first seat at
+or after the arrival up to the departure (a seat beyond the departure, as at a tensioner of small wrap, is the only
+one). A <strong>tight span</strong> of <span class="math notranslate nohighlight">\(m\)</span> whole links runs from the departing pin to the first point of the next pitch circle at
+the distance <span class="math notranslate nohighlight">\(m p\)</span> at or after the tangent point (<code class="docutils literal notranslate"><span class="pre">_CirclePoint</span></code>); that point is a seat and gives the phase of the
+next sprocket. The pins lie exactly on the pitch polygons, so the polygon effect is in the initial poses.</p></li>
+<li><p>The <strong>slack span</strong> (<code class="docutils literal notranslate"><span class="pre">slackSpan</span></code>, by default from the last sprocket to the first) takes the remaining <span class="math notranslate nohighlight">\(N\)</span> links between
+two fixed pins at the distance <span class="math notranslate nohighlight">\(d &lt; N p\)</span>, on a circular arc of equal chords: the turning <span class="math notranslate nohighlight">\(\gamma\)</span> between the links
+from <span class="math notranslate nohighlight">\(p\sin(N\gamma/2)/\sin(\gamma/2) = d\)</span> by bisection (<code class="docutils literal notranslate"><span class="pre">_SlackAngle</span></code>), bulging towards <code class="docutils literal notranslate"><span class="pre">slackSide</span></code> (default away from
+the centres of the sprockets).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nLinks</span></code> by default the taut length over the pitch, rounded up to an even number (an odd number needs a cranked
+link), and longer by two while the slack span would not exceed its chord. A pin deeper inside a pitch circle than
+the roller radius gives a warning: the slack span runs into a sprocket, e.g. with <code class="docutils literal notranslate"><span class="pre">slackSide</span></code> downwards for an upper slack span.</p></li>
+</ol>
+<p>The results: <code class="docutils literal notranslate"><span class="pre">pinPositions</span></code> (the first pin of each link), <code class="docutils literal notranslate"><span class="pre">linkAngles</span></code>, <code class="docutils literal notranslate"><span class="pre">phases</span></code> (per sprocket, modulo one tooth),
+<code class="docutils literal notranslate"><span class="pre">nLinks</span></code>, <code class="docutils literal notranslate"><span class="pre">tautLength</span></code>, <code class="docutils literal notranslate"><span class="pre">slackLinks</span></code>, <code class="docutils literal notranslate"><span class="pre">slackChord</span></code>. <code class="docutils literal notranslate"><span class="pre">RollerChainDrive.CenterDistance(chain,</span> <span class="pre">nTeeth0,</span> <span class="pre">nTeeth1,</span> <span class="pre">nLinks)</span></code> is
+the inverse of the chain length for two sprockets passed on the same side: the distance at which the taut length equals
+<span class="math notranslate nohighlight">\(n p\)</span> (bisection); a drive at that distance has a slack span of nearly no sag (17 and 25 teeth, 80 links: 0.37379 m). A
+tensioner is a sprocket of the path on a body of its own, as in <code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">CreateItems(mbs,</span> <span class="pre">sprocketMarkers,</span> <span class="pre">contactStiffness,</span> <span class="pre">...)</span></code> creates the links as <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D</span></code> with the reference
+point at the first pin and the centre of mass at <span class="math notranslate nohighlight">\(p/2\)</span> (mass and inertia of steel plates and a roller by default), the
+<code class="docutils literal notranslate"><span class="pre">RevoluteJoint2D</span></code> between them, and per sprocket one ObjectContactCurveCircles with all rollers as circles on the
+polynomial segments, <code class="docutils literal notranslate"><span class="pre">maximumContactRegions</span></code> 2; the sprocket bodies, at the centres and turned by <code class="docutils literal notranslate"><span class="pre">phases</span></code>, are the
+caller’s. It returns the lists <code class="docutils literal notranslate"><span class="pre">links</span></code>, <code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">markers</span></code>, <code class="docutils literal notranslate"><span class="pre">joints</span></code>, <code class="docutils literal notranslate"><span class="pre">contacts</span></code>, <code class="docutils literal notranslate"><span class="pre">dataNodes</span></code>. The joints are closed
+exactly at the start, so a drive starts from rest with a ramp of the driving speed and needs no consistent initial
+velocities.</p>
+</section>
+<section id="tests-and-examples">
+<span id="8-tests-and-examples"></span><h2>8. Tests and examples<a class="headerlink" href="#tests-and-examples" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesModelsTest.py</span></code>: the integral model on a line against <span class="math notranslate nohighlight">\(mg = k(aR - h^2\ln((R+a)/h))\)</span>, <span class="math notranslate nohighlight">\(a = \sqrt{R^2 - h^2}\)</span>; the point model <span class="math notranslate nohighlight">\(h = R - mg/k\)</span> with <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> on the curve body; a circle across a joint and across the closing joint of a closed curve; two regions in a V-groove of 30 degrees; rolling with friction at <span class="math notranslate nohighlight">\(v = 2v_0/3\)</span>; a disc in a bowl of quintic segments without friction and damping, energy conserved</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesMarkersTest.py</span></code>: circle markers off the reference point of a bar, and on a 2D and a 3D rigid body</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesFrictionTest.py</span></code>: a sliding circle decelerated by <span class="math notranslate nohighlight">\(\mu g\)</span>, turned by the friction torque until it rolls; the outputs per circle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveExample.py</span></code>: a pin in a curve of 64 points, a pin in a bucket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">testing/test_systemJacobians.py</span></code>: models <code class="docutils literal notranslate"><span class="pre">ContactCurveCircles</span></code>, <code class="docutils literal notranslate"><span class="pre">ContactCurveCirclesPoint</span></code>: the local Jacobian against the system-wide numerical one, with offset markers, a cubic segment, damping and friction</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/rollerChainDriveTest.py</span></code>: the DIN 8196 values of 08B, <span class="math notranslate nohighlight">\(z = 17\)</span>; a drive of three sprockets with every link one pitch long, the rollers in the seats; a drive of 12 and 18 teeth turning at the ratio <span class="math notranslate nohighlight">\(z_1/z_2\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/rollerChainPolygonEffectTest.py</span></code>: the polygon effect: the speed of a strand paid out by a sprocket at constant speed between <span class="math notranslate nohighlight">\(\omega r\cos(\pi/z)\)</span> and <span class="math notranslate nohighlight">\(\omega r\)</span>, against the exact speed from the angle of the sprocket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MiniExamples/ObjectContactCurveCircles.py</span></code>: a circle at rest on a segment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Examples/chainDriveExample.py</span></code>, <code class="docutils literal notranslate"><span class="pre">camFollowerExample.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurveWithLongCurve.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurvePolynomial.py</span></code>: a chain drive with a tensioner, a cam follower, a long curve from the reeving functions, a pin on a polynomial arc</p></li>
+</ul>
+<p>The polygon effect is tested as a winch, the strand free at its end: in a closed drive of rigid links both sprockets fix
+the tight span, so the contacts alone take up the speed variation and the span rattles, by about 10 % of the speed of a
+link - more than the effect of 3.4 % for <span class="math notranslate nohighlight">\(z = 12\)</span>.</p>
+</section>
+<section id="not-built">
+<span id="9-not-built"></span><h2>9. Not built<a class="headerlink" href="#not-built" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>a Hertzian exponent (<span class="math notranslate nohighlight">\(\delta^{3/2}\)</span>) for the point model;</p></li>
+<li><p>a sticking state of the friction;</p></li>
+<li><p>the axial chamfer of the teeth in <code class="docutils literal notranslate"><span class="pre">graphics.RollerChainSprocket</span></code> (<span class="math notranslate nohighlight">\(c = 0.1 \ldots 0.15\,p\)</span>, <span class="math notranslate nohighlight">\(r_3 \ge p\)</span>, Schlecht
+(22.96), (22.97)).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="solidTetrahedra.html" class="btn btn-neutral float-left" title="The solid tetrahedra inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="beamCurves.html" class="btn btn-neutral float-right" title="Curves for beams" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

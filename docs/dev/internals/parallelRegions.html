@@ -1,0 +1,573 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The parallel regions of the solvers &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The superelements inside" href="superElements.html" />
+    <link rel="prev" title="The sparse linear solvers inside" href="sparseSolvers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The parallel regions of the solvers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/parallelRegions.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-parallel-regions-of-the-solvers">
+<h1>The parallel regions of the solvers<a class="headerlink" href="#the-parallel-regions-of-the-solvers" title="Link to this heading"></a></h1>
+<p>How the solvers run their loops on several threads (<code class="docutils literal notranslate"><span class="pre">src/Utilities/Threading.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Main/CSystem.cpp</span></code>). What a
+user sets is <a class="reference internal" href="../../manual/performanceErrors.html#sec-overview-basics-speedup"><span class="std std-ref">Performance and ways to speed up computations</span></a>; the parallel assembly of the Jacobians is
+<a class="reference internal" href="systemJacobians.html"><span class="std std-doc">systemJacobians.md</span></a> §3, the user functions on threads <a class="reference internal" href="userFunctions.html"><span class="std std-doc">userFunctions.md</span></a> §3.</p>
+<p>The measurements are from a Ryzen 9 9950X (16 cores, 32 logical processors, two dies of 8 cores with an L3 cache
+each), Windows, MSVC, Python 3.13, regular module; the models are those of <code class="docutils literal notranslate"><span class="pre">python/testing/solverBaseline.py</span></code>
+(GeneralizedAlpha, EigenSparse, modified Newton; RK44 for <code class="docutils literal notranslate"><span class="pre">contactSpheres</span></code>). A time is the smallest of 7 runs.</p>
+<section id="the-task-manager">
+<span id="1-the-task-manager"></span><h2>1. The task manager<a class="headerlink" href="#the-task-manager" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ExuThreading::ParallelFor(n,</span> <span class="pre">f,</span> <span class="pre">tasks)</span></code> runs <code class="docutils literal notranslate"><span class="pre">f</span></code> over <code class="docutils literal notranslate"><span class="pre">0...n-1</span></code> in one <strong>parallel region</strong>,
+<code class="docutils literal notranslate"><span class="pre">TaskManager::CreateJob</span></code>: the main thread publishes the job, clears one flag per worker, takes its own share and
+waits for every worker’s flag. The workers spin between regions (<code class="docutils literal notranslate"><span class="pre">std::this_thread::yield</span></code>), so a region starts
+without a wake-up. Without a task manager (one thread) <code class="docutils literal notranslate"><span class="pre">ParallelFor</span></code> is a plain loop.</p></li>
+<li><p><strong>The tasks.</strong> With load balancing (<code class="docutils literal notranslate"><span class="pre">parallel.useLoadBalancing</span></code>, the default) the threads take tasks from an atomic
+counter, <code class="docutils literal notranslate"><span class="pre">GetTaskSplit</span></code> of them: <code class="docutils literal notranslate"><span class="pre">taskSplitTasksPerThread</span></code> (16) per thread from <code class="docutils literal notranslate"><span class="pre">taskSplitMinItems</span></code> (50) items per
+thread on, else one per thread. Without it each thread takes a fixed range.</p></li>
+<li><p><strong>The workers of a computation.</strong> <code class="docutils literal notranslate"><span class="pre">AcquireWorkers</span></code> at the start of a solver and <code class="docutils literal notranslate"><span class="pre">ReleaseWorkers</span></code> at its end, both
+under <code class="docutils literal notranslate"><span class="pre">poolMutex</span></code>; outside a computation <code class="docutils literal notranslate"><span class="pre">num_threads</span></code> is 1, so code there runs serially. The persistent workers of
+<code class="docutils literal notranslate"><span class="pre">special.solver.multithreading.StartPersistentThreads</span></code> (#3437) are a task manager parked between computations and attached to one
+with the same number of threads; a computation with another number starts its own and warns.</p></li>
+<li><p><strong>Exceptions</strong> of a worker are copied under a mutex; the main thread waits for all workers, then rethrows (#3229).
+A region inside a region is not supported (<code class="docutils literal notranslate"><span class="pre">TaskManager::JobIsRunning()</span></code>). The flags are stored <code class="docutils literal notranslate"><span class="pre">seq_cst</span></code> and
+loaded <code class="docutils literal notranslate"><span class="pre">acquire</span></code>, so that a worker sees the job and the main thread the results; <code class="docutils literal notranslate"><span class="pre">relaxed</span></code> crashed on ARM (#3499).</p></li>
+<li><p><strong>Python</strong> is not called in a region: items with Python user functions run in the main thread afterwards (#2978).</p></li>
+</ul>
+</section>
+<section id="the-cost-of-a-region">
+<span id="2-the-cost-of-a-region"></span><h2>2. The cost of a region<a class="headerlink" href="#the-cost-of-a-region" title="Link to this heading"></a></h2>
+<p>20 000 regions back to back, one task per thread, each task summing <code class="docutils literal notranslate"><span class="pre">work</span></code> numbers [µs per region]:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>threads</p></th>
+<th class="head text-right"><p>empty</p></th>
+<th class="head text-right"><p>work 100</p></th>
+<th class="head text-right"><p>work 1000</p></th>
+<th class="head text-right"><p>work 10 000</p></th>
+<th class="head text-right"><p>10 000 serially</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>2</p></td>
+<td class="text-right"><p>0.24</p></td>
+<td class="text-right"><p>0.30</p></td>
+<td class="text-right"><p>0.61</p></td>
+<td class="text-right"><p>3.8</p></td>
+<td class="text-right"><p>7.0</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>4</p></td>
+<td class="text-right"><p>0.44</p></td>
+<td class="text-right"><p>0.46</p></td>
+<td class="text-right"><p>0.80</p></td>
+<td class="text-right"><p>4.0</p></td>
+<td class="text-right"><p>14.1</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>8</p></td>
+<td class="text-right"><p>0.71-0.90</p></td>
+<td class="text-right"><p>0.74</p></td>
+<td class="text-right"><p>1.08</p></td>
+<td class="text-right"><p>4.5</p></td>
+<td class="text-right"><p>28.8</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>16</p></td>
+<td class="text-right"><p>3.0-3.3</p></td>
+<td class="text-right"><p>2.8</p></td>
+<td class="text-right"><p>2.7</p></td>
+<td class="text-right"><p>6.3</p></td>
+<td class="text-right"><p>58.7</p></td>
+</tr>
+</tbody>
+</table>
+<p>With 16 threads the threads span both dies. A region pays from about 1000 operations per thread. Starting and stopping
+the workers of a solve costs 0.15 ms with 4 threads and 0.7 ms with 16, which the persistent workers save.</p>
+</section>
+<section id="the-regions-of-a-solver">
+<span id="3-the-regions-of-a-solver"></span><h2>3. The regions of a solver<a class="headerlink" href="#the-regions-of-a-solver" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>computation</p></th>
+<th class="head"><p>regions</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>implicit residual (GeneralizedAlpha, TrapezoidalIndex2, static solver)</p></td>
+<td><p>1: <code class="docutils literal notranslate"><span class="pre">ComputeResidualPartsParallel</span></code> (section 4); the global mass matrix only where M q_tt is not computed per body (section 5)</p></td>
+</tr>
+<tr class="row-odd"><td><p>explicit stage</p></td>
+<td><p>1: <code class="docutils literal notranslate"><span class="pre">ComputeResidualPartsParallel</span></code> with the objects and the loads; the mass matrix if it is not constant; the update loops of <code class="docutils literal notranslate"><span class="pre">CSolverExplicit.cpp</span></code> from 100 nodes</p></td>
+</tr>
+<tr class="row-even"><td><p>Jacobian</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code>, <code class="docutils literal notranslate"><span class="pre">JacobianAE</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code> (<a class="reference internal" href="systemJacobians.html"><span class="std std-doc">systemJacobians.md</span></a> §3)</p></td>
+</tr>
+<tr class="row-odd"><td><p>implicit Runge-Kutta stage</p></td>
+<td><p>one region per part: mass matrix, objects, loads, reaction forces, algebraic equations - several multipliers per step</p></td>
+</tr>
+<tr class="row-even"><td><p>GeneralContact</p></td>
+<td><p>5 per evaluation: data and bounding boxes of spheres, of triangles, of ANCF cables; the forces of spheres and of triangles; a region with an empty list starts as well (0.5 µs)</p></td>
+</tr>
+<tr class="row-odd"><td><p>post-Newton (<code class="docutils literal notranslate"><span class="pre">listDiscontinuousIteration</span></code>)</p></td>
+<td><p>one region, in the main thread with a user function</p></td>
+</tr>
+</tbody>
+</table>
+<p>A part runs in parallel only from its lower limit <code class="docutils literal notranslate"><span class="pre">parallel.multithreadedLowerLimit...</span></code> (section 7). The trace of
+rigidBodyJoints50 on 4 threads (section 8): 1623 regions of <code class="docutils literal notranslate"><span class="pre">ComputeResidualPartsParallel</span></code> (13.8 µs each), 105 of
+<code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code> and of <code class="docutils literal notranslate"><span class="pre">JacobianAE</span></code>, 104 of <code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code>. The starts of five regions, one per part, would
+take 11 / 24 / 52 % of a residual of rigidBodySpringDampers50 (20-29 µs) on 4 / 8 / 16 threads.</p>
+</section>
+<section id="one-region-per-residual">
+<span id="4-one-region-per-residual"></span><h2>4. One region per residual<a class="headerlink" href="#one-region-per-residual" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CSystem::ComputeResidualPartsParallel(tempArray,</span> <span class="pre">reactionForces,</span> <span class="pre">computeAE,</span> <span class="pre">velocityLevel)</span></code> runs the parts of a
+residual that would each run in parallel - the ODE2 objects, the loads, the reaction forces C_q^T lambda (if
+<code class="docutils literal notranslate"><span class="pre">reactionForces</span> <span class="pre">!=</span> <span class="pre">nullptr</span></code>), the algebraic equations (if <code class="docutils literal notranslate"><span class="pre">computeAE</span></code>) - as one task list in one region, if at least two
+of them qualify (<code class="docutils literal notranslate"><span class="pre">ParallelObjectsODE2</span></code>, <code class="docutils literal notranslate"><span class="pre">ParallelLoads</span></code>, <code class="docutils literal notranslate"><span class="pre">ParallelReactionForces</span></code>, <code class="docutils literal notranslate"><span class="pre">ParallelAlgebraicEquations</span></code>);
+otherwise each part runs in its own region. The parts read the same state and write different outputs, no part reads
+what another writes; <code class="docutils literal notranslate"><span class="pre">PreComputeItems()</span></code> runs once before the region.</p>
+<ul class="simple">
+<li><p><strong>Buffers.</strong> Each part writes into its own buffer of the thread’s <code class="docutils literal notranslate"><span class="pre">TemporaryComputationData</span></code>: <code class="docutils literal notranslate"><span class="pre">sparseVector</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sparseVectorLoads</span></code>, <code class="docutils literal notranslate"><span class="pre">sparseVectorReactions</span></code>, <code class="docutils literal notranslate"><span class="pre">sparseVectorAE</span></code>. The bodies of the tasks are member functions shared
+with the separate regions: <code class="docutils literal notranslate"><span class="pre">ComputeODE2ObjectTask</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeODE2SingleLoad</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeReactionForcesTask</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputeAlgebraicEquationsTask</span></code>.</p></li>
+<li><p><strong>Merges.</strong> The functions that merge the parts are unchanged and must follow, in any order:
+<code class="docutils literal notranslate"><span class="pre">ComputeSystemODE2RHS</span></code> (objects, objects with user functions, GeneralContact, then the loads in
+<code class="docutils literal notranslate"><span class="pre">ComputeODE2LoadsRHS</span></code>), <code class="docutils literal notranslate"><span class="pre">ComputeODE2ProjectedReactionForces</span></code> with the same multipliers, <code class="docutils literal notranslate"><span class="pre">ComputeAlgebraicEquations</span></code>
+with the same velocity level. Each finds its flag in <code class="docutils literal notranslate"><span class="pre">residualParts</span></code> set and merges, or runs its own region. The
+callers call <code class="docutils literal notranslate"><span class="pre">ResetResidualParts()</span></code> after the merges, so that no part is left for a later call.</p></li>
+<li><p><strong>Interleaved tasks</strong> (<code class="docutils literal notranslate"><span class="pre">residualTaskOrder</span></code>, rebuilt when a size changes): the parts are interleaved in proportion to
+their sizes, so that each range of tasks holds its share of every part. Contiguous parts gave some threads only the
+cheap tasks: beam3D60 on 4 threads, 60 beams followed by 60 mass-proportional loads, took 104 instead of 77 ms.</p></li>
+<li><p><strong>Objects with several tasks</strong> (#3530): an object gives the loops <code class="docutils literal notranslate"><span class="pre">CObject::NumberOfTasks()</span></code> tasks, by default 1.
+<code class="docutils literal notranslate"><span class="pre">PreComputeItemLists</span></code> builds the task lists <code class="docutils literal notranslate"><span class="pre">tasksComputeObjectODE2LhsNoUF</span></code> (residual and ODE2 Jacobian) and
+<code class="docutils literal notranslate"><span class="pre">tasksBodyWithODE2CoordsNoUF</span></code> (mass matrix), an entry per object, or per task of an object with more than one; the
+lower limits count these tasks, so that one large mesh reaches them. A task of such an object adds its part of the
+left-hand side to the thread’s sparse vector (<code class="docutils literal notranslate"><span class="pre">ComputeODE2LHSTask</span></code>, with M q_tt of section 5), appends its part of
+the Jacobian or of the mass matrix as triplets in global indices (<code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2Task</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputeMassMatrixTask</span></code>); the inverse mass matrix is computed by the first task for the whole object. The object
+needs its own ODE2 Jacobian and none by ODE1 coordinates. Serially, and below the lower limits, the system calls the
+functions of the whole object.</p></li>
+<li><p><strong>Not in the region</strong>: the mass matrix (ObjectFFRF, ObjectKinematicTree and ObjectGenericODE2 use the same mutable
+scratch members in their mass matrix and their ODE2 left-hand side, so the two may not run concurrently on one
+object; section 5 moves M q_tt into the object’s task instead), GeneralContact (its phases depend on each other, and
+with many contacts their work outweighs the starts), the implicit Runge-Kutta solvers, the update loops of the
+explicit stage (they depend on the stage), the Jacobians.</p></li>
+<li><p><strong>Results.</strong> Without load balancing 4 threads give bitwise the result of one thread (<code class="docutils literal notranslate"><span class="pre">parallelResidualTest.py</span></code>).
+With load balancing the order of summation depends on the scheduling, in one region as in separate ones, and with
+it the Newton iterations: the chain of 30 bricks on joints differs by up to 5e-6 between runs.</p></li>
+<li><p><strong>Timers.</strong> <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code> includes the common region; <code class="docutils literal notranslate"><span class="pre">reactionForces</span></code> and <code class="docutils literal notranslate"><span class="pre">AERHS</span></code> measure their merges and their
+serial items only. On one thread every timer measures its own part.</p></li>
+</ul>
+</section>
+<section id="m-q-tt-per-body">
+<span id="5-m-q_tt-per-body"></span><h2>5. M q_tt per body<a class="headerlink" href="#m-q-tt-per-body" title="Link to this heading"></a></h2>
+<p>When the mass matrix is not constant, the implicit residual does not build the global mass matrix (#3500):
+<code class="docutils literal notranslate"><span class="pre">CSolverImplicitSecondOrder</span></code> sets <code class="docutils literal notranslate"><span class="pre">CSystem::massTimesAccelerationInLHS</span></code> around its residual, and the task of each body
+adds M_b q_tt,b to its ODE2 left-hand side (<code class="docutils literal notranslate"><span class="pre">CSystem::AddMassTimesAcceleration</span></code>); the residual is minus the right-hand
+side. <code class="docutils literal notranslate"><span class="pre">CObjectBody::AddMassTimesAcceleration</span></code> computes the product without forming the matrix for ObjectMassPoint and
+ObjectRigidBody (the blocks of <code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code>, the center of mass included); every other body falls back to its
+local mass matrix, dense, or as triplets with the global indices mapped to the local rows. This needs every body in
+the list of ODE2 objects (<code class="docutils literal notranslate"><span class="pre">MassTimesAccelerationPerBodyAvailable</span></code>); otherwise the residual builds the global mass
+matrix in a region of its own. The Jacobian computes the mass matrix itself.</p>
+<ul class="simple">
+<li><p>The order of summation differs from the global product: about 30 test model references moved by 1e-14 to 1e-9, the
+contact models journalBearingTest (1e-5) and contactPrimitivesTableTest (4e-4) more.</p></li>
+<li><p>rigidBodySpringDampers50 on one thread: 71.6 ms with the generic product (95 000 mass matrices formed and
+multiplied), 64.4 ms with the direct product of the rigid body. The global mass matrix took 76 of 204 ms of beam3D60.</p></li>
+</ul>
+</section>
+<section id="the-placement-and-the-waiting-of-the-threads">
+<span id="6-the-placement-and-the-waiting-of-the-threads"></span><h2>6. The placement and the waiting of the threads<a class="headerlink" href="#the-placement-and-the-waiting-of-the-threads" title="Link to this heading"></a></h2>
+<p>A worker spinning on the second logical processor of the main thread’s core slows the main thread by up to 50 % - the
+factorization, the Newton update, the merges, the user functions -, depending on where the operating system puts the
+threads; the same run gave 70 or 105 ms. Two remedies in <code class="docutils literal notranslate"><span class="pre">Threading.cpp</span></code> (#3494):</p>
+<ul class="simple">
+<li><p><strong>Placement</strong> (<code class="docutils literal notranslate"><span class="pre">special.solver.multithreading.pinThreadsToCores</span></code>, True): <code class="docutils literal notranslate"><span class="pre">AcquireWorkers</span></code> pins the main thread to the physical
+core it is on and orders the other cores - those sharing its L3 cache first, then the rest; worker <code class="docutils literal notranslate"><span class="pre">i</span></code> takes core
+<code class="docutils literal notranslate"><span class="pre">i</span></code> at its next task (<code class="docutils literal notranslate"><span class="pre">pinGeneration</span></code>); <code class="docutils literal notranslate"><span class="pre">ReleaseWorkers</span></code> restores the main thread’s affinity. The topology is read
+once per process: Windows <code class="docutils literal notranslate"><span class="pre">GetLogicalProcessorInformationEx</span></code>, processor group 0 and the process affinity; Linux
+sysfs <code class="docutils literal notranslate"><span class="pre">topology/</span></code> and <code class="docutils literal notranslate"><span class="pre">cache/index3/id</span></code> of the allowed processors. No placement on macOS (Apple silicon has no SMT)
+nor with more threads than cores. Several processes with threads at the same time are placed on the same cores;
+then <code class="docutils literal notranslate"><span class="pre">pinThreadsToCores</span> <span class="pre">=</span> <span class="pre">False</span></code>.</p></li>
+<li><p><strong>Waiting</strong> (<code class="docutils literal notranslate"><span class="pre">special.solver.multithreading.workersIdleSpinTime</span></code>, 1 ms; &lt; 0: never sleep): a worker without a task for that time
+sleeps on the condition variable; <code class="docutils literal notranslate"><span class="pre">CreateJob</span></code> wakes it if <code class="docutils literal notranslate"><span class="pre">sleepingWorkers</span></code> &gt; 0. The worker counts itself before it
+checks its flag again, both <code class="docutils literal notranslate"><span class="pre">seq_cst</span></code>, so no wake-up is lost. A pause instruction in the spin instead of <code class="docutils literal notranslate"><span class="pre">yield</span></code> did
+not help (100-10 000 pauses per yield, medians unchanged): any running thread on the sibling logical processor takes
+half the core. <code class="docutils literal notranslate"><span class="pre">parallel.suspendWorkersDuringFactorization</span></code> (#3428) lets them sleep during a factorization.</p></li>
+</ul>
+<p>[ms], all regions / every lower limit at 1e9 (the workers run, no region starts):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head text-right"><p>threads</p></th>
+<th class="head text-right"><p>pinThreadsToCores False, never sleep</p></th>
+<th class="head text-right"><p>defaults</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rigidBodySpringDampers50 (1 thread: 68)</p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>32.9 / 72.8-84.4</p></td>
+<td class="text-right"><p>32.0 / 69.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>rigidBodyJoints50 (1 thread: 89)</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>89.1 / 107.6</p></td>
+<td class="text-right"><p>66.4 / 89.0</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>76.2-84.6 / 93-112</p></td>
+<td class="text-right"><p>57.5 / 89.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>beam3D60 (1 thread: 218)</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>109.6 / 222.9</p></td>
+<td class="text-right"><p>77.5 / 217.6</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>75.9-81.2 / 221-250</p></td>
+<td class="text-right"><p>55.7 / 217.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>contactSpheres, RK44 (1 thread: 219)</p></td>
+<td class="text-right"><p>8</p></td>
+<td class="text-right"><p>93-136</p></td>
+<td class="text-right"><p>80.4</p></td>
+</tr>
+</tbody>
+</table>
+<p>With the defaults the times are the same from run to run, otherwise up to 40 % apart. 16 threads remain slower than 8
+on this machine, as they span both dies.</p>
+</section>
+<section id="the-serial-threshold">
+<span id="7-the-serial-threshold"></span><h2>7. The serial threshold<a class="headerlink" href="#the-serial-threshold" title="Link to this heading"></a></h2>
+<p>A solver starts no workers if no parallel loop may run (<code class="docutils literal notranslate"><span class="pre">CSystem::HasParallelWork</span></code>: a list reaching its lower limit,
+a GeneralContact, 100 nodes for the loops of the explicit solvers, or the threads used by the linear solver -
+PardisoMKL, <code class="docutils literal notranslate"><span class="pre">parallelSubstitution</span></code>); it then runs serially and says so at <code class="docutils literal notranslate"><span class="pre">verboseMode</span></code> 1 (massOscillator on 4
+threads 0.37 ms, as on one).</p>
+<p>Chains with every lower limit at 1, per step, the ratio to one thread:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head text-right"><p>n</p></th>
+<th class="head text-right"><p>1 thread [µs/step]</p></th>
+<th class="head text-right"><p>2</p></th>
+<th class="head text-right"><p>4</p></th>
+<th class="head text-right"><p>8 threads</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>mass points on springs</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>6.1</p></td>
+<td class="text-right"><p>1.16</p></td>
+<td class="text-right"><p>1.05</p></td>
+<td class="text-right"><p>1.09</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>11.8</p></td>
+<td class="text-right"><p>0.88</p></td>
+<td class="text-right"><p>0.73</p></td>
+<td class="text-right"><p>0.72</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p>50</p></td>
+<td class="text-right"><p>56.0</p></td>
+<td class="text-right"><p>0.71</p></td>
+<td class="text-right"><p>0.45</p></td>
+<td class="text-right"><p>0.39</p></td>
+</tr>
+<tr class="row-odd"><td><p>rigid bodies on spring-dampers</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>23.2</p></td>
+<td class="text-right"><p>0.90</p></td>
+<td class="text-right"><p>0.75</p></td>
+<td class="text-right"><p>0.76</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p>50</p></td>
+<td class="text-right"><p>210.2</p></td>
+<td class="text-right"><p>0.75</p></td>
+<td class="text-right"><p>0.50</p></td>
+<td class="text-right"><p>0.37</p></td>
+</tr>
+<tr class="row-odd"><td><p>rigid bodies on revolute joints</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>26.2</p></td>
+<td class="text-right"><p>0.96</p></td>
+<td class="text-right"><p>0.76</p></td>
+<td class="text-right"><p>0.77</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td class="text-right"><p>50</p></td>
+<td class="text-right"><p>249.6</p></td>
+<td class="text-right"><p>0.85</p></td>
+<td class="text-right"><p>0.62</p></td>
+<td class="text-right"><p>0.52</p></td>
+</tr>
+</tbody>
+</table>
+<p>Threads pay from about 10 objects with some work each; 10 cheap ones still lose 5-16 %. So
+<code class="docutils literal notranslate"><span class="pre">parallel.multithreadedLowerLimitResiduals</span></code> is 10; the limits of loads, Jacobians and mass matrices stay at 20, as their
+lists follow the objects. The limits count items, not their cost.</p>
+<p><strong>The state measured</strong> [ms]:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head text-right"><p>1 thread</p></th>
+<th class="head text-right"><p>4 threads</p></th>
+<th class="head text-right"><p>8 threads</p></th>
+<th class="head text-right"><p>16 threads</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rigidBodySpringDampers50</p></td>
+<td class="text-right"><p>64.4</p></td>
+<td class="text-right"><p>35.3</p></td>
+<td class="text-right"><p>27.0</p></td>
+<td class="text-right"><p>36.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>rigidBodyJoints50</p></td>
+<td class="text-right"><p>78</p></td>
+<td class="text-right"><p>56</p></td>
+<td class="text-right"><p>48</p></td>
+<td class="text-right"><p>57</p></td>
+</tr>
+<tr class="row-even"><td><p>beam3D60</p></td>
+<td class="text-right"><p>204</p></td>
+<td class="text-right"><p>71.3</p></td>
+<td class="text-right"><p>48.6</p></td>
+<td class="text-right"><p>45</p></td>
+</tr>
+<tr class="row-odd"><td><p>contactSpheres, RK44</p></td>
+<td class="text-right"><p>213</p></td>
+<td class="text-right"><p>94</p></td>
+<td class="text-right"><p>72-75</p></td>
+<td class="text-right"><p>124-134</p></td>
+</tr>
+</tbody>
+</table>
+<p>The times on threads are with the generic product of section 5; the performance models are in the manual’s table of
+releases.</p>
+</section>
+<section id="how-to-measure">
+<span id="8-how-to-measure"></span><h2>8. How to measure<a class="headerlink" href="#how-to-measure" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Conditions.</strong> The smallest of 7 runs on an idle machine, with the placement of section 6.</p></li>
+<li><p><strong>The solver timers</strong> (<code class="docutils literal notranslate"><span class="pre">simulationSettings.displayComputationTime</span></code>) give the main parts; on threads <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code>
+contains the common region of section 4.</p></li>
+<li><p><strong>The trace</strong> (#3501): <code class="docutils literal notranslate"><span class="pre">Threading.cpp</span></code> has a compile switch <code class="docutils literal notranslate"><span class="pre">EXUDYN_TRACE_PARALLEL</span></code> (a commented <code class="docutils literal notranslate"><span class="pre">#define</span></code> next to
+<code class="docutils literal notranslate"><span class="pre">PRINTDEBUGINFORMATION</span></code>, off in the released modules). Built with it, each computation that releases its threads
+prints to stderr, per call site of <code class="docutils literal notranslate"><span class="pre">ParallelFor</span></code>, the number of regions and their total and mean time; with the
+environment variable <code class="docutils literal notranslate"><span class="pre">EXUDYN_PARALLEL_TRACE=&lt;file&gt;</span></code>, every task is appended to the file as
+<code class="docutils literal notranslate"><span class="pre">region,site,thread,task,start_us,end_us</span></code>, the times since the first region of the computation - one bar per task
+and thread, as in a Paje trace. The site is the function that calls <code class="docutils literal notranslate"><span class="pre">ParallelFor</span></code> (from the type name of its lambda
+with MSVC; the mangled name with gcc). Up to 2 million tasks are kept; the cost is two clock readings per task.</p></li>
+</ul>
+<p>Reading a trace - the duration of the regions per site and the share of a region the threads wait:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'trace.csv'</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s1">'region'</span><span class="p">,</span> <span class="s1">'site'</span><span class="p">,</span> <span class="s1">'thread'</span><span class="p">,</span> <span class="s1">'task'</span><span class="p">,</span> <span class="s1">'start'</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">])</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'region'</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">site</span><span class="o">=</span><span class="p">(</span><span class="s1">'site'</span><span class="p">,</span> <span class="s1">'first'</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="s1">'start'</span><span class="p">,</span> <span class="s1">'min'</span><span class="p">),</span> <span class="n">end</span><span class="o">=</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="s1">'max'</span><span class="p">))</span>
+<span class="n">busy</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">work</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'region'</span><span class="p">,</span> <span class="s1">'thread'</span><span class="p">])</span><span class="o">.</span><span class="n">work</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">r</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">site</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>       <span class="c1">#duration of the regions per site [us]</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">busy</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">start</span><span class="p">))</span>          <span class="c1">#share of a region the threads wait, per region</span>
+</pre></div>
+</div>
+<p>The tests are in <code class="docutils literal notranslate"><span class="pre">python/TestModels</span></code>: <code class="docutils literal notranslate"><span class="pre">parallelResidualTest.py</span></code> (1 and 4 threads agree, bitwise without load
+balancing), <code class="docutils literal notranslate"><span class="pre">threadPlacementTest.py</span></code> (the same result for each placement and waiting), <code class="docutils literal notranslate"><span class="pre">persistentThreadsTest.py</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sparseSolvers.html" class="btn btn-neutral float-left" title="The sparse linear solvers inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="superElements.html" class="btn btn-neutral float-right" title="The superelements inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

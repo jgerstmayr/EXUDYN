@@ -1,0 +1,425 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Path planning and navigation of robots &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Linear algebra" href="linearAlgebra.html" />
+    <link rel="prev" title="The robotics submodule" href="robotics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">Path planning and navigation of robots</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/robotPlanning.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="path-planning-and-navigation-of-robots">
+<h1>Path planning and navigation of robots<a class="headerlink" href="#path-planning-and-navigation-of-robots" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">exudyn.robotics.navigation</span></code> plans motions among known obstacles: the collision shapes of a <code class="docutils literal notranslate"><span class="pre">Robot</span></code>, the
+collision check in C++, RRT-Connect in joint space, the trajectory along a path, and the occupancy grid, A* and the
+controllers of mobile robots (#3380, #3382, #3383, #3384, #3397). What a user does with them is the section
+<a class="reference internal" href="../../manual/robotics.html#sec-robotics-planning"><span class="std std-ref">Path planning and navigation</span></a> of the manual and the notebook <code class="docutils literal notranslate"><span class="pre">tutorialPathPlanning</span></code>; this page is how they work inside.</p>
+<section id="the-pieces">
+<span id="1-the-pieces"></span><h2>1. The pieces<a class="headerlink" href="#the-pieces" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>piece</p></th>
+<th class="head"><p>where</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ConvexShape</span></code>, <code class="docutils literal notranslate"><span class="pre">Distance</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyConvexShape.h</span></code>, on <code class="docutils literal notranslate"><span class="pre">src/Linalg/GeometryConvex.h</span></code></p></td>
+<td><p>the convex primitives and their signed distance, in <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CollisionModel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyCollisionModel.h</span></code></p></td>
+<td><p>the check: a copied <code class="docutils literal notranslate"><span class="pre">KinematicChain</span></code>, shapes on links and base, obstacles; bound in <code class="docutils literal notranslate"><span class="pre">definitions/pybindCUtilities.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RobotLink.collisionShapes</span></code>, <code class="docutils literal notranslate"><span class="pre">RobotBase.collisionShapes</span></code>, <code class="docutils literal notranslate"><span class="pre">Robot.GetCollisionModel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotics/roboticsCore.py</span></code></p></td>
+<td><p>the shapes of a robot, and the model built from them</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetURDFrobotData(collision=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">CollisionShapesFromGeometry</span></code>, <code class="docutils literal notranslate"><span class="pre">FitCapsulesToMesh</span></code>, <code class="docutils literal notranslate"><span class="pre">FitCapsuleToPoints</span></code>, <code class="docutils literal notranslate"><span class="pre">ConvexHullOfMesh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotics/urdfImport.py</span></code></p></td>
+<td><p>the shapes from the <code class="docutils literal notranslate"><span class="pre">&lt;collision&gt;</span></code> elements of a URDF</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PlanJointPath</span></code>, <code class="docutils literal notranslate"><span class="pre">ShortcutPath</span></code>, <code class="docutils literal notranslate"><span class="pre">PlanToPose</span></code>, <code class="docutils literal notranslate"><span class="pre">TrajectoryFromPath</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotics/navigation.py</span></code></p></td>
+<td><p>serial robots, in joint space</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OccupancyGrid</span></code>, <code class="docutils literal notranslate"><span class="pre">PlanGridPath</span></code>, <code class="docutils literal notranslate"><span class="pre">PlanSE2Path</span></code>, <code class="docutils literal notranslate"><span class="pre">PathWithHeadings</span></code>, <code class="docutils literal notranslate"><span class="pre">PurePursuit</span></code>, <code class="docutils literal notranslate"><span class="pre">DifferentialDriveWheelVelocities</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotics/navigation.py</span></code></p></td>
+<td><p>mobile robots, in the plane</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ProfileJointPath</span></code>, <code class="docutils literal notranslate"><span class="pre">Trajectory.FromWaypoints</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotics/motion.py</span></code></p></td>
+<td><p>a path as a <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The planners are Python; the only geometry they call is the C++ check (section 3). <code class="docutils literal notranslate"><span class="pre">navigation.py</span></code> is named for
+maps and planning in the plane and in configuration space, which leaves room for localization and mapping; the shapes
+belong to the links and stay in roboticsCore.py. Its own arithmetic uses <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code> (#2962) and the random numbers
+come from <code class="docutils literal notranslate"><span class="pre">numpy.random.default_rng(seed)</span></code>, both the same on every platform; the collision check is C++ compiled for
+each platform (and with AVX2 in the fast module), so where a configuration lies at the margin of a check, a platform may
+judge it differently and the path continues differently. The tests therefore check properties of a path - free,
+within the limits, from start to goal, shorter after the shortcuts - not its waypoints (#3608).</p>
+<p>The algorithms are grid A* for mobile robots and RRT-Connect for serial robots, each with a smoothing. Not taken: a
+probabilistic roadmap (PRM), which pays off only for many queries in one scene; RRT*, whose optimality converges
+slowly and which the shortcuts mostly replace; Hybrid A* with Reeds-Shepp curves, not needed for a differential
+drive that turns on the spot; potential fields, which stop in local minima.</p>
+</section>
+<section id="the-collision-shapes">
+<span id="2-the-collision-shapes"></span><h2>2. The collision shapes<a class="headerlink" href="#the-collision-shapes" title="Link to this heading"></a></h2>
+<p>A shape of a link is a tuple <code class="docutils literal notranslate"><span class="pre">(ConvexShape,</span> <span class="pre">HT)</span></code> in the link frame, or a dict that <code class="docutils literal notranslate"><span class="pre">_ConvexShapeAndHT</span></code>
+(roboticsCore.py) turns into one: <code class="docutils literal notranslate"><span class="pre">'capsule'</span></code> with <code class="docutils literal notranslate"><span class="pre">pAxis</span></code>, <code class="docutils literal notranslate"><span class="pre">vAxis</span></code>, <code class="docutils literal notranslate"><span class="pre">radius</span></code> (the form of <code class="docutils literal notranslate"><span class="pre">graphics.Capsule</span></code> and of
+<code class="docutils literal notranslate"><span class="pre">robotics.models</span></code>; the frame is built with its z axis along <code class="docutils literal notranslate"><span class="pre">vAxis</span></code>, centered at <code class="docutils literal notranslate"><span class="pre">pAxis</span> <span class="pre">+</span> <span class="pre">vAxis/2</span></code>), <code class="docutils literal notranslate"><span class="pre">'sphere'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'box'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cylinder'</span></code>, <code class="docutils literal notranslate"><span class="pre">'points'</span></code>, each with an optional <code class="docutils literal notranslate"><span class="pre">'HT'</span></code>. <code class="docutils literal notranslate"><span class="pre">ConvexShape</span></code> has the types Sphere, Capsule,
+Cylinder, Box, Triangle, Points (their convex hull) and Cone (truncated); all of them work as link shapes and as
+obstacles. A surface of many triangles is not a shape: a mesh enters as capsules or as its convex hull.</p>
+<ul class="simple">
+<li><p><strong>robotics.models</strong>: the UR5 and the Panda with <code class="docutils literal notranslate"><span class="pre">useDH=False</span></code> and the TX2-90L carry one or two capsules per link
+(<code class="docutils literal notranslate"><span class="pre">'collisionShapes'</span></code>) and of the base (<code class="docutils literal notranslate"><span class="pre">'baseCollisionShapes'</span></code>), fitted to their collision meshes.</p></li>
+<li><p><strong>URDF</strong>: <code class="docutils literal notranslate"><span class="pre">GetURDFrobotData(collision=True)</span></code> reads box, cylinder, sphere and mesh (a mesh needs pymeshlab) into the
+key <code class="docutils literal notranslate"><span class="pre">'collision'</span></code> of each joint link and <code class="docutils literal notranslate"><span class="pre">'collisionBase'</span></code>, in the frame of the joint link, including the links
+fixed to it; other geometries are skipped with a warning (the capsule of the URDF extensions is not read).
+<code class="docutils literal notranslate"><span class="pre">CollisionShapesFromGeometry(meshesAs='capsules')</span></code> puts all meshes of a link together into up to two capsules by
+<code class="docutils literal notranslate"><span class="pre">FitCapsulesToMesh</span></code>; <code class="docutils literal notranslate"><span class="pre">'convex'</span></code> keeps each mesh as the points of its convex hull (scipy).</p></li>
+<li><p><strong>Capsule fitting</strong>: <code class="docutils literal notranslate"><span class="pre">FitCapsuleToPoints</span></code> tries the three principal axes, the smallest enclosing circle across each
+and the sphere centers that reach the extreme points, and keeps the smallest volume. <code class="docutils literal notranslate"><span class="pre">FitCapsulesToMesh</span></code> samples
+points on long triangles (a hull alone misses the middle of a straight link), assigns the points to the nearer
+capsule axis and fits again, and keeps two capsules only if the volume of their union is smaller than one capsule:
+relative volumes UR5 forearm 0.86, upper arm 0.89, Panda link 7 0.67, TX2 link 6 0.79, Spot lower leg 0.63; an
+L-shaped mesh in robotCollisionShapesTest.py gets two capsules of radius 0.076 instead of one of 0.43.</p></li>
+</ul>
+</section>
+<section id="the-collision-check-in-c">
+<span id="3-the-collision-check-in-c"></span><h2>3. The collision check in C++<a class="headerlink" href="#the-collision-check-in-c" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CollisionModel(chain)</span></code> copies the <code class="docutils literal notranslate"><span class="pre">KinematicChain</span></code> and holds a list of items: shape, local HT, bounding radius and a
+link index, <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">0</span></code> a link, <code class="docutils literal notranslate"><span class="pre">-1</span></code> the base, <code class="docutils literal notranslate"><span class="pre">-2</span></code> an obstacle in the global frame. <code class="docutils literal notranslate"><span class="pre">Robot.GetCollisionModel(obstacles,</span> <span class="pre">baseShapes,</span> <span class="pre">excludeCollidingAt,</span> <span class="pre">excludeMargin)</span></code> fills it from the shapes of section 2; it must be created again after
+the robot changes.</p>
+<ul class="simple">
+<li><p><strong>Which pairs</strong>: all pairs of items except those on the same link (or both fixed: base and obstacles), a link and
+its parent (so the first links and the base), and the link pairs in <code class="docutils literal notranslate"><span class="pre">excluded</span></code>. <code class="docutils literal notranslate"><span class="pre">ExcludeLinkPair(i,</span> <span class="pre">j)</span></code> adds one;
+<code class="docutils literal notranslate"><span class="pre">ExcludeCollidingPairs(q,</span> <span class="pre">margin)</span></code> adds every link or base pair whose shapes are nearer than <code class="docutils literal notranslate"><span class="pre">margin</span></code> at q - the
+capsules of neighboring links overlap by construction, at the UR5 the base and link 2 at any configuration. q must
+be a free configuration in which nothing else touches; the starting configuration of a task is not always one (the
+shelf scene of pathPlanningUR5.py is not solvable when excluded at its start).</p></li>
+<li><p><strong>One evaluation</strong> (<code class="docutils literal notranslate"><span class="pre">Compute(q,</span> <span class="pre">stopBelow)</span></code>): the link frames by <code class="docutils literal notranslate"><span class="pre">ComputeFrames</span></code> of the chain, the frame of each
+item, then the pairs in order; a pair whose bound <code class="docutils literal notranslate"><span class="pre">|p_i</span> <span class="pre">-</span> <span class="pre">p_j|</span> <span class="pre">-</span> <span class="pre">r_i</span> <span class="pre">-</span> <span class="pre">r_j</span></code> (frame origins, bounding radii) is not
+below the current minimum is skipped, the others go to <code class="docutils literal notranslate"><span class="pre">EGeometry::ConvexDistance</span></code>; the loop stops as soon as the
+minimum is at or below <code class="docutils literal notranslate"><span class="pre">stopBelow</span></code>. Without a checked pair the result is the largest <code class="docutils literal notranslate"><span class="pre">Real</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MinimumDistance(q)</span></code> runs it to the end; <code class="docutils literal notranslate"><span class="pre">IsFree(q,</span> <span class="pre">margin)</span></code> is <code class="docutils literal notranslate"><span class="pre">Compute(q,</span> <span class="pre">margin)</span> <span class="pre">&gt;</span> <span class="pre">margin</span></code> and stops at the first
+pair within the margin; <code class="docutils literal notranslate"><span class="pre">IsEdgeFree(q0,</span> <span class="pre">q1,</span> <span class="pre">margin,</span> <span class="pre">maxStep)</span></code> checks the straight joint motion at
+<code class="docutils literal notranslate"><span class="pre">ceil(max|q1</span> <span class="pre">-</span> <span class="pre">q0|/maxStep)</span></code> equal steps, both ends included. The edge is sampled, not bounded: between two samples a
+link may pass closer than the margin by the motion of one step, which the planners cover by a small extra margin
+(sections 4 and 5).</p></li>
+<li><p><strong>The distance</strong> (<code class="docutils literal notranslate"><span class="pre">GeometryConvex.h</span></code>, #3317): GJK on the cores of the shapes - the sphere a point, the capsule a
+segment, the radius a margin subtracted afterwards - and EPA where the cores overlap, so the distance is signed;
+a cylinder, whose curved side GJK and EPA approach slowly, is refined by alternating projections, and a sphere
+against a cylinder has a closed formula. The contact items (<code class="docutils literal notranslate"><span class="pre">CObjectContactConvexConvex</span></code>,
+<code class="docutils literal notranslate"><span class="pre">...CylinderCylinder</span></code>, <code class="docutils literal notranslate"><span class="pre">...SphereCylinder</span></code>) call the same functions, so items and planner share one
+implementation.</p></li>
+</ul>
+<p>The check exists in C++ only: a planner calls it 1e4 to 1e5 times per query, which would take about a millisecond
+each in Python. An edge could also be checked by a bound instead of samples - a step is free if the distance exceeds
+the largest motion of any link point, from the norms of the Jacobians -, which needs fewer checks; the samples are
+simpler and suffice with the extra margin. Measured: one <code class="docutils literal notranslate"><span class="pre">MinimumDistance</span></code> of the UR5 with two obstacles 2.1 to 2.3 us (robotCollisionModelTest.py).</p>
+</section>
+<section id="serial-robots-rrt-connect-and-shortcuts">
+<span id="4-serial-robots-rrt-connect-and-shortcuts"></span><h2>4. Serial robots: RRT-Connect and shortcuts<a class="headerlink" href="#serial-robots-rrt-connect-and-shortcuts" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PlanJointPath</span></code></strong> (RRT-Connect, Kuffner and LaValle 2000): the start and the goal must be within the limits and
+free, else a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>; a free straight edge between them is returned at once. Two trees (<code class="docutils literal notranslate"><span class="pre">_Tree</span></code>: a growing
+numpy array of points and a parent list) alternate: one grows towards a random point within the joint limits, or
+with probability <code class="docutils literal notranslate"><span class="pre">goalBias</span></code> towards the root of the other tree, by one step of at most <code class="docutils literal notranslate"><span class="pre">maxStep</span></code> in the largest
+joint (<code class="docutils literal notranslate"><span class="pre">_Steer</span></code>, the maximum norm); the nearest node is found by a linear scan in the Euclidean norm. If the edge is
+free, the other tree grows towards the new point step by step until an edge is blocked or it reaches the point,
+and then the path is the two branches joined. After <code class="docutils literal notranslate"><span class="pre">maxIterations</span></code> random points a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> gives the sizes of
+both trees.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ShortcutPath</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">iterations</span></code> pairs of random points anywhere on the path (by arc length, not only at
+waypoints); where the straight edge between them is free, the part between is replaced by it. Then each waypoint
+whose neighbors see each other is removed. Both use <code class="docutils literal notranslate"><span class="pre">margin</span> <span class="pre">+</span> <span class="pre">1e-3</span></code>, as a shortcut otherwise grazes the obstacles
+between the samples of its check. Points inside the edges matter: with waypoints only, the base joint of the UR5
+went past its goal (1.56 rad for 0.8) and came back.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PlanToPose</span></code></strong>: the candidates are all solutions of <code class="docutils literal notranslate"><span class="pre">InverseKinematicsAnalytic</span></code> or, for a robot without one
+(<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>), the converged results of <code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumerical</span></code> from qStart and <code class="docutils literal notranslate"><span class="pre">attempts</span> <span class="pre">-</span> <span class="pre">1</span></code> random starts;
+those within the limits and free are sorted by their distance to qStart and the nearest is planned to.</p></li>
+<li><p>The loop stays in Python: the check dominates the time. Measured on the UR5 around a wall
+(robotPathPlanningTest.py, seed 2): 47 waypoints in 30 to 40 ms, 10 after <code class="docutils literal notranslate"><span class="pre">ShortcutPath</span></code>. A narrow passage is hard
+for a random planner: the window scene of pathPlanningUR5.py (0.36 x 0.35 m) fails for seed 2 within 20000 points.</p></li>
+</ul>
+</section>
+<section id="the-path-as-a-trajectory">
+<span id="5-the-path-as-a-trajectory"></span><h2>5. The path as a trajectory<a class="headerlink" href="#the-path-as-a-trajectory" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TrajectoryFromPath</span></code> adds one <code class="docutils literal notranslate"><span class="pre">ProfileJointPath</span></code> (#3397) to a <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code>:</p>
+<ul class="simple">
+<li><p><strong>Geometry</strong>: straight edges between the waypoints, each corner rounded by a quadratic Bezier curve from
+<code class="docutils literal notranslate"><span class="pre">blendRadius/2</span></code> times the shorter adjacent edge before the waypoint to the same distance after it; the path
+parameter is scaled per piece so that <code class="docutils literal notranslate"><span class="pre">|dq/dp|</span> <span class="pre">=</span> <span class="pre">1</span></code> at its ends: continuous joint velocities where line meets curve.</p></li>
+<li><p><strong>Timing</strong>: a time-optimal parametrization on <code class="docutils literal notranslate"><span class="pre">numberOfPoints</span></code> points per piece: the largest <code class="docutils literal notranslate"><span class="pre">(dp/dt)^2</span></code> from the
+velocity limits and, by bisection, from <code class="docutils literal notranslate"><span class="pre">|q_pp</span> <span class="pre">x</span> <span class="pre">+</span> <span class="pre">q_p</span> <span class="pre">pDDot|</span> <span class="pre">&lt;=</span> <span class="pre">aMax</span></code>; then a forward pass with the largest and a
+backward pass with the smallest constant acceleration per interval that keeps the limits at both of its ends, each a
+set of linear inequalities in the unknown end. A corner without rounding has velocity 0. The accelerations exceed
+the limits by about <code class="docutils literal notranslate"><span class="pre">1/numberOfPoints</span></code>: 10 % at 20 points, 4 % at 40, 1.5 % at 100 (the default, 0.3 s to compute),
+0.5 % at 200.</p></li>
+<li><p><strong>The check</strong>: the rounded motion leaves the checked edges, so it is sampled at four times the density of
+<code class="docutils literal notranslate"><span class="pre">edgeStep</span></code> with <code class="docutils literal notranslate"><span class="pre">margin</span> <span class="pre">+</span> <span class="pre">1e-3</span></code>; if it is not free, the rounding is halved (1, 0.5, 0.25, 0.125 of <code class="docutils literal notranslate"><span class="pre">blendRadius</span></code>)
+and finally 0, which is the path itself and free.</p></li>
+</ul>
+<p>Measured on the three scenes of pathPlanningUR5.py (1.5 rad/s, 4 rad/s^2), <code class="docutils literal notranslate"><span class="pre">blendRadius=1</span></code>: wall 2.77 s, shelf
+1.78 s, window 1.98 s, against 4.73, 2.19 and 2.54 s for blended point-to-point profiles, which stopped seven times at
+the wall and exceeded the acceleration limit at the shelf; a uniform cubic B-spline with the waypoints as control
+points was slower still at the same limits. <code class="docutils literal notranslate"><span class="pre">Trajectory.FromWaypoints</span></code> remains for coordinates without obstacles, as
+the base of the mecanum robot: <code class="docutils literal notranslate"><span class="pre">ProfilePTP(syncAccTimes=True)</span></code> per edge, so that each edge is the straight line in
+the coordinates, blended with <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> times.</p>
+</section>
+<section id="mobile-robots">
+<span id="6-mobile-robots"></span><h2>6. Mobile robots<a class="headerlink" href="#mobile-robots" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">OccupancyGrid</span></code></strong>: a boolean array <code class="docutils literal notranslate"><span class="pre">occupied[i,</span> <span class="pre">j]</span></code> of square cells from <code class="docutils literal notranslate"><span class="pre">origin</span></code>. <code class="docutils literal notranslate"><span class="pre">AddCircle</span></code> and <code class="docutils literal notranslate"><span class="pre">AddRectangle</span></code>
+occupy the cells whose centers are inside. <code class="docutils literal notranslate"><span class="pre">AddObstacles(obstacles,</span> <span class="pre">zRange,</span> <span class="pre">numberOfLayers)</span></code> takes the obstacles of
+a collision model: cells within the bounding radius of an obstacle are probed by <code class="docutils literal notranslate"><span class="pre">cUtilities.Distance</span></code> to a sphere of
+radius 1e-6 at the cell center, at <code class="docutils literal notranslate"><span class="pre">numberOfLayers</span></code> heights.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DistanceTransform</span></code></strong>: the exact Euclidean distance from each free cell center to the nearest occupied cell
+center, against the boundary cells only (occupied with a free neighbor, or at the edge of the grid), in numpy blocks
+of 512; the cost grows with free times boundary cells. <code class="docutils literal notranslate"><span class="pre">Inflate(radius)</span></code> is <code class="docutils literal notranslate"><span class="pre">DistanceTransform()</span> <span class="pre">&lt;=</span> <span class="pre">radius</span></code>, after
+which the robot is a point. <code class="docutils literal notranslate"><span class="pre">IsSegmentFree</span></code> samples a line at a quarter cell; a line leaving the grid is not free.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PlanGridPath</span></code></strong>: A* on the cell centers, 4 or 8 neighbors, a diagonal step only if both cells beside it are
+free; costs 1 and sqrt(2) per step, times <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">clearanceWeight/d</span></code> with d the distance of the cell to the obstacles
+(<code class="docutils literal notranslate"><span class="pre">clearanceWeight</span></code> is a length); the heuristic is the octile (8) or Manhattan (4) distance; a heap with a counter
+for ties and a closed set. Start and goal replace the first and last cell centers; <code class="docutils literal notranslate"><span class="pre">smooth=True</span></code> connects from each
+waypoint the farthest one in line of sight. Measured (robotNavigationTest.py, cells 0.05 m, robot radius 0.3 m,
+around a wall): 4 waypoints, length 13.47 against 13.28 of the geometric shortest path.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PlanSE2Path</span></code></strong>: a <code class="docutils literal notranslate"><span class="pre">Robot</span></code> of three links <code class="docutils literal notranslate"><span class="pre">Px</span></code>, <code class="docutils literal notranslate"><span class="pre">Py</span></code>, <code class="docutils literal notranslate"><span class="pre">Rz</span></code> with the shapes of the robot on the last, and
+<code class="docutils literal notranslate"><span class="pre">PlanJointPath</span></code> on its collision model with the limits x, y, phi: the same RRT and the same C++ check, no code of
+its own.</p></li>
+<li><p><strong>Execution</strong>: a mecanum robot follows a <code class="docutils literal notranslate"><span class="pre">Trajectory</span></code> of x, y, phi, whose velocities give the wheel velocities by
+<code class="docutils literal notranslate"><span class="pre">mobile.MobileKinematics</span></code>; a differential drive turns on the spot at each waypoint (<code class="docutils literal notranslate"><span class="pre">PathWithHeadings</span></code>, the
+shorter turn, phi continuous) or follows <code class="docutils literal notranslate"><span class="pre">PurePursuit</span></code> (Coulter 1992): the projection onto the current segment
+(segments advance, never go back), the point <code class="docutils literal notranslate"><span class="pre">lookAhead</span></code> further along the path, the arc of curvature
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">y/d^2</span></code> in the robot frame, <code class="docutils literal notranslate"><span class="pre">omega</span></code> limited by <code class="docutils literal notranslate"><span class="pre">maxTurnRate</span></code>, a turn on the spot if the point is behind, and
+<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code> within <code class="docutils literal notranslate"><span class="pre">goalTolerance</span></code> of the end. <code class="docutils literal notranslate"><span class="pre">DifferentialDriveWheelVelocities</span></code> gives the wheel velocities. Measured,
+integrated kinematically: largest deviation from the path 0.053 m at a corner (robotNavigationTest.py).</p></li>
+</ul>
+</section>
+<section id="tests-and-examples">
+<span id="7-tests-and-examples"></span><h2>7. Tests and examples<a class="headerlink" href="#tests-and-examples" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/TestModels/robotCollisionModelTest.py</span></code></p></td>
+<td><p>distances of a planar arm against a sphere and a box from the geometry, parent and excluded pairs, an edge, the time of one UR5 check</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/TestModels/robotCollisionShapesTest.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FitCapsulesToMesh</span></code> on an L-shaped mesh; sphere, box, cylinder and points on a link and on the base against known distances</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/TestModels/robotPathPlanningTest.py</span></code></p></td>
+<td><p>the UR5 around a wall: RRT-Connect, shortcuts, the limits and continuity of the trajectory, <code class="docutils literal notranslate"><span class="pre">PlanToPose</span></code>, refused inputs; run directly, three robots show the paths</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/TestModels/robotNavigationTest.py</span></code></p></td>
+<td><p>grid, distance transform, A* length, clearance, <code class="docutils literal notranslate"><span class="pre">PlanSE2Path</span></code> through a door, pure pursuit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/Examples/robotics/pathPlanningUR5.py</span></code></p></td>
+<td><p>three scenes (wall, shelf, window) and a second UR5 picking from a pocket and placing on a column, obstacles of all shape types (#3408, #3416)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/Examples/robotics/mobileRobotsNavigation.py</span></code></p></td>
+<td><p>a mecanum robot and a differential drive through a room, as kinematic trees under PD without wheel contact; the distance map on the floor</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="robotics.html" class="btn btn-neutral float-left" title="The robotics submodule" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="linearAlgebra.html" class="btn btn-neutral float-right" title="Linear algebra" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

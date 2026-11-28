@@ -1,0 +1,300 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The scopes of the render window &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The C++ solvers" href="solvers.html" />
+    <link rel="prev" title="The system Jacobians inside" href="systemJacobians.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The scopes of the render window</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/scope.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-scopes-of-the-render-window">
+<h1>The scopes of the render window<a class="headerlink" href="#the-scopes-of-the-render-window" title="Link to this heading"></a></h1>
+<p>The scopes plot stored sensor values in regions of the render window, drawn by OpenGL and the raytracer and part of
+saved images and of the animations of the solution viewer (#3237). How a user sets them is <a class="reference internal" href="../../manual/GUI.html#sec-gui-scopes"><span class="std std-ref">Scopes</span></a>;
+this page is how they are built.</p>
+<section id="the-settings">
+<span id="1-the-settings"></span><h2>1. The settings<a class="headerlink" href="#the-settings" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Per scope</strong> (<code class="docutils literal notranslate"><span class="pre">VSettingsScope</span></code>, three per view: <code class="docutils literal notranslate"><span class="pre">view&lt;i&gt;.window.scope0</span></code>, <code class="docutils literal notranslate"><span class="pre">scope1</span></code>, <code class="docutils literal notranslate"><span class="pre">scope2</span></code>; shown with
+<code class="docutils literal notranslate"><span class="pre">view&lt;i&gt;.window.showScopes</span></code> or the scope icon of the icon bar):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">sensors</span></code>: a matrix of integers (<code class="docutils literal notranslate"><span class="pre">MatrixI</span></code>, a list of lists in Python), rows <code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY,</span> <span class="pre">sensorX,</span> <span class="pre">componentX,</span> <span class="pre">mbsNumber]</span></code>, <code class="docutils literal notranslate"><span class="pre">sensorX</span> <span class="pre">=</span> <span class="pre">-1</span></code> for the time, or rows of two, <code class="docutils literal notranslate"><span class="pre">[sensorY,</span> <span class="pre">componentY]</span></code>, over time in
+mbs 0; <code class="docutils literal notranslate"><span class="pre">componentY</span> <span class="pre">=</span> <span class="pre">-1</span></code> all components;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">location</span></code>: <code class="docutils literal notranslate"><span class="pre">[[xmin,</span> <span class="pre">ymin],</span> <span class="pre">[xmax,</span> <span class="pre">ymax]]</span></code> relative to the window from its top left corner (the settings type
+<code class="docutils literal notranslate"><span class="pre">StdArray22F</span></code>, #3251); the defaults are the right third of the width and a third of the height each, so that the
+three scopes fill the height (#3252);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minMaxX</span></code>, <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>: the ranges, both 0 fitted; <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code>: the last seconds, -1 all; <code class="docutils literal notranslate"><span class="pre">useGrid</span></code> (0, 1 at
+the ticks, 2 also at the sub-ticks); <code class="docutils literal notranslate"><span class="pre">showLegend</span></code>, <code class="docutils literal notranslate"><span class="pre">xLabel</span></code>, <code class="docutils literal notranslate"><span class="pre">yLabel</span></code>; <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> (1).</p></li>
+</ul>
+</li>
+<li><p><strong>Common to all scopes</strong> (<code class="docutils literal notranslate"><span class="pre">VSettingsScopes</span></code> at <code class="docutils literal notranslate"><span class="pre">visualizationSettings.sensors.scopes</span></code>, #3251): <code class="docutils literal notranslate"><span class="pre">frameColor</span></code>,
+<code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code>, <code class="docutils literal notranslate"><span class="pre">axesColor</span></code>, <code class="docutils literal notranslate"><span class="pre">lineWidth</span></code> (the plotted lines, axes and ticks; half of it for sub-ticks and grid)
+and <code class="docutils literal notranslate"><span class="pre">fontSizeFactor</span></code> (0.75), which multiplies <code class="docutils literal notranslate"><span class="pre">window.globalFontSize</span></code> of the view and the display scaling.</p></li>
+<li><p><strong>The automatic mode</strong>: if the sensor lists of all three scopes of a view are empty, the scopes show the first
+three sensors of mbs 0 that store their values, one per scope, over time, with all components.</p></li>
+</ul>
+</section>
+<section id="scopeplot-one-list-of-primitives-for-both-renderers">
+<span id="2-scopeplot-one-list-of-primitives-for-both-renderers"></span><h2>2. ScopePlot: one list of primitives for both renderers<a class="headerlink" href="#scopeplot-one-list-of-primitives-for-both-renderers" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">src/Graphics/ScopePlot.h/.cpp</span></code> builds the drawing of the scopes of a view as one list of primitives in <strong>pixels of
+the window</strong> from its bottom left corner - filled rectangles, lines with their own width and color, texts with a
+size and color (<code class="docutils literal notranslate"><span class="pre">ScopePlot::Graphics</span></code>). <code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> is called by both renderers:</p>
+<ul class="simple">
+<li><p><strong>The data of a line</strong> (<code class="docutils literal notranslate"><span class="pre">LineSources</span></code>, <code class="docutils literal notranslate"><span class="pre">CollectCurve</span></code>): the stored rows of the sensor up to the visualization time
+of its system, as the sensor traces with <code class="docutils literal notranslate"><span class="pre">showPast</span></code> take them, within the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds, read under
+the lock of the sensor. Over time they are reduced to <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> values per pixel of the plot width by keeping
+the minimum and the maximum of each pixel column in their order, so that peaks stay, with one value on each side
+outside the range. Over another sensor every value is taken, every (1/<code class="docutils literal notranslate"><span class="pre">xResolution</span></code>)-th for <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> &lt; 1, and
+the last one (#3252).</p></li>
+<li><p><strong>The ranges</strong> (<code class="docutils literal notranslate"><span class="pre">HorizontalRange</span></code>, <code class="docutils literal notranslate"><span class="pre">AddScope</span></code>): x from <code class="docutils literal notranslate"><span class="pre">minMaxX</span></code>, else over time the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds
+(scrolling once the time exceeds them), else the values with 5 % margin; y from <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>, else the values with
+5 % margin, a constant signal +-1 % of its value (or +-1).</p></li>
+<li><p><strong>The layout</strong> (<code class="docutils literal notranslate"><span class="pre">AddScope</span></code>): background and frame; ticks at 1, 2 or 5 times a power of ten
+(<code class="docutils literal notranslate"><span class="pre">TickSpacing</span></code>), sub-ticks between them, labels with the digits the spacing needs (<code class="docutils literal notranslate"><span class="pre">TickLabel</span></code>); the left margin
+from the widest tick label; the grid by <code class="docutils literal notranslate"><span class="pre">useGrid</span></code>; <code class="docutils literal notranslate"><span class="pre">yLabel</span></code> (or <code class="docutils literal notranslate"><span class="pre">AutomaticYLabel</span></code> of the lines) turned by 90 degrees left of the tick labels -
+a text item with <code class="docutils literal notranslate"><span class="pre">vertical</span></code>, which OpenGL draws rotated about its start and the raytracer with its glyphs
+transposed - and <code class="docutils literal notranslate"><span class="pre">xLabel</span></code> below the tick labels; a small scope leaves the axis labels out.</p></li>
+<li><p><strong>The lines</strong>: 16 colors, the first seven those of <code class="docutils literal notranslate"><span class="pre">PlotLineCode</span></code>, solid, beyond 16 dotted and beyond 32 dashed
+(<code class="docutils literal notranslate"><span class="pre">LineColor</span></code>, <code class="docutils literal notranslate"><span class="pre">LineStyle</span></code>), at most 48 lines; clipped to the plot area (Liang-Barsky), dotted and dashed by the
+length along the line (<code class="docutils literal notranslate"><span class="pre">AddPolyline</span></code>).</p></li>
+<li><p><strong>The legend</strong> in the top right corner of the plot, as many entries as fit: the sensor name and, for a sensor of
+more than one component, <code class="docutils literal notranslate"><span class="pre">-</span></code> and the component (<code class="docutils literal notranslate"><span class="pre">m0.Pos-X</span></code>; <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">Z</span></code> for vectors, <code class="docutils literal notranslate"><span class="pre">XX</span></code> … <code class="docutils literal notranslate"><span class="pre">XY</span></code> for strain and
+stress, else <code class="docutils literal notranslate"><span class="pre">[i]</span></code>), and <code class="docutils literal notranslate"><span class="pre">m0.Pos-Y</span> <span class="pre">over</span> <span class="pre">m0.Pos-X</span></code> over another sensor (#3248); then the named static lines.</p></li>
+<li><p><strong>The message</strong>: a line that cannot be shown (no such mbs or sensor, a sensor without <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code>, a component
+out of range, rows of a wrong length) gives one message per start of the renderer, as a renderer message for 30 s
+and in the console (<code class="docutils literal notranslate"><span class="pre">MessageIsNew</span></code>, <code class="docutils literal notranslate"><span class="pre">ResetMessage</span></code>).</p></li>
+</ul>
+<p><strong>OpenGL</strong> (<code class="docutils literal notranslate"><span class="pre">GlfwRenderer::RenderScopes</span></code>) converts the primitives to the modelview coordinates of the overlay and
+draws them after it, without depth test and before the image is saved - in saved images and animations, under the
+icon bar. <strong>The raytracer</strong> (<code class="docutils literal notranslate"><span class="pre">Raytracer::DrawScopes</span></code>) draws them into its image after the texts, before the image is
+scaled down: rectangles blended per pixel, lines as static lines with their width, texts with <code class="docutils literal notranslate"><span class="pre">DrawString</span></code>; a line
+shorter than a pixel is drawn one pixel long.</p>
+</section>
+<section id="static-graphics-in-the-coordinates-of-the-graph">
+<span id="3-static-graphics-in-the-coordinates-of-the-graph"></span><h2>3. Static graphics in the coordinates of the graph<a class="headerlink" href="#static-graphics-in-the-coordinates-of-the-graph" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SC.renderer.scopes</span></code> (<code class="docutils literal notranslate"><span class="pre">MainRendererScopes</span></code>, Python <code class="docutils literal notranslate"><span class="pre">RendererScopes</span></code>): <code class="docutils literal notranslate"><span class="pre">SetGraphics(items)</span></code>, <code class="docutils literal notranslate"><span class="pre">AddGraphics(item</span> <span class="pre">or</span> <span class="pre">items)</span></code>, <code class="docutils literal notranslate"><span class="pre">GetGraphics()</span></code>, <code class="docutils literal notranslate"><span class="pre">ClearGraphics(view=-1,</span> <span class="pre">scope=-1)</span></code>. One list of dicts, each with <code class="docutils literal notranslate"><span class="pre">type</span></code> <code class="docutils literal notranslate"><span class="pre">'Line'</span></code> (a
+polyline of at least two points, with a <code class="docutils literal notranslate"><span class="pre">name</span></code> also in the legend), <code class="docutils literal notranslate"><span class="pre">'Text'</span></code> or <code class="docutils literal notranslate"><span class="pre">'Point'</span></code> (a circle of 16 lines with
+<code class="docutils literal notranslate"><span class="pre">radius</span></code> pixels), and <code class="docutils literal notranslate"><span class="pre">view</span></code>, <code class="docutils literal notranslate"><span class="pre">scope</span></code>, <code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">front</span></code>; every key is checked in C++ (<code class="docutils literal notranslate"><span class="pre">ScopeStaticItem</span></code>), and a list
+is checked as a whole before it replaces the stored one.</p>
+<p>The items are stored in <code class="docutils literal notranslate"><span class="pre">VisualizationSystemContainer::scopeStaticGraphics</span></code> (<code class="docutils literal notranslate"><span class="pre">ScopePlot::StaticGraphics</span></code>) under an
+atomic flag; <code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> copies those of its view under it, and <code class="docutils literal notranslate"><span class="pre">AddScope</span></code> draws the items with <code class="docutils literal notranslate"><span class="pre">front</span></code> False after
+the grid, then the sensor lines, then the items with <code class="docutils literal notranslate"><span class="pre">front</span></code> True, clipped to the plot area - a text only if its
+position is inside. They do not enter the automatic ranges; they are not settings, and stay until <code class="docutils literal notranslate"><span class="pre">ClearGraphics()</span></code>
+or <code class="docutils literal notranslate"><span class="pre">SC.Reset()</span></code>.</p>
+</section>
+<section id="the-locks">
+<span id="4-the-locks"></span><h2>4. The locks<a class="headerlink" href="#the-locks" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The stored values of a sensor</strong> (<code class="docutils literal notranslate"><span class="pre">CSensor::LockInternalStorage</span></code>, <code class="docutils literal notranslate"><span class="pre">ReleaseInternalStorage</span></code>): an atomic flag per
+sensor, taken by the solver while it resets or appends rows (a growing matrix reallocates), by the traces and the
+scopes while they read them, and by <code class="docutils literal notranslate"><span class="pre">MainSensor::GetInternalStorage</span></code> while it copies them for Python.</p></li>
+<li><p><strong>The items of a system</strong> (<code class="docutils literal notranslate"><span class="pre">PostProcessData::accessSystem</span></code> with its owner thread, <code class="docutils literal notranslate"><span class="pre">SystemAccessGuard</span></code>, #3239): taken
+by the main thread in <code class="docutils literal notranslate"><span class="pre">MainSystem::Reset</span></code>, the add, delete and modify functions of the five kinds of items,
+<code class="docutils literal notranslate"><span class="pre">Assemble</span></code> and <code class="docutils literal notranslate"><span class="pre">Set...Parameter</span></code> of visualization parameters (names starting with <code class="docutils literal notranslate"><span class="pre">V</span></code>; the others are values in
+place that a pre-step function may set every step); by the render thread in <code class="docutils literal notranslate"><span class="pre">VisualizationSystem::</span> <span class="pre">UpdateGraphicsData</span></code>, the sensor traces and <code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> (all systems of the container). A nested lock in the same
+thread passes. While the main thread waits for it, it computes the user function drawings that the render thread
+requests while holding it. Adding systems to a SystemContainer while the renderer runs is not covered;
+<code class="docutils literal notranslate"><span class="pre">SC.Reset()</span></code> detaches the renderer and joins its thread before it deletes the systems.</p></li>
+</ul>
+</section>
+<section id="tests">
+<span id="5-tests"></span><h2>5. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">scopeTest.py</span></code> checks the settings, the automatic mode, a sensor without <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code>, clipping by <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>, a
+line over another sensor and the static graphics on the raytracer image, which <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> returns without a
+window; <code class="docutils literal notranslate"><span class="pre">scopeExample.py</span></code> shows them with a double pendulum; <code class="docutils literal notranslate"><span class="pre">rendererItemChangesTest.py</span></code> exercises the lock of the
+system.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="systemJacobians.html" class="btn btn-neutral float-left" title="The system Jacobians inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solvers.html" class="btn btn-neutral float-right" title="The C++ solvers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

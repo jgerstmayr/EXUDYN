@@ -17,7 +17,7 @@ The window itself, and everything that is operated in it. For the raytracer, whi
 
 A 3D renderer is attached to the simulation. Visualization is started with  `SC.renderer.Start()`, see the examples and tutorials.
 In order to show your model in the render window, you have to provide 3D graphics data to the bodies. Flexible bodies (e.g., FFRF-like) can visualize their meshes. Further items (nodes, markers, ...) can be visualized with default settings, however, often you have to turn on drawing or enlarge default sizes to make items visible. Item number can also be shown.
-Finally, since version 1.6.188, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
+Finally, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
 
 The renderer uses an OpenGL window of a library called GLFW, which is platform-independent.
 The renderer is set up in a minimalistic way, just to ensure that you can check that the modeling is correct.
@@ -27,7 +27,7 @@ The renderer is set up in a minimalistic way, just to ensure that you can check 
 - For closing the render window, press key 'Q' or Escape or just close the window.
 - There is no way to contruct models inside the renderer (no 'GUI').
 - Try to avoid huge number of triangles in STL files or by creating large number of complex objects, such as spheres or cylinders.
-- After `visualizationSettings.general.reallyQuitTimeLimit` seconds a 'do you really want to quit' dialog opens for safety on pressing 'Q'; if no tkinter is available, you just have to press 'Q' twice. For closing the window, you need to click a second time on the close button of the window after `reallyQuitTimeLimit` seconds (usually 900 seconds).
+- After `visualizationSettings.general.reallyQuitTimeLimit` seconds a 'do you really want to quit' dialog opens for safety on pressing 'Q' or Escape while a simulation runs; pressing the key a second time within 2 seconds quits without it, also without tkinter. To close the window with its close button while a simulation runs, you need to click a second time after `reallyQuitTimeLimit` seconds (usually 900 seconds).
 
  Here are the **main features of the renderer**, using keyboard and mouse, for details see {ref}`sec-graphicsvisualization`:
 
@@ -85,6 +85,168 @@ same table as the help dialog, which opens with the key **H**:
 
 ```{include} /docs/generated/keyBindings.md
 ```
+
+(sec-gui-sec-iconbar)=
+### Icon bar
+
+When the mouse comes near the right border of the render window without a button pressed, an icon bar folds in;
+it folds out shortly after the mouse leaves it. With the raytracer, whose frames are slow, it appears and disappears
+at once. Each icon does what its key does, and the mouse over an icon shows what it
+does and the key.
+
+Four icons have a **second layer**: when the mouse stays 0.3 seconds on one of them, a row of icons of the same size
+opens to its left, at its height. The row stays while the mouse is on it, and closes when the mouse goes to another
+icon of the bar or 0.3 seconds after it went elsewhere; it is shown only where the window is wide enough for it. A
+click on the icon itself does what its tooltip says. From the top:
+
+- **quit**: closes the renderer, as ESCAPE;
+- **zoom all** (A) and **zoom to a region**: after the icon, two clicks into the window are the corners of the
+  region, which then fills the window (a right click cancels); dragging a rectangle with the left mouse button and
+  SHIFT held does the same without the icon; CTRL+A zooms to the item selected with the mouse;
+- **views**: the second layer has the views in the planes XY, YX, YZ, ZY, XZ and ZX and the 3D view (CTRL+1,
+  CTRL+4, CTRL+3, CTRL+6, CTRL+2, CTRL+5, CTRL+7); with SHIFT, the view in a plane from behind; a click on the icon
+  takes the last view again;
+- **ruler** (F5) and **mouse coordinates** (F3);
+- **display**: the second layer switches the **lines**, **edges** and **faces** of the scene, **transparent faces**
+  and the **shadow** - 0.25 for `openGL.light0`, or no shadow of any light; a click on the icon switches the last one
+  again;
+- **contour plot**: the second layer sets `contour.outputVariable` to none or to Position $p$, Displacement $u$,
+  DisplacementLocal ${}^b u$, Velocity $v$, Acceleration $a$, CurvatureLocal ${}^b\kappa$, ForceLocal ${}^b f$,
+  TorqueLocal ${}^b\tau$, StressLocal ${}^b\sigma$ or StrainLocal ${}^b\varepsilon$, where $b$ marks the body frame;
+  the icon shows the symbol of the current one; a click on the icon switches the contour plot off, and on again with
+  the last variable; a component the new variable does not have becomes -1;
+- **contour component**: the second layer sets `contour.outputVariableComponent`: -1 for the norm (Mises for a
+  stress, eq for the equivalent strain), then x, y, z of a vector, xx, yy, zz, yz, xz, xy of a stress or strain in
+  the Voigt order, 0, 1, ... of coordinates, and 0 / x, 1 / y, ... where the kind of the variable is not clear; the
+  icon shows the current component, a click takes the next one. A new variable or component starts the range of
+  the contour plot anew;
+- **graphics update interval**: each click takes the next of 0.02, 0.1, 0.5, 2 and 100 seconds (keys 1 to 5) and,
+  sorted in, the interval the model set when the bar was first drawn; the icon shows the number of the current one
+  in this list and the tooltip the list;
+- **show nodes, bodies, connectors, markers, loads, sensors** (N, B, C, M, L, S); with SHIFT, their numbers
+  (CTRL+N, ...), which the icon marks with #;
+- **scopes**: the sensor values plotted in the window, see {ref}`sec-gui-scopes`;
+- **visualization settings**: opens the dialog, as V;
+- **CFG0** to **CFG3**: switch to one of the four configurations stored in `~/.exudyn/config.json`, to
+  its settings and its model view, as far as it stores them; CTRL and the icon store the current
+  settings and model view in it, see {ref}`sec-usersettings-storedconfigurations`.
+
+An icon that switches something on is drawn pressed while it is on. The bar is not part of saved images unless
+`visualizationSettings.general.iconBarAndControlsInImages` is True, see {ref}`sec-gui-controls`; the
+tooltips have the size of the version string, `window.globalFontSize` times 0.75 at the display scaling.
+`visualizationSettings.view0.window.showIconBar` (per view: `view1`, ... for the other views) switches it off. In
+`visualizationSettings.general`, `iconBarScaling` scales the icons relative to the display scaling of the monitor
+times `displayScaleFactor` - they are made smaller where the window is not high enough for all of them -,
+`iconBarFoldDistance` sets how near to the border the mouse must come, and `iconBarTimeout` how many milliseconds the
+bar stays after the mouse left it.
+
+(sec-gui-scopes)=
+### Scopes
+
+A scope plots stored sensor values in a region of the render window, faster than matplotlib and as part of the
+saved images, so that an animation of the solution viewer shows the plots with the model. Each view has three
+scopes, `visualizationSettings.view0.window.scope0`, `scope1` and `scope2` (`view1`, ... for the other views), shown
+with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytracer draw them alike.
+
+- **The sensors** of a scope are rows of integers, `[sensorY, componentY]` for a component over time, or
+  `[sensorY, componentY, sensorX, componentX, mbsNumber]`, with `sensorX = -1` for the time; `componentY = -1` plots
+  all components. `[[0, 1], [2, 3]]` plots component 1 of sensor 0 and component 3 of sensor 2, the components
+  counted from 0 without the time. Only sensors with `storeInternal=True` keep their values; for another one, the
+  console and the window say once that it is not shown.
+- **The legend** writes the name of the sensor and, for a sensor of more than one component, the component:
+  `m0.Pos-X`, and `m0.Pos-Y over m0.Pos-X` for a line over another sensor; a sensor name that says what it measures
+  makes the legend.
+- **Without any sensor list** in the three scopes of the view, they show the first three sensors of mbs 0 that store
+  their values, one per scope, with all their components - a look at the results without a setting.
+- **The values** are those up to the visualization time, as the sensor traces show them; `timeHistory` limits them
+  to the last seconds, and a plot over time then scrolls. `minMaxX` and `minMaxY` fix the ranges, both 0 fits them
+  to the values. Over time, `xResolution` values are drawn per pixel of the width (1 by default); more are reduced
+  to the minimum and the maximum of each pixel column, so that peaks stay. Over another sensor every stored value is
+  drawn, and with `xResolution` below 1 every (1/`xResolution`)-th, e.g. every 5th for 0.2.
+- **The place and the axes** of each scope: `location`, `[[xmin, ymin], [xmax, ymax]]` relative to the window from
+  its top left corner (the defaults are the right third of the width, a third of the height each, so that the three
+  scopes fill the height), `useGrid`
+  (0, 1 at the ticks, 2 also at the sub-ticks), `xLabel`, `yLabel` and `showLegend`. The label of the vertical axis is
+  drawn upwards left of the tick labels: `yLabel`, or if it is empty the output variable that all lines of the scope
+  show, such as `Position` or `Velocity Y`; lines of different variables, loads and user function sensors get none.
+- **The look of all scopes** is in `visualizationSettings.sensors.scopes`: `backgroundColor`, `frameColor`,
+  `axesColor`, `lineWidth` and `fontSizeFactor`, the font size relative to `window.globalFontSize` of the view. The
+  lines take 16 colors, the first seven those of `PlotSensor`, and are dotted beyond 16 lines and dashed beyond 32.
+
+```python
+SC.visualizationSettings.view0.window.showScopes = True
+SC.visualizationSettings.view0.window.scope0.sensors = [[sPosition, 1], [sVelocity, 1]] #y-components over time
+SC.visualizationSettings.view0.window.scope1.sensors = [[sVelocity, 1, sPosition, 1, 0]] #velocity over position
+SC.visualizationSettings.view0.window.scope1.xLabel = 'position (m)'
+```
+
+**Static graphics** in the coordinates of the graph - a threshold, an analytic reference, a marked value - are set
+with `SC.renderer.scopes`, see {ref}`sec-rendererscopes`: one list of dicts of the types `'Line'` (a polyline,
+with a `name` also in the legend), `'Text'` and `'Point'` (a circle of `radius` pixels), each with the `view` and the
+`scope` it belongs to, its `color` and whether it is drawn in `front` of the sensor lines. They are clipped to the
+plot and do not change the automatic range; they are not settings and stay until `ClearGraphics()` or `SC.Reset()`.
+
+```python
+SC.renderer.scopes.SetGraphics([
+    {'type': 'Line', 'points': [[0, 0.5], [10, 0.5]], 'color': [1, 0, 0, 1], 'name': 'limit'}, #view 0, scope 0
+    {'type': 'Text', 'position': [0.2, 0.55], 'text': 'limit', 'color': [1, 0, 0, 1]},
+    {'type': 'Point', 'position': [0, 0], 'radius': 5, 'scope': 2}])
+```
+
+`scopeExample.py` plots a double pendulum while it is simulated - the heights over the last 5 seconds, a velocity,
+and the paths of the masses with the circle of the first mass and the reach of the second as static lines - and
+shows the same plots in the solution viewer afterwards.
+
+**Zoom and move a scope**: while the simulation is idle - paused with SPACE, finished, or the solution viewer
+stopped, so that no new state arrives -, the mouse wheel over the plot of a scope zooms it about the mouse, with SHIFT
+only the horizontal axis and with CTRL only the vertical one, and dragging with the left mouse button moves its lines.
+The tick labels follow. A double click on the scope, a new state of the simulation, or a change of the `location`,
+`minMaxX` or `minMaxY` of the scope shows the ranges of its settings again; the zoomed ranges are kept in the render
+state of the view, not in the settings. Outside the scopes, or while the simulation runs, the mouse acts on the
+model as before.
+
+(sec-gui-controls)=
+### Buttons and sliders
+
+Buttons and sliders drawn in the render window, as the icon bar, let a model be changed while it is simulated,
+without a separate dialog. `SC.renderer.AddButton` and `SC.renderer.AddSlider` add one and return its ID:
+
+- **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
+  scales with the window; the **text** is centered, in **fontSize** points as `window.globalFontSize`, scaled with the
+  display scaling; **color** is the color of the text and **backgroundColor** that of the element, whose alpha value
+  is its transparency;
+- a **button** is a push button, which sends 1 when it is released over it, or with `toggle=True` switches its state
+  between 0 and 1;
+- a **slider** has a value in `minMax`, which follows the mouse while it is dragged, and which the mouse wheel over
+  it changes by 1/100 of the range (1/1000 with CTRL); `format` writes the value after the text, a Python format
+  with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`.
+
+All elements call **one user function**, `SC.renderer.SetControlUserFunction(f)` with `f(controlID, data)` and
+`data = [state, 0, 0]`: 0 or 1 for a button, the value of a slider. As the key press function, it is called in the
+main (Python) thread, from a queue that the renderer fills, while a simulation runs or in
+`SC.renderer.DoIdleTasks()`; of a slider that is dragged only its last value waits. `SetControlState`,
+`GetControlState`, `GetControls`, `DeleteControl` and `ClearControls` change and read them from Python;
+`SC.renderer.GetDictionary()` contains them, without the user function.
+
+The mouse acts on the icon bar first, then on the buttons and sliders, then on the scopes, and only then on the
+model, so that a click on a button never rotates the model. The elements are not part of saved images, unless
+`visualizationSettings.general.iconBarAndControlsInImages` is True, which puts them and the icon bar into the saved
+images and into `RedrawAndGetImage`; the scopes have their own switch, `window.showScopes`.
+
+`exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
+location in a column at the left side of the window, below the texts of the renderer; its argument `top` sets the
+upper edge of the column, relative to the window height:
+
+```python
+from exudyn.interactive import WindowControls
+controls = WindowControls(SC)
+controls.Slider('stiffness', minMax=[100, 2000], value=500,
+                function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
+controls.Button('gravity', toggle=True, state=1,
+                function=lambda state: mbs.SetLoadParameter(lGravity, 'loadVector', [0, -9.81*mass*state, 0]))
+```
+
+`renderWindowControls.py` changes a mass on a spring-damper with sliders and buttons while it is simulated.
 
 (sec-overview-basics-visualizationsettings)=
 ### Visualization settings dialog
@@ -241,6 +403,53 @@ Note that other items in renderState are ignored when calling `SC.renderer.SetSt
 
 $^*$Note that values with an asterisk are only available if the renderer has already been started using `SC.renderer.Start()`.
 
+(sec-renderer-modelsize)=
+### Tiny and huge models
+
+`ZoomAll` and the automatic near and far planes follow the size of the scene, so that a model of a few millimeters is
+shown as one of a few meters. Two settings are lengths, against scenes without size - points drawn in pixels, texts:
+
+- `visualizationSettings.general.minSceneSize` (default 0.01): a scene is not smaller than this; for a model of less
+  than about 1 cm, set it to about a tenth of the model size;
+- `visualizationSettings.general.boundingBoxZoomAllOffset` (default 0.001): the margin of `ZoomAll` around the scene;
+  usually `boundingBoxZoomAllFactor` (default 1.2, relative) decides; for a model of less than about 1 cm, set it to
+  about a hundredth of the model size.
+
+For huge models nothing needs to be set; for very large or very small node or connector sizes, see
+`visualizationSettings.nodes.defaultSize` and `connectors.defaultSize`.
+
+(sec-renderer-modelcameracentric)=
+### Model-centric and camera-centric view
+
+`visualizationSettings.view0.camera.modelCentricView` (per view: `view1`, ...) chooses what moves when the view
+changes - the model in front of a fixed camera, or a camera inside the model:
+
+| | model-centric view (`modelCentricView = True`, default) | camera-centric view (`modelCentricView = False`) |
+|---|---|---|
+| what moves | the model: `modelRotation` and `centerPoint` of the render state, changed by the mouse, the keys and `SetModelView`, rotate and shift the model in front of the camera | the camera: it sits at `camera.cameraPosition` (model coordinates) and is turned by `modelRotation`; the model stays where it is |
+| what is visible | the whole scene: the camera stays far enough away, the near and far planes lie `2 * maxSceneSize * zMaxSceneFactor` in front of and behind the focal plane | what lies in front of the camera: the near plane is at the smallest distance to the eye, 0.1 or `0.001*maxSceneSize` if that is smaller |
+| `perspective` > 0 | the eye is `zoom/perspective` in front of the focal plane; the zoom moves the eye, the angle of view stays (`tan` of half the angle = `perspective`) | the eye is the camera; the zoom acts as the zoom of a lens (`tan` of half the angle = `perspective*zoom/(0.5*maxSceneSize)`) |
+| `ZoomAll` | centers the scene and sets the zoom | also puts the camera, in a perspective view, in front of the center of the scene, at the distance at which it shows the whole scene |
+| `trackMarker` | the scene follows the marker | the camera follows the marker: `cameraPosition` is relative to its tracked position, in model coordinates |
+
+The camera-centric view is the view of a driver or of a camera inside a model - a vehicle, a robot cell, a building -,
+mostly with perspective; for everything else the model-centric view is the simpler one. `nearFarPlaneOffset` overrides
+the computed near and far planes in both views, its third value 1 switching them on. With `trackMarkerOrientation`
+set, the view also turns with the marker, in both views. The raytracer uses the same projection as OpenGL, and
+the shadows stay correct where the camera-centric view clips them at the near or far plane.
+
+A camera that moves with a vehicle (marker `mVehicle`), 2 behind and 0.5 above it; where it looks is turned by the
+mouse or set by `SC.renderer.SetModelView(rotationVector=...)`:
+
+```python
+camera = SC.visualizationSettings.view0.camera
+camera.modelCentricView = False
+camera.perspective = 0.5
+camera.trackMarker = mVehicle
+camera.cameraPosition = [-2, 0, 0.5]   #relative to the marker, in model coordinates
+SC.visualizationSettings.general.autoFitScene = False #ZoomAll at the start would set cameraPosition
+```
+
 (sec-overview-basics-storingmodelview)=
 ### Storing the model view
 
@@ -268,7 +477,7 @@ A simple way is to reload the stored render state (model view) after simulating 
 ---
 
 Whenever `SC.renderer.Start()` is called, the renderState is reset (because it is assumed that the model has been changed and the previous view is invalid). However, you always can store and restore the renderstate manually.
-Since version 1.10.98, the `ZoomAll` and `SetModelView` also work without starting the renderer (using only the raytracer). However, note that `ZoomAll` and `SetModelView` have to be called before the raytracer call RedrawAndGetImage(True) or after renderer.Start() using regular OpenGL.
+`ZoomAll` and `SetModelView` also set the view without a running renderer, for the raytracer, see {ref}`sec-raytracer-usage`.
 
 If you wish to include all details of your view, like to rotation, you can obtain the current model view from the console after a simulation, e.g.,
 
@@ -348,8 +557,8 @@ The `SolutionViewer` adds a `tkinter` interactive dialog, which lets you interac
 - In the 'Static' mode, drag the slider 'Solution steps' to view the solution steps
 - In the 'Continuous run' mode, the player runs in an infinite loop
 - In the 'One cycle' mode, the player runs from the current position to the end; this is perfectly suited to record series of images for **creating animations**, see {ref}`sec-overview-basics-animations` and works together with the visualization settings dialog.
-- In the 'Record animation' mode, the player records frames that are shown in the render window; before pressing on 'Record animation', press 'Stop' and switch to 'One cycle'. Then put the solution steps slider to the first frame and press 'Record animation', which stores images in the current subfolder 'images' as 'frame00001.png' with increasing number, using PNG by default. The number is increased and can only be reset after new start of SolutionViewer.
-- The button 'Make mp4' allows to directly generate animation files, see next section.
+- With 'Record frames', the player records the frames shown in the render window; before pressing 'Record frames', press 'Stop' and switch to 'One cycle'. Then put the solution steps slider to the first frame and press 'Record frames', which stores the images at `exportImages.saveImageFileName` (default `images/frame`, in `exudyn.config.outputDirectory` if that is set) as 'frame00000.png' with increasing number, using PNG by default. The number is increased and can only be reset after new start of SolutionViewer.
+- The button 'Make mp4' opens the dialog that converts the recorded images into a video, with the directory and the file pattern of the images that 'Record frames' writes (`exudyn.interactive.ExportedImagesLocation`); see next section.
 - The sliders follow the width of the window. `SolutionViewer(..., windowSize=[width, height])` gives
   the window a size; otherwise it opens at the size stored for it in `~/.exudyn/config.json` - by
   **store positions** of the settings dialog, or when it closes while
@@ -385,9 +594,8 @@ If the renderer is active, you directly get a snapshot of the current view.
 
 #### Software rendering
 
-Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used -- see {ref}`sec-overview-basics-raytracing` for more details.
-If the renderer has not yet been started, you ONLY can use the raytracer for image retrieval, however, you should use `renderer.ZoomAll` and `renderer.SetModelView` to adjust the view previously.
-However, the pure raytracer capability allows to retrieve images without opening the render window, which may be annoying in automated image retrieval or on HPC environments where openGL may not be available.
+Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used; without a started renderer it is the only way to get an image, and the view is set before with `ZoomAll` or `SetModelView` - see {ref}`sec-raytracer-usage`.
+It retrieves images without opening the render window, as wanted in automated image retrieval or on HPC environments where OpenGL may not be available.
 
 Retrieved images can be conveniently used with `matplotlib` for further manipulation or storing, also see examples:
 
@@ -439,7 +647,9 @@ system (e.g. `apt install ffmpeg`, with `sudo`, or Homebrew on macOS) and the Py
 
 The images are written to `exportImages.saveImageFileName` (default `images/frame`), relative to the current
 directory of Python - in a terminal the directory the script was started from - or to
-`exudyn.config.outputDirectory` if that is set.
+`exudyn.config.outputDirectory` if that is set; `ExportedImagesLocation(SC.visualizationSettings)` gives that
+directory and the file pattern. `ConvertImages2Video` returns the path of the video and raises an error if the
+first image is not found or ffmpeg fails, which the dialog shows.
 See the {ref}`GUI chapter <sec-graphicsvisualization>` for the visualization settings that
 control image export.
 

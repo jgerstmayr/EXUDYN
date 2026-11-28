@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Building Exudyn from source &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Building Exudyn from source &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Working with git in this repository" href="GIT.html" />
-    <link rel="prev" title="Getting started as a developer" href="GETTING_STARTED.html" /> 
+    <link rel="next" title="Exudyn C++ architecture" href="ARCHITECTURE.html" />
+    <link rel="prev" title="Working with git in this repository" href="GIT.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -86,20 +88,17 @@
 <li class="toctree-l3"><a class="reference internal" href="#cleaning-up">Cleaning up</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -108,6 +107,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -125,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -144,8 +144,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="building-exudyn-from-source">
-<span id="sec-dev-build"></span><h1>Building Exudyn from source<a class="headerlink" href="#building-exudyn-from-source" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-dev-build">
+<span id="building-exudyn-from-source"></span><h1>Building Exudyn from source<a class="headerlink" href="#sec-dev-build" title="Link to this heading"></a></h1>
 <p>This is the one description of building Exudyn from source. You need it if you want to <strong>change
 the C++ core</strong>, or if there is <strong>no wheel for your platform</strong>. To <em>use</em> Exudyn,
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn</span></code> is enough; see <a class="reference internal" href="../manual/gettingStartedInstall.html#sec-install-installinstructions"><span class="std std-ref">Installation instructions</span></a>.</p>
@@ -166,6 +166,20 @@ an accident, and it is one of the invariants (see <a class="reference internal" 
 <p>builds the wheel, installs it into that environment and then <strong>checks that the installed version is
 the one just built</strong> — the failure mode this guards against is testing yesterday’s binary. The rest
 of this page is what that driver does, and what to do when it does not work.</p>
+<p><strong>The driver</strong>: one command, <code class="docutils literal notranslate"><span class="pre">exudev</span></code> - <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">--help</span></code>, and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">-n</span> <span class="pre">&lt;command&gt;</span></code> to see what a
+command would run without running it. Its commands are in
+<a class="reference internal" href="../../tools/exudev/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">tools/exudev/README.md</span></code></span></a>.</p>
+<p><strong>Editors.</strong> The everyday work happens in <strong>VS Code</strong> - the Python package, the definition
+files, the documentation, and Claude Code. <strong>Visual Studio 2022</strong> is the debugger: stepping from
+a Python script into a C++ item’s <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code> with one debugger is the project’s most
+valuable development capability and is protected by design. <code class="docutils literal notranslate"><span class="pre">tools/setupLocalWorkspace.py</span></code>
+prepares both.</p>
+<p>Entry points of the C++ worth knowing:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PybindModule.cpp</span></code> — module creation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/Main/MainObjectFactory.h/.cpp</span></code> — item creation behind <code class="docutils literal notranslate"><span class="pre">mbs.AddNode(...)</span></code>; dispatch is
+on the <code class="docutils literal notranslate"><span class="pre">objectType</span></code> <strong>string</strong> from the Python dict, through a runtime class-factory registry.</p></li>
+</ul>
 </section>
 <section id="what-you-need-on-every-platform">
 <h2>What you need, on every platform<a class="headerlink" href="#what-you-need-on-every-platform" title="Link to this heading"></a></h2>
@@ -177,7 +191,7 @@ of this page is what that driver does, and what to do when it does not work.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Python</strong></p></td>
-<td><p>3.10 – 3.14, <strong>64 bit</strong>. There is no 32-bit build.</p></td>
+<td><p>3.10 – 3.15, <strong>64 bit</strong>. There is no 32-bit build.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>A C++17 compiler</strong></p></td>
 <td><p>Visual Studio 2022 on Windows, GCC on Linux, clang (Xcode command line tools) on macOS.</p></td>
@@ -220,7 +234,7 @@ repository root:</p>
 </pre></div>
 </div>
 <p>The compiler is Visual Studio 2022; which components it needs is in
-<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/howTo/visualStudio2022.md">visualStudio2022.md</a>.
+<a class="reference internal" href="../howTo/visualStudio2022.html"><span class="std std-doc">visualStudio2022.md</span></a>.
 VS2019 is <strong>not</strong> supported: it has problems with Eigen and produces wrong results with the sparse
 solver.</p>
 <p>For building and debugging <em>inside</em> Visual Studio rather than with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span></code>, see
@@ -310,10 +324,10 @@ and AVX2 does not exist on ARM); <code class="docutils literal notranslate"><spa
 <p>An undefined symbol at <strong>import</strong> time is a compile-time mistake that the linker of a shared object
 does not catch — most often a <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">const</span></code> used as a template argument, which needs to be
 <code class="docutils literal notranslate"><span class="pre">constexpr</span></code>.
-<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/howTo/gccVsMsvcTraps.md">gccVsMsvcTraps.md</a>
+<a class="reference internal" href="../howTo/gccVsMsvcTraps.html"><span class="std std-doc">gccVsMsvcTraps.md</span></a>
 collects that one and its relatives.</p>
 <p>For the Windows side of <em>“it built but it does not work”</em>, see
-<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/howTo/buildQuirks.md">buildQuirks.md</a>.</p>
+<a class="reference internal" href="../howTo/buildQuirks.html"><span class="std std-doc">buildQuirks.md</span></a>.</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn</span></code> reports the <strong>wrong version</strong>, the wheel was installed into a different
 interpreter than the one running: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">exudyn</span> <span class="pre">info</span></code> prints which Python, which Exudyn and
 from where.</p>
@@ -336,8 +350,15 @@ gdb<span class="w"> </span>python3
 <section id="cleaning-up">
 <h2>Cleaning up<a class="headerlink" href="#cleaning-up" title="Link to this heading"></a></h2>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">exudev</span> <span class="n">clean</span>          <span class="c">#the build directories and eggs of this platform; keeps dist/</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">exudev</span> <span class="n">clean</span> <span class="p">-</span><span class="n">-vs</span>     <span class="c">#also bin/ and msvc/x64/: a full rebuild in Visual Studio</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">clean</span></code> also removes the caches <code class="docutils literal notranslate"><span class="pre">build/.pytest_cache</span></code> and <code class="docutils literal notranslate"><span class="pre">build/.ruff_cache</span></code> (#3123, #3124), the
+output of the models pytest runs, <code class="docutils literal notranslate"><span class="pre">build/pytestOutput</span></code> (#3127), and
+what tools leave in the root: <code class="docutils literal notranslate"><span class="pre">.pytest_cache</span></code> and <code class="docutils literal notranslate"><span class="pre">.ruff_cache</span></code> of older runs, <code class="docutils literal notranslate"><span class="pre">.mypy_cache</span></code>,
+the LaTeX build <code class="docutils literal notranslate"><span class="pre">_buildpdf</span></code> (the PDF is copied out of it) and a <code class="docutils literal notranslate"><span class="pre">solution/</span></code> written by a model run
+from the root. It keeps <code class="docutils literal notranslate"><span class="pre">_build</span></code> (the HTML documentation), <code class="docutils literal notranslate"><span class="pre">build/</span></code> itself with its flag stamp, and
+<code class="docutils literal notranslate"><span class="pre">tmp/</span></code> (#3122).</p>
 <p>or by hand:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>-r<span class="w"> </span>build<span class="w"> </span>dist<span class="w"> </span>exudyn.egg-info<span class="w"> </span>.eggs
 </pre></div>
@@ -352,8 +373,8 @@ packed into the wheel (#2560).</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="GETTING_STARTED.html" class="btn btn-neutral float-left" title="Getting started as a developer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="GIT.html" class="btn btn-neutral float-right" title="Working with git in this repository" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="GIT.html" class="btn btn-neutral float-left" title="Working with git in this repository" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ARCHITECTURE.html" class="btn btn-neutral float-right" title="Exudyn C++ architecture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

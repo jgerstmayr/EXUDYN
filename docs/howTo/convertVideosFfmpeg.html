@@ -1,0 +1,287 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Converting videos and images with ffmpeg &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Matplotlib notes for Exudyn results" href="matplotlibExamples.html" />
+    <link rel="prev" title="Visual Studio 2022 for Exudyn" href="visualStudio2022.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="misc.html">Misc</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="buildQuirks.html">Build quirks and traps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gccVsMsvcTraps.html">What MSVC accepts and GCC does not</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visualStudio2022.html">Visual Studio 2022 for Exudyn</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Converting videos and images with ffmpeg</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#from-exudyn-images-to-a-video">From Exudyn images to a video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#frame-rate-and-speed">Frame rate and speed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cutting-and-joining">Cutting and joining</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#text-overlays">Text overlays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#size-scale-and-crop">Size, scale and crop</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compatibility">Compatibility</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="matplotlibExamples.html">Matplotlib notes for Exudyn results</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="misc.html">Misc</a></li>
+      <li class="breadcrumb-item active">Converting videos and images with ffmpeg</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/howTo/convertVideosFfmpeg.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="converting-videos-and-images-with-ffmpeg">
+<h1>Converting videos and images with ffmpeg<a class="headerlink" href="#converting-videos-and-images-with-ffmpeg" title="Link to this heading"></a></h1>
+<p>Recipes used to produce the Exudyn demo animations. See the
+<a class="reference external" href="https://ffmpeg.org/documentation.html">ffmpeg documentation</a> for everything else; the commands are
+written for PowerShell, and <code class="docutils literal notranslate"><span class="pre">./ffmpeg.exe</span></code> becomes <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> wherever it is on the PATH.</p>
+<section id="from-exudyn-images-to-a-video">
+<h2>From Exudyn images to a video<a class="headerlink" href="#from-exudyn-images-to-a-video" title="Link to this heading"></a></h2>
+<p>Exudyn writes numbered frames (<code class="docutils literal notranslate"><span class="pre">frame00000.tga</span></code>, <code class="docutils literal notranslate"><span class="pre">frame00001.tga</span></code>, …) when
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.exportImages</span></code> is used.</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">./</span><span class="n">ffmpeg</span><span class="p">.</span><span class="n">exe</span> <span class="n">-r</span> <span class="n">25</span> <span class="n">-start_number</span> <span class="n">0</span> <span class="n">-i</span> <span class="n">frame</span><span class="k">%</span><span class="n">05d</span><span class="p">.</span><span class="n">tga</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="n">libx264</span> <span class="n">-vf</span> <span class="s2">"fps=25,format=yuv420p"</span> <span class="n">animation</span><span class="p">.</span><span class="n">mp4</span>
+<span class="p">./</span><span class="n">ffmpeg</span><span class="p">.</span><span class="n">exe</span> <span class="n">-r</span> <span class="n">25</span> <span class="n">-start_number</span> <span class="n">0</span> <span class="n">-i</span> <span class="n">frame</span><span class="k">%</span><span class="n">05d</span><span class="p">.</span><span class="n">png</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="n">libx264</span> <span class="n">-vf</span> <span class="s2">"fps=25,format=yuv420p"</span> <span class="n">animation</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+<p>Reversed, and smaller (<code class="docutils literal notranslate"><span class="pre">-crf</span> <span class="pre">28</span></code>):</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span><span class="p">.</span><span class="n">exe</span> <span class="n">-r</span> <span class="n">25</span> <span class="n">-start_number</span> <span class="n">0</span> <span class="n">-i</span> <span class="n">frame</span><span class="p">%</span><span class="k">%</span><span class="n">05d</span><span class="p">.</span><span class="n">png</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="n">libx264</span> <span class="n">-crf</span> <span class="n">28</span> <span class="n">-vf</span> <span class="s2">"fps=25,format=yuv420p"</span> <span class="n">-vf</span> <span class="n">reverse</span> <span class="n">animationHQ</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+<p>An animated GIF:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">frame</span><span class="k">%</span><span class="n">05d</span><span class="p">.</span><span class="n">png</span> <span class="n">-framerate</span> <span class="n">5</span> <span class="n">test</span><span class="p">.</span><span class="n">gif</span>
+</pre></div>
+</div>
+</section>
+<section id="frame-rate-and-speed">
+<h2>Frame rate and speed<a class="headerlink" href="#frame-rate-and-speed" title="Link to this heading"></a></h2>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># 4x faster, output at 16 FPS</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-r</span> <span class="n">16</span> <span class="n">-filter</span><span class="p">:</span><span class="n">v</span> <span class="s2">"setpts=0.25*PTS"</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+
+<span class="c"># 2x faster</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-filter</span><span class="p">:</span><span class="n">v</span> <span class="s2">"setpts=0.5*PTS"</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+
+<span class="c"># 4x faster without dropping frames: 10 FPS in, 40 FPS out</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-r</span> <span class="n">40</span> <span class="n">-filter</span><span class="p">:</span><span class="n">v</span> <span class="s2">"setpts=0.25*PTS"</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+
+<span class="c"># interpolate intermediate frames (slow, but smooth)</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-filter</span><span class="p">:</span><span class="n">v</span> <span class="s2">"minterpolate='mi_mode=mci:mc_mode=aobmc:vsbmc=1:fps=120'"</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+</pre></div>
+</div>
+</section>
+<section id="cutting-and-joining">
+<h2>Cutting and joining<a class="headerlink" href="#cutting-and-joining" title="Link to this heading"></a></h2>
+<p>Split out a part, <code class="docutils literal notranslate"><span class="pre">-ss</span></code> start in seconds, <code class="docutils literal notranslate"><span class="pre">-t</span></code> duration in seconds:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">source</span><span class="o">-file</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-ss</span> <span class="n">1200</span> <span class="n">-t</span> <span class="n">600</span> <span class="n">file_part</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+<p>Concatenate with re-encoding:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">part1</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-i</span> <span class="n">part2</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-filter_complex</span> <span class="s2">"[0:v] [0:a] [1:v] [1:a] concat=n=2:v=1:a=1 [v] [a]"</span> <span class="n">-map</span> <span class="s2">"[v]"</span> <span class="n">-map</span> <span class="s2">"[a]"</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+
+<span class="c"># three parts, including audio</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">v1c</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-i</span> <span class="n">v2c</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-i</span> <span class="n">v3c</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-filter_complex</span> <span class="s2">"[0:v] [0:a] [1:v] [1:a] [2:v] [2:a] concat=n=3:v=1:a=1 [v] [a]"</span> <span class="n">-map</span> <span class="s2">"[v]"</span> <span class="n">-map</span> <span class="s2">"[a]"</span> <span class="n">-crf</span> <span class="n">15</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+</pre></div>
+</div>
+<p>Concatenate without re-encoding. <code class="docutils literal notranslate"><span class="pre">test.txt</span></code> holds one line per part, each reading
+<code class="docutils literal notranslate"><span class="pre">file</span> <span class="pre">'part1.mkv'</span></code>. Note that audio is lost unless both parts were re-encoded with ffmpeg first:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="o">-f</span> <span class="n">concat</span> <span class="n">-safe</span> <span class="n">0</span> <span class="n">-i</span> <span class="n">test</span><span class="p">.</span><span class="n">txt</span> <span class="n">-c</span> <span class="nb">copy </span><span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+<span class="n">ffmpeg</span> <span class="o">-f</span> <span class="n">concat</span> <span class="n">-safe</span> <span class="n">0</span> <span class="n">-i</span> <span class="n">test</span><span class="p">.</span><span class="n">txt</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+</pre></div>
+</div>
+<p>Concatenate three clips with cross-fades:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-y</span> <span class="n">-i</span> <span class="n">v1</span><span class="p">.</span><span class="n">avi</span> <span class="n">-i</span> <span class="n">v2</span><span class="p">.</span><span class="n">avi</span>  <span class="n">-i</span> <span class="n">v3</span><span class="p">.</span><span class="n">avi</span> <span class="o">-f</span> <span class="n">lavfi</span> <span class="n">-i</span> <span class="n">color</span><span class="p">=</span><span class="n">black</span><span class="p">:</span><span class="n">s</span><span class="p">=</span><span class="n">1920x1080</span> <span class="n">-filter_complex</span> <span class="s2">"[0:v]format=pix_fmts=yuva420p,fade=t=out:st=10:d=1:alpha=1,setpts=PTS-STARTPTS[v0]; [1:v]format=pix_fmts=yuva420p,fade=t=in:st=0:d=1:alpha=1,fade=t=out:st=10:d=1:alpha=1,setpts=PTS-STARTPTS+10/TB[v1];  [2:v]format=pix_fmts=yuva420p,fade=t=in:st=0:d=1:alpha=1,fade=t=out:st=10:d=1:alpha=1,setpts=PTS-STARTPTS+20/TB[v2];  [3:v]trim=duration=30[over];  [over][v0]overlay[over1];  [over1][v1]overlay[over2];  [over2][v2]overlay=format=yuv420[outv]"</span> <span class="n">-vcodec</span> <span class="n">libx264</span> <span class="n">-map</span> <span class="no">[outv]</span> <span class="n">merge</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+</section>
+<section id="text-overlays">
+<h2>Text overlays<a class="headerlink" href="#text-overlays" title="Link to this heading"></a></h2>
+<p>See the <a class="reference external" href="https://ffmpeg.org/ffmpeg-filters.html#drawtext-1">drawtext documentation</a>.</p>
+<p>Text entering from the right, starting at 4.5 seconds:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">avi</span> <span class="n">-vf</span> <span class="s2">"drawtext=text=string1:fontfile=foo.ttf:y=h-line_h-10:x=w-(t-4.5)*w/5.5:fontcolor=white:fontsize=40:shadowx=2:shadowy=2"</span> <span class="n">output</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+<p>Text moving up to a position and settling there, centred horizontally. Commas inside the
+expression must be escaped as <code class="docutils literal notranslate"><span class="pre">\,</span></code>:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-y</span> <span class="n">-i</span> <span class="n">v1b</span><span class="p">.</span><span class="n">avi</span> <span class="n">-vf</span> <span class="s2">"drawtext=text=Text to be written:fontfile=/windows/fonts/STENCIL.TTF:y=0*h-line_h+if(lt(t\,0.5)\,t*1200\,600+50.*sin((t-0.5)*20)*exp(-6*(t-0.5))):x=(w-text_w)/2:enable=lt(t\,7):fontcolor=gray:fontsize=100:shadowx=2:shadowy=2"</span> <span class="n">test</span><span class="p">.</span><span class="n">mkv</span>
+</pre></div>
+</div>
+</section>
+<section id="size-scale-and-crop">
+<h2>Size, scale and crop<a class="headerlink" href="#size-scale-and-crop" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">-crf</span> <span class="pre">10</span></code> is very high quality, <code class="docutils literal notranslate"><span class="pre">-crf</span> <span class="pre">40</span></code> very low:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span><span class="p">.</span><span class="n">exe</span> <span class="n">-i</span> <span class="n">source</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-vcodec</span> <span class="n">libx264</span> <span class="n">-crf</span> <span class="n">30</span> <span class="n">output</span><span class="p">.</span><span class="n">mp4</span>
+
+<span class="c"># scale to 720p</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">test</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-vf</span> <span class="n">scale</span><span class="p">=-</span><span class="n">1</span><span class="p">:</span><span class="n">720</span> <span class="n">-crf</span> <span class="n">35</span> <span class="n">test2</span><span class="p">.</span><span class="n">mp4</span>
+
+<span class="c"># crop to width:height:x:y</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">test</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-filter</span><span class="p">:</span><span class="n">v</span> <span class="s2">"crop=1445:1080:0:0"</span> <span class="n">test2</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+</section>
+<section id="audio">
+<h2>Audio<a class="headerlink" href="#audio" title="Link to this heading"></a></h2>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># remove</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-c</span> <span class="nb">copy </span><span class="n">-an</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span>
+
+<span class="c"># extract (for better quality use VLC)</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-q</span><span class="p">:</span><span class="n">a</span> <span class="n">0</span> <span class="n">-map</span> <span class="n">a</span> <span class="n">output</span><span class="p">.</span><span class="n">mp3</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">output</span><span class="p">.</span><span class="n">mkv</span> <span class="o">-f</span> <span class="n">mp3</span> <span class="n">-ab</span> <span class="n">192000</span> <span class="n">-vn</span> <span class="n">sound1</span><span class="p">.</span><span class="n">mp3</span>
+
+<span class="c"># mix two tracks; put the higher-quality mp3 first</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">sound2</span><span class="p">.</span><span class="n">mp3</span> <span class="n">-i</span> <span class="n">sound1</span><span class="p">.</span><span class="n">mp3</span> <span class="n">-filter_complex</span> <span class="n">amix</span><span class="p">=</span><span class="n">inputs</span><span class="p">=</span><span class="n">2</span><span class="p">:</span><span class="n">duration</span><span class="p">=</span><span class="n">longest</span> <span class="n">-ab</span> <span class="n">192000</span> <span class="n">soundmix</span><span class="p">.</span><span class="n">mp3</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">sound2</span><span class="p">.</span><span class="n">mp3</span> <span class="n">-i</span> <span class="n">sound1</span><span class="p">.</span><span class="n">mp3</span> <span class="n">-filter_complex</span> <span class="n">amix</span><span class="p">=</span><span class="n">inputs</span><span class="p">=</span><span class="n">2</span><span class="p">:</span><span class="n">duration</span><span class="p">=</span><span class="n">shortest</span> <span class="n">-ab</span> <span class="n">192000</span> <span class="n">soundmix</span><span class="p">.</span><span class="n">mp3</span>
+
+<span class="c"># replace the audio of a video</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">file</span><span class="p">.</span><span class="n">mkv</span> <span class="n">-i</span> <span class="n">soundmix</span><span class="p">.</span><span class="n">mp3</span> <span class="n">-map</span> <span class="n">0</span><span class="p">:</span><span class="n">v</span> <span class="n">-map</span> <span class="n">1</span><span class="p">:</span><span class="n">a</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="nb">copy </span><span class="n">-shortest</span> <span class="n">file</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+</section>
+<section id="compatibility">
+<h2>Compatibility<a class="headerlink" href="#compatibility" title="Link to this heading"></a></h2>
+<p>A video that PowerPoint refuses, or one produced with <code class="docutils literal notranslate"><span class="pre">reverse</span></code>, usually becomes usable again
+after a plain re-encode:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">input</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="n">libx264</span> <span class="n">-preset</span> <span class="n">slow</span>  <span class="n">-profile</span><span class="p">:</span><span class="n">v</span> <span class="n">high</span> <span class="n">-level</span><span class="p">:</span><span class="n">v</span> <span class="n">4</span><span class="p">.</span><span class="n">0</span> <span class="n">-pix_fmt</span> <span class="n">yuv420p</span> <span class="n">-crf</span> <span class="n">22</span> <span class="n">-codec</span><span class="p">:</span><span class="n">a</span> <span class="n">aac</span>  <span class="n">output</span><span class="p">.</span><span class="n">mp4</span>
+
+<span class="c"># maximum compatibility</span>
+<span class="n">ffmpeg</span> <span class="n">-i</span> <span class="n">file</span><span class="p">.</span><span class="n">mp4</span> <span class="n">-c</span><span class="p">:</span><span class="n">v</span> <span class="n">libx264</span> <span class="n">-crf</span> <span class="n">23</span> <span class="n">-profile</span><span class="p">:</span><span class="n">v</span> <span class="n">baseline</span> <span class="n">-level</span> <span class="n">3</span><span class="p">.</span><span class="n">0</span> <span class="n">-pix_fmt</span> <span class="n">yuv420p</span> <span class="n">-c</span><span class="p">:</span><span class="n">a</span> <span class="n">aac</span> <span class="n">-ac</span> <span class="n">2</span> <span class="n">-b</span><span class="p">:</span><span class="n">a</span> <span class="n">256k</span> <span class="n">-movflags</span> <span class="n">faststart</span> <span class="n">newFile</span><span class="p">.</span><span class="n">mp4</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="visualStudio2022.html" class="btn btn-neutral float-left" title="Visual Studio 2022 for Exudyn" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="matplotlibExamples.html" class="btn btn-neutral float-right" title="Matplotlib notes for Exudyn results" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

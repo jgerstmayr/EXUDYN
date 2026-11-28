@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Working with git in this repository &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Working with git in this repository &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Exudyn C++ architecture" href="ARCHITECTURE.html" />
-    <link rel="prev" title="Building Exudyn from source" href="BUILD.html" /> 
+    <link rel="next" title="Building Exudyn from source" href="BUILD.html" />
+    <link rel="prev" title="Getting started as a developer" href="GETTING_STARTED.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,45 +59,46 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Working with git in this repository</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#branches">Branches</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-everyday-loop">The everyday loop</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#commit-messages">Commit messages</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#branching-for-a-larger-change">Branching for a larger change</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#if-you-are-contributing-from-outside">If you are contributing from outside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#things-that-go-wrong-and-the-way-back">Things that go wrong, and the way back</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="GETTING_STARTED.html">Getting started as a developer</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Working with git in this repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#what-you-need-installed">What you need installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#get-the-code">Get the code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#create-the-environment">Create the environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#set-up-the-clone-once">Set up the clone, once</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#build-once">Build once</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#run-the-tests-once">Run the tests once</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GETTING_STARTED.html#where-to-go-next">Where to go next</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -106,6 +107,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -123,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -132,6 +134,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="GETTING_STARTED.html">Getting started as a developer</a></li>
       <li class="breadcrumb-item active">Working with git in this repository</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/docs/dev/GIT.md.txt" rel="nofollow"> View page source</a>
@@ -142,8 +145,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="working-with-git-in-this-repository">
-<span id="sec-dev-git"></span><h1>Working with git in this repository<a class="headerlink" href="#working-with-git-in-this-repository" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-dev-git">
+<span id="working-with-git-in-this-repository"></span><h1>Working with git in this repository<a class="headerlink" href="#sec-dev-git" title="Link to this heading"></a></h1>
 <p>What to type, in what order, and what a change has to look like before it is pushed. Written for
 the command line, because that is what a VS Code user has in front of them; every command has an
 equivalent in the editor’s git panel and in Visual Studio, and they do the same thing.</p>
@@ -175,9 +178,10 @@ github  →  git@github.com:jgerstmayr/EXUDYN.git    (master tracks github/maste
 </pre></div>
 </div>
 <p><strong>Work on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>.</strong> A bare <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">push</span></code> from it goes to <code class="docutils literal notranslate"><span class="pre">origin</span></code>, the internal server, which is the
-safe default and the normal thing to do. <strong>Nothing reaches GitHub before the 1.13 release</strong>
-(decision D16); <code class="docutils literal notranslate"><span class="pre">tools/hooks/pre-push</span></code> refuses it, but only where <code class="docutils literal notranslate"><span class="pre">core.hooksPath</span></code> is set — which
-is why that is step 4 of <a class="reference internal" href="GETTING_STARTED.html"><span class="std std-doc">GETTING_STARTED.md</span></a>.</p>
+safe default and the normal thing to do. GitHub receives <code class="docutils literal notranslate"><span class="pre">master</span></code> and the tags at a release, and a
+<code class="docutils literal notranslate"><span class="pre">release/*</span></code> branch for its rehearsal (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>); <code class="docutils literal notranslate"><span class="pre">tools/hooks/pre-push</span></code> refuses
+anything else, but only where <code class="docutils literal notranslate"><span class="pre">core.hooksPath</span></code> is set — which is why that is step 4 of
+<a class="reference internal" href="GETTING_STARTED.html"><span class="std std-doc">GETTING_STARTED.md</span></a>.</p>
 </section>
 <section id="the-everyday-loop">
 <h2>The everyday loop<a class="headerlink" href="#the-everyday-loop" title="Link to this heading"></a></h2>
@@ -297,7 +301,7 @@ that edits it creates a conflict for everybody.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">stash</span></code>, do the urgent thing, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">stash</span> <span class="pre">pop</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>a push is refused by the hook</p></td>
-<td><p>read the message; it is refusing a push of the working branch to the public remote, which is the rule of decision D16</p></td>
+<td><p>read the message; it is refusing a push of the working branch to the public remote: only <code class="docutils literal notranslate"><span class="pre">master</span></code>, <code class="docutils literal notranslate"><span class="pre">release/*</span></code> and tags go there</p></td>
 </tr>
 </tbody>
 </table>
@@ -311,8 +315,8 @@ through <code class="docutils literal notranslate"><span class="pre">git</span> 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="BUILD.html" class="btn btn-neutral float-left" title="Building Exudyn from source" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ARCHITECTURE.html" class="btn btn-neutral float-right" title="Exudyn C++ architecture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="GETTING_STARTED.html" class="btn btn-neutral float-left" title="Getting started as a developer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="BUILD.html" class="btn btn-neutral float-right" title="Building Exudyn from source" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

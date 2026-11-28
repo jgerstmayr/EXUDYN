@@ -1,0 +1,503 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The C++ solvers &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The helical joint" href="helicalJoint.html" />
+    <link rel="prev" title="The scopes of the render window" href="scope.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The C++ solvers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/solvers.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-c-solvers">
+<h1>The C++ solvers<a class="headerlink" href="#the-c-solvers" title="Link to this heading"></a></h1>
+<p>How the solvers of the C++ core are built: the files, the classes, the step loop, Newton, the step size control, the
+output and the solution in memory, the Python layer, the implicit Runge-Kutta solvers and the Python solvers on the
+symbolic system. What the solvers compute and how they are used is in
+the user manual, <a class="reference internal" href="../../manual/solver.html#sec-solvers"><span class="std std-ref">Solvers and system equations</span></a>.</p>
+<section id="files">
+<span id="1-files"></span><h2>1. Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverBase.h/.cpp</span></code></p></td>
+<td><p>the base of all solvers: initialization, the step loop, the discontinuous iteration, Newton, post-Newton, restart, solution and sensor files, verbose output</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverImplicitSecondOrder.h/.cpp</span></code></p></td>
+<td><p>generalized-alpha, Newmark, TrapezoidalIndex2 (index 2 via Newmark), Lie group nodes; the user-function variant</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverImplicitRungeKutta.h/.cpp</span></code></p></td>
+<td><p>TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5: the tableaus, the stage Newton, the error estimate (section 7)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/StepSizeController.h</span></code></p></td>
+<td><p>the step size controller of all adaptive solvers (section 4)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverExplicit.h/.cpp</span></code></p></td>
+<td><p>the explicit Runge-Kutta methods (Butcher tableaus up to DOPRI5), VelocityVerlet, the eliminated coordinates, Lie group integration, the error-controlled step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverStatic.h/.cpp</span></code></p></td>
+<td><p>the static solver: load steps in the same loop</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolver.h/.cpp</span></code></p></td>
+<td><p>timer and verbose macros, shared helpers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/MainSolverBase.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">MainSolver.cpp</span></code></p></td>
+<td><p>the Python-facing classes: each function of the C solver as a function of <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Autogenerated/CSolverStructures.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CSolverTimer</span></code>, <code class="docutils literal notranslate"><span class="pre">SolverLocalData</span></code>, <code class="docutils literal notranslate"><span class="pre">SolverIterationData</span></code>, <code class="docutils literal notranslate"><span class="pre">SolverConvergenceData</span></code>, <code class="docutils literal notranslate"><span class="pre">SolverOutputData</span></code>, <code class="docutils literal notranslate"><span class="pre">SolverFileData</span></code> (from <code class="docutils literal notranslate"><span class="pre">definitions/structureDefsSolvers.py</span></code>, which also defines the bindings of <code class="docutils literal notranslate"><span class="pre">MainSolverStatic</span></code>, <code class="docutils literal notranslate"><span class="pre">MainSolverImplicitSecondOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">MainSolverExplicit</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/SolutionStorage.h</span></code></p></td>
+<td><p>the solution kept in memory, <code class="docutils literal notranslate"><span class="pre">solution.storeInternal</span></code> (section 5)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/solver.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SolveStatic</span></code>, <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code>: create the Main solver for the solver type, run <code class="docutils literal notranslate"><span class="pre">SolveSystem</span></code>, report failures</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/symbolics/solvers.py</span></code>, <code class="docutils literal notranslate"><span class="pre">advancedSolvers.py</span></code></p></td>
+<td><p>the Python solvers on a <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code> (section 8)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The system side that the solvers call is <code class="docutils literal notranslate"><span class="pre">CSystem</span></code> (<code class="docutils literal notranslate"><span class="pre">src/Main/CSystem.h</span></code>): <code class="docutils literal notranslate"><span class="pre">ComputeSystemODE2RHS</span></code>, the ODE1 right-hand
+side, the algebraic equations, <code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code> (numerical or analytical per item), <code class="docutils literal notranslate"><span class="pre">NumericalJacobianAE</span></code>, the mass
+matrix, the post-Newton functions of the items (<code class="docutils literal notranslate"><span class="pre">listDiscontinuousIteration</span></code>).</p>
+</section>
+<section id="the-classes">
+<span id="2-the-classes"></span><h2>2. The classes<a class="headerlink" href="#the-classes" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>CSolverBase                                  data, it, conv, output, file, timer, newton, discontinuous, restart
+ ├─ CSolverStatic                            load factor as time; Newton on the static residual
+ ├─ CSolverImplicitSecondOrderTimeInt        generalized-alpha / Newmark / TrapezoidalIndex2
+ │   │   has CSolverImplicitRungeKutta       the implicit Runge-Kutta solvers, run in place of Newton (section 7)
+ │   └─ CSolverImplicitSecondOrderTimeIntUserFunction   each virtual function replaceable by a Python function
+ └─ CSolverExplicitTimeInt                   RK tableaus, VelocityVerlet; Newton() is the explicit step
+MainSolverBase  →  MainSolverStatic, MainSolverImplicitSecondOrder, MainSolverExplicit   (Python classes)
+</pre></div>
+</div>
+<p>The data of a solver are the generated structures, public members of <code class="docutils literal notranslate"><span class="pre">CSolverBase</span></code>: <code class="docutils literal notranslate"><span class="pre">data</span></code> (<code class="docutils literal notranslate"><span class="pre">SolverLocalData</span></code>: sizes,
+the system residual and Jacobian - dense or sparse <code class="docutils literal notranslate"><span class="pre">GeneralMatrix</span></code> -, the mass matrix, temporary vectors per thread,
+<code class="docutils literal notranslate"><span class="pre">aAlgorithmic</span></code> of generalized-alpha), <code class="docutils literal notranslate"><span class="pre">it</span></code> (<code class="docutils literal notranslate"><span class="pre">SolverIterationData</span></code>: times, step sizes, counters, automatic step size
+flags), <code class="docutils literal notranslate"><span class="pre">conv</span></code> (convergence flags and errors), <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">timer</span></code>. The state is not the solver’s: it is
+<code class="docutils literal notranslate"><span class="pre">CSystemData::cData</span></code>, with <code class="docutils literal notranslate"><span class="pre">currentState</span></code>, <code class="docutils literal notranslate"><span class="pre">startOfStepState</span></code>, <code class="docutils literal notranslate"><span class="pre">initialState</span></code> and <code class="docutils literal notranslate"><span class="pre">visualizationState</span></code>
+(<code class="docutils literal notranslate"><span class="pre">CSystemState</span></code>: ODE2 coordinates and their two derivatives, ODE1 coordinates and velocities, AE and data
+coordinates, time). A solver writes the current state, and the step loop copies it to the start of the step.</p>
+</section>
+<section id="the-step-loop-csolverbase-solvesteps">
+<span id="3-the-step-loop-csolverbasesolvesteps"></span><h2>3. The step loop (CSolverBase::SolveSteps)<a class="headerlink" href="#the-step-loop-csolverbase-solvesteps" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">SolveSystem</span><span class="p">:</span> <span class="nf">InitializeSolver</span> <span class="p">(</span><span class="n">pre</span><span class="o">-</span><span class="n">checks</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">output</span> <span class="n">files</span><span class="p">,</span> <span class="n">initial</span> <span class="n">conditions</span><span class="p">:</span> <span class="n">initial</span> <span class="n">accelerations</span><span class="p">)</span>
+             <span class="n">SolveSteps</span><span class="p">;</span> <span class="nf">FinalizeSolver</span>
+<span class="n">SolveSteps</span><span class="p">:</span>  <span class="n">FinishStep</span> <span class="k">for</span> <span class="n">the</span> <span class="n">initial</span> <span class="n">state</span> <span class="p">(</span><span class="ow">or</span> <span class="n">the</span> <span class="n">restart</span> <span class="n">state</span><span class="p">)</span>
+             <span class="k">while</span> <span class="ow">not</span> <span class="n">end</span> <span class="n">time</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stopped</span><span class="p">:</span>
+                 <span class="n">startOfStepState</span> <span class="o">=</span> <span class="n">currentState</span>
+                 <span class="n">repeat</span> <span class="n">until</span> <span class="n">the</span> <span class="nf">step</span> <span class="ow">is</span> <span class="n">accomplished</span> <span class="ow">or</span> <span class="n">the</span> <span class="nf">step</span> <span class="n">reduction</span> <span class="n">failed</span><span class="p">:</span>
+                     <span class="n">InitializeStep</span>              <span class="n">pre</span><span class="o">-</span><span class="nf">step</span> <span class="n">user</span> <span class="n">function</span><span class="p">,</span> <span class="n">UpdateCurrentTime</span> <span class="p">(</span><span class="n">t</span> <span class="o">+=</span> <span class="n">h</span><span class="p">)</span>
+                     <span class="n">DiscontinuousIteration</span>      <span class="n">loop</span><span class="p">:</span> <span class="n">Newton</span><span class="p">;</span> <span class="n">FinalizeNewton</span><span class="p">;</span> <span class="nf">PostNewton</span> <span class="p">(</span><span class="n">data</span> <span class="n">coordinates</span><span class="p">)</span>
+                                                 <span class="o">-</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="p">:</span> <span class="n">back</span> <span class="n">to</span> <span class="n">the</span> <span class="n">start</span> <span class="n">state</span><span class="p">,</span> <span class="n">again</span> <span class="p">(</span><span class="ow">or</span> <span class="n">false</span>
+                                                   <span class="k">with</span> <span class="n">a</span> <span class="n">recommended</span> <span class="n">smaller</span> <span class="nf">step</span><span class="p">)</span>
+                     <span class="n">failed</span><span class="p">:</span> <span class="n">currentState</span> <span class="o">=</span> <span class="n">startOfStepState</span><span class="p">;</span> <span class="n">ReduceStepSize</span> <span class="p">(</span><span class="n">adaptiveStep</span><span class="p">,</span> <span class="n">automaticStepSize</span><span class="p">)</span>
+                     <span class="n">done</span><span class="p">:</span> <span class="n">FinishStep</span> <span class="p">(</span><span class="n">post</span><span class="o">-</span><span class="nf">step</span> <span class="n">user</span> <span class="n">function</span><span class="p">,</span> <span class="n">solution</span> <span class="ow">and</span> <span class="n">sensor</span> <span class="n">files</span> <span class="n">at</span> <span class="n">the</span> <span class="n">write</span> <span class="n">periods</span><span class="p">,</span>
+                           <span class="n">visualization</span> <span class="n">state</span><span class="p">,</span> <span class="n">verbose</span> <span class="n">output</span><span class="p">,</span> <span class="n">real</span><span class="o">-</span><span class="n">time</span><span class="p">);</span> <span class="n">after</span> <span class="n">adaptiveStepRecoverySteps</span> <span class="n">good</span>
+                           <span class="n">steps</span> <span class="n">IncreaseStepSize</span>
+                 <span class="n">restart</span> <span class="n">file</span> <span class="n">at</span> <span class="n">its</span> <span class="n">write</span> <span class="n">period</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>One step is one Newton solve</strong> for the implicit solver: <code class="docutils literal notranslate"><span class="pre">Newton()</span></code> in the base class iterates
+<code class="docutils literal notranslate"><span class="pre">ComputeNewtonResidual</span></code> / <code class="docutils literal notranslate"><span class="pre">ComputeNewtonJacobian</span></code> / <code class="docutils literal notranslate"><span class="pre">ComputeNewtonUpdate</span></code> (virtual), with the modified Newton
+method (Jacobian kept over steps), the factorization of the linear solver, the divergence checks and the
+Jacobian update rules; the unknowns are the system coordinates <code class="docutils literal notranslate"><span class="pre">nSys</span> <span class="pre">=</span> <span class="pre">nODE2</span> <span class="pre">+</span> <span class="pre">nODE1</span> <span class="pre">+</span> <span class="pre">nAE</span></code> - for
+generalized-alpha the accelerations (ODE2), the ODE1 coordinates and the multipliers. The implicit Runge-Kutta
+solvers have more unknowns per step (stages, mu of GGL) and keep their own (section 7).</p></li>
+<li><p><strong>The explicit solver overrides <code class="docutils literal notranslate"><span class="pre">Newton()</span></code></strong> with the whole explicit step (the stages, the final combination, the
+error estimate); the base class loop, the discontinuous iteration and the output are shared.</p></li>
+<li><p><strong>The static solver</strong> uses the same loop with the load factor as time.</p></li>
+</ul>
+</section>
+<section id="step-size-control">
+<span id="4-step-size-control"></span><h2>4. Step size control<a class="headerlink" href="#step-size-control" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Implicit (generalized-alpha)</strong>: no error estimate. <code class="docutils literal notranslate"><span class="pre">adaptiveStep</span></code>: the step is reduced when Newton fails or the
+post-Newton step recommends a smaller step (<code class="docutils literal notranslate"><span class="pre">it.recommendedStepSize</span></code>, <code class="docutils literal notranslate"><span class="pre">adaptiveStepDecrease</span></code>), and increased after
+<code class="docutils literal notranslate"><span class="pre">adaptiveStepRecoverySteps</span></code> steps with few iterations (<code class="docutils literal notranslate"><span class="pre">adaptiveStepIncrease</span></code>); <code class="docutils literal notranslate"><span class="pre">ReduceStepSize</span></code> and
+<code class="docutils literal notranslate"><span class="pre">IncreaseStepSize</span></code> of the solver class.</p></li>
+<li><p><strong>Explicit</strong>: <code class="docutils literal notranslate"><span class="pre">automaticStepSize</span></code> for the tableaus with an embedded method (ODE23, DOPRI5): inside <code class="docutils literal notranslate"><span class="pre">Newton()</span></code> the
+error of the embedded solution in the RMS norm with <code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code> and <code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code> (positions,
+velocities, ODE1), scaled by the absolute values; the step size by <code class="docutils literal notranslate"><span class="pre">StepSizeController</span></code> (below); a rejected step
+repeated at once, an accepted one gives the next step size (#2109, #3245).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">StepSizeController</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">src/Solver/StepSizeController.h</span></code>) is the one step size rule of the adaptive solvers
+(ODE23, DOPRI5, TrapezoidalGGL, the implicit Runge-Kutta solvers): <code class="docutils literal notranslate"><span class="pre">Control</span></code> is the PI controller of Gustafsson with
+<code class="docutils literal notranslate"><span class="pre">stepSizeSafety</span></code>, <code class="docutils literal notranslate"><span class="pre">stepSizeMaxIncrease</span></code>, <code class="docutils literal notranslate"><span class="pre">minimumStepSize</span></code> and no growth after a rejection; <code class="docutils literal notranslate"><span class="pre">ReducedStepSize</span></code> is the
+step after a failed post-Newton step or Newton iteration - the recommended step size, at most 0.75 h, else
+<code class="docutils literal notranslate"><span class="pre">adaptiveStepDecrease</span></code> - also without growth afterwards (#3394); generalized-alpha uses <code class="docutils literal notranslate"><span class="pre">ReducedStepSize</span></code> as well.
+The Python solvers have the same rule in <code class="docutils literal notranslate"><span class="pre">_ErrorStepSize</span></code>.</p></li>
+</ul>
+</section>
+<section id="output-and-restart">
+<span id="5-output-and-restart"></span><h2>5. Output and restart<a class="headerlink" href="#output-and-restart" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FinishStep</span></code> writes the solution file (<code class="docutils literal notranslate"><span class="pre">WriteCoordinatesToFile</span></code>, text or binary) and the sensors
+(<code class="docutils literal notranslate"><span class="pre">WriteSensorsToFile</span></code>, files and internal storage under the lock of each sensor) at the multiples of the write
+periods: <code class="docutils literal notranslate"><span class="pre">WriteOutputWithinStep</span></code> sets the state interpolated between <code class="docutils literal notranslate"><span class="pre">startOfStepState</span></code> and the end of the step
+(<code class="docutils literal notranslate"><span class="pre">SetStateWithinStep</span></code>) for each multiple within the step, calls the writers and restores the end (#3286; Python
+#3241); the quintic Hermite polynomial, and the rotations of Lie group nodes in their Lie algebra (#3389). The visualization state is copied for the renderer; the pre- and post-step user functions
+are called in <code class="docutils literal notranslate"><span class="pre">InitializeStep</span></code> / <code class="docutils literal notranslate"><span class="pre">FinishStep</span></code>.</p></li>
+<li><p>The restart file (#2850): the state, the step index and step size, written at its period after a finished step;
+read and applied at the start of <code class="docutils literal notranslate"><span class="pre">SolveSteps</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SolverOutputData</span></code> / the solver file: verbose output and statistics; the timer per phase (<code class="docutils literal notranslate"><span class="pre">CSolverTimer</span></code>).</p></li>
+<li><p><strong>The solution in memory</strong> (<code class="docutils literal notranslate"><span class="pre">solution.storeInternal</span></code>, #3710): <code class="docutils literal notranslate"><span class="pre">WriteCoordinatesToFile</span></code> builds the row of an output
+time once - the time and the exported vectors [ODE2, ODE2_t, ODE2_tt, ODE1, ODE1_t, AE, data] of
+<code class="docutils literal notranslate"><span class="pre">solution.file.export</span></code>, a <code class="docutils literal notranslate"><span class="pre">SolutionStorage::RowVectors</span></code> of pointers, nullptr where not exported, the time derivatives
+never for the static solver - and writes it to the file (<code class="docutils literal notranslate"><span class="pre">solution.file.write</span></code>) and/or appends it to
+the <code class="docutils literal notranslate"><span class="pre">SolutionStorage</span></code> of <code class="docutils literal notranslate"><span class="pre">CSystemData</span></code>, which lives as long as the system; the static solver stores its load steps.</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">SolutionStorage</span></code> keeps all rows in one <code class="docutils literal notranslate"><span class="pre">std::vector&lt;Real&gt;</span></code>, with the start and the 7 sizes of each row, so that a
+row of other sizes (data coordinates that grow) is stored as it is; <code class="docutils literal notranslate"><span class="pre">RowsHaveEqualSizes()</span></code> tells the reader.</p></li>
+<li><p>The size limit <code class="docutils literal notranslate"><span class="pre">solution.internalSizeLimit</span></code> in MB (0: none) is checked on the values held, not on the capacity of
+the vector: the row that would exceed it is not stored, <code class="docutils literal notranslate"><span class="pre">SizeLimitReached()</span></code> is set, the rows stored are kept - the
+beginning of the run, which a view usually needs - and <code class="docutils literal notranslate"><span class="pre">PyWarning(&quot;solver.solutionSizeLimit&quot;,</span> <span class="pre">...)</span></code> is given once.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">InitializeSolver</span></code> clears the storage unless <code class="docutils literal notranslate"><span class="pre">solution.file.append</span></code>; a restart drops the rows from its next output
+time on (<code class="docutils literal notranslate"><span class="pre">RemoveRowsFrom</span></code>).</p></li>
+<li><p>Written by the solver in the main thread and read after the run, so without a lock; the sensors’ <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code>
+has a lock, as the renderer reads it during a run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.GetSolutionData(source)</span></code> (<code class="docutils literal notranslate"><span class="pre">MainSystem::PyGetSolutionData</span></code>) returns the dict of <code class="docutils literal notranslate"><span class="pre">LoadSolutionFile</span></code> plus
+<code class="docutils literal notranslate"><span class="pre">'source'</span></code>: the rows as a matrix, or with rows of different sizes a list of rows and a list of their sizes; with
+<code class="docutils literal notranslate"><span class="pre">'auto'</span></code> the rows unless they stopped at the limit, then the solution file of <code class="docutils literal notranslate"><span class="pre">mbs.sys['simulationSettings']</span></code>
+(read by <code class="docutils literal notranslate"><span class="pre">basicUtilities._LoadSolutionFileOfSettings</span></code>), then the rows up to the limit with the warning
+<code class="docutils literal notranslate"><span class="pre">system.solutionSizeLimit</span></code>. <code class="docutils literal notranslate"><span class="pre">SolutionViewer</span></code> without a solution calls it, so a model run with <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code> is
+viewed without a file; <code class="docutils literal notranslate"><span class="pre">mbs.ResetSolutionData()</span></code> frees the memory.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="the-python-layer">
+<span id="6-the-python-layer"></span><h2>6. The Python layer<a class="headerlink" href="#the-python-layer" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MainSolverBase</span></code> exposes the C solver’s phases to Python (<code class="docutils literal notranslate"><span class="pre">InitializeSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">SolveSteps</span></code>, <code class="docutils literal notranslate"><span class="pre">Newton</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputeNewtonResidual</span></code>, … with a <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code>), and its data structures (<code class="docutils literal notranslate"><span class="pre">it</span></code>, <code class="docutils literal notranslate"><span class="pre">conv</span></code>, <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">newton</span></code>,
+<code class="docutils literal notranslate"><span class="pre">timer</span></code>) as properties; the bindings are generated from <code class="docutils literal notranslate"><span class="pre">structureDefsSolvers.py</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CSolverImplicitSecondOrderTimeIntUserFunction</span></code>: every virtual phase can be replaced by a Python function - used to
+write a solver in Python on the C++ loop (e.g. examples with a user Newton).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.solver.SolveDynamic</span></code> selects <code class="docutils literal notranslate"><span class="pre">MainSolverImplicitSecondOrder</span></code> or <code class="docutils literal notranslate"><span class="pre">MainSolverExplicit</span></code> by the solver type.</p></li>
+<li><p>The Python solvers of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.solvers</span></code> and <code class="docutils literal notranslate"><span class="pre">.advancedSolvers</span></code> do not use the C++ loop: they have their own
+loop (<code class="docutils literal notranslate"><span class="pre">_StepSize</span></code>, <code class="docutils literal notranslate"><span class="pre">_ErrorStepSize</span></code>, <code class="docutils literal notranslate"><span class="pre">_Output</span></code>, <code class="docutils literal notranslate"><span class="pre">_PostNewton</span></code>), the same settings, and write through mbs
+(<code class="docutils literal notranslate"><span class="pre">WriteCoordinatesToFile</span></code>, <code class="docutils literal notranslate"><span class="pre">WriteSensorsToFile</span></code> of the Main solvers, #3241).</p></li>
+</ul>
+</section>
+<section id="the-implicit-runge-kutta-solvers">
+<span id="7-the-implicit-runge-kutta-solvers"></span><h2>7. The implicit Runge-Kutta solvers<a class="headerlink" href="#the-implicit-runge-kutta-solvers" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>One algorithm, the method as data.</strong> TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3 and Radau5 are a stiffly
+accurate implicit Runge-Kutta method given by its tableau and the place of its constraints:
+<code class="docutils literal notranslate"><span class="pre">ImplicitRungeKuttaMethod</span> <span class="pre">{name,</span> <span class="pre">s,</span> <span class="pre">A,</span> <span class="pre">c,</span> <span class="pre">ggl,</span> <span class="pre">order}</span></code>, one table in <code class="docutils literal notranslate"><span class="pre">CSolverImplicitRungeKutta.cpp</span></code>. A further
+method is a table entry. The Python versions are <code class="docutils literal notranslate"><span class="pre">SolveTrapezoidalGGL</span></code> and <code class="docutils literal notranslate"><span class="pre">SolveImplicitRungeKutta</span></code> of
+<code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.advancedSolvers</span></code>.</p></li>
+<li><p><strong>A component, not a subclass</strong>: <code class="docutils literal notranslate"><span class="pre">CSolverImplicitRungeKutta</span></code> is a member of <code class="docutils literal notranslate"><span class="pre">CSolverImplicitSecondOrderTimeInt</span></code>,
+whose <code class="docutils literal notranslate"><span class="pre">Newton()</span></code> runs its <code class="docutils literal notranslate"><span class="pre">Step()</span></code> when <code class="docutils literal notranslate"><span class="pre">timeIntegration.solverType</span></code> is one of the five. So the step loop, the
+initial accelerations, the discontinuous iteration (the data coordinates by the post-Newton step after the stages
+converged), the output, the restart, <code class="docutils literal notranslate"><span class="pre">MainSolverImplicitSecondOrder</span></code> and the implicit branch of <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code> are
+those of generalized-alpha.</p></li>
+<li><p><strong>Unknowns</strong> per implicit stage: the accelerations (nODE2) and the ODE1 velocities (nODE1); with GGL the multipliers
+z and mu per implicit stage, with ‘end’ a multiplier per implicit stage and the two constraint levels at the end of
+the step. They are not <code class="docutils literal notranslate"><span class="pre">nSys</span></code>, so the class keeps its own vectors and its own <code class="docutils literal notranslate"><span class="pre">GeneralMatrix</span></code>, dense or sparse by
+<code class="docutils literal notranslate"><span class="pre">linearSolverType</span></code>.</p></li>
+<li><p><strong>Residual</strong>: the stage states from the unknowns and the start of the step, then per implicit stage the residual of
+<code class="docutils literal notranslate"><span class="pre">CSystem</span></code> (the same calls as generalized-alpha) and the constraint rows; the time derivative of a constraint
+numerically.</p></li>
+<li><p><strong>Jacobian</strong>: the system Jacobians (by q, by v, the mass matrix) at the last stage of the current iterate, placed
+into the stage matrix by the coefficients of A and A^2 as sparse triplets; the term (C_q v)_q is left out. mu is h^2
+times its unknown; the rows are scaled to entries of order 1 (ODE2 and ODE1 equations 1, constraints 1/h^2, velocity
+constraints 1/h); convergence by the norm of the unscaled residual, as generalized-alpha. No allocations per step:
+the work arrays of the stage Jacobian are kept (#3287).</p></li>
+<li><p><strong>Special rows</strong>: velocity-level constraints (<code class="docutils literal notranslate"><span class="pre">UsesVelocityLevel</span></code>) and constraints whose equation is their
+multiplier (inactive ones) have their equation at each implicit stage with mu = 0 (GGL), or at the last two stages
+(‘end’).</p></li>
+<li><p><strong>Lie group nodes</strong>: the rotation of a stage is the composition of the start of the step with the increment of the
+stage, and the stage Jacobian has the tangent operator of the last stage, as generalized-alpha (#3288, #3290).</p></li>
+<li><p><strong>Error estimate</strong>, <code class="docutils literal notranslate"><span class="pre">timeIntegration.errorEstimate</span></code>: <code class="docutils literal notranslate"><span class="pre">oneStep</span></code> - the difference to the trapezoidal rule of the first
+and the last stage, for TrapezoidalGGL h^2/12 (a1 - a0) and the velocities by the mean accelerations; <code class="docutils literal notranslate"><span class="pre">twoSteps</span></code> -
+the quadrature of the method against the polynomial through the stage velocities of the previous and this step,
+which keeps the stages of the last accepted step, the first step by <code class="docutils literal notranslate"><span class="pre">oneStep</span></code>. Both in the error norm of the
+explicit solvers; the step size by <code class="docutils literal notranslate"><span class="pre">StepSizeController</span></code> (section 4).</p></li>
+<li><p><strong>Output within the step</strong>: the quintic Hermite polynomial of the base class; the ODE1 coordinates by the collocation
+polynomial of the stages (#3379).</p></li>
+<li><p><strong>Verbose output</strong>: level 3 prints the residual per block, level 4 checks the stage Jacobian against finite
+differences.</p></li>
+<li><p>The measured orders and times are in the user manual, <a class="reference internal" href="../../manual/solver.html#sec-solvers"><span class="std std-ref">Solvers and system equations</span></a>, and in <code class="docutils literal notranslate"><span class="pre">python/testing/solverStudy.py</span></code> on
+<code class="docutils literal notranslate"><span class="pre">python/TestModels/modelLibrary.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="the-python-solvers-on-the-symbolic-system">
+<span id="8-the-python-solvers-on-the-symbolic-system"></span><h2>8. The Python solvers on the symbolic system<a class="headerlink" href="#the-python-solvers-on-the-symbolic-system" title="Link to this heading"></a></h2>
+<p>The solvers of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.solvers</span></code> and <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.advancedSolvers</span></code> work on a <code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code> - a
+<code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>, a <code class="docutils literal notranslate"><span class="pre">CompiledSystem</span></code> or a <code class="docutils literal notranslate"><span class="pre">NumpySystem</span></code> (<a class="reference internal" href="symbolicSystem.html"><span class="doc">The symbolic system: how it works inside</span></a>, section 5) - with their own step loop
+and the settings of <code class="docutils literal notranslate"><span class="pre">SimulationSettings</span></code>. They are the reference and the testbed of the C++ solvers: the methods of
+section 7 were measured here first.</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SolveExplicit</span></code></strong> eliminates the ODE2 coordinates fixed by algebraic equations that are linear in one coordinate,
+as the C++ explicit solver eliminates <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code>s to the ground, and refuses other algebraic equations
+(#3238). Nodes with Euler parameters are integrated without their constraint and projected after each step,
+<span class="math notranslate nohighlight">\(\mathbf{p} \leftarrow \mathbf{p}/|\mathbf{p}|\)</span> and
+<span class="math notranslate nohighlight">\(\dot{\mathbf{p}} \leftarrow \dot{\mathbf{p}} - (\mathbf{p}\tp\dot{\mathbf{p}})\mathbf{p}\)</span> (<code class="docutils literal notranslate"><span class="pre">_ProjectEulerParameters</span></code>),
+so that momentum and energy drift by the order of the error of the method.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SolveTrapezoidalGGL</span></code></strong> (#3242, #3243): Newton for <span class="math notranslate nohighlight">\(\ddot\qv_1\)</span>, the ODE1 velocities, <span class="math notranslate nohighlight">\(\zv_1\)</span> and <span class="math notranslate nohighlight">\(\boldsymbol{\mu}\)</span>,
+the ODE2 rows scaled by <span class="math notranslate nohighlight">\(h^2/4\)</span> and the algebraic columns by its inverse; of the second derivatives of the
+constraints only <span class="math notranslate nohighlight">\((\Cm_q\dot\qv)_q\)</span> in the Jacobian.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SolveImplicitRungeKutta</span></code></strong> with <code class="docutils literal notranslate"><span class="pre">implicitRungeKuttaMethods</span></code>: <code class="docutils literal notranslate"><span class="pre">'LobattoIIIA4'</span></code>, <code class="docutils literal notranslate"><span class="pre">'LobattoIIIC4GGL'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Radau3'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'Radau5'</span></code>, the names of the C++ solvers, each a tableau and the place of its constraints, <code class="docutils literal notranslate"><span class="pre">'end'</span></code> or <code class="docutils literal notranslate"><span class="pre">'GGL'</span></code>; one stage
+solver <code class="docutils literal notranslate"><span class="pre">_SolveRungeKutta</span></code> for all. A stage with a first row of zeros is the start of the step (Lobatto IIIA); with
+<code class="docutils literal notranslate"><span class="pre">'end'</span></code> a multiplier per stage after the start and the two constraint levels at the end of the step, the multiplier
+of a stage at the start that of the end of the previous step; Radau5 has the velocity constraint also at its middle
+stage (#3318).</p></li>
+<li><p><strong>The error estimate of two steps</strong> (<code class="docutils literal notranslate"><span class="pre">_QuadratureError</span></code>, #3250): the weights of the integral over the step of the
+polynomial through the stage values of the previous and of this step, from its Vandermonde system, so that unequal
+steps and the Radau methods need no case of their own; the accelerations of a constrained system are of order 2 at
+the stages, so only the positions enter the error norm there. The step size by <code class="docutils literal notranslate"><span class="pre">_ErrorStepSize</span></code>, the rule of
+<code class="docutils literal notranslate"><span class="pre">StepSizeController</span></code>.</p></li>
+<li><p>The output at the exact write times, the state interpolated within the step and written through the Main solvers
+(#3241).</p></li>
+</ul>
+<p><strong>Where the constraints act, measured</strong> (pendulum and slider crank; the global orders of <span class="math notranslate nohighlight">\(\qv\)</span> / <span class="math notranslate nohighlight">\(\dot\qv\)</span> /
+<span class="math notranslate nohighlight">\(\ddot\qv\)</span> and <span class="math notranslate nohighlight">\(\zv\)</span>; the velocity constraint after 100 steps on 1 s):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>constraints</p></th>
+<th class="head"><p>method</p></th>
+<th class="head"><p>orders</p></th>
+<th class="head"><p>velocity constraint</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>both levels at the end of the step</p></td>
+<td><p>Lobatto IIIA, IIIC; Radau IIA</p></td>
+<td><p>4/4/2; 3/3/2</p></td>
+<td><p>1e-15</p></td>
+</tr>
+<tr class="row-odd"><td><p>position only at the end, one multiplier per step</p></td>
+<td><p>Lobatto IIIA, IIIC</p></td>
+<td><p>4/2/1-2</p></td>
+<td><p>drifts, O(h^2)</p></td>
+</tr>
+<tr class="row-even"><td><p>GGL at each implicit stage</p></td>
+<td><p>Lobatto IIIC; Radau IIA</p></td>
+<td><p>4/4/2; 3/3/2</p></td>
+<td><p>1e-15</p></td>
+</tr>
+<tr class="row-odd"><td><p>position at each implicit stage only (index 3)</p></td>
+<td><p>Lobatto IIIC; Radau IIA; IIIA</p></td>
+<td><p>4/2/1; 3/2/1; IIIA does not converge</p></td>
+<td><p>4e-4, 6e-4</p></td>
+</tr>
+<tr class="row-even"><td><p>the same, velocities projected after each step</p></td>
+<td><p>IIIC, Radau IIA, IIIA</p></td>
+<td><p>the order of q for v, 1 for z</p></td>
+<td><p>1e-17</p></td>
+</tr>
+</tbody>
+</table>
+<p>So the methods impose both levels at the end (<code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau5</span></code>) or at each stage (GGL): the position
+constraints at the stages alone lose orders of the velocities and multipliers, as the theory of Hairer, Lubich and
+Roche says, and Lobatto IIIA, whose first stage is the end of the previous step, does not damp the errors of its
+algebraic components. The velocity constraint <span class="math notranslate nohighlight">\(\Cm_q\dot\qv + \gv_t\)</span> needs only the Jacobian <span class="math notranslate nohighlight">\(\Cm_q\)</span> of the reaction
+forces and <span class="math notranslate nohighlight">\(\gv_t\)</span>; leaving the term <span class="math notranslate nohighlight">\((\Cm_q\dot\qv)_q\)</span> out of its Jacobian keeps the orders and costs 3 to 27 % more
+Newton iterations. No estimate of the order of a 3-stage Lobatto method comes from the stages of one step: the only
+combination of three stage values that vanishes for every quadratic is zero, so the trapezoidal solutions of the stages
+(<code class="docutils literal notranslate"><span class="pre">'oneStep'</span></code>) estimate the trapezoidal error, of order 3; hence the estimate of two steps, which takes 4 to 23 times
+fewer steps at the same tolerance.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="scope.html" class="btn btn-neutral float-left" title="The scopes of the render window" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="helicalJoint.html" class="btn btn-neutral float-right" title="The helical joint" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

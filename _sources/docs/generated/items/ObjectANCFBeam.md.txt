@@ -6,13 +6,13 @@
 (sec-item-objectancfbeam)=
 # ObjectANCFBeam
 
-A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes. The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at node 1). The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!
+A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!
 
 ## Interface
 
 - Python names: `ObjectANCFBeam` or `ANCFBeam`, and `VANCFBeam` for its visualization
 - Nodes it takes: [](#sec-item-nodepointslope23)
-- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid)
+- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -21,11 +21,14 @@ The parameters of the item; in a dictionary, its type is 'ANCFBeam':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | objects's unique name |
-| **nodeNumbers** | NodeIndex2 | 2 | [invalid (-1), invalid (-1)] | two node numbers for beam element |
+| **nodeNumbers** | ArrayNodeIndex |  | [] | two node numbers (linear element) or three node numbers, left, middle and right (quadratic element) |
 | **length** | PReal |  | 0. | (symbol: $L$) [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives $\rho A L$; must be positive; **must be given**: the default is only a placeholder |
-| **sectionData** | BeamSection |  | BeamSection() | data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section. |
+| **sectionData** | BeamSection |  | BeamSection() | the mass, inertia, stiffness and damping of the beam section, a [BeamSection](#sec-beamsection) |
 | **crossSectionPenaltyFactor** | Vector3D | 3 | [1.,1.,1.] | (symbol: $k_{cs} = [f_{yy},\,f_{zz},\,f_{yz}]\tp$) [SI:1] additional penalty factors for cross section deformation, which are in total $k_{cs} = [f_{yy}\cdot EA,\, f_{zz}\cdot EA,\, f_{yz}\cdot (GA_y+GA_z)]\tp$ |
 | **crossSectionDamping** | Vector3D | 3 | [0.,0.,0.] | (symbol: $d_{cs} = [d_{fyy},\,d_{fzz},\,d_{fyz}]\tp$) [SI:1] viscous damping according to penalty factors for cross section deformation; the damping is relative to the stiffness and should be thus usually much smaller than 1; the viscous damping factors read $d_{cs} = [d_{fyy}\cdot EA,\, d_{fzz}\cdot EA,\, d_{fyz}\cdot (GA_y+GA_z)]\tp$ |
+| **referenceAxialShearStrain** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\tgamma_0 = [\varepsilon_0,\, \gamma_{y0},\, \gamma_{z0}]\tp$) [SI:1] reference axial and shear strains, constant in the element: the strains without stress, which the beam keeps without loads; e.g. a thermal or piezoelectric elongation |
+| **referenceTwistCurvature** | Vector3D | 3 | [0.,0.,0.] | (symbol: $\kv_0 = [\kappa_{x0},\, \kappa_{y0},\, \kappa_{z0}]\tp$) [SI:1/m] reference twist and curvatures, constant in the element: a precurved or pretwisted beam, or the curvature of a heated bimetal or of a piezo layer |
+| **strainIsRelativeToReference** | Real |  | 0. | (symbol: $f\cRef$) 1: the reference configuration of the nodes is the stress-free state (to which the reference strains and curvatures add); 0: the straight beam with unit cross section vectors is; values between 0 and 1 blend the two |
 | **visualization** | VObjectANCFBeam |  |  | parameters for visualization of item |
 
 
@@ -38,14 +41,14 @@ The parameters of `VObjectANCFBeam`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry |
-| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | defines cross section shape used for visualization and contact |
+| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry) |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the object; if R==-1, use default color |
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments; without section geometry a line, colored along it in a contour plot.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments, a circle or tube with `general.circleTiling` segments around; without section geometry a line, colored along it in a contour plot.
 
-Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams).
+Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`general.circleTiling`](#sec-vsettingsgeneral), [`bodies.deformationScaleFactor`](#sec-vsettingsbodies).
 
 ## Output variables
 
@@ -65,6 +68,10 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Acceleration |  | global acceleration vector of local position vector |
 | Rotation |  | 3D Tait-Bryan rotation components of cross section rotation |
 | RotationMatrix |  | rotation matrix of cross section rotation as 9D vector |
+| StrainLocal |  | 6 strain components $[\gamma_1, 0, 0, 0, \gamma_3, \gamma_2]\tp$ of the beam axis, the axial strain and the two shear strains of the cross section frame, relative to the stress-free state; at the integration points of the elastic forces, constant in the 2-node element and linear in the 3-node element |
+| CurvatureLocal |  | local curvature vector $[\kappa_1, \kappa_2, \kappa_3]\tp$, the twist and the two bending curvatures, relative to the stress-free state; evaluated as StrainLocal |
+| ForceLocal |  | local section force $[N, Q_y, Q_z]\tp$ of the axial and shear stiffness times StrainLocal, without damping |
+| TorqueLocal |  | local section moment $[M_x, M_y, M_z]\tp$ of the torsional and bending stiffness times CurvatureLocal, without damping |
 | KineticEnergy | $T = \frac{1}{2} \dot\qv\tp \Mm\, \dot\qv$ | kinetic energy from the mass matrix of the current state and the velocities of the nodes; current configuration only; localPosition must be $[0,0,0]$ |
 | PotentialEnergy | $V = \frac{1}{2}\int_0^L \tkappa\tp \Km_\kappa \tkappa + \tgamma\tp \Km_\gamma \tgamma + \teps_\mathrm{cs}\tp \Km_\mathrm{cs} \teps_\mathrm{cs}\, dx$ | elastic energy of twist and curvature, axial and shear deformation and the penalized cross-section deformation, with the deformations and integration rules of the elastic forces; current configuration only; localPosition must be $[0,0,0]$ |
 
@@ -76,56 +83,95 @@ implementation computes, not a finished formulation.
 
 ### Nodes and coordinates
 
-Two nodes of type `NodePointSlope23`, each with a position $\rv_i$ and two cross section slopes
-$\rv_{y,i}$, $\rv_{z,i}$; 18 coordinates, taken as the sum of reference and current coordinates.
-The local axial coordinate is $x \in [-L/2,\, L/2]$.
+Two nodes (linear element) or three nodes (quadratic element) of type `NodePointSlope23`, each with a position
+$\rv_i$ and two cross section slopes $\rv_{y,i}$, $\rv_{z,i}$; 18 or 27 coordinates, taken as the sum of reference and
+current coordinates. The local axial coordinate is $x \in [-L/2,\, L/2]$; the nodes of the quadratic element are
+ordered left, middle, right, at $x = -L/2,\, 0,\, L/2$.
 
 ### Kinematics and interpolation
 
-Position and cross section vectors are interpolated **linearly**, and a point of the cross section
-at $(y,\,z)$ is at
+Position and cross section vectors are interpolated with the Lagrange shape functions of the nodes, and a point
+of the cross section at $(y,\,z)$ is at
 
 $$
-\rv(x,y,z) = S_0(x)\left(\rv_0 + y\,\rv_{y,0} + z\,\rv_{z,0}\right) + S_1(x)\left(\rv_1 + y\,\rv_{y,1} + z\,\rv_{z,1}\right) ,
-\quad S_0 = \frac{1}{2} - \frac{x}{L} , \;\; S_1 = \frac{1}{2} + \frac{x}{L} .
+\rv(x,y,z) = \sum_i S_i(x)\left(\rv_i + y\,\rv_{y,i} + z\,\rv_{z,i}\right) ,
 $$
+
+linear with $S_0 = \frac{1}{2} - \frac{x}{L}$, $S_1 = \frac{1}{2} + \frac{x}{L}$, or quadratic in $\xi = 2x/L$ with
+$S_0 = \frac{1}{2}\xi(\xi - 1)$, $S_1 = 1 - \xi^2$, $S_2 = \frac{1}{2}\xi(\xi + 1)$. The axis is a polygon of straight
+elements, or a curve of quadratic ones, continuous across the elements but not its tangent.
 
 ### Strains
 
-From the cross section vectors $\rv_y$, $\rv_z$ the element builds an orthonormal basis
-$\tv_1,\, \tv_2,\, \tv_3$ of the cross section ($\tv_3 \parallel \rv_z$, $\tv_1 \perp \rv_y,\,\rv_z$),
-and measures
+The frame of the cross section $\Am = [\tv_1,\, \tv_2,\, \tv_3]$ is the symmetric basis of the cross section
+vectors $\rv_y$, $\rv_z$, the frame of `NodePointSlope23` and of the output variable `Rotation`; the strains
+are measured in it:
 
 | strain | definition | stiffness |
 |---|---|---|
 | axial and shear | $\gamma_1 = \tv_1\tp\rv' - 1$, $\gamma_2 = \tv_2\tp\rv'$, $\gamma_3 = \tv_3\tp\rv'$ | $[EA,\; GA_y,\; GA_z]$ = `axialShearStiffness` |
-| twist and curvature | $\kv = \frac{1}{2}\sum_i \ev_i \times \ev_i'$ in the local basis | $[GJ_x,\; EI_y,\; EI_z]$ = `torsionalBendingStiffness` |
+| twist and curvature | $\kv = \Am\tp \Gm \left[ \rv_y';\, \rv_z' \right]$, the derivative of the frame by $x$, with the rotation Jacobian $\Gm$ of the frame | $[GJ_x,\; EI_y,\; EI_z]$ = `torsionalBendingStiffness` |
 | cross section deformation | $\frac{1}{2}(\rv_y\tp\rv_y - 1)$, $\frac{1}{2}(\rv_z\tp\rv_z - 1)$, $\frac{1}{2}\rv_y\tp\rv_z$ | penalty $[f_{yy} EA,\; f_{zz} EA,\; f_{yz}(GA_y+GA_z)]$ with `crossSectionPenaltyFactor` |
 
-each with a viscous damping of the same form. The strains are measured against a **straight,
-undeformed** reference: there are no reference strains or curvatures, so a curved reference
-configuration is not stress-free.
+each with a viscous damping of the same form. The stress-free state is set by `strainIsRelativeToReference`
+$f\cRef$ and the reference strains: the elastic forces act on
+
+$$
+\tgamma - \tgamma_0 - f\cRef\, \tgamma\cRef(x), \quad \kv - \kv_0 - f\cRef\, \kv\cRef(x),
+$$
+
+and the cross section deformation on its value minus $f\cRef$ times its value in the reference configuration, with
+the strains $\tgamma\cRef(x)$, $\kv\cRef(x)$ of the reference configuration of the nodes at the integration points.
+With $f\cRef = 0$, the default, the straight beam with unit, orthogonal cross section vectors is stress-free, so a
+curved reference configuration is stressed; with $f\cRef = 1$ a curved or twisted reference configuration is
+stress-free. `referenceAxialShearStrain` $\tgamma_0$ and `referenceTwistCurvature` $\kv_0$ add constant strains
+without stress: a beam with $\kv_0 = [0,\, 0,\, \kappa_0]$ bends into a circle of radius $1/\kappa_0$ without loads,
+as a heated bimetal strip, whose curvature follows from the thermal strains of its layers, or a beam with a piezo
+layer.
 
 ### Mass matrix and integration
 
-The mass matrix is constant and integrated with a Gauss rule of order 3. The elastic forces are
-integrated with **one** point - reduced integration against locking of the linear element - for
-the curvature and the axial and shear terms, and with a Lobatto rule for the cross section penalty.
+The mass matrix is the kinetic energy of the field $\rv(x,y,z)$ over the volume, with the cross section centered at
+$y = z = 0$:
+
+$$
+\Mm = \int_{-L/2}^{L/2} \left( \rho A\, \Sm\tp \Sm + I_{\rho yy}\, \Sm_y\tp \Sm_y + I_{\rho zz}\, \Sm_z\tp \Sm_z
++ I_{\rho yz} \left(\Sm_y\tp \Sm_z + \Sm_z\tp \Sm_y\right) \right) dx ,
+$$
+
+with the shape function matrices $\Sm$, $\Sm_y$, $\Sm_z$ of the positions and of the two cross section vectors, and
+the second moments $I_{\rho yy} = \int \rho y^2 dA = J_{zz}$, $I_{\rho zz} = \int \rho z^2 dA = J_{yy}$,
+$I_{\rho yz} = \int \rho y z\, dA = -J_{yz}$ from the inertia tensor $\Jm$ of the section (`inertia` of BeamSection);
+$J_{xx}$ is not used, the torsion takes $I_{\rho yy} + I_{\rho zz}$. As the field is linear in $y$ and $z$, these
+are all the section data the slopes need - for their rotation, their stretch and the shear of the section; for a
+rectangle $b_y \times b_z$ they are $\rho A\, b_y^2/12$ and $\rho A\, b_z^2/12$, for a circle of radius $R$ both
+$\rho A R^2/4$. With $J_{yy} = J_{zz} = 0$ the slopes have no mass and the mass matrix is singular.
+It is constant and integrated exactly, with 2 Gauss points for the linear and 3 for the quadratic
+element. The elastic forces of the curvature and of the axial and shear terms are integrated with **reduced**
+integration against shear and membrane locking - one Gauss point for the linear, two for the quadratic element -,
+the cross section penalty with the Lobatto points at the nodes. The mass of the axis is distributed to the nodes
+by the integral of the shape functions over the element, for loads proportional to the mass.
+
+The {ref}`ODE2 <ODE2>` Jacobian of the elastic forces and their damping is exact: each deformation depends on a few slopes
+at its integration point, which are linear in the coordinates, and its first and second derivatives by these
+slopes are computed by nested automatic differentiation; the element computes it in parallel with the other
+objects.
 
 ### Marker interfaces
 
 The position Jacobian is the interpolation above at the local position, so a force may act at any
-point of the cross section. The rotation of the cross section is the orthonormal frame of the slopes
-$\rv_{,y}$ and $\rv_{,z}$ at $x$: $\rv_{,z}$ normalized is its $z$-axis, $\rv_{,y}$ orthogonalized against it and
-normalized its $y$-axis (the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
-$\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame (#2763), so a torque or a rigid
+point of the cross section. The rotation of the cross section is the frame of the slopes $\rv_{,y}$ and $\rv_{,z}$
+at $x$, as for `NodePointSlope23`: their symmetric basis, symmetric in the two slopes and independent of their
+lengths (the output variable `Rotation`). The angular velocity $\tomega$ and the rotation Jacobian
+$\Jm_{rot} = \partial \tomega / \partial \dot \qv$ are the derivatives of this frame, so a torque or a rigid
 marker may act on the element. The position is linear in the coordinates; the derivative of the transposed
 rotation Jacobian times a torque is computed by automatic differentiation.
 
 ### Limitations
 
-Linear element, many elements needed for bending; no reference strains; under development and not
-fully tested.
+The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
+of the axis jumps at the nodes between elements. MarkerBodyBeamShape and ObjectJointSliding take the linear element
+only. Under development and not fully tested.
 
 (miniexample-objectancfbeam)=
 ## Mini example
@@ -157,4 +203,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(n1, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`rightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rightAngleFrame.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamJacobianTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`beamDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py) (TM), [`beamSectionOutputDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionOutputDrawingTest.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py) (TM), ...

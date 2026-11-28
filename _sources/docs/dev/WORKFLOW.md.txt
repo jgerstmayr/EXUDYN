@@ -10,13 +10,13 @@ Python is **not** on `PATH` under a plain shell. Use the named conda environment
 | purpose | interpreter |
 |---|---|
 | **default — generators, docs and tests** | `%USERPROFILE%\Anaconda\envs\venvExuP313\python.exe` |
-| **per-version test matrix** | `...\envs\venvP31x\python.exe`, x in 0–4 |
+| **per-version test matrix** | `...\envs\venvP31x\python.exe`, x in 0–5 |
 
 `venvExuP313` covers regeneration, the docs build, the docstring check and the test suite. Its
 packages are the dependency groups in `pyproject.toml` (`pip install --group dev`, pip >= 25.1) plus
 the `[tests]` extra of the locally built wheel; the recipe is in
 [`docs/howTo/condaEnvironments.md`](../howTo/condaEnvironments.md). The
-driver `exudev` selects the environment itself – `--py P310`…`P314`, `--py all`, or
+driver `exudev` selects the environment itself – `--py P310`…`P315`, `--py all`, or
 `--env NAME` – so nothing has to be activated by hand; see
 [`tools/exudev/README.md`](../../tools/exudev/README.md).
 
@@ -24,8 +24,8 @@ driver `exudev` selects the environment itself – `--py P310`…`P314`, `--py a
 > `version.txt`. The **base** Anaconda environment carries a stale **1.10.0**, so a
 > test suite run from it silently tests old binaries.
 
-Run the generators and the docs build from a Windows shell (PowerShell): without a
-`.gitattributes`, generating from a different shell can produce spurious line-ending diffs.
+The generators and the docs build run from any shell: `.gitattributes` stores the text files with LF and checks
+them out in the native form of the platform, so the line endings of a generated file make no diff.
 
 Documentation build, from the repository root:
 
@@ -65,8 +65,7 @@ pushing the working branch to the public repository.
 
 `tools/issueTracker/issueTracker.py` is both the issue tracker **and the source of truth for the
 version number**; `exudev issue <verb>` is its command line. The issues live in
-`tools/issueTracker/issues/` as JSON (2,568 issues, 270 open as of
-1.11.225):
+`tools/issueTracker/issues/` as JSON:
 
 ```
 issues/open/2567.json        one file per OPEN issue
@@ -83,13 +82,28 @@ only because the number was written down once.
 
 **Every new issue becomes a step in the revision plan** — a new step, or part of an existing step
 where it belongs; small issues may share a step. The tracker describes the issue, the plan says
-when and together with what it is done (plan §12).
+when and together with what it is done.
 
-Run it from its own directory — it uses relative and Windows-style paths:
+**Proposed issues** (#3083): a contributor writes `exudev issue propose "title" "description" --type T --author NAME`,
+a file without a number in `tools/issueTracker/issues/proposed/`, named by date, author and title, so that proposals of
+two branches never collide and no version changes. `exudev issue add-proposed` raises them in the order of their names,
+the proposer as author, and removes the files; every `raise` does this first.
 
-```bash
-cd tools/issueTracker
-```
+**Proposed resolutions and merging** (#3083): a contribution does not resolve an issue either - two branches would produce
+the same version for different code. `exudev issue propose-resolution ISSUE "release notes" --author NAME` writes a file
+into `issues/proposed/resolutions/`, for an open issue by its number or for a proposed issue by its file name. After the
+merge the maintainer runs `exudev issue apply-proposed`: the proposed issues are raised, then the resolutions applied in
+ascending issue number, each with the date of the merge - the version describes what the main branch contains from then
+on - and the contributor, who did the work, as author of the raised issue and as resolvedAuthor. It stays a deliberate
+command, as it changes the version; while proposals wait, every `resolve` says so and names the command.
+`python tools/checkIssues.py --contribution BASE` refuses a branch that changes the numbered issues (`open/`, `closed/`,
+`archive/`, `meta.json`), `releases.json`, the version files, `CHANGELOG.md` or `trackerlog.md`; the GitHub workflow
+`contribution.yml` runs it against the base branch on every pull request from a fork, not on the maintainer's own
+branches, which resolve issues (#3084). A conflict in a generated file is never merged by hand: take the maintainer's
+version and run `exudev generate`. A second branch of the maintainer follows the same rule: it proposes, and the main
+branch raises and resolves.
+
+The tracker finds its files from its own location, so `exudev issue` runs from any directory.
 
 ### API
 
@@ -102,13 +116,14 @@ exudev issue raise "title" "description" --type FIX --effort LOW --author Claude
 exudev issue extend 2566 "what the analysis turned up"
 exudev issue remark 2566 "duplicate of #2134, check before starting"
 exudev issue resolve 2566 "what was done" --author Claude-JG     #bumps the micro version
+exudev issue defer 3016 2029-01-01 "why it waits" --author Claude-JG   #waits on purpose; list --open and triage leave it out
 exudev issue close 2566 "duplicate of #2134" | "superseded by ..." | "won't fix, because ..."
 exudev issue triage                                #the open issues by type and effort
 exudev issue plot                                  #the issues over time: total, closed, open; bugs and fixes
 exudev issue bump --minor | --major | --to 2.0     #start a RELEASE (maintainer decision)
 exudev issue html                                  #write tools/issueTracker/trackerlog.html (ignored by git), e.g. after a checkout
 exudev issue serve                                 #the same in a browser, read AND write
-exudev issue mode --release | --dev                              #fact 26
+exudev issue mode --release | --dev                #the build mode, see §3
 ```
 
 `exudev issue serve` opens a local page (`http://127.0.0.1:8099/`, standard library only) that
@@ -125,7 +140,6 @@ anything that touches the version.
 | call | effect |
 |---|---|
 | `RaiseIssue(issueName, description, issueType='EXTENSION', fileName='', lineNumber='', deadline='', author='JG', priority='')` | appends a `RAISED` issue; default deadline +180 days |
-
 | `RaiseIssueDict(issueDict)` | same, full control over fields |
 | `ResolveIssue(issueNumber, notes='', author='JG')` | marks `RESOLVED`, stamps date, **bumps the micro version**; `notes` becomes `releaseNotes` and the working remarks are cleared |
 | `CloseIssue(issueNumber, reason, author='JG')` | closes without resolving; the reason is mandatory and becomes `releaseNotes` |
@@ -149,8 +163,8 @@ date resolved, resolved author, file, line, releaseNotes, workingRemarks, effort
 > **`effort` sorts the backlog**, in human working hours without AI assistance:
 > `LOW` within 2, `MEDIUM` within 16, `HIGH` within 40, `HUGE` above 40. It is a classification
 > and not an estimate anyone is held to; empty means not classified. `priority` is a separate
-> question and may stay empty, which is what 2,405 of the 2,567 issues say — but its spelling is
-> now one of `LOW`, `NORMAL`, `HIGH`, enforced wherever an issue is written.
+> question and may stay empty, as it does for most issues; when set, it is one of `LOW`, `NORMAL`,
+> `HIGH`, enforced wherever an issue is written.
 
 > **Extending an issue instead of rewriting it.** When the first analysis turns up more than the
 > issue says, `ExtendIssue` appends it with the date and the author. It refuses a closed issue:
@@ -162,7 +176,7 @@ date resolved, resolved author, file, line, releaseNotes, workingRemarks, effort
 > This keeps the tracker honest about who did what without needing a separate audit trail.
 
 The value lists live in `issueTracker.py` (`issueStatuses`, `issueTypes`, `issuePriorities`,
-`issueEfforts`) and nowhere else — this used to be a second list here and the two disagreed:
+`issueEfforts`); the list below is what they hold, and the code decides when the two differ:
 
 - `status`: `RAISED`, `RESOLVED`, `CLOSED` — `CLOSED` means everything except resolved (obsolete, won't fix, duplicate, superseded, not reproducible, abandoned), with the kind in the mandatory reason
 - `type`: `BUG, FIX, CHANGE, EXTENSION, IMPROVEMENT, TESTING, DOCU, EXAMPLE, CHECK, IDEA`
@@ -182,7 +196,7 @@ because they explain why something silently did the wrong thing:
 packaging or CI defect, documentation drift, a feature unavailable in some mode. These are
 visibly failing with the cause in the message, so a user never mistakes one for correct output.
 
-Why it matters mechanically: `ConvertToLatex`/`ConvertToHTML` select on `type == 'BUG'` to build
+Why it matters mechanically: `ConvertToMarkdown`/`ConvertToHTML` select on `type == 'BUG'` to build
 the open-bug list and the "resolved BUG" lines of the release notes. Anything typed `BUG` is
 therefore published to users. Mistyping a build defect as `BUG` costs them attention for
 something that could never have affected their results; mistyping a wrong-result defect as `FIX`
@@ -197,7 +211,7 @@ the version, because the micro version is the count of closed issues.
 
 | file | written by | in git |
 |---|---|---|
-| `tools/issueTracker/issues/<n>.json` | the verb itself | yes |
+| `tools/issueTracker/issues/open\|closed/<n>.json` | the verb itself | yes |
 | `tools/issueTracker/issues/meta.json` | every verb (date and version of the last change) | yes |
 | `tools/issueTracker/trackerlog.html` | every verb (`ConvertToHTML`) | **no** — a local overview |
 | `docs/generated/trackerlog.md` | every verb (`ConvertToMarkdown`) | yes — the published issue list, every release **before** the current one, in full |
@@ -224,47 +238,23 @@ version and its number stands in a released changelog.
 > `open/` to `closed/`, and rewrites the version files, which a hand edit does not.
 > `python tools/checkIssues.py` says whether the store is consistent; it runs in the commit gate.
 
-### Known inconsistencies (raise as issues; do not fix inline)
-
-- ~~The header documents `priority` values `NO, LOW, NORMAL, HIGH`, but `ConvertToHTML` colours
-  on `high` / `med` / `low`~~ — settled: one enum, normalized in the
-  data and enforced on write.
-- ~~Historical `type` values include typos and variants outside the documented set~~ — settled in
-  R8.7 (#2519): 39 spellings became 10 types, checked where an issue is born.
-- The batch scripts that used to live in `tools/buildAndGenerate/` carried several such
-  leftovers, among them a `cd` into a directory removed years ago. They were replaced by
-  `exudev` and moved out of the repository.
-
-
 ### What next?
 
 Answer in this order:
 
-1. Open `BUG`s (`status != RESOLVED and type == 'BUG'`) — currently 9.
-2. Open issues by priority (`HIGH`, then `MED`, then `LOW`) — currently 9 / 5 / 4.
-3. The current phase of `docs/revision/exudynRevisionPlan2026.md`.
-
-```bash
-cd tools/issueTracker
-$env:USERPROFILE/Anaconda/envs/venvP312/python.exe -c "import issueTracker as it; [print(i['number'], i['priority'], i['type'], i['issue']) for i in it.GetIssues() if i['status'].strip()!='RESOLVED' and i['priority'].strip().lower()=='high']"
-```
+1. The open `BUG`s: `exudev issue list --open --type BUG`.
+2. The open issues by priority, `HIGH`, then `NORMAL`, then `LOW`: `exudev issue list --open --priority HIGH`, ...;
+   `exudev issue triage` gives the open issues by type and effort.
+3. The *Next steps* of the current revision plan, `docs/revision/exudynRevisionPlan2026c.md`.
 
 ## 3. Versioning
 
-**The micro version is derived, not written.** `GetMajorMinorMicroVersion()` counts `RESOLVED`
-issues and subtracts the baseline for the current minor version, so **resolving an issue *is* the
-version bump**. `ResolveIssue()` then rewrites, in one pass:
-
-```
-tools/issueTracker/issues/<the issue>.json  and issues/meta.json
-tools/issueTracker/trackerlog.html          the overview (not in git)
-docs/generated/trackerlog.md
-src/Autogenerated/versionCpp.cpp           the version reported by exudyn at runtime
-version.txt                                the single version source, at the repository root
-tools/issueTracker/versionName.txt         the jazz-musician release name
-```
-
-Never edit any of those seven files by hand.
+**The micro version is derived, not written.** `GetMajorMinorMicroVersion()` counts the closed
+issues (resolved or closed) and subtracts the baseline for the current minor version, so **resolving an issue *is* the
+version bump**. `ResolveIssue()` then rewrites, in one pass, the files of the table in §2 *What a tracker write
+touches*; `version.txt` at the repository root is the single version source, `src/Autogenerated/versionCpp.cpp` the
+version exudyn reports at runtime, `tools/issueTracker/versionName.txt` the jazz-musician release name. Never edit any
+of them by hand.
 
 ### How a version is named in prose (maintainer, 2026-09-22)
 
@@ -282,21 +272,21 @@ So the manual, the landing page and the {ref}`revisions chapter <sec-revisions>`
 version only ever grows, a reader comparing the two still gets the order right.
 
 **1.12 is not a public release** (decision D16): it marks the completion of the 2026 revision
-and stays internal — no PyPI wheels, no GitHub release. **1.13** is the first release that
-is published, after the integration round of the colleagues, the documentation review and the
-macOS wheels.
+and stays internal — no PyPI wheels, no GitHub release. **1.13** is the first published release
+after 1.11; how a release is made is in [RELEASE.md](RELEASE.md).
 
 ### Release mode vs development mode
 
 `versionDev` in `tools/issueTracker/issueTracker.py` selects one of two intended
 modes. Both are kept; this is not a leftover switch.
 
-| mode | `versionDev` | version | modules built | cp313 build |
-|---|---|---|---|---|
-| **release** | `''` | `1.11.14` | `exudynCPP` **+** `exudynCPPfast` (both platforms) | **86 s** (2026-09-16, two modules; was 168.9 s with three) |
-| **development** | `'.dev1'` | `1.11.14.dev1` | one `exudynCPP`; `exudynCPPfast` only on Python 3.13 | **58.1 s** |
+| mode | `versionDev` | version | modules built |
+|---|---|---|---|
+| **release** | `''` | `1.11.14` | `exudynCPP` **+** `exudynCPPfast` (Windows and Linux x86-64) |
+| **development** | `'.dev1'` | `1.11.14.dev1` | one `exudynCPP`; `exudynCPPfast` only on Python 3.13 |
 
-Switch by editing the line and running `UpdateFiles()` from `tools/issueTracker/`.
+Switch with `exudev issue mode --release` or `exudev issue mode --dev`; it sets `versionDev` and rewrites the
+version files.
 
 Two things follow from a switch:
 
@@ -306,7 +296,7 @@ Two things follow from a switch:
   exact version. A development build therefore cannot reach users by accident.
 
 Use development mode for ordinary work: outside Python 3.13 it builds one module instead of two
-and is roughly 2× faster. Switch to release only when producing a release.
+and is roughly 2× faster. Switch to release only when producing a release ([RELEASE.md](RELEASE.md)).
 
 **Starting a release is the maintainer's decision**, and it is one command:
 
@@ -320,13 +310,11 @@ issues as its baseline, and the micro version restarts at 0. Claude asks first, 
 
 ## 4. Branches and remotes
 
-Full picture in plan §2a. The short version, which is what matters day to day:
-
 | branch | purpose |
 |---|---|
-| `master` | read-only mirror of public GitHub `master`, frozen at 1.11.0 — **never commit here** |
-| `v2-dev` | the working branch of the 2026 revision; the name is historical (the revision was planned as 1.11 → 2.0 and completes as 1.12) |
-| `release/*` | release preparation |
+| `master` | the releases, on GitHub and on the internal GitLab; it only moves at a release, by a fast-forward to the release commit - **never commit here** |
+| `v2-dev` | the working branch; the name is historical (the 2026 revision was planned as 1.11 → 2.0) |
+| `release/*` | a rehearsal of a release on GitHub, deleted afterwards ([RELEASE.md](RELEASE.md)) |
 
 ```
 origin  →  git@<internal-gitlab>:<group>/exudyn.git   internal   (v2-dev tracks origin/v2-dev)
@@ -334,15 +322,14 @@ github  →  git@github.com:jgerstmayr/EXUDYN.git     public     (master tracks 
 ```
 
 `origin` is the internal server, so a bare `git push` from `v2-dev` syncs there — the safe default,
-and the normal thing to do. The internal repository carries **full history**; this clone is still
-`--depth 1` and stays small.
+and the normal thing to do. The internal repository carries **full history**.
 
 - Work on `v2-dev`; never commit on `master`.
-- Push `v2-dev` to `origin` freely.
-- **Nothing reaches GitHub before the 1.13 release.** 1.12 marks the completion of the 2026
-  revision and stays internal: no PyPI wheels, no GitHub release, no promotion (decision D16).
-  `tools/hooks/pre-push` enforces this, but
-  only where `core.hooksPath` is set — see [GETTING_STARTED.md](GETTING_STARTED.md), and tell anyone you add to the server.
+- Push `v2-dev` to `origin` freely. It does not go to GitHub: `tools/hooks/pre-push` refuses any
+  push to GitHub but `master`, `release/*` and tags, where `core.hooksPath` is set — see
+  [GETTING_STARTED.md](GETTING_STARTED.md), and tell anyone you add to the server.
+- `master` and the tags reach GitHub at a release, in the order of [RELEASE.md](RELEASE.md): `master`
+  first, the tag and PyPI only after GitHub CI is green.
 - Claude never pushes to any remote, under any circumstances, and announces network access first.
 
 ## 5. Testing
@@ -355,11 +342,14 @@ The gates that require them are §8.
 | run | what | how |
 |---|---|---|
 | commit gate / pull request | test models without the slow ones and without optional packages | `runTestSuite.py --fast` (12 s) or `exudev pytest --gate` |
-| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` (22 s) and `exudev pytest` (about a minute in 8 processes) |
+| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` and `exudev pytest` |
 | graphics | what the renderer would draw, every item through its MiniExample, small raytraced images | `exudev pytest --graphics` (15 s); `--record` after an intended change, then read the diff of `python/testing/graphicsReferences/` |
 | performance of the items | every MiniExample, the solver timers | `exudev perf --mini` (regular), `--full` for a comparison, `--compare LOG1 LOG2` |
+| performance over versions | the performance tests, before and after a change expected to matter, regular and fast module | `exudev perf` and `exudev perf --fast`, then `exudev perf --history-add LOG ...`: the run goes into `python/logs/performance/performanceHistory.json`, and `performanceHistory.md` shows the tables and plots (#3079); an older version, down to 1.11, installed in an environment of its own: `exudev perf --env ENV -- --tolerant` (#3080) |
+| linear algebra | the vector, matrix and transformation operations of the build, in ns per call, over vector sizes across the threading limit, single- and multithreaded; before and after a change of `src/Linalg` | `exudyn.special.RunLinalgBenchmark(minimumTime, numberOfThreads)`, also with `EXUDYN_MODULE=fast` for the fast module (#3410) |
 | nightly / release | models, performance tests, all examples and the pytest files | `exudev build --complete`, or `exudev release`, which calls the runners |
-| examples | all 171 examples, in parallel, as an API check | `exudev examples`, i.e. `runTestExamples.py` (49 s; `--serial`, `--parallel=N`, `--timeout=S`, `--exit-code`) |
+| fast module | the test suite and the performance tests with `exudynCPPfast`, and the performance tests with the regular module, when a group or a significant step is completed and before a release (#3296, #3299) | `exudev build --fast`, `exudev test --fast` (also `--parallel`), `runPerformanceTests.py --fast-module`; then `tools/recordAVX2References.py --write`, see §8 |
+| examples | all examples, in parallel, as an API check | `exudev examples`, i.e. `runTestExamples.py` (`--serial`, `--parallel=N`, `--timeout=S`, `--exit-code`) |
 | C++ unit tests | the `lest` tests in `src/Tests/` | only in a build with the `performUnitTests` switch, or the VS `Debug` configuration; then `runTestSuite.py` runs them |
 
 The two lists behind this live in `runTestSuiteRefSol.py` as data - `SlowTests()` (measured,
@@ -367,8 +357,8 @@ above 0.6 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...
 both by `--fast` and by the pytest markers, so the two runners always skip the same models.
 `pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file.
 
-**The models are not the slow part of a nightly run**: the whole suite is 26 seconds, while the
-171 examples and the performance tests dominate. Those are the slow part, not this split.
+**The models are not the slow part of a nightly run**: the examples and the performance tests take most of its
+time.
 
 ### Where a test goes: test model or `python/testing/`
 
@@ -387,7 +377,7 @@ need pytest's parametrization, fixtures or `pytest.raises` over internals a user
 ### What a test model looks like
 
 A test model is an ordinary Exudyn script that says **one** thing about itself and reports **one**
-number. Since #2632 that is three lines, and nothing is imported from
+number. That is three lines, and nothing is imported from
 `python/testing/`:
 
 ```python
@@ -408,11 +398,15 @@ exu.sys['testResult'] = testResult
 
 - **`exu.sys` is the channel.** It is a dictionary the C++ side owns and Python can read, it lives
   as long as the interpreter, and it is reserved for the system, so no model can collide with
-  another. Before RG10.6 a model imported `exudynTestGlobals` from the test suite inside a
-  `try/except`, nine lines of it, which is why a model could not be run from anywhere else.
 - **The renderer calls stay behind `if not testIsActive:`.** The runners suppress windows anyway
   (`exu.special.userInterface.SuppressAll(True)`), but a test is worth running **with** graphics
   by hand, and the branch is what makes that possible.
+- **A test model of a simulation shows it when run directly** (#3321): with
+  `simulationSettings.solution.file.write = not testIsActive` and `if not testIsActive: mbs.SolutionViewer()`
+  after the solve, and graphics where the model has none - a body made by `CreateRigidBody` with an inertia is
+  drawn already, the contact items draw their shapes with the `contact.show...` settings if their visualization has `show=True`
+  (default False, #3326), a sphere with
+  `addEdges=True` shows its rotation. A reader sees what the model does and checks the result by eye.
 - **The result is the model's own number, and the reference lives in
   `python/testing/runTestSuiteRefSol.py`** - not in the model. Print it with a name: that is what
   lets a reference be recomputed without running the suite.
@@ -429,7 +423,13 @@ exu.sys['testResult'] = testResult
 
 A **mini example** is generated from `definitions/` and only writes `exu.sys['testResult']`; a
 **performance model** additionally calls `testRunnerTools.AddTiming(name, mbs, result)` once per
-simulation run.
+simulation run and sets `simulationSettings.show.computationTime = True`, so that the regular module records the
+solver sub-timers of each run. The log of `runPerformanceTests.py` ends with a section `#JSON`: the version and
+module, the machine and its load before and after, each test file and each run with its solver time and sub-timers
+(#3078); `python/testing/performanceHistory.py` reads it, and the CPU TIME of each file from older logs without it.
+With `--tolerant` the runner measures an older installed Exudyn with the models of today: a model that raises is
+skipped and a result that differs is recorded (#3080); the log is named `..._tolerant.txt`. A version before the
+renames of 1.12.256 does not run them; its runs of 1.11.0 and 1.12.0.dev1 are in the history.
 
 ### pytest
 
@@ -440,9 +440,9 @@ sensitive/unresolved lists as `runTestSuite.py` - those have one definition in
 `runTestSuiteRefSol.py` and `testRunnerTools.BaseTolerance()`.
 
 ```
-pytest                       all models and mini examples (149 cases, ~71 s)
+pytest                       all models and mini examples
 pytest -k ANCF               a subset by name
-pytest -n 8                  with pytest-xdist: ~12 s
+pytest -n 8                  with pytest-xdist, in 8 processes
 pytest -k plotSensorTest -s  one model with its output
 ```
 
@@ -457,9 +457,8 @@ named log, the coverage report and the overview table, and its exit code is what
 ### Running the suite in parallel
 
 `runTestSuite.py --parallel` runs every test model in its own interpreter; `--parallel=N` sets the
-number of workers (default: half the cores, at least 2, at most 8). Measured on a 32-thread
-machine: **22 s serial, 11 s with 8 workers, 9 s with 16**; the limit is the interpreter start of
-each model, not the models themselves. It is possible because every model writes into its own
+number of workers (default: half the cores, at least 2, at most 8); it starts the models of SlowTests() first. It is
+possible because every model writes into its own
 output directory (`exudyn.config.outputDirectory`).
 
 The log reports the models in the order of the reference list, whatever order they finish in, so
@@ -471,17 +470,21 @@ inside their tolerance). Use `--parallel` while developing, and the serial run f
 ### Reproducible vs sensitive tests
 
 **All three runners take `--exit-code`** and return non-zero when something fails - CI depends on
-it, and without it CI cannot fail at all. `runTestExamples.py` and `runPerformanceTests.py` got
-theirs in #2504; until then they always returned 0 and a caller had
-to read the summary out of the log. The `exudev` driver passes the flag always, with no way to
+it, and without it CI cannot fail at all. `runTestExamples.py` and `runPerformanceTests.py` have
+it too. The `exudev` driver passes the flag always, with no way to
 turn it off, and so do the CI jobs: `.gitlab-ci.yml` through `tools/ci/buildManylinux.sh`, the GitHub
 wheels through the `test-command` of `[tool.cibuildwheel]` in `pyproject.toml` (#2907).
 
 Two of the three mean *nothing NEW broke* rather than *everything passed*. For the examples the
-exclusions are `testRunnerTools.KnownExampleFailures()` - five today, three of them missing an
-optional package (#2507) - and an entry that starts passing is reported as a **dead exclusion**
-by name, so the list shrinks instead of rotting. For the test suite it is the two sets below.
-`runPerformanceTests.py` excludes nothing: every performance test passes today.
+exclusions are `testRunnerTools.KnownExampleFailures()` - empty: an example that needs a missing optional package
+or a file nothing produces is skipped by `ExampleSkipReason()` instead (#2507) - and an entry that starts passing is
+reported as a **dead exclusion** by name, so the list shrinks instead of rotting. For the test suite it is the sets
+below. `runPerformanceTests.py` excludes nothing.
+
+**The diagnostics of a run.** `runTestSuite.py` and `runTestExamples.py` write the counts of `exudyn.diagnostics`
+(manual, *Diagnostics: what happened in a run*) of each model into their logs and the totals at the end, and report
+the events that are new or grew against `python/testing/diagnosticsBaseline.json` - a remark, not a failure.
+`--write-diagnostics-baseline` makes the totals of the run the baseline.
 
 Not every test is reproducible across machines:
 
@@ -501,9 +504,10 @@ about a third of the suite and would gut the gate.
 
 ### The third list: known platform differences
 
-`UnresolvedOnLinux()` holds tests that fail on Linux against the Windows reference values for a
-**reproducible** reason that has not been found yet — currently eight contact and friction models,
-measured 2026-09-10. They are excluded from the exit code **on Linux only**; on Windows they must
+`UnresolvedOnLinux()` and `UnresolvedOnMacOS()` hold tests that fail on Linux x86-64, or on macOS and Linux ARM,
+against the Windows reference values for a **reproducible** reason that has not been found yet.
+`UnresolvedOnLinux()` is empty; `UnresolvedOnMacOS()` contains it and the models whose result on arm64 comes from a
+third-party eigenvalue solver. An entry is excluded from the exit code **on its platform only**; on Windows they must
 still pass, since that is where the reference values come from. Marked `L` in the overview table,
 against `*` for sensitive.
 
@@ -512,24 +516,19 @@ these have a cause and are scheduled for investigation. The
 list should shrink, and every entry removed is a real fix — treat it as a debt register, not an
 exemption.
 
-`sphereTriangleTest.py` is in that list but is not like the others: reference 3.8226, Linux
-59370.97. Four orders of magnitude is a divergence, not an accuracy difference.
 
 ## 6. Continuous integration
 
-GitHub Actions only fire on pushes to `master` and on pull requests, so **while `master` is frozen
-at 1.11.0 nothing runs there**. `.gitlab-ci.yml` covers the gap.
-
 | leg | how it is covered |
 |---|---|
-| **Linux x86_64, cp310–314** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
-| **Windows x64** | this development machine; `exudev release` (or `exudev build --complete`) weekly |
-| **macOS** | a real Mac, at milestones |
-| **Linux aarch64** | not covered until GitHub CI resumes — accepted gap |
-| **docs** | `docs` job builds sphinx with `-W`; it does **not** deploy |
+| **all four platforms**: Windows, Linux x86_64 and ARM, macOS; cp310–315 | GitHub Actions `wheels.yml`, on a push to `master`, a pull request, weekly on `master`, or *Run workflow* - at a release, and in its rehearsal on a `release/*` branch as a release build ([RELEASE.md](RELEASE.md), #2922) |
+| **Linux x86_64, cp310–315** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
+| **Windows x64** | this development machine; `exudev build --complete --fast` weekly - with the fast module, which a development version has for Python 3.13 only - and `exudev release` at a release |
+| **macOS** | GitHub CI; a real Mac for the manual check of the dialogs ([GUI_MANUAL_CHECK.md](GUI_MANUAL_CHECK.md)) |
+| **docs** | GitLab's `docs` job builds sphinx with `-W` and does not deploy; GitHub Pages and Read the Docs build from `master` |
 
-**Nothing is triggered by an ordinary push.** Pipelines start from the weekly schedule, the
-*Run pipeline* button, or a tag. The schedule itself lives in the GitLab UI, not in the file:
+**Nothing is triggered by an ordinary push to `v2-dev`.** GitLab pipelines start from the weekly
+schedule, the *Run pipeline* button, or a tag. The schedule itself lives in the GitLab UI, not in the file:
 **Settings → CI/CD → Schedules**, target branch `v2-dev`. If that schedule is deleted, CI silently
 stops and the repository looks exactly the same — worth checking if the pipeline list goes quiet.
 
@@ -569,10 +568,9 @@ Four things about it are worth knowing before reading a red run:
 - **`detect_leaks=0`.** CPython and numpy hold allocations until exit by design; memory *errors*
   are still caught, only the exit-time leak report is off.
 
-The job is `allow_failure: true` **on purpose and temporarily**: a first sanitizer pass over 107k
-lines of C++ finds things, and a job that stays red trains people to ignore it. It flips to `false`
-when the findings are triaged (step R5.6.1). The run log is kept as an artifact whether the job
-passes or fails - the log *is* the result.
+The job **is a gate**: it may go red and stop the pipeline, as its runs over the test suite are clean, so a finding
+is new and worth stopping for. The run log is kept as an artifact whether the job passes or fails - the log *is* the
+result.
 
 ## 7. Commit tiers
 
@@ -580,7 +578,7 @@ passes or fails - the log *is* the result.
 |---|---|---|
 | **sync** | `v2-dev` only, knowingly non-working, to move work between machines | none — but the message must be prefixed `WIP:` and say what is broken |
 | **normal** | the default for every real change | all four gates in §8 |
-| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P310–P314, and maintainer sign-off |
+| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P310–P315, and maintainer sign-off |
 
 ## 8. The four gates for a normal commit
 
@@ -592,13 +590,12 @@ Required for any change to C++, `setup.py`, or `msvc/cppsrc.vcxproj`. VS2022
 `Debug|x64` or `Release|x64` from `exudyn.sln` (created by `tools/setupLocalWorkspace.py`), or
 `exudev build` (add `--fast` for the `exudynCPPfast` module, which is opt-in).
 
-**Stale binaries: nothing to do by hand any more.** A header change rebuilds because the
+**Stale binaries: nothing to do by hand.** A header change rebuilds because the
 `Extension` lists every header in `depends=` (#2427), and a change of compiler OPTIONS is caught by
 `build/exudynBuildFlags.txt`, which makes `setup.py` delete the objects and the linked modules
-before compiling (#2468). Both were once manual steps, and the manual advice — *delete
-`build/temp.*`* — was **wrong for a flag change**: `build/lib.*` keeps the previously linked `.pyd`
-and the wheel is assembled from that. If you ever doubt a measurement, delete the whole `build/`
-directory; that is always sufficient. Note that `pip wheel` hides the build output which would tell
+before compiling (#2468). Deleting `build/temp.*` alone is not enough for a flag change: `build/lib.*` keeps the
+previously linked `.pyd` and the wheel is assembled from that. If you ever doubt a measurement, delete the whole
+`build/` directory; that is always sufficient. Note that `pip wheel` hides the build output which would tell
 you what happened, unless you pass `-v` or the build fails.
 
 ### 2. Regeneration is clean — and runs *after* `ResolveIssue`
@@ -614,11 +611,14 @@ you what happened, unless you pass `-v` or the build fails.
 Use the tool:
 
 ```bash
-python tools/regenerate.py --check
+python tools/regenerate.py           # regenerate and report
+python tools/regenerate.py --check   # the same, and fail on Tier 1 drift (CI)
 ```
 
-It runs the six generators from their required working directory and classifies every difference
-against HEAD: **Tier 1** (the API surface) fails with exit 1, **Tier 2** (documentation) warns,
+It validates `definitions/`, runs every generator and emitter in the required order from any directory - the order
+lives in one place, the stages of `tools/generators/generate.py`; do not run the scripts by hand - and classifies
+every difference against HEAD (its lists `tier1Paths`, `tier2Paths`): **Tier 1** (the API surface) fails with exit 1
+under `--check`, **Tier 2** (documentation, and the scripts of the notebooks in `python/Examples/notebooks`) warns,
 anything outside both tiers is reported as an unexpected gap in the manifest. `--no-run` checks
 without regenerating; `--python` selects the interpreter. It ignores modifications outside the two
 tiers as unrelated work, and ignores files that differ only in their `@date ... (last modified)`
@@ -685,30 +685,13 @@ Linux. Commit `sources.json` with the change; an sdist without it cannot build. 
 list in that file is *not* derived — `--minimal` also defines `EXUDYN_MINIMAL_COMPILATION`, so it
 still has to be kept in sync with the C++ `#ifdef`s by hand.
 
-Regenerate with `python tools/regenerate.py` (add `--check` to fail on Tier 1 drift). It validates
-`definitions/`, runs every generator and emitter in the required order from any directory, and
-reports Tier 1 (plan §4.2) and Tier 2 (plan §4.3) differences. The order lives in one place, its
-`generatorScripts` list — do not run the scripts by hand: the order in that list is
-the one that works.
-`makeAllBinariesScripts.py` is not part of it; it writes only a volatile build date.
-
-Two measured caveats (2026-09-09, plan §3 facts 11 and 13):
-
-- `src/Autogenerated/pybind_manual_classes.h` is rewritten unconditionally by
-  `autoGeneratePyBindings.py` (now `tools/generators/pybindEmitter.py`), so its `// AUTO:  last modified` line **always** shows as modified.
-  Ignore that one line; treat any other change in it as real drift.
-- The committed documentation at `e44aca1` is **already** out of sync with
-  `python/Examples/` — a fresh regeneration changes 50 doc files and adds 6. Until that is
-  reconciled, compare against a fresh regeneration, not against the committed state.
-
 ### 3. The full test suite passes
 
 ```bash
-cd python/TestModels
-$env:USERPROFILE/Anaconda/envs/venvP312/python.exe runTestSuite.py -quiet
+python tools/exudev --no-conda test --env venvExuP313
 ```
 
-About 22 s serially — far shorter than the compile — so it runs **in full, before every commit,
+`exudev test` runs `python/testing/runTestSuite.py`, serially, in a few minutes; it runs **in full, before every commit,
 never as a subset**. Record the failed-test count and compare it against the run before the change.
 
 Two things that will otherwise look like breakage:
@@ -723,7 +706,7 @@ Two things that will otherwise look like breakage:
 
 **Committed logs are protected — the runner diverts rather than overwriting.** All three runners
 (`runTestSuite.py`, `runTestExamples.py`, `runPerformanceTests.py`) write a release-named log into a
-tracked directory, truncating it at startup *before any test runs*. Since 2026-09-10 they check
+tracked directory, truncating it at startup *before any test runs*. They check
 first:
 
 - target does not exist → written normally (the release flow: the version was just bumped)
@@ -771,14 +754,23 @@ file gets a `_fast` suffix, so the two runs do not overwrite each other. If the 
 be loaded — no AVX2 on this CPU, or it is not in the installed package — the run **stops** rather
 than quietly testing the regular module under a fast-module log name.
 
-### Release testing matrix
+**When the fast module is tested** (maintainer, 2026-11-06, #3296): not in every commit, but at least when the
+development of a group (RG) or of a significant step - the symbolic solvers, the C++ implicit Runge-Kutta solvers -
+is completed, and before a release: `exudev build --fast`, then `exudev test --fast` and `--fast --parallel` (each
+model in its own interpreter, so a crash costs one model and not the rest of the suite) and
+`runPerformanceTests.py --fast-module`, and the performance tests with the regular module, `exudev perf`, which are
+not in the gates (#3299). A failure that is more than rounding is a bug - mostly a user check the
+fast module compiles out (CODING_STYLE.md §10.1, #3293, #3295). The rest are the references:
+`python tools/recordAVX2References.py --write` records `AVX2ReferenceSolutionUpdate()` from the newest `_fast` log -
+an entry for every model whose fast result differs from its regular reference by more than its tolerance - after
+the regular references are up to date.
 
-Decided 2026-09-16, adjusted to the two variants of step R2.10:
+### Release testing matrix
 
 | what | against which Python versions |
 |---|---|
 | full `runTestSuite.py`, default module | every supported version |
-| full `runTestSuite.py --fast-module` | the **oldest** and the **second newest** (today 3.10 and 3.13) |
+| full `runTestSuite.py --fast-module` | the **oldest** and the **second newest** supported version; in a development version 3.13, the one with the fast module |
 | examples | one version, default module |
 | `runPerformanceTests.py` | `--fast-module`, plus one default-module run to compare against |
 
@@ -801,8 +793,13 @@ with `exudev examples` for releases and large steps only.
   `definitions/` and the docstrings.
 - `exudev docs` builds without a warning; for a change to `docs/`, `definitions/` or `conf.py`,
   `exudev docs --check` - the PDF as well, its log against the baseline (§1, #2856).
-- The step status in `docs/revision/exudynRevisionPlan2026.md`. If a fact in info document §3 turned out to
-  be wrong, correct it there rather than working around it.
+- The step status in `docs/revision/exudynRevisionPlan2026c.md` (`planManager.py update`), the entry in its log. A
+  fact of a document that turned out wrong is corrected in that document rather than worked around.
+- **A design note lives while its step is open.** `docs/dev/design/` holds the analyses, options and decisions of the
+  steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user
+  does into the manual, how it works inside into `docs/dev/internals/` - the state as implemented, with the decisions
+  and the measurements that support them, no plan, no earlier state, no open option -, the history stays in the log.
+  Then the note leaves the repository; git keeps it. Its measurement scripts go to `tools/benchmarks/`.
 
 ## 9. Committing
 
@@ -825,20 +822,27 @@ language:
 
 <why, and anything the diff does not make obvious>
 
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: <the model and its address, as the session gives them>
 ```
 
 Example: `BUG #2107: fix 32-byte alignment of VectorBase under AVX2`
 
+**Keep the message brief.** Say what changes for a user or a developer - the consequences, if
+there are any - not the low-level edits: the issues hold the details, the diff holds the rest. Cross-
+reference by the issue; name a plan step only when the commit completes it (or one of its
+sub-steps). A summary that grows to a paragraph belongs in the issue or the log entry.
+
+**Before resolving an issue**, search the code and the documentation for its number
+(`git grep -n "#2107"`) and check each place: a limitation, a workaround or an open problem that
+cites the issue may now be wrong, and the text is updated with the resolution.
+
 ## 10. Build and release scripts
 
-One driver, `exudev` (`exudev.bat` in the repository root; `python tools/exudev` elsewhere). It
-replaced the sixteen batch files of `tools/buildAndGenerate/` Every
+One driver, `exudev` (`exudev.bat` in the repository root; `python tools/exudev` elsewhere). Every
 command has a `--help`, quiet is the default and `-v/--verbose` turns the tools' output back on;
 **`exudev -n <command>` prints the command lines it would run and runs nothing**, which is the
 quickest way to see how a step actually works. The commands are listed in
-[`tools/exudev/README.md`](../../tools/exudev/README.md): `generate`, `build`, `test`, `examples`,
-`perf`, `docs`, `linux`, `release`, `clean`, `env`.
+[`tools/exudev/README.md`](../../tools/exudev/README.md) and by `exudev --help`.
 
 Two points that catch people out. **`--fast` is opt-in**: `pyproject.toml` has
 `compileExudynFast = true`, so a plain `pip wheel .` builds `exudynCPPfast` while `exudev build`

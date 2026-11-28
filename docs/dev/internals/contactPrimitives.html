@@ -1,0 +1,598 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The primitive contacts inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The robotics submodule" href="robotics.html" />
+    <link rel="prev" title="The helical joint" href="helicalJoint.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The primitive contacts inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/contactPrimitives.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-primitive-contacts-inside">
+<h1>The primitive contacts inside<a class="headerlink" href="#the-primitive-contacts-inside" title="Link to this heading"></a></h1>
+<p>How the contact items between primitive shapes - spheres, cylinders and capsules, truncated cones, triangles and their
+planes, convex polytopes - compute the distance of their shapes, the contact points, the forces and the state of the
+data node, and how the journal bearing computes its film force. What a user sets is <a class="reference internal" href="../../manual/theoryContact.html#sec-contact-primitives"><span class="std std-ref">Contact between primitive shapes</span></a>;
+this page is how it is built and why.</p>
+<section id="the-files">
+<span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/GeometryConvex.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EGeometry::ConvexShape</span></code> and its support functions, GJK, EPA, the refinement of curved sides, the closed form of sphere and cylinder; <code class="docutils literal notranslate"><span class="pre">ConvexDistance</span></code> is the entry point (#3317)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/ContactPrimitiveForce.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code>: the normal force of the three impact models, the adhesive elasto-plastic option, the regularized friction - the law of one contact point (#3320, #3336)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/ContactPrimitivePoints.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactPoints</span></code>: the contact points of an item, the force of a point by the law or the user function, the generalized forces, the outputs, the post Newton step, the drawing of the forces; the polytope class (#3329, #3331)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactCylinderCylinder.cpp</span></code></p></td>
+<td><p>the point generators of the cylinders, capsules, cones, triangles and of a primitive on a polytope (namespace <code class="docutils literal notranslate"><span class="pre">ContactCylinder</span></code>), and the items CylinderCylinder, CylinderTriangle, ConeCone, ConeTriangle, PrimitiveConvex</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactConvexConvex.cpp</span></code></p></td>
+<td><p>ObjectContactConvexConvex (#3331)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactSphereCylinder.cpp</span></code></p></td>
+<td><p>ObjectContactSphereCylinder, one point, the closed form (#3320)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectJournalBearing.cpp</span></code></p></td>
+<td><p>ObjectJournalBearing (#3335)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesObjects.cpp</span></code></p></td>
+<td><p>the checks at Assemble: <code class="docutils literal notranslate"><span class="pre">CheckPreAssembleContactCylinder</span></code> (data node, markers, law), <code class="docutils literal notranslate"><span class="pre">CheckConvexShape</span></code>, <code class="docutils literal notranslate"><span class="pre">CheckConeShape</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyConvexShape.h</span></code>, <code class="docutils literal notranslate"><span class="pre">PyCollisionModel.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.ConvexShape</span></code>, <code class="docutils literal notranslate"><span class="pre">Distance</span></code> (#3317) and <code class="docutils literal notranslate"><span class="pre">CollisionModel</span></code> (#3380), bound in <code class="docutils literal notranslate"><span class="pre">definitions/pybindCUtilities.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/mainSystemExtensions.py</span></code></p></td>
+<td><p>the Create functions of the contacts (#3342)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The items are defined in <code class="docutils literal notranslate"><span class="pre">definitions/itemDefsObjects.py</span></code>. Every one uses the rigid connector interface with
+<code class="docutils literal notranslate"><span class="pre">jacobian='numerical'</span></code> and <code class="docutils literal notranslate"><span class="pre">velocityDerivative=True</span></code> (#2745): its forces are a function of the two marker frames and
+their velocities, and the Jacobian is the local numerical differentiation of that function.</p>
+</section>
+<section id="the-items">
+<span id="2-the-items"></span><h2>2. The items<a class="headerlink" href="#the-items" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>shape 0 / shape 1</p></th>
+<th class="head"><p>distance</p></th>
+<th class="head"><p>points</p></th>
+<th class="head"><p>data coordinates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ObjectContactSphereCylinder</p></td>
+<td><p>sphere / cylinder</p></td>
+<td><p>closed form</p></td>
+<td><p>1</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectContactCylinderCylinder</p></td>
+<td><p>cylinder or capsule / cylinder or capsule, or hollow cylinder</p></td>
+<td><p>GJK, EPA; capsule on capsule closed form; hollow closed form</p></td>
+<td><p>4; 6 hollow</p></td>
+<td><p>12; 24 hollow</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectContactCylinderTriangle</p></td>
+<td><p>cylinder / triangle or its plane</p></td>
+<td><p>GJK, EPA; plane by the support point</p></td>
+<td><p>4</p></td>
+<td><p>12</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectContactConeCone</p></td>
+<td><p>truncated cone / truncated cone, or hollow cone</p></td>
+<td><p>GJK, EPA; hollow closed form</p></td>
+<td><p>4; 6 hollow</p></td>
+<td><p>12; 24 hollow</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectContactConeTriangle</p></td>
+<td><p>truncated cone / triangle or its plane</p></td>
+<td><p>as CylinderTriangle</p></td>
+<td><p>4</p></td>
+<td><p>12</p></td>
+</tr>
+<tr class="row-odd"><td><p>ObjectContactConvexConvex</p></td>
+<td><p>polytope / polytope</p></td>
+<td><p>GJK, EPA</p></td>
+<td><p>8</p></td>
+<td><p>24</p></td>
+</tr>
+<tr class="row-even"><td><p>ObjectContactPrimitiveConvex</p></td>
+<td><p>sphere, capsule, cylinder or cone (<code class="docutils literal notranslate"><span class="pre">primitiveType</span></code>) / polytope</p></td>
+<td><p>GJK, EPA</p></td>
+<td><p>1 sphere, else 4</p></td>
+<td><p>12</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>A cylinder, capsule or cone is centered at its marker along the local z axis of the marker, as the joints take their
+axis from the marker frame; a cone has <code class="docutils literal notranslate"><span class="pre">radius</span></code> at <span class="math notranslate nohighlight">\(z=-L/2\)</span> and <code class="docutils literal notranslate"><span class="pre">radius1</span></code> at <span class="math notranslate nohighlight">\(z=+L/2\)</span>, one of them may be 0. A
+capsule’s length is that of its segment, between the centers of its half spheres.</p></li>
+<li><p>The data coordinates are blocks of 3 per point (gap, norm of the tangential velocity, impact velocity of the last post
+Newton step), of 4 with <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (the plastic overlap): <code class="docutils literal notranslate"><span class="pre">GetDataVariablesSize</span></code> is the number of
+points of the item times the block size, and the data node must have exactly that many coordinates. The number of
+points is fixed per item and option, not a parameter.</p></li>
+<li><p>The older sphere contacts SphereSphere, SphereTriangle and SphereTorus keep their own data (one point) and their own
+geometry; they share the output <code class="docutils literal notranslate"><span class="pre">Distance</span></code> (#3319) and SphereTriangle the option <code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code> (#3323) and the law
+of <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce.h</span></code>.</p></li>
+</ul>
+</section>
+<section id="the-distance-gjk-and-epa">
+<span id="3-the-distance-gjk-and-epa"></span><h2>3. The distance: GJK and EPA<a class="headerlink" href="#the-distance-gjk-and-epa" title="Link to this heading"></a></h2>
+<p>All shapes are convex, and one algorithm serves every pair: GJK (Gilbert, Johnson, Keerthi) gives the distance and the
+closest points of two convex shapes from a support function per shape, EPA (expanding polytope algorithm) the
+penetration depth where they overlap. A further shape is a further support function; Bullet, ODE, FCL and MuJoCo use
+the same family of algorithms in their narrow phase.</p>
+<ul class="simple">
+<li><p><strong>Shapes.</strong> <code class="docutils literal notranslate"><span class="pre">ConvexShapeType</span></code>: Sphere, Capsule, Cylinder, Box, Triangle, Points, Cone, in the local frame of the
+shape. The sphere is a point and the capsule a segment - the <strong>core</strong> - with the radius as <strong>margin</strong>
+(<code class="docutils literal notranslate"><span class="pre">Margin()</span></code>): GJK and EPA run on the cores, and <code class="docutils literal notranslate"><span class="pre">ConvexDistance</span></code> subtracts the margins and moves the closest points
+out along the normal, exact for spheres and capsules, and EPA is not needed until the cores overlap. Points are read
+from the rows of the item’s matrix through <code class="docutils literal notranslate"><span class="pre">pointRows</span></code>, without a copy (#3331); a triangle is a fixed array of 3
+points, so the items allocate nothing.</p></li>
+<li><p><strong>Support.</strong> <code class="docutils literal notranslate"><span class="pre">SupportCore(d)</span></code>: the point of the core farthest in the local direction d. Cylinder: the rim point of the
+cap in the direction, the cap center if d is along the axis; cone: the farther of its two rims; box: the corner by
+the signs; triangle and points: the vertex of the largest dot product.</p></li>
+<li><p><strong>GJK</strong> (<code class="docutils literal notranslate"><span class="pre">ConvexGJK</span></code>): starts from the support in the direction between the frame origins, keeps a simplex of up to 4
+vertices of the Minkowski difference C = A - B and its point v closest to the origin (the Voronoi regions of a
+triangle after Ericson, Real-Time Collision Detection 5.1.5). It stops at <span class="math notranslate nohighlight">\(|v|^2 - v \cdot w \le 10^{-12} |v|^2\)</span>,
+when a support point repeats, when <span class="math notranslate nohighlight">\(|v|\)</span> no longer decreases, or after 128 iterations; the cores overlap where <span class="math notranslate nohighlight">\(|v|\)</span>
+falls below <span class="math notranslate nohighlight">\(10^{-14}\)</span> of the size (the bounding radii plus the distance of the frames). Each call starts afresh,
+without the simplex of the last step.</p></li>
+<li><p><strong>EPA</strong> (<code class="docutils literal notranslate"><span class="pre">ConvexEPA::Compute</span></code>): the start polytope is the tetrahedron of GJK where it is not flat, else the largest
+tetrahedron of the simplex and the supports along the axes; the polytope grows by the support in the normal of its
+face nearest to the origin until that support is on the face within <span class="math notranslate nohighlight">\(10^{-10}\)</span> of the size, at most 128 times. A new
+point removes the faces it sees that are connected to the one it sees most, and is refused if it is a vertex
+already, if a new face would be degenerate, or if a new face would have the origin outside (#3338). A flat C - two
+cores without common volume - gives the depth 0 and the normal of its plane.</p></li>
+<li><p><strong>Curved sides.</strong> GJK stalls on the side of a cylinder or cone, whose points are combinations of the two rims at
+slightly different angles: separated, the closest points are refined by alternating projections onto the cores
+(<code class="docutils literal notranslate"><span class="pre">ClosestPointCore</span></code>, closed forms per shape, GJK for a point set; at most 64). EPA converges slowly on a cylinder, and
+where it stops early its face is not one of C (<code class="docutils literal notranslate"><span class="pre">converged</span></code> false, #3346): shape 1 is moved out by <span class="math notranslate nohighlight">\((d + \delta) n\)</span>,
+GJK of the separated shapes gives the boundary point p of C with the normal m, <span class="math notranslate nohighlight">\(p \cdot m\)</span> is an upper bound of the
+depth; the smallest bound is kept (at most 32 moves). This refinement runs for every penetration with a cylinder or
+cone, and for every other one where EPA did not converge.</p></li>
+<li><p><strong>Sphere and cylinder</strong> have the closed form <code class="docutils literal notranslate"><span class="pre">DistanceSphereCylinder</span></code> (side, cap, rim, center inside), the check of
+GJK in the tests and the path of ObjectContactSphereCylinder and of <code class="docutils literal notranslate"><span class="pre">ConvexDistance(analytic=True)</span></code>.</p></li>
+</ul>
+<p>Measured (#3317, #3338, #3346), on random pairs of all combinations moved to contact or apart:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>case</p></th>
+<th class="head"><p>result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>separated, without cylinder</p></td>
+<td><p>to rounding, 1e-14</p></td>
+</tr>
+<tr class="row-odd"><td><p>separated, with cylinder: GJK alone</p></td>
+<td><p>4e-8 off at a distance of 0.08; with the alternating projections to rounding</p></td>
+</tr>
+<tr class="row-even"><td><p>with a cylinder, within about 1e-6 of contact</p></td>
+<td><p>about 1e-7 of the size; the normal at the side to 1e-7</p></td>
+</tr>
+<tr class="row-odd"><td><p>penetrating cylinder: EPA alone, 128 iterations</p></td>
+<td><p>depth errors up to 0.15; the move-out refinement converges linearly, factor about 0.3</p></td>
+</tr>
+<tr class="row-even"><td><p>polytopes resting on a face, 20000 poses near rest</p></td>
+<td><p>439 wrong normals (+z for -z) before the guard of #3338, 0 after, depth to 9e-10</p></td>
+</tr>
+<tr class="row-odd"><td><p>polytope resting on a face, normals of EPA</p></td>
+<td><p>2 of 5000 off by 0.0115 rad before #3346, 0 of 20000 after</p></td>
+</tr>
+<tr class="row-even"><td><p>cost</p></td>
+<td><p>15 us per call on average</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-contact-points">
+<span id="4-the-contact-points"></span><h2>4. The contact points<a class="headerlink" href="#the-contact-points" title="Link to this heading"></a></h2>
+<p>One point at the deepest place is exact for a sphere and fails for a line or a face of contact: with one point, a
+cylinder lying on a plane or a triangle, a cap on a cylinder and two parallel cylinders stopped the discontinuous
+iteration within 0.2 s in every case, as the deepest point jumps between the ends of the line (#3329). The items
+therefore carry up to 4 points (8 for polytopes and hollow shapes), each a <code class="docutils literal notranslate"><span class="pre">ContactPoints::Point</span></code> with its point on
+each shape, its normal from shape 0 to shape 1 and its gap; <code class="docutils literal notranslate"><span class="pre">Points&lt;N&gt;</span></code> also holds the result of <code class="docutils literal notranslate"><span class="pre">ConvexDistance</span></code>,
+from which the outputs Distance, Displacement and Director1 come. The generator is chosen by the case:</p>
+<ul class="simple">
+<li><p><strong>A cylinder or cone on a face</strong> (<code class="docutils literal notranslate"><span class="pre">FacePoints</span></code>; the plane, a triangle, a cap, a face of a polytope): the deepest point
+of the lower rim and the other end of the side line through it, clipped to the face, and two points of the lower rim
+at <span class="math notranslate nohighlight">\(\pm 120\)</span> degrees - the scheme of MuJoCo’s plane-cylinder collision. A rim point beyond the face moves along its
+radius of the cap to the border of the face, so a cap over the border rests on the part over it. The radial
+direction of a standing cylinder has no tilt to follow: it gets the local x axis of the marker with the share
+<span class="math notranslate nohighlight">\(\epsilon^2/(\epsilon + \text{tilt})\)</span>, <span class="math notranslate nohighlight">\(\epsilon = 10^{-3}\)</span>, so the points turn with the body below a tilt of about
+1e-3 rad instead of jumping at the first tilt, where Newton diverged (#3329). A tip has no rim points. The gap of each
+point is its height over the plane of the face.</p></li>
+<li><p><strong>A capsule on a face</strong> (<code class="docutils literal notranslate"><span class="pre">CapsuleFacePoints</span></code>): the two ends of its segment over the face, each lowered by the radius.</p></li>
+<li><p><strong>Cylinder side on side</strong> (<code class="docutils literal notranslate"><span class="pre">SidePoints</span></code>), where the closest points of the two axes lie within both cylinders, or the
+axes are parallel (<span class="math notranslate nohighlight">\(1 - (a_0 \cdot a_1)^2 \le 10^{-12}\)</span>) and the normal is normal to both within 1e-3: the ends of
+the interval of axis 0 where the sides penetrate, clipped to both cylinders, and the closest point of the axes, which
+carries only the penetration beyond the line between the ends - crossed cylinders touch at one point, parallel ones
+at two, and the two go over into each other continuously. The ends and the closest point of parallel sides have the
+gap 0 by construction; their gaps get the offset <span class="math notranslate nohighlight">\(10^{-10}(r_0 + r_1)\)</span> added, continuously, so that rounding does not
+switch the contact state - a switch at that threshold was a jump of 1e-5 N inside Newton (#3332).</p></li>
+<li><p><strong>A cap</strong> (<code class="docutils literal notranslate"><span class="pre">CapPoints</span></code>), where the GJK normal is along an axis within 1e-3: the other shape against the cap as a disc.</p></li>
+<li><p><strong>Otherwise</strong> - a rim on a rim, a rim on a side - the closest points of GJK and EPA, one point.</p></li>
+<li><p><strong>Two capsules</strong> (<code class="docutils literal notranslate"><span class="pre">CapsuleCapsulePoints</span></code>, #3365): the closest points of the segments in closed form, the distance
+minus <span class="math notranslate nohighlight">\(r_0 + r_1\)</span>, then the side points clipped to the segments; no GJK or EPA. A capsule against a cylinder takes the
+distance of GJK and EPA (the segment with its margin), the side points, and against a cap the capsule face points.</p></li>
+<li><p><strong>Cone side on side</strong> (<code class="docutils literal notranslate"><span class="pre">ConeConePoints</span></code>, #3332): along the side line of cone 0 in the half-plane through the point of
+the axis of cone 1 closest to the center of cone 0, the exact signed distance to cone 1 (<code class="docutils literal notranslate"><span class="pre">Cylinder::SignedDistance</span></code>,
+the trapezoid of the half-plane); it is convex along the line, so its minimum by golden section and the ends of the
+penetration by bisection (60 steps each), the minimum carrying the penetration beyond the line of the ends. The
+half-plane is not taken from the closest points of EPA, whose noise gave 1e-6 N, nor from the closest points of the
+axes, which jump where the axes intersect (a rotation of 1e-8 gave 5300 N).</p></li>
+<li><p><strong>A triangle or its plane</strong> (<code class="docutils literal notranslate"><span class="pre">CylinderTrianglePoints</span></code>, also for cones): with <code class="docutils literal notranslate"><span class="pre">infinitePlane</span></code>, the face points on the
+unbounded plane, one-sided along the triangle normal by the order of its points, and the Distance as the height of
+the support point of the shape against the normal - no GJK. Otherwise GJK and EPA, and the face points clipped to the
+triangle where the normal is along the triangle normal within 1e-3.</p></li>
+<li><p><strong>Inside a hollow cylinder or cone</strong> (<code class="docutils literal notranslate"><span class="pre">HollowPoints</span></code>, #3334): not a pair of convex shapes, so neither GJK nor EPA. On
+each rim of the inner shape - where the inner shape leaves the hollow one, the circle at its end plane, so a long
+shaft through a ring rests on the ring’s edges - the point in the direction of the eccentricity of the rim and the
+points at <span class="math notranslate nohighlight">\(\pm 120\)</span> degrees, so a centered shape (a cone in its seat) rests on all sides; the eccentricity goes over
+into the local x axis of marker 0 as for the standing cylinder. The gap <span class="math notranslate nohighlight">\((R - \rho)/\sqrt{1 + R'^2}\)</span> is normal to the
+wall of radius <span class="math notranslate nohighlight">\(R\)</span> and slope <span class="math notranslate nohighlight">\(R'\)</span>, the normal that of the wall. The rims carry the contact because the distance of a
+point of a side line from the axis is largest at its ends. Up to 6 points; the data node has room for 8.</p></li>
+<li><p><strong>Two polytopes</strong> (<code class="docutils literal notranslate"><span class="pre">ContactConvex::ComputePoints</span></code>, #3331): the face of shape 1 whose outward normal is <span class="math notranslate nohighlight">\(-n\)</span> within
+1e-6 (the triangles with that normal) and the points of shape 0 over it, projected into one of its triangles; the
+face of shape 0 with the normal <span class="math notranslate nohighlight">\(n\)</span> and the points of shape 1 over it; points of both shapes within 1e-10 of the size
+of each other count once. Of more than 8, the 8 deepest. They are given to the data blocks deepest first, equal gaps
+by their index (#3349): an icosahedron resting flat has 12 points over the face, 3 per layer of equal height, and an
+order by index alone moved the points in contact to other blocks from one Newton iteration to the next, so the solver
+stopped in the first step. Without a face, the closest point.</p></li>
+<li><p><strong>A primitive on a polytope</strong> (<code class="docutils literal notranslate"><span class="pre">ComputePoints</span></code> of ObjectContactPrimitiveConvex, #3364): a sphere by its closest point;
+a capsule, cylinder or cone, where <span class="math notranslate nohighlight">\(-n\)</span> is the normal of a face of the polytope within 1e-3, by its face points
+clipped to the <strong>polygon</strong> of the face - the union of its coplanar triangles (<code class="docutils literal notranslate"><span class="pre">Face::Polygon</span></code>, at most 64 triangles);
+else the closest point.</p></li>
+</ul>
+<p>The contact point of a point is the middle of its points on both shapes.</p>
+</section>
+<section id="the-force-the-data-node-and-the-active-set">
+<span id="5-the-force-the-data-node-and-the-active-set"></span><h2>5. The force, the data node and the active set<a class="headerlink" href="#the-force-the-data-node-and-the-active-set" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Force of a point</strong> (<code class="docutils literal notranslate"><span class="pre">ContactPoints::PointForce</span></code>): the relative velocity of the body of marker 1 to that of marker 0
+at the contact point; in contact - by the gap of its data block during Newton, by its current gap in the post Newton
+step and the drawing - the force on marker 0 by <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code> or by the user function; nothing while
+<code class="docutils literal notranslate"><span class="pre">activeConnector</span></code> is False. The force on marker 0 acts at the contact point with its torque about the marker position,
+its negative on marker 1 (<code class="docutils literal notranslate"><span class="pre">ForcesRigid</span></code>); the stiffness is per point, so a line on two points is twice as stiff as one
+point.</p></li>
+<li><p><strong>The law</strong> (<code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code>): <span class="math notranslate nohighlight">\(k_c \delta^{n_\mathrm{exp}}\)</span> and the damping, with the term of
+<code class="docutils literal notranslate"><span class="pre">ContactImpactModel</span></code> HuntCrossley or GonthierCarvalhoMartins (#3327); regularized Coulomb friction, proportional below
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, its regime from the data block during Newton. With <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code> <span class="math notranslate nohighlight">\(\lambda_P &gt;
+0\)</span> and the linear impact model, the adhesive elasto-plastic model of ObjectContactSphereSphere: loading with <span class="math notranslate nohighlight">\(k_c\)</span>,
+unloading and reloading with <span class="math notranslate nohighlight">\(K_2 = k_c/(1 - \lambda_P)\)</span> from the plastic overlap, adhesion and a constant pull-off
+force (#3336). Common contact codes keep no plastic state per contact (Bullet stores per point the witness points,
+normal, distance and impulses for warm starting; MuJoCo and ODE a soft constraint); the fourth coordinate of the
+block is Exudyn’s own, there only when it is used.</p></li>
+<li><p><strong>User function</strong> (#3324): <code class="docutils literal notranslate"><span class="pre">contactForceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">gap,</span> <span class="pre">gap_t,</span> <span class="pre">normal,</span> <span class="pre">tangentialVelocity,</span> <span class="pre">impactVelocity)</span></code> returns the global force on marker 0 of one point in contact, the convention of the output Force -
+the items have no tangential axes for a force in a contact frame, and the impact velocity is the one value of the
+data block a law needs. It replaces the law; the geometry and the active set stay in C++. The symbolic version comes
+from the generator, one member of <code class="docutils literal notranslate"><span class="pre">PySymbolicUserFunctionSet.h</span></code> for the shared signature.</p></li>
+<li><p><strong>Post Newton</strong> (<code class="docutils literal notranslate"><span class="pre">ContactPoints::PostNewtonStep</span></code>): for every block of the data node, the gap, the tangential velocity
+and the impact velocity of the current point - a block without a point is apart, gap 1 -; the error of a switch of
+contact (<span class="math notranslate nohighlight">\(|g\, k_c|\)</span>) or of stick and slip, the step size to the switch from the gap at the start of the step and its
+rate, and the plastic overlap, the largest <span class="math notranslate nohighlight">\(\lambda_P^{1/n} \delta\)</span> of the current contact kept from the start of the
+step. The Create functions start every block apart (gap 1).</p></li>
+<li><p><strong>Outputs</strong> (<code class="docutils literal notranslate"><span class="pre">ContactPoints::OutputVariable</span></code>): Distance and DisplacementLocal the signed distance of the shapes,
+computed from the configuration whether the item is active or not; Displacement and Director1 from the closest
+points; Position the center of the contact points weighted by their normal forces, the middle of the closest points
+without force; Force and Torque the sums on marker 0. The Distance of a deactivated item is what the path planning
+reads.</p></li>
+<li><p><strong>ObjectContactSphereCylinder</strong> keeps the structure of ObjectContactSphereTriangle: one point by the closed form, 3
+data coordinates, marker 0 rigid only with friction, the torque output <span class="math notranslate nohighlight">\(((r + g/2)\, n) \times f\)</span> on marker 0 (#3328).</p></li>
+</ul>
+</section>
+<section id="the-journal-bearing">
+<span id="6-the-journal-bearing"></span><h2>6. The journal bearing<a class="headerlink" href="#the-journal-bearing" title="Link to this heading"></a></h2>
+<p>ObjectJournalBearing (#3335) is a separate item, not an option of the hollow contact: its force depends on the film, not
+on contact points, and it has no data node. Its kinematics are the eccentricity of the journal center normal to the axis
+(the local z axis of marker 1), its rate with the bearing turning with its marker, and the sum of the angular velocities
+about the axis; tilt is not considered.</p>
+<ul class="simple">
+<li><p>The film force in the frame of the eccentricity after Flores, Ambrosio, Claro, Lankarani and Koshy (2009), the
+infinitely short bearing of Ocvirk and the infinitely long bearing of Sommerfeld (<code class="docutils literal notranslate"><span class="pre">JournalBearingModel</span></code> Short, Long),
+with their squeeze terms; <span class="math notranslate nohighlight">\(\varepsilon\)</span> limited by <code class="docutils literal notranslate"><span class="pre">maximumEccentricityRatio</span></code> (below 1, where the forces are
+singular). Beyond the clearance a linear penalty contact <span class="math notranslate nohighlight">\(k_c (e - c) + d_c \dot e\)</span> is added. The force acts on the
+line through the journal center; there is no friction torque of the film.</p></li>
+<li><p>The formulas assume the film converging in the direction of rotation, <span class="math notranslate nohighlight">\(w = \omega - 2\dot\gamma &gt; 0\)</span>. The wedge term of
+<span class="math notranslate nohighlight">\(F_r\)</span> takes <span class="math notranslate nohighlight">\(|w|\)</span>, <span class="math notranslate nohighlight">\(F_t\)</span> is unchanged and changes its sign with <span class="math notranslate nohighlight">\(w\)</span> (#3345): the steady equilibrium is the exact mirror
+for the other direction, and <span class="math notranslate nohighlight">\(F_r\)</span> stays continuous. The exact mirror of the whole force made the squeeze term of
+<span class="math notranslate nohighlight">\(F_t\)</span> jump where <span class="math notranslate nohighlight">\(w\)</span> changes its sign, which it does at the start from the center, and Newton failed.</p></li>
+<li><p>Finite bearings are not built in: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">eccentricity,</span> <span class="pre">eccentricity_t,</span> <span class="pre">angularVelocity,</span> <span class="pre">axis)</span></code> replaces model and contact.</p></li>
+<li><p>Measured: the film force at the closed-form equilibrium of the short bearing is <span class="math notranslate nohighlight">\(m g\)</span> to 1e-12; a rigid rotor whirls
+at eccentricity ratios below about 0.8 (oil whip), so the tests run at 0.86 (short) and 0.93 (long).</p></li>
+</ul>
+</section>
+<section id="checks-create-functions-drawing">
+<span id="7-checks-create-functions-drawing"></span><h2>7. Checks, Create functions, drawing<a class="headerlink" href="#checks-create-functions-drawing" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>At Assemble</strong>: the data node a NodeGenericData of <code class="docutils literal notranslate"><span class="pre">GetDataVariablesSize</span></code> coordinates, both markers rigid,
+<code class="docutils literal notranslate"><span class="pre">restitutionCoefficient</span></code> in [0, 1], <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> in 0..2 (<code class="docutils literal notranslate"><span class="pre">CheckPreAssembleContactCylinder</span></code>); radii and lengths
+positive (a cone: radii not negative, not both 0); a triangle with an area; with <code class="docutils literal notranslate"><span class="pre">isHollowCylinder1</span></code>
+<span class="math notranslate nohighlight">\(r_0 \le r_1\)</span>, with <code class="docutils literal notranslate"><span class="pre">isHollowCone1</span></code> the smaller radius of cone 0 not above the larger radius of cone 1; a capsule
+option together with <code class="docutils literal notranslate"><span class="pre">isHollowCylinder1</span></code> is refused for either shape. A polytope (<code class="docutils literal notranslate"><span class="pre">CheckConvexShape</span></code>): rows of 3,
+indices in range, every triangle with an area, every point on the inner side of every triangle plane within 1e-8 of
+the size - convex with outward normals; that the surface is closed is not checked, and a polytope without triangles
+is accepted and then has only the closest point.</p></li>
+<li><p><strong>Create functions</strong> (#3342): <code class="docutils literal notranslate"><span class="pre">CreateSphereCylinderContact</span></code> … <code class="docutils literal notranslate"><span class="pre">CreatePrimitiveConvexContact</span></code> add the rigid markers
+(a cylinder or cone placed by <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> and <code class="docutils literal notranslate"><span class="pre">localAxis</span></code>, its marker z axis along the axis, <code class="docutils literal notranslate"><span class="pre">AxisHT</span></code>), the data
+node of the size the item needs, apart at the start, and the item; the shared helpers are <code class="docutils literal notranslate"><span class="pre">CheckPrimitiveContact</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AddPrimitiveContact</span></code>.</p></li>
+<li><p><strong>Drawing</strong>: the shapes of an item with <code class="docutils literal notranslate"><span class="pre">show=True</span></code> by the switches of <code class="docutils literal notranslate"><span class="pre">contact.show</span></code> in the colors of
+<code class="docutils literal notranslate"><span class="pre">contact.color</span></code> (#3340), whose default alpha 0.8 keeps the force arrows inside the shapes visible (#3376); with
+<code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code> two arrows per point meeting at the contact point, from the visualization state with the
+contact state from the gaps (<code class="docutils literal notranslate"><span class="pre">ContactPoints::DrawForces</span></code>, #3339). An item with a force user function draws no forces:
+the render thread cannot call a Python function. Cylinders and cones by <code class="docutils literal notranslate"><span class="pre">EXUvis::DrawCylinder</span></code> with <code class="docutils literal notranslate"><span class="pre">radiusEnd</span></code>
+(#3330), a hollow shape as a tube 0.2 of its radii thick; <code class="docutils literal notranslate"><span class="pre">graphics.Capsule</span></code> is one <code class="docutils literal notranslate"><span class="pre">SolidOfRevolution</span></code> (#3366).</p></li>
+</ul>
+</section>
+<section id="without-a-system">
+<span id="8-without-a-system"></span><h2>8. Without a system<a class="headerlink" href="#without-a-system" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.ConvexShape(shapeType,</span> <span class="pre">radius,</span> <span class="pre">length,</span> <span class="pre">size,</span> <span class="pre">points,</span> <span class="pre">radius1)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cUtilities.Distance(shape0,</span> <span class="pre">HT0,</span> <span class="pre">shape1,</span> <span class="pre">HT1,</span> <span class="pre">analytic)</span></code> return (distance, point0, point1, normal) from the same
+<code class="docutils literal notranslate"><span class="pre">ConvexDistance</span></code> as the items (#3317); a parameter the type does not use is refused.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cUtilities.CollisionModel</span></code> (#3380) checks the shapes on the links of a KinematicChain against obstacles and each
+other by <code class="docutils literal notranslate"><span class="pre">ConvexDistance</span></code>, filtered by bounding spheres.</p></li>
+<li><p>Collision meshes become polytopes through their convex hull, <code class="docutils literal notranslate"><span class="pre">robotics.urdfImport.ConvexHullOfMesh</span></code> (scipy, optional),
+which warns where the volume of the mesh is below 0.98 of its hull (#3374): a URDF allows any mesh, and its convexity
+is the author’s convention. Measured on three robots, volume over hull: Staubli TX2-90L 0.993 to 1.000, Franka Emika
+Panda 1.000, UR5 0.645 to 0.945. MuJoCo and PyBullet replace a collision mesh by its hull as well; FCL handles any
+mesh by a bounding volume hierarchy.</p></li>
+</ul>
+</section>
+<section id="tests">
+<span id="9-tests"></span><h2>9. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test model</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">convexDistanceTest.py</span></code></p></td>
+<td><p>the distance kernels against closed forms (boxes, capsules, parallel and crossed cylinders, sphere-triangle), analytic sphere-cylinder against GJK/EPA, random pairs at contact and apart, refusals</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactDistanceOutputTest.py</span></code></p></td>
+<td><p>Distance of inactive sphere contacts against closed forms</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sphereCylinderContactTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">sphereTrianglePlaneTest.py</span></code></p></td>
+<td><p>the closed form in all regions, at rest, rolling at 5/7 v0; the infinite plane</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinderContactTest.py</span></code></p></td>
+<td><p>Distance of deactivated contacts against cUtilities.Distance; resting heights of line, cap and crossed contacts within 6e-9; the roller at 2/3 v0; the user function against the law</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">coneContactTest.py</span></code></p></td>
+<td><p>cones standing, upside down, on a cone, lying on a plane and on a cylinder</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hollowContactTest.py</span></code></p></td>
+<td><p>a shaft in a bore and through a ring, a cone in its seat, to 1e-17; the refusal of a shaft larger than the bore</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">convexConvexContactTest.py</span></code></p></td>
+<td><p>cubes at rest and sliding; 2000 resting poses (#3338), 5000 poses of a resting icosahedron (#3346), an icosahedron dropped flat (#3349)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">capsulePrimitiveContactTest.py</span></code></p></td>
+<td><p>capsules parallel, crossed, on a cap, on a side; sphere, capsule, cylinder, cone on a box on 1, 2, 3, 3 points; graphics.Capsule</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactPlasticityTest.py</span></code></p></td>
+<td><p>elastic and plastic cube with pull-off force against closed forms</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactUserFunctionTest.py</span></code></p></td>
+<td><p>Python and symbolic user functions against the law</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingTest.py</span></code></p></td>
+<td><p>the closed-form equilibrium of the short bearing, floating journals in both directions, the user function, the dry contact</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">createPrimitiveContactsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactPrimitivesTableTest.py</span></code></p></td>
+<td><p>the Create functions; all primitive contacts on a shaken table</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="helicalJoint.html" class="btn btn-neutral float-left" title="The helical joint" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="robotics.html" class="btn btn-neutral float-right" title="The robotics submodule" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

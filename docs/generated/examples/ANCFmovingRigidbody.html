@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANCFmovingRigidbody.py &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>ANCFmovingRigidbody.py &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -79,6 +81,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul class="current">
@@ -118,11 +121,17 @@
 <li class="toctree-l2"><a class="reference internal" href="ComputeSensitivitiesExample.html">ComputeSensitivitiesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurvePolynomial.html">contactCurvePolynomial.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="contactCurveWithLongCurve.html">contactCurveWithLongCurve.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contactPrimitivesShowcase.html">contactPrimitivesShowcase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="coordinateSpringDamper.html">coordinateSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="craneReevingSystem.html">craneReevingSystem.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curveMarkersDemo.html">curveMarkersDemo.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dispyParameterVariationExample.html">dispyParameterVariationExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="doublePendulum2D.html">doublePendulum2D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="finiteSegmentMethod.html">finiteSegmentMethod.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoPlasticCantilever.html">flexBodyDemoPlasticCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoSlidingRails.html">flexBodyDemoSlidingRails.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoTiedBodies.html">flexBodyDemoTiedBodies.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flexibleBeamsFalling.html">flexibleBeamsFalling.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexiblePendulumANCF.html">flexiblePendulumANCF.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flexibleRotor3Dtest.html">flexibleRotor3Dtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fourBarMechanism3D.html">fourBarMechanism3D.py</a></li>
@@ -147,6 +156,7 @@
 <li class="toctree-l2"><a class="reference internal" href="massSpringFrictionInteractive.html">massSpringFrictionInteractive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="minimizeExample.html">minimizeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html">mobileMecanumWheelRobotWithLidar.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mobileRobotsNavigation.html">mobileRobotsNavigation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mouseInteractionExample.html">mouseInteractionExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mpi4pyExample.html">mpi4pyExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="multiMbsTest.html">multiMbsTest.py</a></li>
@@ -183,6 +193,7 @@
 <li class="toctree-l2"><a class="reference internal" href="particlesTest.html">particlesTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D.html">particlesTest3D.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particlesTest3D2.html">particlesTest3D2.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pathPlanningUR5.html">pathPlanningUR5.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum.html">pendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulum2Dconstraint.html">pendulum2Dconstraint.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pendulumGeomExactBeam2D.html">pendulumGeomExactBeam2D.py</a></li>
@@ -193,10 +204,12 @@
 <li class="toctree-l2"><a class="reference internal" href="pistonEngine.html">pistonEngine.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plotSensorExamples.html">plotSensorExamples.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pymeshlabFileImport.html">pymeshlabFileImport.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quadrupedsFloatingBase.html">quadrupedsFloatingBase.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystem.html">reevingSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reevingSystemOpen.html">reevingSystemOpen.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reinforcementLearningRobot.html">reinforcementLearningRobot.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rendererNOGLFWexample.html">rendererNOGLFWexample.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="renderWindowControls.html">renderWindowControls.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigid3Dexample.html">rigid3Dexample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyIMUtest.html">rigidBodyIMUtest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidPendulum.html">rigidPendulum.py</a></li>
@@ -205,9 +218,12 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Dnutation.html">rigidRotor3Dnutation.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rigidRotor3Drunup.html">rigidRotor3Drunup.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rollerBearningModel.html">rollerBearningModel.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoaster.html">rollerCoaster.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rollerCoasterFlexible.html">rollerCoasterFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSMassPoint.html">ROSMassPoint.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSMobileManipulator.html">ROSMobileManipulator.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ROSTurtle.html">ROSTurtle.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scopeExample.html">scopeExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotFlexible.html">serialRobotFlexible.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInteractiveLimits.html">serialRobotInteractiveLimits.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="serialRobotInverseKinematics.html">serialRobotInverseKinematics.py</a></li>
@@ -222,19 +238,28 @@
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html">sliderCrank3DwithANCFbeltDrive.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html">sliderCrank3DwithANCFbeltDrive2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="slidercrankWithMassSpring.html">slidercrankWithMassSpring.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMCantilever.html">solidFEMCantilever.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solidFEMPlasticClip.html">solidFEMPlasticClip.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerMultipleSimulations.html">solutionViewerMultipleSimulations.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solutionViewerPreStepUserFunction.html">solutionViewerPreStepUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solutionViewerTest.html">solutionViewerTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solverFunctionsTestEigenvalues.html">solverFunctionsTestEigenvalues.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spotReinforcementLearning.html">spotReinforcementLearning.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMasspointSystem.html">SpringDamperMasspointSystem.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringDamperMassUserFunction.html">SpringDamperMassUserFunction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html">springDamperUserFunctionNumbaJIT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springMassFriction.html">springMassFriction.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="springsDeactivateConnectors.html">springsDeactivateConnectors.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpringWithConstraints.html">SpringWithConstraints.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2blending.html">staubliTX2blending.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="staubliTX2trajectories.html">staubliTX2trajectories.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernor2.html">stiffFlyballGovernor2.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernorKT.html">stiffFlyballGovernorKT.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stlFileImport.html">stlFileImport.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="switchingConstraintsPendulum.html">switchingConstraintsPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemExportRobot.html">symbolicSystemExportRobot.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html">symbolicSystemRigidBodyPendulum.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystemSpringDamper.html">symbolicSystemSpringDamper.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctionMasses.html">symbolicUserFunctionMasses.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPclientTest.html">TCPIPclientTest.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TCPIPexudynMatlab.html">TCPIPexudynMatlab.py</a></li>
@@ -244,6 +269,7 @@
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulum.html">testGymDoublePendulum.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulumEnv.html">testGymDoublePendulumEnv.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="testHDF5loadSave.html">testHDF5loadSave.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="texturesExample.html">texturesExample.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tippeTop.html">tippeTop.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tutorialNeuralNetwork.html">tutorialNeuralNetwork.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="universalJoint.html">universalJoint.py</a></li>
@@ -263,7 +289,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -283,8 +309,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="ancfmovingrigidbody-py">
-<span id="examples-ancfmovingrigidbody"></span><h1>ANCFmovingRigidbody.py<a class="headerlink" href="#ancfmovingrigidbody-py" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="examples-ancfmovingrigidbody">
+<span id="ancfmovingrigidbody-py"></span><span id="ancfmovingrigidbodypy"></span><h1>ANCFmovingRigidbody.py<a class="headerlink" href="#examples-ancfmovingrigidbody" title="Link to this heading"></a></h1>
 <p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/ANCFmovingRigidbody.py">ANCFmovingRigidbody.py</a></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
 <span class="linenos">  2</span><span class="c1"># This is an EXUDYN example</span>
@@ -504,92 +530,91 @@
 <span class="linenos">216</span>
 <span class="linenos">217</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">useModifiedNewton</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="linenos">218</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">maxModifiedNewtonIterations</span> <span class="o">=</span> <span class="mi">8</span>
-<span class="linenos">219</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">forAE</span> <span class="o">=</span> <span class="kc">True</span> <span class="c1">#True should not be used in general, slow&amp;inaccurate!</span>
-<span class="linenos">220</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">addReferenceCoordinatesToEpsilon</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">221</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">minimumCoordinateSize</span> <span class="o">=</span> <span class="mf">1.e-3</span>
-<span class="linenos">222</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">relativeEpsilon</span> <span class="o">=</span> <span class="mf">1e-8</span><span class="o">*</span><span class="mi">10</span> <span class="c1">#6.055454452393343e-06*0.0001 #eps^(1/3)</span>
-<span class="linenos">223</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">modifiedNewtonContractivity</span> <span class="o">=</span> <span class="mf">1e8</span>
-<span class="linenos">224</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">useIndex2Constraints</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">225</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">useNewmark</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">226</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">spectralRadius</span> <span class="o">=</span> <span class="mf">0.4</span> <span class="c1">#0.6 works well </span>
-<span class="linenos">227</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">pauseAfterEachStep</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">228</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">show</span><span class="o">.</span><span class="n">statistics</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="linenos">229</span>
-<span class="linenos">230</span><span class="c1">#SC.visualizationSettings.nodes.showNumbers = True</span>
-<span class="linenos">231</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">bodies</span><span class="o">.</span><span class="n">showNumbers</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">232</span><span class="c1">#SC.visualizationSettings.connectors.showNumbers = True</span>
-<span class="linenos">233</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
-<span class="linenos">234</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">markers</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
-<span class="linenos">235</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">connectors</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
-<span class="linenos">236</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">contact</span><span class="o">.</span><span class="n">contactPointsDefaultSize</span> <span class="o">=</span> <span class="mf">0.005</span>
-<span class="linenos">237</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">connectors</span><span class="o">.</span><span class="n">showContact</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="linenos">238</span>
-<span class="linenos">239</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">information</span> <span class="o">=</span> <span class="s2">"ANCF cable with imposed curvature or applied tip force/torque"</span>
-<span class="linenos">240</span>
-<span class="linenos">241</span><span class="n">solveDynamic</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="linenos">242</span><span class="k">if</span> <span class="n">solveDynamic</span><span class="p">:</span> 
-<span class="linenos">243</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
-<span class="linenos">244</span>
-<span class="linenos">245</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
-<span class="linenos">246</span>
-<span class="linenos">247</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">DoIdleTasks</span><span class="p">()</span>
-<span class="linenos">248</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Stop</span><span class="p">()</span> <span class="c1">#safely close rendering window!</span>
-<span class="linenos">249</span>
-<span class="linenos">250</span><span class="k">else</span><span class="p">:</span>
-<span class="linenos">251</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">relativeEpsilon</span> <span class="o">=</span> <span class="mf">1e-8</span> <span class="c1">#*100 #can be quite small; WHY?</span>
-<span class="linenos">252</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">verboseMode</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="linenos">253</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">numberOfLoadSteps</span>  <span class="o">=</span> <span class="mi">20</span><span class="c1">#20*2</span>
-<span class="linenos">254</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">loadStepGeometric</span> <span class="o">=</span> <span class="kc">True</span><span class="p">;</span>
-<span class="linenos">255</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">loadStepGeometricRange</span> <span class="o">=</span> <span class="mf">1e3</span><span class="p">;</span>
-<span class="linenos">256</span>
-<span class="linenos">257</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">relativeTolerance</span> <span class="o">=</span> <span class="mf">1e-5</span> <span class="c1">#1e-5*100 </span>
-<span class="linenos">258</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">absoluteTolerance</span> <span class="o">=</span> <span class="mf">1e-10</span>
-<span class="linenos">259</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">maxIterations</span> <span class="o">=</span> <span class="mi">20</span> <span class="c1">#50 for bending into circle</span>
-<span class="linenos">260</span>
-<span class="linenos">261</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">discontinuous</span><span class="o">.</span><span class="n">iterationTolerance</span> <span class="o">=</span> <span class="mf">0.1</span>
-<span class="linenos">262</span>    <span class="c1">#simulationSettings.staticSolver.discontinuous.maxIterations = 5</span>
-<span class="linenos">263</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">pauseAfterEachStep</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">264</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">stabilizerODE2term</span> <span class="o">=</span> <span class="mi">100</span><span class="o">*</span><span class="mf">0.0</span>
-<span class="linenos">265</span>
-<span class="linenos">266</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
-<span class="linenos">267</span>
-<span class="linenos">268</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveStatic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
-<span class="linenos">269</span>
-<span class="linenos">270</span>    <span class="n">sol</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates</span><span class="p">()</span>
-<span class="linenos">271</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
-<span class="linenos">272</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'tip displacement: x='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">4</span><span class="p">])</span><span class="o">+</span><span class="s1">', y='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">3</span><span class="p">]))</span> 
-<span class="linenos">273</span>    <span class="n">sol_t</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates_t</span><span class="p">()</span>
-<span class="linenos">274</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'vALE='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol_t</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
-<span class="linenos">275</span>
-<span class="linenos">276</span>    <span class="c1">#print('sol='+str(sol))</span>
-<span class="linenos">277</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'sol_t='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol_t</span><span class="p">))</span>
+<span class="linenos">219</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">addReferenceCoordinatesToEpsilon</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">220</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">minimumCoordinateSize</span> <span class="o">=</span> <span class="mf">1.e-3</span>
+<span class="linenos">221</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">relativeEpsilon</span> <span class="o">=</span> <span class="mf">1e-8</span><span class="o">*</span><span class="mi">10</span> <span class="c1">#6.055454452393343e-06*0.0001 #eps^(1/3)</span>
+<span class="linenos">222</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">modifiedNewtonContractivity</span> <span class="o">=</span> <span class="mf">1e8</span>
+<span class="linenos">223</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">useIndex2Constraints</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">224</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">useNewmark</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">225</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">spectralRadius</span> <span class="o">=</span> <span class="mf">0.4</span> <span class="c1">#0.6 works well </span>
+<span class="linenos">226</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">pauseAfterEachStep</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">227</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">show</span><span class="o">.</span><span class="n">statistics</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span><span class="c1">#SC.visualizationSettings.nodes.showNumbers = True</span>
+<span class="linenos">230</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">bodies</span><span class="o">.</span><span class="n">showNumbers</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">231</span><span class="c1">#SC.visualizationSettings.connectors.showNumbers = True</span>
+<span class="linenos">232</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="linenos">233</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">markers</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="linenos">234</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">connectors</span><span class="o">.</span><span class="n">defaultSize</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="linenos">235</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">contact</span><span class="o">.</span><span class="n">contactPointsDefaultSize</span> <span class="o">=</span> <span class="mf">0.005</span>
+<span class="linenos">236</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">connectors</span><span class="o">.</span><span class="n">showContact</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos">237</span>
+<span class="linenos">238</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">information</span> <span class="o">=</span> <span class="s2">"ANCF cable with imposed curvature or applied tip force/torque"</span>
+<span class="linenos">239</span>
+<span class="linenos">240</span><span class="n">solveDynamic</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">241</span><span class="k">if</span> <span class="n">solveDynamic</span><span class="p">:</span> 
+<span class="linenos">242</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
+<span class="linenos">243</span>
+<span class="linenos">244</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="linenos">245</span>
+<span class="linenos">246</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">DoIdleTasks</span><span class="p">()</span>
+<span class="linenos">247</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Stop</span><span class="p">()</span> <span class="c1">#safely close rendering window!</span>
+<span class="linenos">248</span>
+<span class="linenos">249</span><span class="k">else</span><span class="p">:</span>
+<span class="linenos">250</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">numericalDifferentiation</span><span class="o">.</span><span class="n">relativeEpsilon</span> <span class="o">=</span> <span class="mf">1e-8</span> <span class="c1">#*100 #can be quite small; WHY?</span>
+<span class="linenos">251</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">verboseMode</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="linenos">252</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">numberOfLoadSteps</span>  <span class="o">=</span> <span class="mi">20</span><span class="c1">#20*2</span>
+<span class="linenos">253</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">loadStepGeometric</span> <span class="o">=</span> <span class="kc">True</span><span class="p">;</span>
+<span class="linenos">254</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">loadStepGeometricRange</span> <span class="o">=</span> <span class="mf">1e3</span><span class="p">;</span>
+<span class="linenos">255</span>
+<span class="linenos">256</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">relativeTolerance</span> <span class="o">=</span> <span class="mf">1e-5</span> <span class="c1">#1e-5*100 </span>
+<span class="linenos">257</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">absoluteTolerance</span> <span class="o">=</span> <span class="mf">1e-10</span>
+<span class="linenos">258</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">maxIterations</span> <span class="o">=</span> <span class="mi">20</span> <span class="c1">#50 for bending into circle</span>
+<span class="linenos">259</span>
+<span class="linenos">260</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">discontinuous</span><span class="o">.</span><span class="n">iterationTolerance</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="linenos">261</span>    <span class="c1">#simulationSettings.staticSolver.discontinuous.maxIterations = 5</span>
+<span class="linenos">262</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">pauseAfterEachStep</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">263</span>    <span class="n">simulationSettings</span><span class="o">.</span><span class="n">staticSolver</span><span class="o">.</span><span class="n">stabilizerODE2term</span> <span class="o">=</span> <span class="mi">100</span><span class="o">*</span><span class="mf">0.0</span>
+<span class="linenos">264</span>
+<span class="linenos">265</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
+<span class="linenos">266</span>
+<span class="linenos">267</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveStatic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="linenos">268</span>
+<span class="linenos">269</span>    <span class="n">sol</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates</span><span class="p">()</span>
+<span class="linenos">270</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
+<span class="linenos">271</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'tip displacement: x='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">4</span><span class="p">])</span><span class="o">+</span><span class="s1">', y='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">3</span><span class="p">]))</span> 
+<span class="linenos">272</span>    <span class="n">sol_t</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates_t</span><span class="p">()</span>
+<span class="linenos">273</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'vALE='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol_t</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">274</span>
+<span class="linenos">275</span>    <span class="c1">#print('sol='+str(sol))</span>
+<span class="linenos">276</span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'sol_t='</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">sol_t</span><span class="p">))</span>
+<span class="linenos">277</span>
 <span class="linenos">278</span>
-<span class="linenos">279</span>
-<span class="linenos">280</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">DoIdleTasks</span><span class="p">()</span>
-<span class="linenos">281</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Stop</span><span class="p">()</span> <span class="c1">#safely close rendering window!</span>
+<span class="linenos">279</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">DoIdleTasks</span><span class="p">()</span>
+<span class="linenos">280</span>    <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Stop</span><span class="p">()</span> <span class="c1">#safely close rendering window!</span>
+<span class="linenos">281</span>
 <span class="linenos">282</span>
 <span class="linenos">283</span>
 <span class="linenos">284</span>
 <span class="linenos">285</span>
-<span class="linenos">286</span>
-<span class="linenos">287</span><span class="c1">#class MyDialog:</span>
-<span class="linenos">288</span><span class="c1">#    def __init__(self, parent):</span>
-<span class="linenos">289</span><span class="c1">#        top = self.top = Toplevel(parent)</span>
-<span class="linenos">290</span><span class="c1">#        Label(top, text="Value").pack()</span>
-<span class="linenos">291</span><span class="c1">#        self.e = Entry(top)</span>
-<span class="linenos">292</span><span class="c1">#        self.e.pack(padx=5)</span>
-<span class="linenos">293</span><span class="c1">#        b = Button(top, text="OK", command=self.ok)</span>
-<span class="linenos">294</span><span class="c1">#        b.pack(pady=5)</span>
-<span class="linenos">295</span><span class="c1">#    def ok(self):</span>
-<span class="linenos">296</span><span class="c1">#        #print("value is " + self.e.get())</span>
-<span class="linenos">297</span><span class="c1">#        exec(self.e.get())</span>
-<span class="linenos">298</span><span class="c1">#        self.top.destroy()</span>
-<span class="linenos">299</span>
-<span class="linenos">300</span><span class="c1">#root = Tk()</span>
-<span class="linenos">301</span><span class="c1">#Button(root, text="Exudyn").pack()</span>
-<span class="linenos">302</span><span class="c1">#root.update()</span>
-<span class="linenos">303</span><span class="c1">#d = MyDialog(root)</span>
-<span class="linenos">304</span><span class="c1">#root.wait_window(d.top)</span>
+<span class="linenos">286</span><span class="c1">#class MyDialog:</span>
+<span class="linenos">287</span><span class="c1">#    def __init__(self, parent):</span>
+<span class="linenos">288</span><span class="c1">#        top = self.top = Toplevel(parent)</span>
+<span class="linenos">289</span><span class="c1">#        Label(top, text="Value").pack()</span>
+<span class="linenos">290</span><span class="c1">#        self.e = Entry(top)</span>
+<span class="linenos">291</span><span class="c1">#        self.e.pack(padx=5)</span>
+<span class="linenos">292</span><span class="c1">#        b = Button(top, text="OK", command=self.ok)</span>
+<span class="linenos">293</span><span class="c1">#        b.pack(pady=5)</span>
+<span class="linenos">294</span><span class="c1">#    def ok(self):</span>
+<span class="linenos">295</span><span class="c1">#        #print("value is " + self.e.get())</span>
+<span class="linenos">296</span><span class="c1">#        exec(self.e.get())</span>
+<span class="linenos">297</span><span class="c1">#        self.top.destroy()</span>
+<span class="linenos">298</span>
+<span class="linenos">299</span><span class="c1">#root = Tk()</span>
+<span class="linenos">300</span><span class="c1">#Button(root, text="Exudyn").pack()</span>
+<span class="linenos">301</span><span class="c1">#root.update()</span>
+<span class="linenos">302</span><span class="c1">#d = MyDialog(root)</span>
+<span class="linenos">303</span><span class="c1">#root.wait_window(d.top)</span>
 </pre></div>
 </div>
 </section>

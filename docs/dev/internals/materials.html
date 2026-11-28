@@ -1,0 +1,476 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Materials and sections inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The package exudyn.FEM inside" href="femPackage.html" />
+    <link rel="prev" title="The interface elements inside" href="interfaceElements.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">Materials and sections inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/materials.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="materials-and-sections-inside">
+<h1>Materials and sections inside<a class="headerlink" href="#materials-and-sections-inside" title="Link to this heading"></a></h1>
+<p>How the material items - the sixth item category, next to nodes, objects, markers, loads and sensors - are built: the
+C++ classes, the dictionary interface, the generated Python classes and pages, the activation rule, the change
+counter; and the beam and plate sections with the helpers of <code class="docutils literal notranslate"><span class="pre">exudyn.materials</span></code> that compute them from a material. For
+whoever adds a law, a material type or a section; what the solid elements do with a material is
+<a class="reference internal" href="solidTetrahedra.html"><span class="std std-doc">solidTetrahedra.md</span></a> section 3, the parameters are on the item pages of the materials.</p>
+<section id="files">
+<span id="1-files"></span><h2>1. Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterial.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>: the density and, per group, the law (an enum) and its parameters; the enums <code class="docutils literal notranslate"><span class="pre">MaterialSolidLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialDampingLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialThermalExpansionLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialPlasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialViscoelasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialGroup</span></code>; <code class="docutils literal notranslate"><span class="pre">MaterialIsGroupActive</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialNumberOfHistoryVariables</span></code> and the history sizes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterialSolid.h</span></code></p></td>
+<td><p>namespace <code class="docutils literal notranslate"><span class="pre">MaterialSolid</span></code>: the solid laws as free functions on <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> - <code class="docutils literal notranslate"><span class="pre">LameConstants</span></code>, <code class="docutils literal notranslate"><span class="pre">LinearElasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">Stress</span></code> (<span class="math notranslate nohighlight">\(\Sm\)</span> and <span class="math notranslate nohighlight">\(\mathbb{D}\)</span>), <code class="docutils literal notranslate"><span class="pre">StrainEnergyDensity</span></code>, the invariant laws - and the declarations of the user law (<code class="docutils literal notranslate"><span class="pre">UserStress</span></code>, <code class="docutils literal notranslate"><span class="pre">UserPostNewton</span></code>, in <code class="docutils literal notranslate"><span class="pre">evaluateUserFunctions.cpp</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterialUser.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MaterialUserLaw</span></code>: the <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> of <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, apart because they need pybind11</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/MainMaterial.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MainMaterial</span></code>: name, material type, the conversion from and to the dictionary, by hand</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/CSystemData.h</span></code>, <code class="docutils literal notranslate"><span class="pre">MainSystemData.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cMaterials</span></code>, <code class="docutils literal notranslate"><span class="pre">mainMaterials</span></code>: the containers, owned by the system</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/MainSystem.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PyAddMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">PyDeleteMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">PyGetMaterialNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">PyGetMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">PyModifyMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">PyGetMaterialDefaults</span></code>, <code class="docutils literal notranslate"><span class="pre">PyGetMaterialHistorySize</span></code>, <code class="docutils literal notranslate"><span class="pre">PyGetMaterialParameter</span></code>, <code class="docutils literal notranslate"><span class="pre">PySetMaterialParameter</span></code>; the materials in <code class="docutils literal notranslate"><span class="pre">GetDictionary</span></code>/<code class="docutils literal notranslate"><span class="pre">SetDictionary</span></code> (pickling, copies), added before the objects</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">definitions/itemDefsMaterials.py</span></code></p></td>
+<td><p>the material types and the laws: <code class="docutils literal notranslate"><span class="pre">MaterialDefinition</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialParameter</span></code> (<code class="docutils literal notranslate"><span class="pre">definitions/definitionTypes.py</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tools/generators/materialEmitter.py</span></code></p></td>
+<td><p>the Python classes of <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>, the reference pages and the symbolic user functions of the materials; called by <code class="docutils literal notranslate"><span class="pre">itemInterfaceEmitter.py</span></code>, <code class="docutils literal notranslate"><span class="pre">itemDocsEmitter.py</span></code> and <code class="docutils literal notranslate"><span class="pre">itemHeaderEmitter.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/StructuralElementsDataStructures.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyStructuralElements.h</span></code>, <code class="docutils literal notranslate"><span class="pre">definitions/pybindStructuralElements.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BeamSection</span></code>, <code class="docutils literal notranslate"><span class="pre">BeamSectionGeometry</span></code>, <code class="docutils literal notranslate"><span class="pre">PlateSection</span></code> (section 6)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/materials.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MaterialName</span></code>, <code class="docutils literal notranslate"><span class="pre">standardMaterialData</span></code>, <code class="docutils literal notranslate"><span class="pre">StandardMaterial</span></code>; <code class="docutils literal notranslate"><span class="pre">RectangularSection</span></code>, <code class="docutils literal notranslate"><span class="pre">CircularSection</span></code>, <code class="docutils literal notranslate"><span class="pre">TubeSection</span></code>, <code class="docutils literal notranslate"><span class="pre">BeamSectionFromMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">PlaneStressMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">PlateSectionFromMaterial</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Tests: <code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code> (the Python classes against the C++ defaults and parameters, the refusals),
+<code class="docutils literal notranslate"><span class="pre">standardMaterialsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">materialSolidUser*Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">beamSection*Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">FEMmaterialArgumentsTest.py</span></code>.</p>
+</section>
+<section id="material-types-and-laws">
+<span id="2-material-types-and-laws"></span><h2>2. Material types and laws<a class="headerlink" href="#material-types-and-laws" title="Link to this heading"></a></h2>
+<p>A <strong>material type</strong> is named by its solid law - <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code> (St. Venant-Kirchhoff in a nonlinear element,
+Hooke’s law in a linear one), <code class="docutils literal notranslate"><span class="pre">MaterialSolidNeoHooke</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialSolidMooneyRivlin</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code> - and has the
+name, the density, the parameters of its solid law flat (<code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code>, <code class="docutils literal notranslate"><span class="pre">poissonsRatio</span></code>; <code class="docutils literal notranslate"><span class="pre">c10</span></code>, <code class="docutils literal notranslate"><span class="pre">c01</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bulkModulus</span></code>; the user functions), and the <strong>groups by physics as structure parameters</strong>: <code class="docutils literal notranslate"><span class="pre">damping</span></code>,
+<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">plasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">viscoelasticity</span></code>. Each group holds one <strong>law</strong>, a small class with its type and
+parameters (<code class="docutils literal notranslate"><span class="pre">LawDampingRayleigh</span></code>, <code class="docutils literal notranslate"><span class="pre">LawThermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>, <code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>); a law is not a
+material and <code class="docutils literal notranslate"><span class="pre">AddMaterial</span></code> refuses it (it has no <code class="docutils literal notranslate"><span class="pre">materialType</span></code>).</p>
+<ul class="simple">
+<li><p><strong>Every group exists</strong>, with a default law whose parameters are zero; a group not given keeps it. So a material type
+has a fixed structure: <code class="docutils literal notranslate"><span class="pre">GetMaterialDefaults(typeName)</span></code> shows all of it, and <code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> returns the same keys for
+every material of a type.</p></li>
+<li><p><strong>The groups are independent</strong>: any solid law combines with any law of the other groups, so there is no type per
+combination of effects. A combination an object cannot compute - J2 plasticity with a hyperelastic law, Maxwell with
+temperature - is refused by the object at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>, not avoided by the structure.</p></li>
+<li><p><strong>Units</strong>: SI, temperatures in kelvin; the description of each parameter gives its unit.</p></li>
+<li><p>A material has no visualization, no output variables and no markers; <code class="docutils literal notranslate"><span class="pre">print(mbs)</span></code> gives the number of materials.
+The graphics materials of the raytracer (<code class="docutils literal notranslate"><span class="pre">VSettingsMaterial</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code>) share no name with them.</p></li>
+</ul>
+</section>
+<section id="c-one-class-the-dictionary-by-hand">
+<span id="3-c-one-class-the-dictionary-by-hand"></span><h2>3. C++: one class, the dictionary by hand<a class="headerlink" href="#c-one-class-the-dictionary-by-hand" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> is one class for all material types (M12): a material type sets <code class="docutils literal notranslate"><span class="pre">solidLaw</span></code>, each group its law enum and
+its parameters. A new law is an enum value with its parameters, a new material type a value of <code class="docutils literal notranslate"><span class="pre">MaterialSolidLaw</span></code>;
+the Python classes may change - a law renamed, split, added - while the C++ form stays. <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> is not bound to
+Python.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MainMaterial</span></code> holds the name and the type string (<code class="docutils literal notranslate"><span class="pre">'SolidBasic'</span></code>, …) and converts:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SetWithDictionary(d)</span></code>: a key not given keeps its value; a group is a dict with <code class="docutils literal notranslate"><span class="pre">lawType</span></code> and its parameters; an
+unknown key, an unknown law or an invalid value (a negative modulus, a Poisson’s ratio outside (-1, 0.5)) is refused
+with the material and the key named; increments the change counter.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GetDictionary()</span></code>: the dict of the type - the dict <code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> returns, a copy, and the dict the Python class
+converts to (<code class="docutils literal notranslate"><span class="pre">dict(MaterialSolidBasic(...))</span></code>), <code class="docutils literal notranslate"><span class="pre">{'materialType':</span> <span class="pre">'SolidBasic',</span> <span class="pre">'name':</span> <span class="pre">...,</span> <span class="pre">'density':</span> <span class="pre">...,</span> <span class="pre">'youngsModulus':</span> <span class="pre">...,</span> <span class="pre">'poissonsRatio':</span> <span class="pre">...,</span> <span class="pre">'damping':</span> <span class="pre">{'lawType':</span> <span class="pre">'DampingRayleigh',</span> <span class="pre">'alpha':</span> <span class="pre">...,</span> <span class="pre">'beta':</span> <span class="pre">...},</span> <span class="pre">...}</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GetParameter</span></code>/<code class="docutils literal notranslate"><span class="pre">SetParameter</span></code> by a path, <code class="docutils literal notranslate"><span class="pre">'youngsModulus'</span></code> or <code class="docutils literal notranslate"><span class="pre">'damping.beta'</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.AddMaterial</span></code> takes the class or the dict; an empty name gives <code class="docutils literal notranslate"><span class="pre">material&lt;n&gt;</span></code>, a name must be unique;
+<code class="docutils literal notranslate"><span class="pre">DeleteMaterial</span></code> removes it and renumbers the default names as the other items do - an object that still names a
+removed number is refused at the next <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> (<code class="docutils literal notranslate"><span class="pre">CheckSolidMaterial</span></code>). The C++ side is written by hand, the Python
+side generated; <code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code> keeps the two in agreement.</p>
+<p><strong>Computation.</strong> The laws are free functions on <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>, switching on the law: <code class="docutils literal notranslate"><span class="pre">MaterialSolid::Stress(material,</span> <span class="pre">F,</span> <span class="pre">S,</span> <span class="pre">D,</span> <span class="pre">computeTangent)</span></code> and <code class="docutils literal notranslate"><span class="pre">StrainEnergyDensity</span></code> for the solid law (closed form for St. Venant-Kirchhoff, through the
+derivatives of <span class="math notranslate nohighlight">\(\psi(I_1, I_2, I_3)\)</span> for Neo-Hooke and Mooney-Rivlin), <code class="docutils literal notranslate"><span class="pre">MaterialNumberOfHistoryVariables</span></code> for the
+history per integration point: 7 for J2 (the plastic strain in Voigt form and the equivalent plastic strain), 6 per
+Maxwell branch (at most 8), <code class="docutils literal notranslate"><span class="pre">numberOfHistoryVariables</span></code> of the user law; the elements bound their buffers by
+<code class="docutils literal notranslate"><span class="pre">materialMaxHistory</span></code>. The return mapping and the Maxwell update are in the element kernel
+(<code class="docutils literal notranslate"><span class="pre">SolidTetrahedronKernel.h</span></code>), which calls the solid law.</p>
+</section>
+<section id="active-groups-and-the-change-counter">
+<span id="4-active-groups-and-the-change-counter"></span><h2>4. Active groups and the change counter<a class="headerlink" href="#active-groups-and-the-change-counter" title="Link to this heading"></a></h2>
+<p><strong>Active</strong> (M8): a group is considered by its users only if active, by the rule each law declares in its definition -
+its defining parameters, any or all of them non-zero: the solid law of <code class="docutils literal notranslate"><span class="pre">SolidBasic</span></code> and <code class="docutils literal notranslate"><span class="pre">SolidNeoHooke</span></code> if
+<code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code> is non-zero (a Poisson’s ratio of 0 is valid), <code class="docutils literal notranslate"><span class="pre">SolidMooneyRivlin</span></code> if <code class="docutils literal notranslate"><span class="pre">c10</span></code> or <code class="docutils literal notranslate"><span class="pre">c01</span></code> is, <code class="docutils literal notranslate"><span class="pre">SolidUser</span></code> if
+it has a <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code>; Rayleigh damping if <code class="docutils literal notranslate"><span class="pre">alpha</span></code> or <code class="docutils literal notranslate"><span class="pre">beta</span></code> is; thermal expansion if its <code class="docutils literal notranslate"><span class="pre">coefficient</span></code> is; J2
+if <code class="docutils literal notranslate"><span class="pre">yieldStress</span></code> is; Maxwell if a branch has a shear modulus. The rule is applied by the one C++ function
+<code class="docutils literal notranslate"><span class="pre">MaterialIsGroupActive(material,</span> <span class="pre">group)</span></code>, which the objects call; it is not part of the Python interface, and the
+generated page and the docstring of each type and law state its rule (<code class="docutils literal notranslate"><span class="pre">materialEmitter.ActiveText</span></code>). An object checks at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> that the
+groups it needs are active and refuses with the object, the material and the group named.</p>
+<p><strong>Looked up, with a change counter</strong> (M5): an object keeps the material number and fetches the <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> when it
+evaluates, as a marker fetches its node. <code class="docutils literal notranslate"><span class="pre">changeCounter</span></code> is incremented by every <code class="docutils literal notranslate"><span class="pre">ModifyMaterial</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SetMaterialParameter</span></code>; an object that precomputes from the material - the constant mass matrix, the stiffness of
+<code class="docutils literal notranslate"><span class="pre">linearKinematics</span></code>, <span class="math notranslate nohighlight">\(\mathbb{D}_0\)</span>, the constants of the integration points - stores the material number and the
+counter it computed them with and recomputes when either differs (<code class="docutils literal notranslate"><span class="pre">CObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectSolidTetrahedron</span></code>). The
+check is two integer comparisons in the serial part before a residual, never in a parallel region; a material changed
+in a <code class="docutils literal notranslate"><span class="pre">preStepUserFunction</span></code> acts in the same step. <code class="docutils literal notranslate"><span class="pre">ModifyMaterial</span></code> therefore does not call <code class="docutils literal notranslate"><span class="pre">SystemHasChanged</span></code>.</p>
+</section>
+<section id="the-generated-side">
+<span id="5-the-generated-side"></span><h2>5. The generated side<a class="headerlink" href="#the-generated-side" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">definitions/itemDefsMaterials.py</span></code> lists the material types first, then the laws, as <code class="docutils literal notranslate"><span class="pre">MaterialDefinition(className,</span> <span class="pre">members,</span> <span class="pre">overallDescription,</span> <span class="pre">active,</span> <span class="pre">...)</span></code>: a class name starting with <code class="docutils literal notranslate"><span class="pre">Material</span></code> is a type, its type name the class
+name without <code class="docutils literal notranslate"><span class="pre">Material</span></code>; one starting with <code class="docutils literal notranslate"><span class="pre">Law</span></code> is a law and names its <code class="docutils literal notranslate"><span class="pre">group</span></code>; <code class="docutils literal notranslate"><span class="pre">active</span> <span class="pre">=</span> <span class="pre">('any'</span> <span class="pre">or</span> <span class="pre">'all',</span> <span class="pre">[parameters])</span></code> is the rule of section 4. A <code class="docutils literal notranslate"><span class="pre">MaterialParameter</span></code> with a <code class="docutils literal notranslate"><span class="pre">group</span></code> holds a law, its type the class of the
+default law; one with <code class="docutils literal notranslate"><span class="pre">userFunction</span></code> is a user function with its own type <code class="docutils literal notranslate"><span class="pre">PyFunction&lt;Class&gt;&lt;Parameter&gt;</span></code>, as for the
+items.</p>
+<p><code class="docutils literal notranslate"><span class="pre">materialEmitter.py</span></code> writes, for <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>, one class per type and law (the laws first, as the types
+create them as defaults) with the defaults, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> giving the dict and <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>; the pages of the reference
+manual under the kind <em>Materials</em> (<code class="docutils literal notranslate"><span class="pre">itemKindDefinitions.py</span></code>), one per type and law, with the activation rule; and the
+symbolic user functions of <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, which <code class="docutils literal notranslate"><span class="pre">itemHeaderEmitter.py</span></code> and <code class="docutils literal notranslate"><span class="pre">itemInterfaceEmitter.py</span></code> record with
+those of the items. The descriptions follow <code class="docutils literal notranslate"><span class="pre">definitions/README.md</span></code>, <em>Writing a description</em>.</p>
+</section>
+<section id="beam-and-plate-sections">
+<span id="6-beam-and-plate-sections"></span><h2>6. Beam and plate sections<a class="headerlink" href="#beam-and-plate-sections" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">BeamSection</span></code>, <code class="docutils literal notranslate"><span class="pre">BeamSectionGeometry</span></code> and <code class="docutils literal notranslate"><span class="pre">PlateSection</span></code> are hand-written C++ classes in
+<code class="docutils literal notranslate"><span class="pre">src/Main/StructuralElementsDataStructures.h</span></code> (the pure data, used in the computation and the drawing), with their
+Python classes in <code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyStructuralElements.h</span></code>, bound through <code class="docutils literal notranslate"><span class="pre">definitions/pybindStructuralElements.py</span></code>
+(the members as properties with the matrix conversions, a constructor with keyword arguments, <code class="docutils literal notranslate"><span class="pre">GetDictionary</span></code> /
+<code class="docutils literal notranslate"><span class="pre">SetDictionary</span></code> - an unknown key raises -, pickling, copies, the constructor call as <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>) and documented on the
+page <em>Structural element data</em> of the Python-C++ interface (#3736).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>class</p></th>
+<th class="head"><p>members</p></th>
+<th class="head"><p>taken by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BeamSection</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">dampingMatrix</span></code> (6 x 6, of <span class="math notranslate nohighlight">\(\varepsilon_x, \gamma_y, \gamma_z, \kappa_x, \kappa_y, \kappa_z\)</span> and their rates), <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>, <code class="docutils literal notranslate"><span class="pre">inertia</span></code> (3 x 3)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sectionData</span></code> of ObjectANCFBeam and ObjectBeamGeometricallyExact (C++ parameter); of the item classes of the cables and 2D beams</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BeamSectionGeometry</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crossSectionType</span></code> (Polygon, Circular, Tube), <code class="docutils literal notranslate"><span class="pre">crossSectionRadiusY</span></code> (the outer radius of a tube), <code class="docutils literal notranslate"><span class="pre">crossSectionRadiusZ</span></code>, <code class="docutils literal notranslate"><span class="pre">innerRadius</span></code>, <code class="docutils literal notranslate"><span class="pre">polygonalPoints</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sectionGeometry</span></code> of the visualization of the 3D beams; <code class="docutils literal notranslate"><span class="pre">BeamSectionFromMaterial</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PlateSection</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code> (1, 4 or 12 values), <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">strainCoefficients</span></code>, <code class="docutils literal notranslate"><span class="pre">curvatureCoefficients</span></code> (lists of 3 x 3), <code class="docutils literal notranslate"><span class="pre">massProportionalDamping</span></code>, <code class="docutils literal notranslate"><span class="pre">stiffnessProportionalDamping</span></code>, <code class="docutils literal notranslate"><span class="pre">bendingStiffnessProportionalDamping</span></code> (negative: that of the membrane)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sectionData</span></code> of the item class of ObjectANCFThinPlate; <code class="docutils literal notranslate"><span class="pre">plateSection</span></code> of <code class="docutils literal notranslate"><span class="pre">shells.ShellMesh</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>The 3D beams</strong> convert a <code class="docutils literal notranslate"><span class="pre">BeamSection</span></code> into their parameters in <code class="docutils literal notranslate"><span class="pre">MainObject...::SetInternalBeamSection</span></code>; the
+ANCF beam uses only the diagonals and refuses off-diagonal entries. The couplings of an eccentric centroid or shear
+centre are entries of the 6 x 6 matrices; the damping is <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> of the strain rates, with no extra
+stiffness-proportional factor.</p></li>
+<li><p><strong>The beams with scalar parameters</strong> - ObjectANCFCable, ObjectANCFCable2D, ObjectALEANCFCable2D,
+ObjectBeamGeometricallyExact2D - and ObjectANCFThinPlate take <code class="docutils literal notranslate"><span class="pre">sectionData</span></code> in their item class only (#3737): the
+map is declared per parameter in <code class="docutils literal notranslate"><span class="pre">itemDefsObjects.py</span></code> by <code class="docutils literal notranslate"><span class="pre">fromSection</span></code> - a member (<code class="docutils literal notranslate"><span class="pre">'massPerLength'</span></code>), an entry
+(<code class="docutils literal notranslate"><span class="pre">'stiffnessMatrix[5][5]'</span></code>), or a list of entries that must be equal (the two bending stiffnesses of the 3D cable) -,
+<code class="docutils literal notranslate"><span class="pre">itemInterfaceEmitter.py</span></code> writes the filling (<code class="docutils literal notranslate"><span class="pre">_ParametersFromSection</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">itemDocsEmitter.py</span></code> the map on the item page. Exactly one way: the section with all section parameters None, or the
+parameters, those not given at their defaults; a section with a parameter, unequal entries and a coupling between
+entries the object uses separately raise a ValueError. The dict of the item, and so <code class="docutils literal notranslate"><span class="pre">GetObject</span></code>, keeps the scalars;
+a 2D beam ignores the out-of-plane entries.</p></li>
+<li><p><strong>The generators</strong> <code class="docutils literal notranslate"><span class="pre">beams.GenerateBeamElementsAlongLine</span></code> and <code class="docutils literal notranslate"><span class="pre">GenerateBeamElementsAlongCurve</span></code> take <code class="docutils literal notranslate"><span class="pre">beamSection</span></code>
+and <code class="docutils literal notranslate"><span class="pre">beamType</span></code>: the section fills a copy of the template, or a beam of <code class="docutils literal notranslate"><span class="pre">beamType</span></code> without one; <code class="docutils literal notranslate"><span class="pre">ShellMesh</span></code> takes a
+<code class="docutils literal notranslate"><span class="pre">plateSection</span></code> of one thickness instead of the material parameters (#3739).</p></li>
+<li><p><strong>The geometry</strong> draws a Tube as its outer and inner surface with the end rings and a Circular section as its circle
+or ellipse, with <code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code> segments (#3735); no contact reads it - the tube contacts have their own
+radii.</p></li>
+</ul>
+<p><strong>Where material and geometry meet</strong> (<code class="docutils literal notranslate"><span class="pre">exudyn.materials</span></code>, #3740): <code class="docutils literal notranslate"><span class="pre">BeamSectionFromMaterial(material,</span> <span class="pre">sectionGeometry)</span></code>
+takes a linear elastic material (<code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code> or its dict) and gives
+<span class="math notranslate nohighlight">\(\Cm = \mathrm{diag}(EA, kGA, kGA, GJ, EI_y, EI_z)\)</span>, <span class="math notranslate nohighlight">\(\mathbf{D} = \beta\Cm\)</span> from the Rayleigh <span class="math notranslate nohighlight">\(\beta\)</span> of its damping
+(<span class="math notranslate nohighlight">\(\alpha\)</span> is mass-proportional and belongs to the object), <span class="math notranslate nohighlight">\(\rho A\)</span> and the inertia
+<span class="math notranslate nohighlight">\(\mathrm{diag}(\rho(I_y + I_z), \rho I_y, \rho I_z)\)</span>, with <span class="math notranslate nohighlight">\(I_y\)</span> the integral of <span class="math notranslate nohighlight">\(z^2\)</span>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>geometry</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(A\)</span>, <span class="math notranslate nohighlight">\(I_y\)</span>, <span class="math notranslate nohighlight">\(I_z\)</span></p></th>
+<th class="head"><p>torsion constant <span class="math notranslate nohighlight">\(J\)</span></p></th>
+<th class="head"><p>shear correction <span class="math notranslate nohighlight">\(k\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>polygon (<code class="docutils literal notranslate"><span class="pre">RectangularSection</span></code> or <code class="docutils literal notranslate"><span class="pre">polygonalPoints</span></code>)</p></td>
+<td><p>by the edges (Green’s theorem); the centroid must be at the axis and <span class="math notranslate nohighlight">\(y, z\)</span> the principal axes, else refused</p></td>
+<td><p>rectangle along the axes: Saint-Venant’s series to 0.5 %; else <span class="math notranslate nohighlight">\(A^4/(4\pi^2 I_p)\)</span></p></td>
+<td><p>rectangle <span class="math notranslate nohighlight">\(10(1+\nu)/(12+11\nu)\)</span> (Cowper); else 5/6</p></td>
+</tr>
+<tr class="row-odd"><td><p>circle, ellipse (<code class="docutils literal notranslate"><span class="pre">CircularSection</span></code>)</p></td>
+<td><p>closed form</p></td>
+<td><p>ellipse (Saint-Venant), exact</p></td>
+<td><p>Cowper’s of the tube with inner radius 0</p></td>
+</tr>
+<tr class="row-even"><td><p>tube (<code class="docutils literal notranslate"><span class="pre">TubeSection</span></code>)</p></td>
+<td><p>closed form</p></td>
+<td><p>exact</p></td>
+<td><p>Cowper</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">PlateSectionFromMaterial(material,</span> <span class="pre">thickness)</span></code> gives the coefficients <span class="math notranslate nohighlight">\(\Dm_b h\)</span> and <span class="math notranslate nohighlight">\(\Dm_b h^3/12\)</span> with the
+plane-stress matrix <span class="math notranslate nohighlight">\(\Dm_b\)</span> of <code class="docutils literal notranslate"><span class="pre">PlaneStressMatrix</span></code>, which <code class="docutils literal notranslate"><span class="pre">ShellMesh</span></code> uses as well, and the damping factors from the
+Rayleigh <span class="math notranslate nohighlight">\(\alpha\)</span>, <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
+</section>
+<section id="standard-materials-and-the-fem-interface">
+<span id="7-standard-materials-and-the-fem-interface"></span><h2>7. Standard materials and the FEM interface<a class="headerlink" href="#standard-materials-and-the-fem-interface" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">StandardMaterial(materialName,</span> <span class="pre">groups=None,</span> <span class="pre">name=None)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code> from <code class="docutils literal notranslate"><span class="pre">standardMaterialData</span></code>,
+one dict per material with a set of values per group (today <code class="docutils literal notranslate"><span class="pre">solid</span></code>: density, Young’s modulus, Poisson’s ratio,
+nominal values at room temperature): the density always, the groups selected by <code class="docutils literal notranslate"><span class="pre">groups</span></code> - a physics (<code class="docutils literal notranslate"><span class="pre">'mechanical'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'thermal'</span></code>) or a group (<code class="docutils literal notranslate"><span class="pre">'solid'</span></code>, <code class="docutils literal notranslate"><span class="pre">'thermalExpansion'</span></code>), None for all the database has; a selected group without data
+raises. A further group is a column set of the dict and an entry of <code class="docutils literal notranslate"><span class="pre">_groupsOfPhysics</span></code>.</p>
+<p>The functions of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> that need a material take a material item, its dict, <code class="docutils literal notranslate"><span class="pre">{elementSet:</span> <span class="pre">material}</span></code> for
+several regions, and a material number where they know the <code class="docutils literal notranslate"><span class="pre">mbs</span></code> (M11) - <a class="reference internal" href="femPackage.html"><span class="std std-doc">femPackage.md</span></a> section 4.</p>
+</section>
+<section id="decisions">
+<span id="8-decisions"></span><h2>8. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>M1</p></td>
+<td><p>One material with groups by physics, not one item type per combination of laws.</p></td>
+</tr>
+<tr class="row-odd"><td><p>M3</p></td>
+<td><p>Beams and plates on <code class="docutils literal notranslate"><span class="pre">BeamSection</span></code> and <code class="docutils literal notranslate"><span class="pre">PlateSection</span></code>, computed from a material by the helpers of <code class="docutils literal notranslate"><span class="pre">exudyn.materials</span></code>; the material has no section groups.</p></td>
+</tr>
+<tr class="row-even"><td><p>M5</p></td>
+<td><p>Looked up by number, with a change counter that makes objects recompute their precomputed constants.</p></td>
+</tr>
+<tr class="row-odd"><td><p>M8</p></td>
+<td><p>Each law declares its activation rule, applied by one C++ function, not exposed to Python.</p></td>
+</tr>
+<tr class="row-even"><td><p>M9</p></td>
+<td><p>The dict is the interface of the material, as for all items; <code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> returns a copy.</p></td>
+</tr>
+<tr class="row-odd"><td><p>M11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> takes a material number only where it knows the <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, a material or its dict everywhere.</p></td>
+</tr>
+<tr class="row-even"><td><p>M12</p></td>
+<td><p>The Python classes are the interface and may change; inside, one C++ class <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> with a law and parameters per group, not bound to Python.</p></td>
+</tr>
+<tr class="row-odd"><td><p>M13</p></td>
+<td><p>A database of standard materials, <code class="docutils literal notranslate"><span class="pre">MaterialName</span></code>, the selection of groups.</p></td>
+</tr>
+<tr class="row-even"><td><p>M14</p></td>
+<td><p>Material types named by their solid law, item classes as the object types are, the other groups as structure parameters; no general class <code class="docutils literal notranslate"><span class="pre">Material</span></code>, which would bind the models to today’s structure.</p></td>
+</tr>
+<tr class="row-odd"><td><p>R2</p></td>
+<td><p>A section and a scalar section parameter both given are refused: either the section, or the parameters.</p></td>
+</tr>
+<tr class="row-even"><td><p>R4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BeamSection</span></code> has no stiffness-proportional damping factor: its <code class="docutils literal notranslate"><span class="pre">dampingMatrix</span></code> holds the damping of each deformation rate.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The numbers are those the code and the issues cite; groups independent of each other, as the materials of Abaqus,
+CalculiX and Code_Aster have them, because a card per combination of laws (LS-DYNA) combines badly.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="interfaceElements.html" class="btn btn-neutral float-left" title="The interface elements inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="femPackage.html" class="btn btn-neutral float-right" title="The package exudyn.FEM inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

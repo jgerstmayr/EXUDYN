@@ -17,11 +17,18 @@ If you only want to *use* Exudyn, you do not need any of this: `pip install exud
 | 6 | [run the tests once](#run-the-tests-once) |
 | 7 | [where to go next](#where-to-go-next) |
 
+```{toctree}
+:hidden:
+:maxdepth: 2
+
+/docs/dev/GIT
+```
+
 ## What you need installed
 
 - **git**. On Windows, [Git for Windows](https://git-scm.com/download/win) brings both the `git`
   command and the *Git Bash* shell.
-- **A Python of a supported version**, 3.10 – 3.14, 64 bit. Anaconda or Miniconda is what the
+- **A Python of a supported version**, 3.10 – 3.15, 64 bit. Anaconda or Miniconda is what the
   project uses, because the per-version test matrix is conda environments; any other Python of the
   right version works for a single build.
 - **A C++17 compiler**: Visual Studio 2022 on Windows, GCC on Linux, the Xcode command line tools
@@ -56,9 +63,8 @@ password — that is a GitHub rule, not an Exudyn one.
 Co-developers at the institute clone the **internal** repository instead, which carries the working
 branch and the full history; ask the maintainer for the URL. The GitHub clone is the right one for
 everybody else. Which branch is which, and what may be pushed where, is in
-[WORKFLOW.md](WORKFLOW.md) §4 — the short version is that **nothing reaches GitHub before the
-1.13 release**. Until then a GitHub clone is the 1.11 tree, which has neither this page nor the
-`tools/exudev` driver it uses.
+[WORKFLOW.md](WORKFLOW.md) §4 — the short version is that GitHub carries the releases (`master`)
+and the internal server the working branch `v2-dev`.
 ```
 
 A directory named after the repository is fine anywhere; the project itself puts no constraint on
@@ -80,7 +86,7 @@ active: on Windows the *Anaconda Prompt* (or a shell after `conda init`), elsewh
 `conda init`.
 
 That one environment covers the generators, the documentation build, the checking tools and the
-test suite. The per-version environments `venvP310` … `venvP314` exist only for the release test
+test suite. The per-version environments `venvP310` … `venvP315` exist only for the release test
 matrix and are not needed to start.
 
 The recipe in full — what each package is for, the package→feature map and the scipy pin — is in

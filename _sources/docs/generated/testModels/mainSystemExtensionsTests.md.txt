@@ -25,6 +25,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -46,13 +47,15 @@ b0=mbs.CreateMassPoint(referencePosition = [0,0,0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
 #mbs.SolutionViewer()
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test MP=',testError)
 testErrorTotal += testError
 
@@ -76,13 +79,15 @@ b0 = mbs.CreateRigidBody(inertia = InertiaCuboid(density=5000,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test RB=',testError)
 testErrorTotal += testError
 
@@ -110,6 +115,8 @@ oSD = mbs.CreateSpringDamper(itemNumbers=[oGround, b0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -117,7 +124,7 @@ SC.visualizationSettings.nodes.drawNodesAsPoint=False
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
 #mbs.SolutionViewer()
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test SD=',testError)
 testErrorTotal += testError
 
@@ -145,6 +152,8 @@ oSD = mbs.CreateCartesianSpringDamper(itemNumbers=[oGround, b0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -153,7 +162,7 @@ SC.visualizationSettings.nodes.drawNodesAsPoint=False
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
 # mbs.SolutionViewer()
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test CSD=',testError)
 testErrorTotal += testError
 
@@ -178,13 +187,15 @@ mbs.CreateRevoluteJoint(itemNumbers=[oGround, b0], position=[2.5,0,0], axis=[0,0
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test RJ=',testError)
 testErrorTotal += testError
 
@@ -211,13 +222,15 @@ mbs.CreatePrismaticJoint(itemNumbers=[oGround, b0], position=[3.5,0,0], axis=[0,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 exu.Print('solution of mainSystemExtensions test PJ=',testError)
 testErrorTotal += testError
 
@@ -244,13 +257,15 @@ mbs.CreateSphericalJoint(itemNumbers=[oGround, b0], position=[5.5,0,0],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 testErrorTotal += testError
 exu.Print('solution of mainSystemExtensions test SJ=',testError)
 
@@ -284,9 +299,7 @@ def UFtorque(mbs, t, load):
     val = 1
     if t < 1:
         val = t*t
-    #print('load type=',type(load))
-    # return val*load
-    return val*np.array(load)
+    return val*load #load is a numpy array (#3011)
 
 #add torque applied in body coordinates:
 t0 = mbs.CreateTorque(itemNumber=b0, loadVector=[0.,0.,10.], bodyFixed=True,
@@ -294,6 +307,8 @@ t0 = mbs.CreateTorque(itemNumber=b0, loadVector=[0.,0.,10.], bodyFixed=True,
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -301,7 +316,7 @@ simulationSettings.timeIntegration.endTime = 2
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 # mbs.SolutionViewer()
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 testErrorTotal += testError
 exu.Print('solution of mainSystemExtensions test GJ=',testError)
 
@@ -335,7 +350,7 @@ mbs.Assemble()
 # exu.Print('eigenvalues=\n',eigenvalues)
 # exu.Print('eigenvectors=\n',eigenvectors)
 
-testError = 1e-3*np.linalg.norm(eigenvalues)
+testError = 1e-3*cMath.norm(eigenvalues)
 exu.Print('solution of mainSystemExtensions test LinEig=',testError)
 testErrorTotal += testError
 
@@ -420,6 +435,8 @@ mbs.CreateDistanceConstraint(itemNumbers=[b0, n1],
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
@@ -429,7 +446,7 @@ mbs.SolveDynamic(simulationSettings = simulationSettings)
 SC.visualizationSettings.nodes.drawNodesAsPoint=False
 #mbs.SolutionViewer()
 
-testError = np.linalg.norm(mbs.systemData.GetODE2Coordinates())
+testError = cMath.norm(mbs.systemData.GetODE2Coordinates())
 testErrorTotal += testError
 exu.Print('solution of mainSystemExtensions test DC=',testError)
 

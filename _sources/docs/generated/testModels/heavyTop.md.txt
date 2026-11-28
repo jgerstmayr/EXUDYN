@@ -122,6 +122,8 @@ mbs.Assemble()
 #exu.Print(mbs)
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 
 fact = 2000
@@ -145,6 +147,7 @@ mbs.SolveDynamic(simulationSettings)
 if not testIsActive:
     SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer()
 
 solTotal = mbs.systemData.GetODE2CoordinatesTotal()
 u = 0

@@ -26,7 +26,7 @@ import numpy as np
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.beams import *
-from math import sin, cos, sqrt, pi
+from exudyn.cMath import sin, cos, sqrt, pi
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -36,8 +36,9 @@ mbs = SC.AddSystem()
 #background
 rect = [-1,-1.5,3,1.5] #xmin,ymin,xmax,ymax
 background0 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
-oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], 
-                                   visualization=VObjectGround(graphicsData= [background0])))
+plate = graphics.CheckerBoard(point=[1,0,-0.01], size=4, size2=3, nTiles=16, nTiles2=12) #the x-y plane behind the model
+oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0],
+                                   visualization=VObjectGround(graphicsData= [background0, plate])))
 nGround = mbs.AddNode(NodePointGround())
 mCoordinateGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
 
@@ -278,8 +279,8 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
-simulationSettings.solution.file.write = (not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.005
 simulationSettings.solution.sensors.writePeriod = 0.001
 #simulationSettings.show.computationTime = True
@@ -323,7 +324,8 @@ if False:
     SC.visualizationSettings.contact.showSearchTreeCells =True
     SC.visualizationSettings.contact.showBoundingBoxes = True
 
-if not testIsActive: 
+if not testIsActive:
+    SC.visualizationSettings.openGL.light0.shadow = 0.3
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
 
@@ -337,9 +339,8 @@ if not testIsActive:
     SC.visualizationSettings.general.autoFitScene = False
     SC.visualizationSettings.general.graphicsUpdateInterval=0.02
     
-    sol = LoadSolutionFile('solution/coordinatesSolution.txt', safeMode=True)#, maxRows=100)
     exu.Print('start SolutionViewer')
-    mbs.SolutionViewer(sol)
+    mbs.SolutionViewer()
 
 
 if not testIsActive: 

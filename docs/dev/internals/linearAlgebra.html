@@ -1,0 +1,712 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linear algebra &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The sparse linear solvers inside" href="sparseSolvers.html" />
+    <link rel="prev" title="Path planning and navigation of robots" href="robotPlanning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">Linear algebra</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/linearAlgebra.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="linear-algebra">
+<h1>Linear algebra<a class="headerlink" href="#linear-algebra" title="Link to this heading"></a></h1>
+<p>How the vectors, matrices and their products in <code class="docutils literal notranslate"><span class="pre">src/Linalg</span></code> are built, what they cost, and the rules a change has to
+keep: the classes, the fixed sizes, the kernels of <code class="docutils literal notranslate"><span class="pre">EXUmath</span></code>, the transposed view instead of expression templates, the
+benchmark that every build carries, its measurements and the decisions taken. The system matrices and the solvers that
+use them are <a class="reference internal" href="solvers.html"><span class="doc">The C++ solvers</span></a> and <a class="reference internal" href="systemJacobians.html"><span class="doc">The system Jacobians inside</span></a>.</p>
+<section id="what-costs-time-small-sizes">
+<span id="1-what-costs-time-small-sizes"></span><h2>1. What costs time: small sizes<a class="headerlink" href="#what-costs-time-small-sizes" title="Link to this heading"></a></h2>
+<p>The linear algebra that costs time is that of small sizes: the local residuals and Jacobians of objects, markers and
+connectors, evaluated per item and per step. Long vectors occur in the time integration only (<code class="docutils literal notranslate"><span class="pre">ResizableVectorParallel</span></code>,
+the system vectors), dense matrix times vector in the dense solver only. In a chain of 1000 rigid bodies on
+<code class="docutils literal notranslate"><span class="pre">RigidBodySpringDamper</span></code> (<code class="docutils literal notranslate"><span class="pre">perfLargeMassSpringChain</span></code>), <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code> is 80-85 % of the solver time, and it divides (#3455):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>part of <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code></p></th>
+<th class="head text-right"><p>share</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>connector: the force (<code class="docutils literal notranslate"><span class="pre">ComputeConnectorForceRigid</span></code>: <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code> products, <code class="docutils literal notranslate"><span class="pre">RotationMatrix2RotXYZ</span></code>, two 6x6 times vector)</p></td>
+<td class="text-right"><p>41 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>connector: the kinematics of both markers (rotation matrix and G of the node)</p></td>
+<td class="text-right"><p>26 %</p></td>
+</tr>
+<tr class="row-even"><td><p>bodies (<code class="docutils literal notranslate"><span class="pre">CObjectRigidBody::ComputeODE2LHS</span></code>: G, the quadratic velocity term)</p></td>
+<td class="text-right"><p>19 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>connector: the projection of force and torque by the markers (<code class="docutils literal notranslate"><span class="pre">MultMatrixTransposedVectorAdd</span></code>)</p></td>
+<td class="text-right"><p>9 %</p></td>
+</tr>
+<tr class="row-even"><td><p>adding the local vectors into the system vector</p></td>
+<td class="text-right"><p>5 %</p></td>
+</tr>
+</tbody>
+</table>
+<p>All connectors of the performance models go through the connector interface (#2745); the path through <code class="docutils literal notranslate"><span class="pre">MarkerData</span></code> and
+its <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code> Jacobians is not taken by any of them. So 70-75 % of <code class="docutils literal notranslate"><span class="pre">ODE2RHS</span></code> are 3x3, 3x4 and 6x6 kernels.</p>
+</section>
+<section id="the-classes">
+<span id="2-the-classes"></span><h2>2. The classes<a class="headerlink" href="#the-classes" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>class</p></th>
+<th class="head"><p>file</p></th>
+<th class="head"><p>storage</p></th>
+<th class="head"><p>size</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VectorBase&lt;T&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">Vector</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Vector.h</span></code></p></td>
+<td><p>heap</p></td>
+<td><p>run time; virtual <code class="docutils literal notranslate"><span class="pre">SetNumberOfItems</span></code>, <code class="docutils literal notranslate"><span class="pre">AllocateMemory</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ResizableVectorBase&lt;T&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">ResizableVector</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ResizableVector.h</span></code></p></td>
+<td><p>heap, keeps its memory when it shrinks</p></td>
+<td><p>run time</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ResizableVectorParallel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ResizableVectorParallel.h</span></code></p></td>
+<td><p>heap</p></td>
+<td><p>run time; <code class="docutils literal notranslate"><span class="pre">+=</span></code>, <code class="docutils literal notranslate"><span class="pre">MultAdd</span></code>, <code class="docutils literal notranslate"><span class="pre">CopyFrom</span></code> threaded from <code class="docutils literal notranslate"><span class="pre">ResizableVectorParallelThreadingLimit</span></code> (20000, <code class="docutils literal notranslate"><span class="pre">BasicDefinitions.h</span></code>) on</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinkedDataVector</span></code>, <code class="docutils literal notranslate"><span class="pre">LinkedDataMatrix</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LinkedData*.h</span></code></p></td>
+<td><p>a view of other data; no copy (#3302)</p></td>
+<td><p>run time</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeVectorBase&lt;T,</span> <span class="pre">dataSize&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeVector.h</span></code></p></td>
+<td><p>stack, <code class="docutils literal notranslate"><span class="pre">dataSize</span></code> is the <strong>capacity</strong></p></td>
+<td><p>run time, up to <code class="docutils literal notranslate"><span class="pre">dataSize</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SlimVectorBase&lt;T,</span> <span class="pre">dataSize&gt;</span></code>: <code class="docutils literal notranslate"><span class="pre">Vector3D</span></code>, <code class="docutils literal notranslate"><span class="pre">Vector6D</span></code>, …</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SlimVector.h</span></code></p></td>
+<td><p>stack</p></td>
+<td><p>compile time</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MatrixBase&lt;T&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">Matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Matrix.h</span></code>, <code class="docutils literal notranslate"><span class="pre">ResizableMatrix.h</span></code></p></td>
+<td><p>heap</p></td>
+<td><p>run time</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeMatrixBase&lt;T,</span> <span class="pre">dataSize&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix.h</span></code></p></td>
+<td><p>stack, <code class="docutils literal notranslate"><span class="pre">dataSize</span></code> is the capacity</p></td>
+<td><p>run time rows and columns; default-constructed 0x0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SlimMatrixBase&lt;T,</span> <span class="pre">rows,</span> <span class="pre">columns&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">SlimMatrix&lt;rows,</span> <span class="pre">columns&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SlimMatrix.h</span></code></p></td>
+<td><p>stack, <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">data[rows*columns]</span></code> only</p></td>
+<td><p>compile time</p></td>
+</tr>
+</tbody>
+</table>
+<p>All matrices are row-major. The typedefs are in <code class="docutils literal notranslate"><span class="pre">BasicLinalg.h</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>typedef</p></th>
+<th class="head"><p>type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix3DBase&lt;T&gt;</span></code> (any number type, e.g. <code class="docutils literal notranslate"><span class="pre">AutoDiff</span></code> in the connectors)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SlimMatrix&lt;3,</span> <span class="pre">3&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimMatrixBase&lt;T,</span> <span class="pre">3,</span> <span class="pre">3&gt;</span></code> (#3459, #3467)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix6D</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SlimMatrix&lt;6,</span> <span class="pre">6&gt;</span></code> (#3458)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix2D</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix4D</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix2DF</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix3DF</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix4DF</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> of 4, 16, 9 values; the float ones serve the graphics (<code class="docutils literal notranslate"><span class="pre">RTMatrix3D</span></code> alike)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> stays where the size is fixed per class but chosen at run time: the G matrices of the rigid-body nodes
+(3x3 or 3x4, <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix&lt;maxRotationCoordinates</span> <span class="pre">*</span> <span class="pre">3&gt;</span></code>, returned by the virtual <code class="docutils literal notranslate"><span class="pre">CNodeRigidBody::GetG</span></code>), and the
+local matrices of beams and ANCF elements. The marker Jacobians and the local Jacobians of the connectors are
+<code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code> (3 x n, n = 6, 7, 12, 24 by the bodies).</p>
+<section id="slimmatrix">
+<h3>SlimMatrix<a class="headerlink" href="#slimmatrix" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">NumberOfRows()</span></code> and <code class="docutils literal notranslate"><span class="pre">NumberOfColumns()</span></code> are <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">constexpr</span></code>, so the <code class="docutils literal notranslate"><span class="pre">EXUmath</span></code> kernels (section 3) take a
+<code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code> as argument and as result (<code class="docutils literal notranslate"><span class="pre">SetNumberOfRowsAndColumns</span></code> only checks), and an inlined call sees constant trip
+counts. It has the operators <code class="docutils literal notranslate"><span class="pre">+</span> <span class="pre">-</span> <span class="pre">+=</span> <span class="pre">-=</span> <span class="pre">*=</span> <span class="pre">/=</span></code>, scalar products, the matrix product of any fitting sizes, matrix times
+<code class="docutils literal notranslate"><span class="pre">SlimVectorBase</span></code> (also of <code class="docutils literal notranslate"><span class="pre">AutoDiff</span></code>), <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">*</span> <span class="pre">A</span></code> (= A^T v), <code class="docutils literal notranslate"><span class="pre">MultTransposedMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">MultTransposedVector</span></code> without
+forming the transposed, <code class="docutils literal notranslate"><span class="pre">GetTransposed</span></code>, <code class="docutils literal notranslate"><span class="pre">Trace</span></code>, <code class="docutils literal notranslate"><span class="pre">GetDeterminant</span></code>, <code class="docutils literal notranslate"><span class="pre">GetInverse</span></code> (explicit up to 3x3, Gaussian
+elimination above), <code class="docutils literal notranslate"><span class="pre">SetSkewMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">SetWithDiadicProduct</span></code>, <code class="docutils literal notranslate"><span class="pre">SetSubmatrix</span></code>, the conversions to and from
+<code class="docutils literal notranslate"><span class="pre">std::array&lt;std::array&lt;T,</span> <span class="pre">columns&gt;,</span> <span class="pre">rows&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">ToPython</span></code>/<code class="docutils literal notranslate"><span class="pre">FromPython</span></code> (<code class="docutils literal notranslate"><span class="pre">PyConversion.h</span></code>) and <code class="docutils literal notranslate"><span class="pre">ToNumPy</span></code>.
+<code class="docutils literal notranslate"><span class="pre">SlimMatrixBase(bool)</span></code> leaves the data uninitialized, as <code class="docutils literal notranslate"><span class="pre">Matrix3D(false)</span></code> is used.</p>
+<p>It converts implicitly from and to <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrixBase&lt;T,</span> <span class="pre">rows*columns&gt;</span></code> (the shape checked in the regular module), and
+only <strong>explicitly</strong> from a <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> of larger capacity: implicit, it made the overloads of <code class="docutils literal notranslate"><span class="pre">MultMatrixVector</span></code>
+for a G matrix (<code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix&lt;12&gt;</span></code>) and <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code> ambiguous. The 3x3 special cases of <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code>
+(<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">constexpr</span> <span class="pre">(dataSize</span> <span class="pre">==</span> <span class="pre">9)</span></code>, #3418) stay for <code class="docutils literal notranslate"><span class="pre">Matrix3DF</span></code>. The unit tests, <code class="docutils literal notranslate"><span class="pre">src/Tests/SlimMatrixUnitTests.h</span></code>,
+compare every operation bitwise with <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> on non-symmetric, non-integer values for 2x2 to 6x6.</p>
+</section>
+</section>
+<section id="the-kernels-of-exumath">
+<span id="3-the-kernels-of-exumath"></span><h2>3. The kernels of EXUmath<a class="headerlink" href="#the-kernels-of-exumath" title="Link to this heading"></a></h2>
+<p>The products of the run-time sized matrices are free function templates in <code class="docutils literal notranslate"><span class="pre">namespace</span> <span class="pre">EXUmath</span></code> (<code class="docutils literal notranslate"><span class="pre">Matrix.h</span></code>), one body
+each; the result mode is the first template argument:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">ResultMode</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">set</span><span class="p">,</span><span class="w"> </span><span class="n">add</span><span class="p">,</span><span class="w"> </span><span class="n">subtract</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">//set: resize the result; add, subtract: check its size</span>
+<span class="n">MultMatrixVector</span><span class="o">&lt;</span><span class="n">mode</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w">                  </span><span class="c1">//r = m v</span>
+<span class="n">MultMatrixTransposedVector</span><span class="o">&lt;</span><span class="n">mode</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w">        </span><span class="c1">//r = m^T v; element type of the product (Real or AutoDiff)</span>
+<span class="n">MultMatrixMatrix</span><span class="o">&lt;</span><span class="n">mode</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w">                </span><span class="c1">//R = m1 m2, rows outer</span>
+<span class="n">MultMatrixMatrixToSubmatrix</span><span class="o">&lt;</span><span class="n">mode</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="n">column</span><span class="p">)</span><span class="w">   </span><span class="c1">//the block at (row, column) of r</span>
+<span class="n">MultMatrixTransposedMatrix</span><span class="o">&lt;</span><span class="n">mode</span><span class="o">&gt;</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w">      </span><span class="c1">//R = m1^T m2; set: rank-1 updates row by row</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">MultMatrixVectorAdd</span></code>, <code class="docutils literal notranslate"><span class="pre">MultMatrixTransposedVectorAdd</span></code> and <code class="docutils literal notranslate"><span class="pre">MultMatrixTransposedMatrixAdd</span></code> are one-line aliases of the
+add mode, because that is what a reader searches for (the force projection of the connector interface is
+<code class="docutils literal notranslate"><span class="pre">MultMatrixTransposedVectorAdd</span></code>). <code class="docutils literal notranslate"><span class="pre">MultMatrixVectorSquaredAdd</span></code> (r += m times the elementwise square of v, the coordinate-vector constraint) adds
+every term into the result, the order its test references have. The loops read the sizes once into locals, and the data
+over pointers or <code class="docutils literal notranslate"><span class="pre">GetUnsafe</span></code> with one size check per call; no virtual call, no member that only <code class="docutils literal notranslate"><span class="pre">MatrixBase</span></code> has, so that
+the kernels fold to constants for <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code> (#3417, #3478, #3481). The template arguments are deduced; there are no
+typed wrapper overloads.</p>
+<p>The members of <code class="docutils literal notranslate"><span class="pre">MatrixBase</span></code> for blocks: <code class="docutils literal notranslate"><span class="pre">AddSubmatrix(sm,</span> <span class="pre">row</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">column</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">factor</span> <span class="pre">=</span> <span class="pre">1.)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">AddSubmatrixTransposed(...)</span></code> alike, <code class="docutils literal notranslate"><span class="pre">SetSubmatrix(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">MultAdd(factor,</span> <span class="pre">matrix)</span></code>, the scattered variants with LTG
+lists for <code class="docutils literal notranslate"><span class="pre">GeneralMatrixEXUdense</span></code>, and <code class="docutils literal notranslate"><span class="pre">AddColumnVectorDiff</span></code>/<code class="docutils literal notranslate"><span class="pre">SetColumnVectorDiff</span></code> of the numerical Jacobians (#3485).
+Not merged with these: the virtual <code class="docutils literal notranslate"><span class="pre">GeneralMatrix</span></code> interface of the dense and sparse system matrices (<code class="docutils literal notranslate"><span class="pre">LinearSolver.h</span></code>),
+<code class="docutils literal notranslate"><span class="pre">MatrixContainer</span></code>, the blockwise <code class="docutils literal notranslate"><span class="pre">RigidBodyMath::ApplyTransformation*</span></code>, and <code class="docutils literal notranslate"><span class="pre">AddMatrixToSparseTripletVector</span></code>.
+<code class="docutils literal notranslate"><span class="pre">GeneralMatrixEigenSparse::AddSubmatrix</span></code> appends the triplets from the data pointer of the local matrix (#3419).</p>
+</section>
+<section id="the-order-of-the-sums">
+<span id="4-the-order-of-the-sums"></span><h2>4. The order of the sums<a class="headerlink" href="#the-order-of-the-sums" title="Link to this heading"></a></h2>
+<p>The test references are bitwise in the regular module, and a change of the linear algebra keeps them: every entry of a
+product is summed in a local, starting at 0, over k in increasing order, and then written once - set, add and subtract
+alike, which gives the bits of r = p, r += p and r -= p (negation is exact). MSVC builds with <code class="docutils literal notranslate"><span class="pre">/fp:precise</span></code> and no
+contraction, gcc and clang with <code class="docutils literal notranslate"><span class="pre">-ffp-contract=off</span></code> (<code class="docutils literal notranslate"><span class="pre">setup.py</span></code>), and x64 has no extended precision, so a loop unrolled
+or kept in registers gives the same bits; a sum vectorized across k does not. Eigen’s fixed 6x6 product (31 ns against
+48 of <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code>) is faster for that reason and is not followed. A change is checked by the test suite bitwise in the
+regular module and against the references in the fast module, and by C++ unit tests that compare with the operation it
+replaces.</p>
+</section>
+<section id="expression-templates-the-transposed-view-not-more">
+<span id="5-expression-templates-the-transposed-view-not-more"></span><h2>5. Expression templates: the transposed view, not more<a class="headerlink" href="#expression-templates-the-transposed-view-not-more" title="Link to this heading"></a></h2>
+<p>Every operator of the vector and matrix classes is eager and returns a new object. Full expression templates (Eigen-like)
+are not used:</p>
+<ul class="simple">
+<li><p>the debugger: a line <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">a</span> <span class="pre">+</span> <span class="pre">s*b</span></code> steps into <code class="docutils literal notranslate"><span class="pre">operator*</span></code> and <code class="docutils literal notranslate"><span class="pre">operator+</span></code>, each a three-line loop over plain vectors
+in the watch window, not into node types (a CLAUDE.md invariant: stepping from Python into the item code in VS2022);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto</span> <span class="pre">x</span> <span class="pre">=</span> <span class="pre">a</span> <span class="pre">+</span> <span class="pre">s*b</span></code> would hold references and dangle, which no compiler prevents;</p></li>
+<li><p>lazy products read <code class="docutils literal notranslate"><span class="pre">v</span></code> while writing <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">A*v</span></code>;</p></li>
+<li><p>the measured gain is none (section 6.4): for <code class="docutils literal notranslate"><span class="pre">Real</span></code> on <code class="docutils literal notranslate"><span class="pre">SlimVector&lt;3&gt;</span></code> the compiler removes the temporaries; heap
+temporaries do not occur in hot code, because the solvers use <code class="docutils literal notranslate"><span class="pre">CopyFrom</span></code> and <code class="docutils literal notranslate"><span class="pre">MultAdd</span></code> on <code class="docutils literal notranslate"><span class="pre">ResizableVectorParallel</span></code>
+and the item code the stack types.</p></li>
+</ul>
+<p>What exists instead (<code class="docutils literal notranslate"><span class="pre">SlimMatrix.h</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimVector.h</span></code>):</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Transposed(A)</span></code></strong> (#3479): a <code class="docutils literal notranslate"><span class="pre">TransposedView</span></code> of an lvalue (a reference) or a <code class="docutils literal notranslate"><span class="pre">TransposedCopy</span></code> of an rvalue (the
+matrix kept, so <code class="docutils literal notranslate"><span class="pre">auto</span> <span class="pre">At</span> <span class="pre">=</span> <span class="pre">Transposed(node-&gt;GetRotationMatrix())</span></code> cannot dangle). Only <code class="docutils literal notranslate"><span class="pre">operator*</span></code> with a
+<code class="docutils literal notranslate"><span class="pre">SlimVectorBase</span></code> or a <code class="docutils literal notranslate"><span class="pre">SlimMatrixBase</span></code> takes it, evaluated at once by <code class="docutils literal notranslate"><span class="pre">MultTransposedVector</span></code> and <code class="docutils literal notranslate"><span class="pre">MultTransposedMatrix</span></code></p>
+<ul>
+<li><p>the same bits as <code class="docutils literal notranslate"><span class="pre">A.GetTransposed()</span> <span class="pre">*</span> <span class="pre">x</span></code>; any other use is a compile error. The hot item code (joints, connectors,
+rigid-body loads, 63 places) is written <code class="docutils literal notranslate"><span class="pre">Transposed(A)</span> <span class="pre">*</span> <span class="pre">x</span></code> (#3483). Run-time sized matrices use the <code class="docutils literal notranslate"><span class="pre">EXUmath</span></code> kernels.</p></li>
+</ul>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SlimVectorBase::MultAdd(s,</span> <span class="pre">w)</span></code></strong> (#3484): <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">+=</span> <span class="pre">s*w</span></code> without a temporary, as <code class="docutils literal notranslate"><span class="pre">VectorBase</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ConstSizeVectorBase</span></code> have it.</p></li>
+</ul>
+</section>
+<section id="the-benchmark">
+<span id="6-the-benchmark"></span><h2>6. The benchmark<a class="headerlink" href="#the-benchmark" title="Link to this heading"></a></h2>
+<section id="how-to-run-it">
+<span id="61-how-to-run-it"></span><h3>6.1 How to run it<a class="headerlink" href="#how-to-run-it" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">special</span><span class="o">.</span><span class="nf">RunLinalgBenchmark</span><span class="p">(</span><span class="n">minimumTime</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">numberOfThreads</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="c1">#list of dicts: group, library, operation, size, threads, nsPerCall, checkSum</span>
+</pre></div>
+</div>
+<p>The source is <code class="docutils literal notranslate"><span class="pre">src/Linalg/linalgBenchmark.h</span></code>, compiled into every build (#3410); each operation runs in doubling batches
+until <code class="docutils literal notranslate"><span class="pre">minimumTime</span></code> has passed, a check sum keeps the compiler from removing it. Run it in both modules - the fast one by
+<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code> and <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODULE=fast</span></code> - before and after every change of <code class="docutils literal notranslate"><span class="pre">src/Linalg</span></code>, together with
+<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span></code> and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--fast</span></code>, because a kernel gain must show in the solver timers.
+<code class="docutils literal notranslate"><span class="pre">python/testing/test_linalgBenchmark.py</span></code> checks the groups, libraries and entries, not the times;
+<code class="docutils literal notranslate"><span class="pre">tools/benchmarks/avx2Benchmark.py</span></code> is the counterpart on the level of the solvers.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>group</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vector</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Vector</span></code>, <code class="docutils literal notranslate"><span class="pre">ConstSizeVector</span></code>, <code class="docutils literal notranslate"><span class="pre">ResizableVectorParallel</span></code> <code class="docutils literal notranslate"><span class="pre">+=</span></code>, <code class="docutils literal notranslate"><span class="pre">*=</span></code>, <code class="docutils literal notranslate"><span class="pre">MultAdd</span></code>, sizes 3 to 200000, across the threading limit</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">small</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> 6x6, <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimVector</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">temporaries</span></code></p></td>
+<td><p>expressions with the temporaries of the eager operators against the same without, <code class="docutils literal notranslate"><span class="pre">Real</span></code> and <code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;12&gt;</span></code> (#3487)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">jacobian</span></code></p></td>
+<td><p>J^T f and J^T K J of a 3 x n Jacobian, n = 6 … 24</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">connector</span></code></p></td>
+<td><p>J^T K and (J^T K) J into a block of a 6 x n marker Jacobian (n = 6, 7, 12), as <code class="docutils literal notranslate"><span class="pre">CObjectConnector</span></code> computes them; 3x3 times 3 x n of the contacts (#3480)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dense</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Matrix</span> <span class="pre">*</span> <span class="pre">Vector</span></code>, <code class="docutils literal notranslate"><span class="pre">InvertSpecial</span></code> and the solve of the dense solver, against Eigen’s <code class="docutils literal notranslate"><span class="pre">PartialPivLU</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">assembly</span></code></p></td>
+<td><p>local 12 x 12 Jacobians of a chain into the sparse triplets, <code class="docutils literal notranslate"><span class="pre">FinalizeMatrix</span></code>, and into a known pattern</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">autodiff</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;12&gt;</span></code> products as in the analytic connector Jacobians</p></td>
+</tr>
+</tbody>
+</table>
+<p>Libraries: <code class="docutils literal notranslate"><span class="pre">Exudyn</span></code>, <code class="docutils literal notranslate"><span class="pre">Eigen</span></code> (dynamic and fixed sizes) and <code class="docutils literal notranslate"><span class="pre">prototype</span></code> (a row-major matrix of compile-time size with plain
+loops, <code class="docutils literal notranslate"><span class="pre">LinalgBenchmarkFixedMatrix</span></code>). Eigen 3.3.7 under MSVC is no reference for small fixed products (<code class="docutils literal notranslate"><span class="pre">Matrix3d</span> <span class="pre">*</span> <span class="pre">Matrix3d</span></code> 41 ns, 7 with <code class="docutils literal notranslate"><span class="pre">lazyProduct</span></code>; J^T K J at n = 6 550 ns); there the prototype is, and Eigen is the reference for
+vectors, matrix times vector, the dense LU and products from n = 12 on.</p>
+</section>
+<section id="results">
+<span id="62-results"></span><h3>6.2 Results<a class="headerlink" href="#results" title="Link to this heading"></a></h3>
+<p>AMD Ryzen 9 9950X, Windows 11, MSVC 14.44 with the options of <code class="docutils literal notranslate"><span class="pre">setup.py</span></code>, Eigen 3.3.7, 2026-11-11 to 2026-11-13; ns per
+call, <strong>regular / fast module</strong>. Single differences of 20-30 % between two runs of an unchanged kernel are the noise.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>operation</p></th>
+<th class="head text-right"><p>n</p></th>
+<th class="head text-right"><p>before the changes</p></th>
+<th class="head text-right"><p>now</p></th>
+<th class="head text-right"><p>Eigen</p></th>
+<th class="head text-right"><p>prototype</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Vector</span> <span class="pre">+=</span></code></p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>47.9 / 20.0</p></td>
+<td class="text-right"><p>12.8 / 6.9</p></td>
+<td class="text-right"><p>24.2 / 8.7</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Vector</span> <span class="pre">MultAdd</span></code></p></td>
+<td class="text-right"><p>500</p></td>
+<td class="text-right"><p>348 / 179</p></td>
+<td class="text-right"><p>57.9 / 27.0</p></td>
+<td class="text-right"><p>104 / 49.9</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix</span> <span class="pre">*</span> <span class="pre">Vector</span></code></p></td>
+<td class="text-right"><p>100</p></td>
+<td class="text-right"><p>14.5u / 14.3u</p></td>
+<td class="text-right"><p>1.9u / 1.9u</p></td>
+<td class="text-right"><p>783 / 528</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>dense solve (inverse times rhs)</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>518 / 376</p></td>
+<td class="text-right"><p>116 / 115</p></td>
+<td class="text-right"><p>322 / 295 (LU)</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SlimVector&lt;3&gt;</span></code> <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">v</span> <span class="pre">+</span> <span class="pre">w*s</span></code></p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>5.5 / 5.7</p></td>
+<td class="text-right"><p>2.8 / 2.7</p></td>
+<td class="text-right"><p>0.8</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix3D</span> <span class="pre">*</span> <span class="pre">Vector3D</span></code></p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>7.2 / 3.9</p></td>
+<td class="text-right"><p>4.2 / 4.1</p></td>
+<td class="text-right"><p>3.6</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix3D</span> <span class="pre">*</span> <span class="pre">Matrix3D</span></code></p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>21.3 / 17.9</p></td>
+<td class="text-right"><p>8.5 / 7.7</p></td>
+<td class="text-right"><p>44</p></td>
+<td class="text-right"><p>8.4 / 8.7</p></td>
+</tr>
+<tr class="row-odd"><td><p>6x6 times vector</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>25.0 / 18.8</p></td>
+<td class="text-right"><p>9.8 / 10.2</p></td>
+<td class="text-right"><p>8.8</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p>6x6 times 6x6</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>92.8 / 91.0</p></td>
+<td class="text-right"><p>48.2 / 47.4</p></td>
+<td class="text-right"><p>31</p></td>
+<td class="text-right"><p>45.2 / 44.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>J^T K J, <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code> 3 x 6</p></td>
+<td class="text-right"><p>6</p></td>
+<td class="text-right"><p>90.7 / 101</p></td>
+<td class="text-right"><p>24.6 / 23.3</p></td>
+<td class="text-right"><p>552</p></td>
+<td class="text-right"><p>35.7 / 35</p></td>
+</tr>
+<tr class="row-even"><td><p>J^T K J, <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code> 3 x 24</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>1054 / 1189</p></td>
+<td class="text-right"><p>350 / 341</p></td>
+<td class="text-right"><p>316</p></td>
+<td class="text-right"><p>436 / 437</p></td>
+</tr>
+<tr class="row-odd"><td><p>(J^T K) J into a block</p></td>
+<td class="text-right"><p>6 / 12</p></td>
+<td class="text-right"><p>171 / 180, 652 / 682</p></td>
+<td class="text-right"><p>74 / 71, 176 / 260</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddSubmatrix</span></code> 12 x 12 into triplets, 10 objects</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>4135 / 1481</p></td>
+<td class="text-right"><p>1.4u / 1.4u</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>What remains: below 12 elements the call dominates (2.2-2.8 ns per vector operation of any class, Eigen’s <code class="docutils literal notranslate"><span class="pre">VectorXd</span></code> the
+same); only compile-time sizes go below it. <code class="docutils literal notranslate"><span class="pre">ConstSizeVector&lt;n&gt;</span></code> carries its size at run time and is 3-4 times slower
+than a fixed loop. Matrix times vector is 0.19 ns per multiply-add from n = 100 on, Eigen 0.05-0.1. <code class="docutils literal notranslate"><span class="pre">InvertSpecial</span></code> is as
+fast as <code class="docutils literal notranslate"><span class="pre">PartialPivLU</span></code> up to n = 200 and 3 times faster at 500. <code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;12&gt;</span></code> costs 5 times <code class="docutils literal notranslate"><span class="pre">Real</span></code> for 13 values.
+16 threads at n = 20000 are 2.5 times slower than one; at 200000 they gain 2 times.</p>
+</section>
+<section id="on-the-solver-level">
+<span id="63-on-the-solver-level"></span><h3>6.3 On the solver level<a class="headerlink" href="#on-the-solver-level" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>change</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span></code>, total</p></th>
+<th class="head"><p>rigid-body models</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pointer loops of the kernels and <code class="docutils literal notranslate"><span class="pre">SlimVector</span></code>, <code class="docutils literal notranslate"><span class="pre">AddSubmatrix</span></code> (#3417-#3419)</p></td>
+<td><p>regular -11 %, fast -13 %</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code> as <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code> (#3459, against <code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix&lt;9&gt;</span></code>)</p></td>
+<td><p>regular -1.4 %, fast -3.1 %</p></td>
+<td><p>-10 to -17 %</p></td>
+</tr>
+<tr class="row-even"><td><p>one kernel per product with <code class="docutils literal notranslate"><span class="pre">ResultMode</span></code> (#3481)</p></td>
+<td><p>regular -4.8 %, fast within the noise</p></td>
+<td><p>implicit -9 to -19 %; <code class="docutils literal notranslate"><span class="pre">perfConnectorInterface</span></code> rigid implicit -34 % (fast)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Transposed(A)</span> <span class="pre">*</span> <span class="pre">x</span></code> in the item code (#3483)</p></td>
+<td><p>within the noise</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>The multithreaded models (<code class="docutils literal notranslate"><span class="pre">perf3DRigidBodies</span></code>, the contact model) vary by up to 35 % between runs and do not decide.</p>
+</section>
+<section id="the-temporaries-of-the-eager-operators-3487">
+<span id="64-the-temporaries-of-the-eager-operators-3487"></span><h3>6.4 The temporaries of the eager operators (#3487)<a class="headerlink" href="#the-temporaries-of-the-eager-operators-3487" title="Link to this heading"></a></h3>
+<p>Best of three runs, ns per call, regular / fast; M1b cycles through eight independent input sets (throughput, as the
+item code), M1a is a chain.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>expression</p></th>
+<th class="head text-right"><p>operators</p></th>
+<th class="head text-right"><p>one loop</p></th>
+<th class="head text-right"><p>other</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>M1a <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">=</span> <span class="pre">v</span> <span class="pre">+</span> <span class="pre">w*s</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimVector&lt;3&gt;</span></code></p></td>
+<td class="text-right"><p>2.82 / 2.81</p></td>
+<td class="text-right"><p>2.29 / 0.93</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">MultAdd</span></code> 0.52 / 0.50</p></td>
+</tr>
+<tr class="row-odd"><td><p>M1b <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">a*s1</span> <span class="pre">+</span> <span class="pre">b*s2</span> <span class="pre">-</span> <span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">SlimVector&lt;3&gt;</span></code></p></td>
+<td class="text-right"><p>0.77 / 0.77</p></td>
+<td class="text-right"><p>1.63 / 0.77</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p>M1b, <code class="docutils literal notranslate"><span class="pre">SlimVectorBase&lt;AutoDiff&lt;12&gt;,3&gt;</span></code></p></td>
+<td class="text-right"><p>46.6 / 69.3</p></td>
+<td class="text-right"><p>12.8 / 15.8</p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>M1b, <code class="docutils literal notranslate"><span class="pre">Vector</span></code> (heap)</p></td>
+<td class="text-right"><p>96.1 / 91.5</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+</tr>
+<tr class="row-even"><td><p>M1d <code class="docutils literal notranslate"><span class="pre">Aj^T</span> <span class="pre">(A1</span> <span class="pre">w1</span> <span class="pre">-</span> <span class="pre">A0</span> <span class="pre">w0)</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">GetTransposed()</span></code> 9.19 / 9.24</p></td>
+<td class="text-right"><p>no temporaries 10.0 / 6.70</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">Transposed()</span></code> 9.12 / 9.19</p></td>
+</tr>
+<tr class="row-odd"><td><p>M1e <code class="docutils literal notranslate"><span class="pre">A^T</span> <span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">GetTransposed()</span></code> 8.76 / 8.25</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">Transposed()</span></code> 7.36 / 6.80</p></td>
+</tr>
+</tbody>
+</table>
+<p>For <code class="docutils literal notranslate"><span class="pre">Real</span></code> the temporaries cost nothing; for <code class="docutils literal notranslate"><span class="pre">AutoDiff&lt;12&gt;</span></code> they cost 3.6-4.4 times (each temporary 39 doubles), but
+the force by automatic differentiation is at most 1.4 % of a run (50 rigid bodies on <code class="docutils literal notranslate"><span class="pre">RigidBodySpringDamper</span></code>, a Jacobian
+in every Newton iteration) and about 0.1 % with modified Newton (#3489).</p>
+</section>
+<section id="the-system-matrix">
+<span id="65-the-system-matrix"></span><h3>6.5 The system matrix<a class="headerlink" href="#the-system-matrix" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FinalizeMatrix</span></code> (<code class="docutils literal notranslate"><span class="pre">setFromTriplets</span></code>) is 2-7 % of the solver time of sparse chains of many small objects with full
+Newton, below 2 % with modified Newton (#3420); adding into a known pattern would be 12 times faster than triplets plus
+<code class="docutils literal notranslate"><span class="pre">setFromTriplets</span></code>, but gains at most these few percent. The levers are the factorization (<code class="docutils literal notranslate"><span class="pre">SparseLU</span></code>, up to 58 %) and
+the Jacobian of <code class="docutils literal notranslate"><span class="pre">RigidBodySpringDamper</span></code> (up to 66 % of its chain).</p></li>
+<li><p>No vector is allocated during the steps of the ten performance models; all allocations are in the initialization of
+a solve (<code class="docutils literal notranslate"><span class="pre">exudyn.special.InfoStat</span></code>), so <code class="docutils literal notranslate"><span class="pre">ResizableVector</span></code> and <code class="docutils literal notranslate"><span class="pre">Vector</span></code> stay separate classes.</p></li>
+<li><p>Eigen 5.0.1 in place of 3.3.7 (#3426) builds unchanged; <code class="docutils literal notranslate"><span class="pre">SparseLU</span></code> and <code class="docutils literal notranslate"><span class="pre">setFromTriplets</span></code> are the same within the
+noise, the dense LU is faster in the fast module, small fixed sizes are slower (which Exudyn does not use); 10 of 333
+test results move by round-off, the contact models up to 3e-8.</p></li>
+</ul>
+</section>
+</section>
+<section id="decisions">
+<span id="7-decisions"></span><h2>7. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>matrices of fixed rows and columns, <code class="docutils literal notranslate"><span class="pre">SlimMatrix</span></code>, for <code class="docutils literal notranslate"><span class="pre">Matrix3D</span></code> and <code class="docutils literal notranslate"><span class="pre">Matrix6D</span></code>; no switch back (#3456, #3458, #3459, #3467)</p></td>
+<td><p>6x6 product and J^T K J 2-2.5 times faster, the rigid models 10-17 %, nothing slower, the test suite bitwise (also gcc 13.3)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ConstSizeMatrix</span></code> stays for sizes chosen at run time (G matrices, beam and ANCF elements), <code class="docutils literal notranslate"><span class="pre">ResizableMatrix</span></code> for the marker and connector Jacobians</p></td>
+<td><p>from n = 12 on the run-time kernels are within 15 % of a compile-time loop</p></td>
+</tr>
+<tr class="row-even"><td><p>the rigid body not templated on its number of rotation coordinates (#3463)</p></td>
+<td><p>bitwise equal, but -6 to +2 % on the rigid models: noise; the node gives G in few operations (#3409)</p></td>
+</tr>
+<tr class="row-odd"><td><p>no Eigen fixed sizes in the items</p></td>
+<td><p>slower than plain loops with MSVC (3.3.7 and 5.0.1); expression templates to step through in the debugger</p></td>
+</tr>
+<tr class="row-even"><td><p>one kernel per product with <code class="docutils literal notranslate"><span class="pre">ResultMode</span></code>, plain names, no wrapper overloads, dead kernels removed (#3478, #3481, #3485)</p></td>
+<td><p>the set and add variants had drifted apart (loop forms, <code class="docutils literal notranslate"><span class="pre">Real</span></code>-only, checked access); about 450 lines became about 200</p></td>
+</tr>
+<tr class="row-odd"><td><p>every sum from 0 over k increasing, written once (section 4)</p></td>
+<td><p>the test references stay bitwise</p></td>
+</tr>
+<tr class="row-even"><td><p>no expression templates; <code class="docutils literal notranslate"><span class="pre">Transposed(A)</span></code> and <code class="docutils literal notranslate"><span class="pre">SlimVectorBase::MultAdd</span></code> instead (#3479, #3483, #3484, #3487, #3489)</p></td>
+<td><p>debugging, dangling <code class="docutils literal notranslate"><span class="pre">auto</span></code>; no measured gain for <code class="docutils literal notranslate"><span class="pre">Real</span></code>, at most about 1 % for <code class="docutils literal notranslate"><span class="pre">AutoDiff</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ResizableVector</span></code> not merged into <code class="docutils literal notranslate"><span class="pre">Vector</span></code> (#142)</p></td>
+<td><p>no allocations during the steps; <code class="docutils literal notranslate"><span class="pre">operator[]</span></code> is inline, its cost is the range check of the regular module, which the pointer loops keep out of the kernels</p></td>
+</tr>
+<tr class="row-even"><td><p>no pattern mode of the sparse system Jacobian (#3420)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FinalizeMatrix</span></code> is 2-7 % with full Newton, below 2 % with modified Newton</p></td>
+</tr>
+<tr class="row-odd"><td><p>Eigen 3.3.7 kept (#3426)</p></td>
+<td><p>5.0.1 gains nothing in the sparse factorization and <code class="docutils literal notranslate"><span class="pre">setFromTriplets</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>the no-rotation flag of <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code> kept (#3405)</p></td>
+<td><p>44 % of H v and 36 % of H1 H2 for a translation, 4 % cost with rotation</p></td>
+</tr>
+<tr class="row-odd"><td><p>the benchmark in every build, <code class="docutils literal notranslate"><span class="pre">exudyn.special.RunLinalgBenchmark</span></code> (#3410)</p></td>
+<td><p>the same compiler options as the module; a change of <code class="docutils literal notranslate"><span class="pre">src/Linalg</span></code> is measured in both modules before and after</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="robotPlanning.html" class="btn btn-neutral float-left" title="Path planning and navigation of robots" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sparseSolvers.html" class="btn btn-neutral float-right" title="The sparse linear solvers inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

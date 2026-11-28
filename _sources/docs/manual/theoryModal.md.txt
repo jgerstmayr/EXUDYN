@@ -11,7 +11,6 @@ A recent formulation for {ref}`FFRF <FFRF>` [ZwoelferGerstmayr2021] showed that 
 - nodal reference positions (given in `FEMinterface` member variable `nodes['Position']`)
 - stiffness matrix (given in `FEMinterface` member variable `stiffnessMatrix`)
 - mass matrix (given in `FEMinterface` member variable `massMatrix`)
-- (given in `FEMinterface` member variable `nodes['Position']`)
 
 In addition, the following data may be needed:
 
@@ -27,19 +26,19 @@ or imported from ABAQUS with `FEMinterface` functions
 
 - `ReadMassMatrixFromAbaqus(...)`,
 - `ReadStiffnessMatrixFromAbaqus(...)`,
-- `ImportFromAbaqusInputFile(...)` )
+- `ImportFromAbaqusInputFile(...)`
 
 and similar functionality exists for ANSYS.
 Importing data may be time consuming, which is why all FEMinterface data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 
-It is assumed that there exists an underlying solid finite element mesh, given by e.g., tetrahedral or hexahedral finite elements. However, this mesh is not needed for computations. If the surface or any part of the flexible body shall be visualized, surface elements (triangles or quads) need to be provided with indices of the mesh nodes. The computation of surface elements is done by `FEMinterface` function ` VolumeToSurfaceElements`, making use of solid finite elements stored in `FEMinterface.elements`.
+It is assumed that there exists an underlying solid finite element mesh, given by e.g., tetrahedral or hexahedral finite elements. However, this mesh is not needed for computations. If the surface or any part of the flexible body shall be visualized, surface elements (triangles or quads) need to be provided with indices of the mesh nodes. The computation of surface elements is done by `FEMinterface` function `VolumeToSurfaceElements`, making use of solid finite elements stored in `FEMinterface.elements`.
 
 A major advantage of the `FEMinterface` data is that it is widely independent of underlying finite element technologies, specifically finite element order, reduced integration, etc., however, stress or strain can not be computed as well.
 A conventional way is to store computed body deformations and perform post processing in the original finite element code, which gives highest quality of stress, strain, and other quantities.
 A second way is, due to linearity of the small deformation assumptions, to use post-processing modes, such as modes to represent stress components.
 Post processing modes may be defined in the `FEMinterface` member `postProcessingModes`, which is a dictionary containing the modes stored in columns of the `matrix`, cyclic for every (stress / strain) component and for all modes, and an extra field `outputVariableType` which denotes the type of modes.
-The post processing modes may be directly computed in NGsolve with `ComputePostProcessingModesNGsolve`, using efficient and accurate internal functionality, or calculated with a much slower and very basic Python function `ComputePostProcessingModes`, which can compute simplified stresses or strains for 4-noded tetrahedral elements.
+The post processing modes may be directly computed in NGsolve with `ComputePostProcessingModesNGsolve`, using efficient and accurate internal functionality, or calculated with a much slower and very basic Python function `ComputePostProcessingModes`, which computes the stresses or strains of 4-noded (constant in the element) and 10-noded tetrahedral elements (from the quadratic shape functions at the ten nodes), averaged at the nodes.
 
 ## Eigenmodes
 
@@ -69,10 +68,10 @@ Test model and mesh for hinge created with Netgen (linear tetrahedral elements).
 
 As an example, we consider a part denoted as 'hinge' in the following, see {numref}`fig-hingepartmesh`. The test example can be found in `Examples/NGsolveCMStutorial.py` with lots of additional features.
 
-After import of mass and stiffness matrix, eigenmodes and eigenfrequencies can be computed using `fem.ComputeEigenFrequencies(...)`,
+After import of mass and stiffness matrix, eigenmodes and eigenfrequencies can be computed using `fem.ComputeEigenmodes(...)`,
 which computes the quantities `fem.modeBasis` and `fem.eigenValues`.
 The eigenvalues in Hz can be retrieved with `fem.GetEigenFrequenciesHz()`.
-The function `fem.ComputeEigenFrequencies(...)` is available for dense and sparse matrices, and uses `scipy.linalg` to compute eigenvalues of the linear, undamped mechanical system
+The function `fem.ComputeEigenmodes(...)` is available for dense and sparse matrices, and uses `scipy.linalg` to compute eigenvalues of the linear, undamped mechanical system
 
 $$
   \Mm \ddot \qv(t) + \Km \qv(t) = \fv(t) \, .
@@ -118,7 +117,7 @@ Lowest 8 free-free modes for hinge finite element model, contour plot for $xx$-s
 
 Clearly, if there are no supports included in the stiffness matrix, the resulting eigenmodes will contain 6 rigid body modes and we will also call this case for the computation of eigenmodes the free-free case, in analogy to a simply supported beam.
 This rigid body modes, which are usually not needed (=unwanted) in the succeeding computation, can be excluded with an according option in
-`fem.ComputeEigenFrequencies(excludeRigidBodyModes = ...)`
+`fem.ComputeEigenmodes(excludeRigidBodyModes = ...)`
 
 For our test example, 8 eigenmodes are shown in {numref}`fig-hingepartfreefreemodes`, where the 6 rigid body modes have been excluded (so in total, 14 eigenvectors were computed).
 The 8 eigenfrequencies for the chosen coarse mesh with mesh size $h=0.01$ and 1216 nodes result as
@@ -271,7 +270,7 @@ $$
 and the transformation matrix for the translation and rotation simply reads
 
 $$
-  \Tm = [\Tm_t \;\; \Tm_r] \in \Rcal^{3n_b \times 6} \, ,
+  \Tm = [\Tm_t \quad \Tm_r] \in \Rcal^{3n_b \times 6} \, ,
 $$
 which provides the total mapping of boundary rigid body motion
 
@@ -288,7 +287,7 @@ $$
   \vr{\qv_{B_0}}{\qv_{B_1}}{\pv_r} \, .
 $$ (theory-eigenmodes-hcbrbe2)
 
-with the new boundary node vector $\qv_b = [\qv_{B_0}\tp \;\; \qv_{B_1}\tp]\tp$.
+with the new boundary node vector $\qv_b = [\qv_{B_0}\tp \quad \qv_{B_1}\tp]\tp$.
 
  **Notes**:
 
@@ -329,7 +328,83 @@ Eigenmodes for fixed-fixed case, resulting from Hurty-Craig-Bampton method; cont
 
 ### Computation of Hurty-Craig-Bampton modes with RBE3 interfaces
 
-we are currently finishing a paper, after which this section will be completed!
+With `computationMode = HCBstaticModeSelection.RBE3` and `boundaryNodesWeights`, the six static modes of an
+interface follow the weighted mean motion of its nodes (RBE3) instead of a rigid motion of all of them (RBE2): the
+interface deforms, and the weights - usually the surface areas of the nodes, `FEMinterface.GetNodeWeightsFromSurfaceAreas` -
+distribute the forces of a joint on it.
+
+(sec-theory-cms-interfaceelements)=
+### Interface elements between RBE2 and RBE3
+
+RBE2 makes an interface rigid and stiffens the body near it; RBE3 averages the interface and leaves it free, so that two
+reduced bodies joined by their RBE3 interfaces deform independently at the cut - too soft, as the warping of an open
+cross-section shows. The interface elements add polynomial **fields** of the interface to the six rigid motions:
+
+- `HCBstaticModeSelection.FlexibleIE` (flexible interface element, RBE3-like): besides the weighted mean displacement and
+  rotation, the weighted projections $a_j = \sum_i w_i \tPhi_j^{(i)} \cdot \uv^{(i)}$ of the interface displacements on
+  the fields $\tPhi_j$ are constraints of the static modes - one static mode per field, the interface otherwise free;
+  the eigenmodes leave all amplitudes zero. Without fields it is RBE3.
+- `HCBstaticModeSelection.PolynomialIE` (polynomial interface element, RBE2-like): the interface nodes follow the rigid
+  motions plus the fields exactly, one static mode per field. Without fields it is RBE2.
+
+The fields come from `FEMinterface.GetInterface(nodeList, weights, fields)`: the principal axes of the weighted nodes
+give the in-plane axes and the normal of the interface and the coordinates $(u, v)$ of its nodes; `fields` is a list of
+`'stretch'` ($u$ along $u$, $v$ along $v$), `'shear'`, `'warping'` ($w = u v$ along the normal) and `'bending'`
+($w = u^2$, $w = v^2$), or a degree $d$ for all monomials $u^a v^b$, $1 \le a + b \le d$, of the three components. The
+fields are made orthonormal to the rigid motions and to each other in the inner product weighted by the node weights,
+so that a rigid motion has no field amplitudes. `ComputeHurtyCraigBamptonModes(..., computationMode=FlexibleIE,
+interfaceFields=...)` computes them for each interface and keeps them in `FEMinterface.interfaces`.
+
+`'warping'` is the warping of a doubly symmetric section; for an open section whose warping refers to its shear center,
+such as a C profile, a degree of 2 or 3 captures it. On a C profile of Tet10, clamped and twisted by an end moment and cut
+in the middle into two reduced bodies, the twist over that of the one body is 0.58 with RBE2 at the cut, 1.045 with
+RBE3, 1.019 and 1.004 with FlexibleIE of degree 2 and 3, and 0.73 with PolynomialIE of degree 2 - FlexibleIE converges
+to the one body with the degree, PolynomialIE stays on the stiff side.
+
+(sec-theory-cms-interfacetie)=
+### Joining reduced bodies at an interface
+
+Two `ObjectFFRFreducedOrder` of the parts of a body, each with the modes of FlexibleIE and the same fields at the cut,
+are joined by `ObjectConnectorInterfaceSpringDamper` on a `MarkerSuperElementInterface` at the cut of each: the marker gives the
+pose of a `MarkerSuperElementRigid` on the interface nodes plus the field amplitudes $\av = \Am \qv_m$, linear in the
+modal coordinates. The spring-damper is a layer over the interface: at its nodes, or at points given, the relative
+displacement of the two sides - each point moved by the pose and by the fields, which the marker evaluates anywhere
+through their coefficients - gives a traction by a normal and a tangential stiffness, or by a user function per point
+(nonlinear laws, a gap that opens), and the forces follow from its integral; a stiff layer is a penalty joint.
+`InterfaceQuadrature(sectionGeometry, interface)` gives the points and weights of a simplified section - a rectangle,
+a polygon, a circle or a tube - in the coordinates of the interface, whose moments are those of the area, while the
+weights of the nodes follow the mesh (`TestModels/interfaceLayerTest.py`). Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
+
+```python
+interfaceA = femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA), 3)
+mA = mbs.AddMarker(MarkerSuperElementInterface(bodyNumber=oA, meshNodeNumbers=interfaceA['nodes'],
+                   weightingFactors=interfaceA['weights'], interfaceFields=interfaceA['fields'],
+                   interfaceFieldCoefficients=interfaceA['coefficients'], interfaceAxes=interfaceA['axes'],
+                   interfaceLength=interfaceA['length']))
+#mB in the same way on the other body
+mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], normalStiffness=k, tangentialStiffness=k))
+```
+
+With FlexibleIE of degree 3, the joined C profile twists as the one reduced body to 0.5 percent, statically in the linear
+range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (`ObjectSolidFEM`), and its twist after
+a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
+(`TestModels/interfaceSpringDamperFFRFTest.py`).
+
+`ObjectJointInterface` joins the same markers by Lagrange multipliers instead of a penalty: equal positions, the
+skew-symmetric part of the relative rotation zero and equal amplitudes, $6 + k$ equations for $k$ fields. Equal
+amplitudes make the displacements of the two interfaces equal in the space of the fields, weakly as a mortar method
+does, not node by node, which would over-constrain the reduced bodies. The joined C profile twists as with the stiff
+spring-damper to 1e-4, its joint carries the end moment in its multipliers, and a rigid body joined to a reduced end
+holds the fields of the interface at zero (`TestModels/interfaceJointFFRFTest.py`):
+
+```python
+mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mB]))
+```
+
+On `ObjectSolidFEM`, which has no frame, `MarkerSuperElementInterface` with `rotationMode` BestFit gives the amplitudes
+of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper or the joint joins a reduced body to the
+geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
+`ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
@@ -375,7 +450,7 @@ For more details, see the `FEM` module in {ref}`sec-fem-feminterface---init--`, 
 
 In order to retrieve modes, we currently have three options:
 
-- Re-compute stress or strain quantities for given material parameters from nodal displacements for linear tetrahedral elements (Tet4), using the function `ComputePostProcessingModes` within the `FEM` module. This function is implemented in Python and therefore comparatively slow.
+- Re-compute stress or strain quantities for given material parameters from nodal displacements for tetrahedral elements (Tet4, Tet10), using the function `ComputePostProcessingModes` within the `FEM` module. This function is implemented in Python and for Tet4 comparatively slow.
 - For NGsolve models, you can use the `ComputePostProcessingModesNGsolve`, which takes the finite element space and material to compute post-processing modes directly in NGsolve, which is comparatively fast, if you do not have an excessive amount of modes and nodes.
 - You can compute the post-processing modes within your finite element tool, such as Ansys or Simulia(ABAQUS) and import them manually. There exists no functionality in Exudyn to do so.
 
@@ -421,6 +496,165 @@ $$
 $$
 using the total area $A_B$ of the boundary.
 This weighting leads to nearly constant strain distribution along the cross section of a fixed bar with equally distributed axial forces.
+On a quadratic (Tet10) mesh, the faces are 6-node triangles, for every source of the mesh. The consistent integral of
+their shape functions vanishes at the corners and cannot be used for averaging; instead, each triangle $j$ gives its
+lumped (HRZ) mass scaled to its area,
+
+$$
+  \frac{A_j}{19} \quad \mathrm{to\ each\ corner}, \qquad \frac{16 A_j}{57} \quad \mathrm{to\ each\ mid\ node} ,
+$$
+so that every node of the interface carries weight; the sum of each triangle is $A_j$ and its weighted centroid is the
+centroid of the triangle.
+
+(sec-theory-cms-interfacerotation)=
+## The rotation of an interface in joints
+
+A joint or a torque acts on an interface through a `MarkerSuperElementRigid`, whose `rotationMode` decides how the
+rotation of the interface follows from the displacements of its nodes:
+
+- `Alternative` (the default): the rotation vector $\ttheta = \Wm^{-1} \sum_i w_i \tilde \pv_i \uv_i$ of the node
+  displacements, weighted by the inertia $\Wm = -\sum_i w_i \tilde \pv_i \tilde \pv_i$ of the node set, and the rotation
+  $\exp(\ttheta)$ relative to the frame of the body, with its exact rate as angular velocity. A linear modal body bends
+  a face by linear displacements; the alternative approach reads them as the rotation the reduced body was built for.
+- `BestFit`: the rotation $\Rm$ of the polar decomposition $\Hm = \Rm \Sm$ of
+  $\Hm = \sum_i w_i (\xv_i - \bar \xv) \pv_i\tp$, the rotation that fits the weighted nodes best, for rotations of any
+  size; its angular velocity is the exact rate of $\Rm$. With `precomputeMarkerModes` it is computed from $3 \times 3$
+  matrices of the modes, at about the cost of the alternative approach.
+- `Standard` (deprecated): weights the displacements by the squared distances of the nodes, which gives half the
+  bending rotation of a flat face.
+
+In short: **`Alternative` for bodies with a reference frame** (`ObjectFFRFreducedOrder`), where an
+interface turns little relative to the frame of its body, and **`BestFit` for superelements without a reference frame**
+(`ObjectSolidFEM`, `ObjectGenericODE2`), where the marker carries the whole rotation of the interface. The two
+comparisons below show why, and how large deformations change the results of RBE2 and RBE3 interfaces.
+
+### Interfaces without a reference frame: a cantilever with an end moment
+
+The test model `markerSuperElementRigidSolidTest.py`: a cantilever of `ObjectSolidFEM` (TET10, length 1, square
+$0.05 \times 0.05$, $E = 10^7$, $\nu = 0$), clamped at one end; a `LoadTorqueVector` $M = \varphi E I / L$ on a
+`MarkerSuperElementRigid` of the nodes of the other end face (weights by area) bends it into a circular arc with the end
+rotation $\varphi$ (the elastica); static solution in 20 load steps. The rotation of the end face, measured by a second,
+unloaded `BestFit` marker on the same nodes, as a fraction of $\varphi$:
+
+| $\varphi$ (rad) | 0.1 | 0.5 | 1.0 | $\pi/2$ | 2.5 |
+|---|---|---|---|---|---|
+| `BestFit` | - | 1.020 | 1.021 | 1.023 | 1.028 |
+| `Alternative` | 1.015 | 0.92 | 0.76 | 0.61 | 0.46 |
+| `Standard` | 0.51 | 0.50 | 0.46 | 0.41 | 0.34 |
+
+The 2-3 percent of `BestFit` are the discretization of the mesh. The alternative approach is right for small rotations;
+beyond, the moment loses its effect - roughly it is scaled by $\cos\varphi$ -, since the rotation vector and its
+Jacobian are those of the reference geometry. The standard approach weights by the polar moment of the node set, which
+is twice the moment of inertia of a flat face about its bending axis.
+
+### Interfaces of reduced bodies: two parts in joints, against tetrahedra
+
+The study `tools/benchmarks/markerSuperElementRigidInterfaceStudy.py` (the test model
+`markerSuperElementRigidBeamTest.py` runs three of its setups, short and coarse in the test suite, in full when run
+directly) builds structures of two parts, each an `ObjectFFRFreducedOrder` with Hurty-Craig-Bampton modes - the static
+modes of its interfaces with RBE3 or RBE2 conditions, and 8 eigen modes. The first part is clamped at one interface, the
+parts are connected by an `ObjectJointGeneric` between `MarkerSuperElementRigid` markers of their interfaces, and the load acts
+on the free end of the second part.
+
+| setup | parts | interfaces; joint | reference nodes |
+|---|---|---|---|
+| beam | 2 boxes $1 \times 0.2 \times 0.2$ | flat, square, 25 nodes; rigid | 525 + 525 |
+| tube | 2 tubes, length 1, radii 0.1 and 0.06 | flat, annular, 87 nodes; rigid | 5612 + 5612 |
+| Lshape | 2 legs of 1.2, square 0.2 | flat, 25 nodes; rigid | 625 + 625 |
+| hinge | 2 lapped plates $1 \times 0.2 \times 0.1$ | the eye bores, about 300 nodes; revolute | 1855 + 2001 |
+
+The interfaces have RBE3 modes; beamRBE2 and hingeRBE2 are the beam and the hinge with RBE2 modes. All parts have $E = 10^7$, $\nu = 0.3$, $\rho = 1000$; the boxes are meshed by blocks of cells 0.1, the tubes and the
+plates by NGsolve. The second leg of the L shape runs along $y$, with the joint on the side face of the first leg. The
+plates of the hinges are lapped and have an eye each; their revolute joint is an `ObjectJointGeneric` with the rotation about
+the axis of the eyes free, and a torsional spring.
+
+- **The reference** is the same two parts as meshes of nonlinear tetrahedra (`ObjectSolidFEM`, TET10) with the same
+  joints. An RBE3 interface of the reference is a `BestFit` marker on the nodes of the interface. An RBE2 interface is a
+  light rigid body (a cube of 0.05) that holds every node of the interface by a spherical joint; the joints, the clamp,
+  the load and the sensor act on that body.
+- **The load** rises within a tenth of the first period and then stays: a force at the tip (bending) and a couple
+  (twist, 0.375 of the bending rotation; not in the L shape, whose force twists the first leg). The couple is two forces
+  of constant direction, 0.1 apart, at the translations of `localHT` of two markers on the tip interface, which turn
+  with the interface; so the load is conservative.
+- **The level** is the linear static tip rotation of the load: 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7 and 1 rad (the
+  hinges 0.01, 0.1, 0.3, 1).
+- **Time integration**: generalized-$\alpha$ with $\rho_\infty = 0.8$, 100 steps per period of the first eigenmode;
+  2 periods compared with the reference, 100 periods for the stability of the reduced models.
+
+{numref}`tab-interface-errors` compares the three modes of `MarkerSuperElementRigid` in the reduced models with the
+reference. Its last three columns are **errors, not results**: the largest distance between the tip of the reduced
+model and the tip of the reference over 2 periods, divided by the largest tip displacement of the reference - 0.002 is
+0.2 percent of the amplitude, 0.93 is 93 percent. The column *rotation* is a result of the reference, its largest tip
+rotation, and shows how large the deformation at that level is.
+
+```{table} The relative tip errors of the reduced models against the tetrahedral reference, per setup, level and mode of the interface markers
+:name: tab-interface-errors
+
+| setup | level | rotation of the reference (rad) | error `Standard` | error `Alternative` | error `BestFit` |
+|---|---|---|---|---|---|
+| beam | 0.01 | 0.023 | 0.93 | 0.002 | 0.002 |
+| | 0.1 | 0.23 | 0.93 | 0.023 | 0.060 |
+| | 0.3 | 0.65 | 0.90 | 0.076 | 0.35 |
+| | 1 | 1.52 | 0.54 | 0.26 | 0.60 |
+| beamRBE2 | 0.01 | 0.019 | 0.92 | 0.024 | 0.024 |
+| | 0.3 | 0.55 | 0.90 | 0.058 | 0.28 |
+| | 1 | 1.39 | 0.66 | 0.24 | 0.63 |
+| tube | 0.01 | 0.020 | 0.95 | 0.002 | 0.002 |
+| | 0.3 | 0.56 | 0.94 | 0.063 | 0.30 |
+| | 0.7 | 1.13 | 0.81 | 0.24 | 0.64 |
+| Lshape | 0.01 | 0.017 | 0.87 | 0.003 | 0.003 |
+| | 0.3 | 0.48 | 0.82 | 0.10 | 0.22 |
+| | 1 | 1.21 | 0.56 | 0.28 | 0.48 |
+| hinge | 0.01 | 0.025 | 0.75 | 0.002 | 0.003 |
+| | 0.3 | 0.70 | 0.66 | 0.091 | 0.36 |
+| | 1 | 1.59 | 0.40 | 0.36 | 0.59 |
+| hingeRBE2 | 0.01 | 0.023 | 0.80 | 0.050 | 0.051 |
+| | 0.3 | 0.65 | 0.70 | 0.13 | 0.40 |
+| | 1 | 1.52 | 0.42 | 0.41 | 0.64 |
+```
+
+- **Small deformation** (up to about 0.03 rad): `Alternative` and `BestFit` agree, within 0.2 to 0.3 percent of the
+  amplitude with RBE3 interfaces and 2.4 to 5 percent with RBE2 interfaces - the difference between the RBE2 modes of the reduced
+  body and the nodes held by spherical joints in the reference. `Standard` is 75 to 95 percent off: the parts are too
+  stiff, as each interface transmits half its bending rotation.
+- **Large deformation**: from about 0.1 rad on, `Alternative` is the closest to the reference in every setup; `BestFit`
+  has 2 to 4 times its error. A linear modal body bends a face by linear displacements, which the alternative approach
+  reads as the rotation $\exp(\ttheta)$, as the reduced body was built; the best fit reads them as the rotation of a
+  stretched node set. At 1 rad all reduced models are 25 to 40 percent off: there each part bends by about half the tip
+  rotation relative to its floating frame, beyond what its linear modes represent.
+- **Stability**: all three modes run 100 periods in all 40 cases with 4 to 10 Newton iterations per step; the amplitude
+  after 100 periods stays within 0.83 to 1.04 of the first period with `Alternative` and `BestFit` (below 1 also by the
+  beat of bending and twist).
+- **Cost**: the reduced models take 2 to 16 s for 100 periods; `BestFit` with `precomputeMarkerModes` costs 0 to 60
+  percent more than `Alternative`, the best fit from the mesh nodes (`precomputeMarkerModes = False`) 8 times more for
+  interfaces of 25 nodes, 25 times for 87 and 60 times for 300. The references take 4 to 950 s for 2 periods, the hinge
+  with RBE3 160 to 6500 s - its joint couples two interfaces of about 300 nodes.
+
+### What does not work, and what to watch for
+
+- **An angular velocity that is not the rate of the rotation.** If the angular velocity and the rotation Jacobian of a
+  marker are not the exact rate of its rotation - for $\exp(\ttheta)$ the tangent operator must be the transposed one in
+  the frame of the body -, the reaction moment of a joint does work on the marker. With such an operator the amplitude
+  of the beam at level 0.3 grows from 0.89 m to 1.73 m in 70 periods and Newton fails; 13 of the 40 cases failed. All
+  modes of `MarkerSuperElementRigid` use the exact rate.
+- **A reference of one continuous mesh.** A reduced model of two parts with rigidly joined RBE3 interfaces differs from
+  one uncut mesh by about 13 percent of the amplitude even for small deformation, since the two RBE3 faces of the cut let
+  the section warp, which the continuous mesh does not; against a reference cut in the same way the difference is 0.3
+  percent. A reference for the coupling of interfaces must be cut like the reduced model.
+- **A `LoadTorqueVector` of constant direction** does work on a body that turns about two axes: the amplitude of the
+  tube at level 0.1 grows by a factor 1.3 (`Standard`), 1.4 (`Alternative`) and 2.8 (`BestFit`) in 100 periods. A
+  couple of two forces of constant direction is conservative; its points are given by the translations of `localHT` of
+  the markers, which turn with the interface. With points that did not turn with the elastic rotation of the interface,
+  the hinge at level 0.01 differed by 2.9 percent instead of 0.2 percent - reference and reduced model got different
+  loads.
+- **The material of the reference.** `MaterialSolidBasic` (Saint Venant-Kirchhoff) loses stability in compression below
+  a principal stretch of $1/\sqrt{3}$: the reference of the beam fails at levels 0.7 and 1 after 0.6 and 0.4 periods, at
+  the corner of the free face of the clamp. `MaterialSolidNeoHooke` with the same $E$ and $\nu$ agrees with it for small
+  strains (static tip rotations within 0.6 percent up to level 1) and runs these cases; the tube at level 1 fails also
+  with Neo-Hooke after 0.83 periods, as its thin wall buckles, so it compares up to that time.
+- **The cost of many interface nodes** on `ObjectSolidFEM`: a joint on a `MarkerSuperElementRigid` is differentiated
+  over the coordinates of the interface nodes, about 1.3 s per Jacobian for 300 nodes, and grows with their number. On
+  `ObjectFFRFreducedOrder` with `precomputeMarkerModes` the cost does not depend on the number of nodes.
 
 (sec-theory-cms-referenceconditions)=
 ## Reference conditions
@@ -430,7 +664,7 @@ In the `ObjectFFRF`, a `ObjectConnectorCoordinateVector` needs to be used to def
 
 In the `ObjectFFRFreducedOrder`, there are in general two approaches:
 
-- The computed modes do not include rigid body motions, by using the appropriate flag `excludeRigidBodyModes = True` for most of such functions; in this case, the reference conditions are defined such that the reference node positions of the mesh are rigidly attached to the reference frame. In case of Hurty-Craig-Bampton modes, one boundary set (the first one) is attached to the reference frame.
-- Alternatively, `excludeRigidBodyModes` can be set False, or arbitrary modes can be imported from elsewhere. In this case, rigid body motion must be excluded by appropriate constraints, e.g., a `ObjectConnectorCoordinateVector` applied to the `NodeGenericODE2` of `ObjectFFRFreducedOrder`. This task is completely left to the user.
+- The computed modes do not include rigid body motions, by `excludeRigidBodyModes = 6` of `ComputeEigenmodes` or `excludeRigidBodyMotion = True` of `ComputeHurtyCraigBamptonModes`; in this case, the reference conditions are defined such that the reference node positions of the mesh are rigidly attached to the reference frame. In case of Hurty-Craig-Bampton modes, one boundary set (the first one) is attached to the reference frame.
+- Alternatively, the rigid body modes can be kept, or arbitrary modes can be imported from elsewhere. In this case, rigid body motion must be excluded by appropriate constraints, e.g., a `ObjectConnectorCoordinateVector` applied to the `NodeGenericODE2` of `ObjectFFRFreducedOrder`. This task is completely left to the user.
 
 It should be noted that regarding efficiency or highest accuracy, better reference conditions may exists, which are not fully supported in the current code and may only be applied with user functions.

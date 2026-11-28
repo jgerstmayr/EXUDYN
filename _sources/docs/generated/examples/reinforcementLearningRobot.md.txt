@@ -2,7 +2,7 @@
 (examples-reinforcementlearningrobot)=
 # reinforcementLearningRobot.py
 
-You can view and download this file on Github: [reinforcementLearningRobot.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/reinforcementLearningRobot.py)
+You can view and download this file on Github: [reinforcementLearningRobot.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/robotics/reinforcementLearningRobot.py)
 
 ```{code-block} python
 :linenos:
@@ -315,8 +315,8 @@ def DifferentialDriveRobot(SC, mbs,
     # SC.visualizationSettings.openGL.light0.shadow = 0.25
     #SC.visualizationSettings.openGL.light0.position = [-3,3,10,0]
     # SC.visualizationSettings.contact.showBoundingBoxes = True
-    SC.visualizationSettings.contact.showTriangles = True
-    SC.visualizationSettings.contact.showSpheres = True
+    SC.visualizationSettings.contact.show.triangles = True
+    SC.visualizationSettings.contact.show.spheres = True
 
     return ddr
 

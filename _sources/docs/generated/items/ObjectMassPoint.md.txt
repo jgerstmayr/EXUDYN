@@ -17,7 +17,7 @@ A 3D mass point which is attached to a position-based node, usually NodePoint.
 ## Interface
 
 - Python names: `ObjectMassPoint` or `MassPoint`, and `VMassPoint` for its visualization
-- Nodes it takes: [](#sec-item-nodepoint), [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg), [](#sec-item-nodepointslope1), [](#sec-item-nodepointslope12), [](#sec-item-nodepointslope23), [](#sec-item-nodepointground)
+- Nodes it takes: [](#sec-item-nodepoint), [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg), [](#sec-item-nodepointslope1), [](#sec-item-nodepointslope12), [](#sec-item-nodepointslope23), [](#sec-item-nodepointground), [](#sec-item-nodeuser)
 - Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition)
 
 ## Parameters
@@ -29,6 +29,7 @@ The parameters of the item; in a dictionary, its type is 'MassPoint':
 | **name** | String |  | '' | objects's unique name |
 | **mass** | UReal |  | 0. | (symbol: $m$) mass [SI:kg] of mass point |
 | **nodeNumber** | NodeIndex |  | invalid (-1) | (symbol: $n0$) node number (type NodeIndex) for mass point |
+| **activeBody** | Bool |  | True | flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node |
 | **visualization** | VObjectMassPoint |  |  | parameters for visualization of item |
 
 
@@ -65,7 +66,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | AngularVelocity | $[0,0,0]$ | (only for completeness) |
 | AngularVelocityLocal | $[0,0,0]$ | (only for completeness) |
 | KineticEnergy | $T = \frac{1}{2} m\, \LU{0}{\vv}\tp \LU{0}{\vv}$ | kinetic energy of the mass point; localPosition must be $[0,0,0]$ |
-| PotentialEnergy | $V = 0$ | the body has no elastic energy; gravity and other loads are not part of it (see exudyn.advancedUtilities.LoadPotentialEnergy) - the value stays the same when a body gets a built-in gravity; localPosition must be $[0,0,0]$ |
+| PotentialEnergy | $V = 0$ | the body has no elastic energy; gravity and other loads are not part of it (see exudyn.systemUtilities.LoadPotentialEnergy) - the value stays the same when a body gets a built-in gravity; localPosition must be $[0,0,0]$ |
 
 (description-objectmasspoint)=
 ## Detailed description
@@ -87,6 +88,12 @@ $$
 $$
 
 A `LoadCoordinate` on coordinate 1 of the node adds to $f_1$.
+
+### Nodes with more coordinates
+
+On a node whose first three coordinates are the position and which has more - NodePointSlope1, the rigid-body
+nodes -, $q_0, q_1, q_2$ are these first three, and the mass acts on them only; the other coordinates get their
+mass from the items they belong to, e.g. a point mass at a node of a cable or of a rigid body.
 
 ### Marker interfaces
 

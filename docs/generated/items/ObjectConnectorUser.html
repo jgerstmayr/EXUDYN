@@ -1,0 +1,618 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObjectConnectorUser &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ObjectConnectorReevingSystemSprings" href="ObjectConnectorReevingSystemSprings.html" />
+    <link rel="prev" title="ObjectConnectorHydraulicActuatorSimple" href="ObjectConnectorHydraulicActuatorSimple.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="itemsIndex.html">Items reference manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nodeIndex.html">Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="objectConnectorGeneral.html">General info for all connectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html">ObjectConnectorCartesianSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html">ObjectConnectorInterfaceSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamper.html">ObjectConnectorCoordinateSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamperExt.html">ObjectConnectorCoordinateSpringDamperExt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorGravity.html">ObjectConnectorGravity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorHydraulicActuatorSimple.html">ObjectConnectorHydraulicActuatorSimple</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectConnectorUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorReevingSystemSprings.html">ObjectConnectorReevingSystemSprings</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
+          <li class="breadcrumb-item"><a href="objectConnectorIndex.html">Object (Connector)</a></li>
+      <li class="breadcrumb-item active">ObjectConnectorUser</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/items/ObjectConnectorUser.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectconnectoruser">
+<span id="objectconnectoruser"></span><h1>ObjectConnectorUser<a class="headerlink" href="#sec-item-objectconnectoruser" title="Link to this heading"></a></h1>
+<p>A connector of two markers whose forces are a user function of the frames and twists of the markers - their positions, rotations, velocities and angular velocities -: it returns the forces and torques on the markers, which the connector applies through the marker Jacobians - a spring-damper, a bushing, a contact of two points -, also as symbolic user function. For forces at points of a body that the function computes itself, as a contact searching the closest point on a flexible body, a second user function reads any number of markers of any type and applies forces through them. A NodeGenericData keeps a state, which a postNewtonStepUserFunction updates, as for contact or friction; its Jacobian is computed numerically.</p>
+<section id="interface">
+<h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Nodes it takes: <a class="reference internal" href="NodeGenericData.html#sec-item-nodegenericdata"><span class="std std-ref">NodeGenericData</span></a></p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The parameters of the item; in a dictionary, its type is ‘ConnectorUser’:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>String</p></td>
+<td><p></p></td>
+<td><p>‘’</p></td>
+<td><p>connector’s unique name</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>markerNumbers</strong></p></td>
+<td><p>ArrayMarkerIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\([m_0,\,m_1,\,\ldots]\tp\)</span>) the markers: two Position markers for the forceUserFunction; at least one of any type for the markerAccessUserFunction; the user functions get them in this order</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>requestedMarkerType</strong></p></td>
+<td><p>MarkerType</p></td>
+<td><p></p></td>
+<td><p>MarkerType._None</p></td>
+<td><p>the types every marker must provide, checked at Assemble, e.g. exu.MarkerType.Position, or exu.MarkerType.Position | exu.MarkerType.Orientation for torques; exu.MarkerType._None: markers of any type</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>nodeNumber</strong></p></td>
+<td><p>NodeIndex</p></td>
+<td><p></p></td>
+<td><p>invalid (-1)</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(n_d\)</span>) node number of a NodeGenericData, whose data coordinates the user functions get, e.g. the state of a contact; optional, needed for a postNewtonStepUserFunction</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>parameters</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\pv_{par} \in \Rcal^{n_p}\)</span>) the parameters of the connector, of any length, passed to the user function; see exudyn.advancedUtilities.ParameterLayout</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>activeConnector</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>flag, which determines, if the connector is active; used to deactivate (temporarily) a connector</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>forceUserFunction</strong></p></td>
+<td><p>ObjectConnectorUserForceUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>A Python or symbolic user function which returns the forces (and torques) on the two markers from their states; without it and without markerAccessUserFunction, the connector applies no forces</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>markerAccessUserFunction</strong></p></td>
+<td><p>ObjectConnectorUserMarkerAccessUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable (#2975)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>postNewtonStepUserFunction</strong></p></td>
+<td><p>ObjectConnectorUserPostNewtonStepUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<td><p>VObjectConnectorUser</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>parameters for visualization of item</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-parameters">
+<h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
+<p>The parameters of <code class="docutils literal notranslate"><span class="pre">VObjectConnectorUser</span></code>, given as <code class="docutils literal notranslate"><span class="pre">visualization</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>show</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>graphicsDataUserFunction</strong></p></td>
+<td><p>ObjectConnectorUserGraphicsDataUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>A Python function which returns a list of graphics data in global coordinates, drawn for the connector, e.g. a spring as a line; it is called in the main thread and may slow down the visualization</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="drawing">
+<h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
+<p>Drawn as <a class="reference internal" href="objectConnectorGeneral.html#sec-drawing-objectsconnector"><span class="std std-ref">all connectors</span></a>; the graphics of the graphicsDataUserFunction, in global coordinates; the number with <code class="docutils literal notranslate"><span class="pre">connectors.showNumbers</span></code>, at the first marker.</p>
+</section>
+<section id="description-objectconnectoruser">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectconnectoruser" title="Link to this heading"></a></h2>
+<section id="the-forces-of-the-two-markers">
+<h3>The forces of the two markers<a class="headerlink" href="#the-forces-of-the-two-markers" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1,</span> <span class="pre">dataCoordinates,</span> <span class="pre">parameters)</span></code> gets the frame
+<code class="docutils literal notranslate"><span class="pre">HTi</span></code>, an <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> of the global position and the rotation matrix, and the twist <code class="docutils literal notranslate"><span class="pre">twisti</span></code>, an <code class="docutils literal notranslate"><span class="pre">exudyn.Twist</span></code> of
+the global velocity and angular velocity, of each marker of <code class="docutils literal notranslate"><span class="pre">markerNumbers</span></code>, and returns the global forces
+<span class="math notranslate nohighlight">\(\fv_i\)</span> acting on them, <span class="math notranslate nohighlight">\([\fv_0,\, \fv_1]\)</span>; with <code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Orientation</span></code> in <code class="docutils literal notranslate"><span class="pre">requestedMarkerType</span></code>, the frames
+have the rotations of the markers and the twists their angular velocities, and it returns also the torques <span class="math notranslate nohighlight">\(\mv_i\)</span>,
+<span class="math notranslate nohighlight">\([\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]\)</span>; without, the rotations are unit matrices and the angular velocities zero.
+<code class="docutils literal notranslate"><span class="pre">HT1.translation</span> <span class="pre">-</span> <span class="pre">HT0.translation</span></code> is the distance of the markers, <code class="docutils literal notranslate"><span class="pre">HT0.Relative(HT1)</span></code> the frame of marker
+1 seen from marker 0, <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics.RelativeTwist</span></code> its velocity. The connector applies them through the Jacobians of the markers,</p>
+<div class="math notranslate nohighlight">
+\[\fv_{gen} = -\sum_{i=0}^{1} \left( \Jm_{pos,i}\tp \fv_i + \Jm_{rot,i}\tp \mv_i \right) ,\]</div>
+<p>added to the left-hand side, as loads act on the markers. The markers must provide Position, which the connector
+requests for this function. The function can be recorded by <code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction</span></code>, which passes a
+<code class="docutils literal notranslate"><span class="pre">kinematics.HT</span></code> and a <code class="docutils literal notranslate"><span class="pre">kinematics.Twist</span></code> of named symbolic leaves - <code class="docutils literal notranslate"><span class="pre">HT0_rotation</span></code>, <code class="docutils literal notranslate"><span class="pre">HT0_translation</span></code>,
+<code class="docutils literal notranslate"><span class="pre">twist0_velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">twist0_angularVelocity</span></code>, … - with the same methods and properties; one recording serves all
+connectors of a kind with their own <code class="docutils literal notranslate"><span class="pre">parameters</span></code>.
+<code class="docutils literal notranslate"><span class="pre">Assemble</span></code> refuses a forceUserFunction with other than two markers, and both user functions together.</p>
+</section>
+<section id="access-to-the-markers">
+<h3>Access to the markers<a class="headerlink" href="#access-to-the-markers" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">markerAccessUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">markers,</span> <span class="pre">dataCoordinates,</span> <span class="pre">parameters)</span></code> gets <code class="docutils literal notranslate"><span class="pre">markers</span></code>, a list with one
+<code class="docutils literal notranslate"><span class="pre">exudyn.ConnectorMarker</span></code> per entry of <code class="docutils literal notranslate"><span class="pre">markerNumbers</span></code>, in their order, for the configuration of the call; it
+is for forces at points of a body that the function computes itself, e.g. the closest point of a contact on a
+flexible body, which the forces of the marker states cannot express; it cannot be recorded, as the forces are
+applied by calls of the markers and not returned. A ConnectorMarker gives what its marker provides:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>gives</p></th>
+<th class="head"><p>marker</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetPosition()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetVelocity()</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\pv}_m\)</span>, <span class="math notranslate nohighlight">\(\LU{0}{\vv}_m\)</span></p></td>
+<td><p>Position</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetRotationMatrix()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetAngularVelocity()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetAngularVelocityLocal()</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0m}{\Rot}\)</span>, <span class="math notranslate nohighlight">\(\LU{0}{\tomega}_m\)</span>, <span class="math notranslate nohighlight">\(\LU{m}{\tomega}_m\)</span></p></td>
+<td><p>Orientation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetCoordinates()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetCoordinates_t()</span></code></p></td>
+<td><p>the coordinates of the marker and their velocities</p></td>
+<td><p>Coordinate(s)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetBodyPosition(localPosition)</span></code>, <code class="docutils literal notranslate"><span class="pre">GetBodyVelocity(localPosition)</span></code></p></td>
+<td><p>position and velocity of the point at <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> of the marker’s body</p></td>
+<td><p>Body</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetMarkerNumber()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetObjectNumber()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodeNumber()</span></code></p></td>
+<td><p>the numbers, -1 where the marker has none</p></td>
+<td><p>all</p></td>
+</tr>
+</tbody>
+</table>
+<p>and applies forces, each added to what the function applied before in the same call:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>generalized force</p></th>
+<th class="head"><p>marker</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ApplyForce(force)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Jm_{pos}\tp \fv\)</span>, the force acting at the marker</p></td>
+<td><p>Position</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ApplyTorque(torque)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Jm_{rot}\tp \mv\)</span>, the torque acting on the marker</p></td>
+<td><p>Orientation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ApplyBodyForce(force,</span> <span class="pre">localPosition)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Jm_{pos}(\pLocB)\tp \fv\)</span> of the marker’s body at <code class="docutils literal notranslate"><span class="pre">localPosition</span></code></p></td>
+<td><p>Body</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ApplyCoordinateForces(forces)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\Jm\tp \fv\)</span> with the Jacobian of the coordinates of the marker</p></td>
+<td><p>Coordinate(s)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A force and a torque act as a load does: on the marker, in global coordinates. A function that the marker does not
+provide raises a ValueError naming the marker. The ConnectorMarker is valid during the call only; kept and used
+later, it raises. With <code class="docutils literal notranslate"><span class="pre">requestedMarkerType</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">exu.MarkerType.Position</span> <span class="pre">|</span> <span class="pre">exu.MarkerType.Orientation</span></code>,
+Assemble refuses a marker that does not provide all of these types, so that the user function can rely on them;
+the default <code class="docutils literal notranslate"><span class="pre">exu.MarkerType._None</span></code> takes markers of any type.</p>
+</section>
+<section id="data-coordinates-and-the-post-newton-step">
+<h3>Data coordinates and the post-Newton step<a class="headerlink" href="#data-coordinates-and-the-post-newton-step" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code>, a NodeGenericData, the user functions get its data coordinates <span class="math notranslate nohighlight">\(\dv\)</span> - the state of a contact,
+of friction or of any switch; without it, <code class="docutils literal notranslate"><span class="pre">dataCoordinates</span></code> is empty. During the Newton iterations of a step,
+<span class="math notranslate nohighlight">\(\dv\)</span> is constant. After each iteration, the solver calls
+<code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1,</span> <span class="pre">dataCoordinates,</span> <span class="pre">dataCoordinatesStartOfStep,</span> <span class="pre">parameters)</span></code>, with the frames and twists of the markers as the forceUserFunction; it
+returns the vector <span class="math notranslate nohighlight">\([\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]\)</span> of the error of the switch, the recommended
+step size and the new data coordinates, so that it can be recorded as symbolic user function. The new
+<span class="math notranslate nohighlight">\(\dv\)</span> is stored, and the step is iterated again while the error is above <code class="docutils literal notranslate"><span class="pre">discontinuous.iterationTolerance</span></code>; a
+recommended step size <span class="math notranslate nohighlight">\(\geq 0\)</span> makes the solver reduce the step to it, as for the built-in contacts. A state that may not change during the iterations, such
+as the velocity at impact, is set back to <code class="docutils literal notranslate"><span class="pre">dataCoordinatesStartOfStep</span></code>.</p>
+</section>
+<section id="jacobian-and-evaluation">
+<h3>Jacobian and evaluation<a class="headerlink" href="#jacobian-and-evaluation" title="Link to this heading"></a></h3>
+<p>The connector couples the coordinates of all its markers; its Jacobian is computed numerically, by calling the user
+function for each perturbed coordinate. The user function is called serially, in the main thread. With
+<code class="docutils literal notranslate"><span class="pre">activeConnector=False</span></code> the connector applies no forces.</p>
+</section>
+<section id="id1">
+<span id="drawing-1"></span><h3>Drawing<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction(mbs,</span> <span class="pre">itemNumber)</span></code> returns a list of graphics data in global coordinates - a spring as a
+line, a contact as two spheres -, a Python function, drawn as the graphics of ObjectGenericODE2 are.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1,</span> <span class="pre">dataCoordinates,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the forces of the connector on its two markers from their frames and twists.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the connector belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number of the connector in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HT0</span></code></p></td>
+<td><p>HT</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\Hm}_{m0}\)</span> the frame of marker 0, an exudyn.HT: its translation the global position <span class="math notranslate nohighlight">\(\LU{0}{\pv}_{m0}\)</span>, its rotation the rotation matrix <span class="math notranslate nohighlight">\(\LU{0,m0}{\Rot}\)</span>, local to global; the unit rotation if requestedMarkerType has no Orientation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">twist0</span></code></p></td>
+<td><p>Twist</p></td>
+<td><p>the twist of marker 0, an exudyn.Twist: its velocity the global velocity <span class="math notranslate nohighlight">\(\LU{0}{\vv}_{m0}\)</span>, its angularVelocity the global angular velocity <span class="math notranslate nohighlight">\(\LU{0}{\tomega}_{m0}\)</span>, zero if requestedMarkerType has no Orientation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HT1</span></code></p></td>
+<td><p>HT</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\Hm}_{m1}\)</span> the frame of marker 1, as for marker 0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">twist1</span></code></p></td>
+<td><p>Twist</p></td>
+<td><p>the twist of marker 1, as for marker 0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dataCoordinates</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dv \in \Rcal^{n_d}\)</span> the data coordinates of the NodeGenericData nodeNumber, as the postNewtonStepUserFunction last set them; empty without a data node</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector <span class="math notranslate nohighlight">\(\in \Rcal^{n_p}\)</span></p></td>
+<td><p>the parameters of the connector, see parameters; empty if not given</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p>the global forces acting on the markers, <span class="math notranslate nohighlight">\([\fv_0,\, \fv_1]\)</span> (6 values), or with exu.MarkerType.Orientation in requestedMarkerType also the torques, <span class="math notranslate nohighlight">\([\fv_0,\, \mv_0,\, \fv_1,\, \mv_1]\)</span> (12 values), as list or numpy array</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">markerAccessUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">markers,</span> <span class="pre">dataCoordinates,</span> <span class="pre">parameters)</span></code>
+A user function, which reads the markers of the connector and applies forces through them, also at points of their bodies that it computes itself; it cannot be recorded as symbolic user function.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the connector belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number of the connector in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">markers</span></code></p></td>
+<td><p>ConnectorMarkerList</p></td>
+<td><p>one exudyn.ConnectorMarker per marker of markerNumbers, in their order: it reads the marker - position, velocity, rotation, coordinates, and for a body marker positions and velocities anywhere on its body - and applies forces and torques to it; valid during the call only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dataCoordinates</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dv \in \Rcal^{n_d}\)</span> the data coordinates of the NodeGenericData nodeNumber, as the postNewtonStepUserFunction last set them; empty without a data node</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector <span class="math notranslate nohighlight">\(\in \Rcal^{n_p}\)</span></p></td>
+<td><p>the parameters of the connector, see parameters; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>None</p></td>
+<td><p>nothing; the forces are applied with the ApplyForce, ApplyTorque, ApplyBodyForce and ApplyCoordinateForces functions of the markers</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">twist0,</span> <span class="pre">HT1,</span> <span class="pre">twist1,</span> <span class="pre">dataCoordinates,</span> <span class="pre">dataCoordinatesStartOfStep,</span> <span class="pre">parameters)</span></code>
+A user function, which updates the data coordinates of the connector after each Newton iteration of a step and measures the error of the switch, for contact, friction and other discontinuous states, from the frames and twists of the markers as the forceUserFunction; also as symbolic user function.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the connector belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number of the connector in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HT0</span></code></p></td>
+<td><p>HT</p></td>
+<td><p>the frame of marker 0, an exudyn.HT, as in the forceUserFunction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">twist0</span></code></p></td>
+<td><p>Twist</p></td>
+<td><p>the twist of marker 0, an exudyn.Twist, as in the forceUserFunction</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HT1</span></code></p></td>
+<td><p>HT</p></td>
+<td><p>the frame of marker 1, as for marker 0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">twist1</span></code></p></td>
+<td><p>Twist</p></td>
+<td><p>the twist of marker 1, as for marker 0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dataCoordinates</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dv^{k-1}\)</span> the data coordinates of the previous iteration of the step</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dataCoordinatesStartOfStep</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dv^{0}\)</span> the data coordinates at the start of the step, to which a state is set back that may not change during the iterations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector <span class="math notranslate nohighlight">\(\in \Rcal^{n_p}\)</span></p></td>
+<td><p>the parameters of the connector, see parameters; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\([\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]\)</span>, as list or numpy array of <span class="math notranslate nohighlight">\(2 + n_d\)</span> values: <span class="math notranslate nohighlight">\(\varepsilon_{PN}\)</span> an error of the switch in units of a force, 0 if nothing switched; <span class="math notranslate nohighlight">\(\Delta t_{recom}\)</span> a step size the solver should reduce to, or a value &lt; 0 for none; <span class="math notranslate nohighlight">\(\dv^{k}\)</span> the new data coordinates</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction(mbs,</span> <span class="pre">itemNumber)</span></code>
+A user function, which returns the graphics of the connector in global coordinates.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the connector belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number of the connector in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>BodyGraphicsData</p></td>
+<td><p>a list of graphics data, e.g. of exudyn.graphics, in global coordinates</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="miniexample-objectconnectoruser">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectconnectoruser" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a spring of stiffness k between the ground and a mass point, written as user connector</span>
+<span class="n">k</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">mass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">MassPoint</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">mass</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">UFforce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="nf">HT0</span><span class="p">,</span> <span class="n">twist0</span><span class="p">,</span> <span class="n">HT1</span><span class="p">,</span> <span class="n">twist1</span><span class="p">,</span> <span class="n">dataCoordinates</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="n">force</span> <span class="o">=</span> <span class="n">k</span><span class="o">*</span><span class="p">(</span><span class="n">HT1</span><span class="o">.</span><span class="n">translation</span> <span class="o">-</span> <span class="nf">HT0</span><span class="o">.</span><span class="n">translation</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">force</span><span class="p">,</span> <span class="o">-</span><span class="n">force</span><span class="p">])</span> <span class="c1">#the forces on marker 0 and marker 1</span>
+<span class="n">groundMarker</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGround</span><span class="p">())))</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectConnectorUser</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">groundMarker</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">))],</span>
+                                  <span class="n">forceUserFunction</span><span class="o">=</span><span class="nf">UFforce</span><span class="p">))</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
+
+<span class="c1">#the displacement at t=1, as of a linear oscillator: 0.1*cos(sqrt(k/m)*t)</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemDataTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userConnectorContactTest.py"><code class="docutils literal notranslate"><span class="pre">userConnectorContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userConnectorTest.py"><code class="docutils literal notranslate"><span class="pre">userConnectorTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ObjectConnectorHydraulicActuatorSimple.html" class="btn btn-neutral float-left" title="ObjectConnectorHydraulicActuatorSimple" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectConnectorReevingSystemSprings.html" class="btn btn-neutral float-right" title="ObjectConnectorReevingSystemSprings" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

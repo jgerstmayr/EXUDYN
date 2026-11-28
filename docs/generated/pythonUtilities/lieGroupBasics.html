@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: lieGroupBasics &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Module: lieGroupBasics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Module: misc.mainSystemExtensions" href="misc.mainSystemExtensions.html" />
+    <link rel="next" title="Module: machines" href="machines.html" />
     <link rel="prev" title="Module: kinematicTree" href="kinematicTree.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,56 +59,69 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Python Utility Functions</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: lieGroupBasics</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#function-sinc">Function: Sinc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-cot">Function: Cot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-r3xso3matrix2rotationmatrix">Function: R3xSO3Matrix2RotationMatrix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-r3xso3matrix2translation">Function: R3xSO3Matrix2Translation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-r3xso3matrix">Function: R3xSO3Matrix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-expso3">Function: ExpSO3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-exps3">Function: ExpS3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-logso3">Function: LogSO3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpso3">Function: TExpSO3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpso3inv">Function: TExpSO3Inv</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-expse3">Function: ExpSE3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-logse3">Function: LogSE3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpse3">Function: TExpSE3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpse3inv">Function: TExpSE3Inv</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-expr3xso3">Function: ExpR3xSO3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpr3xso3">Function: TExpR3xSO3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-texpr3xso3inv">Function: TExpR3xSO3Inv</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionruledirectproductr3ands3">Function: CompositionRuleDirectProductR3AndS3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionrulesemidirectproductr3ands3">Function: CompositionRuleSemiDirectProductR3AndS3</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionruledirectproductr3andr3rotvec">Function: CompositionRuleDirectProductR3AndR3RotVec</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionrulesemidirectproductr3andr3rotvec">Function: CompositionRuleSemiDirectProductR3AndR3RotVec</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionruledirectproductr3andr3rotxyzangles">Function: CompositionRuleDirectProductR3AndR3RotXYZAngles</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionrulesemidirectproductr3andr3rotxyzangles">Function: CompositionRuleSemiDirectProductR3AndR3RotXYZAngles</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionruleforeulerparameters">Function: CompositionRuleForEulerParameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionruleforrotationvectors">Function: CompositionRuleForRotationVectors</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-compositionrulerotxyzanglesrotationvector">Function: CompositionRuleRotXYZAnglesRotationVector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-sinc">Function: Sinc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-cot">Function: Cot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-r3xso3matrix2rotationmatrix">Function: R3xSO3Matrix2RotationMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-r3xso3matrix2translation">Function: R3xSO3Matrix2Translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-r3xso3matrix">Function: R3xSO3Matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-expso3">Function: ExpSO3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-exps3">Function: ExpS3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-logso3">Function: LogSO3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpso3">Function: TExpSO3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpso3inv">Function: TExpSO3Inv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-expse3">Function: ExpSE3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-logse3">Function: LogSE3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpse3">Function: TExpSE3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpse3inv">Function: TExpSE3Inv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-expr3xso3">Function: ExpR3xSO3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpr3xso3">Function: TExpR3xSO3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-texpr3xso3inv">Function: TExpR3xSO3Inv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionruledirectproductr3ands3">Function: CompositionRuleDirectProductR3AndS3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionrulesemidirectproductr3ands3">Function: CompositionRuleSemiDirectProductR3AndS3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionruledirectproductr3andr3rotvec">Function: CompositionRuleDirectProductR3AndR3RotVec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotvec">Function: CompositionRuleSemiDirectProductR3AndR3RotVec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionruledirectproductr3andr3rotxyzangles">Function: CompositionRuleDirectProductR3AndR3RotXYZAngles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotxyzangles">Function: CompositionRuleSemiDirectProductR3AndR3RotXYZAngles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionruleforeulerparameters">Function: CompositionRuleForEulerParameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionruleforrotationvectors">Function: CompositionRuleForRotationVectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-liegroupbasics-compositionrulerotxyzanglesrotationvector">Function: CompositionRuleRotXYZAnglesRotationVector</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
@@ -117,15 +130,18 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="robotics.future.html">Module: robotics.future</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
 </ul>
 </li>
@@ -140,6 +156,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -157,7 +174,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -165,7 +182,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Python Utility Functions</a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
       <li class="breadcrumb-item active">Module: lieGroupBasics</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/pythonUtilities/lieGroupBasics.md.txt" rel="nofollow"> View page source</a>
@@ -177,17 +194,17 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="module-liegroupbasics">
-<span id="sec-module-liegroupbasics"></span><h1>Module: lieGroupBasics<a class="headerlink" href="#module-liegroupbasics" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-liegroupbasics">
+<span id="module-liegroupbasics"></span><h1>Module: lieGroupBasics<a class="headerlink" href="#sec-module-liegroupbasics" title="Link to this heading"></a></h1>
 <p>Lie group methods and formulas for Lie group integration.</p>
 <ul class="simple">
 <li><p><strong>Author</strong>: Stefan Holzinger, Johannes Gerstmayr</p></li>
 <li><p><strong>Date</strong>: 2020-09-11</p></li>
 <li><p><strong>References</strong>: For details on Lie group methods used here, see the references [Henderson1977; Simo1988; Bruels2011; Sonneville2014; Sonneville2017; Terze2016; Mueller2017]. Lie group methods for rotation vector are described in Holzinger and Gerstmayr [HolzingerGerstmayr2020; Holzinger2021].</p></li>
 </ul>
-<section id="function-sinc">
-<span id="sec-liegroupbasics-sinc"></span><h2>Function: Sinc<a class="headerlink" href="#function-sinc" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L45"><code class="docutils literal notranslate"><span class="pre">Sinc(x)</span></code></a></p>
+<section id="sec-liegroupbasics-sinc">
+<span id="function-sinc"></span><h2>Function: Sinc<a class="headerlink" href="#sec-liegroupbasics-sinc" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L47"><code class="docutils literal notranslate"><span class="pre">Sinc(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the cardinal sine function in radians</p></li>
 <li><p><strong>input</strong>: scalar float or int value</p></li>
@@ -195,9 +212,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-cot">
-<span id="sec-liegroupbasics-cot"></span><h2>Function: Cot<a class="headerlink" href="#function-cot" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L63"><code class="docutils literal notranslate"><span class="pre">Cot(x)</span></code></a></p>
+<section id="sec-liegroupbasics-cot">
+<span id="function-cot"></span><h2>Function: Cot<a class="headerlink" href="#sec-liegroupbasics-cot" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L65"><code class="docutils literal notranslate"><span class="pre">Cot(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the cotangent function cot(x)=1/tan(x) in radians</p></li>
 <li><p><strong>input</strong>: scalar float or int value</p></li>
@@ -205,9 +222,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-r3xso3matrix2rotationmatrix">
-<span id="sec-liegroupbasics-r3xso3matrix2rotationmatrix"></span><h2>Function: R3xSO3Matrix2RotationMatrix<a class="headerlink" href="#function-r3xso3matrix2rotationmatrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L76"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix2RotationMatrix(G)</span></code></a></p>
+<section id="sec-liegroupbasics-r3xso3matrix2rotationmatrix">
+<span id="function-r3xso3matrix2rotationmatrix"></span><h2>Function: R3xSO3Matrix2RotationMatrix<a class="headerlink" href="#sec-liegroupbasics-r3xso3matrix2rotationmatrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L78"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix2RotationMatrix(G)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: computes 3x3 rotation matrix from 7x7 R3xSO(3) matrix, see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>:</p>
@@ -219,9 +236,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-r3xso3matrix2translation">
-<span id="sec-liegroupbasics-r3xso3matrix2translation"></span><h2>Function: R3xSO3Matrix2Translation<a class="headerlink" href="#function-r3xso3matrix2translation" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L89"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix2Translation(G)</span></code></a></p>
+<section id="sec-liegroupbasics-r3xso3matrix2translation">
+<span id="function-r3xso3matrix2translation"></span><h2>Function: R3xSO3Matrix2Translation<a class="headerlink" href="#sec-liegroupbasics-r3xso3matrix2translation" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L91"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix2Translation(G)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: computes translation part of R3xSO(3) matrix, see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>:</p>
@@ -233,9 +250,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-r3xso3matrix">
-<span id="sec-liegroupbasics-r3xso3matrix"></span><h2>Function: R3xSO3Matrix<a class="headerlink" href="#function-r3xso3matrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L102"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix(x,</span> <span class="pre">R)</span></code></a></p>
+<section id="sec-liegroupbasics-r3xso3matrix">
+<span id="function-r3xso3matrix"></span><h2>Function: R3xSO3Matrix<a class="headerlink" href="#sec-liegroupbasics-r3xso3matrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L104"><code class="docutils literal notranslate"><span class="pre">R3xSO3Matrix(x,</span> <span class="pre">R)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: builds 7x7 matrix as element of the Lie group R3xSO(3), see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>:</p>
@@ -248,20 +265,20 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-expso3">
-<span id="sec-liegroupbasics-expso3"></span><h2>Function: ExpSO3<a class="headerlink" href="#function-expso3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L131"><code class="docutils literal notranslate"><span class="pre">ExpSO3(Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-expso3">
+<span id="function-expso3"></span><h2>Function: ExpSO3<a class="headerlink" href="#sec-liegroupbasics-expso3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L133"><code class="docutils literal notranslate"><span class="pre">ExpSO3(Omega)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: compute the matrix exponential map on the Lie group SO(3), see <a class="reference internal" href="../references.html#ref-mueller2017"><span class="std std-ref">Mueller2017</span></a></p></li>
+<li><p><strong>function description</strong>: compute the matrix exponential map on the Lie group SO(3), see <a class="reference internal" href="../references.html#ref-mueller2017"><span class="std std-ref">Mueller2017</span></a>; computed in C++ by exudyn.cUtilities.ExpSO3</p></li>
 <li><p><strong>input</strong>: 3D rotation vector as np.array</p></li>
 <li><p><strong>output</strong>: 3x3 matrix as np.array</p></li>
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py"><code class="docutils literal notranslate"><span class="pre">LieGroupIntegrationUnitTests.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py"><code class="docutils literal notranslate"><span class="pre">LieGroupIntegrationUnitTests.py</span></code></a> (TM)</p>
 </section>
-<section id="function-exps3">
-<span id="sec-liegroupbasics-exps3"></span><h2>Function: ExpS3<a class="headerlink" href="#function-exps3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L148"><code class="docutils literal notranslate"><span class="pre">ExpS3(Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-exps3">
+<span id="function-exps3"></span><h2>Function: ExpS3<a class="headerlink" href="#sec-liegroupbasics-exps3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L146"><code class="docutils literal notranslate"><span class="pre">ExpS3(Omega)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the quaternion exponential map on the Lie group S(3), see [Terze2016; Mueller2017]</p></li>
 <li><p><strong>input</strong>: 3D rotation vector as np.array</p></li>
@@ -269,20 +286,21 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-logso3">
-<span id="sec-liegroupbasics-logso3"></span><h2>Function: LogSO3<a class="headerlink" href="#function-logso3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L165"><code class="docutils literal notranslate"><span class="pre">LogSO3(R)</span></code></a></p>
+<section id="sec-liegroupbasics-logso3">
+<span id="function-logso3"></span><h2>Function: LogSO3<a class="headerlink" href="#sec-liegroupbasics-logso3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L163"><code class="docutils literal notranslate"><span class="pre">LogSO3(R)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: compute the matrix logarithmic map on the Lie group SO(3)</p></li>
+<li><p><strong>function description</strong>: compute the matrix logarithmic map on the Lie group SO(3); computed in C++ by exudyn.cUtilities.LogSO3</p></li>
 <li><p><strong>input</strong>: 3x3 rotation matrix as np.array</p></li>
 <li><p><strong>output</strong>: 3x3 skew symmetric matrix as np.array</p></li>
 <li><p><strong>author</strong>: Johannes Gerstmayr</p></li>
 <li><p><strong>notes</strong>: improved accuracy for very small angles as well as angles phi close to pi AS WELL AS at phi=pi</p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py"><code class="docutils literal notranslate"><span class="pre">cUtilitiesTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-texpso3">
-<span id="sec-liegroupbasics-texpso3"></span><h2>Function: TExpSO3<a class="headerlink" href="#function-texpso3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L209"><code class="docutils literal notranslate"><span class="pre">TExpSO3(Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-texpso3">
+<span id="function-texpso3"></span><h2>Function: TExpSO3<a class="headerlink" href="#sec-liegroupbasics-texpso3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L196"><code class="docutils literal notranslate"><span class="pre">TExpSO3(Omega)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the tangent operator corresponding to ExpSO3, see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>: 3D rotation vector as np.array</p></li>
@@ -290,9 +308,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-texpso3inv">
-<span id="sec-liegroupbasics-texpso3inv"></span><h2>Function: TExpSO3Inv<a class="headerlink" href="#function-texpso3inv" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L237"><code class="docutils literal notranslate"><span class="pre">TExpSO3Inv(Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-texpso3inv">
+<span id="function-texpso3inv"></span><h2>Function: TExpSO3Inv<a class="headerlink" href="#sec-liegroupbasics-texpso3inv" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L224"><code class="docutils literal notranslate"><span class="pre">TExpSO3Inv(Omega)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the inverse of the tangent operator TExpSO3, see <a class="reference internal" href="../references.html#ref-sonneville2014"><span class="std std-ref">Sonneville2014</span></a> this function was improved, see coordinateMaps.pdf by Stefan Holzinger</p></li>
 <li><p><strong>input</strong>: 3D rotation vector as np.array</p></li>
@@ -300,31 +318,31 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-expse3">
-<span id="sec-liegroupbasics-expse3"></span><h2>Function: ExpSE3<a class="headerlink" href="#function-expse3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L266"><code class="docutils literal notranslate"><span class="pre">ExpSE3(x)</span></code></a></p>
+<section id="sec-liegroupbasics-expse3">
+<span id="function-expse3"></span><h2>Function: ExpSE3<a class="headerlink" href="#sec-liegroupbasics-expse3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L253"><code class="docutils literal notranslate"><span class="pre">ExpSE3(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the matrix exponential map on the Lie group SE(3), see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
 <li><p><strong>output</strong>: 4x4 homogeneous transformation matrix as np.array</p></li>
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
 </section>
-<section id="function-logse3">
-<span id="sec-liegroupbasics-logse3"></span><h2>Function: LogSE3<a class="headerlink" href="#function-logse3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L283"><code class="docutils literal notranslate"><span class="pre">LogSE3(H)</span></code></a></p>
+<section id="sec-liegroupbasics-logse3">
+<span id="function-logse3"></span><h2>Function: LogSE3<a class="headerlink" href="#sec-liegroupbasics-logse3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L270"><code class="docutils literal notranslate"><span class="pre">LogSE3(H)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the matrix logarithm on the Lie group SE(3), see <a class="reference internal" href="../references.html#ref-sonneville2014"><span class="std std-ref">Sonneville2014</span></a></p></li>
 <li><p><strong>input</strong>: 4x4 homogeneous transformation matrix as np.array</p></li>
 <li><p><strong>output</strong>: 4x4 skew symmetric matrix as np.array</p></li>
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationInterfaceTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationInterfaceTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationInterfaceTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationInterfaceTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-texpse3">
-<span id="sec-liegroupbasics-texpse3"></span><h2>Function: TExpSE3<a class="headerlink" href="#function-texpse3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L304"><code class="docutils literal notranslate"><span class="pre">TExpSE3(x)</span></code></a></p>
+<section id="sec-liegroupbasics-texpse3">
+<span id="function-texpse3"></span><h2>Function: TExpSE3<a class="headerlink" href="#sec-liegroupbasics-texpse3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L291"><code class="docutils literal notranslate"><span class="pre">TExpSE3(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the tangent operator corresponding to ExpSE3, see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
@@ -333,9 +351,9 @@
 <li><p><strong>notes</strong>: improved accuracy for very small angles as well as angles phi</p></li>
 </ul>
 </section>
-<section id="function-texpse3inv">
-<span id="sec-liegroupbasics-texpse3inv"></span><h2>Function: TExpSE3Inv<a class="headerlink" href="#function-texpse3inv" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L357"><code class="docutils literal notranslate"><span class="pre">TExpSE3Inv(x)</span></code></a></p>
+<section id="sec-liegroupbasics-texpse3inv">
+<span id="function-texpse3inv"></span><h2>Function: TExpSE3Inv<a class="headerlink" href="#sec-liegroupbasics-texpse3inv" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L344"><code class="docutils literal notranslate"><span class="pre">TExpSE3Inv(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the inverse of tangent operator TExpSE3, see <a class="reference internal" href="../references.html#ref-sonneville2014"><span class="std std-ref">Sonneville2014</span></a></p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
@@ -344,9 +362,9 @@
 <li><p><strong>notes</strong>: improved accuracy for very small angles as well as angles phi</p></li>
 </ul>
 </section>
-<section id="function-expr3xso3">
-<span id="sec-liegroupbasics-expr3xso3"></span><h2>Function: ExpR3xSO3<a class="headerlink" href="#function-expr3xso3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L397"><code class="docutils literal notranslate"><span class="pre">ExpR3xSO3(x)</span></code></a></p>
+<section id="sec-liegroupbasics-expr3xso3">
+<span id="function-expr3xso3"></span><h2>Function: ExpR3xSO3<a class="headerlink" href="#sec-liegroupbasics-expr3xso3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L384"><code class="docutils literal notranslate"><span class="pre">ExpR3xSO3(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the matrix exponential map on the Lie group R3xSO(3), see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
@@ -354,9 +372,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-texpr3xso3">
-<span id="sec-liegroupbasics-texpr3xso3"></span><h2>Function: TExpR3xSO3<a class="headerlink" href="#function-texpr3xso3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L413"><code class="docutils literal notranslate"><span class="pre">TExpR3xSO3(x)</span></code></a></p>
+<section id="sec-liegroupbasics-texpr3xso3">
+<span id="function-texpr3xso3"></span><h2>Function: TExpR3xSO3<a class="headerlink" href="#sec-liegroupbasics-texpr3xso3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L400"><code class="docutils literal notranslate"><span class="pre">TExpR3xSO3(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the tangent operator corresponding to ExpR3xSO3, see <a class="reference internal" href="../references.html#ref-bruels2011"><span class="std std-ref">Bruels2011</span></a></p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
@@ -364,9 +382,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-texpr3xso3inv">
-<span id="sec-liegroupbasics-texpr3xso3inv"></span><h2>Function: TExpR3xSO3Inv<a class="headerlink" href="#function-texpr3xso3inv" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L428"><code class="docutils literal notranslate"><span class="pre">TExpR3xSO3Inv(x)</span></code></a></p>
+<section id="sec-liegroupbasics-texpr3xso3inv">
+<span id="function-texpr3xso3inv"></span><h2>Function: TExpR3xSO3Inv<a class="headerlink" href="#sec-liegroupbasics-texpr3xso3inv" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L415"><code class="docutils literal notranslate"><span class="pre">TExpR3xSO3Inv(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the inverse of tangent operator TExpR3xSO3</p></li>
 <li><p><strong>input</strong>: 6D incremental motion vector as np.array</p></li>
@@ -374,9 +392,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionruledirectproductr3ands3">
-<span id="sec-liegroupbasics-compositionruledirectproductr3ands3"></span><h2>Function: CompositionRuleDirectProductR3AndS3<a class="headerlink" href="#function-compositionruledirectproductr3ands3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L455"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndS3(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionruledirectproductr3ands3">
+<span id="function-compositionruledirectproductr3ands3"></span><h2>Function: CompositionRuleDirectProductR3AndS3<a class="headerlink" href="#sec-liegroupbasics-compositionruledirectproductr3ands3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L442"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndS3(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the Lie group R3xS3</p></li>
 <li><p><strong>input</strong>:</p>
@@ -389,9 +407,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionrulesemidirectproductr3ands3">
-<span id="sec-liegroupbasics-compositionrulesemidirectproductr3ands3"></span><h2>Function: CompositionRuleSemiDirectProductR3AndS3<a class="headerlink" href="#function-compositionrulesemidirectproductr3ands3" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L482"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndS3(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionrulesemidirectproductr3ands3">
+<span id="function-compositionrulesemidirectproductr3ands3"></span><h2>Function: CompositionRuleSemiDirectProductR3AndS3<a class="headerlink" href="#sec-liegroupbasics-compositionrulesemidirectproductr3ands3" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L469"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndS3(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the Lie group R3 semiTimes S3 (corresponds to SE(3))</p></li>
 <li><p><strong>input</strong>:</p>
@@ -404,9 +422,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionruledirectproductr3andr3rotvec">
-<span id="sec-liegroupbasics-compositionruledirectproductr3andr3rotvec"></span><h2>Function: CompositionRuleDirectProductR3AndR3RotVec<a class="headerlink" href="#function-compositionruledirectproductr3andr3rotvec" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L510"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndR3RotVec(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionruledirectproductr3andr3rotvec">
+<span id="function-compositionruledirectproductr3andr3rotvec"></span><h2>Function: CompositionRuleDirectProductR3AndR3RotVec<a class="headerlink" href="#sec-liegroupbasics-compositionruledirectproductr3andr3rotvec" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L497"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndR3RotVec(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the group obtained from the direct product of R3 and R3, see <a class="reference internal" href="../references.html#ref-holzingergerstmayr2020"><span class="std std-ref">HolzingerGerstmayr2020</span></a> the rotation vector is used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the global (inertial) frame</p></li>
 <li><p><strong>input</strong>:</p>
@@ -419,9 +437,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionrulesemidirectproductr3andr3rotvec">
-<span id="sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotvec"></span><h2>Function: CompositionRuleSemiDirectProductR3AndR3RotVec<a class="headerlink" href="#function-compositionrulesemidirectproductr3andr3rotvec" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L539"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndR3RotVec(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotvec">
+<span id="function-compositionrulesemidirectproductr3andr3rotvec"></span><h2>Function: CompositionRuleSemiDirectProductR3AndR3RotVec<a class="headerlink" href="#sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotvec" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L526"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndR3RotVec(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. the rotation vector is used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the local (body-attached) frame</p></li>
 <li><p><strong>input</strong>:</p>
@@ -434,9 +452,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionruledirectproductr3andr3rotxyzangles">
-<span id="sec-liegroupbasics-compositionruledirectproductr3andr3rotxyzangles"></span><h2>Function: CompositionRuleDirectProductR3AndR3RotXYZAngles<a class="headerlink" href="#function-compositionruledirectproductr3andr3rotxyzangles" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L569"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndR3RotXYZAngles(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionruledirectproductr3andr3rotxyzangles">
+<span id="function-compositionruledirectproductr3andr3rotxyzangles"></span><h2>Function: CompositionRuleDirectProductR3AndR3RotXYZAngles<a class="headerlink" href="#sec-liegroupbasics-compositionruledirectproductr3andr3rotxyzangles" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L556"><code class="docutils literal notranslate"><span class="pre">CompositionRuleDirectProductR3AndR3RotXYZAngles(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. Cardan-Tait/Bryan (CTB) angles are used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the global (inertial) frame</p></li>
 <li><p><strong>input</strong>:</p>
@@ -449,9 +467,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionrulesemidirectproductr3andr3rotxyzangles">
-<span id="sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotxyzangles"></span><h2>Function: CompositionRuleSemiDirectProductR3AndR3RotXYZAngles<a class="headerlink" href="#function-compositionrulesemidirectproductr3andr3rotxyzangles" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L598"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndR3RotXYZAngles(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotxyzangles">
+<span id="function-compositionrulesemidirectproductr3andr3rotxyzangles"></span><h2>Function: CompositionRuleSemiDirectProductR3AndR3RotXYZAngles<a class="headerlink" href="#sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotxyzangles" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L585"><code class="docutils literal notranslate"><span class="pre">CompositionRuleSemiDirectProductR3AndR3RotXYZAngles(q0,</span> <span class="pre">incrementalMotionVector)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. Cardan-Tait/Bryan (CTB) angles are used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the local (body-attached) frame</p></li>
 <li><p><strong>input</strong>:</p>
@@ -464,9 +482,9 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionruleforeulerparameters">
-<span id="sec-liegroupbasics-compositionruleforeulerparameters"></span><h2>Function: CompositionRuleForEulerParameters<a class="headerlink" href="#function-compositionruleforeulerparameters" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L628"><code class="docutils literal notranslate"><span class="pre">CompositionRuleForEulerParameters(q,</span> <span class="pre">p)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionruleforeulerparameters">
+<span id="function-compositionruleforeulerparameters"></span><h2>Function: CompositionRuleForEulerParameters<a class="headerlink" href="#sec-liegroupbasics-compositionruleforeulerparameters" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L615"><code class="docutils literal notranslate"><span class="pre">CompositionRuleForEulerParameters(q,</span> <span class="pre">p)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for Euler parameters (unit quaternions) this composition operation is quaternion multiplication, see <a class="reference internal" href="../references.html#ref-terze2016"><span class="std std-ref">Terze2016</span></a></p></li>
 <li><p><strong>input</strong>:</p>
@@ -479,11 +497,11 @@
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
 </section>
-<section id="function-compositionruleforrotationvectors">
-<span id="sec-liegroupbasics-compositionruleforrotationvectors"></span><h2>Function: CompositionRuleForRotationVectors<a class="headerlink" href="#function-compositionruleforrotationvectors" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L649"><code class="docutils literal notranslate"><span class="pre">CompositionRuleForRotationVectors(v0,</span> <span class="pre">Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionruleforrotationvectors">
+<span id="function-compositionruleforrotationvectors"></span><h2>Function: CompositionRuleForRotationVectors<a class="headerlink" href="#sec-liegroupbasics-compositionruleforrotationvectors" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L636"><code class="docutils literal notranslate"><span class="pre">CompositionRuleForRotationVectors(v0,</span> <span class="pre">Omega)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: compute composition operation for rotation vectors v0 and Omega, see <a class="reference internal" href="../references.html#ref-holzinger2021"><span class="std std-ref">Holzinger2021</span></a> The composed vector is NOT mapped into the principal range: its norm lies in [0, 2<em>pi] and may therefore exceed pi. It always describes the correct rotation - ExpSO3 of it is the intended rotation matrix - but it need not be the shortest representative of it. Composing pi</em>n with itself, for example, gives a vector of norm 2<em>pi rather than 0; both are the identity rotation. This matches the C++ implementation EXUlie::CompositionRotationVector (src/Linalg/RigidBodyMath.h), which is the verified one used by the Lie group integrator, and is a deliberate decision (#2494): the formulas accept and pass on such noise rather than snapping to a boundary, which keeps every existing result unchanged. A caller who needs the principal range must map it - for a norm w &gt; pi, use (2</em>pi - w) about the negated axis. Note also that accuracy degrades towards w = 2<em>pi, which is the singularity of the tangent operator: TExpSO3Inv() returns entries of order 1e15 there. How much is lost depends on the axis - composing pi</em>n with itself is exact to about 1e-15 for n = [1,1,1]/sqrt(3) and to about 4e-8 for n = [0,0,1].</p></li>
+<li><p><strong>function description</strong>: compute composition operation for rotation vectors v0 and Omega, see <a class="reference internal" href="../references.html#ref-holzinger2021"><span class="std std-ref">Holzinger2021</span></a> The composed vector is NOT mapped into the principal range: its norm lies in [0, 2<em>pi] and may therefore exceed pi. It always describes the correct rotation - ExpSO3 of it is the intended rotation matrix - but it need not be the shortest representative of it. Composing pi</em>n with itself, for example, gives a vector of norm 2<em>pi rather than 0; both are the identity rotation. This matches the C++ implementation EXUlie::CompositionRotationVector (src/Linalg/RigidBodyMath.h), which is the verified one used by the Lie group integrator, and is a deliberate decision (#2494): the formulas accept and pass on such noise rather than snapping to a boundary, which keeps every existing result unchanged. A caller who needs the principal range must map it - for a norm w &gt; pi, use (2</em>pi - w) about the negated axis. Note also that accuracy degrades towards w = 2<em>pi, which is the singularity of the tangent operator: TExpSO3Inv() returns entries of order 1e15 there. Composing pi</em>n with itself is exact to about 1e-15 for any axis n; small rotation increments are kept down to the precision of the rotation vector (#3288).</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">v0</span></code>: 3D rotation vector as np.array</p></li>
@@ -493,11 +511,11 @@
 <li><p><strong>output</strong>: 3D vector as np.array containing composed rotation vector v; norm in [0, 2*pi], see above</p></li>
 <li><p><strong>author</strong>: Stefan Holzinger</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py"><code class="docutils literal notranslate"><span class="pre">LieGroupIntegrationUnitTests.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/implicitRungeKuttaLieGroupTest.py"><code class="docutils literal notranslate"><span class="pre">implicitRungeKuttaLieGroupTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py"><code class="docutils literal notranslate"><span class="pre">LieGroupIntegrationUnitTests.py</span></code></a> (TM)</p>
 </section>
-<section id="function-compositionrulerotxyzanglesrotationvector">
-<span id="sec-liegroupbasics-compositionrulerotxyzanglesrotationvector"></span><h2>Function: CompositionRuleRotXYZAnglesRotationVector<a class="headerlink" href="#function-compositionrulerotxyzanglesrotationvector" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L696"><code class="docutils literal notranslate"><span class="pre">CompositionRuleRotXYZAnglesRotationVector(alpha0,</span> <span class="pre">Omega)</span></code></a></p>
+<section id="sec-liegroupbasics-compositionrulerotxyzanglesrotationvector">
+<span id="function-compositionrulerotxyzanglesrotationvector"></span><h2>Function: CompositionRuleRotXYZAnglesRotationVector<a class="headerlink" href="#sec-liegroupbasics-compositionrulerotxyzanglesrotationvector" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L679"><code class="docutils literal notranslate"><span class="pre">CompositionRuleRotXYZAnglesRotationVector(alpha0,</span> <span class="pre">Omega)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute composition operation for RotXYZ angles, see <a class="reference internal" href="../references.html#ref-holzinger2021"><span class="std std-ref">Holzinger2021</span></a></p></li>
 <li><p><strong>input</strong>:</p>
@@ -517,7 +535,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="kinematicTree.html" class="btn btn-neutral float-left" title="Module: kinematicTree" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="misc.mainSystemExtensions.html" class="btn btn-neutral float-right" title="Module: misc.mainSystemExtensions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="machines.html" class="btn btn-neutral float-right" title="Module: machines" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

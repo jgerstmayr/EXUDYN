@@ -1,0 +1,597 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>exudyn.symbolic: how it works inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The symbolic system: how it works inside" href="symbolicSystem.html" />
+    <link rel="prev" title="Internals" href="README.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">exudyn.symbolic: how it works inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/symbolic.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="exudyn-symbolic-how-it-works-inside">
+<span id="exudynsymbolic-how-it-works-inside"></span><h1>exudyn.symbolic: how it works inside<a class="headerlink" href="#exudyn-symbolic-how-it-works-inside" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code> (<code class="docutils literal notranslate"><span class="pre">esym</span></code>) records, evaluates, optimizes and writes out expressions, and how a symbolic user
+function is set up and called - for whoever changes the C++ or the Python of it. What a user does with it is on the
+reference page <a class="reference internal" href="../../generated/cInterface/Symbolic.html#sec-cinterface-symbolic"><span class="std std-ref">Symbolic</span></a> and in the manual chapter <a class="reference internal" href="../../manual/symbolicUserFunctions.html#sec-symbolicuserfunctions"><span class="std std-ref">Symbolic user functions</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/Symbolic.h</span></code></p></td>
+<td><p>the scalar nodes (<code class="docutils literal notranslate"><span class="pre">ExpressionBase</span></code> and its classes), <code class="docutils literal notranslate"><span class="pre">SReal</span></code>, <code class="docutils literal notranslate"><span class="pre">VariableSet</span></code>, <code class="docutils literal notranslate"><span class="pre">FlatNode</span></code>, <code class="docutils literal notranslate"><span class="pre">FlatValue</span></code>, <code class="docutils literal notranslate"><span class="pre">FlatProgram</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/SymbolicVector.h</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicMatrix.h</span></code></p></td>
+<td><p>the vector and matrix nodes, <code class="docutils literal notranslate"><span class="pre">SymbolicRealVector</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicRealMatrix</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/SymbolicUtilities.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SymbolicFunction</span></code>, <code class="docutils literal notranslate"><span class="pre">PySymbolicUserFunction</span></code>: the recorded user function, its arguments, its evaluation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/Symbolic.cpp</span></code></p></td>
+<td><p>the bindings, <code class="docutils literal notranslate"><span class="pre">FlatProgramData</span></code>, <code class="docutils literal notranslate"><span class="pre">Optimizer</span></code>, the copies for the threads, <code class="docutils literal notranslate"><span class="pre">PythonUserFunctionBase&lt;UFT&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Autogenerated/PySymbolicUserFunctionSet.h</span></code></p></td>
+<td><p>generated: one <code class="docutils literal notranslate"><span class="pre">std::function</span></code> per signature, set up by <code class="docutils literal notranslate"><span class="pre">SetUserFunctionFromDict</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/advancedUtilities.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction</span></code>, <code class="docutils literal notranslate"><span class="pre">ConvertFunctionToSymbolic</span></code>, <code class="docutils literal notranslate"><span class="pre">ParameterLayout</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/symbolics/codeExport.py</span></code></p></td>
+<td><p>the writers of the formats from <code class="docutils literal notranslate"><span class="pre">GetFlatProgramData()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/symbolics/systemModel.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SymbolicSystemBase</span></code>, the interface of the solvers; <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>: the objects in kinds of the same recordings, mass matrix, forces, residual, the state written back into mbs (#3110, #3113)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/symbolics/kinematics.py</span></code></p></td>
+<td><p>the rotation and kinematics functions with a <code class="docutils literal notranslate"><span class="pre">functions</span></code> argument</p></td>
+</tr>
+</tbody>
+</table>
+<section id="the-recording">
+<span id="1-the-recording"></span><h2>1. The recording<a class="headerlink" href="#the-recording" title="Link to this heading"></a></h2>
+<p><strong>A recording is a graph.</strong> Every operation on symbolic values while <code class="docutils literal notranslate"><span class="pre">esym.SetRecording(True)</span></code> creates one node that
+points to its operands; a Python variable used twice points twice to the same node. The nodes are of three kinds,
+<code class="docutils literal notranslate"><span class="pre">ExpressionBase</span></code> (a number), <code class="docutils literal notranslate"><span class="pre">VectorExpressionBase</span></code> and <code class="docutils literal notranslate"><span class="pre">MatrixExpressionBase</span></code>; the Python objects <code class="docutils literal notranslate"><span class="pre">esym.Real</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Vector</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix</span></code> are the holders <code class="docutils literal notranslate"><span class="pre">SReal</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicRealVector</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicRealMatrix</span></code>, each with a pointer to its node
+or, without a node, a value.</p>
+<ul class="simple">
+<li><p><strong>Leaves</strong>: <code class="docutils literal notranslate"><span class="pre">ExpressionReal</span></code> (a number), <code class="docutils literal notranslate"><span class="pre">ExpressionNamedReal</span></code> (a named variable or an argument), and their vector
+and matrix forms <code class="docutils literal notranslate"><span class="pre">VectorExpressionReal</span></code>/<code class="docutils literal notranslate"><span class="pre">NamedReal</span></code>, <code class="docutils literal notranslate"><span class="pre">MatrixExpressionReal</span></code>/<code class="docutils literal notranslate"><span class="pre">NamedReal</span></code>. An argument and a
+variable of <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code> are both named leaves; they differ in who writes them (section 2).</p></li>
+<li><p><strong>Numbers are computed, not recorded</strong>: an operation whose operands are all plain numbers - holders without a node,
+such as <code class="docutils literal notranslate"><span class="pre">esym.Real(13)</span></code> - gives a number. A named variable stays symbolic, as it can change.</p></li>
+<li><p><strong>Reference counting</strong>: a node counts its users. A new operation node has the count 0 and its constructor does not
+reference its operands - the holder or the creating code does. The constructors of the leaves of values
+(<code class="docutils literal notranslate"><span class="pre">ExpressionReal</span></code>, <code class="docutils literal notranslate"><span class="pre">VectorExpressionReal</span></code>, <code class="docutils literal notranslate"><span class="pre">MatrixExpressionReal</span></code>) count one user at once, so code that creates one
+for a user that counts again normalizes with one decrement (<code class="docutils literal notranslate"><span class="pre">Optimizer::Number</span></code>, <code class="docutils literal notranslate"><span class="pre">NewWithOperands</span></code> of
+<code class="docutils literal notranslate"><span class="pre">VectorExpressionSReal</span></code>). A node whose count reaches zero is destroyed, and its <code class="docutils literal notranslate"><span class="pre">Destroy()</span></code> releases its operands.
+<code class="docutils literal notranslate"><span class="pre">esym.Real.__newCount</span> <span class="pre">-</span> <span class="pre">esym.Real.__deleteCount</span></code> (and of <code class="docutils literal notranslate"><span class="pre">Vector</span></code>, <code class="docutils literal notranslate"><span class="pre">Matrix</span></code>) is the number of nodes
+that exist; symbolicOptimizeTest.py checks that it returns to its start. <code class="docutils literal notranslate"><span class="pre">DeleteNode</span></code> deletes a node whose count
+reached zero; its <code class="docutils literal notranslate"><span class="pre">Destroy()</span></code> releases its operands, and those that reach zero are deleted by the same loop
+(a thread-local list), not by a recursion (#3090).</p></li>
+<li><p><strong>The value of a new holder</strong> (#3090): <code class="docutils literal notranslate"><span class="pre">SReal(ExpressionBase*)</span></code>, <code class="docutils literal notranslate"><span class="pre">SymbolicRealVector(VectorExpressionBase*)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SymbolicRealMatrix(MatrixExpressionBase*)</span></code> record the new node: <code class="docutils literal notranslate"><span class="pre">RecordNode</span></code> computes it by <code class="docutils literal notranslate"><span class="pre">EvaluateFromOperands</span></code>
+from the recorded values of its operands - <code class="docutils literal notranslate"><span class="pre">recordedValue</span></code> of an operation, a number or a pointer to the vector or
+matrix it evaluated into, and <code class="docutils literal notranslate"><span class="pre">recordedDepth</span></code>, 1 + the deepest operand -; a leaf has its present value and depth 0.
+An operation not recorded yet (made by Optimize or for a thread) is recorded with its operands, depth first with an
+explicit stack. So a recording is linear in its size, and a size error is raised where it is recorded. The value of
+an expression is that of its operands when they were recorded: after <code class="docutils literal notranslate"><span class="pre">x.SetValue(5.)</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">a*2</span></code> with <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">x</span> <span class="pre">+</span> <span class="pre">1</span></code>
+recorded before has the value 2, while <code class="docutils literal notranslate"><span class="pre">b.Evaluate()</span></code> gives 12. <code class="docutils literal notranslate"><span class="pre">NumberOfItems()</span></code>, <code class="docutils literal notranslate"><span class="pre">NumberOfRows()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">NumberOfColumns()</span></code> read the recorded value. <code class="docutils literal notranslate"><span class="pre">str()</span></code> is the flat program written with <code class="docutils literal notranslate"><span class="pre">flatten</span> <span class="pre">=</span> <span class="pre">False</span></code>, without
+recursion, in a time quadratic in the depth, as each operation copies the text of its operands.</p></li>
+<li><p><strong>The tree evaluation</strong>: <code class="docutils literal notranslate"><span class="pre">Evaluate()</span></code> from Python and <code class="docutils literal notranslate"><span class="pre">flatEvaluation</span> <span class="pre">=</span> <span class="pre">False</span></code> check <code class="docutils literal notranslate"><span class="pre">recordedDepth</span></code>
+against <code class="docutils literal notranslate"><span class="pre">maximumTreeDepth</span></code> = 10000 and raise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> above (about 60 and 70 bytes of stack per level;
+700 kB, below the 1 MB of a thread on Windows); <code class="docutils literal notranslate"><span class="pre">esym.GetDepth</span></code> gives it.</p></li>
+<li><p><strong>While a user function is recorded</strong> (<code class="docutils literal notranslate"><span class="pre">esym._SetRecordingFunction</span></code>, set by CreateSymbolicUserFunction), <code class="docutils literal notranslate"><span class="pre">SetValue</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SetVector</span></code>, <code class="docutils literal notranslate"><span class="pre">SetMatrix</span></code> and a component of a named variable raise: the recording would not follow the value.</p></li>
+<li><p><strong>Refused while recording</strong>: <code class="docutils literal notranslate"><span class="pre">float(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">math.sin(x)</span></code> and a float array of a symbolic value, which would record a
+constant (#3017); <code class="docutils literal notranslate"><span class="pre">*</span></code> of two vectors or with a matrix and <code class="docutils literal notranslate"><span class="pre">==</span></code> of two vectors, which numpy defines differently
+(#3015, <code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.symbolicStarProduct</span></code> for the transition, #3016). The three holder types implement
+numpy’s <code class="docutils literal notranslate"><span class="pre">__array_ufunc__</span></code>, so <code class="docutils literal notranslate"><span class="pre">np.sin(x)</span></code> and <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">q</span></code> with a numpy <code class="docutils literal notranslate"><span class="pre">K</span></code> record; <code class="docutils literal notranslate"><span class="pre">bool(x)</span></code> - a Python <code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">and</span></code>,
+<code class="docutils literal notranslate"><span class="pre">or</span></code>, <code class="docutils literal notranslate"><span class="pre">not</span></code> - of an expression or a named variable, which took every symbolic value as true (#3096).</p></li>
+</ul>
+</section>
+<section id="a-symbolic-user-function">
+<span id="2-a-symbolic-user-function"></span><h2>2. A symbolic user function<a class="headerlink" href="#a-symbolic-user-function" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction(mbs,</span> <span class="pre">function,</span> <span class="pre">userFunctionName,</span> <span class="pre">itemOrNone)</span></code> calls the Python function once with named
+symbolic arguments - <code class="docutils literal notranslate"><span class="pre">esym.Real</span></code>, <code class="docutils literal notranslate"><span class="pre">Vector</span></code> and <code class="docutils literal notranslate"><span class="pre">Matrix</span></code> named after the parameters, vectors of run-time size with the
+size of the coordinates of the item where it is known (#3015) - and builds a dict of <code class="docutils literal notranslate"><span class="pre">functionName</span></code>, <code class="docutils literal notranslate"><span class="pre">argList</span></code>,
+<code class="docutils literal notranslate"><span class="pre">argTypeList</span></code>, <code class="docutils literal notranslate"><span class="pre">argNameList</span></code>, <code class="docutils literal notranslate"><span class="pre">returnValue</span></code>, <code class="docutils literal notranslate"><span class="pre">returnType</span></code>. <code class="docutils literal notranslate"><span class="pre">PySymbolicUserFunction::SetupUserFunction</span></code> keeps the dict
+(it keeps the recording alive), puts the argument holders into <code class="docutils literal notranslate"><span class="pre">argRealList</span></code> and the result into <code class="docutils literal notranslate"><span class="pre">returnValue</span></code>, and
+builds the flat program (section 3). <code class="docutils literal notranslate"><span class="pre">optimize=True</span></code>, the default, applies <code class="docutils literal notranslate"><span class="pre">esym.Optimize</span></code> to the result first
+(section 5).</p>
+<p><strong>The call.</strong> <code class="docutils literal notranslate"><span class="pre">PySymbolicUserFunctionSet.h</span></code> (generated from the user function declarations of <code class="docutils literal notranslate"><span class="pre">definitions/</span></code>) sets the
+<code class="docutils literal notranslate"><span class="pre">std::function</span></code> of the signature to a lambda that calls <code class="docutils literal notranslate"><span class="pre">EvaluateReal</span></code>, <code class="docutils literal notranslate"><span class="pre">EvaluateStdVector3D</span></code>, … of the function.
+Each of them writes the arguments into the named leaves (<code class="docutils literal notranslate"><span class="pre">processArgument</span></code>, one overload per argument type: a copy
+into the memory the leaf keeps, no allocation once the sizes are set, #3006) and evaluates the result. The items that
+take vectors or matrices of run-time size call <code class="docutils literal notranslate"><span class="pre">EvaluateUserFunctionIntoVector</span></code>, <code class="docutils literal notranslate"><span class="pre">EvaluateUserFunctionIntoMatrix</span></code> and
+<code class="docutils literal notranslate"><span class="pre">EvaluateUserFunctionIntoMatrixContainer</span></code> instead (SymbolicUtilities.h, evaluateUserFunctions.cpp), which evaluate a
+symbolic function into the item’s own memory without the <code class="docutils literal notranslate"><span class="pre">std::function</span></code>. A matrix result built from components with
+constant zeros is sparse: its pattern is fixed when it is recorded and it is evaluated into triplets (#3022).</p>
+<p><strong>Two scopes of variables</strong>: the arguments are local to the function and written by C++ before each call - they are
+created in a <code class="docutils literal notranslate"><span class="pre">VariableSet</span></code> of their own per recording -; the variables of the model’s scope <code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code>
+(and of <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code> for <code class="docutils literal notranslate"><span class="pre">esym.Function</span></code>) are written by Python between calls and read by every recording that
+uses them. A recording writes nothing. <code class="docutils literal notranslate"><span class="pre">esym.Real(name,</span> <span class="pre">value,</span> <span class="pre">scope)</span></code> (<code class="docutils literal notranslate"><span class="pre">NamedRealInScope</span></code> in Symbolic.cpp) gives the
+variable of the name in its scope, and <code class="docutils literal notranslate"><span class="pre">_CheckVariablesOfRecording</span></code>, called by <code class="docutils literal notranslate"><span class="pre">ConvertFunctionToSymbolic</span></code>, refuses a
+named variable of a recording that is neither an argument nor the variable of its name in <code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code> -
+the same node, found by the walk of <code class="docutils literal notranslate"><span class="pre">NamedVariablesOf</span></code> (#3208). <code class="docutils literal notranslate"><span class="pre">MainSystem::symbolicVariables</span></code> is a Python object,
+created when first used, set to None by <code class="docutils literal notranslate"><span class="pre">Reset</span></code>, so that MainSystem needs no header of the symbolic module.
+The library’s own named variables - the arguments of a recording, the coordinates of <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>
+of <code class="docutils literal notranslate"><span class="pre">exudyn.shells</span></code> - are created in a <code class="docutils literal notranslate"><span class="pre">VariableSet</span></code> of their own per build. A scope per model rather than one global
+scope of names: a global one would be shared silently by two models in one process - a script run again, the test
+models, a parameter variation in threads - and would tie no variable to its model; within a scope, a name given
+again returns the variable, so that a script or a notebook cell runs a second time.</p>
+</section>
+<section id="the-evaluation-the-flat-program">
+<span id="3-the-evaluation-the-flat-program"></span><h2>3. The evaluation: the flat program<a class="headerlink" href="#the-evaluation-the-flat-program" title="Link to this heading"></a></h2>
+<p>After the recording, <code class="docutils literal notranslate"><span class="pre">SymbolicFunction::BuildFlatProgram</span></code> sorts the graph into a <code class="docutils literal notranslate"><span class="pre">FlatProgram</span></code> (#3053, #3054):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Build(roots)</span></code> visits the nodes depth first, operands before their operation, with an explicit stack; operation k
+computes slot k. A node used several times is one operation, so it is computed once per call.</p></li>
+<li><p>An operation computes its value from the values of its operands: <code class="docutils literal notranslate"><span class="pre">EvaluateFromOperands(const</span> <span class="pre">FlatValue*)</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">FlatValue</span></code> per operand holding the number, or the vector or matrix its node evaluated into. The vector and matrix
+nodes evaluate into a buffer of their own (<code class="docutils literal notranslate"><span class="pre">EvaluateRef</span></code>, #3006, #3021) and their slot points to it.</p></li>
+<li><p>Nothing is kept from one call to the next: the slots belong to one evaluation (decision D18 of the revision, #3048).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NumberOfOperands()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetOperand(i)</span></code> and <code class="docutils literal notranslate"><span class="pre">EvaluateFromOperands</span></code> are the operand interface of every node class;
+<code class="docutils literal notranslate"><span class="pre">IfThenElse</span></code> has its three operands, computes both branches and selects by the condition (#3089).</p></li>
+<li><p>The text of <code class="docutils literal notranslate"><span class="pre">GetFlatProgram()</span></code> writes one line <code class="docutils literal notranslate"><span class="pre">tK</span> <span class="pre">=</span> <span class="pre">...</span></code> per operation; leaves and the components of arguments
+(<code class="docutils literal notranslate"><span class="pre">InlineInFlatText()</span></code>, <code class="docutils literal notranslate"><span class="pre">q[1]</span></code>) are written into their users.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flatEvaluation</span> <span class="pre">=</span> <span class="pre">False</span></code> evaluates the recording as a tree instead, recursively, with the same results; it stays as
+the reference of test_symbolicFlatEvaluation.py.</p></li>
+</ul>
+</section>
+<section id="in-the-threads-of-the-parallel-loops">
+<span id="4-in-the-threads-of-the-parallel-loops"></span><h2>4. In the threads of the parallel loops<a class="headerlink" href="#in-the-threads-of-the-parallel-loops" title="Link to this heading"></a></h2>
+<p>A recording cannot be evaluated by two threads at once: the arguments are written into its leaves, its slots and the
+buffers of its vector and matrix nodes hold the values of one evaluation, and one recording serves many items. So each
+thread but the main thread evaluates a <strong>copy</strong> of it (#2978):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SymbolicFunction::PrepareThreads(n)</span></code> makes the copies of the threads 1 … n-1 in the order of the flat program:
+each operation new by <code class="docutils literal notranslate"><span class="pre">NewWithOperands</span></code> (section 5), each argument leaf a new named leaf of the same name and value;
+the numbers and the other variables are shared, as an evaluation only reads them. The copy has its own flat program.</p></li>
+<li><p>An evaluation takes the copy of <code class="docutils literal notranslate"><span class="pre">ExuThreading::TaskManager::GetThreadId()</span></code>; the main thread, 0, the recording.
+<code class="docutils literal notranslate"><span class="pre">processArgument</span></code> writes into the leaves of the copy; an argument the recording does not use has no leaf there.</p></li>
+<li><p>A recording can be copied if every operation of its flat program without operands is a leaf of values; a constant
+result, or a result that is a leaf but no argument, is only read, and its copies have no program
+(<code class="docutils literal notranslate"><span class="pre">ThreadCopiesPossible</span></code>). <code class="docutils literal notranslate"><span class="pre">CanEvaluateInThreads()</span></code> says so.</p></li>
+<li><p>Which items are computed in the threads, and when the copies are made, is the rule of
+<a class="reference internal" href="userFunctions.html#sec-dev-userfunctions-threads"><span class="std std-ref">the user functions</span></a>.</p></li>
+</ul>
+</section>
+<section id="esym-optimize">
+<span id="5-esymoptimize"></span><h2>5. esym.Optimize<a class="headerlink" href="#esym-optimize" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Optimize(expressions,</span> <span class="pre">level=1,</span> <span class="pre">mergeDuplicates=True)</span></code> builds a new graph from an existing one; the input is unchanged,
+the parts that do not change are shared (#3085). <code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">Optimizer</span></code> in Symbolic.cpp:</p>
+<ul class="simple">
+<li><p>one pass, operands before their operation, without recursion, with a map from old node to new node;</p></li>
+<li><p>for each node, the new operands first, then the rules of the level; if one applies, the result is an operand or a
+number and no node is made;</p></li>
+<li><p>with <code class="docutils literal notranslate"><span class="pre">mergeDuplicates</span></code>, a key per node: an operation by its class (<code class="docutils literal notranslate"><span class="pre">std::type_index</span></code>) and the pointers of its new
+operands, the two operands of <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code> sorted; a number and a vector or matrix of numbers by its bits; a
+named variable by its pointer. As the operands are merged first, one level of comparison compares the whole
+subexpression, so <code class="docutils literal notranslate"><span class="pre">mergeDuplicates</span></code> is a bool; equal leaves such as <code class="docutils literal notranslate"><span class="pre">q[1]</span></code> merge too;</p></li>
+<li><p>a new node is made by <code class="docutils literal notranslate"><span class="pre">NewWithOperands(const</span> <span class="pre">FlatNode*)</span></code> of its class, one line per class;</p></li>
+<li><p>the nodes made and not used by the result are freed at the end, in reverse order, each held once more while the
+list is freed, so that no node is deleted by its user before its turn.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>level</p></th>
+<th class="head"><p>rules</p></th>
+<th class="head"><p>result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>none, only the merging</p></td>
+<td><p>the same bits</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1*x</span></code>, <code class="docutils literal notranslate"><span class="pre">x*1</span></code>, <code class="docutils literal notranslate"><span class="pre">x/1</span></code>, <code class="docutils literal notranslate"><span class="pre">+x</span></code>, <code class="docutils literal notranslate"><span class="pre">x**1</span></code>, <code class="docutils literal notranslate"><span class="pre">-(-x)</span></code> → <code class="docutils literal notranslate"><span class="pre">x</span></code>; <code class="docutils literal notranslate"><span class="pre">x**0</span></code> → <code class="docutils literal notranslate"><span class="pre">1</span></code>; <code class="docutils literal notranslate"><span class="pre">x+0</span></code>, <code class="docutils literal notranslate"><span class="pre">0+x</span></code>, <code class="docutils literal notranslate"><span class="pre">x-0</span></code> → <code class="docutils literal notranslate"><span class="pre">x</span></code>; an operation of numbers → the number, computed by the node’s own function; <code class="docutils literal notranslate"><span class="pre">IfThenElse</span></code> of a number condition → its branch; a component of a vector of numbers or of <code class="docutils literal notranslate"><span class="pre">esym.Vector([a,</span> <span class="pre">b,</span> <span class="pre">c])</span></code> → that component; <code class="docutils literal notranslate"><span class="pre">M.T.T</span></code> → <code class="docutils literal notranslate"><span class="pre">M</span></code></p></td>
+<td><p>the same bits, except the sign of a zero sum</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>also <code class="docutils literal notranslate"><span class="pre">0*x</span></code>, <code class="docutils literal notranslate"><span class="pre">x*0</span></code>, <code class="docutils literal notranslate"><span class="pre">0/x</span></code> → <code class="docutils literal notranslate"><span class="pre">0</span></code>; <code class="docutils literal notranslate"><span class="pre">x-x</span></code> → <code class="docutils literal notranslate"><span class="pre">0</span></code>; <code class="docutils literal notranslate"><span class="pre">x/x</span></code> → <code class="docutils literal notranslate"><span class="pre">1</span></code>; the numbers of products and sums combined, <code class="docutils literal notranslate"><span class="pre">2*(3*x)</span></code> → <code class="docutils literal notranslate"><span class="pre">6*x</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">nan</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> of <code class="docutils literal notranslate"><span class="pre">x</span></code> can disappear; the last bit can change</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction(...,</span> <span class="pre">optimize=True)</span></code> applies level 1; a dict passes the arguments of Optimize, <code class="docutils literal notranslate"><span class="pre">False</span></code>
+keeps the recording as it is. userRigidBodyTest.py has 227 operations instead of 314; a rigid-body force written for
+clarity takes 0.15 instead of 0.31 s.</p>
+</section>
+<section id="the-recording-as-data-and-as-code">
+<span id="6-the-recording-as-data-and-as-code"></span><h2>6. The recording as data and as code<a class="headerlink" href="#the-recording-as-data-and-as-code" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GetFlatProgramData()</span></code> - of a <code class="docutils literal notranslate"><span class="pre">UserFunction</span></code>, or <code class="docutils literal notranslate"><span class="pre">esym.GetFlatProgramData(expressions,</span> <span class="pre">arguments,</span> <span class="pre">resultNames)</span></code> - is
+the flat program as a Python structure, built in C++ by <code class="docutils literal notranslate"><span class="pre">FlatProgramData</span></code> (#3087). Entry k of <code class="docutils literal notranslate"><span class="pre">operations</span></code> is
+operation k, the <code class="docutils literal notranslate"><span class="pre">tK</span></code> of the text; operands are given by their numbers, which are always smaller than k, so a writer is
+one loop:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'arguments'</span><span class="p">:</span>  <span class="p">[{</span><span class="s1">'name'</span><span class="p">:</span> <span class="s1">'x'</span><span class="p">,</span> <span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'Real'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">},</span> <span class="o">...</span><span class="p">],</span>
+ <span class="s1">'operations'</span><span class="p">:</span> <span class="p">[{</span><span class="s1">'op'</span><span class="p">:</span> <span class="s1">'variable'</span><span class="p">,</span> <span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'Real'</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'x'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s1">'text'</span><span class="p">:</span> <span class="s1">'x'</span><span class="p">,</span> <span class="s1">'inline'</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>  <span class="c1"># 0</span>
+                <span class="p">{</span><span class="s1">'op'</span><span class="p">:</span> <span class="s1">'cos'</span><span class="p">,</span> <span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'Real'</span><span class="p">,</span> <span class="s1">'operands'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s1">'inline'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>                              <span class="c1"># 1</span>
+                <span class="o">...</span><span class="p">],</span>
+ <span class="s1">'results'</span><span class="p">:</span>    <span class="p">[{</span><span class="s1">'name'</span><span class="p">:</span> <span class="s1">'result'</span><span class="p">,</span> <span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'Real'</span><span class="p">,</span> <span class="s1">'node'</span><span class="p">:</span> <span class="mi">5</span><span class="p">}]}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Leaves are <code class="docutils literal notranslate"><span class="pre">'number'</span></code> (a value, a list, a list of rows) and <code class="docutils literal notranslate"><span class="pre">'variable'</span></code>; <code class="docutils literal notranslate"><span class="pre">'text'</span></code> is their C++ text. Operations are
+named by <code class="docutils literal notranslate"><span class="pre">FlatName()</span></code> of their class: <code class="docutils literal notranslate"><span class="pre">+</span> <span class="pre">-</span> <span class="pre">*</span> <span class="pre">/</span></code>, the comparisons, <code class="docutils literal notranslate"><span class="pre">pos</span></code>, <code class="docutils literal notranslate"><span class="pre">neg</span></code>, the functions by their
+exudyn.symbolic names, <code class="docutils literal notranslate"><span class="pre">IfThenElse</span></code>, <code class="docutils literal notranslate"><span class="pre">vector</span></code>, <code class="docutils literal notranslate"><span class="pre">matrix</span></code> (with <code class="docutils literal notranslate"><span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">columns</span></code>), <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, <code class="docutils literal notranslate"><span class="pre">vector&#64;matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">multiply</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NormL2</span></code>, <code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">component</span></code>.</p></li>
+<li><p>Of a user function, it adds <code class="docutils literal notranslate"><span class="pre">name</span></code>, the arguments of the Python signature with their type and size (<code class="docutils literal notranslate"><span class="pre">argNameList</span></code>
+of the dict), and <code class="docutils literal notranslate"><span class="pre">variables</span></code>, the named variables of <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code> it reads. Of expressions, the arguments are
+the named variables, in the order given or of their first appearance.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.codeExport.Write(data,</span> <span class="pre">format,</span> <span class="pre">flatten,</span> <span class="pre">name,</span> <span class="pre">expressionOnly)</span></code> writes the formats; <code class="docutils literal notranslate"><span class="pre">ToFunction</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ToSympy</span></code> give a function and sympy expressions. <code class="docutils literal notranslate"><span class="pre">GetFlatProgram(format=...)</span></code> and <code class="docutils literal notranslate"><span class="pre">ToString(format=...)</span></code> call it,
+except for <code class="docutils literal notranslate"><span class="pre">'Python'</span></code>, the text of today, which C++ writes - <code class="docutils literal notranslate"><span class="pre">Write</span></code> gives the same text, so a format can move between
+Python and C++ without a change of its result. What a format computes differently is written as Exudyn computes it:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>exudyn.symbolic</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">'numpy'</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">'sympy'</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mod(x,</span> <span class="pre">y)</span></code>, C <code class="docutils literal notranslate"><span class="pre">fmod</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">np.fmod</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">-</span> <span class="pre">y*sign(x/y)*floor(Abs(x/y))</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">round(x)</span></code>, halves away from zero</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">trunc(x)</span> <span class="pre">+</span> <span class="pre">sign(x)*(abs(x</span> <span class="pre">-</span> <span class="pre">trunc(x))</span> <span class="pre">&gt;=</span> <span class="pre">0.5)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sign(x)*floor(Abs(x)</span> <span class="pre">+</span> <span class="pre">1/2)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>a comparison, 0 or 1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0*(x</span> <span class="pre">&gt;</span> <span class="pre">y)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Piecewise((1,</span> <span class="pre">Gt(x,</span> <span class="pre">y)),</span> <span class="pre">(0,</span> <span class="pre">True))</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IfThenElse(c,</span> <span class="pre">a,</span> <span class="pre">b)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">if</span> <span class="pre">c</span> <span class="pre">else</span> <span class="pre">b</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Piecewise((a,</span> <span class="pre">Ne(c,</span> <span class="pre">0)),</span> <span class="pre">(b,</span> <span class="pre">True))</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Not(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">isfinite(x)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0*(x</span> <span class="pre">==</span> <span class="pre">0)</span></code>, <code class="docutils literal notranslate"><span class="pre">1.0*np.isfinite(x)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Piecewise</span></code>; isfinite refused</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;</span></code> of two vectors, <code class="docutils literal notranslate"><span class="pre">v</span> <span class="pre">&#64;</span> <span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">multiply</span></code>, <code class="docutils literal notranslate"><span class="pre">NormL2</span></code></p></td>
+<td><p>as written</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">a.dot(b)</span></code>, <code class="docutils literal notranslate"><span class="pre">M.T</span> <span class="pre">&#64;</span> <span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">multiply_elementwise</span></code>, <code class="docutils literal notranslate"><span class="pre">norm()</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The format <code class="docutils literal notranslate"><span class="pre">'symbolic'</span></code> reads the named variables that are no arguments from their scope - <code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code> for
+a user function, which has <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code> else (#3208) -, so that the written function keeps the
+signature of the user function and records them again; <code class="docutils literal notranslate"><span class="pre">'numpy'</span></code> and <code class="docutils literal notranslate"><span class="pre">'sympy'</span></code> take them as keyword arguments with
+their present value. The unary <code class="docutils literal notranslate"><span class="pre">+</span></code> of a vector or matrix and <code class="docutils literal notranslate"><span class="pre">==</span></code>/<code class="docutils literal notranslate"><span class="pre">!=</span></code> of two vectors exist in C++ and in the writer
+but cannot be reached from Python. Speed: the C++ text about 4 M entries per second, the structure and the writer
+together about 0.7 M (the 300 operations of userRigidBodyTest.py in half a millisecond).</p>
+</section>
+<section id="exudyn-symbolics-kinematics">
+<span id="7-exudynsymbolicskinematics"></span><h2>7. exudyn.symbolics.kinematics<a class="headerlink" href="#exudyn-symbolics-kinematics" title="Link to this heading"></a></h2>
+<p>The rotation and kinematics functions of <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code> - Skew, Cross, Inertia6D2InertiaTensor, the rotations
+about axes, the Tait-Bryan angles xyz and their G matrices, the Euler parameters, the rotation vector, 21 in all - with
+the names and arguments of cUtilities and a last argument <code class="docutils literal notranslate"><span class="pre">functions</span></code> (#3069):</p>
+<ul class="simple">
+<li><p>inside, only the names that <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code>, <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code>, <code class="docutils literal notranslate"><span class="pre">math</span></code> and <code class="docutils literal notranslate"><span class="pre">numpy</span></code> share: <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">cos</span></code>, <code class="docutils literal notranslate"><span class="pre">tan</span></code>,
+<code class="docutils literal notranslate"><span class="pre">asin</span></code>, <code class="docutils literal notranslate"><span class="pre">acos</span></code>, <code class="docutils literal notranslate"><span class="pre">atan</span></code>, <code class="docutils literal notranslate"><span class="pre">atan2</span></code>, <code class="docutils literal notranslate"><span class="pre">sqrt</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">pow</span></code>, and <code class="docutils literal notranslate"><span class="pre">pi</span></code> (<code class="docutils literal notranslate"><span class="pre">esym.pi</span></code>, #3071);</p></li>
+<li><p>the result follows <code class="docutils literal notranslate"><span class="pre">functions</span></code>: a symbolic matrix or vector for <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code>, a numpy array for the others; the
+private helpers <code class="docutils literal notranslate"><span class="pre">_Matrix</span></code> and <code class="docutils literal notranslate"><span class="pre">_Vector</span></code> make it;</p></li>
+<li><p>a branch - only the small-angle case of RotationVector2RotationMatrix - is <code class="docutils literal notranslate"><span class="pre">IfThenElse</span></code> when the angle is symbolic,
+a Python <code class="docutils literal notranslate"><span class="pre">if</span></code> otherwise;</p></li>
+<li><p>not in it: the inverse conversions (RotationMatrix2…) and LogSO3, whose branches select by the largest component,
+the orthonormal bases, SymmetricBasis, the HT and T66 functions.</p></li>
+</ul>
+<p>For numbers alone, cUtilities stays the fast way (0.63 us against 1.2 to 2.4 us for one RotXYZ2RotationMatrix).</p>
+</section>
+<section id="what-it-does-not-do">
+<span id="8-what-it-does-not-do"></span><h2>8. What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the tree evaluation deeper than 10000 operations</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Evaluate()</span></code> and <code class="docutils literal notranslate"><span class="pre">flatEvaluation</span> <span class="pre">=</span> <span class="pre">False</span></code> raise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>; <code class="docutils literal notranslate"><span class="pre">Diff()</span></code> is the one-pass derivative (#3171); recording, deleting, <code class="docutils literal notranslate"><span class="pre">str()</span></code>, the flat program and Optimize work at any depth</p></td>
+<td><p>#3090</p></td>
+</tr>
+<tr class="row-odd"><td><p>the MainSystem in an expression</p></td>
+<td><p>read only: the outputs of items; parameters of items are constants of the recording, writing to the MainSystem is refused</p></td>
+<td><p>#2984</p></td>
+</tr>
+<tr class="row-even"><td><p>derivatives</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Diff</span></code> gives numbers, the forward derivative at the current values by the tree; for scalars, vectors and matrices, by a named scalar or a component of a named vector, and <code class="docutils literal notranslate"><span class="pre">UserFunction.EvaluateJacobian</span></code>; no derivative as a new program (RG12.54.2)</p></td>
+<td><p>#3115</p></td>
+</tr>
+<tr class="row-odd"><td><p>matrix functions</p></td>
+<td><p>no inverse, no product of the components of matrices; vectors have <code class="docutils literal notranslate"><span class="pre">esym.cross</span></code> (#3070)</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p>fixed-size arguments</p></td>
+<td><p>copied into the named vectors and matrices at every call, in one pass; not read in place</p></td>
+<td><p>#3039</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="decisions">
+<span id="9-decisions"></span><h2>9. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>why</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>flat evaluation, values per evaluation only (#3048, D18)</p></td>
+<td><p>a value shared in the graph is computed once, and nothing stale can survive a change of a variable</p></td>
+</tr>
+<tr class="row-odd"><td><p>the tree evaluation kept, <code class="docutils literal notranslate"><span class="pre">flatEvaluation</span></code></p></td>
+<td><p>the reference of the flat one, bit for bit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">esym.Optimize</span></code> on the expressions, not in <code class="docutils literal notranslate"><span class="pre">FlatProgram::Build</span></code> (#3085)</p></td>
+<td><p>the result can be looked at as expressions, and every user of a graph gains</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mergeDuplicates</span></code> a bool; leaves merged</p></td>
+<td><p>merging the operands first compares any depth at no extra cost</p></td>
+</tr>
+<tr class="row-even"><td><p>level 1 exact and the default of <code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction</span></code></p></td>
+<td><p>the results of all test models stay the same</p></td>
+</tr>
+<tr class="row-odd"><td><p>one structure, <code class="docutils literal notranslate"><span class="pre">GetFlatProgramData()</span></code>, behind every output; the formats <code class="docutils literal notranslate"><span class="pre">'Python'</span></code>, <code class="docutils literal notranslate"><span class="pre">'symbolic'</span></code>, <code class="docutils literal notranslate"><span class="pre">'numpy'</span></code>, <code class="docutils literal notranslate"><span class="pre">'sympy'</span></code>; other languages through sympy (#3087)</p></td>
+<td><p>one writer per format, without Exudyn</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mod</span></code>, <code class="docutils literal notranslate"><span class="pre">round</span></code>, comparisons as Exudyn computes them in every format</p></td>
+<td><p>the exported function computes what Exudyn computes</p></td>
+</tr>
+<tr class="row-odd"><td><p>a copy of the recording per thread instead of a context through every node class (#2978)</p></td>
+<td><p>no change of the evaluation of about 30 classes; the copy keeps the buffers of its nodes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code> beside <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code>; the result follows <code class="docutils literal notranslate"><span class="pre">functions</span></code> (#3069)</p></td>
+<td><p>one function serves a Python and a symbolic user function</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tests-and-measurements">
+<span id="10-tests-and-measurements"></span><h2>10. Tests and measurements<a class="headerlink" href="#tests-and-measurements" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>symbolicModuleTest.py</p></td>
+<td><p>the expressions, the operators, <code class="docutils literal notranslate"><span class="pre">Diff</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>symbolicVectorDiffTest.py</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Diff</span></code> of vectors and matrices, <code class="docutils literal notranslate"><span class="pre">EvaluateJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code> with symbolic arguments</p></td>
+</tr>
+<tr class="row-even"><td><p>symbolicUserFunctionSignaturesTest.py</p></td>
+<td><p>every signature against its Python function; seven items simulated with both</p></td>
+</tr>
+<tr class="row-odd"><td><p>symbolicVectorUserFunctionTest.py, symbolicSparseMatrixTest.py</p></td>
+<td><p>vectors above 7 items, every kind of vector node; matrix results, sparse</p></td>
+</tr>
+<tr class="row-even"><td><p>symbolicNumpyCompatibilityTest.py</p></td>
+<td><p>the same expressions with numpy and symbolic, the refused operators</p></td>
+</tr>
+<tr class="row-odd"><td><p>symbolicOptimizeTest.py</p></td>
+<td><p>the operations per level, the values bit for bit, the nodes freed</p></td>
+</tr>
+<tr class="row-even"><td><p>symbolicExportTest.py</p></td>
+<td><p>the formats against Exudyn: numpy, sympy, the recording again</p></td>
+</tr>
+<tr class="row-odd"><td><p>symbolicUserFunctionThreadsTest.py, multithreadingUserFunctionTest.py</p></td>
+<td><p>4 threads against 1</p></td>
+</tr>
+<tr class="row-even"><td><p>symbolicUtilitiesTest.py</p></td>
+<td><p>every function of exudyn.symbolics.kinematics against cUtilities</p></td>
+</tr>
+<tr class="row-odd"><td><p>python/testing/test_symbolicFlatEvaluation.py, test_symbolicAllocations.py</p></td>
+<td><p>the flat against the tree evaluation; no allocation per call</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">UserFunction.GetFlatProgram()</span></code> gives the number of operations of a recording; <code class="docutils literal notranslate"><span class="pre">esym.GetFlatProgramData</span></code> of an
+expression counts the entries with <code class="docutils literal notranslate"><span class="pre">'inline':</span> <span class="pre">False</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="README.html" class="btn btn-neutral float-left" title="Internals" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolicSystem.html" class="btn btn-neutral float-right" title="The symbolic system: how it works inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

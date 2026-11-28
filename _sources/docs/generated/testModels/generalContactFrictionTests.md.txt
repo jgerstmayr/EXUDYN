@@ -344,6 +344,7 @@ evalNodes += [nMassCube0]
 #%%++++++++++++++++++++++++++++++++++++++++++++
 
 #add as last because of transparency
+gDataList += [graphics.CheckerBoard(point=[0,0,-t-0.003], size=2*L, nTiles=20)] #a plate below the floor
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=gDataList)))
 
 #%%+++++++++++++++++++++++++++++++++
@@ -358,8 +359,7 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.solution.file.write = False
 if not testIsActive:
     simulationSettings.solution.file.writePeriod = 0.001
-    simulationSettings.solution.file.write = True
-    simulationSettings.solution.file.name = 'solution/coordinatesSolution.txt'
+    simulationSettings.solution.storeInternal = True #for the SolutionViewer
 else:
     simulationSettings.solution.file.export.accelerations = False
     simulationSettings.solution.file.export.velocities = False
@@ -368,7 +368,6 @@ simulationSettings.solution.sensors.writePeriod = h*10
 simulationSettings.solution.precision = 8 #make files smaller
 simulationSettings.timeIntegration.verboseMode = 1
 
-simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2 = False
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 
 SC.visualizationSettings.general.graphicsUpdateInterval=0.05
@@ -423,9 +422,8 @@ if not testIsActive:
         SC.visualizationSettings.general.autoFitScene = False
         SC.visualizationSettings.general.graphicsUpdateInterval=0.02
         
-        sol = LoadSolutionFile('solution/coordinatesSolution.txt', safeMode=True)#, maxRows=100)
         exu.Print('start SolutionViewer')
-        mbs.SolutionViewer(sol)
+        mbs.SolutionViewer()
 
     SC.renderer.Stop() #safely close rendering window!
 

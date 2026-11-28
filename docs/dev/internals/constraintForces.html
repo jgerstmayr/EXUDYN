@@ -1,0 +1,358 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The reaction forces of the constraints inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The raytracer inside" href="raytracer.html" />
+    <link rel="prev" title="Rolling, drilling and bristle friction of the contact objects" href="contactFriction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The reaction forces of the constraints inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/constraintForces.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-reaction-forces-of-the-constraints-inside">
+<h1>The reaction forces of the constraints inside<a class="headerlink" href="#the-reaction-forces-of-the-constraints-inside" title="Link to this heading"></a></h1>
+<p>How the constraints and joints turn their Lagrange multipliers into the outputs <code class="docutils literal notranslate"><span class="pre">Force</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">Torque</span></code> and
+<code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code>, why the static and the dynamic solvers give the same values, the decisions behind the convention and the
+tests that check it (#3552-#3558, #3581-#3583). What a user gets, item by item, is the table in the general section of
+the constraints, <em>Reaction forces: the convention</em> (<a class="reference internal" href="../../generated/items/objectConstraintGeneral.html#sec-constraint-reactionforces"><span class="std std-ref">Reaction forces: the convention</span></a>), and the derivation for users
+is <em>The reaction forces of a constraint</em> in the solver page (<a class="reference internal" href="../../manual/solver.html#sec-constraintreactionforces"><span class="std std-ref">The reaction forces of a constraint</span></a>); neither is repeated
+here.</p>
+<section id="copy-or-compute">
+<span id="1-copy-or-compute"></span><h2>1. Copy or compute<a class="headerlink" href="#copy-or-compute" title="Link to this heading"></a></h2>
+<p>By the derivation in the solver page, the multipliers of equations that are a difference of positions, marker 1 minus
+marker 0, <em>are</em> the force on marker 0; such an output is a copy of the algebraic coordinates, at no cost and exact.
+Only where the equations are not such a difference does an item compute its output from the rows (section 3).</p>
+</section>
+<section id="the-static-solver">
+<span id="2-the-static-solver"></span><h2>2. The static solver<a class="headerlink" href="#the-static-solver" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CSolverStatic</span></code> (<code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverStatic.cpp</span></code>) writes its ODE2 rows as those of the time integration with zero
+accelerations, left-hand side minus right-hand side,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{r} = \mathbf{K}\mathbf{q} - \mathbf{f} + \mathbf{C}_\mathbf{q}^\mathrm{T}\boldsymbol{\lambda}, \qquad
+\mathbf{J} = \begin{bmatrix}\mathbf{K} &amp; \mathbf{C}_\mathbf{q}^\mathrm{T}\\ \mathbf{C}_\mathbf{q} &amp; \mathbf{0}\end{bmatrix}\end{split}\]</div>
+<p>(<code class="docutils literal notranslate"><span class="pre">ode2Residual</span> <span class="pre">*=</span> <span class="pre">-1</span></code>, <code class="docutils literal notranslate"><span class="pre">JacobianODE2RHS</span></code> with the factor <span class="math notranslate nohighlight">\(-1\)</span>, <code class="docutils literal notranslate"><span class="pre">JacobianAE</span></code> with <span class="math notranslate nohighlight">\(\mathbf{C}_\mathbf{q}^\mathrm{T}\)</span>
+as in the time integration; #3552, #3562). The multipliers have thus the meaning and the sign of those of the implicit
+integrators, and so have all outputs derived from them. The ODE1 rows get <span class="math notranslate nohighlight">\(-\mathbf{C}_\mathbf{y}^\mathrm{T}\boldsymbol{\lambda}\)</span>,
+as the ODE2 rows, unless <code class="docutils literal notranslate"><span class="pre">staticSolver.constrainODE1Coordinates</span></code> (#3143). The stabilizer term of the mass matrix
+enters with the same sign as the residual. The choice fixes the sign of <span class="math notranslate nohighlight">\(\boldsymbol{\lambda}\)</span> only; the solution
+<span class="math notranslate nohighlight">\(\mathbf{q}\)</span> does not depend on it.</p>
+<p>The explicit integrators (<code class="docutils literal notranslate"><span class="pre">CSolverExplicit.cpp</span></code>) set the algebraic coordinates to 0 and compute no multipliers. With
+<code class="docutils literal notranslate"><span class="pre">explicit.eliminateConstraints</span></code> they eliminate an <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinate</span></code> to the ground as a prescribed coordinate,
+whose <code class="docutils literal notranslate"><span class="pre">Force</span></code> stays 0; any other constraint is refused. The reaction could be recovered from the residual
+<span class="math notranslate nohighlight">\(\mathbf{M}\ddot{\mathbf{q}} - \mathbf{f}\)</span> of the eliminated row, but it is not, since the explicit integrators are used
+for models without constraints.</p>
+</section>
+<section id="per-class-of-items">
+<span id="3-per-class-of-items"></span><h2>3. Per class of items<a class="headerlink" href="#per-class-of-items" title="Link to this heading"></a></h2>
+<p><strong>Copies of the multipliers</strong> (<code class="docutils literal notranslate"><span class="pre">src/ImplObjects/</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>equations</p></th>
+<th class="head"><p>output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectConnectorCoordinate</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(g = k_{m1} q_{m1} - q_{m0} - l_\mathrm{off}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\lambda\)</span>; marker 1 gets <span class="math notranslate nohighlight">\(-k_{m1}\lambda\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectConnectorCoordinateVector</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{g} = \mathbf{X}_{m1}\mathbf{q}_{m1} - \mathbf{X}_{m0}\mathbf{q}_{m0} + \ldots\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\boldsymbol{\lambda}\)</span>; the quadratic terms add <span class="math notranslate nohighlight">\(\pm 2\,\mathrm{diag}(\mathbf{q})\mathbf{Y}^\mathrm{T}\boldsymbol{\lambda}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectConnectorDistance</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(g = \lvert\mathbf{p}_{m1} - \mathbf{p}_{m0}\rvert - d\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\lambda\)</span>: <span class="math notranslate nohighlight">\(\partial g/\partial\mathbf{p}_0 = -\mathbf{e}\)</span>, so <span class="math notranslate nohighlight">\(\lambda\mathbf{e}\)</span> on marker 0, the tension, independent of the order; the velocity level has the same rows</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectJointSpherical</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointRevolute2D</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{g} = \mathbf{p}_{m1} - \mathbf{p}_{m0}\)</span>, global</p></td>
+<td><p><span class="math notranslate nohighlight">\([\lambda_0, \lambda_1, \lambda_2]\)</span>, <span class="math notranslate nohighlight">\([\lambda_0, \lambda_1, 0]\)</span>; a free axis has <span class="math notranslate nohighlight">\(\lambda_i = 0\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectJointSliding</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointSliding2D</span></code> (<code class="docutils literal notranslate"><span class="pre">useClassicalFormulation</span></code>), <code class="docutils literal notranslate"><span class="pre">CObjectJointALEMoving2D</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{g} = \mathbf{r}(s) - \mathbf{p}_{m0}\)</span>, the beam or cable is marker 1</p></td>
+<td><p>the multipliers of the position rows, global</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CObjectJointUser</span></code></p></td>
+<td><p>the user’s <span class="math notranslate nohighlight">\(\mathbf{g}\)</span> and <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\boldsymbol{\lambda}\)</span>; the force on marker 0 only if the user writes marker 1 minus marker 0</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectJointSliding2D</span></code> with <code class="docutils literal notranslate"><span class="pre">useClassicalFormulation=False</span></code> has the equations <span class="math notranslate nohighlight">\(\lambda_0 = 0\)</span>,
+<span class="math notranslate nohighlight">\(\Delta\mathbf{p}^\mathrm{T}\mathbf{n} = 0\)</span> with the unnormalized normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> of the slope, and
+<span class="math notranslate nohighlight">\(\Delta\mathbf{p}^\mathrm{T}\mathbf{r}' = 0\)</span> for <span class="math notranslate nohighlight">\(s\)</span>; its <code class="docutils literal notranslate"><span class="pre">Force</span></code> is <span class="math notranslate nohighlight">\(\lambda_1\mathbf{n}\)</span>, the global force on marker
+0, as <span class="math notranslate nohighlight">\(-\partial g_1/\partial\mathbf{p}_0 = \mathbf{n}\)</span> (#3603). In both formulations the algebraic coordinate 2 is the
+increment of the sliding coordinate <span class="math notranslate nohighlight">\(s\)</span> in the step and no multiplier: the row of its equation in <span class="math notranslate nohighlight">\(\mathbf{C}_\mathbf{q}\)</span>
+is zero, so that <span class="math notranslate nohighlight">\(\mathbf{C}_\mathbf{q}^\mathrm{T}\)</span> times the algebraic coordinates has no term of <span class="math notranslate nohighlight">\(s\)</span>, which acted as a
+force proportional to the step size; the equation of <span class="math notranslate nohighlight">\(s\)</span> keeps only its derivative by <span class="math notranslate nohighlight">\(s\)</span> and the multipliers
+(<code class="docutils literal notranslate"><span class="pre">slidingJoint2DReactionTest.py</span></code>). The sliding joints of #3556 were checked by the code and by one run: a mass point of 2 on a clamped cable under gravity 10 gives the mean <code class="docutils literal notranslate"><span class="pre">Force</span></code> <span class="math notranslate nohighlight">\((0, 19.5, 0)\)</span> over 0.2 s, the
+cable vibrating.</p>
+<p><strong>The 3D joints with a joint frame</strong> - <code class="docutils literal notranslate"><span class="pre">CObjectJointGeneric</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointRevoluteZ</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectJointPrismaticX</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CObjectJointHelicalZ</span></code> - build their equations and rows in <code class="docutils literal notranslate"><span class="pre">src/System/JointRelativeFrame.h</span></code> (systemJacobians.md, and
+helicalJoint.md for the screw). <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>: with all three translations constrained the equations are
+<span class="math notranslate nohighlight">\(\mathbf{p}_{m1} - \mathbf{p}_{m0}\)</span> in global coordinates and the output is <span class="math notranslate nohighlight">\(\mathbf{A}_{J0}^\mathrm{T}\boldsymbol{\lambda}_{0..2}\)</span>;
+otherwise they are <span class="math notranslate nohighlight">\(\mathbf{a}_i^\mathrm{T}(\mathbf{p}_{m1} - \mathbf{p}_{m0})\)</span> with the axes of J0 and the output is
+<span class="math notranslate nohighlight">\(\boldsymbol{\lambda}_{0..2}\)</span> itself (PrismaticJointX, HelicalJointZ, a GenericJoint with a free translation). Either way
+the force on marker 0 in J0.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code> is computed by the formula of the solver page, in <code class="docutils literal notranslate"><span class="pre">JointTorqueOnMarker0</span></code> (#3581): the sum over all rows
+<span class="math notranslate nohighlight">\(\mathbf{D}_k\)</span> of the equations of their columns <span class="math notranslate nohighlight">\(\mathbf{D}_{k,\theta_0}\)</span> of the rotation increment of marker 0, times
+<span class="math notranslate nohighlight">\(-\lambda_k\)</span>, rotated into J0 - the rotational part of <span class="math notranslate nohighlight">\(-\mathbf{C}^\mathrm{T}\boldsymbol{\lambda}\)</span> on marker 0, about its
+point. The rows
+are recomputed at the output by the same function that the solver uses (<code class="docutils literal notranslate"><span class="pre">JointGenericEquations</span></code>,
+<code class="docutils literal notranslate"><span class="pre">JointFixedAxesEquations</span></code>, <code class="docutils literal notranslate"><span class="pre">HelicalJointEquations</span></code>), with the offset user function of GenericJoint. The rotation
+equations are scalar products of axes, <span class="math notranslate nohighlight">\(c_3 = \mathbf{z}_0^\mathrm{T}\mathbf{y}_1\)</span>, <span class="math notranslate nohighlight">\(c_4 = \mathbf{z}_0^\mathrm{T}\mathbf{x}_1\)</span>,
+<span class="math notranslate nohighlight">\(c_5 = \mathbf{x}_0^\mathrm{T}\mathbf{y}_1\)</span>, whose rows at aligned frames are <span class="math notranslate nohighlight">\(-\mathbf{x}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{y}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{z}\)</span>
+(for the revolute joints about z, <span class="math notranslate nohighlight">\(c_3\)</span> and <span class="math notranslate nohighlight">\(c_4\)</span> in the other order); their multipliers are therefore not the torque
+components, and at a deflected state the rows are no longer the axes. The sum is exact at any state, needs one code for
+three, two or one constrained rotations, and contains for HelicalJointZ the thread torque <span class="math notranslate nohighlight">\(-h\lambda_2\)</span> of the coupling
+row and the moments of the translation rows.</p>
+<p><strong>The items with own outputs</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CObjectJointPrismatic2D</span></code>: <span class="math notranslate nohighlight">\(g_0 = (\mathbf{p}_{m1} - \mathbf{p}_{m0})^\mathrm{T}\mathbf{n}_1\)</span>, <span class="math notranslate nohighlight">\(g_1 = \mathbf{t}_0^\mathrm{T}\mathbf{n}_1\)</span>.
+<code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> <span class="math notranslate nohighlight">\(= \mathbf{A}_{m0}^\mathrm{T}(\lambda_0\mathbf{n}_1)\)</span>; <code class="docutils literal notranslate"><span class="pre">Torque</span></code> <span class="math notranslate nohighlight">\(= -\lambda_1\,(\mathbf{t}_0\times\mathbf{n}_1)\)</span>,
+global, from <span class="math notranslate nohighlight">\(\delta(\mathbf{t}_0^\mathrm{T}\mathbf{n}_1) = (\mathbf{t}_0\times\mathbf{n}_1)^\mathrm{T}\delta\boldsymbol{\theta}_0 + \ldots\)</span> (#3583).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CObjectJointRollingDisc</span></code>: the equations are on the velocity level, <span class="math notranslate nohighlight">\(\mathbf{v}_{C,m1} - \mathbf{v}_{C,m0}\)</span> of the
+contact point, projected on (lateral, forward, normal) (<code class="docutils literal notranslate"><span class="pre">COBJECTJOINTROLLINGDISC_LOCALCONSTRAINTS</span></code>); <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>
+<span class="math notranslate nohighlight">\(= -\boldsymbol{\lambda}\)</span>, the force on marker 1, the disc. One run: a disc of mass 2 rolling under gravity 10, pulled
+forward with 3 N, gives <span class="math notranslate nohighlight">\((0, 1.0, 20)\)</span>, the normal force <span class="math notranslate nohighlight">\(+mg\)</span> on the disc and the friction.</p></li>
+</ul>
+</section>
+<section id="the-decisions">
+<span id="4-the-decisions"></span><h2>4. The decisions<a class="headerlink" href="#the-decisions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Marker 0</strong> for all outputs: it is what the multipliers are when the equations are written as marker 1 minus
+marker 0, so most items output a copy, without a sign. The force on marker 1, or the force holding a
+body hung on the ground, is a sensor with the factor <span class="math notranslate nohighlight">\(-1\)</span>; there is no output type per marker.</p></li>
+<li><p><strong>TorqueLocal computed from the rows</strong> and not documented as the multipliers: a copy of the multipliers is no
+quantity a user can interpret, and wrong beyond the sign at a deflected joint (compliant joints, drift). The
+conversion of recorded values is in the revisions page.</p></li>
+<li><p><strong>JointRollingDisc the exception</strong> (the force on the disc): the ground is always its marker 0 and the wheel load is
+the quantity read; <code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code>, a connector whose forces act on the disc, gives the same
+quantity, and the two items replace each other.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">alternativeConstraints</span></code> of GenericJoint refused</strong> by <code class="docutils literal notranslate"><span class="pre">CheckPreAssembleConsistency</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesObjects.cpp</span></code>, #3582): its equations, <span class="math notranslate nohighlight">\(\mathbf{y}_0^\mathrm{T}\mathbf{y}_1 - 1\)</span>
+and alike, are quadratic at aligned frames, their rows vanish there, the Jacobian is singular at the solution and the
+multipliers meaningless. No example or test uses it.</p></li>
+<li><p><strong>A <code class="docutils literal notranslate"><span class="pre">Torque</span></code> for PrismaticJoint2D</strong>, so that the 2D joints give all their reaction quantities, as RevoluteJoint2D.</p></li>
+<li><p><strong>No reaction in explicit runs</strong>: section 2.</p></li>
+</ul>
+</section>
+<section id="tests">
+<span id="5-tests"></span><h2>5. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test model</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">coordinateConstraintForceTest.py</span></code></p></td>
+<td><p>#3552, #3553: a NodePoint held at 0.1 against a spring of 100, the ground as marker 0: <code class="docutils literal notranslate"><span class="pre">Force</span></code> <span class="math notranslate nohighlight">\(-10\)</span>; <code class="docutils literal notranslate"><span class="pre">factor1</span></code> 2: <span class="math notranslate nohighlight">\(-5\)</span>; markers swapped: <span class="math notranslate nohighlight">\(+10\)</span>; a rotation coordinate; CoordinateVectorConstraint with <span class="math notranslate nohighlight">\(\mathbf{X}_{m1} = \mathrm{diag}(2,1)\)</span>: <span class="math notranslate nohighlight">\((-5, -20)\)</span>. Static, generalized-alpha index 3 and 2, TrapezoidalIndex2, Radau5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">jointForceBasicTest.py</span></code></p></td>
+<td><p>#3554: mass 2 under gravity 10 in <span class="math notranslate nohighlight">\(-y\)</span>: DistanceConstraint <span class="math notranslate nohighlight">\(\lambda = +20\)</span> in either order; SphericalJoint and RevoluteJoint2D <span class="math notranslate nohighlight">\((0, -20, 0)\)</span>, swapped <span class="math notranslate nohighlight">\((0, +20, 0)\)</span>, a rotated 2D body unchanged; the same solvers</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">jointForce3DTest.py</span></code></p></td>
+<td><p>#3555, #3581-#3583, #3588: a rigid body on the joint to the ground, J0 rotated by RotXYZ(0.3, -0.5, 0.7), loaded in J0 by <span class="math notranslate nohighlight">\(\mathbf{f} = (1, 2, 3)\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\tau} = (0.4, -0.5, 0.6)\)</span> in the constrained directions: ForceLocal <span class="math notranslate nohighlight">\(\mathbf{f}\)</span>, TorqueLocal <span class="math notranslate nohighlight">\(\boldsymbol{\tau}\)</span>, swapped <span class="math notranslate nohighlight">\(-\mathbf{f}\)</span>, <span class="math notranslate nohighlight">\(-\boldsymbol{\tau}\)</span>, static and generalized-alpha, rotated body; HelicalJointZ with <span class="math notranslate nohighlight">\(\tau_z = -h f_z\)</span>; the Torque of PrismaticJoint2D; alternativeConstraints refused; the spring-dampers against the constraints</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">helicalJointTest.py</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\lambda_2 = F - m h\ddot\varphi\)</span> of the screw</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="contactFriction.html" class="btn btn-neutral float-left" title="Rolling, drilling and bristle friction of the contact objects" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="raytracer.html" class="btn btn-neutral float-right" title="The raytracer inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

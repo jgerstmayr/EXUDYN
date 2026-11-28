@@ -24,6 +24,7 @@ import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 #import exudyn.rigidBodyUtilities as erb
 #from exudyn.rigidBodyUtilities import HT0, HT2rotationMatrix, HT2translation
@@ -155,7 +156,8 @@ mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
-simulationSettings.solution.file.write=(not testIsActive) #only the SolutionViewer reads it (#2492)
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.solution.file.writePeriod=0.004
 simulationSettings.timeIntegration.numberOfSteps = tEnd/stepSize
 simulationSettings.timeIntegration.endTime = tEnd
@@ -182,8 +184,18 @@ if not testIsActive:
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ode2 = mbs.systemData.GetODE2Coordinates()
 
-u = np.linalg.norm(ode2)
-exu.Print('solution of createKinematicTreeTest=',u) 
+u = cMath.norm(ode2)
+
+#show=False hides the tree (#3561); the link given with graphicsDataList, as in the example of TreeLink
+mbsHidden = exu.SystemContainer().AddSystem()
+linkHidden = TreeLink(linkInertia=link0Inertia, jointType=exu.JointType.RevoluteZ, parent=-1,
+                      graphicsDataList=[graphics.Brick(centerPoint=[0.125,0,0], size=[0.25,0.08,0.08], color=graphics.color.blue)])
+oHidden = mbsHidden.CreateKinematicTree(listOfTreeLinks=[linkHidden], show=False)
+if mbsHidden.GetObject(oHidden)['Vshow'] != False:
+    exu.Print('createKinematicTreeTest: FAILED: show=False is not passed to the visualization')
+    u += 1000
+
+exu.Print('solution of createKinematicTreeTest=',u)
 
 exu.sys['testResult'] = u
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

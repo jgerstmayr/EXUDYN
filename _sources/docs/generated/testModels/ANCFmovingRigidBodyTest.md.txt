@@ -185,6 +185,8 @@ mbs.Assemble()
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#
 
 simulationSettings = exu.SimulationSettings()
+simulationSettings.solution.file.write = False
+simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.staticSolver.numberOfLoadSteps  = 2
  
@@ -259,6 +261,7 @@ if solveDynamic:
 if not testIsActive: 
     #SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
+    mbs.SolutionViewer() #the dynamic solution, the last one stored
 
 #compute error for test suite:
 ncables = len(suspensionCableNodeList)

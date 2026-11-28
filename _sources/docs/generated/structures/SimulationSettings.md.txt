@@ -52,7 +52,7 @@ SolutionFileSettings has the following items:
 | `writeFooter` | bool | True | flag (true/false); if true, information at end of simulation is written: convergence, total solution time, statistics |
 | `writeHeader` | bool | True | flag (true/false); if true, file header is written (turn off, e.g. for multiple runs of time integration) |
 | `writeInitialValues` | bool | True | flag (true/false); if true, initial values are exported for the start time; applies to the solution file and the sensor files; this may not be wanted in the append file mode if the initial values are identical to the final values of a previous computation |
-| `writePeriod` | UReal | 0.01 | time span (period), determines how often the solution file is written during a simulation |
+| `writePeriod` | UReal | 0.01 | time span (period), determines how often the solution file is written during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step by the state interpolated between its start and its end: the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities, the velocities by its derivative, the others linear, the data coordinates of the end of the step; 0 writes every step |
 
 
 
@@ -74,7 +74,7 @@ SolutionSensorsSettings has the following items:
 | `append` | bool | False | flag (true/false); if true, sensor output is appended to existing file (otherwise created) or in case of internal storage, it is appended to existing currently stored data; this allows storing sensor values over different simulations |
 | `writeFooter` | bool | False | flag (true/false); if true, file footer is written for sensor output (turn off, e.g. for multiple runs of time integration) |
 | `writeHeader` | bool | True | flag (true/false); if true, file header is written for sensor output (turn off, e.g. for multiple runs of time integration) |
-| `writePeriod` | UReal | 0.01 | time span (period), determines how often the sensor output is written to file or internal storage during a simulation |
+| `writePeriod` | UReal | 0.01 | time span (period), determines how often the sensor output is written to file or internal storage during a simulation; the dynamic solvers write at the multiples of writePeriod and at the end, a time within a step from the state interpolated as for solution.file.writePeriod; 0 writes every step |
 
 
 
@@ -117,9 +117,11 @@ SolutionSettings has the following items:
 | `restart` | SolutionRestartSettings |  | the restart file |
 | `sensors` | SolutionSensorsSettings |  | storing and writing of the sensors |
 | `flushFilesImmediately` | bool | False | flush file buffers after every period written (solution file and sensor files); if set False, the output is written through a buffer, which is highly efficient, but during simulation, files may be always in an incomplete state; if set True, this may add a large amount of CPU time as the process waits until files are really written to hard disc (especially for simulation of small scale systems, writing 10.000s of time steps; at least 5us per step/file, depending on hardware) |
+| `internalSizeLimit` | UReal | 50. | the memory in MB that storeInternal may use; at the limit the rows stored are kept, further rows are not stored, and a warning is printed once; 0: no limit |
 | `precision` | UInt | 10 | precision for floating point numbers written to the solution and sensor files; the precision of the output to the console is consolePrecision |
 | `recordImagesInterval` | Real | -1. | record frames of the main view in the renderer (images) during solving: amount of time to wait until next image (frame) is recorded; set recordImages = -1. if no images shall be recorded; set, e.g., recordImages = 0.01 to record an image every 10 milliseconds (requires that the time steps / load steps are sufficiently small!); for file names, etc., see VisualizationSettings.exportImages; note that only the main view (0) can be saved in this way, while for multiple views, you have to aquire data via renderer.RedrawAndGetImage() |
 | `solverInformationFileName` | FileName | 'solution/solverInformation.txt' | filename and (relative) path of text file showing detailed information during solving; detail level according to yourSolver.verboseModeFile; if file.append is true, the information is appended in every solution step; directory will be created if it does not exist; character encoding of string is up to your filesystem, but for compatibility, it is recommended to use letters, numbers and '_' only |
+| `storeInternal` | bool | False | flag (true/false); if true, the coordinates are kept in memory at the output times of file.writePeriod, with the quantities of file.export, independently of file.write; mbs.GetSolutionData() returns them and the SolutionViewer shows them without a file; with file.append the rows of the previous runs are kept, else a solver clears them when it starts; a static solver stores its load steps |
 
 
 
@@ -151,10 +153,8 @@ NumericalDifferentiationSettings has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `addReferenceCoordinatesToEpsilon` | bool | False | True: for the size estimation of the differentiation parameter, the reference coordinate $q^{Ref}_i$ is added to {ref}`ODE2 <ODE2>` coordinates --> see; False: only the current coordinate is used for size estimation of the differentiation parameter |
-| `doSystemWideDifferentiation` | bool | False | True: system wide differentiation (e.g. all {ref}`ODE2 <ODE2>` equations w.r.t. all {ref}`ODE2 <ODE2>` coordinates); False: only local (object) differentiation |
-| `forAE` | bool | False | flag (true/false); false = perform direct computation of jacobian for algebraic equations (AE), true = use numerical differentiation; as there must always exist an analytical implemented jacobian for AE, 'true' should only be used for verification |
-| `forODE2` | bool | False | flag (true/false); false = perform direct computation (e.g., using autodiff) of jacobian for ODE2 equations, true = use numerical differentiation; numerical differentiation is less efficient and may lead to numerical problems, but may smoothen problems of analytical derivatives; sometimes the analytical derivative may neglect terms |
-| `forODE2Connectors` | bool | False | flag (true/false); false: if also forODE2==false, perform direct computation of jacobian for ODE2 terms for connectors; else: use numerical differentiation; NOTE: THIS FLAG IS FOR DEVELOPMENT AND WILL BE ERASED IN FUTURE |
+| `constraintReactionDerivative` | bool | False | True: the derivative of the reaction forces $\Cm_{\qv}\tp \tlambda$ of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint |
+| `doSystemWideDifferentiation` | bool | False | True: the whole Jacobian by numerical differentiation - the {ref}`ODE2 <ODE2>`, {ref}`ODE1 <ODE1>` and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates |
 | `jacobianConnectorDerivative` | bool | True | True: for analytic Jacobians of connectors, the Jacobian derivative is computed, causing additional CPU costs and not beeing available for all connectors or markers (thus switching to numerical differentiation); False: Jacobian derivative is neglected in analytic Jacobians (but included in numerical Jacobians), which often has only minor influence on convergence |
 | `minimumCoordinateSize` | UReal | 0.01 | minimum size of coordinates in relative differentiation parameter |
 | `relativeEpsilon` | UReal | 1e-7 | relative differentiation parameter epsilon; the numerical differentiation parameter $\varepsilon$ follows from the formula ($\varepsilon = \varepsilon_\mathrm{relative}*max(q_{min}, \vert q_i + [q^{Ref}_i]\vert )$, with $\varepsilon_\mathrm{relative}$=relativeEpsilon, $q_{min} = $minimumCoordinateSize, $q_i$ is the current coordinate which is differentiated, and $qRef_i$ is the reference coordinate of the current coordinate |
@@ -178,6 +178,7 @@ DiscontinuousSettings has the following items:
 | `ignoreMaxIterations` | bool | True | continue solver if maximum number of discontinuous (post Newton) iterations is reached (ignore tolerance) |
 | `iterationTolerance` | UReal | 1 | absolute tolerance for discontinuous (post Newton) iterations; the errors represent absolute residuals and can be quite high |
 | `maxIterations` | UInt | 5 | maximum number of discontinuous (post Newton) iterations |
+| `updateJacobianAfterSwitch` | bool | True | if True, the modified Newton method updates the Jacobian for the next discontinuous iteration when an object - a contact, friction, a switching connector - reports that its state switched; False keeps the Jacobian of the previous state, which may need more iterations |
 | `useRecommendedStepSize` | bool | True | some objects (contact-related) provide a recommendedStepSize; if True, this recommendation is used, but may lead to very small step sizes and solver could fail if restrictions are too hard; set to False to ignore this recommendation |
 
 
@@ -208,6 +209,8 @@ NewtonSettings has the following items:
 | `modifiedNewtonJacUpdatePerStep` | bool | False | True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==> switch to full Newton) |
 | `relativeTolerance` | UReal | 1e-8 | relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor) |
 | `residualMode` | UInt | 0 | 0 ... use residual for computation of error (standard); 1 ... use {ref}`ODE2 <ODE2>` and {ref}`ODE1 <ODE1>` newton increment for error (set relTol and absTol to same values!) ==> may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag |
+| `roundOffFactor` | UReal | 10. | a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the {ref}`ODE2 <ODE2>` and {ref}`ODE1 <ODE1>` coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver |
+| `stagnationContraction` | PReal | 0.5 | the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor |
 | `useModifiedNewton` | bool | False | True: compute Jacobian only at first call to solver; the Jacobian (and its factorizations) is not computed in each Newton iteration, even not in every (time integration) step; False: Jacobian (and factorization) is computed in every Newton iteration, which may be costly; the default is True for timeIntegration.newton and False for staticSolver.newton |
 | `weightTolerancePerCoordinate` | bool | False | flag (true/false); false = compute error as L2-Norm of residual; true = compute error as (L2-Norm of residual) / (sqrt(number of coordinates)), which can help to use common tolerance independent of system size |
 
@@ -227,11 +230,17 @@ GeneralizedAlphaSettings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `computeInitialAccelerations` | bool | True | True: compute initial accelerations from system EOM in acceleration form; NOTE that initial accelerations that are following from user functions in constraints are not considered for now! False: use zero accelerations |
+| `checkConstraintDrift` | bool | False | True: every constraintDriftCheckPeriod steps, the solver evaluates the position-level constraints - their drift, which grows with velocity-level (index 2) constraints, useIndex2Constraints and the solver TrapezoidalIndex2; a warning names the item once the drift exceeds 0.001 constraintDriftTolerance, the solver stops with an exception above constraintDriftTolerance, the largest drift is in the output of the solver; SolveDynamic switches it on for the solver TrapezoidalIndex2 (its argument index2CheckConstraints); see [](#sec-solver-constraintdrift) |
+| `checkInitialConstraints` | bool | True | True: at the start of the time integration, the constraints are evaluated with the initial positions and with the initial velocities; if the largest residual exceeds initialConstraintsTolerance, a warning names the item - inconsistent initial conditions give large constraint forces and oscillations in the first steps; the residuals are in the output of the solver; False: no check and no warning; see [](#sec-solver-initialconstraints) |
+| `computeInitialAccelerations` | bool | True | True: compute initial accelerations from system EOM in acceleration form, with the derivatives of the constraints by the time, e.g. of their user functions; False: use zero accelerations |
+| `constraintDriftCheckPeriod` | PInt | 20 | the number of steps between two checks of checkConstraintDrift |
+| `constraintDriftTolerance` | UReal | 1e-5 | the largest drift of the position-level constraints that checkConstraintDrift accepts, in the units of the constraint equations (m for a position, rad for an angle); a warning comes at 0.001 of it |
+| `initialConstraintsTolerance` | UReal | 1e-8 | the tolerance of checkInitialConstraints and projectInitialVelocities, relative to 1 plus the largest initial coordinate (positions) or initial velocity coordinate (velocities) |
 | `lieGroupAddTangentOperator` | bool | True | True: for Lie group nodes, in case that lieGroupSimplifiedKinematicRelations=True, the integrator adds the tangent operator for stiffness and constraint matrices, for improved Newton convergence; not available for sparse matrix mode (EigenSparse) |
 | `lieGroupSimplifiedKinematicRelations` | bool | False | True: for Lie group nodes, the integrator uses the original kinematic relations of the Bruls and Cardona 2010 paper; False (recommended): higher accuracy as proposed in paper by Holzinger, Arnold, Gerstmayr, sigma-modified Lie group generalized alpha methods for constrained multibody systems, 2025 (to be sumitted) |
 | `newmarkBeta` | UReal | 0.25 | value beta for Newmark method; default value beta = $\frac 1 4$ corresponds to (undamped) trapezoidal rule |
 | `newmarkGamma` | UReal | 0.5 | value gamma for Newmark method; default value gamma = $\frac 1 2$ corresponds to (undamped) trapezoidal rule |
+| `projectInitialVelocities` | bool | False | True: initial velocities that do not fulfill the constraints are projected onto them, $\dot \qv_0 \leftarrow \dot \qv_0 + \Delta \dot \qv$ with $\Mm \Delta \dot \qv + \Cm_q\tp \tmu = \Null$, $\Cm_q \Delta \dot \qv = -\gv_v$, the change of least kinetic energy that makes the velocity-level constraints $\gv_v$ zero; the initial positions are not changed |
 | `resetAccelerations` | bool | False | this flag only affects if computeInitialAccelerations=False: if resetAccelerations=True, accelerations are set zero in the solver function InitializeSolverInitialConditions; this may be unwanted in case of repeatedly called SolveSteps() and in cases where solutions shall be prolonged from previous computations |
 | `spectralRadius` | UReal | 0.9 | spectral radius for Generalized-alpha solver; set this value to 1 for no damping or to 0 < spectralRadius < 1 for damping of high-frequency dynamics; for position-level constraints (index 3), spectralRadius must be < 1 |
 | `storeInitialAlgebraicCoordinates` | bool | True | True: IF computeInitialAccelerations=True, store initial algebraic coordinates (usually the Lagrange multipliers) in the initial coordinates vector (and thus in the first line of the coordinates solution file); for further details on limitations, see computeInitialAccelerations |
@@ -256,7 +265,7 @@ ExplicitIntegrationSettings has the following items:
 |---|---|---|---|
 | `computeEndOfStepAccelerations` | bool | True | accelerations are computed at stages of the explicit integration scheme; if the user needs accelerations at the end of a step, this flag needs to be activated; if True, this causes a second call to the RHS of the equations, which may DOUBLE COMPUTATIONAL COSTS for one-step-methods; if False, the accelerations are re-used from the last stage, being slightly different |
 | `computeMassMatrixInversePerBody` | bool | False | If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) (#2400) |
-| `eliminateConstraints` | bool | True | True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models). False: incompatible constraints are ignored (BE CAREFUL)! |
+| `eliminateConstraints` | bool | True | True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step. False: incompatible constraints are ignored (BE CAREFUL)! |
 | `useLieGroupIntegration` | bool | True | True: use Lie group integration for rigid body nodes; must be turned on for Lie group nodes (without data coordinates) to work properly; does not work for nodes with data coordinates! |
 
 
@@ -322,6 +331,7 @@ TimeIntegrationSettings has the following items:
 | `automaticStepSize` | bool | True | True: for specific integrators with error control (e.g., DOPRI5), compute automatic step size based on error estimation; False: constant step size (step may be reduced if adaptiveStep=True); the maximum stepSize reads $h = h_{max} = \frac{t_{end} - t_{start}}{n_{steps}}$ |
 | `computeLoadsJacobian` | UInt | 0 | 0: jacobian of loads not considered (may lead to slow convergence or Newton failure); 1: in case of implicit integrators, compute (numerical) Jacobian of ODE2 and ODE1 coordinates for loads, causing additional computational costs; this is advantageous in cases where loads are related nonlinearly to coordinates; 2: also compute ODE2_t dependencies for jacobian; note that computeLoadsJacobian has no effect in case of doSystemWideDifferentiation, as this anyway includes all load dependencies |
 | `endTime` | UReal | 1 | $t_{end}$: end time of time integration |
+| `errorEstimate` | String | 'default' | the error estimate of the automatic step size of the implicit Runge-Kutta solvers (TrapezoidalGGL, LobattoIIIA4, LobattoIIIC4GGL, Radau3, Radau5): 'oneStep', against the trapezoidal rule of the first and the last stage, of order 3; 'twoSteps', the quadrature of the method against the polynomial through the stage velocities of the previous and this step, of the order of the method; 'default', twoSteps for the Runge-Kutta methods and oneStep for TrapezoidalGGL; the argument errorEstimate of the solvers of exudyn.symbolics.advancedSolvers |
 | `initialStepSize` | UReal | 0 | $h_{init}$: if automaticStepSize=True, initial step size; if initialStepSize==0, max. stepSize, which is (endTime-startTime)/numberOfSteps, is used as initial guess; a good choice of initialStepSize may help the solver to start up faster. |
 | `minimumStepSize` | PReal | 1e-8 | $h_{min}$: if automaticStepSize=True or adaptiveStep=True: lower limit of time step size, before integrator stops with adaptiveStep; lower limit of automaticStepSize control (continues but raises warning) |
 | `numberOfSteps` | PReal | 100 | $n_{steps}$: number of steps in time integration; (maximum) stepSize $h$ is computed from $h = \frac{t_{end} - t_{start}}{n_{steps}}$; for automatic stepsize control, this stepSize is the maximum steps size, $h_{max} = h$; numberOfSteps can also be a float type, but must be close to an integer (relative tolerance $100\cdot\varepsilon$) as it is silently rounded to int |
@@ -374,6 +384,26 @@ StaticSolverSettings has the following items:
 
 
 
+(sec-pardisosettings)=
+### PardisoSettings
+
+The settings of Intel MKL PARDISO, linearSolver.solverType = exu.LinearSolverType.PardisoMKL: its fallback to SparseLU and its parameters; whether PARDISO is available: exudyn.special.solver.PardisoInfo().
+
+Reached as `simulationSettings.linearSolver.pardisoSettings`.
+
+PardisoSettings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `fallback` | bool | True | if True, a failed factorization or residual check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error |
+| `maximumFallbacks` | UInt | 10 | the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; the solver statistics count them as pardisoMatrixFallbacks |
+| `parameters` | IndexMap | {} | for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost |
+
+
+
 (sec-linearsolversettings)=
 ### LinearSolverSettings
 
@@ -388,8 +418,14 @@ LinearSolverSettings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `pardiso` | PardisoSettings |  | the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL |
+| `dropThreshold` | UReal | 0 | [ONLY for the sparse solvers] relative threshold for the entries of the Newton Jacobian: an entry whose magnitude is at most dropThreshold times the smaller of the largest magnitudes in its row and in its column is left out before the factorization; such entries are round-off of rotations and of numerical derivatives and cost fill-in; the solution is not changed, as the residual is computed exactly, only the convergence of the Newton iteration can be; 0: only exact zeros are left out |
 | `ignoreSingularJacobian` | bool | False | [ONLY implemented for dense, Eigen matrix mode] False: standard way, fails if jacobian is singular; True: use Eigen's FullPivLU (thus only works with LinearSolverType.EigenDense) which handles over- and underdetermined systems; can often resolve redundant constraints, but MAY ALSO LEAD TO ERRONEOUS RESULTS! |
+| `numberOfThreads` | UInt | 0 | [ONLY used by PardisoMKL so far] the threads of the factorization and the solves of the linear solver; 0: parallel.numberOfThreads |
 | `pivotThreshold` | UReal | 0 | [ONLY available for EXUdense and EigenDense (FullPivot) solver] threshold for dense linear solver, can be used to detect close to singular solutions, setting this to, e.g., 1e-12; solver then reports on equations that are causing close to singularity |
+| `refinementSteps` | UInt | 3 | [ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none |
+| `residualCheckPeriod` | UInt | 1 | [ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization |
+| `residualTolerance` | UReal | 1e-6 | [ONLY used by PardisoMKL so far] the relative residual \|A x - b\| / \|b\| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks) |
 | `reuseAnalyzedPattern` | bool | False | [ONLY available for sparse matrices] True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; however, if the matrix patterns heavily change between computations, this may even slow down performance; this flag is set for SparseMatrices in InitializeSolverData(...) and should be handled with care! |
 | `showCausingItems` | bool | True | False: no output, if solver fails; True: if redundant equations appear, they are resolved such that according solution variables are set to zero; in case of redundant constraints, this may help, but it may lead to erroneous behaviour; for static problems, this may suppress static motion or resolve problems in case of instabilities, but should in general be considered with care! |
 | `solverType` | LinearSolverType | LinearSolverType::EXUdense | selection of numerical linear solver: exu.LinearSolverType.EXUdense (dense matrix inverse), exu.LinearSolverType.EigenSparse (sparse matrix LU-factorization), ... (enumeration type) |
@@ -412,7 +448,7 @@ LinearSolverSettingsDeprecated has the following items:
 (sec-parallel)=
 ### Parallel
 
-Settings for linear solver, both dense and sparse (Eigen).
+Settings for multithreaded computation: the number of threads, the limits from which the solver computes in parallel, and what the threads do during a factorization.
 
 Reached as `simulationSettings.parallel`.
 
@@ -426,11 +462,13 @@ Parallel has the following items:
 | `multithreadedLowerLimitJacobians` | PInt | 20 | compute jacobians (ODE2, AE, ...) multi-threaded; this is the limit number of according objects from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
 | `multithreadedLowerLimitLoads` | PInt | 20 | compute loads multi-threaded; this is the limit number of loads from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
 | `multithreadedLowerLimitMassMatrices` | PInt | 20 | compute bodies mass matrices multi-threaded; this is the limit number of bodies from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
-| `multithreadedLowerLimitResiduals` | PInt | 20 | compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
+| `multithreadedLowerLimitResiduals` | PInt | 10 | compute RHS vectors, AE, and reaction forces multi-threaded; this is the limit number of objects from which on parallelization is used; with fewer items in every list, the solver runs serially; 10 objects such as 5 rigid bodies with 5 connectors already pay on 4 threads; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
 | `numberOfThreads` | PInt | 1 | number of threads used for parallel computation (1 == scalar processing); do not use more threads than available threads (in most cases it is good to restrict to the number of cores); currently, only one solver can be started with multithreading; if you use several mbs in parallel (co-simulation), you should use serial computing |
+| `suspendWorkersDuringFactorization` | bool | False | if True, the worker threads of a multithreaded simulation (numberOfThreads > 1) sleep on a condition variable while a sparse matrix of at least suspendWorkersMinimumSize unknowns is factorized, instead of spinning; this frees the cores for the threads of MKL PARDISO and for other processes, and the first parallel task after the factorization pays the wake-up of the threads |
+| `suspendWorkersMinimumSize` | UInt | 1000 | the number of unknowns from which suspendWorkersDuringFactorization lets the workers sleep |
 | `taskSplitMinItems` | PInt | 50 | number of items from which on the tasks are split into subtasks (which slightly increases threading performance; this may be critical for smaller number of objects, should be roughly between 50 and 5000; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
 | `taskSplitTasksPerThread` | PInt | 16 | this is the number of subtasks that every thread receives; minimum is 1, the maximum should not be larger than 100; this factor is 1 as long as the taskSplitMinItems is not reached; flag is copied into MainSystem internal flag at InitializeSolverData(...) |
-| `useLoadBalancing` | bool | True | if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing; this flag is coupled to exudyn.special.solver.multiThreadingLoadBalancing (overwritten when solver starts with multithreading) |
+| `useLoadBalancing` | bool | True | if True, parallel computation uses load balancing, which may give better performance in case of non-equilibrated loads; (mobile) Intel CPUs may perform better without load balancing |
 
 
 
@@ -508,8 +546,14 @@ The following parameter changes have been made:
 - `simulationSettings.solutionSettings.writeInitialValues` → `simulationSettings.solution.file.writeInitialValues` (changed in version 1.12.256, expires: 2031)
 - `simulationSettings.solutionSettings.writeRestartFile` → `simulationSettings.solution.restart.write` (changed in version 1.12.256, expires: 2031)
 - `simulationSettings.solutionSettings.writeSolutionToFile` → `simulationSettings.solution.file.write` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors` → `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors` → `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors` (changed in version 1.12.256, expires: 2031)
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
 - `simulationSettings.timeIntegration.newton.newtonResidualMode` → `simulationSettings.timeIntegration.newton.residualMode` (changed in version 1.12.256, expires: 2031)
 - `simulationSettings.staticSolver.newton.newtonResidualMode` → `simulationSettings.staticSolver.newton.residualMode` (changed in version 1.12.256, expires: 2031)
 - `simulationSettings.timeIntegration.newton.useNewtonSolver` → `simulationSettings.timeIntegration.newton.active` (changed in version 1.12.256, expires: 2031)

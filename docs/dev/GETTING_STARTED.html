@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Getting started as a developer &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Getting started as a developer &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Building Exudyn from source" href="BUILD.html" />
+    <link rel="next" title="Working with git in this repository" href="GIT.html" />
     <link rel="prev" title="Exudyn developer documentation" href="README.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -59,15 +59,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -75,6 +77,7 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="README.html">Exudyn developer documentation</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Getting started as a developer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-you-need-installed">What you need installed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#get-the-code">Get the code</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#create-the-environment">Create the environment</a></li>
@@ -85,20 +88,17 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="BUILD.html">Building Exudyn from source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GIT.html">Working with git in this repository</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html">Exudyn C++ architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CODING_STYLE.html">Exudyn coding style and conventions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="WORKFLOW.html">Development workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="NEW_ITEM.html">How to set up a new item</a></li>
-<li class="toctree-l2"><a class="reference internal" href="GUI_MANUAL_CHECK.html">Manual GUI check before a release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DECISIONS.html">Decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/deprecations.html">Deprecations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#repository-layout">Repository layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#building-and-running">Building and running</a></li>
-<li class="toctree-l2"><a class="reference internal" href="README.html#how-to-notes">How-to notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="internals/README.html">Internals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="README.html#invariants">Invariants</a></li>
 </ul>
 </li>
@@ -107,6 +107,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -124,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -143,8 +144,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="getting-started-as-a-developer">
-<span id="sec-dev-gettingstarted"></span><h1>Getting started as a developer<a class="headerlink" href="#getting-started-as-a-developer" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-dev-gettingstarted">
+<span id="getting-started-as-a-developer"></span><h1>Getting started as a developer<a class="headerlink" href="#sec-dev-gettingstarted" title="Link to this heading"></a></h1>
 <p>From <strong>nothing</strong> to a built Exudyn and a passing test run, in order. It assumes no knowledge of the
 project and no Python packaging experience; it does assume you can use a terminal.</p>
 <p>If you only want to <em>use</em> Exudyn, you do not need any of this: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn</span></code>, see
@@ -179,12 +180,14 @@ project and no Python packaging experience; it does assume you can use a termina
 </tr>
 </tbody>
 </table>
+<div class="toctree-wrapper compound">
+</div>
 <section id="what-you-need-installed">
 <h2>What you need installed<a class="headerlink" href="#what-you-need-installed" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>git</strong>. On Windows, <a class="reference external" href="https://git-scm.com/download/win">Git for Windows</a> brings both the <code class="docutils literal notranslate"><span class="pre">git</span></code>
 command and the <em>Git Bash</em> shell.</p></li>
-<li><p><strong>A Python of a supported version</strong>, 3.10 – 3.14, 64 bit. Anaconda or Miniconda is what the
+<li><p><strong>A Python of a supported version</strong>, 3.10 – 3.15, 64 bit. Anaconda or Miniconda is what the
 project uses, because the per-version test matrix is conda environments; any other Python of the
 right version works for a single build.</p></li>
 <li><p><strong>A C++17 compiler</strong>: Visual Studio 2022 on Windows, GCC on Linux, the Xcode command line tools
@@ -216,9 +219,8 @@ password — that is a GitHub rule, not an Exudyn one.</p>
 <p>Co-developers at the institute clone the <strong>internal</strong> repository instead, which carries the working
 branch and the full history; ask the maintainer for the URL. The GitHub clone is the right one for
 everybody else. Which branch is which, and what may be pushed where, is in
-<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §4 — the short version is that <strong>nothing reaches GitHub before the
-1.13 release</strong>. Until then a GitHub clone is the 1.11 tree, which has neither this page nor the
-<code class="docutils literal notranslate"><span class="pre">tools/exudev</span></code> driver it uses.</p>
+<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §4 — the short version is that GitHub carries the releases (<code class="docutils literal notranslate"><span class="pre">master</span></code>)
+and the internal server the working branch <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>.</p>
 </div>
 <p>A directory named after the repository is fine anywhere; the project itself puts no constraint on
 the path, and no path is compiled in.</p>
@@ -236,7 +238,7 @@ pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"
 active: on Windows the <em>Anaconda Prompt</em> (or a shell after <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">init</span></code>), elsewhere any shell after
 <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">init</span></code>.</p>
 <p>That one environment covers the generators, the documentation build, the checking tools and the
-test suite. The per-version environments <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP314</span></code> exist only for the release test
+test suite. The per-version environments <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> exist only for the release test
 matrix and are not needed to start.</p>
 <p>The recipe in full — what each package is for, the package→feature map and the scipy pin — is in
 <a class="reference internal" href="../howTo/condaEnvironments.html"><span class="std std-doc">condaEnvironments.md</span></a>.</p>
@@ -357,7 +359,7 @@ next generator run and no longer.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="README.html" class="btn btn-neutral float-left" title="Exudyn developer documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="BUILD.html" class="btn btn-neutral float-right" title="Building Exudyn from source" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="GIT.html" class="btn btn-neutral float-right" title="Working with git in this repository" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

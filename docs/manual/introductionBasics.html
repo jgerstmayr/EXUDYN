@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exudyn basics &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Exudyn basics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -55,29 +55,33 @@
 <li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Exudyn basics</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#interaction-with-the-exudyn-module">Interaction with the Exudyn module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#simulation-settings">Simulation settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-interactionmodule">Interaction with the Exudyn module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-simulationsettings">Simulation settings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#generating-output-and-results">Generating output and results</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-systemquantities">Quantities of the whole system</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#continuing-a-simulation-from-its-restart-file">Continuing a simulation from its restart file</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#seeing-the-model">Seeing the model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#examples-test-models-and-test-suite">Examples, test models and test suite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-userfunctions">User functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-seeingthemodel">Seeing the model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-examplestestsuite">Examples, test models and test suite</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
 <li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
 </ul>
@@ -89,6 +93,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -106,7 +111,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.13.6</a>
+          <a href="../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -124,8 +129,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section class="tex2jax_ignore mathjax_ignore" id="exudyn-basics">
-<span id="sec-overview-basics"></span><h1>Exudyn basics<a class="headerlink" href="#exudyn-basics" title="Link to this heading"></a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-overview-basics">
+<span id="exudyn-basics"></span><h1>Exudyn basics<a class="headerlink" href="#sec-overview-basics" title="Link to this heading"></a></h1>
 <p>What every model needs: how the module is used, how the solver is told what to do, where the results
 go, and how to look at the model while it runs.</p>
 <ul class="simple">
@@ -137,8 +142,8 @@ go, and how to look at the model while it runs.</p>
 </ul>
 <p>Everything about the renderer and about drawing is in <a class="reference internal" href="GUI.html#sec-graphicsvisualization"><span class="std std-ref">Renderer, graphics and visualization</span></a>; what to do
 when a solver fails or a model is slow is in <a class="reference internal" href="performanceErrors.html#sec-performance-errors"><span class="std std-ref">Performance, errors and solver failures</span></a>.</p>
-<section id="interaction-with-the-exudyn-module">
-<span id="sec-overview-basics-interactionmodule"></span><h2>Interaction with the Exudyn module<a class="headerlink" href="#interaction-with-the-exudyn-module" title="Link to this heading"></a></h2>
+<section id="sec-overview-basics-interactionmodule">
+<span id="interaction-with-the-exudyn-module"></span><h2>Interaction with the Exudyn module<a class="headerlink" href="#sec-overview-basics-interactionmodule" title="Link to this heading"></a></h2>
 <p>It is important that the Exudyn module is basically a state machine, where you create items on the C++ side using the Python interface. This helps you to easily set up models using many other Python modules (numpy, sympy, matplotlib, …) while the computation will be performed in the end on the C++ side in a very efficient manner.</p>
 <p><strong>Where do objects live?</strong>
 Whenever a system container is created with <code class="docutils literal notranslate"><span class="pre">SC</span> <span class="pre">=</span> <span class="pre">exu.SystemContainer()</span></code>, the structure <code class="docutils literal notranslate"><span class="pre">SC</span></code> becomes a variable in the Python interpreter, but it is managed inside the C++ code and it can be modified via the Python interface.
@@ -147,8 +152,8 @@ Commands such as <code class="docutils literal notranslate"><span class="pre">mb
 The system will be prepared for simulation by <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code> and can be solved (e.g., using <code class="docutils literal notranslate"><span class="pre">mbs.SolveDynamic(...)</span></code>) and evaluated hereafter using the results files.
 Using <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code> will clear the system and allows to set up a new system. Items can be modified (<code class="docutils literal notranslate"><span class="pre">ModifyObject(...)</span></code>) after first initialization, even during simulation.</p>
 </section>
-<section id="simulation-settings">
-<span id="sec-overview-basics-simulationsettings"></span><h2>Simulation settings<a class="headerlink" href="#simulation-settings" title="Link to this heading"></a></h2>
+<section id="sec-overview-basics-simulationsettings">
+<span id="simulation-settings"></span><h2>Simulation settings<a class="headerlink" href="#sec-overview-basics-simulationsettings" title="Link to this heading"></a></h2>
 <p>The simulation settings consists of a couple of substructures, e.g., for <code class="docutils literal notranslate"><span class="pre">solution</span></code>, <code class="docutils literal notranslate"><span class="pre">staticSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">timeIntegration</span></code> as well as a couple of general options – for details see <a class="reference internal" href="../generated/structures/SimulationSettings.html#sec-solutionsettings"><span class="std std-ref">SolutionSettings</span></a> and <a class="reference internal" href="../generated/structures/SimulationSettings.html#sec-simulationsettingsmain"><span class="std std-ref">Simulation settings</span></a>.</p>
 <p>Simulation settings are needed for every solver. They contain solver-specific parameters (e.g., the way how load steps are applied), information on how solution files are written, and very specific control parameters, e.g., for the Newton solver.</p>
 <p>There are many of them, so the fastest way to answer <em>what is this setting called</em> is to look at the
@@ -209,6 +214,32 @@ position, forces or joint data. For viewing sensor results, use the <code class=
 <code class="docutils literal notranslate"><span class="pre">exudyn.plot</span></code> tool, see the rigid body and joints tutorial.
 Finally, the render window allows to show traces (trajectories) of position sensors, sensor vector quantities (e.g., velocity vectors),
 or triads given by rotation matrices. For further information, see the <code class="docutils literal notranslate"><span class="pre">sensors.traces</span></code> structure of <code class="docutils literal notranslate"><span class="pre">VisualizationSettings</span></code>, <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingstraces"><span class="std std-ref">VSettingsTraces</span></a>.</p>
+<section id="sec-systemquantities">
+<span id="quantities-of-the-whole-system"></span><h3>Quantities of the whole system<a class="headerlink" href="#sec-systemquantities" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.systemUtilities</span></code> (included in <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">exudyn.utilities</span> <span class="pre">import</span> <span class="pre">*</span></code>) computes quantities of the whole system from
+the contributions of its items, and records them with a sensor:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SystemEnergy(mbs)</span></code>: the components <code class="docutils literal notranslate"><span class="pre">kinetic</span></code>, <code class="docutils literal notranslate"><span class="pre">potential</span></code> (of the objects) and <code class="docutils literal notranslate"><span class="pre">loads</span></code> (the potential of the
+constant loads) and their sum <code class="docutils literal notranslate"><span class="pre">total</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SystemConstraintDrift(mbs)</span></code>: <code class="docutils literal notranslate"><span class="pre">positionDrift</span></code>, the largest residual of the position-level constraints, and
+<code class="docutils literal notranslate"><span class="pre">velocityResidual</span></code>, the largest residual at velocity level, see <a class="reference internal" href="solver.html#sec-solver-constraintdrift"><span class="std std-ref">Drift of the constraints</span></a>.</p></li>
+</ul>
+<p>Both are created after <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code> and collect the items that contribute once; <code class="docutils literal notranslate"><span class="pre">items</span> <span class="pre">=</span> <span class="pre">[...]</span></code> restricts them to
+chosen objects, nodes or loads. <code class="docutils literal notranslate"><span class="pre">Compute()</span></code> returns one value per component, in the order of <code class="docutils literal notranslate"><span class="pre">names</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeItems()</span></code>
+the contribution of each item, and <code class="docutils literal notranslate"><span class="pre">AddSensor()</span></code> adds a <code class="docutils literal notranslate"><span class="pre">SensorUserFunction</span></code> that records all or some components:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">energy</span> <span class="o">=</span> <span class="nc">SystemEnergy</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>
+<span class="p">[</span><span class="n">kinetic</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">loads</span><span class="p">,</span> <span class="n">total</span><span class="p">]</span> <span class="o">=</span> <span class="n">energy</span><span class="o">.</span><span class="nf">Compute</span><span class="p">()</span>
+<span class="n">sTotal</span> <span class="o">=</span> <span class="n">energy</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="n">components</span><span class="o">=</span><span class="p">[</span><span class="s1">'total'</span><span class="p">])</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>                  <span class="c1">#after adding the sensor</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">PlotSensor</span><span class="p">(</span><span class="n">sTotal</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>An item that has the quantity but cannot compute it with its parameters - a spring-damper whose force is a user
+function, a load with a user function - is left out and listed with the reason in <code class="docutils literal notranslate"><span class="pre">.unavailable</span></code>; with
+<code class="docutils literal notranslate"><span class="pre">skipUnavailable</span> <span class="pre">=</span> <span class="pre">False</span></code> it raises instead. <code class="docutils literal notranslate"><span class="pre">ComputeSystemGraph(mbs)</span></code> returns the graph of the items, a networkx
+graph, for an analysis of the structure of a model; <code class="docutils literal notranslate"><span class="pre">mbs.DrawSystemGraph()</span></code> draws it.</p>
+</section>
 <section id="continuing-a-simulation-from-its-restart-file">
 <h3>Continuing a simulation from its restart file<a class="headerlink" href="#continuing-a-simulation-from-its-restart-file" title="Link to this heading"></a></h3>
 <p>A long dynamic simulation can be stopped and continued, e.g. a job on a cluster with a time limit, or a run
@@ -232,8 +263,29 @@ file that does not fit it - other numbers of coordinates or items, another solve
 writes no restart file.</p>
 </section>
 </section>
-<section id="seeing-the-model">
-<span id="sec-overview-basics-seeingthemodel"></span><h2>Seeing the model<a class="headerlink" href="#seeing-the-model" title="Link to this heading"></a></h2>
+<section id="sec-userfunctions">
+<span id="user-functions"></span><h2>User functions<a class="headerlink" href="#sec-userfunctions" title="Link to this heading"></a></h2>
+<p>Many items take a <strong>user function</strong>, a Python function that Exudyn calls during the simulation - a force law, a
+load that depends on time, the mass matrix of a user item. The reference page of the item lists its arguments and its
+return value.
+Items whose behaviour is written in user functions - a body, a node, a connector - are the user items of
+<a class="reference internal" href="userItems.html#sec-useritems"><span class="std std-ref">User items</span></a>.</p>
+<ul class="simple">
+<li><p><strong>Arguments</strong>: a vector or matrix argument - the coordinates <code class="docutils literal notranslate"><span class="pre">q</span></code> and their velocities <code class="docutils literal notranslate"><span class="pre">q_t</span></code>, a position, a load
+vector, the stiffness of a spring-damper - is a <strong>read-only numpy array</strong> that views the memory of Exudyn, without
+copying it. Write the function in vectorized form, <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">q</span></code>, <code class="docutils literal notranslate"><span class="pre">k*(u</span> <span class="pre">-</span> <span class="pre">offset)</span> <span class="pre">+</span> <span class="pre">d*v</span></code>, <code class="docutils literal notranslate"><span class="pre">f*loadVector</span></code>: a single item,
+<code class="docutils literal notranslate"><span class="pre">u[0]</span></code>, is slower to compute with than an item of a list. The array is valid during the call: a function that keeps
+it for later must copy it, <code class="docutils literal notranslate"><span class="pre">q.copy()</span></code>; writing into it raises - return a new vector instead.</p></li>
+<li><p><strong>Results</strong>: a vector is returned as numpy array or as list; a numpy array is copied in one pass.</p></li>
+<li><p><strong>Symbolic user functions</strong>: <code class="docutils literal notranslate"><span class="pre">exudyn.advancedUtilities.CreateSymbolicUserFunction</span></code> records the same Python function
+as an expression, which C++ evaluates without calling Python - at about the cost of the built-in force laws, and in
+the threads of the parallel loops; how to write and check one is <a class="reference internal" href="symbolicUserFunctions.html#sec-symbolicuserfunctions"><span class="std std-ref">Symbolic user functions</span></a>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.userFunctionListArguments</span> <span class="pre">=</span> <span class="pre">True</span></code> gives the vector and matrix arguments as lists,
+for scripts that change them or add lists to them; it is deprecated and removed in 2031.</p>
+</section>
+<section id="sec-overview-basics-seeingthemodel">
+<span id="seeing-the-model"></span><h2>Seeing the model<a class="headerlink" href="#sec-overview-basics-seeingthemodel" title="Link to this heading"></a></h2>
 <p>A model is drawn by the renderer, which is started and stopped around the solver:</p>
 <!-- GENERATED by tools/generators/notebookEmitter.py from python/Notebooks/snippets/solving.ipynb - do not edit -->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>               <span class="c1">#open the window</span>
@@ -248,8 +300,8 @@ writes no restart file.</p>
 <p>The window, what it shows, how to save an image or an animation from it and how to
 draw geometry of your own are in <a class="reference internal" href="GUI.html#sec-graphicsvisualization"><span class="std std-ref">Renderer, graphics and visualization</span></a>.</p>
 </section>
-<section id="examples-test-models-and-test-suite">
-<span id="sec-overview-basics-examplestestsuite"></span><h2>Examples, test models and test suite<a class="headerlink" href="#examples-test-models-and-test-suite" title="Link to this heading"></a></h2>
+<section id="sec-overview-basics-examplestestsuite">
+<span id="examples-test-models-and-test-suite"></span><h2>Examples, test models and test suite<a class="headerlink" href="#sec-overview-basics-examplestestsuite" title="Link to this heading"></a></h2>
 <p>The main collection of examples and models is available under</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">python/Examples</span></code></p></li>

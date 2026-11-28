@@ -1,0 +1,466 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symbolic user functions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="User items" href="userItems.html" />
+    <link rel="prev" title="The symbolic system" href="../generated/notebooks/tutorialSymbolicSystem.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="symbolicSystem.html">Symbolic system</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Symbolic user functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-first-symbolic-user-function">A first symbolic user function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#writing-a-function-that-records">Writing a function that records</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vectors-matrices-and-the-user-items">Vectors, matrices and the user items</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tables-sampled-time-and-noise">Tables, sampled time and noise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-symbolicuserfunctions-reading-other-items">Reading other items</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-symbolicuserfunctions-material-laws">Material laws</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#speed-and-threads">Speed and threads</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-recording-as-code">A recording as code</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="userItems.html">User items</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolicSolvers.html">Symbolic solvers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="symbolic.html">Symbolic system and user functions</a></li>
+      <li class="breadcrumb-item active">Symbolic user functions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/symbolicUserFunctions.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-symbolicuserfunctions">
+<span id="symbolic-user-functions"></span><h1>Symbolic user functions<a class="headerlink" href="#sec-symbolicuserfunctions" title="Link to this heading"></a></h1>
+<p>A symbolic user function is a Python user function that Exudyn records once and then computes in C++, without
+calling Python - 5 to 44 times faster than the Python function, at about the cost of the built-in force laws, and in
+the threads of the parallel loops. This section shows how to write, check and use one. The module, its types, what is
+recorded and what to know are on the reference page <a class="reference internal" href="../generated/cInterface/Symbolic.html#sec-cinterface-symbolic"><span class="std std-ref">Symbolic</span></a>; the user functions in general are
+<a class="reference internal" href="introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<section id="a-first-symbolic-user-function">
+<h2>A first symbolic user function<a class="headerlink" href="#a-first-symbolic-user-function" title="Link to this heading"></a></h2>
+<p>A spring-damper with a progressive spring and a smooth friction-like damping, first as Python function:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.advancedUtilities</span><span class="w"> </span><span class="kn">import</span> <span class="nf">CreateSymbolicUserFunction</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="n">ground</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGround</span><span class="p">())</span>
+<span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="n">mass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">MassPoint</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">m0</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">ground</span><span class="p">))</span>
+<span class="n">m1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">mass</span><span class="p">))</span>
+
+<span class="c1">#np.tanh computes with numbers and records with symbolic values</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">SpringForce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">deltaL</span><span class="p">,</span> <span class="n">deltaL_t</span><span class="p">,</span> <span class="n">stiffness</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="n">force</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">stiffness</span><span class="o">*</span><span class="n">deltaL</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">10</span><span class="o">*</span><span class="n">deltaL</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">damping</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">tanh</span><span class="p">(</span><span class="n">deltaL_t</span><span class="o">/</span><span class="mf">0.01</span><span class="p">)</span>
+
+<span class="n">spring</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">SpringDamper</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">m0</span><span class="p">,</span> <span class="n">m1</span><span class="p">],</span> <span class="n">referenceLength</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stiffness</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                    <span class="n">springForceUserFunction</span><span class="o">=</span><span class="n">SpringForce</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Then recorded and given to the connector instead of the Python function:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">symbolicForce</span> <span class="o">=</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SpringForce</span><span class="p">,</span> <span class="s1">'springForceUserFunction'</span><span class="p">,</span> <span class="n">spring</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SetObjectParameter</span><span class="p">(</span><span class="n">spring</span><span class="p">,</span> <span class="s1">'springForceUserFunction'</span><span class="p">,</span> <span class="n">symbolicForce</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction</span></code> calls <code class="docutils literal notranslate"><span class="pre">SpringForce</span></code> once, with symbolic arguments named after its parameters, and keeps
+the expression it returns. Keep <code class="docutils literal notranslate"><span class="pre">symbolicForce</span></code> in a variable as long as the item uses it. The item gives the
+signature of the user function, and the size of the vector arguments that depend on it, such as the coordinates of a
+body.</p>
+<p><strong>Check it</strong> against the Python function, at arguments of the range the simulation reaches:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="p">(</span><span class="n">deltaL</span><span class="p">,</span> <span class="n">deltaL_t</span><span class="p">)</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">)]:</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">deltaL</span><span class="p">,</span> <span class="n">deltaL_t</span><span class="p">,</span> <span class="mf">100.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">symbolicForce</span><span class="o">.</span><span class="nf">Evaluate</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span> <span class="o">-</span> <span class="n">SpringForce</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">))</span>   <span class="c1">#0.0</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">print(symbolicForce)</span></code> shows the recorded expression, <code class="docutils literal notranslate"><span class="pre">symbolicForce.GetFlatProgram()</span></code> the operations in the order
+they are computed, one per line:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">#SpringForce: 9 operations</span>
+<span class="n">t2</span> <span class="o">=</span> <span class="p">(</span><span class="n">stiffness</span> <span class="o">*</span> <span class="n">deltaL</span><span class="p">)</span>
+<span class="n">t6</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">deltaL</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="o">...</span>
+<span class="n">t16</span> <span class="o">=</span> <span class="p">(</span><span class="n">t9</span> <span class="o">+</span> <span class="n">t15</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">t16</span>
+</pre></div>
+</div>
+</section>
+<section id="writing-a-function-that-records">
+<h2>Writing a function that records<a class="headerlink" href="#writing-a-function-that-records" title="Link to this heading"></a></h2>
+<p>The function runs once, at the recording, with symbolic values; what it computes from them is recorded, what it
+decides is decided then.</p>
+<ul class="simple">
+<li><p><strong>Operators and functions</strong>: the operators of Python and numpy’s functions (<code class="docutils literal notranslate"><span class="pre">np.sin</span></code>, <code class="docutils literal notranslate"><span class="pre">np.tanh</span></code>, <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">q</span></code>,
+<code class="docutils literal notranslate"><span class="pre">np.multiply</span></code>) record, as do the functions of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code> (<code class="docutils literal notranslate"><span class="pre">esym.sin</span></code>, …); <code class="docutils literal notranslate"><span class="pre">math.sin(x)</span></code> and <code class="docutils literal notranslate"><span class="pre">float(x)</span></code> of a
+symbolic value raise a TypeError, as they would record a constant. <code class="docutils literal notranslate"><span class="pre">*</span></code> of two symbolic vectors, or of a vector and a
+matrix, raises as well, because numpy multiplies the components there: write <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&#64;</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a.dot(b)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">np.multiply(a,</span> <span class="pre">b)</span></code> (<code class="docutils literal notranslate"><span class="pre">exudyn.special.deprecations.symbolicStarProduct</span> <span class="pre">=</span> <span class="pre">True</span></code> makes <code class="docutils literal notranslate"><span class="pre">*</span></code> the product of the
+components, deprecated).</p></li>
+<li><p><strong>Branches</strong>: <code class="docutils literal notranslate"><span class="pre">esym.IfThenElse(deltaL</span> <span class="pre">&gt;</span> <span class="pre">0,</span> <span class="pre">a,</span> <span class="pre">b)</span></code> decides at every call. A Python <code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">and</span></code>, <code class="docutils literal notranslate"><span class="pre">or</span></code> or <code class="docutils literal notranslate"><span class="pre">not</span></code> on a
+symbolic value raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> while recording, because it would take one branch for every call.
+<code class="docutils literal notranslate"><span class="pre">x.Evaluate()</span></code> gives the value at the recording, for a decision that is meant to be made once; an <code class="docutils literal notranslate"><span class="pre">if</span></code> on a Python
+value, such as a setting of the script, is decided at the recording as well. <code class="docutils literal notranslate"><span class="pre">IfThenElse(condition,</span> <span class="pre">a,</span> <span class="pre">b)</span></code> of
+<code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.utilities</span></code> decides by the type of the condition: <code class="docutils literal notranslate"><span class="pre">esym.IfThenElse</span></code> for a symbolic one, a Python
+<code class="docutils literal notranslate"><span class="pre">if</span></code> for a number, so that a function written once for numbers and recordings records only the branch of a condition
+known at the recording.</p></li>
+<li><p><strong>Loops</strong> are recorded as often as they run: a loop over the components of a vector is fine, a loop whose count
+depends on a symbolic value is not possible.</p></li>
+<li><p><strong>Constants and parameters</strong>: a Python variable is a constant of the recording. A value that changes during the
+simulation is a named variable of the model, <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">esym.Real('k',</span> <span class="pre">100.,</span> <span class="pre">scope=mbs)</span></code> before the recording and
+<code class="docutils literal notranslate"><span class="pre">k.SetValue(200.)</span></code> or <code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables.Set('k',</span> <span class="pre">200.)</span></code> later, read in the function as <code class="docutils literal notranslate"><span class="pre">k</span></code> or with
+<code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables.Get('k')</span></code>. A recording reads only its arguments and the named variables of
+<code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code>, the scope of the model; another named variable, one of <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code> among them, is
+refused at the recording, and so is a named variable created during it. A name is one variable in its scope:
+<code class="docutils literal notranslate"><span class="pre">esym.Real('k',</span> <span class="pre">300.,</span> <span class="pre">scope=mbs)</span></code> again gives the variable <code class="docutils literal notranslate"><span class="pre">k</span></code> with the value 300, so that a script runs a second
+time, and a name given again as a Vector, a Matrix or with another size replaces the variable; <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code> empties the scope, a new <code class="docutils literal notranslate"><span class="pre">mbs</span></code> has a new one, and <code class="docutils literal notranslate"><span class="pre">mbs.GetDictionary()</span></code> keeps it. Without
+<code class="docutils literal notranslate"><span class="pre">scope</span></code>, a named variable is one of <code class="docutils literal notranslate"><span class="pre">esym.variables</span></code>, the global scope, which <code class="docutils literal notranslate"><span class="pre">esym.Function</span></code> reads.</p></li>
+<li><p><strong>One function for both</strong>: the rotation matrices, G matrices and conversions of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code> take a
+last argument <code class="docutils literal notranslate"><span class="pre">functions</span></code>, so that with <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.symbolics.kinematics</span> <span class="pre">as</span> <span class="pre">su</span></code>,
+<code class="docutils literal notranslate"><span class="pre">su.RotXYZ2RotationMatrix(rot,</span> <span class="pre">functions=esym)</span></code> records and <code class="docutils literal notranslate"><span class="pre">functions=exudyn.cMath</span></code> computes numbers with the same
+bits as C++.</p></li>
+<li><p><strong>Frames and twists</strong>: <code class="docutils literal notranslate"><span class="pre">kinematics.HT(rotation,</span> <span class="pre">translation)</span></code> and <code class="docutils literal notranslate"><span class="pre">kinematics.Twist(velocity,</span> <span class="pre">angularVelocity)</span></code> hold
+symbolic parts with the methods and properties of <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> and <code class="docutils literal notranslate"><span class="pre">exudyn.Twist</span></code> - <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, <code class="docutils literal notranslate"><span class="pre">Inverse()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Relative(other)</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code>, <code class="docutils literal notranslate"><span class="pre">translation</span></code>, <code class="docutils literal notranslate"><span class="pre">velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code> -, mapped at once to matrix and vector
+expressions; an <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> is a constant in their products, on either side. <code class="docutils literal notranslate"><span class="pre">PointVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">LocalTwist</span></code> and
+<code class="docutils literal notranslate"><span class="pre">RelativeTwist</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code> take either and call <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code> for numbers, so that a
+function written with them computes with <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> and is recorded with the symbolic classes. A recording
+holds the matrix and vector operations of these methods, not products of frames, so that its derivative, <code class="docutils literal notranslate"><span class="pre">Optimize</span></code>
+and the export take it as any other recording. The rotation
+parameters and motion vectors - <code class="docutils literal notranslate"><span class="pre">GetRotationVector</span></code>, <code class="docutils literal notranslate"><span class="pre">GetRxyz</span></code>, <code class="docutils literal notranslate"><span class="pre">LogSE3</span></code>, <code class="docutils literal notranslate"><span class="pre">SetExpSE3</span></code>, <code class="docutils literal notranslate"><span class="pre">LogR3xSO3</span></code>, <code class="docutils literal notranslate"><span class="pre">SetExpR3xSO3</span></code> -
+are methods of <code class="docutils literal notranslate"><span class="pre">kinematics.HT</span></code> as well, with the limits of small angles of <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code>; a rotation vector needs an
+angle below pi, where it is not unique. <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> and <code class="docutils literal notranslate"><span class="pre">exudyn.Twist</span></code> of a symbolic part - e.g.
+<code class="docutils literal notranslate"><span class="pre">exu.HT(Rxyz=[0,</span> <span class="pre">0,</span> <span class="pre">angle],</span> <span class="pre">translation=p)</span></code> with a symbolic <code class="docutils literal notranslate"><span class="pre">angle</span></code> - give the symbolic classes, and
+<code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">*</span> <span class="pre">point</span></code> of an <code class="docutils literal notranslate"><span class="pre">exudyn.HT</span></code> and a symbolic point the transformed point, so that a recorded function writes its frames
+as a Python one.</p></li>
+</ul>
+</section>
+<section id="vectors-matrices-and-the-user-items">
+<h2>Vectors, matrices and the user items<a class="headerlink" href="#vectors-matrices-and-the-user-items" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A vector argument - the coordinates <code class="docutils literal notranslate"><span class="pre">q</span></code>, <code class="docutils literal notranslate"><span class="pre">q_t</span></code> of ObjectGenericODE2 or ObjectUserBody, a position - is an
+<code class="docutils literal notranslate"><span class="pre">esym.Vector</span></code> of the size of the item while recording; <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">&#64;</span> <span class="pre">q</span></code> with a numpy matrix <code class="docutils literal notranslate"><span class="pre">K</span></code> records <code class="docutils literal notranslate"><span class="pre">K</span></code> as a constant.</p></li>
+<li><p>A matrix result - a mass matrix, a Jacobian - is an <code class="docutils literal notranslate"><span class="pre">esym.Matrix</span></code>; one built from components with constant zeros
+is evaluated as a sparse matrix.</p></li>
+<li><p><strong>The user items</strong> (ObjectUserBody, NodeUser, MarkerBodyUser, ObjectJointUser) are written with symbolic user
+functions as with Python ones. One recording serves every item of a kind: the <code class="docutils literal notranslate"><span class="pre">parameters</span></code> of each item are an
+argument of the recording, named by a <code class="docutils literal notranslate"><span class="pre">ParameterLayout</span></code>, so a user beam records its functions once for all its
+elements, see <a class="reference internal" href="userItems.html#sec-useritems"><span class="std std-ref">User items</span></a>.</p></li>
+</ul>
+</section>
+<section id="tables-sampled-time-and-noise">
+<h2>Tables, sampled time and noise<a class="headerlink" href="#tables-sampled-time-and-noise" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">esym.LookupTable(values,</span> <span class="pre">step,</span> <span class="pre">start=0.,</span> <span class="pre">outside='zero')</span></code> holds values at the equal steps <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">+</span> <span class="pre">i*step</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">table(x)</span></code> is their linear interpolation at <code class="docutils literal notranslate"><span class="pre">x</span></code> - a time, a coordinate or a parameter -, an <code class="docutils literal notranslate"><span class="pre">esym.Real</span></code> while recording
+and a number for a number. Outside the table it is zero, the end values with <code class="docutils literal notranslate"><span class="pre">outside='hold'</span></code>, or the table
+repeated after <code class="docutils literal notranslate"><span class="pre">len(values)*step</span></code> with <code class="docutils literal notranslate"><span class="pre">outside='periodic'</span></code>. The data is stored once, however often the table is called;
+the derivative is the slope of the interval, which the Jacobian of an item uses. A spring by its measured
+characteristic curve:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">curve</span> <span class="o">=</span> <span class="n">esym</span><span class="o">.</span><span class="n">LookupTable</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="nf">step</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">start</span><span class="o">=-</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">outside</span><span class="o">=</span><span class="s1">'hold'</span><span class="p">)</span> <span class="c1">#forces at the deflections -0.2, -0.19, ...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">UFforce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">q_t</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="o">-</span><span class="n">curve</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">-</span> <span class="n">d</span><span class="o">*</span><span class="n">q_t</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.utilities</span></code> has functions of the time for such user functions: <code class="docutils literal notranslate"><span class="pre">SampleTime(t,</span> <span class="pre">period)</span></code>, the last
+sampling instant at or before <code class="docutils literal notranslate"><span class="pre">t</span></code>, so that <code class="docutils literal notranslate"><span class="pre">f(SampleTime(t,</span> <span class="pre">period))</span></code> is a function held between the samples, and
+<code class="docutils literal notranslate"><span class="pre">Noise(t,</span> <span class="pre">step,</span> <span class="pre">length,</span> <span class="pre">seed=0,</span> <span class="pre">amplitude=1.)</span></code>, a random signal: the table of <code class="docutils literal notranslate"><span class="pre">length/step</span></code> random values of
+<code class="docutils literal notranslate"><span class="pre">numpy.random.default_rng(seed)</span></code>, the same in every run, step size and Newton iteration. A state held between the
+samples - a value read at the instants - is a data coordinate of ObjectGenericDAE or ObjectConnectorUser, set by
+their post-Newton function. <code class="docutils literal notranslate"><span class="pre">SparseMatrix(rows,</span> <span class="pre">columns,</span> <span class="pre">triplets)</span></code> of the same module is a matrix of few
+nonzero entries: <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">v</span></code> records only the products of its entries, with the results of the dense product.</p>
+</section>
+<section id="sec-symbolicuserfunctions-reading-other-items">
+<span id="reading-other-items"></span><h2>Reading other items<a class="headerlink" href="#sec-symbolicuserfunctions-reading-other-items" title="Link to this heading"></a></h2>
+<p>Inside a recorded function, <code class="docutils literal notranslate"><span class="pre">mbs.GetNodeOutput</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutput</span></code> (of connectors and the other objects that have
+outputs), <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputBody</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerOutput</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.GetSensorValues</span></code> are symbolic expressions: C++
+reads the item at every call, from the state the solver is computing, without Python. A load that follows a node
+of another body:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">LoadFollowing</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">loadVector</span><span class="p">):</span>
+    <span class="n">p0</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodeMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)</span>
+    <span class="n">p1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodeBody</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">20.</span><span class="o">*</span><span class="p">(</span><span class="n">p1</span> <span class="o">-</span> <span class="n">p0</span><span class="p">)</span> <span class="o">+</span> <span class="n">loadVector</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="n">function</span> <span class="o">=</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">LoadFollowing</span><span class="p">,</span> <span class="s1">'loadVectorUserFunction'</span><span class="p">,</span> <span class="n">load</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SetLoadParameter</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="s1">'loadVectorUserFunction'</span><span class="p">,</span> <span class="n">function</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A scalar output is an <code class="docutils literal notranslate"><span class="pre">esym.Real</span></code>, the others an <code class="docutils literal notranslate"><span class="pre">esym.Vector</span></code>, a rotation matrix one of 9 components; an output of
+two dimensions, such as <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code>, is refused. The output is read once while recording, for its
+size: before <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code> only in the reference configuration, so velocities and forces need the system
+assembled before the recording.</p></li>
+<li><p>Every other attribute of <code class="docutils literal notranslate"><span class="pre">mbs</span></code> raises an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> while recording - its value would be a constant of the
+recording. <code class="docutils literal notranslate"><span class="pre">mbs.variables</span></code> are Python values, constants of the recording; a value that changes is a variable of
+<code class="docutils literal notranslate"><span class="pre">mbs.symbolicVariables</span></code>.</p></li>
+<li><p>A function that reads items is evaluated in the main thread, also with several threads. The Jacobian of an item does
+not see what it reads from other items: a coupling through such a read lags in Newton, which is fine for loads,
+controllers and outputs, and not for stiff coupling, which belongs in a connector. An item cannot read its own output
+in its user function.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UserFunction.Evaluate(mbs,</span> <span class="pre">...)</span></code> reads the outputs from the <code class="docutils literal notranslate"><span class="pre">mbs</span></code> it gets; outside a call, an expression has the
+value of the recording.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetTime(configurationType)</span></code> is read at every call as well, e.g. the step of a rate law,
+<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">-</span> <span class="pre">mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)</span></code>: the step size in the implicit solvers (the load step
+in statics), 0 at the initial accelerations, the offset of the stage in the explicit ones. Unlike the outputs of items,
+it does not keep the function from the threads; the other members of <code class="docutils literal notranslate"><span class="pre">mbs.systemData</span></code> raise while recording.</p>
+<p>In the <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code> of MaterialSolidUser, <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputBody(itemNumber,</span> <span class="pre">variableType,</span> <span class="pre">X)</span></code> with the
+arguments <code class="docutils literal notranslate"><span class="pre">itemNumber</span></code> and <code class="docutils literal notranslate"><span class="pre">X</span></code> of the law reads the integration point that the element evaluates: <code class="docutils literal notranslate"><span class="pre">Temperature</span></code> (of
+the nodal temperatures, the reference temperature without them), <code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Displacement</span></code> and <code class="docutils literal notranslate"><span class="pre">Velocity</span></code> (0 in the
+stress outputs, which are evaluated at the strain rate 0), in the current configuration. The element gives these
+values, in the threads too; the other outputs are computed from the law and are refused.</p>
+</section>
+<section id="sec-symbolicuserfunctions-material-laws">
+<span id="material-laws"></span><h2>Material laws<a class="headerlink" href="#sec-symbolicuserfunctions-material-laws" title="Link to this heading"></a></h2>
+<p>A solid law of <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> is written as the <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code> of
+<code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>: at each integration point it gets the Green-Lagrange strain <code class="docutils literal notranslate"><span class="pre">E</span></code> and its rate <code class="docutils literal notranslate"><span class="pre">E_t</span></code> (Voigt, xx,
+yy, zz, yz, xz, xy, engineering shear) and returns the second Piola-Kirchhoff stress, its derivatives by <code class="docutils literal notranslate"><span class="pre">E</span></code> and <code class="docutils literal notranslate"><span class="pre">E_t</span></code>
+being those of the recording. One recording serves every material with this function; the constants of a law are its
+<code class="docutils literal notranslate"><span class="pre">userParameters</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">UFkelvinVoigt</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">E_t</span><span class="p">,</span> <span class="n">h0</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">parameters</span><span class="p">):</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">parameters</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">parameters</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">Hooke</span><span class="p">(</span><span class="n">e</span><span class="p">):</span> <span class="c1">#S = lambda tr(e) I + 2 mu e, engineering shear</span>
+        <span class="n">trace</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">lam</span><span class="o">*</span><span class="n">trace</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">mu</span><span class="o">*</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">mu</span><span class="o">*</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)]</span>
+    <span class="n">S</span><span class="p">,</span> <span class="n">S_t</span> <span class="o">=</span> <span class="n">Hooke</span><span class="p">(</span><span class="n">E</span><span class="p">),</span> <span class="n">Hooke</span><span class="p">(</span><span class="n">E_t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">beta</span><span class="o">*</span><span class="n">S_t</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)]</span> <span class="c1">#St. Venant-Kirchhoff with Kelvin-Voigt damping</span>
+
+<span class="n">law</span> <span class="o">=</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">UFkelvinVoigt</span><span class="p">,</span> <span class="s1">'stressUserFunction'</span><span class="p">,</span> <span class="n">itemTypeName</span><span class="o">=</span><span class="s1">'MaterialSolidUser'</span><span class="p">)</span>
+<span class="nc">material</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="n">MaterialSolidUser</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">stressUserFunction</span><span class="o">=</span><span class="n">law</span><span class="p">,</span> <span class="n">userParameters</span><span class="o">=</span><span class="p">[</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p>What a law needs beyond the strain, and the test model that shows it:</p>
+<ul class="simple">
+<li><p>hyperelasticity, Neo-Hooke and Mooney-Rivlin: the invariants of <span class="math notranslate nohighlight">\(\mathbf{C} = \mathbf{I} + 2\mathbf{E}\)</span> with
+<code class="docutils literal notranslate"><span class="pre">esym.log</span></code> and <code class="docutils literal notranslate"><span class="pre">esym.pow</span></code> - <code class="docutils literal notranslate"><span class="pre">materialSolidUserTest.py</span></code>;</p></li>
+<li><p>the temperature, a graded or a local property: <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputBody(itemNumber,</span> <span class="pre">exu.OutputVariableType.Temperature,</span> <span class="pre">X)</span></code>, or a function of <code class="docutils literal notranslate"><span class="pre">X</span></code> - <code class="docutils literal notranslate"><span class="pre">materialSolidUserTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidPiezoPatchTest.py</span></code>;</p></li>
+<li><p>a history - plastic or viscous strains, a damage: <code class="docutils literal notranslate"><span class="pre">numberOfHistoryVariables</span></code> <span class="math notranslate nohighlight">\(n_h\)</span>, the function returns
+<span class="math notranslate nohighlight">\([\Sm, \hv_1]\)</span> with <span class="math notranslate nohighlight">\(\hv_1\)</span> computed from <code class="docutils literal notranslate"><span class="pre">h0</span></code>, the history of the start of the step -
+<code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code>;</p></li>
+<li><p>the step size of a rate law: <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">-</span> <span class="pre">mbs.systemData.GetTime(exu.ConfigurationType.StartOfStep)</span></code> -
+<code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code>;</p></li>
+<li><p>a switch - stick and slip, a crack open or closed: the <code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> sets it in the history after a
+converged Newton solve, the stress function reads it from <code class="docutils literal notranslate"><span class="pre">h</span></code> - <code class="docutils literal notranslate"><span class="pre">materialSolidUserPostNewtonTest.py</span></code>;</p></li>
+<li><p>an output of the point, e.g. a charge density: an entry of the history, the output <code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code> -
+<code class="docutils literal notranslate"><span class="pre">solidPiezoPatchTest.py</span></code>.</p></li>
+<li><p>J2 plasticity with linear hardening is the radial return of the trial stress from the plastic strain of <code class="docutils literal notranslate"><span class="pre">h0</span></code>, the
+yield condition by <code class="docutils literal notranslate"><span class="pre">esym.IfThenElse</span></code>; it gives the results of <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code> to round-off, as a Maxwell branch by
+a backward Euler step those of <code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>. The same law with the decision moved into the
+<code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> - stick (elastic) or slip (return mapping) as a switch in the history - is a Prandtl element
+in 3D, with the same results.</p></li>
+<li><p>A linear piezoelectric layer in the stress-charge form, <span class="math notranslate nohighlight">\(\Sm = \mathbb{C} \Em - \mathbf{e}^T \mathcal{E}\)</span>,
+<span class="math notranslate nohighlight">\(D = \mathbf{e} \Em + \epsilon \mathcal{E}\)</span>, with the field <span class="math notranslate nohighlight">\(\mathcal{E}\)</span> of a prescribed voltage across the layer:
+the actuator is the eigenstress <span class="math notranslate nohighlight">\(-\mathbf{e}^T \mathcal{E}\)</span>, the charge density <span class="math notranslate nohighlight">\(D\)</span> an entry of the history; the
+voltage is a function of <code class="docutils literal notranslate"><span class="pre">t</span></code>, or a variable that a preStepUserFunction sets.</p></li>
+<li><p>Not covered: laws of the principal stretches (eigenvalues are not recorded), local iterations to a tolerance
+(nonlinear hardening), nonlocal laws, and a voltage or temperature as an unknown of the system.</p></li>
+</ul>
+</section>
+<section id="speed-and-threads">
+<h2>Speed and threads<a class="headerlink" href="#speed-and-threads" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction(...,</span> <span class="pre">optimize=True)</span></code>, the default, applies <code class="docutils literal notranslate"><span class="pre">esym.Optimize</span></code>: an expression written twice
+becomes one, <code class="docutils literal notranslate"><span class="pre">1*x</span></code> and <code class="docutils literal notranslate"><span class="pre">x+0</span></code> go, with the same results bit for bit; a rigid-body force written for clarity takes half
+the time. <code class="docutils literal notranslate"><span class="pre">optimize=dict(level=2)</span></code> also removes <code class="docutils literal notranslate"><span class="pre">0*x</span></code>, <code class="docutils literal notranslate"><span class="pre">x-x</span></code> and combines numbers, which may lose a <code class="docutils literal notranslate"><span class="pre">nan</span></code> and change
+the last bit; <code class="docutils literal notranslate"><span class="pre">optimize=False</span></code> keeps the recording as it is.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span> <span class="pre">=</span> <span class="pre">4</span></code>, the items whose user functions are all symbolic are computed
+in the threads, with the same results as with one thread: a chain of 4000 spring-dampers with one symbolic
+springForceUserFunction takes 0.77 s instead of 1.30 s, 200 user rigid bodies 0.31 s instead of 0.77 s. One Python
+user function puts its item, and the items that read it, into the main thread.</p></li>
+<li><p>A user function does not change coordinates of the system while it is computed. ObjectKinematicTree computes the
+frames of its links once per state for all its markers, before the parallel loops; with several threads, a change of
+its coordinates during these raises an error, and such a model is solved with <code class="docutils literal notranslate"><span class="pre">parallel.numberOfThreads</span> <span class="pre">=</span> <span class="pre">1</span></code> (#3229).</p></li>
+</ul>
+</section>
+<section id="a-recording-as-code">
+<h2>A recording as code<a class="headerlink" href="#a-recording-as-code" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">symbolicForce.GetFlatProgram(format='numpy')</span></code> writes the recording as a Python function with the arguments of the
+user function, which runs without Exudyn:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">SpringForce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">deltaL</span><span class="p">,</span> <span class="n">deltaL_t</span><span class="p">,</span> <span class="n">stiffness</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="n">force</span><span class="p">):</span>
+    <span class="n">t2</span> <span class="o">=</span> <span class="p">(</span><span class="n">stiffness</span> <span class="o">*</span> <span class="n">deltaL</span><span class="p">)</span>
+    <span class="n">t6</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span><span class="n">deltaL</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+    <span class="o">...</span>
+    <span class="k">return</span> <span class="n">t16</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">symbolicForce.GetStatistics(detailed=True)</span></code> counts what the recording holds: its distinct nodes, operations and
+leaves, the shared nodes, the depth, <code class="docutils literal notranslate"><span class="pre">treeSize</span></code> - the nodes counted once per path, which <code class="docutils literal notranslate"><span class="pre">str()</span></code> writes -, the
+operations of the flat program, and per operation (<code class="docutils literal notranslate"><span class="pre">'*'</span></code>, <code class="docutils literal notranslate"><span class="pre">'tanh'</span></code>, <code class="docutils literal notranslate"><span class="pre">'number'</span></code>, …); <code class="docutils literal notranslate"><span class="pre">esym.GetStatistics(expressions)</span></code>
+does the same for expressions.</p>
+<p><strong>A recording without item</strong>: <code class="docutils literal notranslate"><span class="pre">esym.Function(result,</span> <span class="pre">inputs,</span> <span class="pre">name)</span></code> records an expression in declared inputs - a list
+of named variables, or an <code class="docutils literal notranslate"><span class="pre">esym.VariableSet</span></code>, which is the scope of their names and holds named Reals, Vectors and
+Matrices in the order they were added. The result is an <code class="docutils literal notranslate"><span class="pre">esym.UserFunction</span></code> whose <code class="docutils literal notranslate"><span class="pre">Evaluate</span></code>, <code class="docutils literal notranslate"><span class="pre">EvaluateJacobian</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GetFlatProgram</span></code> and <code class="docutils literal notranslate"><span class="pre">GetStatistics</span></code> take the inputs in their order, without <code class="docutils literal notranslate"><span class="pre">mbs</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">scope</span> <span class="o">=</span> <span class="n">esym</span><span class="o">.</span><span class="n">VariableSet</span><span class="p">()</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">scope</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="s1">'q'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">])</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">scope</span><span class="o">.</span><span class="nf">Add</span><span class="p">(</span><span class="s1">'t'</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+<span class="n">F</span> <span class="o">=</span> <span class="n">esym</span><span class="o">.</span><span class="nf">Function</span><span class="p">(</span><span class="n">esym</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">*</span><span class="n">q</span><span class="p">,</span> <span class="n">scope</span><span class="p">,</span> <span class="s1">'F'</span><span class="p">)</span>
+<span class="n">F</span><span class="o">.</span><span class="nf">Evaluate</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>             <span class="c1">#[0.479..., 0.479...]</span>
+<span class="n">F</span><span class="o">.</span><span class="nf">EvaluateJacobian</span><span class="p">(</span><span class="s1">'q'</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span> <span class="c1">#sin(0.5) times the unit matrix</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">format='symbolic'</span></code> writes it with <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code>, so that it is recorded again, and <code class="docutils literal notranslate"><span class="pre">format='sympy'</span></code> builds sympy
+expressions, from which sympy writes C, C++, Fortran, Matlab or LaTeX and computes derivatives; <code class="docutils literal notranslate"><span class="pre">flatten=False</span></code>
+writes the result as one expression. Every format computes what Exudyn computes: <code class="docutils literal notranslate"><span class="pre">mod</span></code> is the C <code class="docutils literal notranslate"><span class="pre">fmod</span></code>, <code class="docutils literal notranslate"><span class="pre">round</span></code> rounds
+halves away from zero, a comparison is the number 0 or 1. <code class="docutils literal notranslate"><span class="pre">exudyn.symbolic.GetFlatProgram(expressions,</span> <span class="pre">...)</span></code> does the same for expressions of named variables, see <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.codeExport</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">format='C++'</span></code> writes the <strong>scalar form</strong>: the vector and matrix operations become operations on numbers, each computed
+once, and the result is a C++ function template on the number type and a function of <code class="docutils literal notranslate"><span class="pre">double</span></code> with C linkage, which
+needs only the standard library - for a controller, or to be compiled and called by <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>. The arguments are
+numbers, vectors as arrays and matrices as arrays of their rows; the results are arrays after them. In
+<code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.codeExport</span></code>, <code class="docutils literal notranslate"><span class="pre">WriteScalarProgram(data,</span> <span class="pre">'C++'</span> <span class="pre">|</span> <span class="pre">'Python',</span> <span class="pre">sparse=True)</span></code> writes a matrix as the values
+of its nonzero entries and returns their pattern; its Python form, also <code class="docutils literal notranslate"><span class="pre">Write(data,</span> <span class="pre">'numpy',</span> <span class="pre">scalar=True)</span></code>, is plain
+statements on numbers, which Numba compiles together with its helper functions -
+<code class="docutils literal notranslate"><span class="pre">codeExport.ToFunction(data,</span> <span class="pre">'numpy',</span> <span class="pre">scalar=True,</span> <span class="pre">jit=numba.njit)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.symbolics.codeExport</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">codeExport</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">esym</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="s1">'q'</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span>
+<span class="n">M</span> <span class="o">=</span> <span class="n">esym</span><span class="o">.</span><span class="n">Matrix</span><span class="p">([[</span><span class="n">esym</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">esym</span><span class="o">.</span><span class="nf">GetFlatProgram</span><span class="p">([</span><span class="n">M</span> <span class="o">@</span> <span class="n">q</span><span class="p">,</span> <span class="n">M</span><span class="p">],</span> <span class="n">arguments</span><span class="o">=</span><span class="p">[</span><span class="n">q</span><span class="p">],</span> <span class="n">resultNames</span><span class="o">=</span><span class="p">[</span><span class="s1">'f'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s1">'C++'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Model'</span><span class="p">))</span>
+<span class="n">program</span> <span class="o">=</span> <span class="n">codeExport</span><span class="o">.</span><span class="nf">WriteScalarProgram</span><span class="p">(</span><span class="n">esym</span><span class="o">.</span><span class="nf">GetFlatProgramData</span><span class="p">([</span><span class="n">M</span> <span class="o">@</span> <span class="n">q</span><span class="p">,</span> <span class="n">M</span><span class="p">],</span> <span class="n">arguments</span><span class="o">=</span><span class="p">[</span><span class="n">q</span><span class="p">],</span> <span class="n">resultNames</span><span class="o">=</span><span class="p">[</span><span class="s1">'f'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">]),</span>
+                                        <span class="s1">'Python'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Model'</span><span class="p">,</span> <span class="n">sparse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">program</span><span class="p">[</span><span class="s1">'patterns'</span><span class="p">][</span><span class="s1">'M'</span><span class="p">]</span>               <span class="c1">#[(0, 0), (1, 1)]: the zeros of M are left out</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../generated/notebooks/tutorialSymbolicSystem.html" class="btn btn-neutral float-left" title="The symbolic system" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="userItems.html" class="btn btn-neutral float-right" title="User items" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

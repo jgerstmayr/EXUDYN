@@ -1,0 +1,841 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObjectGenericDAE &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Object (FiniteElement)" href="objectFiniteElementIndex.html" />
+    <link rel="prev" title="ObjectGenericODE1" href="ObjectGenericODE1.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="itemsIndex.html">Items reference manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nodeIndex.html">Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="objectObjectGeneral.html">General info for all objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE1.html">ObjectGenericODE1</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectGenericDAE</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
+          <li class="breadcrumb-item"><a href="objectObjectIndex.html">Object (Object)</a></li>
+      <li class="breadcrumb-item active">ObjectGenericDAE</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/items/ObjectGenericDAE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectgenericdae">
+<span id="objectgenericdae"></span><h1>ObjectGenericDAE<a class="headerlink" href="#sec-item-objectgenericdae" title="Link to this heading"></a></h1>
+<p>A system of <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a>, <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> and algebraic equations on the coordinates of its nodes: <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> nodes, NodeGenericODE1 and NodeGenericAE, whose coordinates are the Lagrange multipliers <span class="math notranslate nohighlight">\(\tlambda\)</span> of its algebraic equations. The linear terms are given by matrices, the nonlinear ones by user functions. NOTE that every matrix or vector must have the dimensions of the coordinates it multiplies, or be empty, using [] in Python.</p>
+<section id="interface">
+<h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Nodes: see the detailed description</p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The parameters of the item; in a dictionary, its type is ‘GenericDAE’:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>String</p></td>
+<td><p></p></td>
+<td><p>‘’</p></td>
+<td><p>objects’s unique name</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>nodeNumbersODE2</strong></p></td>
+<td><p>ArrayNodeIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the nodes of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates <span class="math notranslate nohighlight">\(\qv\)</span>, any nodes with <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>nodeNumbersODE1</strong></p></td>
+<td><p>ArrayNodeIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the NodeGenericODE1 of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates <span class="math notranslate nohighlight">\(\yv\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>nodeNumbersAE</strong></p></td>
+<td><p>ArrayNodeIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the NodeGenericAE of the algebraic coordinates <span class="math notranslate nohighlight">\(\tlambda\)</span>; their number of coordinates is the number of algebraic equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>nodeNumbersData</strong></p></td>
+<td><p>ArrayNodeIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the NodeGenericData of the data coordinates <span class="math notranslate nohighlight">\(\xv\)</span>, which the user functions get and the postNewtonStepUserFunction updates</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>massMatrix</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Mm \in \Rcal^{n_2 \times n_2}\)</span>) the mass matrix; empty: zero, for an object that constrains the coordinates of other items</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>dampingMatrix</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Dm \in \Rcal^{n_2 \times n_2}\)</span>) the damping matrix</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>stiffnessMatrix</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Km \in \Rcal^{n_2 \times n_2}\)</span>) the stiffness matrix</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>forceVector</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\fv_0 \in \Rcal^{n_2}\)</span>) the constant generalized forces</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>couplingMatrixODE1</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Em \in \Rcal^{n_2 \times n_1}\)</span>) the term of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates in the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>systemMatrix</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Am \in \Rcal^{n_1 \times n_1}\)</span>) the system matrix of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>rhsVector</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\gv_0 \in \Rcal^{n_1}\)</span>) the constant right-hand side of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>couplingMatrixODE2</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Bm \in \Rcal^{n_1 \times n_2}\)</span>) the term of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates in the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>couplingMatrixODE2_t</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Bm_t \in \Rcal^{n_1 \times n_2}\)</span>) the term of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities in the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>constraintMatrixODE2</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Cm_{\qv} \in \Rcal^{n_a \times n_2}\)</span>) the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates in the algebraic equations</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>constraintMatrixODE1</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Cm_{\yv} \in \Rcal^{n_a \times n_1}\)</span>) the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates in the algebraic equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>constraintVector</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\cv_0 \in \Rcal^{n_a}\)</span>) the constant term of the algebraic equations</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>parameters</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\pv_{par} \in \Rcal^{n_p}\)</span>) the parameters of the object, passed to every user function; see exudyn.advancedUtilities.ParameterLayout; empty by default</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>forceUserFunction</strong></p></td>
+<td><p>ObjectGenericDAEForceUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\fv_u \in \Rcal^{n_2}\)</span>) A Python user function which computes the nonlinear generalized forces of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>rhsUserFunction</strong></p></td>
+<td><p>ObjectGenericDAERhsUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\gv_u \in \Rcal^{n_1}\)</span>) A Python user function which computes the nonlinear term of the right-hand side of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>massMatrixUserFunction</strong></p></td>
+<td><p>ObjectGenericDAEMassMatrixUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Mm \in \Rcal^{n_2 \times n_2}\)</span>) A Python user function which computes the mass matrix instead of the constant massMatrix</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>constraintUserFunction</strong></p></td>
+<td><p>ObjectGenericDAEConstraintUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\cv_u \in \Rcal^{n_a}\)</span>) A Python user function which computes the nonlinear term of the algebraic equations</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>jacobianUserFunction</strong></p></td>
+<td><p>ObjectGenericDAEJacobianUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Jm_u \in \Rcal^{n \times n}\)</span>) A Python user function which computes the local Jacobian of the terms of all user functions, see the Jacobians below</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>postNewtonStepUserFunction</strong></p></td>
+<td><p>ObjectGenericDAEPostNewtonStepUserFunction</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\xv^{k}\)</span>) A Python user function which returns the error of the switch, a recommended step size and the new data coordinates after each Newton iteration; needs nodeNumbersData</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>tempCoordinates</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\qv_{temp}\)</span>) the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates, kept between the calls</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>tempCoordinates_t</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\dot\qv_{temp}\)</span>) the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities, kept between the calls</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>tempCoordinatesODE1</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\yv_{temp}\)</span>) the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates, kept between the calls</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>tempCoordinatesAE</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\tlambda_{temp}\)</span>) the algebraic coordinates, kept between the calls</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>tempCoordinatesData</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\xv_{temp}\)</span>) the data coordinates, kept between the calls</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<td><p>VObjectGenericDAE</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>parameters for visualization of item</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-parameters">
+<h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
+<p>The parameters of <code class="docutils literal notranslate"><span class="pre">VObjectGenericDAE</span></code>, given as <code class="docutils literal notranslate"><span class="pre">visualization</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>show</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="drawing">
+<h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
+<p>The item draws nothing.</p>
+</section>
+<section id="output-variables">
+<h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
+<p>Available as <code class="docutils literal notranslate"><span class="pre">OutputVariableType</span></code> in sensors, <code class="docutils literal notranslate"><span class="pre">Get...Output()</span></code> and other functions:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>output variable</p></th>
+<th class="head"><p>symbol</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Coordinates</p></td>
+<td><p></p></td>
+<td><p>the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates <span class="math notranslate nohighlight">\(\qv\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Coordinates_t</p></td>
+<td><p></p></td>
+<td><p>the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities <span class="math notranslate nohighlight">\(\dot\qv\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="description-objectgenericdae">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectgenericdae" title="Link to this heading"></a></h2>
+<section id="coordinates">
+<h3>Coordinates<a class="headerlink" href="#coordinates" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates <span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> are those of the nodes <code class="docutils literal notranslate"><span class="pre">nodeNumbersODE2</span></code>, the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates <span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> those of the nodes <code class="docutils literal notranslate"><span class="pre">nodeNumbersODE1</span></code>, and the algebraic coordinates <span class="math notranslate nohighlight">\(\tlambda \in \Rcal^{n_a}\)</span> - the Lagrange multipliers - those of the NodeGenericAE <code class="docutils literal notranslate"><span class="pre">nodeNumbersAE</span></code>, each in the order of the nodes; <span class="math notranslate nohighlight">\(\qv\)</span> and <span class="math notranslate nohighlight">\(\yv\)</span> are without the reference values. The number of algebraic equations is <span class="math notranslate nohighlight">\(n_a\)</span>.</p>
+</section>
+<section id="equations">
+<h3>Equations<a class="headerlink" href="#equations" title="Link to this heading"></a></h3>
+<div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ode2">
+<span class="eqno">(66)<a class="headerlink" href="#equation-eq-objectgenericdae-ode2" title="Link to this equation"></a></span>\[\Mm \ddot\qv + \Dm\dot\qv + \Km\qv + \Em\yv + \Cm^{*}_{\qv}\tp\tlambda = \fv_0 + \fv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
+<div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ode1">
+<span class="eqno">(67)<a class="headerlink" href="#equation-eq-objectgenericdae-ode1" title="Link to this equation"></a></span>\[\dot\yv + \Cm^{*}_{\yv}\tp\tlambda = \Am\yv + \Bm\qv + \Bm_t\dot\qv + \gv_0 + \gv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
+<div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ae">
+<span class="eqno">(68)<a class="headerlink" href="#equation-eq-objectgenericdae-ae" title="Link to this equation"></a></span>\[\Cm_{\qv}\qv + \Cm_{\yv}\yv - \cv_0 + \cv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \tlambda, \pv_{par}) = \Null\]</div>
+<p>With a massMatrixUserFunction, <span class="math notranslate nohighlight">\(\Mm\)</span> is the matrix it returns. With index 2 constraints of the solver, the algebraic
+equations are <span class="math notranslate nohighlight">\(\Cm_{\qv}\dot\qv + \Cm_{\yv}\dot\yv + \cv_u = \Null\)</span>, <span class="math notranslate nohighlight">\(\cv_u\)</span> of the constraintUserFunction with
+<code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code>.
+<span class="math notranslate nohighlight">\(\Cm^{*}_{\qv} = \Cm_{\qv} + \partial\cv_u/\partial\qv\)</span> and <span class="math notranslate nohighlight">\(\Cm^{*}_{\yv} = \Cm_{\yv} + \partial\cv_u/\partial\yv\)</span> are
+the Jacobians of the algebraic equations, equal to <span class="math notranslate nohighlight">\(\Cm_{\qv}\)</span> and <span class="math notranslate nohighlight">\(\Cm_{\yv}\)</span> without a constraintUserFunction; the
+solver adds the terms <span class="math notranslate nohighlight">\(\Cm^{*}_{\qv}\tp\tlambda\)</span> and <span class="math notranslate nohighlight">\(\Cm^{*}_{\yv}\tp\tlambda\)</span> from them, as for every constraint.
+CoordinateLoads are added on the right-hand side of the respective coordinate.</p>
+</section>
+<section id="data-coordinates-and-the-post-newton-step">
+<h3>Data coordinates and the post-Newton step<a class="headerlink" href="#data-coordinates-and-the-post-newton-step" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">nodeNumbersData</span></code>, NodeGenericData, every user function gets the data coordinates <span class="math notranslate nohighlight">\(\xv\)</span>, which are constant
+during the Newton iterations of a step. After each iteration, the solver calls the
+<code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">x0,</span> <span class="pre">parameters)</span></code>, <span class="math notranslate nohighlight">\(\xv^0\)</span> the data coordinates at
+the start of the step; it returns <span class="math notranslate nohighlight">\([\varepsilon_{PN},\, \Delta t_{recom},\, \xv^{k}]\)</span>, the new data coordinates are
+stored and the step is iterated again while the error is above <code class="docutils literal notranslate"><span class="pre">discontinuous.iterationTolerance</span></code>, as for the
+contacts. A held control value - computed at the sampling instants, constant in between - returns the
+error 0, so that it acts from the next step.</p>
+</section>
+<section id="jacobians">
+<h3>Jacobians<a class="headerlink" href="#jacobians" title="Link to this heading"></a></h3>
+<p>Without user functions, every Jacobian is given by the object from its matrices. The jacobianUserFunction gives the
+derivatives of the terms of all user functions, ordered as the coordinates <span class="math notranslate nohighlight">\(\qv\)</span>, <span class="math notranslate nohighlight">\(\yv\)</span>, <span class="math notranslate nohighlight">\(\tlambda\)</span>,</p>
+<div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-jac">
+<span class="eqno">(69)<a class="headerlink" href="#equation-eq-objectgenericdae-jac" title="Link to this equation"></a></span>\[\Jm_u = \mr{-\frac{\partial\fv_u}{\partial\qv'}}{-f_{ODE1}\frac{\partial\fv_u}{\partial\yv}}{\Null}
+{\frac{\partial\gv_u}{\partial\qv'}}{f_{ODE1}\frac{\partial\gv_u}{\partial\yv}}{\Null}
+{\frac{\partial\cv_u}{\partial\qv'}}{f_{ODE1}\frac{\partial\cv_u}{\partial\yv}}{\frac{\partial\cv_u}{\partial\tlambda}} , \quad
+\frac{\partial}{\partial\qv'} = f_{ODE2}\frac{\partial}{\partial\qv} + f_{ODE2_t}\frac{\partial}{\partial\dot\qv} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(-\fv_u\)</span> as the term of the left-hand side of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations,
+<span class="math notranslate nohighlight">\(\gv_u\)</span> of the right-hand side of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations; the object calls it with the factors of each block it
+needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
+forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
+jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
+derivative of <span class="math notranslate nohighlight">\(\Mm\)</span> is not part of the Jacobian, as for the other bodies.</p>
+</section>
+<section id="solvers">
+<h3>Solvers<a class="headerlink" href="#solvers" title="Link to this heading"></a></h3>
+<p>The implicit dynamic solvers and the static solver take all equations of the object, the explicit solvers the
+object without algebraic coordinates. A constraintUserFunction that depends on <span class="math notranslate nohighlight">\(\dot\qv\)</span> at position level does not
+converge with the generalized-alpha solver; a compliance, <span class="math notranslate nohighlight">\(\cv_u = -\varepsilon\tlambda\)</span> with a small
+<span class="math notranslate nohighlight">\(\varepsilon &gt; 0\)</span>, does. SymbolicSystem of exudyn.symbolics takes the object with its matrices and symbolic user
+functions, but not a massMatrixUserFunction on an object with <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates (#3190, #3191).</p>
+</section>
+<section id="marker-interfaces">
+<h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
+<p>The object is no body for markers: markers act on its nodes, e.g. <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerNodePosition</span></code> or
+<code class="docutils literal notranslate"><span class="pre">MarkerNodeODE1Coordinate</span></code>, for loads, connectors or constraints on its coordinates.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">x,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the generalized forces <span class="math notranslate nohighlight">\(\fv_u\)</span> on the right-hand side of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations from the coordinates of the object.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv \in \Rcal^{n_d}\)</span> the data coordinates of the object, constant during the Newton iterations of a step; empty without nodeNumbersData</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\fv_u \in \Rcal^{n_2}\)</span>, as list or numpy array</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">rhsUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">x,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the term <span class="math notranslate nohighlight">\(\gv_u\)</span> of the right-hand side of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations from the coordinates of the object.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv \in \Rcal^{n_d}\)</span> the data coordinates of the object, constant during the Newton iterations of a step; empty without nodeNumbersData</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\gv_u \in \Rcal^{n_1}\)</span>, as list or numpy array</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">massMatrixUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">x,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the mass matrix <span class="math notranslate nohighlight">\(\Mm\)</span> of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations instead of the constant massMatrix.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv \in \Rcal^{n_d}\)</span> the data coordinates of the object, constant during the Newton iterations of a step; empty without nodeNumbersData</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>MatrixContainer</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Mm \in \Rcal^{n_2 \times n_2}\)</span>, as numpy array, list of lists or exu.MatrixContainer</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">constraintUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">velocityLevel,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the term <span class="math notranslate nohighlight">\(\cv_u\)</span> added to the algebraic equations.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">z</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tlambda \in \Rcal^{n_a}\)</span> the algebraic coordinates of the object, the Lagrange multipliers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv \in \Rcal^{n_d}\)</span> the data coordinates of the object, constant during the Newton iterations of a step; empty without nodeNumbersData</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code></p></td>
+<td><p>Bool</p></td>
+<td><p>True if the solver asks for the algebraic equations at velocity level, the time derivative of <span class="math notranslate nohighlight">\(\cv_u\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\cv_u \in \Rcal^{n_a}\)</span>, as list or numpy array</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">factorODE2,</span> <span class="pre">factorODE2_t,</span> <span class="pre">factorODE1,</span> <span class="pre">parameters)</span></code>
+A user function, which computes the local Jacobian <span class="math notranslate nohighlight">\(\Jm_u\)</span> of the terms of the user functions, see <a class="reference internal" href="#equation-eq-objectgenericdae-jac">(69)</a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">z</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tlambda \in \Rcal^{n_a}\)</span> the algebraic coordinates of the object, the Lagrange multipliers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv \in \Rcal^{n_d}\)</span> the data coordinates of the object, constant during the Newton iterations of a step; empty without nodeNumbersData</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">factorODE2</span></code></p></td>
+<td><p>Real</p></td>
+<td><p><span class="math notranslate nohighlight">\(f_{ODE2}\)</span>, the factor of the derivatives by <span class="math notranslate nohighlight">\(\qv\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">factorODE2_t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p><span class="math notranslate nohighlight">\(f_{ODE2_t}\)</span>, the factor of the derivatives by <span class="math notranslate nohighlight">\(\dot \qv\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">factorODE1</span></code></p></td>
+<td><p>Real</p></td>
+<td><p><span class="math notranslate nohighlight">\(f_{ODE1}\)</span>, the factor of the derivatives by <span class="math notranslate nohighlight">\(\yv\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>MatrixContainer</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Jm_u \in \Rcal^{n \times n}\)</span>, <span class="math notranslate nohighlight">\(n = n_2 + n_1 + n_a\)</span>, as numpy array or list of lists</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+<p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">x0,</span> <span class="pre">parameters)</span></code>
+A user function, which updates the data coordinates of the object after each Newton iteration of a step and measures the error of the switch, for discrete controllers, hysteresis and other switching states; also as symbolic user function.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>arguments / return</p></th>
+<th class="head"><p>type or size</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code></p></td>
+<td><p>MainSystem</p></td>
+<td><p>provides MainSystem mbs to which the object belongs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>current time in mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">itemNumber</span></code></p></td>
+<td><p>Index</p></td>
+<td><p>integer number <span class="math notranslate nohighlight">\(i_N\)</span> of the object in mbs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">q_t</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\dot \qv \in \Rcal^{n_2}\)</span> the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> velocities of the object</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\yv \in \Rcal^{n_1}\)</span> the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates of the object, without reference values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">z</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tlambda \in \Rcal^{n_a}\)</span> the algebraic coordinates of the object, the Lagrange multipliers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv^{k-1} \in \Rcal^{n_d}\)</span> the data coordinates of the previous iteration of the step</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x0</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\xv^{0} \in \Rcal^{n_d}\)</span> the data coordinates at the start of the step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\(\pv_{par}\)</span> the parameters of the object; empty if not given</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>return value</strong></p></td>
+<td><p>Vector</p></td>
+<td><p><span class="math notranslate nohighlight">\([\varepsilon_{PN},\, \Delta t_{recom},\, \xv^{k}]\)</span>, as list or numpy array of <span class="math notranslate nohighlight">\(2 + n_d\)</span> values: the error of the switch, 0 if nothing switched; a step size the solver should reduce to, or a value &lt; 0 for none; the new data coordinates</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
+</section>
+</section>
+<section id="miniexample-objectgenericdae">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectgenericdae" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#an oscillator x_tt + 4 x on a NodeGenericODE2 and a first order filter y_t = -y + x on a NodeGenericODE1, coupled by</span>
+<span class="c1">#the algebraic equation x + y = 1, whose multiplier is the coordinate of a NodeGenericAE</span>
+<span class="n">nODE2</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE2</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="n">initialCoordinates_t</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                                    <span class="n">numberOfODE2Coordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">nODE1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE1</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="n">numberOfODE1Coordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">nAE</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericAE</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">numberOfAECoordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGenericDAE</span><span class="p">(</span><span class="n">nodeNumbersODE2</span><span class="o">=</span><span class="p">[</span><span class="n">nODE2</span><span class="p">],</span> <span class="n">nodeNumbersODE1</span><span class="o">=</span><span class="p">[</span><span class="n">nODE1</span><span class="p">],</span> <span class="n">nodeNumbersAE</span><span class="o">=</span><span class="p">[</span><span class="n">nAE</span><span class="p">],</span>
+                               <span class="n">massMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">stiffnessMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">4</span><span class="p">]],</span>
+                               <span class="n">systemMatrix</span><span class="o">=</span><span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">couplingMatrixODE2</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span>
+                               <span class="n">constraintMatrixODE2</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">constraintMatrixODE1</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">constraintVector</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">()</span>
+
+<span class="c1">#check result at default integration time</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAESymbolicTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAESymbolicTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py"><code class="docutils literal notranslate"><span class="pre">modelLibrary.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemDataTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemGenericDAETest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemGenericDAETest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ObjectGenericODE1.html" class="btn btn-neutral float-left" title="ObjectGenericODE1" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="objectFiniteElementIndex.html" class="btn btn-neutral float-right" title="Object (FiniteElement)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

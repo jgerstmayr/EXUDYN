@@ -1,0 +1,252 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: symbolics.advancedSolvers &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: symbolics.codeExport" href="symbolics.codeExport.html" />
+    <link rel="prev" title="Module: misc.settingsUtilities" href="misc.settingsUtilities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.14.6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: symbolics.advancedSolvers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-advancedsolvers-solvetrapezoidalggl">Function: SolveTrapezoidalGGL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-advancedsolvers-solveimplicitrungekutta">Function: SolveImplicitRungeKutta</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.14.6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: symbolics.advancedSolvers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/symbolics.advancedSolvers.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-symbolics-advancedsolvers">
+<span id="module-symbolics-advancedsolvers"></span><span id="module-symbolicsadvancedsolvers"></span><h1>Module: symbolics.advancedSolvers<a class="headerlink" href="#sec-module-symbolics-advancedsolvers" title="Link to this heading"></a></h1>
+<p>Implicit solvers beyond those of Exudyn’s C++ core, for the systems of exudyn.symbolics.systemModel:
+SolveTrapezoidalGGL integrates a SymbolicSystemBase by the trapezoidal rule with the position and the
+velocity constraints enforced by the stabilization of Gear, Gupta and Leimkuhler (GGL), with constant steps
+or with a step size controlled by the local error estimated from the accelerations (#3242);
+SolveImplicitRungeKutta by the Lobatto and Radau methods with two implicit stages (#3247), its step size by
+an estimate of the order of the method from the stages of two steps (#3250). They take the
+SimulationSettings of Exudyn and write their output as the solvers of exudyn.symbolics.solvers.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Date</strong>: 2026-11-04 (created)</p></li>
+</ul>
+<section id="sec-advancedsolvers-solvetrapezoidalggl">
+<span id="function-solvetrapezoidalggl"></span><h2>Function: SolveTrapezoidalGGL<a class="headerlink" href="#sec-advancedsolvers-solvetrapezoidalggl" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/advancedSolvers.py#L142"><code class="docutils literal notranslate"><span class="pre">SolveTrapezoidalGGL(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">errorEstimate</span> <span class="pre">=</span> <span class="pre">'oneStep')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the implicit time integration of a SymbolicSystemBase by the trapezoidal rule with the stabilization of Gear, Gupta and Leimkuhler (GGL) for index-3 constraints (#3242): per step v1 = v0 + h/2 (a0 + a1), q1 = q0 + h/2 (v0 + v1) - C_q^T mu, M a1 = f(q1, v1, t1) - C_q^T z1, c(q1, t1) = 0 and C_q v1 + c_t = 0, with C_q = C_q(q1) - in the term of mu that of the previous Newton iterate -, the multiplier mu of the velocity constraints, which moves the positions back onto the constraints, and the ODE1 coordinates by the trapezoidal rule as well; Newton’s method for a1, y1, z1 and mu with the Jacobian of the system, the ODE2 rows scaled by h^2/4 and the algebraic columns by its inverse, as Exudyn’s implicit solver; of the second derivatives of the constraints only (C_q v)_q in the Jacobian. The method is of order 2 in q, v, the accelerations and z, and does not damp; the constraints hold on position and velocity level in every step. The algebraic equations must depend on q and t only; C_q comes from the reaction forces of the system. With timeIntegration.automaticStepSize (the default, as for the explicit solvers DOPRI5 and ODE23) the step size is controlled by the local errors; errorEstimate=’oneStep’: of the positions, h^3/12 q_ttt = h^2/12 (a1 - a0), and of the velocities, h^3/12 a_tt by the second difference of the mean accelerations (v1 - v0)/h of the last three steps - the accelerations a of the trapezoidal rule alternate with constraints, their means do not; errorEstimate=’twoSteps’: the trapezoidal rule against the integral of the parabola through the velocities at the start of the previous step, the start and the end of this step (#3253), for the velocities the same with the accelerations without constraints and the mean accelerations as ‘oneStep’ with them; the first step as ‘oneStep’. For the trapezoidal rule both are of the order of the method and give the same steps (a bouncing ball, a whipping chain); ‘twoSteps’ is there to compare with SolveImplicitRungeKutta. With the PI controller of _ErrorStepSize and timeIntegration.absoluteTolerance, relativeTolerance, stepSizeSafety, stepSizeMaxIncrease, initialStepSize and minimumStepSize, the maximum step (endTime - startTime)/numberOfSteps; the tolerances are those of a step, the global error grows with the number of steps and with the sensitivity of the motion. The ODE1 coordinates are not in the estimate. Without automaticStepSize the steps are constant, as SolveGeneralizedAlpha. The initial accelerations and algebraic coordinates are consistent ([M C_q^T; C_q 0] [a0; z0] = [f; -(C_q v)_q v]), the initial ODE1 velocities those of the ODE1 equations. Newton’s method by timeIntegration.newton (relativeTolerance, absoluteTolerance, maxIterations, useModifiedNewton, weightTolerancePerCoordinate); a step whose Newton iteration does not converge or diverges is repeated with a smaller step with automaticStepSize or adaptiveStep, else raises. Data coordinates and adaptiveStep as SolveGeneralizedAlpha; the output - the result, and for a SymbolicSystem the solution file, the sensors and the renderer of its mbs - as the solvers of exudyn.symbolics.solvers, at the exact write times</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the system, a SymbolicSystemBase</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: exudyn.SimulationSettings; None: the defaults</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">errorEstimate</span></code>: ‘oneStep’ (the default) or ‘twoSteps’, the error estimate of the automatic step size</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘time’ (n_out), ‘q’, ‘q_t’, ‘q_tt’ (n_out x nODE2), with ODE1 coordinates ‘y’, ‘y_t’, with algebraic equations ‘z’, at the times of solution.file.writePeriod and the end, and the statistics ‘steps’, ‘newtonIterations’, ‘jacobianEvaluations’, ‘discontinuousIterations’, ‘rejectedSteps’ (by Newton or the post-Newton step) and ‘rejectedStepsError’ (by the error estimate)</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLStepSizeTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicTrapezoidalGGLStepSizeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicTrapezoidalGGLTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-advancedsolvers-solveimplicitrungekutta">
+<span id="function-solveimplicitrungekutta"></span><h2>Function: SolveImplicitRungeKutta<a class="headerlink" href="#sec-advancedsolvers-solveimplicitrungekutta" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/advancedSolvers.py#L614"><code class="docutils literal notranslate"><span class="pre">SolveImplicitRungeKutta(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">method</span> <span class="pre">=</span> <span class="pre">'LobattoIIIA4',</span> <span class="pre">errorEstimate</span> <span class="pre">=</span> <span class="pre">'twoSteps')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the implicit time integration of a SymbolicSystemBase by an implicit Runge-Kutta method for index-3 constraints (#3244, #3246, #3247), of implicitRungeKuttaMethods, with two implicit stages, Radau5 with three: - ‘LobattoIIIA4’: Lobatto IIIA with the stages at the start, the middle and the end of the step, the constraints and the velocity constraints at the end of the step only and a multiplier per stage after the start, the one of the start that of the end of the previous step; of order 4 in q and v, without numerical damping, it keeps the energy - the simplest form that solves index 3 directly; - ‘LobattoIIIC4GGL’: Lobatto IIIC, the stages at the same times, the first implicit as well, with the constraints and the velocity constraints at each stage and its positions moved onto the constraints by a multiplier mu (the GGL stabilization, as SolveTrapezoidalGGL); of order 4 in q and v, L-stable: it damps fast modes, also with steps of 70/omega of the mode; - ‘Radau3’: Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; of order 3, L-stable; - ‘Radau5’: Radau IIA with the stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; of order 5, L-stable (#3318). All of order 2 in the accelerations and multipliers (measured on a pendulum and a slider crank) and stiffly accurate: the end of the step is the last stage. The ODE1 coordinates are integrated by the same method, with their velocities at the stages as unknowns (#3253). With timeIntegration.automaticStepSize (the default) the step size is controlled with errorEstimate=’twoSteps’ by an estimate of the local error of the order of the method (#3250): the quadrature of the method, h sum_j b_j V_j, against the integral of the polynomial through the stage velocities of the previous and this step - for the Lobatto methods of degree 4, Simpson’s error h^5/2880 v’’’’ -, and the same for the stage accelerations without constraints (with them, their stage values are of order 2, and the error of q decides); no extra solve. It is 0.3 to 0.6 times the true local error, for all step sizes; the global error is then of the size of the tolerances. The first step, without a previous one, by the embedded trapezoidal solution of the first (or the start) and the last stage, an error of order h^3; errorEstimate=’oneStep’ takes that one in every step - simple, but it overestimates the error of the method and takes about the steps of the trapezoidal rule. The ODE1 coordinates are not in the estimate. The PI controller and the settings as SolveTrapezoidalGGL; without it the steps of timeIntegration.numberOfSteps. Newton’s method for the stage accelerations and multipliers (and mu) with the Jacobian of the system, the ODE2 rows scaled by h^2, by timeIntegration.newton as SolveTrapezoidalGGL; a step whose Newton iteration does not converge is repeated with a smaller step with automaticStepSize or adaptiveStep, else raises. Data coordinates by the post-Newton step, with timeIntegration.discontinuous, as SolveTrapezoidalGGL. Consistent initial accelerations and algebraic coordinates, the initial ODE1 velocities those of the ODE1 equations; the output as the solvers of exudyn.symbolics.solvers. The algebraic equations must depend on q and t only</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the system, a SymbolicSystemBase</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: exudyn.SimulationSettings; None: the defaults</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method</span></code>: ‘LobattoIIIA4’, ‘LobattoIIIC4GGL’, ‘Radau3’ or ‘Radau5’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">errorEstimate</span></code>: ‘twoSteps’ (the default) or ‘oneStep’, the error estimate of the automatic step size</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘time’ (n_out), ‘q’, ‘q_t’, ‘q_tt’ (n_out x nODE2), with ODE1 coordinates ‘y’, ‘y_t’, with algebraic equations ‘z’, at the times of solution.file.writePeriod and the end, and the statistics ‘steps’, ‘newtonIterations’, ‘jacobianEvaluations’, ‘discontinuousIterations’, ‘rejectedSteps’ (by Newton or the post-Newton step) and ‘rejectedStepsError’</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="misc.settingsUtilities.html" class="btn btn-neutral float-left" title="Module: misc.settingsUtilities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolics.codeExport.html" class="btn btn-neutral float-right" title="Module: symbolics.codeExport" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

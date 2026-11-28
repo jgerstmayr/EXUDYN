@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics.models &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Module: robotics.models &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Module: robotics.mobile" href="robotics.mobile.html" />
-    <link rel="prev" title="Module: robotics.future" href="robotics.future.html" /> 
+    <link rel="prev" title="Module: robotics.rosInterface" href="robotics.rosInterface.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,28 +59,41 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ command interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Python Utility Functions</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
@@ -89,24 +102,31 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="robotics.future.html">Module: robotics.future</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: robotics.models</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#function-manipulator4rsimple">Function: Manipulator4Rsimple</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-manipulator3rsimple">Function: Manipulator3RSimple</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-manipulatorpanda">Function: ManipulatorPANDA</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-manipulatorur5">Function: ManipulatorUR5</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-manipulatorpuma560">Function: ManipulatorPuma560</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-linkdict2robot">Function: LinkDict2Robot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#function-linkdictmoddhkk2robot">Function: LinkDictModDHKK2Robot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulator3rsimple">Function: Manipulator3RSimple</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorfrankaemikapanda">Function: ManipulatorFrankaEmikaPanda</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorpanda">Function: ManipulatorPANDA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorur5">Function: ManipulatorUR5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorpuma560">Function: ManipulatorPuma560</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorstaublitx2-90l">Function: ManipulatorStaubliTX2_90L</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorur10">Function: ManipulatorUR10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-manipulatorkukalbriiwa14">Function: ManipulatorKukaLBRiiwa14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-quadrupedanymalb">Function: QuadrupedANYmalB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-linkdict2robot">Function: LinkDict2Robot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-models-linkdictmoddhkk2robot">Function: LinkDictModDHKK2Robot</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
 </ul>
 </li>
@@ -121,6 +141,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -138,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -146,7 +167,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Python Utility Functions</a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
       <li class="breadcrumb-item active">Module: robotics.models</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/pythonUtilities/robotics.models.md.txt" rel="nofollow"> View page source</a>
@@ -158,8 +179,8 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="module-robotics-models">
-<span id="sec-module-robotics-models"></span><h1>Module: robotics.models<a class="headerlink" href="#module-robotics-models" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-robotics-models">
+<span id="module-robotics-models"></span><span id="module-roboticsmodels"></span><h1>Module: robotics.models<a class="headerlink" href="#sec-module-robotics-models" title="Link to this heading"></a></h1>
 <p>This module contains robotics models; They can be imported by simply calling the functions,
 which return the according robot dictionary;
 the library is built on Denavit-Hartenberg Parameters and
@@ -167,79 +188,128 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <ul class="simple">
 <li><p><strong>Date</strong>: 2021-01-10</p></li>
 </ul>
-<section id="function-manipulator4rsimple">
-<span id="sec-models-manipulator4rsimple"></span><h2>Function: Manipulator4Rsimple<a class="headerlink" href="#function-manipulator4rsimple" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L45"><code class="docutils literal notranslate"><span class="pre">Manipulator4Rsimple()</span></code></a></p>
-<ul class="simple">
-<li><p><strong>function description</strong>: generate 4R manipulator as myRobot dictionary, settings are done in function</p></li>
-<li><p><strong>output</strong>: myRobot dictionary</p></li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: the 4th joint is used to simulate a paralell kinematics manipulator</p></li>
-</ul>
-</section>
-<section id="function-manipulator3rsimple">
-<span id="sec-models-manipulator3rsimple"></span><h2>Function: Manipulator3RSimple<a class="headerlink" href="#function-manipulator3rsimple" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L134"><code class="docutils literal notranslate"><span class="pre">Manipulator3RSimple()</span></code></a></p>
+<section id="sec-models-manipulator3rsimple">
+<span id="function-manipulator3rsimple"></span><h2>Function: Manipulator3RSimple<a class="headerlink" href="#sec-models-manipulator3rsimple" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L46"><code class="docutils literal notranslate"><span class="pre">Manipulator3RSimple()</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generate 3R manipulator as myRobot dictionary, settings are done in function</p></li>
 <li><p><strong>output</strong>: myRobot dictionary</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: DH-parameters: [theta, d, a, alpha], according to P. Corke Values according to Wörnle simple example with l1=0 d=[h1 0 0]; theta=[beta1 beta2 beta3]; a=[l1 l2 l3]; alpha=[pi/2 0 0];</p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/numericalInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">numericalInverseKinematicsTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-manipulatorpanda">
-<span id="sec-models-manipulatorpanda"></span><h2>Function: ManipulatorPANDA<a class="headerlink" href="#function-manipulatorpanda" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L228"><code class="docutils literal notranslate"><span class="pre">ManipulatorPANDA()</span></code></a></p>
+<section id="sec-models-manipulatorfrankaemikapanda">
+<span id="function-manipulatorfrankaemikapanda"></span><h2>Function: ManipulatorFrankaEmikaPanda<a class="headerlink" href="#sec-models-manipulatorfrankaemikapanda" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L140"><code class="docutils literal notranslate"><span class="pre">ManipulatorFrankaEmikaPanda(useDH</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">gripper</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generate Franka Emika Panda manipulator as myRobot dictionary, settings are done in function</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">useDH</span></code>: False: the joint frames and the parameters of the URDF, with simple collision shapes (#3373); True: the modified DH parameters of Gaz et al.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gripper</span></code>: None: without the hand; ‘hand’: only with useDH=False, link 7 with the hand and its fingers (opening 0.04 each) and their collision shape</p></li>
+</ul>
+</li>
 <li><p><strong>output</strong>: myRobot dictionary</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: all Parameter according to Gaz et. al <a class="reference internal" href="../references.html#ref-gazdeluca2019"><span class="std std-ref">GazDeLuca2019</span></a> DH-parameters(std): [theta, d, a, alpha], according to P. Corke Standard DH Parameters, masses, inertias and com according P.Corke and Gaz et. al (they working with modified DH parameter) changes to standard DH Parameter checked with P.Corke toolbox</p></li>
+<li><p><strong>notes</strong>: all Parameter according to Gaz et. al <a class="reference internal" href="../references.html#ref-gazdeluca2019"><span class="std std-ref">GazDeLuca2019</span></a> DH-parameters(std): [theta, d, a, alpha], according to P. Corke masses, inertias and COM according to Gaz et al., w.r.t. the frames of the modified DH parameters (modDHKK, the dhMode of the dictionary); the last link frame is the flange, 0.107 after joint 7, in both conventions, so the COM of the last link is moved by -0.107 in z against Gaz et al.; the standard DH parameters give the same kinematics, but the inertia parameters are not transformed to their frames; both checked against the RTB’s Panda (#3255)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-manipulatorur5">
-<span id="sec-models-manipulatorur5"></span><h2>Function: ManipulatorUR5<a class="headerlink" href="#function-manipulatorur5" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L375"><code class="docutils literal notranslate"><span class="pre">ManipulatorUR5()</span></code></a></p>
+<section id="sec-models-manipulatorpanda">
+<span id="function-manipulatorpanda"></span><h2>Function: ManipulatorPANDA<a class="headerlink" href="#sec-models-manipulatorpanda" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L350"><code class="docutils literal notranslate"><span class="pre">ManipulatorPANDA()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: DEPRECATED: the former name of ManipulatorFrankaEmikaPanda (#3255)</p></li>
+</ul>
+</section>
+<section id="sec-models-manipulatorur5">
+<span id="function-manipulatorur5"></span><h2>Function: ManipulatorUR5<a class="headerlink" href="#sec-models-manipulatorur5" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L359"><code class="docutils literal notranslate"><span class="pre">ManipulatorUR5(useDH</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generate UR5 manipulator as myRobot dictionary, settings are done in function</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">useDH</span></code>: False: the joint frames, masses and limits of the URDF, with simple collision shapes; the centers of mass and inertias are those of the solids of its collision meshes, scaled to the masses of the links, as the inertias of the URDF are not physical for the wrist (#3373); True: the standard DH parameters of P. Corke</p></li>
+</ul>
+</li>
 <li><p><strong>output</strong>: myRobot dictionary</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: define myRobot kinematics, UR5 Universal Robotics, Standard DH-parameters: [theta, d, a, alpha], according to P. Corke, Links modeld as cylindrical tubes, Inertia from Parham M. Kebria2016 / Kuefeta2014</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">robotics/InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionModelTest.py"><code class="docutils literal notranslate"><span class="pre">robotCollisionModelTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py"><code class="docutils literal notranslate"><span class="pre">robotPathPlanningTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemContainerComputeOnlyTest.py"><code class="docutils literal notranslate"><span class="pre">systemContainerComputeOnlyTest.py</span></code></a> (TM)</p>
 </section>
-<section id="function-manipulatorpuma560">
-<span id="sec-models-manipulatorpuma560"></span><h2>Function: ManipulatorPuma560<a class="headerlink" href="#function-manipulatorpuma560" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L469"><code class="docutils literal notranslate"><span class="pre">ManipulatorPuma560()</span></code></a></p>
+<section id="sec-models-manipulatorpuma560">
+<span id="function-manipulatorpuma560"></span><h2>Function: ManipulatorPuma560<a class="headerlink" href="#sec-models-manipulatorpuma560" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L507"><code class="docutils literal notranslate"><span class="pre">ManipulatorPuma560()</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generate puma560 manipulator as myRobot dictionary, settings are done in function</p></li>
 <li><p><strong>output</strong>: myRobot dictionary</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: std DH-parameters: [theta, d, a, alpha], according to P. Corke page 138, puma p560 limits, taken from Corke Visual Control of Robots</p></li>
+<li><p><strong>notes</strong>: std DH-parameters: [theta, d, a, alpha], according to P. Corke page 138, the joint limits are those of the Robotics Toolbox 1.5 (160, -45..225, -225..45, -110..170, 100, 266 degrees); the inertias of links 0 and 2 are adjusted against Corke’s data so that the principal moments fulfill the triangle inequality: link 0 has only I_yy = 0.35 there, the moment about its joint axis and the only one that acts, and gets I_xx = I_zz = 0.2; link 2 gets I_zz = 0.025 instead of 0.0125 (0.066 + 0.0125 &lt; 0.086 is not physical)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotKinematicTreeDigging.py"><code class="docutils literal notranslate"><span class="pre">serialRobotKinematicTreeDigging.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotKinematicTree.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotKinematicTree.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotKinematicTreeDigging.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotKinematicTreeDigging.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotTSD.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotTSD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/numericalInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">numericalInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDeprecatedJointLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">robotDeprecatedJointLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotInverseDynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">robotInverseDynamicsTest.py</span></code></a> (TM), …</p>
 </section>
-<section id="function-linkdict2robot">
-<span id="sec-models-linkdict2robot"></span><h2>Function: LinkDict2Robot<a class="headerlink" href="#function-linkdict2robot" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L565"><code class="docutils literal notranslate"><span class="pre">LinkDict2Robot(robotLinkDict,</span> <span class="pre">robotClass</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-models-manipulatorstaublitx2-90l">
+<span id="function-manipulatorstaublitx2-90l"></span><span id="function-manipulatorstaublitx2_90l"></span><h2>Function: ManipulatorStaubliTX2_90L<a class="headerlink" href="#sec-models-manipulatorstaublitx2-90l" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L612"><code class="docutils literal notranslate"><span class="pre">ManipulatorStaubliTX2_90L()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: generate the Staubli TX2-90L manipulator as robot dictionary, with the joint frames of its URDF (dhMode ‘jointFrames’: per link the joint type and the translation from the previous joint frame; all link frames parallel at q = 0, the arm upright); a 6R robot with a spherical wrist, for KinematicChain.InverseKinematicsAnalytic</p></li>
+<li><p><strong>output</strong>: robot dictionary for LinkDict2Robot</p></li>
+<li><p><strong>notes</strong>: the kinematics, the joint limits and the maximum joint velocities are those of tx2_90l.urdf of the ros-industrial staubli_experimental repository (https://github.com/ros-industrial/staubli_experimental, staubli_tx2_90_support); the URDF has no inertia data and the manufacturer gives only the total mass of 117 kg: the masses, centers of mass and inertias are those of the solids of the visual meshes with one density, 2032 kg/m^3, so that all links with the base (24.85 kg) have 117 kg, with 0.4 kg of link 5 given to link 6, whose motor and flange the meshes leave in link 5 (the densities of the two adjusted, #3371); estimates for simulation; the tool frame is the flange, 0.1 m after the wrist center; ‘urdfGraphics’ names the URDF file and its links for exudyn.robotics.urdfImport.AddURDFgraphics, which adds the meshes of the URDF</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInteractiveLimits.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2blending.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py"><code class="docutils literal notranslate"><span class="pre">robotics/staubliTX2trajectories.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py"><code class="docutils literal notranslate"><span class="pre">robotCartesianPathsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py"><code class="docutils literal notranslate"><span class="pre">robotDictionaryTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFrictionEndStopsTest.py"><code class="docutils literal notranslate"><span class="pre">robotFrictionEndStopsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotInverseDynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">robotInverseDynamicsTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-models-manipulatorur10">
+<span id="function-manipulatorur10"></span><h2>Function: ManipulatorUR10<a class="headerlink" href="#sec-models-manipulatorur10" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L666"><code class="docutils literal notranslate"><span class="pre">ManipulatorUR10()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: generate the UR10 manipulator as robot dictionary, with the joint frames and the parameters of its URDF (#3375)</p></li>
+<li><p><strong>output</strong>: robot dictionary for LinkDict2Robot</p></li>
+<li><p><strong>notes</strong>: ur10_robot.urdf of example-robot-data, release 4.0.9; the control values are assumed; the tool frame is tool0</p></li>
+</ul>
+</section>
+<section id="sec-models-manipulatorkukalbriiwa14">
+<span id="function-manipulatorkukalbriiwa14"></span><h2>Function: ManipulatorKukaLBRiiwa14<a class="headerlink" href="#sec-models-manipulatorkukalbriiwa14" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L710"><code class="docutils literal notranslate"><span class="pre">ManipulatorKukaLBRiiwa14()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: generate the KUKA LBR iiwa 14 R820, a 7-axis manipulator, as robot dictionary, with the joint frames and limits of its URDF (#3375)</p></li>
+<li><p><strong>output</strong>: robot dictionary for LinkDict2Robot</p></li>
+<li><p><strong>notes</strong>: lbr_iiwa_14_r820.urdf of the ROS-Industrial package kuka_experimental has no inertia data: the masses, centers of mass and inertias are those of the solids of the collision meshes with one density, 1232 kg/m^3, so that all links with the base (7.69 kg) have the 29.5 kg of the manufacturer; estimates for simulation; the control values are assumed; the tool frame is tool0</p></li>
+</ul>
+</section>
+<section id="sec-models-quadrupedanymalb">
+<span id="function-quadrupedanymalb"></span><h2>Function: QuadrupedANYmalB<a class="headerlink" href="#sec-models-quadrupedanymalb" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L758"><code class="docutils literal notranslate"><span class="pre">QuadrupedANYmalB()</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: generate the ANYmal B, a quadruped robot, as robot dictionary, a tree with 12 joints, with the joint frames and the parameters of its URDF (#3375)</p></li>
+<li><p><strong>output</strong>: robot dictionary for LinkDict2Robot; the link dicts have their parent; ‘baseInertia’ is the inertia of the base for a floating base</p></li>
+<li><p><strong>notes</strong>: anymal.urdf of anymal_b_simple_description of ANYbotics AG, BSD license; the control values are assumed</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFloatingBaseTest.py"><code class="docutils literal notranslate"><span class="pre">robotFloatingBaseTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotUserKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">robotUserKinematicTreeTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-models-linkdict2robot">
+<span id="function-linkdict2robot"></span><h2>Function: LinkDict2Robot<a class="headerlink" href="#sec-models-linkdict2robot" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L825"><code class="docutils literal notranslate"><span class="pre">LinkDict2Robot(robotLinkDict,</span> <span class="pre">robotClass</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">initialConfiguration</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">friction</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generate serial manipulator as robotClass object from robotLinkDict</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">robotClass</span></code>: robot class object from roboticsCore; if robotClass is provided, gravity, tool and base are used from there</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">robotLinkDict</span></code>: list of robot links generated by manipulator import for individual robot dictionary</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialConfiguration</span></code>: None: Robot.q0 is the reference configuration; ‘model’: the configuration the model names in ‘initialConfiguration’ (e.g. ‘qr’, the arm ready, as in the RTB); the name of one of the model’s ‘configurations’ (e.g. ‘qz’, ‘qr’); or the joint coordinates (#3277)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">friction</span></code>: if True, the ‘viscousFriction’ and ‘coulombFriction’ of the links of the model (where known, e.g. the Puma560) become those of the RobotLinks (#3277)</p></li>
 </ul>
 </li>
 <li><p><strong>output</strong>: updated robot class</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: DH Parameter Information stdH = [theta, d, a, alpha] with Rz(theta) * Tz(d) * Tx(a) * Rx(alpha) modDH = [alpha, dx, theta, rz] with used by Corke and Lynch: Rx(alpha) * Tx(a) * Rz(theta) * Tz(d) used by Khali:           Rx(alpha) * Tx(d) * Rz(theta) * Tz(r) Important note:  d(khali)=a(corke)  and r(khali)=d(corke)</p></li>
+<li><p><strong>notes</strong>: dhMode ‘stdDH’, ‘modDHKK’ or ‘jointFrames’ (per link ‘jointType’ and ‘preHT’, the link frame the joint frame); the optional ‘jointLimits’ of a link become RobotLink jointLimits; ‘configurations’ are named joint coordinates of the model, as the configs of the Robotics Toolbox DH Parameter Information stdH = [theta, d, a, alpha] with Rz(theta) * Tz(d) * Tx(a) * Rx(alpha) modDH = [alpha, dx, theta, rz] with used by Corke and Lynch: Rx(alpha) * Tx(a) * Rz(theta) * Tz(d) used by Khali:           Rx(alpha) * Tx(d) * Rz(theta) * Tz(r) Important note:  d(khali)=a(corke)  and r(khali)=d(corke)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">ROSMobileManipulator.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">serialRobotInverseKinematics.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">robotics/InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/numericalInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">numericalInverseKinematicsTest.py</span></code></a> (TM), …</p>
 </section>
-<section id="function-linkdictmoddhkk2robot">
-<span id="sec-models-linkdictmoddhkk2robot"></span><h2>Function: LinkDictModDHKK2Robot<a class="headerlink" href="#function-linkdictmoddhkk2robot" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L629"><code class="docutils literal notranslate"><span class="pre">LinkDictModDHKK2Robot(robotLinkDict,</span> <span class="pre">robotClass</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<section id="sec-models-linkdictmoddhkk2robot">
+<span id="function-linkdictmoddhkk2robot"></span><h2>Function: LinkDictModDHKK2Robot<a class="headerlink" href="#sec-models-linkdictmoddhkk2robot" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L939"><code class="docutils literal notranslate"><span class="pre">LinkDictModDHKK2Robot(robotLinkDict,</span> <span class="pre">robotClass</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: special test function to generate serial manipulator as robotClass object from robotLinkDict using inertia parameters defined in stdDH coordinates, but creating robot from modDHKK; will be ERASED in future</p></li>
 <li><p><strong>input</strong>:</p>
@@ -259,7 +329,7 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="robotics.future.html" class="btn btn-neutral float-left" title="Module: robotics.future" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="robotics.rosInterface.html" class="btn btn-neutral float-left" title="Module: robotics.rosInterface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="robotics.mobile.html" class="btn btn-neutral float-right" title="Module: robotics.mobile" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

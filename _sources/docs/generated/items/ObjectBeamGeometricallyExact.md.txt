@@ -14,8 +14,8 @@ A 3D geometrically exact (shear deformable) beam finite element with two 3D rigi
 ## Interface
 
 - Python names: `ObjectBeamGeometricallyExact` or `Beam3D`, and `VBeam3D` for its visualization
-- Nodes it takes: [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg), [](#sec-item-nodepointslope12), [](#sec-item-nodepointslope23), [](#sec-item-nodepointground)
-- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid)
+- Nodes it takes: [](#sec-item-noderigidbodyep), [](#sec-item-noderigidbodyrxyz), [](#sec-item-noderigidbodyrotveclg)
+- Body markers that can be placed on it: [](#sec-item-markerbodymass), [](#sec-item-markerbodyposition), [](#sec-item-markerbodyrigid), [](#sec-item-markerbodyuser)
 
 ## Parameters
 
@@ -26,7 +26,7 @@ The parameters of the item; in a dictionary, its type is 'BeamGeometricallyExact
 | **name** | String |  | '' | objects's unique name |
 | **nodeNumbers** | NodeIndex2 | 2 | [invalid (-1), invalid (-1)] | two node numbers for beam element |
 | **length** | PReal |  | 0. | (symbol: $L$) [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives $\rho A L$; must be positive; **must be given**: the default is only a placeholder |
-| **sectionData** | BeamSection |  | BeamSection() | data as given by exudyn.BeamSection(), defining inertial, stiffness and damping parameters of beam section. |
+| **sectionData** | BeamSection |  | BeamSection() | the mass, inertia, stiffness and damping of the beam section, a [BeamSection](#sec-beamsection) |
 | **visualization** | VObjectBeamGeometricallyExact |  |  | parameters for visualization of item |
 
 
@@ -39,14 +39,14 @@ The parameters of `VObjectBeamGeometricallyExact`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry |
-| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | defines cross section shape used for visualization and contact |
+| **sectionGeometry** | BeamSectionGeometry |  | BeamSectionGeometry() | the shape of the cross section for drawing, a [BeamSectionGeometry](#sec-beamsectiongeometry) |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the object; if R==-1, use default color |
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments; without section geometry a line, colored along it in a contour plot.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its `sectionGeometry` extruded along the axis, of `bodies.beams.axialTiling` segments, a circle or tube with `general.circleTiling` segments around; without section geometry a line, colored along it in a contour plot.
 
-Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams).
+Settings beyond those of all finite elements: [`bodies.beams.axialTiling`](#sec-vsettingsbeams), [`general.circleTiling`](#sec-vsettingsgeneral), [`bodies.deformationScaleFactor`](#sec-vsettingsbodies).
 
 ## Output variables
 
@@ -108,15 +108,17 @@ $$
 axial strain, the two shear strains, torsion and the two bending curvatures, where $\hv_0$ is the relative
 motion of the nodes in their **reference configuration**: the element is stress-free there, so a curved or
 twisted beam is modelled by placing and orienting its nodes. The section forces and moments are
-$\Km \teps$ with $\Km = \mathrm{diag}(EA,\, GA_y,\, GA_z,\, GJ,\, EI_y,\, EI_z)$, the diagonal of the stiffness matrix
-of `sectionData`. The generalized forces of node $i$ are
+$\Km \teps + \Dm \dot\teps$ with $\Km = \mathrm{diag}(EA,\, GA_y,\, GA_z,\, GJ,\, EI_y,\, EI_z)$, the diagonal of the
+stiffness matrix of `sectionData`, and the viscous damping $\Dm$, the diagonal of its damping matrix, acting on the
+rate of the strains $\dot\teps = \dot\hv/L$, $\dot\hv = \sum_i \Tm_i \Bm_i \dot\qv_i$. The generalized forces of node $i$ are
 
 $$
-\Qm_i = \Bm_i\tp \Tm_i\tp \Km \teps , \quad \Bm_i = \mathrm{diag}(\Rot_i\tp,\, \Gm_{local,i}) ,
+\Qm_i = \Bm_i\tp \Tm_i\tp \left(\Km \teps + \Dm \dot\teps\right) , \quad \Bm_i = \mathrm{diag}(\Rot_i\tp,\, \Gm_{local,i}) ,
 $$
 with $\Tm_i$ the inverse tangent operator of SE(3) that maps the variation of node $i$ to the one of $\hv$.
 The Jacobian of the elastic forces is complete: it contains the derivatives of $\Rot_i$, $\Gm_{local,i}$ and
-$\Tm_i$.
+$\Tm_i$; that of the damping forces by the velocities is exact, by the coordinates the damping enters as the section
+forces do, without the change of $\dot\hv$ with the coordinates.
 
 ### Mass matrix and inertia terms
 The velocity field of the element interpolates the nodal velocities and angular velocities linearly,
@@ -139,8 +141,8 @@ Position, rotation and velocities at a local position follow the interpolation a
 along it under a transverse force - and converge with the mesh.
 
 ### Limitations
-Only the diagonal of the section stiffness matrix is used, and a `sectionData` with other entries is
-rejected; the element has no damping. The derivatives of the inertia terms with respect to the coordinates
+Only the diagonals of the section stiffness and damping matrices are used, and a `sectionData` with other entries is
+rejected. The derivatives of the inertia terms with respect to the coordinates
 are not part of the Jacobian. Test models: `geometricallyExactBeamCurvedTest.py` (the 45-degree bend),
 `geometricallyExactBeamRightAngleFrame.py` (lateral buckling), `geometricallyExactBeamElbowCantilever.py`
 (the dynamic right-angle cantilever) and `geometricallyExactBeamOutputTest.py`.
@@ -171,4 +173,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Disp
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`flexiblePendulumBeamComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexiblePendulumBeamComparison.py) (TM), [`geometricallyExactBeamCurvedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamCurvedTest.py) (TM), [`geometricallyExactBeamElbowCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamElbowCantilever.py) (TM), [`geometricallyExactBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamJacobianTest.py) (TM), [`geometricallyExactBeamMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamMarkerTest.py) (TM), [`geometricallyExactBeamMassTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamMassTest.py) (TM), [`geometricallyExactBeamOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamOutputTest.py) (TM), [`geometricallyExactBeamRightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamRightAngleFrame.py) (TM), [`geometricallyExactBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamTest.py) (TM), [`rightAngleFrame.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rightAngleFrame.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py) (Ex), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`beamDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py) (TM), [`beamSectionClassesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionClassesTest.py) (TM), [`beamSectionOutputDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionOutputDrawingTest.py) (TM), [`beamSectionTubeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionTubeTest.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`flexiblePendulumBeamComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexiblePendulumBeamComparison.py) (TM), [`geometricallyExactBeamCurvedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamCurvedTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py) (TM), [`geometricallyExactBeamElbowCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamElbowCantilever.py) (TM), [`geometricallyExactBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamJacobianTest.py) (TM), [`geometricallyExactBeamMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamMarkerTest.py) (TM), ...

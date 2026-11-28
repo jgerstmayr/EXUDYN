@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data structures &mdash; Exudyn1.13.6 1.13.6 documentation</title>
+  <title>Data structures &mdash; Exudyn1.14.6 1.14.6 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=e0aa7be6"></script>
+      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Type definitions" href="TypeDefinitions.html" />
+    <link rel="next" title="Structural element data" href="StructuralElements.html" />
     <link rel="prev" title="GeneralContact" href="GeneralContact.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.13.6
+            Exudyn1.14.6
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -59,12 +59,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ command interface</a><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html">General information</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
@@ -72,9 +74,11 @@
 <li class="toctree-l2"><a class="reference internal" href="Symbolic.html">Symbolic</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GeneralContact.html">GeneralContact</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Data structures</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#matrixcontainer">MatrixContainer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#ht">HT</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#graphicsmateriallist">GraphicsMaterialList</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-matrixcontainer">MatrixContainer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-ht">HT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-twist">Twist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-connectormarker">ConnectorMarker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-graphicsmateriallist">GraphicsMaterialList</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#vector3dlist">Vector3DList</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#vector2dlist">Vector2DList</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#vector6dlist">Vector6DList</a></li>
@@ -82,6 +86,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#matrix6dlist">Matrix6DList</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
 </ul>
@@ -90,7 +95,7 @@
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Python Utility Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 </ul>
@@ -102,6 +107,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul>
@@ -119,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.13.6</a>
+          <a href="../../../index.html">Exudyn1.14.6</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -127,7 +133,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ command interface</a></li>
+          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ interface</a></li>
       <li class="breadcrumb-item active">Data structures</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../../_sources/docs/generated/cInterface/DataStructures.md.txt" rel="nofollow"> View page source</a>
@@ -139,14 +145,14 @@
            <div itemprop="articleBody">
              
   <!-- GENERATED by tools/generators/pybindEmitter.py from definitions/ - do not edit -->
-<section class="tex2jax_ignore mathjax_ignore" id="data-structures">
-<span id="sec-cinterface-datastructures"></span><h1>Data structures<a class="headerlink" href="#data-structures" title="Link to this heading"></a></h1>
+<section class="tex2jax_ignore mathjax_ignore" id="sec-cinterface-datastructures">
+<span id="data-structures"></span><h1>Data structures<a class="headerlink" href="#sec-cinterface-datastructures" title="Link to this heading"></a></h1>
 <p>This section describes a set of special data structures which are used in the Python-C++ interface,
 such as a MatrixContainer for dense/sparse matrices or a list of 3D vectors.
 Note that there are many native data types, such as lists, dicts and numpy arrays (e.g., 3D vectors),
 which are not described here as they are native to Pybind11, but can be passed as arguments when appropriate.</p>
-<section id="matrixcontainer">
-<span id="sec-matrixcontainer"></span><h2>MatrixContainer<a class="headerlink" href="#matrixcontainer" title="Link to this heading"></a></h2>
+<section id="sec-matrixcontainer">
+<span id="matrixcontainer"></span><h2>MatrixContainer<a class="headerlink" href="#sec-matrixcontainer" title="Link to this heading"></a></h2>
 <p>The MatrixContainer is a versatile representation for dense and sparse matrices. NOTE: if the MatrixContainer is constructed from a numpy array or a list of lists, both representing a dense matrix, it will go into dense mode; if it is initialized with a scipy sparse csr matrix, it will go into sparse mode. Examples:</p>
 <p>Example notebook <code class="docutils literal notranslate"><span class="pre">python/Notebooks/reference/matrixContainer.ipynb</span></code>; it needs scipy:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#Create empty MatrixContainer:</span>
@@ -223,9 +229,9 @@ which are not described here as they are native to Pybind11, but can be passed a
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">__repr__()</span></code></strong>: return the string representation of the MatrixContainer</p></li>
 </ul>
 </section>
-<section id="ht">
-<span id="sec-ht"></span><h2>HT<a class="headerlink" href="#ht" title="Link to this heading"></a></h2>
-<p>The HT is a homogeneous transformation - a rotation matrix A and a translation p, the 4x4 matrix [A p; 0 1] -, the frame of a rigid body, marker or joint, and the place for transformations of rigid bodies: it converts from and to the coordinates of the rigid body nodes (Euler parameters, Tait-Bryan angles Rxyz, rotation vector), composes, inverts and interpolates. It is the C++ class of Exudyn, faster than the 4x4 numpy arrays of exudyn.rigidBodyUtilities: it stores the 12 numbers it needs, and a transformation without rotation (identity, SetTranslation, a unit matrix) skips the rotation in its products. The Set functions return the HT itself, so that they chain. Examples:</p>
+<section id="sec-ht">
+<span id="ht"></span><h2>HT<a class="headerlink" href="#sec-ht" title="Link to this heading"></a></h2>
+<p>The HT is a homogeneous transformation - a rotation matrix A and a translation p, the 4x4 matrix [A p; 0 1] -, the frame of a rigid body, marker or joint, and the place for transformations of rigid bodies: it converts from and to the coordinates of the rigid body nodes (Euler parameters, Tait-Bryan angles Rxyz, rotation vector), composes, inverts and interpolates. It is the C++ class of Exudyn, faster than the 4x4 numpy arrays of exudyn.rigidBodyUtilities: it stores the 12 numbers it needs, and a transformation without rotation (identity, a translation only, a unit matrix) skips the rotation in its products. The Set functions return the HT itself, so that they chain. Examples:</p>
 <p>Example notebook <code class="docutils literal notranslate"><span class="pre">python/Notebooks/reference/HT.ipynb</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -246,7 +252,7 @@ which are not described here as they are native to Pybind11, but can be passed a
 <span class="n">p</span> <span class="o">=</span> <span class="n">H1</span><span class="o">.</span><span class="n">translation</span>                                         <span class="c1">#numpy array [1,0,0]</span>
 <span class="n">H1</span><span class="o">.</span><span class="n">translation</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>                                   <span class="c1">#writing a part keeps the other</span>
 <span class="n">H1</span><span class="o">.</span><span class="n">rotation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>                                    <span class="c1">#a unit matrix: H1.HasNoRotation() is True</span>
-<span class="n">A</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">H3</span><span class="o">.</span><span class="nf">Get</span><span class="p">()</span>                                            <span class="c1">#both parts</span>
+<span class="n">A</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">H3</span><span class="o">.</span><span class="n">rotation</span><span class="p">,</span> <span class="n">H3</span><span class="o">.</span><span class="n">translation</span>                         <span class="c1">#both parts</span>
 <span class="n">H3</span><span class="o">.</span><span class="nf">Set</span><span class="p">(</span><span class="n">rotationVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.5</span><span class="p">])</span>                           <span class="c1">#only the rotation; the translation stays</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">H1</span><span class="o">.</span><span class="nf">HasNoRotation</span><span class="p">(),</span> <span class="n">H3</span><span class="o">.</span><span class="n">translation</span><span class="p">)</span>
 </pre></div>
@@ -293,40 +299,34 @@ which are not described here as they are native to Pybind11, but can be passed a
 <p>The class <strong>HT</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
 <li><p>HT(rotation=None, translation=None, eulerParameters=None, Rxyz=None, rotationVector=None): the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, the translation, each None for the unit rotation or zero; or HT(H44) from a 4x4 matrix or its 16 values row by row</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">rotation</span></code></strong>: the 3x3 rotation matrix as numpy array; setting it keeps the translation</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">translation</span></code></strong>: the translation as numpy array; setting it keeps the rotation</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Get()</span></code></strong>: [rotation, translation] as numpy arrays</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Set(rotation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">translation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">eulerParameters</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">Rxyz</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rotationVector</span> <span class="pre">=</span> <span class="pre">None)</span></code></strong>: set the parts given, a part that is None stays: the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, and the translation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetIdentity()</span></code></strong>: set the identity: unit rotation, zero translation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetTranslation(translation)</span></code></strong>: set a translation and the unit rotation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationX(angle)</span></code></strong>: set a rotation about the x-axis by angle (in radians) and zero translation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationY(angle)</span></code></strong>: set a rotation about the y-axis by angle (in radians) and zero translation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationZ(angle)</span></code></strong>: set a rotation about the z-axis by angle (in radians) and zero translation; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationAxis(axis,</span> <span class="pre">angle)</span></code></strong>: set a rotation by angle (in radians) about axis, a 3D vector of any length but zero, and zero translation; returns the HT</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">rotation</span></code></strong>: the 3x3 rotation matrix as read-only numpy view of the HT, without a copy: it follows later changes of the HT, np.array(H.rotation) copies it; setting it keeps the translation</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">translation</span></code></strong>: the translation as read-only numpy view of the HT, as rotation; setting it keeps the rotation</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Set(rotation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">translation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">eulerParameters</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">Rxyz</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rotationVector</span> <span class="pre">=</span> <span class="pre">None)</span></code></strong>: set the parts given, a part that is None stays: the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, and the translation; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationX(angle)</span></code></strong>: set a rotation about the x-axis by angle (in radians) and zero translation; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationY(angle)</span></code></strong>: set a rotation about the y-axis by angle (in radians) and zero translation; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationZ(angle)</span></code></strong>: set a rotation about the z-axis by angle (in radians) and zero translation; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetRotationAxis(axis,</span> <span class="pre">angle)</span></code></strong>: set a rotation by angle (in radians) about axis, a 3D vector of any length but zero, and zero translation; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetEP()</span></code></strong>: the rotation as the 4 Euler parameters [ep0,ep1,ep2,ep3], the rotation parameters of NodeRigidBodyEP, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetRxyz()</span></code></strong>: the rotation as the 3 Tait-Bryan angles [rotX,rotY,rotZ] (rotation about x, then y, then z), the rotation parameters of NodeRigidBodyRxyz, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetRotationVector()</span></code></strong>: the rotation as rotation vector (axis times angle), the rotation parameters of NodeRigidBodyRotVecLG, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetCoordinatesEP()</span></code></strong>: the 7 coordinates of NodeRigidBodyEP: the translation and the Euler parameters, e.g. for referenceCoordinates, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetCoordinatesRxyz()</span></code></strong>: the 6 coordinates of NodeRigidBodyRxyz: the translation and the Tait-Bryan angles, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">GetCoordinatesRotationVector()</span></code></strong>: the 6 coordinates of NodeRigidBodyRotVecLG: the translation and the rotation vector, a numpy array</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesEP(coordinates)</span></code></strong>: set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates… or by a node; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesRxyz(coordinates)</span></code></strong>: set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates… or by a node; returns the HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesRotationVector(coordinates)</span></code></strong>: set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates… or by a node; returns the HT</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesEP(coordinates)</span></code></strong>: set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates… or by a node; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesRxyz(coordinates)</span></code></strong>: set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates… or by a node; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetCoordinatesRotationVector(coordinates)</span></code></strong>: set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates… or by a node; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationAngle()</span></code></strong>: the angle of the rotation in radians, 0 to pi: the length of the rotation vector</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationAxis(raiseError</span> <span class="pre">=</span> <span class="pre">True)</span></code></strong>: the unit axis of the rotation, from the rotation vector; for no rotation an error, or [0,0,0] if raiseError=False</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Relative(other)</span></code></strong>: the frame of other seen from this one, H.Inverse()*other, without computing the inverse: what a joint computes between the frames of its two markers</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">InterpolateSO3(other,</span> <span class="pre">factor)</span></code></strong>: the transformation between this one (factor=0) and other (factor=1): the translation linear and the rotation on SO(3), about one fixed axis with the angle in proportion</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">InterpolateSE3(other,</span> <span class="pre">factor)</span></code></strong>: the transformation between this one (factor=0) and other (factor=1) on SE(3): a screw motion, in which translation and rotation are coupled, as a rigid body moves with constant twist</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">LogSE3()</span></code></strong>: the logarithm on SE(3): the motion vector [U, Omega], 6 components as numpy array, from which SetExpSE3 gives this HT back; Omega is the rotation vector, U the translation in the coordinates of the screw motion</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetExpSE3(vector)</span></code></strong>: set from the exponential map on SE(3) of the motion vector [U, Omega], 6 components: the screw motion of constant twist; returns the HT</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetExpSE3(vector)</span></code></strong>: set from the exponential map on SE(3) of the motion vector [U, Omega], 6 components: the screw motion of constant twist; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">LogR3xSO3()</span></code></strong>: the logarithm on R3xSO(3): the translation and the rotation vector, each on its own, 6 components as numpy array - the same numbers as GetCoordinatesRotationVector()</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetExpR3xSO3(vector)</span></code></strong>: set from the exponential map on R3xSO(3) of [U, Omega], 6 components: the translation U and the rotation of the rotation vector Omega, each on its own; returns the HT</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SetExpR3xSO3(vector)</span></code></strong>: set from the exponential map on R3xSO(3) of [U, Omega], 6 components: the translation U and the rotation of the rotation vector Omega, each on its own; returns the HT (<code class="docutils literal notranslate"><span class="pre">returns</span> <span class="pre">a</span> <span class="pre">reference</span></code>)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">HT44()</span></code></strong>: the 4x4 matrix [A p; 0 1] as numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Inverse()</span></code></strong>: the inverse transformation [A^T, -A^T p], an HT</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Invert()</span></code></strong>: invert the transformation in place</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotateVector(vector)</span></code></strong>: the rotated vector A*v, without the translation</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotateVectorTransposed(vector)</span></code></strong>: the vector rotated back, A^T*v</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HasNoRotation()</span></code></strong>: True if the rotation is the unit matrix - set without rotation (identity, SetTranslation, a product of such) or given as the exact unit matrix from Python -, which its products then skip; a unit matrix computed in C++ is not checked</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HasNoRotation()</span></code></strong>: True if the rotation is the unit matrix - set without rotation (identity, a translation only, a product of such) or given as the exact unit matrix from Python -, which its products then skip; a unit matrix computed in C++ is not checked</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">__mul__(other)</span></code></strong>: H1<em>H2, the composition of two transformations, an HT; H</em>v, the transformed point A*v+p of a 3D vector, a numpy array</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">__eq__(other)</span></code></strong>: True if rotation and translation are equal, component by component</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">__matmul__(other)</span></code></strong>: H1&#64;H2, the composition of two transformations as H1*H2, an HT; H&#64;x for any other x as numpy computes it with the 4x4 matrix, e.g. H&#64;[x,y,z,1]</p></li>
@@ -338,8 +338,48 @@ which are not described here as they are native to Pybind11, but can be passed a
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">__repr__()</span></code></strong>: the string representation of the HT</p></li>
 </ul>
 </section>
-<section id="graphicsmateriallist">
-<span id="sec-graphicsmateriallist"></span><h2>GraphicsMaterialList<a class="headerlink" href="#graphicsmateriallist" title="Link to this heading"></a></h2>
+<section id="sec-twist">
+<span id="twist"></span><h2>Twist<a class="headerlink" href="#sec-twist" title="Link to this heading"></a></h2>
+<p>The Twist is the velocity of a frame: the velocity of its origin and its angular velocity, both in global components, the 6D velocity at the origin of the frame. With the HT of the frame it gives the velocity of a point fixed in the frame, the twist in the components of the frame and the twist of one frame relative to another: PointVelocity, LocalTwist and RelativeTwist of exudyn.cUtilities and exudyn.symbolics.kinematics. The forceUserFunction of ObjectConnectorUser gets the HT and the Twist of each marker.</p>
+<p>The class <strong>Twist</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p>Twist(velocity=None, angularVelocity=None): the velocity of the origin and the angular velocity of the frame, global components, each None for zero; or Twist(twist), a copy</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">velocity</span></code></strong>: the velocity of the origin of the frame, global components, as read-only numpy view of the Twist, without a copy: it follows later changes of the Twist, np.array(twist.velocity) copies it</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">angularVelocity</span></code></strong>: the angular velocity of the frame, global components, as read-only numpy view of the Twist, as velocity</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__eq__(other)</span></code></strong>: True if velocity and angular velocity are equal, component by component</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__add__(other)</span></code></strong>: twist0 + twist1, the sum of the velocities and of the angular velocities, a Twist</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__sub__(other)</span></code></strong>: twist1 - twist0, the difference of the velocities and of the angular velocities, a Twist: LocalTwist(HT0, twist1 - twist0) gives [A0^T (v1 - v0), A0^T (omega1 - omega0)]</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__copy__()</span></code></strong>: a copy, for copy.copy(twist)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__deepcopy__(memo)</span></code></strong>: a copy, for copy.deepcopy(twist)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__repr__()</span></code></strong>: the string representation of the Twist</p></li>
+</ul>
+</section>
+<section id="sec-connectormarker">
+<span id="connectormarker"></span><h2>ConnectorMarker<a class="headerlink" href="#sec-connectormarker" title="Link to this heading"></a></h2>
+<p>A ConnectorMarker is one marker of ObjectConnectorUser in its markerAccessUserFunction and postNewtonStepUserFunction, which get one per marker: it reads the marker in the configuration of the call - its position, velocity, rotation and coordinates, and for a body marker positions and velocities anywhere on its body - and applies forces and torques through the Jacobians of the marker. A force and a torque act on the marker as a load does, in global coordinates; the functions applied in one call add up. A function that the marker does not provide raises a ValueError; a ConnectorMarker is valid during the call it was passed to only.</p>
+<p>The class <strong>ConnectorMarker</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetMarkerNumber()</span></code></strong>: the number of the marker in mbs</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetObjectNumber()</span></code></strong>: the number of the object of the marker, -1 for a marker without an object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetNodeNumber()</span></code></strong>: the number of the node of the marker, -1 for a marker without a node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetPosition()</span></code></strong>: the global position of a Position marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetVelocity()</span></code></strong>: the global velocity of a Position marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetRotationMatrix()</span></code></strong>: the rotation matrix of an Orientation marker, 3x3 numpy array, from the marker to the global frame</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetAngularVelocity()</span></code></strong>: the global angular velocity of an Orientation marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetAngularVelocityLocal()</span></code></strong>: the angular velocity of an Orientation marker in the frame of the marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetCoordinates()</span></code></strong>: the coordinates of a Coordinate or Coordinates marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetCoordinates_t()</span></code></strong>: the velocities of the coordinates of a Coordinate or Coordinates marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetBodyPosition(localPosition)</span></code></strong>: the global position of the point at localPosition of the body of a body marker, as numpy array; localPosition is in the coordinates of the body, not of the marker</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GetBodyVelocity(localPosition)</span></code></strong>: the global velocity of the point at localPosition of the body of a body marker, as numpy array</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ApplyForce(force)</span></code></strong>: apply the global force (3 components) at a Position marker: the generalized force is the transposed position Jacobian of the marker times the force</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ApplyTorque(torque)</span></code></strong>: apply the global torque (3 components) to an Orientation marker: the generalized force is the transposed rotation Jacobian of the marker times the torque</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ApplyBodyForce(force,</span> <span class="pre">localPosition)</span></code></strong>: apply the global force (3 components) at the point localPosition of the body of a body marker, e.g. at a contact point searched along a flexible body; localPosition is in the coordinates of the body</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ApplyCoordinateForces(forces)</span></code></strong>: apply forces to the coordinates of a Coordinate or Coordinates marker, one per coordinate of the marker</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">__repr__()</span></code></strong>: return the string representation of the ConnectorMarker</p></li>
+</ul>
+</section>
+<section id="sec-graphicsmateriallist">
+<span id="graphicsmateriallist"></span><h2>GraphicsMaterialList<a class="headerlink" href="#sec-graphicsmateriallist" title="Link to this heading"></a></h2>
 <p>The GraphicsMaterialList contains the list of materials (material properties) for visualization; currently, only the raytracer uses materials. Materials can be accessed via the variable materials in renderer of SystemContainer.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#access material 0:</span>
 <span class="n">mat0</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">materials</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -406,6 +446,7 @@ which are not described here as they are native to Pybind11, but can be passed a
 <li><p>Create <code class="docutils literal notranslate"><span class="pre">Vector3DList</span></code> with list of numpy arrays:<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">=</span> <span class="pre">Vector3DList([</span> <span class="pre">numpy.array([1.,2.,3.]),</span> <span class="pre">numpy.array([4.,5.,6.])</span> <span class="pre">])</span></code></p></li>
 <li><p>Create <code class="docutils literal notranslate"><span class="pre">Vector3DList</span></code> with list of lists <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">=</span> <span class="pre">Vector3DList([[1.,2.,3.],</span> <span class="pre">[4.,5.,6.]])</span></code></p></li>
 <li><p>Append item: <code class="docutils literal notranslate"><span class="pre">x.Append([0.,2.,4.])</span></code></p></li>
+<li><p>Copy: <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">Vector3DList(x)</span></code>; iterate: <code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">v</span> <span class="pre">in</span> <span class="pre">x:</span> <span class="pre">...</span></code></p></li>
 <li><p>Convert into list of numpy arrays: <code class="docutils literal notranslate"><span class="pre">x.GetPythonObject()</span></code></p></li>
 </ul>
 <p>The class <strong>Vector3DList</strong> has the following <strong>functions and structures</strong>:</p>
@@ -524,7 +565,7 @@ which are not described here as they are native to Pybind11, but can be passed a
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="GeneralContact.html" class="btn btn-neutral float-left" title="GeneralContact" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="TypeDefinitions.html" class="btn btn-neutral float-right" title="Type definitions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="StructuralElements.html" class="btn btn-neutral float-right" title="Structural element data" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
