@@ -1,0 +1,12 @@
+{
+  "number": 3784,
+  "title": "Test models whose results depend on numpy, ngsolve or the fused multiply-add of the fast module get tolerances that accept these differences; the local environments get the numpy of the CI",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "The release logs of 1.14.6 show differences of the test models that come from the environment, not from Exudyn: the conda environments venvP310-venvP313 on Windows (numpy 2.2 with MKL) differ by 1e-13 to 1e-12 in 6-8 models (userRigidBodyTest, userTetrahedronTest, interfaceLayerTest, modelLibraryTest, ANCFThinPlateSchwabPlateTest, markerSuperElementRigidBeamTest, solidFEMInterfaceWeightsTest); the ngsolve FEM models FEMmaterialArgumentsTest and solidFEMMassStiffnessTest differ by up to 2 with another ngsolve version, which gives another mesh; the fast module on Linux (gcc with -mfma) differs in createSphereQuadContact (6e-9), createSphereTriangleContact (1e-10), geometricallyExactBeamRightAngleFrame (4e-10) and standardMaterialsTest (relative 1e-6 in the deflection, to be looked at). One reference value per model stays; the tolerance of a model that goes through the linear algebra of numpy becomes about 1e-11 relative, a model with an ngsolve mesh becomes independent of the ngsolve version (a stored mesh), and the local environments of Windows and WSL get numpy from pip as the CI has.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "python/testing/runTestSuiteRefSol.py"
+}

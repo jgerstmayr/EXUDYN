@@ -1067,11 +1067,21 @@ def testTheChangelogLeavesOutWhatChangedNothing(tracker):
     assert '(#' + str(ideaNumber) + ')' not in text
 
 
+def Published(tracker, version):
+    """the current release of the copy of releases.json with this published version, '' for none"""
+    data = tracker.issueStore.ReadJson(tracker.TrackerPath(tracker.releasesFile))
+    data['releases'][-1].pop('published', None)
+    if version != '':
+        data['releases'][-1]['published'] = version
+    tracker.WriteReleases(data)
+
+
 def testTheChangelogHoldsTheCurrentReleaseAndTheOneBefore(tracker):
     """the earlier releases are on the tracker page (#2599), in full, so the changelog is what somebody upgrading
-    reads and nothing is printed twice; the release before the current one is in it, since its development versions
-    lead to the current one (#3777)"""
+    reads and nothing is printed twice; until the current release is published, the release before it is in it,
+    since its development versions lead to the current one (#3777)"""
     IntoTheRelease(tracker)     #a release with no closed issue has no section, and rightly so
+    Published(tracker, '')
     text = tracker.ChangelogText()
     current = tracker.CurrentRelease()
     previous = tracker.Releases()[-2]
@@ -1089,6 +1099,24 @@ def testTheChangelogHoldsTheCurrentReleaseAndTheOneBefore(tracker):
     versions = re.findall(r'\*\*(\d+\.\d+\.\d+)\*\*', text)
     keys = [[int(part) for part in version.split('.')] for version in versions]
     assert keys == sorted(keys, reverse=True)
+
+
+def testAPublishedReleaseLeavesTheOneBeforeToTheTrackerPage(tracker):
+    """after the release, "exudev issue mode --dev" records the published version, and the changelog holds the
+    current release alone; the one before it goes to the tracker page"""
+    IntoTheRelease(tracker)
+    current = tracker.CurrentRelease()['version']
+    previous = tracker.Releases()[-2]['version']
+    tracker.MarkPublished(current + '.6')
+    assert tracker.PublishedVersion() == current + '.6'
+    assert tracker.ChangelogReleases() == [current]
+
+    text = tracker.ChangelogText()
+    assert text.count(chr(10) + '## Version ') == 1
+    assert current + '.6 is its published version' in text
+    page = tracker.MarkdownText()
+    assert '## Resolved issues and resolved bugs before version ' + current in page
+    assert '### Version ' + previous + chr(10) in page
 
 
 def testBothPagesPrintOneEntryFormat(tracker):
@@ -1175,7 +1203,7 @@ def testTheGeneratedPagesAreCheckedAgainstTheStore(tracker, tmp_path):
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the release path. The notes of a release are a few lines that point to the revisions chapter and to the
-#issues (#2924): what changed is in the issues and their release notes, in the tracker and nowhere else.
+#issues (#2924): what changed is in the issues and their release notes, which the changelog lists.
 
 def testTheReleaseNotesPointToTheRevisionsAndTheIssues(tmp_path, monkeypatch):
     commands = ExudevCommands()
@@ -1187,7 +1215,7 @@ def testTheReleaseNotesPointToTheRevisionsAndTheIssues(tmp_path, monkeypatch):
 
     notes = (tmp_path / 'dist' / 'RELEASE_NOTES.md').read_text(encoding='utf-8')
     assert notes.startswith('# Exudyn 1.14.0')
-    assert 'docs/manual/revisions.html' in notes and 'trackerlog.html' in notes
+    assert 'docs/manual/revisions.html' in notes and 'CHANGELOG.html' in notes
     assert 'since 1.13.6' in notes and 'exudyn==1.14.0' in notes
     assert len([line for line in notes.splitlines() if line.strip()]) <= 4      #a title and three lines
 

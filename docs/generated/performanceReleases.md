@@ -2,34 +2,35 @@
 
 **The regular module**, Windows, Python 3.13, AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads):
 
-| model, time [s] | 1.9.0 | 1.10.0 | 1.11.0 | 1.13.6 | 1.14* (1.13.936) |
+| model, time [s] | 1.9.0 | 1.10.0 | 1.11.0 | 1.13.6 | 1.14.6 |
 |---|---:|---:|---:|---:|---:|
-| `generalContactSpheresPerf.py` |  |  | 9.58 | 8.89 | 8.92 |
+| `generalContactSpheresPerf.py` |  |  | 9.58 | 8.89 | 8.61 |
 | `generalContactSpheresTest.py` | 3.48 | 3.50 |  |  |  |
-| `perf3DRigidBodies.py` | 5.51 | 5.42 | 4.67 | 3.65 | 1.01 |
-| `perfAccessFunctionsAD.py` |  |  |  | 1.42 | 0.91 |
-| `perfConnectorInterface.py` |  |  | 2.63 | 1.28 | 1.01 |
-| `perfLargeMassSpringChain.py` |  |  | 10.50 | 12.29 | 9.15 |
-| `perfObjectFFRFreducedOrder.py` | 3.78 | 3.67 | 3.75 | 3.82 | 1.11 |
-| `perfRigidPendulum.py` | 4.99 | 5.10 | 5.07 | 4.60 | 4.67 |
-| `perfSolidFEM.py` |  |  |  |  | 3.17 |
-| `perfSpringDamperExplicit.py` | 3.37 | 3.38 | 4.45 | 4.37 | 5.38 |
-| `perfSpringDamperUserFunction.py` |  | 3.00 | 3.02 | 2.40 | 2.04 |
-| `perfUserFunctions.py` |  |  |  |  | 5.02 |
-| sum of the 4 models present in every column | 17.66 | 17.57 | 17.94 | 16.44 | 12.18 |
+| `perf3DRigidBodies.py` | 5.51 | 5.42 | 4.67 | 3.65 | 1.02 |
+| `perfAccessFunctionsAD.py` |  |  |  | 1.42 | 0.89 |
+| `perfConnectorInterface.py` |  |  | 2.63 | 1.28 | 0.96 |
+| `perfLargeMassSpringChain.py` |  |  | 10.50 | 12.29 | 9.53 |
+| `perfObjectFFRFreducedOrder.py` | 3.78 | 3.67 | 3.75 | 3.82 | 1.13 |
+| `perfRigidPendulum.py` | 4.99 | 5.10 | 5.07 | 4.60 | 4.36 |
+| `perfSolidFEM.py` |  |  |  |  | 0.93 |
+| `perfSpringDamperExplicit.py` | 3.37 | 3.38 | 4.45 | 4.37 | 5.43 |
+| `perfSpringDamperUserFunction.py` |  | 3.00 | 3.02 | 2.40 | 2.45 |
+| `perfUserFunctions.py` |  |  |  |  | 4.99 |
+| sum of the 4 models present in every column | 17.66 | 17.57 | 17.94 | 16.44 | 11.94 |
 
 **The fast module (`exudynCPPfast`)**, Windows, Python 3.13, AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads):
 
-| model, time [s] | 1.13.6 | 1.14* (1.13.635) |
+| model, time [s] | 1.13.6 | 1.14.6 |
 |---|---:|---:|
-| `generalContactSpheresPerf.py` | 8.48 | 7.97 |
-| `perf3DRigidBodies.py` | 3.44 | 0.94 |
-| `perfAccessFunctionsAD.py` | 1.31 | 0.85 |
+| `generalContactSpheresPerf.py` | 8.48 | 7.92 |
+| `perf3DRigidBodies.py` | 3.44 | 0.92 |
+| `perfAccessFunctionsAD.py` | 1.31 | 0.84 |
 | `perfConnectorInterface.py` | 1.09 | 0.91 |
-| `perfLargeMassSpringChain.py` | 10.18 | 8.63 |
-| `perfObjectFFRFreducedOrder.py` | 2.70 | 0.97 |
-| `perfRigidPendulum.py` | 2.38 | 2.74 |
-| `perfSpringDamperExplicit.py` | 2.33 | 3.24 |
-| `perfSpringDamperUserFunction.py` | 2.00 | 1.62 |
-| `perfUserFunctions.py` |  | 4.08 |
-| sum of the 9 models present in every column | 33.91 | 27.88 |
+| `perfLargeMassSpringChain.py` | 10.18 | 8.95 |
+| `perfObjectFFRFreducedOrder.py` | 2.70 | 1.01 |
+| `perfRigidPendulum.py` | 2.38 | 2.59 |
+| `perfSolidFEM.py` |  | 0.88 |
+| `perfSpringDamperExplicit.py` | 2.33 | 3.42 |
+| `perfSpringDamperUserFunction.py` | 2.00 | 2.03 |
+| `perfUserFunctions.py` |  | 4.11 |
+| sum of the 9 models present in every column | 33.91 | 28.57 |

@@ -1,0 +1,16 @@
+{
+  "number": 3782,
+  "title": "After a release the changelog lists the current release alone, the release before it is on the issue tracker page",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Until a version of the current release is published, the changelog lists the current release and the one before it, since the development versions of a release lead to the next one. Once it is published, the changes since then belong to the current release alone: exudev issue mode --dev, the step after a release, records the published version in releases.json (the field published of the current release), and from then on the changelog prints the current release and the tracker page the releases before it.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "dateResolved": "2026-11-28 02:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/issueTracker/issueTracker.py",
+  "releaseNotes": "After a release the changelog lists the current release alone; the release before it is on the issue tracker page. exudev issue mode --dev, the step after a release, records the published version.",
+  "resolvedInVersion": "1.14.8"
+}

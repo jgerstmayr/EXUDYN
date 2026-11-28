@@ -668,14 +668,14 @@ def PreviousReleaseTag():
 def ReleaseNotesText(version, previousTag):
     """The notes of a release, for the GitHub release and the tag: a few lines that point to the revisions chapter and to
     the issues, nothing more (maintainer 2026-10-10, #2924: "only short notes, referring to the issues and revision
-    section, but no details and even no summary"). What changed is in the issues; their release notes are in the
-    issue tracker and nowhere else."""
+    section, but no details and even no summary"). What changed is in the issues; the changelog lists those since the
+    last published version with their release notes."""
     since = ('the issues resolved since ' + previousTag[1:]) if previousTag else 'the resolved issues'
     return ('# Exudyn ' + version + '\n\n'
             + 'What changes for a model script: the [revisions chapter]('
             + 'https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html).\n'
-            + 'All changes are ' + since + ', each with its release note, in the [issue tracker]('
-            + 'https://exudyn.readthedocs.io/en/latest/docs/generated/trackerlog.html).\n'
+            + 'All changes are ' + since + ', each with its release note, in the [changelog]('
+            + 'https://exudyn.readthedocs.io/en/latest/CHANGELOG.html).\n'
             + 'Install with `pip install exudyn==' + version + '`; the documentation is on '
             + '[Read the Docs](https://exudyn.readthedocs.io/).\n')
 
@@ -708,7 +708,8 @@ def TagRelease():
         with io.open(ReleaseNotesPath(), encoding='utf-8') as file:
             message = file.read()
 
-    result = subprocess.run(['git', 'tag', '-a', name, '-F', '-'],
+    #verbatim: the default cleanup removes the lines starting with '#', the heading of the notes
+    result = subprocess.run(['git', 'tag', '-a', name, '--cleanup=verbatim', '-F', '-'],
                             cwd=runner.RepositoryRoot(), input=message, text=True)
     if result.returncode != 0:
         raise SystemExit('exudev release --tag: git tag failed')
@@ -1650,8 +1651,15 @@ def SwitchBuildMode(tracker, release):
         raise SystemExit('exudev issue mode: no "versionDev = ..." line in ' + path)
 
     before = tracker.VersionString()
+    leavesRelease = (not release) and tracker.versionDev == ''
     with io.open(path, 'w', encoding='utf-8', newline='') as file:
         file.write(pattern.sub(wanted, text, count=1))
+
+    #back from the release mode is the step after a release: the version is published, and the changelog prints
+    #the current release alone from now on
+    if leavesRelease:
+        tracker.MarkPublished(before)
+        print('published: ' + before)
 
     #the module in memory still holds the old value; set it there as well and let the tracker
     #rewrite version.txt, versionCpp.cpp, the README line and its own pages

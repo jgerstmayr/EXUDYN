@@ -8230,6 +8230,10 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
   1e-13 in 6-8 models; the three ngsolve FEM models with another ngsolve version (other meshes); the fast module on Linux
   in createSphereQuadContact (6e-9), createSphereTriangleContact, geometricallyExactBeamRightAngleFrame and
   standardMaterialsTest (relative 1e-6 in the deflection). Windows 3.14/3.15 and Linux regular 3.10-3.14 pass.
+- After the release (2026-11-28): exudev issue mode --dev records 1.14.6 as the published version of 1.14
+  (releases.json), and the changelog lists the current release alone from then on, 1.13 is on the tracker page (#3782);
+  the release notes link the changelog instead of the tracker page (#3780); exudev release --tag and RELEASE.md tag
+  with --cleanup=verbatim, so that the heading of the notes stays in the tag (#3783). The names 1.15-1.21 are planned.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)

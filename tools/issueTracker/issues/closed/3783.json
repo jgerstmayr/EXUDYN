@@ -1,0 +1,16 @@
+{
+  "number": 3783,
+  "title": "exudev release --tag keeps the heading of the release notes in the tag message",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "git tag -F removes the lines starting with # by its default cleanup, so the heading # Exudyn X.Y.Z of dist/RELEASE_NOTES.md was missing in the message of the tag. exudev release --tag and the command of docs/dev/RELEASE.md pass --cleanup=verbatim.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "dateResolved": "2026-11-28 02:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/exudev/commands.py",
+  "releaseNotes": "exudev release --tag keeps the heading of the release notes in the message of the tag.",
+  "resolvedInVersion": "1.14.9"
+}

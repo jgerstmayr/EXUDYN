@@ -107,11 +107,27 @@ def CurrentRelease():
     return Releases()[-1]
 
 
+def PublishedVersion():
+    """the version of the current release that was published, e.g. '1.14.6', or '' while none is: written by
+    MarkPublished when the build mode goes back from release to development"""
+    return str(CurrentRelease().get('published', ''))
+
+
+def MarkPublished(version):
+    """records in releases.json that this version of the current release is published; "exudev issue mode --dev"
+    calls it when it leaves the release mode, which is the step after a release"""
+    data = issueStore.ReadJson(TrackerPath(releasesFile))
+    data['releases'][-1]['published'] = str(version)
+    WriteReleases(data)
+
+
 def ChangelogReleases():
-    """the releases CHANGELOG.md prints, newest first: the current one and the one before it, e.g. ['1.14', '1.13'].
-    The development versions of a release lead to the next one (1.13.7 ... 1.13.975 became 1.14.0), so the changes of
-    a published version are in both; the tracker page carries the releases before them (#3777)"""
-    return [release['version'] for release in reversed(Releases()[-2:])]
+    """the releases CHANGELOG.md prints, newest first. Until a version of the current release is published, the
+    current one and the one before it, e.g. ['1.14', '1.13']: the development versions of a release lead to the next
+    one (1.13.7 ... 1.13.975 became 1.14.0), so the changes since the last published version are in both. After it,
+    the current release alone. The tracker page carries the releases before them"""
+    count = 1 if PublishedVersion() != '' else 2
+    return [release['version'] for release in reversed(Releases()[-count:])]
 
 
 def ReleaseOfClosedIndex(closedIndex):
@@ -142,7 +158,7 @@ def ReleaseName(version):
 
 
 # versionDev = '' #release (works in pip)
-versionDev = '' #(development version, get with pip install exudyn --pre)
+versionDev = '.dev1' #(development version, get with pip install exudyn --pre)
 
 #the release names - jazz legends, alphabetically - moved into releases.json with the baselines
 #; ReleaseName() reads them.
@@ -831,7 +847,7 @@ changelogFile = 'CHANGELOG.md'
 changelogDetailedReleases = 2   #how many releases are printed with the sub-list of an entry -
                                 #the description, the notes and the dates - and not the headline
                                 #alone
-#the releases printed AT ALL are ChangelogReleases(), the current one and the one before it (#2599, #3777):
+#the releases printed AT ALL are ChangelogReleases(), the current one and, until it is published, the one before it:
 #the earlier ones are on the tracker page in full, and 2370 of the 2440 lines of this file were a
 #shorter rendering of what that page says with the author, the description and both dates. One
 #list, in one place.
@@ -886,10 +902,15 @@ def ChangelogText():
     #one entry format with the tracker page (#2637)
     text += BadgeLegend()
     text += ('This file is generated; it is written by the tracker whenever an issue closes.'
-             '\n\n'
-             '**Only the current release and the one before it are below** - the development '
-             'versions of a release lead to the next one, so the changes of a published version '
-             'are in both. The issues resolved before them, in the same form, are in the '
+             '\n\n')
+    if PublishedVersion() != '':
+        text += ('**Only the current release is below**; ' + PublishedVersion() + ' is its published '
+                 'version, and the versions after it lead to the next release.')
+    else:
+        text += ('**Only the current release and the one before it are below** - the development '
+                 'versions of a release lead to the next one, so the changes since the last published '
+                 'version are in both.')
+    text += (' The issues resolved before, in the same form, are in the '
              '{ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the '
              'open issues and the known bugs; the table that follows is the whole history at a '
              'glance.\n\n')

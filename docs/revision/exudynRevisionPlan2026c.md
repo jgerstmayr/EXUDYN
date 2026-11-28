@@ -373,6 +373,8 @@ as a step (or a remark) of that group; *with RGx*: goes along with the open step
 
 2026-11-27: the PDF has the changelog and the tracker page again (maintainer: the same pages as the HTML; #3781, the duplication was removed by #3777); the names of the releases 1.15-1.21 planned (Pastorius, Peterson, Reinhardt, Scofield, Thielemans, Vai, Vaughan); the release is 1.14.6. [log](exudynRevisionLog2026c.md#rg1-8-release)
 
+2026-11-28: 1.14.6 released (GitHub, PyPI); development mode, which records 1.14.6 as published, so the changelog holds 1.14 alone and the tracker page 1.13 (#3782); the release notes link the changelog (#3780), exudev release --tag keeps their heading (#3783). #3784 (the tolerances of the models that depend on numpy, ngsolve or the fused multiply-add; the numpy of the local environments) goes to the plan 1.15 with the transition, group 2. [log](exudynRevisionLog2026c.md#rg1-8-release)
+
 ## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover. Open without a step: #2511 (the ROS examples, last run 2023).

@@ -56,9 +56,10 @@ upload touch a remote; each push to GitHub needs the 2FA.
    platforms from the tagged commit.
 5. The tag, with the release notes as its message:
    ```powershell
-   git tag -a vX.Y.Z -F dist/RELEASE_NOTES.md
+   git tag -a vX.Y.Z --cleanup=verbatim -F dist/RELEASE_NOTES.md
    git show vX.Y.Z --no-patch
    ```
+   `--cleanup=verbatim` keeps the heading `# Exudyn X.Y.Z`; the default cleanup removes the lines starting with `#`.
    If `exudev release --tag` stops with "the working tree is dirty" because the build rewrote
    `python/exudyn/__init__.pyi` and `symbolic.pyi` (only their line endings; #2915), restore them with
    `git checkout -- python/exudyn/__init__.pyi python/exudyn/symbolic.pyi` and tag by hand.
@@ -110,6 +111,8 @@ upload touch a remote; each push to GitHub needs the 2FA.
 13. ```powershell
     exudev issue mode --dev
     ```
+    It records X.Y.Z as the published version of the release in `releases.json`, and the changelog lists the
+    current release alone from then on, the release before it on the tracker page.
     Regenerate, the gates, commit on `v2-dev`. The logs of the release go in with it
     (`python/logs/*/*X.Y.Z*`); the pre-commit hook refuses a personal path in them, written as `%USERPROFILE%`
     instead.
