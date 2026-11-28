@@ -107,7 +107,7 @@ eigen solve of large meshes (10^5-10^6 coordinates), where SciPy's SuperLU fills
 Eigen's SparseLU. **Recommendation:** no pypardiso; first a timing table (SuperLU, NGsolve, Exudyn's sparse solvers on
 50k, 200k, 500k coordinates); if the factorization dominates, a small factorization class of Exudyn's sparse solvers
 exposed to Python (`Factorize(K)`, `Solve(B)` for many right-hand sides), used for the static modes and as `OPinv` of
-`eigsh`, with RG5.9.
+`eigsh`, with revision1.15 step RG5.9.
 
 ## 9. Unification of the interface
 

@@ -1,0 +1,530 @@
+**Exudyn revision plan 1.15** - the open work after the 1.14 release, by group; the plans are named after the
+release they lead to. It continues [`exudynRevisionPlan2026c.md`](exudynRevisionPlan2026c.md) (closed 2026-11-28, a record
+now), [`exudynRevisionPlan2026b.md`](exudynRevisionPlan2026b.md) and [`exudynRevisionPlan2026.md`](exudynRevisionPlan2026.md).
+What was done is written up in [`exudynRevisionLog1.15.md`](exudynRevisionLog1.15.md); the decisions are in
+[`docs/dev/DECISIONS.md`](../dev/DECISIONS.md), the working rules in `CLAUDE.md` and `docs/dev/`.
+
+# Revision plan how to
+
+**The file** has four sections, each exactly once and in this order: *how to* (these rules), *next steps*
+(hand-written), *open steps* (generated) and *groups* (a generated table, then the groups and their steps).
+`python docs/revision/planManager.py` checks the plan, writes the generated parts, lists, shows, adds and changes
+steps. **Run `planManager.py update` after every edit**; it must end with `OK`.
+
+**A group or step is a heading** that starts with its marker and its title:
+
+- `## **OPEN_RGx** Title` for a group, `### **OPEN_RGx.y** Title` for a step, `#### **CLOSED_RGx.y.z** Title` for
+  a sub-step - the heading level follows from the number of parts;
+- the marker is `OPEN_` or `CLOSED_`, and it appears **only** in that heading, so a search for `_RGx.y**` finds
+  the step and `OPEN_RG` finds every open one;
+- a step reaches from its heading to the next heading;
+- **the title says what is done in the step, and how** - not why, not when, not what was there before.
+
+**Status.** A group is open as long as one of its steps is open, and closed otherwise. A closed step has no open
+step below it. A closed step keeps its title and one or two lines - date, issues, outcome; the details go to the log.
+
+**Closing a group or a significant step** includes the test suite and the performance tests with the fast module,
+the performance tests with the regular module (#3299), and the AVX2 references recorded again if they moved (docs/dev/WORKFLOW.md section 8, #3296).
+Closing a group also includes the **cleanup review** of docs/dev/CODING_STYLE.md, *Working principles* (#3604): its code,
+texts and tests read once more for dead or duplicated code, stale texts and design notes that have served; what is found
+is fixed or raised as an issue.
+
+**Numbers are permanent.** `RGx.y.z`, given when the step is written down and never reused - also not a number that
+a closed plan (revision2026c, revision2026b) gave, which `planManager.py add` knows. The content of a step may change
+when the plan changes or a measurement points elsewhere; its number does not. A step carried over from revision2026c in
+its group kept its number; a step that changed its group got a new number and names the old one ("formerly
+revision2026c step RG24.7").
+
+**Referring to a step**: `RG8.3` inside this plan, never with the marker; "revision1.15 step RG8.3" outside it, and
+"revision2026c step RG4.21", "revision2026b step RG12.29" or "revision2026 step R4.3" for the closed plans. **Code, commits and documentation cite
+the issue** (`#2884`), not the plan: the plan is internal.
+
+**Issues carry the content.** A step is first written down with what is to be done. Once it has an issue, the issue
+holds the description and the step keeps the issue number and a short line - plus what does not belong in an issue:
+explanations, decisions of the maintainer, measurements that steer the plan.
+
+**New groups and new steps at the level RGx.y** are proposed to the maintainer before they are written down;
+sub-steps may be added directly.
+
+**Next steps** are hand-written: the main open steps and the recommended next ones, usually with some that can be
+done now without other people's time or open decisions. `planManager.py` checks that each step named there exists
+and is open. **Open steps** and the **groups** table are generated - never edit them by hand.
+
+**The groups** keep the numbers and titles of revision2026c, except group 13 (revision2026c group RG20) and the new groups 15 to 18; a group is written below when it has a step:
+
+| group | title |
+|---|---|
+| 1 | Release and publication |
+| 2 | Testing and verification |
+| 3 | Docs |
+| 4 | Implementation problems and bugs |
+| 5 | Performance |
+| 6 | Graphics and rendering |
+| 7 | Python user items |
+| 8 | Compiled C++ user items |
+| 9 | Structural core improvements |
+| 10 | Tooling and process |
+| 11 | Misc |
+| 12 | Symbolic |
+| 13 | Advanced solvers |
+| 14 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| 16 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
+| 17 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
+| 18 | MultiContact: the future contact module |
+
+# Revision plan next steps
+
+The title of each says what it does; the sentence after it, why it comes now.
+
+1. **The removal of ObjectJointSliding and MarkerBodyBeamShape** (RG17.6): deprecated in 1.14 and to be removed in 1.15
+   right after the release.
+2. **The tolerances of the test models that depend on the environment** (RG2.13, #3784): the local environments and the
+   CI then test the same thing, and the release logs show only real differences.
+3. **The removal date of #3361** (2027-01-01) - the release before it (RG1.9).
+4. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
+   open questions of the contact module (RG18.3); the order of the FEM items (RG15.3).
+5. **The larger open work**: the plugin interface (RG8), the curve and surface contacts (RG17.8).
+6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+   closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
+
+# Revision plan open steps
+
+<!-- planManager: begin open steps - generated by docs/revision/planManager.py update, do not edit -->
+- **RG1** Release and publication
+  - RG1.9 Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
+  - RG1.10 Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
+  - RG1.11 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
+  - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
+  - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
+- **RG2** Testing and verification
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
+- **RG4** Implementation problems and bugs
+  - RG4.51 ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
+  - RG4.52 CoordinateSpringDamperExt: a flag for the recommended step size
+- **RG5** Performance
+  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
+  - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
+  - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
+- **RG6** Graphics and rendering
+  - RG6.36 The solution viewer reopens with the view of the renderer before
+- **RG8** Compiled C++ user items
+  - RG8.1 Move the item registry into one exported translation unit so that plugins share it
+  - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
+  - RG8.3 Build a reference plugin with every build and test it in a system
+  - RG8.4 Ship the plugin headers in the wheel and add exudyn.get_include()
+  - RG8.5 Report duplicate item names at registration instead of aborting the import
+  - RG8.6 Discover plugins at import from a directory, a variable and entry points, each loaded in isolation
+  - RG8.7 Record the loaded plugins and their versions in the solver log and the solution file header
+  - RG8.8 Generate a plugin skeleton from a user's definition file
+  - RG8.9 Document what a plugin may and must do
+  - RG8.10 Let an item take a user function compiled in C++
+- **RG9** Structural core improvements
+  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
+- **RG11** Misc
+  - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
+- **RG12** Symbolic
+  - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
+  - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
+- **RG13** Advanced solvers
+  - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
+  - RG13.12 ComputeLinearizedSystem evaluated with the bicycle of Agundez et al. 2024
+  - RG13.13 A kinematic solver for constrained systems, evaluated
+  - RG13.14 Inverse dynamics of constrained systems, evaluated
+  - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
+- **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
+  - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
+  - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
+  - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
+  - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
+- **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
+  - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
+  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+- **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
+  - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
+  - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
+  - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
+  - RG16.17 Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
+- **RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
+  - RG17.6 The removal of ObjectJointSliding and MarkerBodyBeamShape in 1.15
+  - RG17.7 Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
+  - RG17.8 The curve-surface and the surface-surface contact, single items
+  - RG17.9 What remains of the general shape markers: volume markers, or #2980 closed with the curves and surfaces
+- **RG18** MultiContact: the future contact module
+  - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
+<!-- planManager: end open steps - generated by docs/revision/planManager.py update, do not edit -->
+
+
+# Revision plan groups
+
+<!-- planManager: begin groups table - generated by docs/revision/planManager.py update, do not edit -->
+| group | status | open steps | title |
+|---|---|---|---|
+| RG1 | OPEN | 5 | Release and publication |
+| RG2 | OPEN | 1 | Testing and verification |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG5 | OPEN | 4 | Performance |
+| RG6 | OPEN | 1 | Graphics and rendering |
+| RG8 | OPEN | 10 | Compiled C++ user items |
+| RG9 | OPEN | 1 | Structural core improvements |
+| RG11 | OPEN | 1 | Misc |
+| RG12 | OPEN | 5 | Symbolic |
+| RG13 | OPEN | 6 | Advanced solvers |
+| RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
+| RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
+| RG17 | OPEN | 4 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
+| RG18 | OPEN | 1 | MultiContact: the future contact module |
+<!-- planManager: end groups table - generated by docs/revision/planManager.py update, do not edit -->
+
+
+## **OPEN_RG1** Release and publication
+
+`master` carries the releases on GitHub and the internal GitLab; a release is made as `docs/dev/RELEASE.md` says.
+1.14 "Parker" was published as 1.14.6 on 2026-11-28.
+
+### **OPEN_RG1.9** Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
+
+As revision2026c step RG1.5: after the last feature commit, before the README (RG1.10) and the closing of the plan; what is found is fixed or raised as an issue, nothing new. The deprecations with a removal date up to the release done (`git grep` the dates), among them #3361 (the joint torque loads of CreateRedundantCoordinateMBS, 2027-01-01).
+
+### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
+
+As revision2026c step RG1.6: a short list of what is new to use in 1.15, each with one line and a link to its manual section, and the GIFs of new examples.
+
+### **OPEN_RG1.11** Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
+
+As revision2026c step RG1.7.
+
+### **OPEN_RG1.12** The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
+
+docs/dev/RELEASE.md and docs/dev/GUI_MANUAL_CHECK.md; the name of 1.15 is planned in releases.json (Pastorius). The logs of the release (test suites of every platform, both modules, the performance tests, the examples) as for 1.14.6.
+
+### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
+
+As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.
+
+## **OPEN_RG2** Testing and verification
+
+What the test suite, the examples and pytest do not cover.
+
+### **OPEN_RG2.13** Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
+
+#3784, from the release logs of 1.14.6 (maintainer 2026-11-28: the small differences accepted for the release, both done after it).
+
+## **OPEN_RG4** Implementation problems and bugs
+
+Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
+`NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
+
+### **OPEN_RG4.51** ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
+
+#1032 (triage 2026-11-26): a check of one item, small; the Jacobian against the numerical one as in test_connectorInterface.
+
+### **OPEN_RG4.52** CoordinateSpringDamperExt: a flag for the recommended step size
+
+#1415 (triage 2026-11-26): small; with the recommendations of the other switching items as in #3755.
+
+## **OPEN_RG5** Performance
+
+Measurement first, then the code that is actually hot.
+
+Remark (maintainer 2026-11-09, from revision2026c step RG11.7, #2746): objects that compute from the coordinates passed in instead of reading them from their nodes would simplify automatic differentiation and could speed up the finite elements; done only as a measured performance step of this group, together with the numerical differentiation of the Jacobians (evaluation in the log of revision2026b step RG15.1).
+
+Remark (2026-11-10, #2884): the 3D joints have analytic derivatives since revision2026c step RG11.6.3; what remains of their Jacobian and reaction forces is the kinematics and Jacobians of the markers and their projection.
+
+### **OPEN_RG5.9** Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
+
+Maintainer 2026-11-11: MKL installed by the user (e.g. pip) and used by the C++ through the API, not in the wheel, for the performance gains; the problems of PARDISO determined in an extra study - possibly the format, or other causes; resolvable at least for some classes of problems; the solver checked at least at one of the first steps that it produces a useful factorization. Exudyn's threads cannot be passed to the solvers: for a large system the Exudyn threads idle or stopped, the factorization multithreaded, then back to the Exudyn threads - ideally the solver takes the existing threads. The back-substitution is serial and done much more often than the factorization - whether it can be done by hand at least for Eigen. Design note, now in the internals: [sparseSolvers.md](../dev/internals/sparseSolvers.md).
+
+Maintainer 2026-11-11, later: the sleeping workers cost something for very small thread tasks, and how long they sleep must be decided (as in NGsolve's TaskManager), so at least a setting switches them on and off - exudyn.special for such linear algebra settings during testing; with a constant step size the Jacobian hardly changes in realistic models, so the back-substitutions are many and a parallel one makes sense; revision2026c step RG5.9.5 closed, not done: realistic models (a large ropeway, a complex machine) have no decoupled components, and a user who has them can split them into systems of one SystemContainer - solving those in parallel is a step of its own (RG5.10), critical for the resources shared in the SystemContainer; revision2026c step RG5.9.6 to be measured on the performance tests and the test models with sparse solvers (expected to help little); revision2026c step RG5.9.2-RG5.9.4 now.
+
+Maintainer 2026-11-11, on the next steps: no special tricks for PARDISO (such as factorizing with PARDISO and substituting with SparseLU) - the option is valuable as it is, also where it is slower; PARDISO is expected to pay for very large systems, which come with the planned 4- and 10-node tetrahedra (not a step). revision2026c step RG5.9.7 to be tried; the persistent threads of the TaskManager as revision2026c step RG5.9.8 instead of sleeping workers by default.
+
+Its closed sub-steps are in revision2026c step RG5.9.
+
+#### **OPEN_RG5.9.14** Switch to the parallel substitution by itself for large systems with many solves per factorization
+
+#3632. Maintainer 2026-11-21: the substitution by rows on the threads above some size, for dynamic solvers that factorize rarely and spend their time in the substitution - kept on the list as a performance step. Found: with COLAMD the factors are chains of 1000-4500 levels (revision2026c step RG5.9.7), so a substitution by levels needs the nested-dissection ordering of special.solver.parallelSubstitution, which is experimental and off by default; to be measured: the thresholds of size and of solves per factorization for an automatic switch after the first steps, and whether levels on the COLAMD factors gain anything.
+
+### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
+
+#3433. Approved by the maintainer 2026-11-11 (in place of revision2026c step RG5.9.5): a model of independent parts is split by the user into systems of one SystemContainer; first a study of what the systems share (renderer and visualization data, Python user functions and the GIL, output files, the TaskManager, pySpecial and other globals), then a design.
+
+Maintainer 2026-11-11: the pre-analysis of what the systems share now.
+
+Maintainer 2026-11-11, on the concept given in the chat: RG5.10 needs a design file and is bigger than thought, still good to continue; more general than a SolveDynamicParallel - the main gain is a parallel solve of loosely coupled systems (several machines or robots in a factory handling common objects); a common mapping of the results for the solution file and the SolutionViewer; two starting points to compare, several systems of one SystemContainer and decoupled parts of one system solved in parallel; for several systems, a super-system that receives the coordinates of the subsystems after each synchronization step and is the one drawn and written; a solver of its own for each subsystem, so that implicit-explicit coupling works at once. The revised concept: docs/dev/design/coupledSystems.md, to be evaluated by the maintainer.
+
+HALTED 2026-11-12 (maintainer): unclear whether it is continued. Python user functions, PreStepUserFunctions and the like are only one problem of the approach; fully decoupled systems can already be solved with Python's multiprocessing library, independent Python processes without any synchronization problem - with only the results to be joined at the end, while a finer synchronization would be comparatively hard. The design note coupledSystems.md stays as the record of the concept.
+
+Its closed sub-steps are in revision2026c step RG5.10.
+
+### **OPEN_RG5.18** Objects compute from the coordinates passed in, measured as a performance step
+
+#2746 (triage 2026-11-26): the measured performance step of revision2026c step RG11.7, with the numerical differentiation of the Jacobians; also what dv/dq of the superelement markers needs (#3215).
+
+## **OPEN_RG6** Graphics and rendering
+
+The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
+raytracer for curved geometry and curved Hex20 faces (#2709).
+
+### **OPEN_RG6.36** The solution viewer reopens with the view of the renderer before
+
+#3774 (2026-11-27): to the plan 1.15 with the transition; cancelling zoomAll in SetState was tried before the release and reverted.
+
+## **OPEN_RG8** Compiled C++ user items
+
+Plugins: user items compiled against the shipped headers. A plugin author builds Exudyn from source once and the
+plugin with the same toolchain, so compiler, runtime and flags are identical and no C-ABI shim is needed. From
+revision2026 phase R9.
+
+### **OPEN_RG8.1** Move the item registry into one exported translation unit so that plugins share it
+
+`MainObjectFactory.h` keeps its singleton in a function-local static of a header-only template, so every binary
+has its own copy; the dispatch needs no change. #1140 (#1241, the registration of the items itself, is done by the generated `objectFactoryAutoReg.h`, closed 2026-11-16).
+
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
+
+### **OPEN_RG8.2** Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
+
+Exudyn version, macro set, compiler and version, `__cplusplus`, on MSVC `_ITERATOR_DEBUG_LEVEL` and the runtime
+model; `sizeof` canaries of `Vector`, `CObject`, `std::string`, `std::function`. The Debug/Release runtime case
+matters most.
+
+### **OPEN_RG8.3** Build a reference plugin with every build and test it in a system
+
+A trivial registered object, a handshake assertion and a test that solves with it - so interface drift breaks the
+build, not a user's plugin.
+
+### **OPEN_RG8.4** Ship the plugin headers in the wheel and add exudyn.get_include()
+
+Headers only: `Linalg/`, `Utilities/`, the item base classes, the plugin interface.
+
+### **OPEN_RG8.5** Report duplicate item names at registration instead of aborting the import
+
+`RegisterClass` throws today, so two plugins with the same name break `import exudyn`.
+
+### **OPEN_RG8.6** Discover plugins at import from a directory, a variable and entry points, each loaded in isolation
+
+`~/.exudyn/plugins/`, `EXUDYN_PLUGIN_PATH`, `importlib.metadata` entry points; a manifest read before loading; a
+broken plugin never breaks `import exudyn`.
+
+### **OPEN_RG8.7** Record the loaded plugins and their versions in the solver log and the solution file header
+
+
+
+### **OPEN_RG8.8** Generate a plugin skeleton from a user's definition file
+
+C++ skeleton, Python dict-building class and `.pyi` stub, emitted into the user's package.
+
+### **OPEN_RG8.9** Document what a plugin may and must do
+
+Never unloaded or reloaded; built from source; its item class imported explicitly (`from myplugin import ...`); the
+member functions a C++ item must provide (#1139, checked when it compiles by revision2026c step RG9.6).
+
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
+
+### **OPEN_RG8.10** Let an item take a user function compiled in C++
+
+#1767 (prototypes and registration), #1768 (a pybind object that holds them), #1769 (the capabilities of
+`PythonUserFunctionBase`), #1751 (the injection through the item); after RG8.1 to RG8.3.
+
+Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
+
+## **OPEN_RG9** Structural core improvements
+
+The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
+differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
+inverse-dynamics solvers). This is where **2.0** comes from (decision D15). Put off: the energy of contact and
+special objects (#2202).
+
+### **OPEN_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
+
+#1989 (triage 2026-11-26): an extension of SensorBody.
+
+## **OPEN_RG11** Misc
+
+What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
+the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
+\partial\qv$ term of the joints and `GeneralContact` on the marker interface (#2745), a translation in the `localHT`
+of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809).
+
+### **OPEN_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
+
+#2511. Maintainer 2026-11-26: done under Misc in 1.14.
+
+Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 of the plan 1.15 with revision2026c step RG1.8.
+
+## **OPEN_RG12** Symbolic
+
+`exudyn.symbolic` and its user functions (maintainer 2026-10-12): the interface of the symbolic user functions was the
+first design, before some symbolic methods existed; it is revised, with the dense linear algebra fully in symbolic and
+access to the MainSystem, before symbolic user items (revision2026c step RG7.8) are built on it.
+
+### **OPEN_RG12.71** Evaluate one source for the C++ items, the symbolic user items and their documentation
+
+Maintainer 2026-11-01: the equations of an item are written up to three times - the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three evaluations, without an issue until one of them is decided; the C++ and the symbolic versions, where both stay, are checked against each other numerically.
+
+#### **OPEN_RG12.71.1** Evaluate recording the functions of some C++ items into exudyn.symbolic, by templates on the scalar type
+
+Whether some C++ item functions - the force of a connector, the constraint of a joint - can be recorded from the C++ code, with adaptations and templates on the scalar type as the automatic differentiation of the connector interface has them, so that the user item is not written again in Python.
+
+#### **OPEN_RG12.71.2** Evaluate deriving C++ item implementations from the symbolic user items, readable and in sync
+
+The other way round: C++ generated from the recordings of the user items, with the vectors and matrices kept at the C++ level so that the code stays readable, and decorators in the Python code that mark the equations to be recorded.
+
+#### **OPEN_RG12.71.3** Evaluate exporting the equations of the reference manual from the implementation of the user items
+
+Some user items contain exactly the equations of their documentation: whether the description of an item can be exported from its user item, so that documentation and implementation stay in sync; the C++ and symbolic duplicates remain and are checked numerically.
+
+### **OPEN_RG12.77** User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
+
+#3200, moved from revision2026c step RG14.6 (maintainer 2026-11-15: the additional user items belong to the symbolic group). Low priority (maintainer 2026-11-01): more user items are not needed before the symbolic core features are finished, the planar items not at all for now. The evaluation is done (revision2026c step RG14.6.1, docs/dev/design/userItems2.md: per item the user item kind, approach, limits and effort, the interface extensions E1-E5, the proposed sub-steps waiting for the maintainer's decision); revision2026c step RG14.6.2 and revision2026c step RG14.6.3 fixed what it found.
+
+## **OPEN_RG13** Advanced solvers
+
+Formerly revision2026c group RG20. Maintainer 2026-11-04: an index-3 trapezoidal solver with GGL stabilization and an adaptive step, a 4th-order Lobatto solver, adjoint sensitivities, output interpolated within the step, explicit solvers with constraints - first on the symbolic system as test and evaluation, then a cleanup of the C++ solvers and the adaptive solvers in C++. Design docs/dev/design/advancedSolvers.md; no issues before the evaluation is decided, except revision2026c step RG20.5.
+
+Decided (maintainer 2026-11-04, design section 4): the error estimate of TrapezoidalGGL by the acceleration difference; the 3-stage Lobatto solver named Lobatto4, the variant (IIIC with the constraints at all stages, or IIIA with GGL) chosen in revision2026c step RG20.2.2, the error estimate by the embedded trapezoidal solution and the classical IIIA/IIIC estimate, Radau3 kept in mind as another tableau (no step); the tolerances timeIntegration.absoluteTolerance and relativeTolerance for the explicit and the implicit adaptive solvers; Python first everywhere - the new solvers in a module of their own -, C++ when settled; the explicit elimination as in C++; a common step size controller as step revision2026c step RG20.8.
+
+### **OPEN_RG13.11** Adjoint sensitivities on the symbolic system for optimization
+
+Formerly revision2026c step RG20.3.
+
+Design section 3.3 (maintainer 2026-11-04: lowest priority; the step exists, but is not proposed to be done; no issue).
+
+Its closed sub-steps are in revision2026c step RG20.3.
+
+#### **OPEN_RG13.11.1** The discrete adjoint of TrapezoidalGGL and an optimizer on top - not proposed now
+
+Formerly revision2026c step RG20.3.2.
+
+Design section 3.3.
+
+### **OPEN_RG13.12** ComputeLinearizedSystem evaluated with the bicycle of Agundez et al. 2024
+
+#1776 (triage 2026-11-26): an evaluation for the advanced solvers.
+
+### **OPEN_RG13.13** A kinematic solver for constrained systems, evaluated
+
+#1821 (triage 2026-11-26): an idea; the inverse kinematics of exudyn.robotics covers the robots.
+
+### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
+
+#1822 (triage 2026-11-26): an idea; it needs the Lagrange multipliers apart from the AE coordinates.
+
+### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
+
+#2110 (triage 2026-11-26): an evaluation first.
+
+## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
+
+The composed recordings of a symbolic system evaluated as a fixed sequence of uniform array operations - numpy on the
+CPU, CuPy or kernels on the GPU -, for one state and for ensembles of states (maintainer 2026-10-28). Design
+docs/dev/design/uniformEvaluation.md. On the GPU the results are not those of Exudyn to the bit: sin, cos, sqrt of
+CUDA are not the C library's, fused multiply-adds round once, sums by atomic adds differ between runs; the comparison
+is by a tolerance.
+
+### **OPEN_RG14.2** Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles
+
+#3137. First an experiment in docs/dev/design on an example system, then in exudyn.misc once the form is chosen.
+
+Its closed sub-steps are in revision2026c step RG14.2.
+
+#### **OPEN_RG14.2.2** Put the uniform evaluation into exudyn.misc, with ensembles in SolveExplicit
+
+#3137. After the maintainer has chosen the form (design section 5): the scalar graph from any recording, the schedule,
+the evaluation; ensembles of states in the explicit solver.
+
+### **OPEN_RG14.3** Run the arrays of the uniform evaluation by CuPy on the GPU
+
+#3138. Optional at the point of use; checked against numpy by a tolerance; double and single precision measured. After
+RG14.2.
+
+### **OPEN_RG14.4** Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
+
+#3139 (was revision2026c step RG12.51.6). Design section 1: a constant mass matrix factored once or the matrix-free product from the
+residuals.
+
+### **OPEN_RG14.7** Export a SymbolicSystem in the per-kind form, with the GPU stages
+
+#3524, moved from revision2026c step RG14.5.6 (maintainer 2026-11-15: the GPU-related parts are not done within revision2026c step RG14.5; done by another agent). docs/dev/design/systemExport.md section 3, form B: one program per kind and a parameter table per item, form='kinds' of SymbolicSystem.Export, the same scalar writer as revision2026c step RG14.5.1; together with RG14.3 (CuPy) and RG14.4 (Numba).
+
+## **OPEN_RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
+
+From revision2026c group RG22 and revision2026c group RG25: what remains of the solid elements, the materials and the general parts of exudyn.FEM (docs/dev/design/FEMredesign.md, materials.md).
+
+### **OPEN_RG15.2** thermalConduction and thermalCapacity with the heat equation of the solid
+
+Formerly revision2026c step RG22.3.8. The materials of revision2026c step RG22.3 are built; this is what is open of them (docs/dev/design/materials.md).
+
+Moved from revision2026c step RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, materials.md section 8, from nonlinearTetrahedra.md section 6.2.2).
+
+### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+
+FEMredesign.md section 13: the C++ postprocessing modes and the surface (6.1, 6.2); the vectorized node selection and weights (1); the sparse RBE3, one factorization, a repeatable eigsh, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell diagram (3); CreateFFRFReducedOrderObject and the data of the FEMinterface (4); the deprecation of KirchhoffMaterial (5); the NGsolve-free examples (7). Sub-steps after the decision.
+
+## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
+
+Nonlinear reduced FFRF bodies and rotors (docs/dev/design/nonlinearFFRF.md): the reduced FFRF data from Exudyn's own tetrahedra (A), speed-dependent stiffening (B), the geometric nonlinearity of the reduced body (C); its open decisions (section 7) first.
+
+### **OPEN_RG16.14** The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
+
+The item of the nonlinear reduced force, the frame, the linear part, the accelerations in the geometric stiffening, the materials, the names; the work packages of section 6 follow from them.
+
+### **OPEN_RG16.15** Part A: the reduced FFRF data from Exudyn's own tetrahedra
+
+nonlinearFFRF.md section 3, work packages A1-A5.
+
+### **OPEN_RG16.16** Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
+
+nonlinearFFRF.md section 4, work packages B-a, B1, B2.
+
+### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
+
+nonlinearFFRF.md section 5, work packages C0-C5.
+
+## **OPEN_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
+
+From revision2026c group RG23, revision2026c group RG24 and revision2026c step RG9.7: the markers and contacts of 3D curves and surfaces (docs/dev/design/curveMarkers.md, surfaceMarkers.md).
+
+### **OPEN_RG17.6** The removal of ObjectJointSliding and MarkerBodyBeamShape in 1.15
+
+Formerly revision2026c step RG23.10.3. The deprecation is revision2026c step RG23.10.1, the examples on ObjectJointCurve revision2026c step RG23.10.2 (docs/dev/design/curveMarkers.md section 4).
+
+After the 1.14 release: the items, their C++, test models and test data removed; an issue then.
+
+### **OPEN_RG17.7** Gregory patches over the surface nodes of a mesh; a ball sliding over a curved mesh, smooth against the faces
+
+Formerly revision2026c step RG24.7.
+
+docs/dev/design/surfaceMarkers.md section 4.3.
+
+Maintainer 2026-11-26: not before 1.14; moved to group 17 (Surfaces and curves) of the plan 1.15 with revision2026c step RG1.8.
+
+### **OPEN_RG17.8** The curve-surface and the surface-surface contact, single items
+
+Formerly revision2026c step RG24.8.
+
+docs/dev/design/surfaceMarkers.md section 4.4.
+
+Maintainer 2026-11-26: not before 1.14; moved to group 17 (Surfaces and curves) of the plan 1.15 with revision2026c step RG1.8.
+
+### **OPEN_RG17.9** What remains of the general shape markers: volume markers, or #2980 closed with the curves and surfaces
+
+Formerly revision2026c step RG9.7. docs/dev/design/curveMarkers.md section 5.
+
+#2980. Maintainer 2026-10-11: MarkerBodyCable2DShape and MarkerBodyCable2DCoordinates serve ObjectANCFCable2D only;
+contact and sliding on beams, plates, shells and general flexible surfaces need a marker that gives the shape of a
+body, positions at varying local coordinates and their Jacobians (docs/dev/internals/userItems.md, section 5).
+
+2026-11-21: continued in revision2026c group RG23 (curves, docs/dev/design/curveMarkers.md) and revision2026c group RG24 (surfaces, surfaceMarkers.md); the evaluation of revision2026c group RG23 decides what remains of it.
+
+2026-11-23 (revision2026c step RG23.8): for curves, MarkerRigidCurve, MarkerBeamCurve and MarkerSuperElementCurve give what was asked - positions at a varying curve parameter with their Jacobians - on rigid bodies, ANCF cables and superelements; what remains: the 2D cable markers (revision2026c step RG23.11), ObjectANCFBeam and the geometrically exact beams (revision2026c step RG23.5.3, revision2026c step RG23.12), surfaces and volumes (revision2026c group RG24).
+
+## **OPEN_RG18** MultiContact: the future contact module
+
+The future contact module (docs/dev/design/futureContactModule.md, the name: maintainer 2026-11-25), from a clean design, without leftovers of other groups.
+
+### **OPEN_RG18.3** The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
+
+futureContactModule.md section 13 (a module per system or contact items, the broad phase, mesh-mesh contact, the GPU path, determinism, how long GeneralContact stays); then the roadmap of its section 12 as steps.

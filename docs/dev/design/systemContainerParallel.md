@@ -1,8 +1,8 @@
 # Solving the systems of one SystemContainer in parallel
 
-A design note of revision2026c step RG5.10 (#3433): what the systems of one `SystemContainer` and their solvers share,
+A design note of revision1.15 step RG5.10 (#3433): what the systems of one `SystemContainer` and their solvers share,
 which would race if each system's solver ran on a thread of its own at the same time. This is the pre-analysis (step
-RG5.10.1); the design follows from it.
+revision2026c step RG5.10.1); the design follows from it.
 
 Use case: a model of independent parts is split by the user into systems of one `SystemContainer`, for example
 several machines, or variants of one model; each `mbs.SolveDynamic` runs on a thread of its own, and the renderer shows

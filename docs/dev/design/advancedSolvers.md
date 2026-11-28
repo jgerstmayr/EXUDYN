@@ -1,17 +1,17 @@
-# Advanced solvers: what is open (revision2026c group RG20)
+# Advanced solvers: what is open (revision1.15 group RG13)
 
-A design note of the open step RG20.3, the adjoint sensitivities, and of the candidates not planned. The solvers built
-in RG20 - TrapezoidalGGL, the implicit Runge-Kutta solvers in Python and C++, the output within the step, the explicit
+A design note of the open revision1.15 step RG13.11, the adjoint sensitivities, and of the candidates not planned. The solvers built
+in revision2026c group RG20 - TrapezoidalGGL, the implicit Runge-Kutta solvers in Python and C++, the output within the step, the explicit
 solvers with constraints, the common step size controller - are described in the manual (*Solvers and system
 equations*) and in [internals/solvers.md](../internals/solvers.md), sections 4, 5, 7 and 8.
 
 The maintainer's request (2026-11-04): an adjoint solver for optimization, designed for the symbolic system; first the
 choice of the basic solver (generalized-alpha or TrapezoidalGGL, not adaptive); it takes a subset of the parameters of
 the symbolic system and gives the gradient, an optimizer on top performs the optimization with a symbolic objective
-function. Lowest priority: the step exists, but it is not proposed to be done (RG20.3.2, no issue); the ultimate test
+function. Lowest priority: the step exists, but it is not proposed to be done (revision1.15 step RG13.11.1, no issue); the ultimate test
 of the symbolic sensitivities by symbolic parameters.
 
-## 1. Adjoint sensitivities (RG20.3; the analysis RG20.3.1 done)
+## 1. Adjoint sensitivities (revision1.15 step RG13.11; the analysis revision2026c step RG20.3.1 done)
 
 Notation: n coordinates q, velocities v = q_t, accelerations a = q_tt, m constraints c(q, t) = 0 with C_q = dc/dq,
 multipliers z; M a = f(q, v, t) - C_q^T z.

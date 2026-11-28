@@ -1,0 +1,16 @@
+{
+  "number": 3785,
+  "title": "The revision plan 1.15 continues plan 2026c, which is closed as a record; planManager.py works on the plan 1.15",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "After the release 1.14 the plans are named after the release they lead to. docs/revision/exudynRevisionPlan1.15.md holds the open steps of plan 2026c: the steps that keep their group keep their number, the others got a new one in groups 13 (Advanced solvers, formerly group RG20), 15 (FEM), 17 (Surfaces and curves); new are the RG1 steps of a plan from its beginning, the issues of the triage as steps, and the first steps of groups 15, 16 (FFRFnonlinear) and 18 (MultiContact). exudynRevisionPlan2026c.md keeps one line per step with its status, the texts as they stood at the closing are appended to its log; exudynRevisionLog1.15.md is opened. planManager.py checks and edits the plan 1.15 and takes the numbers of the plans 2026c and 2026b as given; the design notes, CLAUDE.md and docs/dev cite the steps of the plan 1.15.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "dateResolved": "2026-11-28 02:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/revision/planManager.py",
+  "releaseNotes": "The revision plans are named after the release they lead to: docs/revision/exudynRevisionPlan1.15.md continues plan 2026c, which is a record with one line per step and its texts in its log; planManager.py works on the plan 1.15.",
+  "resolvedInVersion": "1.14.10"
+}

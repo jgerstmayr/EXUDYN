@@ -20,8 +20,8 @@ D is what G1 and G2 need: the Jacobian becomes code, and Optimize removes the du
 rules create. Every node class gets a function `DiffFromOperands(operands, operandDerivatives)` that returns new nodes,
 next to `NewWithOperands`; differentiating a program with respect to its n inputs is one pass in topological order with
 n derivative slots per node, most of them zero - kept sparse, so the cost follows the real dependencies. C is the
-runtime form inside C++ for the item Jacobians of RG7.17. D is the subject of RG12.54 (#3108), C of RG12.59 (#3116);
-B, which both need for their check, of RG12.58 (#3115).
+runtime form inside C++ for the item Jacobians of revision2026c step RG7.17. D is the subject of revision2026c step RG12.54 (#3108), C of revision2026c step RG12.59 (#3116);
+B, which both need for their check, of revision2026c step RG12.58 (#3115).
 With the table of operations (section 12.7, R1), D is no function per node class but the rule of the table:
 `esym.Jacobian(expression, variable)` (#3163) differentiates each operation of the flat program by its rule - the
 rules of the one-pass derivative - into new expressions, vector and matrix operations into vector and matrix
@@ -39,10 +39,10 @@ derivative of the mass matrix, and the constant matrices of ObjectGenericODE2; e
 `SymbolicSystemBase` (A) to their error, 6e-9. A, in the base class, stays the Jacobian of a system without derivatives
 of its own and the comparison.
 
-## 10. Explicit solvers (RG12.56.1, #3112)
+## 10. Explicit solvers (revision2026c step RG12.56.1, #3112)
 
 The first solvers, before generalized-alpha: they need no Jacobian and no constraints, so simple user items suffice -
-mass points and spring-dampers (RG12.55.2; the spring-damper as ObjectConnectorUser with a symbolic force function,
+mass points and spring-dampers (revision2026c step RG12.55.2; the spring-damper as ObjectConnectorUser with a symbolic force function,
 #3119), and before them an ObjectGenericODE2 or user bodies with symbolic forces. The step size
 $h = (t_{end} - t_{start})/n$, smaller where a post-Newton step rejects a step (#3220), from `timeIntegration.startTime`, `endTime`, `numberOfSteps`; the method from
 `timeIntegration.solverType` (or an argument, as `SolveDynamic(solverType=...)`). `SolveExplicit(system,
@@ -89,8 +89,8 @@ residual by `Diff` against central differences 7e-11 relative to the stiffness. 
 0.29 s in Python on the symbolic system, 0.12 s as `NumpySystem`, 0.02 s in `SolveDynamic`. The earlier check with
 a mass matrix depending on the coordinates is in symbolicSystemTest.py for the terms.
 
-**Sub-steps of RG12.56**: .1 this concept; .2 `NumpySystem` on `SymbolicSystemBase` (the base class itself is
-RG12.51.7); .3 the three explicit solvers, their output through mbs, and their test model; .4 the inverse per body of
+**Sub-steps of revision2026c step RG12.56**: .1 this concept; .2 `NumpySystem` on `SymbolicSystemBase` (the base class itself is
+revision2026c step RG12.51.7); .3 the three explicit solvers, their output through mbs, and their test model; .4 the inverse per body of
 ObjectUserBody in Exudyn (done, #3120: the user body inverts its local mass matrix).
 
 ## 12. Status, analysis and options (2026-10-28)
@@ -116,7 +116,7 @@ functions get total coordinates in general is #1910, a performance question.
 
 ### 12.7 The table of operations
 
-- **The vector and matrix operations are codes** (RG12.65.8, #3176, done): the 23 classes of vector and matrix
+- **The vector and matrix operations are codes** (revision2026c step RG12.65.8, #3176, done): the 23 classes of vector and matrix
   operations - `+`, `-`, `*`, `@`, `vector@matrix`, `pos`, `neg`, `multiply`, `T`, the vectors and matrices of
   components, dot, `NormL2`, the components, `==` and `!=` of vectors - are rows of the table, found by the kind of
   the result, the name and the kinds of the operands; every operation of a recording has a code, and `Build` raises
@@ -131,9 +131,9 @@ functions get total coordinates in general is #1910, a performance question.
   mass matrix of products takes 2.40 us instead of 2.61 us per evaluation, a force of vectors and matrices 2.26 us
   instead of 2.35 us; `tableOperations` of `GetStatistics` counts every operation. What it opens: a thread can
   evaluate the program of another, as no value is kept in a node - the thread copies of the recording (#2978) are
-  still made, as the arguments are leaves; the array of the program is what the GPU (RG14) and an export from C++
+  still made, as the arguments are leaves; the array of the program is what the GPU (revision1.15 group RG14) and an export from C++
   read.
-- **Proposal for sparse matrices** (RG12.65.7, #3168; maintainer 2026-10-29: needed for objects working with sparse
+- **Proposal for sparse matrices** (revision2026c step RG12.65.7, #3168; maintainer 2026-10-29: needed for objects working with sparse
   matrices, a 20x20 matrix mostly of zeros; not for now). Today such a matrix is an `esym.Matrix` of components whose
   zeros are constants; `A@v` is a dense product of 400 multiplications, and `Optimize` cannot remove the zeros, as
   the product is one node, not scalar operations.
@@ -142,7 +142,7 @@ functions get total coordinates in general is #1910, a performance question.
      are not the constant 0. The pattern is fixed at the recording; a component that becomes 0 at run time stays in
      it. A detection in `esym.Matrix` (more than half constant zeros) would change the results of existing recordings
      by the order of the sums - not by default.
-  2. **Table** (after RG12.65.8, as codes of the same kind): a slot kind `SparseMatrix` - the pattern (compressed rows:
+  2. **Table** (after revision2026c step RG12.65.8, as codes of the same kind): a slot kind `SparseMatrix` - the pattern (compressed rows:
      the start of each row, the column of each entry) kept once in the step, the values of the nnz entries in the
      memory of the program. Codes: `SparseMatrixVector` (A v), `SparseTransposedVector` (A^T v), `SparseScalar` (s A),
      `SparsePlus` (the union of the patterns, fixed when the program is built), `SparseComponent` (A[i,j], a constant 0
@@ -156,5 +156,5 @@ functions get total coordinates in general is #1910, a performance question.
      matrices already (`MassMatrix(..., sparse=True)`); numpy format with `scipy.sparse` optional, sympy as
      `SparseMatrix`. A recorded mass matrix or stiffness of an object (FFRF reduced order, shells) then reaches the
      sparse system matrices without passing a dense block.
-  6. **Order and size**: after RG12.65.8 (the codes and the memory of the program), about the size of that step;
+  6. **Order and size**: after revision2026c step RG12.65.8 (the codes and the memory of the program), about the size of that step;
      the test: a 20x20 band matrix of components, dense against sparse, values and Jacobians to the bit, and the time.

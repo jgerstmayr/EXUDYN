@@ -52,16 +52,16 @@ Every developer keeps their own; it is never committed.
 
 | read | when |
 |---|---|
-| [exudynRevisionPlan2026c.md](docs/revision/exudynRevisionPlan2026c.md) | **at the start**: its rules (*how to*) and *Next steps* - the plan of the open work, by groups. The plan is long: show one step with `python docs/revision/planManager.py show RG4.21`, list them with `... list` |
+| [exudynRevisionPlan1.15.md](docs/revision/exudynRevisionPlan1.15.md) | **at the start**: its rules (*how to*) and *Next steps* - the plan of the open work towards the release 1.15, by groups. Show one step with `python docs/revision/planManager.py show RG17.6`, list them with `... list` |
 | [docs/dev/CODING_STYLE.md](docs/dev/CODING_STYLE.md) | **before a change**: the working principles, naming, headers, errors from C++ (§10) |
 | [docs/dev/WORKFLOW.md](docs/dev/WORKFLOW.md) | **before a change**: the issue tracker, versions, tests, the four gates, committing |
 | [docs/dev/ARCHITECTURE.md](docs/dev/ARCHITECTURE.md), [docs/dev/internals/](docs/dev/internals/) | before working on the C++ or on a mechanism - how it works inside |
 | [docs/dev/design/](docs/dev/design/) | the design notes of open steps; read the one of the step at hand |
 | [docs/dev/DECISIONS.md](docs/dev/DECISIONS.md) | the decisions D1, D2, ... that set the course; before proposing to change one |
-| the logs [2026c](docs/revision/exudynRevisionLog2026c.md), [2026b](docs/revision/exudynRevisionLog2026b.md), [2026](docs/revision/exudynRevisionLog2026.md) | **when needed** - what a closed step did and found, before re-deriving it; search, do not read through. The step of 2026c is written up in the first |
-| the closed plans [2026b](docs/revision/exudynRevisionPlan2026b.md), [2026](docs/revision/exudynRevisionPlan2026.md) | **when needed** - a step cited by its number |
+| the logs [1.15](docs/revision/exudynRevisionLog1.15.md), [2026c](docs/revision/exudynRevisionLog2026c.md), [2026b](docs/revision/exudynRevisionLog2026b.md), [2026](docs/revision/exudynRevisionLog2026.md) | **when needed** - what a closed step did and found, before re-deriving it; search, do not read through. The step of 1.15 is written up in the first |
+| the closed plans [2026c](docs/revision/exudynRevisionPlan2026c.md), [2026b](docs/revision/exudynRevisionPlan2026b.md), [2026](docs/revision/exudynRevisionPlan2026.md) | **when needed** - a step cited by its number |
 
-Steps are cited as "revision2026c step RG4.21" (or "revision2026b step RG12.29", "revision2026 step R4.10.3") in issues
+Steps are cited as "revision1.15 step RG17.6" (or "revision2026c step RG4.21", "revision2026b step RG12.29", "revision2026 step R4.10.3") in issues
 and in the commit that completes the step; a code comment cites the **issue** (`#2884`) where the reason is not evident
 from the code, documentation only as rule 7 says.
 

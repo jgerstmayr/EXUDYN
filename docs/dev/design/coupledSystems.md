@@ -1,7 +1,7 @@
 # Coupled systems solved in parallel
 
-A design note of revision2026c step RG5.10 (#3433), for the maintainer's evaluation. It builds on the pre-analysis
-[systemContainerParallel.md](systemContainerParallel.md) (RG5.10.1, #3440), which lists the state the systems and their
+A design note of revision1.15 step RG5.10 (#3433), for the maintainer's evaluation. It builds on the pre-analysis
+[systemContainerParallel.md](systemContainerParallel.md) (revision2026c step RG5.10.1, #3440), which lists the state the systems and their
 solvers share; that list is not repeated here.
 
 ## 1. Goal
@@ -125,7 +125,7 @@ Each subsystem's steps run on a worker of the persistent pool (#3437), with `num
 solver waits for all and then does items 1, 3 and 4 on its own thread. The pre-analysis lists what must change before
 two solvers can run at the same time: the GIL released during the steps, the thread count and thread id per solver
 thread instead of global, a per-solver error state, a line buffer per thread for `pout`, the `pySpecial` counters
-atomic, the global timers off, the static matrix of `MatrixBase::Invert`. These are needed by every variant of RG5.10
+atomic, the global timers off, the static matrix of `MatrixBase::Invert`. These are needed by every variant of revision1.15 step RG5.10
 and can be done first.
 
 Python user functions take the GIL and serialize the subsystems; symbolic user functions do not. A model meant for
@@ -170,20 +170,20 @@ numbers renumbered. The fields that hold such numbers are known from the definit
 check: whether every item dictionary (`mbs.GetObject(i)`) can be added again as it is - user functions, symbolic user
 functions, graphics data, sensor file names.
 
-## 7. Steps proposed (sub-steps of RG5.10)
+## 7. Steps proposed (sub-steps of revision1.15 step RG5.10)
 
-1. **RG5.10.2, this design**, evaluated by the maintainer.
-2. **RG5.10.3, the thread prerequisites** of Section 4 (the GIL, thread-local thread count and id, per-solver error state
+1. **revision2026c step RG5.10.2, this design**, evaluated by the maintainer.
+2. **revision2026c step RG5.10.3, the thread prerequisites** of Section 4 (the GIL, thread-local thread count and id, per-solver error state
    and line buffer, counters, timers), tested with independent systems solved from two Python threads. Needed by every
    variant; can start before the decisions below.
-3. **RG5.10.4, a serial prototype in Python** (way B): the partition, the derived subsystems, the maps, the macro step of
+3. **revision2026c step RG5.10.4, a serial prototype in Python** (way B): the partition, the derived subsystems, the maps, the macro step of
    Section 3.1 with `SolveSteps` per subsystem, the coupling forces from the right-hand side of `S` evaluated with and
    without the coupling connectors (their difference, until the subset evaluation exists), `S` written through a
    solver call per macro step. Measures accuracy against the monolithic solve on two robots handing over an object.
-4. **RG5.10.5, the coordinating solver in C++**: the class of Section 3.2, the coupling force vector of the subsystems,
+4. **revision2026c step RG5.10.5, the coordinating solver in C++**: the class of Section 3.2, the coupling force vector of the subsystems,
    the evaluation of a subset of items, the subsystems on the persistent pool. Measures the speed-up with 2, 4 and 8
    machines.
-5. **RG5.10.6, way A, the automatic partition, the documentation** and an example in `python/Examples`.
+5. **revision2026c step RG5.10.6, way A, the automatic partition, the documentation** and an example in `python/Examples`.
 
 ## 8. Decisions for the maintainer
 

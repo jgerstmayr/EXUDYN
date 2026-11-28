@@ -1,7 +1,7 @@
 # Materials: what is open
 
 A design note of the open part of revision2026c step RG22.3: the heat equation of the solid with the groups
-`thermalConduction` and `thermalCapacity` (RG22.3.8), and the further groups and types not yet planned. The material
+`thermalConduction` and `thermalCapacity` (revision1.15 step RG15.2), and the further groups and types not yet planned. The material
 items as built - `CMaterial`, `MainMaterial`, the generated classes, the groups `damping`, `thermalExpansion`,
 `plasticity`, `viscoelasticity`, the activation rule, the change counter, the sections and the standard materials, the
 decisions M1-M14 - are in [internals/materials.md](../internals/materials.md); the solid elements that use them in
@@ -19,7 +19,7 @@ class in `definitions/itemDefsMaterials.py` with its activation rule, a value of
 zero parameters. `standardMaterialData` gets the columns of `thermalExpansion`, `thermalConduction` and
 `thermalCapacity` when these laws exist, and `_groupsOfPhysics['thermal']` lists them.
 
-## 2. The heat equation of the solid (RG22.3.8)
+## 2. The heat equation of the solid (revision1.15 step RG15.2)
 
 From the design of the tetrahedra (2026-11-14):
 
@@ -31,7 +31,7 @@ From the design of the tetrahedra (2026-11-14):
 - Today the temperature of the solid is prescribed per node (`temperature` of ObjectSolidFEM and
   ObjectSolidTetrahedron) and enters through `thermalExpansion`, F = theta F_e with theta = 1 + alpha_T (T - T_0); the
   heat equation makes it a coordinate instead.
-- The thermal and the mechanical time scales differ by orders of magnitude; the coupled systems of RG5.10 (one
+- The thermal and the mechanical time scales differ by orders of magnitude; the coupled systems of revision1.15 step RG5.10 (one
   subsystem thermal with a large step) are the alternative to one monolithic system.
 - Convection and radiation on surface faces, as the surface pressure is (`pressureFaces`).
 - The same route serves a piezoelectric solid (the electric potential as nodal unknowns, the coupling from the

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 10 | 1.14.9 |
+| 1.14 | Parker | 11 | 1.14.10 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.10** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The revision plan 1.15 continues plan 2026c, which is closed as a record; planManager.py works on the plan 1.15 (#3785)
+  - description: After the release 1.14 the plans are named after the release they lead to. docs/revision/exudynRevisionPlan1.15.md holds the open steps of plan 2026c: the steps that keep their group keep their number, the others got a new one in groups 13 (Advanced solvers, formerly group RG20), 15 (FEM), 17 (Surfaces and curves); new are the RG1 steps of a plan from its beginning, the issues of the triage as steps, and the first steps of groups 15, 16 (FFRFnonlinear) and 18 (MultiContact). exudynRevisionPlan2026c.md keeps one line per step with its status, the texts as they stood at the closing are appended to its log; exudynRevisionLog1.15.md is opened. planManager.py checks and edits the plan 1.15 and takes the numbers of the plans 2026c and 2026b as given; the design notes, CLAUDE.md and docs/dev cite the steps of the plan 1.15.
+  - **notes:** The revision plans are named after the release they lead to: docs/revision/exudynRevisionPlan1.15.md continues plan 2026c, which is a record with one line per step and its texts in its log; planManager.py works on the plan 1.15.
+  - date resolved: **2026-11-28 02:33**, date raised: 2026-11-28
 - **1.14.9** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev release --tag keeps the heading of the release notes in the tag message (#3783)
   - description: git tag -F removes the lines starting with \# by its default cleanup, so the heading \# Exudyn X.Y.Z of dist/RELEASE\_NOTES.md was missing in the message of the tag. exudev release --tag and the command of docs/dev/RELEASE.md pass --cleanup=verbatim.
   - **notes:** exudev release --tag keeps the heading of the release notes in the message of the tag.

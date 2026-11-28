@@ -1,10 +1,10 @@
-# Uniform evaluation of a symbolic system on the CPU and the GPU: design (revision2026c group RG14, #3136)
+# Uniform evaluation of a symbolic system on the CPU and the GPU: design (revision1.15 group RG14, #3136)
 
 A system of objects with recorded symbolic user functions - the composed recordings of `SymbolicSystem`
 ([symbolicSystem.md](symbolicSystem.md)) - evaluated as a fixed sequence of **uniform array operations**: the same
 operation on many values at once, as numpy does it on the CPU and a GPU does it in its threads. The parallelism comes
 from the objects of the system and, for ensembles, from many states of the same system. This note collects the ideas,
-an experiment and the steps. It lives while RG14 is open (WORKFLOW.md §8.4).
+an experiment and the steps. It lives while revision1.15 group RG14 is open (WORKFLOW.md §8.4).
 
 ## 1. Two ways to the GPU
 
@@ -65,7 +65,7 @@ The width of a level is the parallelism: a system of $10^5$ objects gives levels
 fills a GPU. A small system fills it only as an **ensemble** - many states of the same system, a second dimension of
 every array: parameter studies, uncertainty, the training data of a surrogate model, sampling-based control.
 
-## 5. The experiment (RG14.2.1, #3137)
+## 5. The experiment (revision2026c step RG14.2.1, #3137)
 
 [uniformEvaluationExperiment.py](uniformEvaluationExperiment.py) does sections 2 to 4 in about 400 lines of Python on
 the system of `python/Examples/symbolicSystemRigidBodyPendulum.py` - a rigid bar on spring-dampers and a torsional
@@ -129,20 +129,20 @@ What it shows:
 - **Jacobians, constraints and implicit solvers** come later: the forward derivative of a flat program (#3116) gives
   programs that can be levelled the same way (option D).
 
-## 7. Steps (group RG14)
+## 7. Steps (revision1.15 group RG14)
 
-- RG14.1 (#3136): this design.
-- RG14.2 (#3137): the evaluation by numpy on the CPU - RG14.2.1 the experiment above in docs/dev/design; RG14.2.2
+- revision2026c step RG14.1 (#3136): this design.
+- revision1.15 step RG14.2 (#3137): the evaluation by numpy on the CPU - revision2026c step RG14.2.1 the experiment above in docs/dev/design; revision1.15 step RG14.2.2
   into `exudyn.misc` once the form is chosen: scalarizing, schedule and evaluation of a `SymbolicSystem` or of any
   recording, ensembles in `SolveExplicit`.
-- RG14.3 (#3138): the same arrays by CuPy on the GPU, optional (rule 6): the evaluation uses only gathers and ufuncs,
+- revision1.15 step RG14.3 (#3138): the same arrays by CuPy on the GPU, optional (rule 6): the evaluation uses only gathers and ufuncs,
   which CuPy has with the numpy interface; checked by a tolerance against numpy (section 6).
-- RG14.4 (#3139): one compiled function per kind by Numba (section 1), with explicit integration and a constant mass
+- revision1.15 step RG14.4 (#3139): one compiled function per kind by Numba (section 1), with explicit integration and a constant mass
   matrix or the matrix-free product.
 
 ## 8. Related work
 
-From memory, not checked against the sources; to be confirmed before RG14.2.2.
+From memory, not checked against the sources; to be confirmed before revision1.15 step RG14.2.2.
 
 - *Levelized evaluation of logic circuits on GPUs*: gate-level simulators sort the gates of a netlist into levels and
   evaluate each level in parallel, with a small set of gate types - the closest analogy; e.g. Chatterjee, DeOrio and

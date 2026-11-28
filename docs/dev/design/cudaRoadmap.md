@@ -1,6 +1,6 @@
 # The road to the CUDA implementation
 
-This page is the plan for evaluating Exudyn's symbolic equations in parallel by CUDA. The plan summarizes what is already there and what is missing. The plan covers Exudyn and the library Paradyn having a CUDA backend. This note collects what exists, the design, the order and the decisions needed. It lives while RG14 is open (WORKFLOW.md §8.4).
+This page is the plan for evaluating Exudyn's symbolic equations in parallel by CUDA. The plan summarizes what is already there and what is missing. The plan covers Exudyn and the library Paradyn having a CUDA backend. This note collects what exists, the design, the order and the decisions needed. It lives while revision1.15 group RG14 is open (WORKFLOW.md §8.4).
 
 ## 1. Mission
 
@@ -182,7 +182,7 @@ iteration matrix decides how fast Newton converges, not what it converges to.
 | term | as numbers at one state | as a program | in Exudyn's solver |
 |---|---|---|---|
 | $\partial(\mathbf{M}\ddot{\mathbf{q}})/\partial\mathbf{q}$ | yes, `ODE2ResidualLHSJacobian` | not yet | left out |
-| $\partial(\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda})/\partial\mathbf{q}$ | yes, `SymbolicSystem.SystemJacobian` | not yet | left out by default (RG9.11.7 plans it as an option) |
+| $\partial(\mathbf{C}_{\mathbf{q}}^T\boldsymbol{\lambda})/\partial\mathbf{q}$ | yes, `SymbolicSystem.SystemJacobian` | not yet | left out by default (revision2026c step RG9.11.7 plans it as an option) |
 | the derivative of the loads in $\mathbf{f}$ | yes, `ODE2ResidualLHSJacobian` | not yet, comes with $\mathbf{K}_t$ of the composed $\mathbf{f}$ | left out by default, `timeIntegration.computeLoadsJacobian = 0` |
 | $\mathbf{J}^T(\partial\mathbf{f}_c/\partial\mathbf{v})(\partial\mathbf{v}/\partial\mathbf{q})$ of a connector force $\mathbf{f}_c$ | yes, `ODE2ResidualLHSJacobian` | not yet, comes with $\mathbf{K}_t$ of the composed $\mathbf{f}$ | left out for the spring-dampers, where it shows in no test model; included for contacts, rolling discs and connectors with user functions |
 
@@ -225,20 +225,20 @@ Further open points of the implicit path:
 
 | stage | work | check | plan |
 |---|---|---|---|
-| 1 | **the explicit loop** of section 4, on numpy and then on the GPU, in Paradyn | section 4 | RG14.3, written for CuPy |
-| 2 | the library `paradyn`, on numpy: done, with its tests in `src/python/tests`; every operation against Exudyn, except `==` and `!=` of vectors, which Python does not reach | 1 | RG14.2.2, written for `exudyn.misc` |
+| 1 | **the explicit loop** of section 4, on numpy and then on the GPU, in Paradyn | section 4 | revision1.15 step RG14.3, written for CuPy |
+| 2 | the library `paradyn`, on numpy: done, with its tests in `src/python/tests`; every operation against Exudyn, except `==` and `!=` of vectors, which Python does not reach | 1 | revision1.15 step RG14.2.2, written for `exudyn.misc` |
 | 3 | the programs of section 5, parts 1 and 3, from `Equations()`; the first two rows of part 2 only if the Newton iterations ask for them | 2 | no step yet |
 | 4 | `UniformSystem` with algebraic equations, so that `SolveGeneralizedAlpha` runs on it unchanged, on the pendulum | 3 | no step yet |
 | 5 | MarkerBodyUser in `SymbolicSystem`, markers in the `itemNumbers` of joints and connectors | user item against built-in item | no step yet |
 | 6 | **kinematic tree**: ObjectUserBody on a NodeGenericODE2, the recursion of `CObjectKinematicTree` recorded, a marker on its links | as stage 5 | no step yet |
 | 7 | **Euler parameters**: the rigid body with their formulas, the algebraic equation of the node in `SymbolicSystem`; implicit only | as stage 5 | no step yet |
-| 8 | **FFRF**: ObjectUserBody on the rigid and the generic node, the interface markers closed-form, for both node types | as stage 5 | RG12.77, low priority |
+| 8 | **FFRF**: ObjectUserBody on the rigid and the generic node, the interface markers closed-form, for both node types | as stage 5 | revision1.15 step RG12.77, low priority |
 | 9 | **contacts**: sphere-sphere exists in `UserItemCreator`, with a data node and a recorded post-Newton step (#3187, #3197); on the scalar graph the comparisons, the inputs `x`, `x0` and the post-Newton loop, on fixed pairs | as stage 5, to a tolerance | no step yet |
 | 10 | batched generalized-alpha for ensembles, on numpy | 3, per member | no step yet |
-| 11 | CUDA for the demonstrators, in the Paradyn repository first, in double and single precision | against numpy, to a tolerance | RG14.3; RG14.5 gives the CPU reference from exported code |
+| 11 | CUDA for the demonstrators, in the Paradyn repository first, in double and single precision | against numpy, to a tolerance | revision1.15 step RG14.3; revision2026c step RG14.5 gives the CPU reference from exported code |
 
 Done since this plan was written: `CreateTorque`, `CreateCartesianSpringDamper`, `CreateRigidBodySpringDamper`,
-`CreateCoordinateConstraint` (RG12.55) and the data coordinates in `SymbolicSystem` and its solvers (RG12.66).
+`CreateCoordinateConstraint` (revision2026c step RG12.55) and the data coordinates in `SymbolicSystem` and its solvers (revision2026c step RG12.66).
 
 Sums are chains, so that the results keep the bits of Exudyn. A chain has a depth of its number of terms, so sums as
 balanced trees, of a depth of the logarithm of their terms, may be needed in the future where long sums occur, as in
@@ -249,9 +249,9 @@ Euler parameters by default.
 
 - What "the array of the program is what the GPU reads" (symbolicSystem.md) means for section 2: the array has no levels
   and serves one state.
-- FFRF is low priority in RG12.77 ("not for now"), and the kinematic tree has no step, while the demonstrators need both.
-- A step for stages 3, 4 and 10, the implicit uniform evaluation; RG14 has none.
-- RG14.2.2, RG14.3 and the location in Paradyn: RG14.2.2 puts the compile path into `exudyn.misc`, and RG14.3 is written
+- FFRF is low priority in revision1.15 step RG12.77 ("not for now"), and the kinematic tree has no step, while the demonstrators need both.
+- A step for stages 3, 4 and 10, the implicit uniform evaluation; revision1.15 group RG14 has none.
+- revision1.15 step RG14.2.2, revision1.15 step RG14.3 and the location in Paradyn: revision1.15 step RG14.2.2 puts the compile path into `exudyn.misc`, and revision1.15 step RG14.3 is written
   for CuPy inside Exudyn.
 
 **Decisions.**

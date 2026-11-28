@@ -162,8 +162,8 @@ A comment that explains why code is the way it is may cite the **issue** (`#2411
 the revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
 Cite one only where the reason is not evident from the code (a workaround, a limitation, a decision);
 a function description or docstring carries no issue numbers (see below).
-Plan steps are cited in issues and commit messages as "revision2026c step RG4.21" (the rules of
-[`exudynRevisionPlan2026c.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md)).
+Plan steps are cited in issues and commit messages as "revision1.15 step RG17.6" (the rules of
+[`exudynRevisionPlan1.15.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan1.15.md)).
 
 ### Documentation says what IS, not what it was
 

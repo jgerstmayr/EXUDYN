@@ -245,7 +245,7 @@ Answer in this order:
 1. The open `BUG`s: `exudev issue list --open --type BUG`.
 2. The open issues by priority, `HIGH`, then `NORMAL`, then `LOW`: `exudev issue list --open --priority HIGH`, ...;
    `exudev issue triage` gives the open issues by type and effort.
-3. The *Next steps* of the current revision plan, `docs/revision/exudynRevisionPlan2026c.md`.
+3. The *Next steps* of the current revision plan, `docs/revision/exudynRevisionPlan1.15.md`.
 
 ## 3. Versioning
 
@@ -793,7 +793,7 @@ with `exudev examples` for releases and large steps only.
   `definitions/` and the docstrings.
 - `exudev docs` builds without a warning; for a change to `docs/`, `definitions/` or `conf.py`,
   `exudev docs --check` - the PDF as well, its log against the baseline (§1, #2856).
-- The step status in `docs/revision/exudynRevisionPlan2026c.md` (`planManager.py update`), the entry in its log. A
+- The step status in `docs/revision/exudynRevisionPlan1.15.md` (`planManager.py update`), the entry in its log. A
   fact of a document that turned out wrong is corrected in that document rather than worked around.
 - **A design note lives while its step is open.** `docs/dev/design/` holds the analyses, options and decisions of the
   steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user

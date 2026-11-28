@@ -8,7 +8,7 @@ allows, the effort, and the interface extensions it would need. It leaves the re
 
 User items built by `UserItemCreator` (exudyn/symbolics/userItems.py) - ObjectUserBody, ObjectConnectorUser with the
 forceUserFunction of the marker states, ObjectJointUser, ObjectGenericDAE, data nodes - that reproduce built-in items,
-recorded by `Record()` for the symbolic system and the uniform evaluation on the GPU (group RG14):
+recorded by `Record()` for the symbolic system and the uniform evaluation on the GPU (revision1.15 group RG14):
 
 - from #3200: ObjectJointGeneric, ObjectConnectorHydraulicActuatorSimple, ObjectConnectorReevingSystemSprings,
   ObjectFFRFreducedOrder;
@@ -299,7 +299,7 @@ Jacobian (userItems.md §2), so the Newton iterates of implicit solvers differ f
 user markers; the inverse dynamics of the item is not reproduced. The dense $n\times n$ mass matrix is one block of the
 inverse per body for explicit runs on the GPU - one batched solve per tree.
 
-**Effort HIGH.** Valuable: robots and their ensembles (sampling-based planning and control, RG21) are the case the
+**Effort HIGH.** Valuable: robots and their ensembles (sampling-based planning and control, revision2026c group RG21) are the case the
 uniform evaluation fits best. Needs E3.
 
 In `AddJointForces` the forceUserFunction gets `tempVector`, which holds the coordinates only when

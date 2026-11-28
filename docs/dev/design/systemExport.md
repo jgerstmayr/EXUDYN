@@ -1,13 +1,13 @@
 # The export of the equations of motion: what is open (#3520, #3524)
 
-A design note of the open parts of the export of a `SymbolicSystem` (revision2026c step RG14.7 and the proposal of
+A design note of the open parts of the export of a `SymbolicSystem` (revision1.15 step RG14.7 and the proposal of
 section 3). The export as built - the composed form, `SymbolicSystem.Export`, `ExportSystem`, `CompileExport`,
 `CompiledSystem`, the exported steps, Jacobians and outputs, the measurements and the decisions - is in
 [internals/symbolicSystem.md](../internals/symbolicSystem.md) section 7, the user side in the manual, *Export of the
 equations*. Uses: the CPU reference of the GPU work (cudaRoadmap.md, stage 11), model-based control and embedded code,
 fast evaluation from Python.
 
-## 1. Form B: per kind (RG14.7, #3524)
+## 1. Form B: per kind (revision1.15 step RG14.7, #3524)
 
 **A. Composed** (built): one function of all results, unrolled over all objects - the right form for systems of few,
 different objects, where the composition removes the duplicates. Its size grows with the number of objects, so it does
@@ -22,7 +22,7 @@ per-kind structure. For a robot as user kinematic tree both forms are the same, 
 
 - `SymbolicSystem.Export(form='kinds')`, with the same scalar writer as the composed form (`codeExport.Scalarize`,
   `WriteScalarProgram`), the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba);
-  together with the GPU stages (RG14.3) (maintainer 2026-11-15).
+  together with the GPU stages (revision1.15 step RG14.3) (maintainer 2026-11-15).
 - The block logic of the mass matrix of section 3.4 per object.
 
 ## 2. Missing in the composed form
@@ -270,7 +270,7 @@ What it shows:
 - For a floating-base tree, the solve drops from about the cost of f and M to a fifth of it.
 - For decoupled bodies, the dense solve of today dominates by orders of magnitude, and so does its memory: the dense
   $m^2$ arrays of `TX2_Accelerations` are 0.7 MB for 300 coordinates, on the heap at every call.
-- The composed form A is not meant for meshes. The per-kind form B (RG14.7, #3524) gets the same block logic per object.
+- The composed form A is not meant for meshes. The per-kind form B (revision1.15 step RG14.7, #3524) gets the same block logic per object.
 
 ### 3.5 The order
 

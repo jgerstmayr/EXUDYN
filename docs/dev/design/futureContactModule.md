@@ -29,14 +29,14 @@ Its limits, which motivate a new module rather than more extensions:
 
 - **Kinds hard-coded**: each new geometry pair is code in several places (bounding boxes, search, the contact list,
   forces, Jacobians, visualization). Cylinders, cones, convex bodies and 3D beams are not in it (#836); the
-  distance kernels of the contact objects (RG9.12, RG9.13) are not used.
+  distance kernels of the contact objects (revision2026c step RG9.12, revision2026c step RG9.13) are not used.
 - **One contact law**: linear penalty only; Hertz, restitution, dissipative laws are missing (#834, #835, #911);
   rolling and pivoting friction missing (#833); the friction regularization global.
 - **State between steps** only partly: the active set and friction vectors, but no stored state at the start of a
   step to restore after a rejected step (#909), no step size recommendation (#910, #608), no accurate switching
   (#737, #1008).
 - **Data layout**: arrays of structures with pointers (`ResizableArray<ArrayIndex*>`), per-thread temporary lists;
-  not suited for the GPU and allocation-heavy (RG5.12).
+  not suited for the GPU and allocation-heavy (revision2026c step RG5.12).
 - **No serialization** (#1764): a model with GeneralContact cannot be pickled or copied.
 - **Search tree**: a uniform grid with a size chosen from the bounding boxes at the start; poor for mixed sizes,
   rebuilt fully; no reuse for slow or resting objects (#1894, #1896); the split into regions for threads not done
@@ -62,8 +62,8 @@ Not a goal: compatibility with GeneralContact's interface or results.
 | shape | parameters | narrow phase |
 |---|---|---|
 | sphere | radius | analytic against all |
-| capsule, cylinder, cone | radii, length | the kernels of RG9.12 (`ContactPrimitivePoints.h`) |
-| box, convex polytope | points, (faces) | GJK/EPA or the convex kernels of RG9.13 |
+| capsule, cylinder, cone | radii, length | the kernels of revision2026c step RG9.12 (`ContactPrimitivePoints.h`) |
+| box, convex polytope | points, (faces) | GJK/EPA or the convex kernels of revision2026c step RG9.13 |
 | triangle mesh | points, triangles, optional normals per vertex | per triangle against primitives; mesh-mesh by its triangles or by a convex decomposition |
 | height field, plane | grid, normal | analytic per cell |
 | signed distance field | a grid of distances | sample points of the other body against the field; good for complex static geometry and the GPU |
@@ -154,7 +154,7 @@ Materials as items (`docs/dev/internals/materials.md`) may give the elastic cons
 - **Determinism**: the scatter of forces as a sort by coordinate and a segmented sum, or per-body lists in a fixed
   order, instead of atomic adds; the results do not depend on the number of threads (needed for the tests and for
   reproducible runs).
-- **GPU**: the module keeps its data on the device for an explicit solver running on the GPU (RG14); for the CPU
+- **GPU**: the module keeps its data on the device for an explicit solver running on the GPU (revision1.15 group RG14); for the CPU
   solvers the GPU computes the forces and copies them back - useful only for many contacts (to be measured).
 - **Precision**: double by default; float for the broad phase on the GPU with the margins of the bounding boxes.
 
@@ -226,10 +226,10 @@ mbs.AddSensor(SensorContact(contactModule=0, outputVariableType=exu.OutputVariab
    benchmark against GeneralContact (search only).
 3. Narrow phase and laws for spheres and triangles, explicit integration; determinism.
 4. Implicit integration: post-Newton state, Jacobians, state of a step, step size recommendation.
-5. More shapes: the primitives and convex bodies of RG9.12/RG9.13, then beam surfaces and flexible meshes.
+5. More shapes: the primitives and convex bodies of revision2026c step RG9.12/RG9.13, then beam surfaces and flexible meshes.
 6. The laws of [internals/contactFriction.md](../internals/contactFriction.md): Hertz, restitution, bristles, rolling and drilling.
 7. Serialization, sensors, visualization.
-8. GPU kernels of the stages, with the explicit solver of RG14 on the GPU.
+8. GPU kernels of the stages, with the explicit solver of revision1.15 group RG14 on the GPU.
 9. Sleeping and the other optimizations, measured.
 
 ## 13. Open questions
@@ -238,6 +238,6 @@ mbs.AddSensor(SensorContact(contactModule=0, outputVariableType=exu.OutputVariab
    system collects?
 2. LBVH as the default broad phase, the grid as option - or the other way round for granular media, the main use?
 3. Mesh-mesh contact: by triangles (simple, many points), by convex decomposition, or by signed distance fields?
-4. Does the GPU path compute only the forces for a CPU solver, or only run with a GPU solver (RG14)?
+4. Does the GPU path compute only the forces for a CPU solver, or only run with a GPU solver (revision1.15 group RG14)?
 5. Bitwise determinism across thread counts as a requirement (costs a sort), or only to a tolerance?
 6. How long does GeneralContact stay - frozen until the new module covers its cases, then deprecated?

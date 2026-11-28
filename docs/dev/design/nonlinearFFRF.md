@@ -10,10 +10,10 @@ Section 0.1 lists what changed since the draft was written.
 ### 0.1 Fit with the plan and the code (checked 2026-11-25)
 
 - **C0 exists.** `MarkerSuperElementRigid` has `rotationMode` BestFit, the polar decomposition of the weighted
-  interface nodes, with precomputed modal matrices on `ObjectFFRFreducedOrder` (RG22.2.1-RG22.2.4, #3612;
+  interface nodes, with precomputed modal matrices on `ObjectFFRFreducedOrder` (revision2026c step RG22.2.1-RG22.2.4, #3612;
   internals/superElements.md section 5). Alternative is the default on reduced bodies. What remains of C0 is the range
   study at large relative interface rotations of a nonlinearly deforming reduced body.
-- **The initial stress exists** (RG22.1.9.2, closed): `initialStress` of the solid elements and
+- **The initial stress exists** (revision2026c step RG22.1.9.2, closed): `initialStress` of the solid elements and
   `exudyn.FEM.InitialStressFromFunction`; the prestressed tangent of B-b can use it.
 - **Part of B-a exists**: `LoadDistributed` with `DistributedLoadType.Centrifugal` on `MarkerBodyMass` of
   `ObjectSolidFEM`, with its analytic Jacobian (#3600). Missing are the Euler force of an angular acceleration and the
@@ -25,7 +25,7 @@ Section 0.1 lists what changed since the draft was written.
   1e-15. What remains of A1 is `prestressState`.
 - **A4 changes** with D7 of internals/femPackage.md: no `meshio` or `gmsh` dependency; the importers are parsers of the module.
 - **A2 and question 6**: no `pypardiso`; a factorization of Exudyn's own sparse solvers exposed to Python if the timing
-  asks for it (FEMredesign.md section 8, with RG5.9).
+  asks for it (FEMredesign.md section 8, with revision1.15 step RG5.9).
 - **B-d and the Campbell diagram** stay in `CMS.py` (D8 of internals/femPackage.md: no `rotordynamics.py`); A5, C1 and C2 go to
   `exudyn.FEM.nonlinear`.
 - The mesh evaluator A5, the inertial loads B-a, the stiffening B1/B2 and the reduced nonlinear force C1-C3 are not in
@@ -87,7 +87,7 @@ with nonlinear static interface snapshots.
    `ComputeCampbellDiagram` work on these matrices. Missing are a convenient function storing them in the
    `FEMinterface`, a fast C++ postprocessing-mode computation, a stateless *mesh evaluator* (forces, tangent,
    directional derivative of the tangent, element-wise projected forces for given displacements), inertial loads of a
-   rotating frame in `ObjectSolidFEM`, and the open initial stress (RG22.1.9.2).
+   rotating frame in `ObjectSolidFEM`, and the open initial stress (revision2026c step RG22.1.9.2).
 6. **Large relative interface rotations:** once the reduced body deforms nonlinearly, the relative rotation of the
    second interface is no longer small. `MarkerSuperElementRigid` with `rotationMode` BestFit (the polar
    decomposition of the interface nodes, Section 0.1) covers it; its range on such bodies is to be measured (C0).
@@ -107,8 +107,8 @@ reduced nonlinear force item) -> optional C4/C5 (exact SVK tensors as a referenc
 | `FEMinterface` | the package `python/exudyn/FEM/` (internals/femPackage.md) | mesh import (NGsolve `ImportMeshFromNGsolve` with Tet10 in C3D10 order #3528, Abaqus, Ansys); $\mathbf{M}$, $\mathbf{K}$ from these imports or from `ObjectSolidFEM` (`ComputeMassAndStiffnessMatrices`); `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3; the first interface defines the frame and is removed, `excludeRigidBodyMotion`), NGsolve variants (faster), `ComputePostProcessingModes` (Python, slow) and the NGsolve variant, `GetGyroscopicMatrix`, `ComputeCampbellDiagram` (dense), `CreateTetrahedralBlockMesh`, `CreateSolidFEM` |
 | `ObjectSolidTetrahedron`, `ObjectSolidFEM` | itemDefsObjects.py; `SolidTetrahedronKernel.h` | TET4/TET10, total Lagrangian; `MaterialSolidBasic` (SVK), `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, J2 plasticity, Maxwell viscoelasticity, thermal expansion, mean dilatation, follower pressure; analytic tangent; consistent or lumped mass, mass = nodal mass $\otimes\,\mathbf{I}_3$; parallel element tasks; `linearKinematics`; superelement markers; the kernel functions are stateless (material, reference gradients, weights, element displacements in, forces and tangent out) |
 | linearization | `exudyn.solver.ComputeLinearizedSystem(..., useSparseMatrices=True)` | sparse $\mathbf{M}$, $\mathbf{K}$, $\mathbf{D}$ of the ODE2 part *at the initial state of the system* - so a prestressed tangent is available by setting a static solution as initial state |
-| initial stress | RG22.1.9.2 (closed) | `initialStress` of the solid elements, a stress-free configuration different from the mesh |
-| interface rotation | RG22.2 | `MarkerSuperElementRigid` with `rotationMode` Alternative (default) or BestFit, consistent tangent operator |
+| initial stress | revision2026c step RG22.1.9.2 (closed) | `initialStress` of the solid elements, a stress-free configuration different from the mesh |
+| interface rotation | revision2026c step RG22.2 | `MarkerSuperElementRigid` with `rotationMode` Alternative (default) or BestFit, consistent tangent operator |
 | centrifugal field | `LoadDistributed` (#3600) | `Centrifugal` and `Acceleration` on the solid elements with analytic Jacobian; no Euler or Coriolis force |
 
 Consequences: (i) everything needed to compute a nonlinear static or dynamic *reference* solution of the same mesh
@@ -246,7 +246,7 @@ linearization at that state instead of `linearKinematics=True`.
 **A2 - modes for large meshes** (measure first). `ComputeHurtyCraigBamptonModes` (scipy) factorizes $\mathbf{K}_{ii}$ with
 SuperLU and computes eigenmodes with ARPACK shift-invert; the NGsolve variant is "usually much faster" (docstring). For
 $10^5$-$10^6$ DOF a faster factorization is needed: either (i) the optional `pypardiso` package, (ii) Exudyn's own
-sparse solvers (Eigen SparseLU, PARDISO loaded at run time - RG5.9) exposed as a small Python class
+sparse solvers (Eigen SparseLU, PARDISO loaded at run time - revision1.15 step RG5.9) exposed as a small Python class
 (recommended in FEMredesign.md section 8; option (i) is not taken: no new dependency) with `Solve(B)` for many right-hand sides, used by the static modes and as the operator of
 `eigsh` (`LinearOperator`), or (iii) a LOBPCG/subspace iteration with that factorization. Step 1 is a timing table
 (50k, 200k, 500k DOF; SuperLU vs NGsolve vs PARDISO). The static modes (RBE2) need $6\,n_\mathrm{interfaces}$
@@ -283,7 +283,7 @@ directional derivative is exact by central differences of the element tangent fo
 accurate to $O(\varepsilon^2)$ otherwise. The geometric stiffness of a given stress field is
 $\mathbf{K}_{G,e} = \int_{V_e} (\nabla_X\mathbf{N})^\mathrm{T}\mathbf{S}\,\nabla_X\mathbf{N}\,dV\otimes\mathbf{I}_3$ - already inside the
 analytic tangent of the kernel, only needs to be callable with an externally given $\mathbf{S}$ (this is also what the
-initial stress RG22.1.9.2 needs).
+initial stress revision2026c step RG22.1.9.2 needs).
 
 ### 3.4  Validation of Part A
 
@@ -432,7 +432,7 @@ How the proposal relates and extends it:
   *Prototype without C++:* `LoadForceVector` per node with a load user function $m_i\,\Omega^2 r_i$ (lumped mass, no
   follower Jacobian).
 * **B-b, initial stress / prestressed tangent**: available by setting the static solution as initial state and
-  `ComputeLinearizedSystem`; RG22.1.9.2 (initial stress) generalizes it; the spin softening of B-a must be switched off
+  `ComputeLinearizedSystem`; revision2026c step RG22.1.9.2 (initial stress) generalizes it; the spin softening of B-a must be switched off
   for this linearization (set $\boldsymbol{\omega} = 0$ after the static solve).
 * **B-c, geometric stiffness matrices** of unit load cases: A5 `TangentDirectionalDerivative` or `GeometricStiffness`,
   projected; Python function `FEMinterface.ComputeGeometricStiffeningMatrices(loadCases=['omegaSquared', 'angularAcceleration', 'acceleration'], interfaces=None)`.
@@ -654,7 +654,7 @@ documentation. Every package ends with a test model in `python/TestModels` and, 
 | **A3** | C++ batch nodal outputs of `ObjectSolidFEM` for a matrix of displacement fields; `FEMinterface.ComputePostProcessingModesSolidFEM` | A1 | S-M | test vs `ComputePostProcessingModesNGsolve`; TET10 mid nodes |
 | A4 | gmsh `.msh` parser of the module, C3D4/C3D10 with node sets (no new dependency) | - | S | NGsolve-free example |
 | **A5** | mesh evaluator: internal forces, tangent, directional derivative of the tangent, geometric stiffness of a given stress, projected element forces, strain energy, for given displacement vectors | A1 | M | unit tests vs finite differences and vs the system Jacobian |
-| C0 | range study of `rotationMode` BestFit (exists, RG22.2) at large relative interface rotations of a nonlinear reduced body | C3 | S | the range of relative interface rotation |
+| C0 | range study of `rotationMode` BestFit (exists, revision2026c step RG22.2) at large relative interface rotations of a nonlinear reduced body | C3 | S | the range of relative interface rotation |
 | **B-a** | the Euler and Coriolis forces of a moving frame in `ObjectSolidFEM` with Jacobians (centrifugal and translational acceleration exist: `LoadDistributed`) | - | S-M | rotating disk test vs analytic (thin disk stress), Southwell test |
 | **B1** | geometric stiffening matrices of the 12 inertial load cases (+ optional interface loads); speed-dependent reduced stiffness in the FFRF body (prototype `forceUserFunction`, then C++) | A1, A5 | M | spin-up beam; rotating blade frequencies |
 | B2 | prestressed parametric reduced model in $\Omega^2$ (global basis, fit), helper in `FEMinterface` | B-a, B1 | M | rotor Campbell diagram with stiffening vs full mesh |
@@ -684,7 +684,7 @@ small mesh is worth doing before C3, to fix the basis and training strategy on m
 5. **Scope of materials in the reduced force:** SVK and the hyperelastic laws first; plasticity/viscoelasticity with
    history at sampled elements later (basis questions dominate there).
 6. **Fast factorization:** decided by D7 of internals/femPackage.md: no `pypardiso`; Exudyn's sparse solvers exposed to
-   Python if the timing of A2 asks for it (RG5.9).
+   Python if the timing of A2 asks for it (revision1.15 step RG5.9).
 7. **Naming:** e.g. `ObjectReducedSolidForces` / `ObjectFFRFnonlinearForces`; `FEMinterface` function names.
 
 ---

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-# planManager - check, read and edit the revision plan exudynRevisionPlan2026c.md
+# planManager - check, read and edit the revision plan exudynRevisionPlan1.15.md
 #
 # The plan is one Markdown file with four sections, each exactly once and in this order:
 #   # Revision plan how to          the rules, hand-written
@@ -32,8 +32,10 @@ import re
 import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-planPath = os.path.join(here, 'exudynRevisionPlan2026c.md')
-previousPlanPath = os.path.join(here, 'exudynRevisionPlan2026b.md')   #its numbers are taken
+#the plans are named after the release they lead to; the closed ones are records whose numbers are taken
+planPath = os.path.join(here, 'exudynRevisionPlan1.15.md')
+previousPlanPaths = [os.path.join(here, 'exudynRevisionPlan2026c.md'),
+                     os.path.join(here, 'exudynRevisionPlan2026b.md')]
 issuesPath = os.path.join(here, '..', '..', 'tools', 'issueTracker', 'issues')
 
 sections = ['Revision plan how to', 'Revision plan next steps', 'Revision plan open steps',
@@ -46,7 +48,8 @@ stepHeadingRe = re.compile(r'^(#{2,6}) \*\*(OPEN|CLOSED)_RG(\d+(?:\.\d+)*)\*\* (
 markerRe = re.compile(r'(OPEN|CLOSED)_RG\d')
 #a reference: RG4, RG4.21, RG4.21.3 - not part of a word, a marker or a file name
 referenceRe = re.compile(r'(?<![\w_./-])RG(\d+(?:\.\d+)*)(?![\w.]*\d)')
-oldPlanPrefixRe = re.compile(r'revision2026b? (step|steps|group|groups) $')
+#a step of a closed plan is cited with its prefix: "revision2026c step RG4.21", "revision2026b group RG12"
+oldPlanPrefixRe = re.compile(r'revision2026[bc]? (step|steps|group|groups) $')
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -144,13 +147,15 @@ class Plan:
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the numbers given before: a step of revision2026b keeps its number for ever, so a new step never reuses one
+#the numbers given before: a step of a closed plan keeps its number for ever, so a new step never reuses one; a step
+#carried over into this plan keeps its number, a step that changed its group got a new one
 def TakenNumbers():
     taken = set()
-    if os.path.isfile(previousPlanPath):
-        text = io.open(previousPlanPath, encoding='utf-8').read()
-        taken.update(re.findall(r'\*\*RG(\d+(?:\.\d+)*)[a-z]?\*\*', text))
-        taken.update(re.findall(r'^## RG(\d+) ', text, flags=re.M))
+    for path in previousPlanPaths:
+        if os.path.isfile(path):
+            text = io.open(path, encoding='utf-8').read()
+            taken.update(re.findall(r'\*\*RG(\d+(?:\.\d+)*)[a-z]?\*\*', text))
+            taken.update(re.findall(r'^## RG(\d+) ', text, flags=re.M))
     return taken
 
 
@@ -302,15 +307,15 @@ def Check(plan, verbose=True):
         if '.' not in number and steps[number]['status'] == 'OPEN' and not below:
             errors.append('group RG%s is OPEN without an open step - close it' % number)
 
-    #numbers of revision2026b are not given again
+    #numbers of the closed plans are not given again
     taken = TakenNumbers()
-    #(a step carried over from revision2026b keeps its number; a NEW step must not take a number of it)
+    #(a step carried over from a closed plan keeps its number; a NEW step must not take a number of it)
     newNumbers = set(plan.order) - taken
     for number in newNumbers:
         parent = ParentOf(number)
         siblingsTaken = [n for n in taken if ParentOf(n) == parent]
         if siblingsTaken and NumberKey(number) < max(NumberKey(n) for n in siblingsTaken):
-            warnings.append('RG%s is new, but revision2026b numbered up to RG%s there - is it a reused gap?'
+            warnings.append('RG%s is new, but a closed plan numbered up to RG%s there - is it a reused gap?'
                             % (number, max(siblingsTaken, key=NumberKey)))
 
     #markers only in the headings, and each exactly once
@@ -327,8 +332,8 @@ def Check(plan, verbose=True):
             if oldPlanPrefixRe.search(line[:m.start()]):
                 continue
             if m.group(1) not in steps:
-                errors.append('line %d: RG%s is no step of this plan (an old one is cited as '
-                              '"revision2026b step RG%s")' % (i + 1, m.group(1), m.group(1)))
+                errors.append('line %d: RG%s is no step of this plan (one of a closed plan is cited as '
+                              '"revision2026c step RG%s")' % (i + 1, m.group(1), m.group(1)))
 
     #next steps: exist and are open
     if not plan.errors:
@@ -471,7 +476,7 @@ def Set(plan, number, status=None, title=None, body=None, append=None):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def Main():
-    parser = argparse.ArgumentParser(description='check, read and edit exudynRevisionPlan2026c.md')
+    parser = argparse.ArgumentParser(description='check, read and edit exudynRevisionPlan1.15.md')
     parser.add_argument('--plan', default=planPath, help='the plan file (default: %(default)s)')
     sub = parser.add_subparsers(dest='command')
     sub.add_parser('check', help='check the plan; exit 1 if it is not valid')
