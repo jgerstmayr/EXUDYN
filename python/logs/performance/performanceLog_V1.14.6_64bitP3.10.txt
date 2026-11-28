@@ -1,0 +1,1950 @@
+
++++++++++++++++++++++++++++++++++++++++++++
++++++    EXUDYN PERFORMANCE TESTS     +++++
++++++++++++++++++++++++++++++++++++++++++++
+EXUDYN version      = 1.14.6
+EXUDYN build date   = 2026-11-28 00:18:58
+platform            = 64bit
+system              = win32
+processor           = AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD
+python version      = 3.10.16
+packages            = numpy 2.2.5, scipy 1.15.3, matplotlib 3.10.0, ngsolve (not installed)
+packages            = h5py (not installed), numpy-stl (not installed), numba (not installed)
+packages            = torch (not installed), stable-baselines3 (not installed), mpi4py (not installed)
+packages            = pybind11 (not installed), setuptools 72.1.0
+test tolerance      =  1e-10
+test date (now)     = 2026-11-28 01:22:23
+CPU usage (%/thread)= [3.1, 10.9, 4.7, 4.7, 1.6, 4.6, 23.4, 14.1, 0.0, 1.6, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
++++++++++++++++++++++++++++++++++++++++++++
+
++++++ TEST COVERAGE +++++
+12 .py files in .: 11 referenced, 1 deliberately not run
+OK: every .py in the folder is either referenced or explicitly excluded
+
+
+
+****************************************************
+  START PERFORMANCE TEST 0 ("perfRigidPendulum.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+diagnostics.solver: SolveDynamic of mbs 0: the initial conditions do not fulfill the constraints (#2234):
+  velocities: largest residual 1 in object 2, limit 3e-08
+inconsistent initial conditions give large constraint forces and oscillations in the first steps; use initial positions and velocities that fulfill the constraints; timeIntegration.generalizedAlpha.projectInitialVelocities = True projects the initial velocities onto the constraints; timeIntegration.generalizedAlpha.checkInitialConstraints = False switches this check and its warning off (further 'initialConstraintsViolations' events are only counted, see exudyn.diagnostics.solver)
+STEP469714, t = 939.428s, timeToGo = 2.25791s, Nit/step = 5.71407
+STEP921940, t = 1843.88s, timeToGo = 0.338677s, Nit/step = 5.71474
+STEP1000001, t = 2000s, timeToGo = 0s, Nit/step = 5.71075
+exudyn.diagnostics: 1 event(s) in this run; the counts since the import of exudyn or exudyn.diagnostics.Reset():
+  solver: initialConstraintsViolations: 1
+Solver terminated successfully after 4.33653 seconds.
+====================
+CPU-time statistics:
+  total time   = 4.34 seconds
+  measured time= 3.17 seconds (=73.1%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 0.481%
+  newtonIncrement   = 5.22%
+  integrationFormula= 6.95%
+  ODE2RHS           = 25.7%
+  ODE1RHS           = 4.54%
+  AERHS             = 26.8%
+  totalJacobian     = 1.11%
+  __jacobianODE2    = 0.0677%
+  __jacobianODE1    = 0.0544%
+  __jacobianAE      = 0.576%
+  massMatrix        = 0.0728%
+  reactionForces    = 27.6%
+  Python          = 0.0471%
+  overhead          = 0.775%
+  visualization/user= 0.674%
+special timers:
+  finalize matrix = -0.0017489s (-0.0551%)
+  factorize = 0.0060561s (0.191%)
+
+Solver iteration statistics:
+total number of steps:        1000001
+total number of Newton iterations: 5714119
+total number of Newton Jacobians:  71291
+solution of perfRigidPendulum= 2.4735499221669413
+****************************************************
+  PERFORMANCE TEST 0 ("perfRigidPendulum.py") FINISHED SUCCESSFUL
+  RESULT   = 2.4735499221669413
+  ERROR    = 0.0
+  CPU TIME = 4.33946967124939
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 1 ("perfSpringDamperExplicit.py"):
+****************************************************
+Run perfSpringDamperExplicit WITHOUT CPU timing:
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP6500001, t = 650s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 1.9757 seconds.
+Run perfSpringDamperExplicit WITH CPU timing:
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP4000696, t = 400.07s, timeToGo = 1.24943s, Nit/step = 0
+STEP6500001, t = 650s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 3.24773 seconds.
+====================
+CPU-time statistics:
+  total time   = 3.25 seconds
+  measured time= 1.55 seconds (=47.8%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 11.1%
+  integrationFormula= 20.7%
+  ODE2RHS           = 49.2%
+  overhead          = 10.6%
+  visualization/user= 8.38%
+Solver iteration statistics:
+total number of steps:        6500001
+total number of Newton iterations: 0
+total number of Newton Jacobians:  0
+solution of perfSpringDamperExplicit= 0.52
+****************************************************
+  PERFORMANCE TEST 1 ("perfSpringDamperExplicit.py") FINISHED SUCCESSFUL
+  RESULT   = 0.52
+  ERROR    = 0.0
+  CPU TIME = 5.227691411972046
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 2 ("perfSpringDamperUserFunction.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP399209, t = 39.9209s, timeToGo = 0.504954s, Nit/step = 1.8953
+STEP500000, t = 50s, timeToGo = 0s, Nit/step = 1.35061
+Solver terminated successfully after 2.4089 seconds.
+====================
+CPU-time statistics:
+  total time   = 2.41 seconds
+  measured time= 2.08 seconds (=86.4%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 2.88e-05%
+  newtonIncrement   = 1.1%
+  integrationFormula= 2.64%
+  ODE2RHS           = 89.1%
+  ODE1RHS           = 1.44%
+  AERHS             = 1.52%
+  totalJacobian     = 0.000528%
+  __jacobianODE2    = 0.000475%
+  __jacobianODE1    = 2.4e-05%
+  massMatrix        = 9.61e-06%
+  reactionForces    = 1.59%
+  (userFunctions)   = 76.6% (within the timers above)
+  writeSolution     = 1.5%
+  overhead          = 0.574%
+  visualization/user= 0.491%
+special timers:
+  finalize matrix = -4.5e-08s (-2.16e-06%)
+  factorize = 3.55e-07s (1.7e-05%)
+
+Solver iteration statistics:
+total number of steps:        500000
+total number of Newton iterations: 892750
+total number of Newton Jacobians:  1
+result perfSpringDamperUserFunction= 0.5065575311444153
+****************************************************
+  PERFORMANCE TEST 2 ("perfSpringDamperUserFunction.py") FINISHED SUCCESSFUL
+  RESULT   = 0.5065575311444153
+  ERROR    = 4.602751513260728e-11
+  CPU TIME = 2.4256205558776855
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 3 ("perfUserFunctions.py"):
+****************************************************
+perfUserFunctions spring    : Python 0.112 s, symbolic 0.074 s, results 0.0538628340760586 0.0538628340760586
+perfUserFunctions cartesian : Python 0.487 s, symbolic 0.110 s, results 0.00148313405385066 0.00148313405385066
+perfUserFunctions load      : Python 0.244 s, symbolic 0.096 s, results 0.0102287084057639 0.0102287084057639
+perfUserFunctions generic6  : Python 0.335 s, symbolic 0.075 s, results 0.00216614924244559 0.00216614924244559
+perfUserFunctions generic10 : Python 0.364 s, symbolic 0.076 s, results 0.00267330982265638 0.00267330982265638
+perfUserFunctions generic100: Python 0.192 s, symbolic 0.132 s, results 0.211380304494478 0.211380304494478
+perfUserFunctions rigid6    : Python 0.853 s, symbolic 0.234 s, results 0.000834929241086686 0.000834929241086686
+perfUserFunctions ode1x6    : Python 0.206 s, symbolic 0.079 s, results 0.000320010951369128 0.000320010951369128
+perfUserFunctions mass6     : Python 0.539 s, symbolic 0.127 s, results 0.0165739907490794 0.0165739907490794
+perfUserFunctions preStep   : Python 0.140 s, symbolic 0.118 s, results 0.0477409637806802 0.0477409637806802
+result perfUserFunctions= 0.6945286696349366
+****************************************************
+  PERFORMANCE TEST 3 ("perfUserFunctions.py") FINISHED SUCCESSFUL
+  RESULT   = 0.6945286696349366
+  ERROR    = 0.0
+  CPU TIME = 4.6101250648498535
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 4 ("generalContactSpheresPerf.py"):
+****************************************************
+create mass 0
+create mass 20000
+create mass 40000
+generalContactSpheresTest: create bodies: 1.1782193183898926 seconds
+treesize= 32000
+generalContactSpheresPerf: gContact: 0.06990265846252441 seconds
+finish gContact
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP42, t = 0.0084s, timeToGo = 2.78212s, Nit/step = 0
+STEP83, t = 0.0166s, timeToGo = 0.823478s, Nit/step = 0
+STEP100, t = 0.02s, timeToGo = 3.381e-15s, Nit/step = 0
+Solver terminated successfully after 4.87255 seconds.
+====================
+CPU-time statistics:
+  total time   = 4.87 seconds
+  measured time= 4.84 seconds (=99.3%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 0.292%
+  integrationFormula= 0.186%
+  ODE2RHS           = 99.4%
+  overhead          = 0.0955%
+  visualization/user= 0.000486%
+special timers:
+  Contact:BoundingBoxes = 1.3624s (28.2%)
+  Contact:SearchTree = 0.099153s (2.05%)
+  Contact:Overall = 3.2859s (67.9%)
+
+u = [-0.03596865 -1.35119066 -0.39224355]
+solution of generalContactSpheresPerf= -1.7794028644329352
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+Start multi-threading with 4 threads (multithreading & load balancing)
+STEP100, t = 0.02s, timeToGo = 9.94743e-16s, Nit/step = 0
+Solver terminated successfully after 1.43359 seconds.
+====================
+CPU-time statistics:
+  total time   = 1.43 seconds
+  measured time= 1.4 seconds (=97.8%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 1.09%
+  integrationFormula= 0.221%
+  ODE2RHS           = 98.3%
+  overhead          = 0.363%
+  visualization/user= 0.00121%
+special timers:
+  Contact:BoundingBoxes = 0.35131s (25.1%)
+  Contact:SearchTree = 0.098945s (7.06%)
+  Contact:Overall = 0.93132s (66.4%)
+
+Stop multi-threading
+u = [-0.03596865 -1.35119066 -0.39224355]
+solution of generalContactSpheresPerf= -1.779402864432936
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+Start multi-threading with 8 threads (multithreading & load balancing)
+STEP100, t = 0.02s, timeToGo = 5.71123e-16s, Nit/step = 0
+Solver terminated successfully after 0.823095 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.823 seconds
+  measured time= 0.794 seconds (=96.5%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 1.93%
+  integrationFormula= 0.195%
+  ODE2RHS           = 97.4%
+  overhead          = 0.457%
+  visualization/user= 0.00234%
+special timers:
+  Contact:BoundingBoxes = 0.16598s (20.9%)
+  Contact:SearchTree = 0.094667s (11.9%)
+  Contact:Overall = 0.54139s (68.2%)
+
+Stop multi-threading
+u = [-0.03596865 -1.35119066 -0.39224355]
+solution of generalContactSpheresPerf= -1.7794028644329354
+****************************************************
+  PERFORMANCE TEST 4 ("generalContactSpheresPerf.py") FINISHED SUCCESSFUL
+  RESULT   = -1.7794028644329354
+  ERROR    = -2.4424906541753444e-15
+  CPU TIME = 8.537953615188599
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 5 ("perf3DRigidBodies.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+Start multi-threading with 4 threads (multithreading & load balancing)
+STEP699, t = 0.7s, timeToGo = 0s, Nit/step = 6.21316
+Solver terminated successfully after 0.913185 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.913 seconds
+  measured time= 0.887 seconds (=97.2%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 23.7%
+  newtonIncrement   = 27.4%
+  integrationFormula= 2%
+  ODE2RHS           = 42.9%
+  ODE1RHS           = 0.0124%
+  AERHS             = 0.643%
+  totalJacobian     = 1.19%
+  __jacobianODE2    = 0.19%
+  __jacobianODE1    = 0.00168%
+  __jacobianAE      = 0.847%
+  massMatrix        = 0.142%
+  reactionForces    = 2%
+  Python          = 0.000158%
+  overhead          = 0.025%
+  visualization/user= 0.0022%
+special timers:
+  finalize matrix = 0.012839s (1.45%)
+  factorize = 0.19736s (22.2%)
+
+Solver iteration statistics:
+total number of steps:        699
+total number of Newton iterations: 4343
+total number of Newton Jacobians:  52
+Stop multi-threading
+u0= [-0.16489664 -0.17092659  0.4983022 ] , rot0= [0.31089034 0.87722122 2.51893643]
+solution of perf3DRigidBodies= 4.54117341794084
+****************************************************
+  PERFORMANCE TEST 5 ("perf3DRigidBodies.py") FINISHED SUCCESSFUL
+  RESULT   = 4.54117341794084
+  ERROR    = -1.283417816466681e-12
+  CPU TIME = 0.9929332733154297
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 6 ("perfObjectFFRFreducedOrder.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP20000, t = 2s, timeToGo = 9.96529e-14s, Nit/step = 8.1468
+Solver terminated successfully after 0.977789 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.978 seconds
+  measured time= 0.952 seconds (=97.3%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 1.09%
+  newtonIncrement   = 1.23%
+  integrationFormula= 0.952%
+  ODE2RHS           = 70.5%
+  ODE1RHS           = 0.423%
+  AERHS             = 0.827%
+  totalJacobian     = 22.7%
+  __jacobianODE2    = 21.5%
+  __jacobianODE1    = 0.0155%
+  __jacobianAE      = 0.0565%
+  massMatrix        = 0.998%
+  reactionForces    = 1.08%
+  Python          = 0.0126%
+  writeSolution     = 0.0548%
+  overhead          = 0.0518%
+  visualization/user= 0.0473%
+special timers:
+  finalize matrix = -0.00011827s (-0.0124%)
+  factorize = 0.0096325s (1.01%)
+
+Solver iteration statistics:
+total number of steps:        20000
+total number of Newton iterations: 162936
+total number of Newton Jacobians:  5526
+solution of perfObjectFFRFreducedOrder= 21.00863102425271
+****************************************************
+  PERFORMANCE TEST 6 ("perfObjectFFRFreducedOrder.py") FINISHED SUCCESSFUL
+  RESULT   = 21.00863102425271
+  ERROR    = -2.1174173525650986e-12
+  CPU TIME = 1.1861708164215088
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 7 ("perfLargeMassSpringChain.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP900, t = 0.45s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 1.08393 seconds.
+====================
+CPU-time statistics:
+  total time   = 1.08 seconds
+  measured time= 1.08 seconds (=99.4%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 0.701%
+  integrationFormula= 0.296%
+  ODE2RHS           = 71.3%
+  massMatrix        = 27.6%
+  overhead          = 0.117%
+  visualization/user= 0.00263%
+result perfLargeMassSpringChain:rigid-n1000-explicit= 0.00969140311923411
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP450, t = 2.25s, timeToGo = 5.41196e-15s, Nit/step = 1
+Solver terminated successfully after 0.472775 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.473 seconds
+  measured time= 0.467 seconds (=98.7%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 0.423%
+  newtonIncrement   = 5.24%
+  integrationFormula= 0.951%
+  ODE2RHS           = 92.1%
+  ODE1RHS           = 0.00469%
+  AERHS             = 0.00579%
+  totalJacobian     = 1.26%
+  __jacobianODE2    = 1.24%
+  __jacobianODE1    = 6.43e-05%
+  __jacobianAE      = 0.00015%
+  massMatrix        = 0.0194%
+  reactionForces    = 0.00557%
+  overhead          = 0.00621%
+  visualization/user= 0.00328%
+special timers:
+  finalize matrix = 0.00016585s (0.0355%)
+  factorize = 0.00181s (0.388%)
+
+result perfLargeMassSpringChain:rigid-n1000-implicit= 0.020183476800013977
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP175, t = 0.0875s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 1.0557 seconds.
+====================
+CPU-time statistics:
+  total time   = 1.06 seconds
+  measured time= 1.05 seconds (=99.5%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 0.652%
+  integrationFormula= 0.292%
+  ODE2RHS           = 71.6%
+  massMatrix        = 27.3%
+  overhead          = 0.108%
+  visualization/user= 0.000781%
+result perfLargeMassSpringChain:rigid-n5000-explicit= 0.037061205340251036
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP65, t = 0.325s, timeToGo = 0s, Nit/step = 1
+Solver terminated successfully after 0.421465 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.421 seconds
+  measured time= 0.417 seconds (=99%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 2.22%
+  newtonIncrement   = 4.21%
+  integrationFormula= 0.785%
+  ODE2RHS           = 85.2%
+  ODE1RHS           = 0.0012%
+  AERHS             = 0.00319%
+  totalJacobian     = 7.43%
+  __jacobianODE2    = 7.32%
+  __jacobianODE1    = 0.000144%
+  __jacobianAE      = 0.00012%
+  massMatrix        = 0.111%
+  reactionForces    = 0.00242%
+  Python          = 4.79e-05%
+  overhead          = 0.00424%
+  visualization/user= 0.00117%
+special timers:
+  finalize matrix = 0.0011365s (0.272%)
+  factorize = 0.0081084s (1.94%)
+
+result perfLargeMassSpringChain:rigid-n5000-implicit= 0.016630002683541534
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (ExplicitEuler)
+STEP30, t = 0.015s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 1.37285 seconds.
+====================
+CPU-time statistics:
+  total time   = 1.37 seconds
+  measured time= 1.36 seconds (=99.4%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 0.452%
+  integrationFormula= 0.16%
+  ODE2RHS           = 74.9%
+  massMatrix        = 24.3%
+  overhead          = 0.174%
+  visualization/user= 0.000608%
+result perfLargeMassSpringChain:rigid-n20000-explicit= 0.014261917223848286
+****************************************************
+  PERFORMANCE TEST 7 ("perfLargeMassSpringChain.py") FINISHED SUCCESSFUL
+  RESULT   = 0.014261917223848286
+  ERROR    = -3.469446951953614e-18
+  CPU TIME = 9.951135396957397
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 8 ("perfConnectorInterface.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP100, t = 0.1s, timeToGo = 0s, Nit/step = 7.17
+Solver terminated successfully after 0.0971087 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0971 seconds
+  measured time= 0.0955 seconds (=98.3%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 2.4%
+  newtonIncrement   = 12.5%
+  integrationFormula= 1.1%
+  ODE2RHS           = 75%
+  ODE1RHS           = 0.0214%
+  AERHS             = 3.07%
+  totalJacobian     = 1.37%
+  __jacobianODE2    = 1.27%
+  __jacobianODE1    = 0.000419%
+  __jacobianAE      = 0.0204%
+  massMatrix        = 0.0799%
+  reactionForces    = 4.47%
+  Python          = 0.000105%
+  overhead          = 0.0176%
+  visualization/user= 0.00314%
+special timers:
+  finalize matrix = 0.00050411s (0.528%)
+  factorize = 0.0017844s (1.87%)
+
+result perfConnectorInterface:spring-n200-implicit= 8.222900066918612
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (RK44)
+STEP400, t = 0.04s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 0.204695 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.205 seconds
+  measured time= 0.204 seconds (=99.6%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 2.4%
+  integrationFormula= 12.2%
+  ODE2RHS           = 85.3%
+  overhead          = 0.0459%
+  visualization/user= 0.00432%
+result perfConnectorInterface:spring-n200-explicit= 6.071378918057476
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP800, t = 0.8s, timeToGo = 0s, Nit/step = 1.97625
+Solver terminated successfully after 0.109737 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.11 seconds
+  measured time= 0.108 seconds (=98%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 0.165%
+  newtonIncrement   = 7.89%
+  integrationFormula= 1.64%
+  ODE2RHS           = 90%
+  ODE1RHS           = 0.0494%
+  AERHS             = 0.051%
+  totalJacobian     = 0.126%
+  __jacobianODE2    = 0.125%
+  __jacobianODE1    = 0.000186%
+  massMatrix        = 0.000651%
+  reactionForces    = 0.0525%
+  overhead          = 0.0272%
+  visualization/user= 0.0158%
+special timers:
+  finalize matrix = 1.7855e-05s (0.0166%)
+  factorize = 0.00015955s (0.148%)
+
+result perfConnectorInterface:gravity-n200-implicit= 17.45251636096264
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (RK44)
+STEP1200, t = 0.12s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 0.303064 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.303 seconds
+  measured time= 0.3 seconds (=99.1%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 3.9%
+  integrationFormula= 1.73%
+  ODE2RHS           = 94.3%
+  overhead          = 0.0659%
+  visualization/user= 0.00956%
+result perfConnectorInterface:coordinate-n1000-explicit= 0.9526968492542502
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP100, t = 0.1s, timeToGo = 0s, Nit/step = 3.69
+Solver terminated successfully after 0.0205077 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0205 seconds
+  measured time= 0.02 seconds (=97.6%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 2.88%
+  newtonIncrement   = 14.9%
+  integrationFormula= 1.66%
+  ODE2RHS           = 67.5%
+  ODE1RHS           = 0.0554%
+  AERHS             = 4.13%
+  totalJacobian     = 2.69%
+  __jacobianODE2    = 2.57%
+  __jacobianODE1    = 0.000999%
+  __jacobianAE      = 0.025%
+  massMatrix        = 0.0904%
+  reactionForces    = 6.05%
+  Python          = 0.000499%
+  overhead          = 0.0439%
+  visualization/user= 0.00949%
+special timers:
+  finalize matrix = 0.00011806s (0.59%)
+  factorize = 0.00045815s (2.29%)
+
+result perfConnectorInterface:rigid-n100-implicit= 1.5527250848262732
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (RK44)
+STEP900, t = 0.09s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 0.167027 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.167 seconds
+  measured time= 0.166 seconds (=99.3%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 3.14%
+  integrationFormula= 16.5%
+  ODE2RHS           = 80.3%
+  overhead          = 0.0549%
+  visualization/user= 0.0118%
+result perfConnectorInterface:rigid-n100-explicit= 1.887176681522813
+****************************************************
+  PERFORMANCE TEST 8 ("perfConnectorInterface.py") FINISHED SUCCESSFUL
+  RESULT   = 1.887176681522813
+  ERROR    = 0.0
+  CPU TIME = 0.9675779342651367
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 9 ("perfAccessFunctionsAD.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP100, t = 0.1s, timeToGo = 0s, Nit/step = 3.69
+Solver terminated successfully after 0.0205907 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0206 seconds
+  measured time= 0.0201 seconds (=97.6%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 2.74%
+  newtonIncrement   = 14.8%
+  integrationFormula= 1.68%
+  ODE2RHS           = 68.1%
+  ODE1RHS           = 0.0513%
+  AERHS             = 4.14%
+  totalJacobian     = 2.25%
+  __jacobianODE2    = 2.14%
+  __jacobianODE1    = 0.000995%
+  __jacobianAE      = 0.0254%
+  massMatrix        = 0.0841%
+  reactionForces    = 6.06%
+  Python          = 0.000498%
+  overhead          = 0.0537%
+  visualization/user= 0.0134%
+special timers:
+  finalize matrix = 9.1055e-05s (0.453%)
+  factorize = 0.00045916s (2.28%)
+
+result perfAccessFunctionsAD:rigidEP-n100-implicit= 1.5527250848262732
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP100, t = 0.1s, timeToGo = 0s, Nit/step = 7.21
+Solver terminated successfully after 0.0546316 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0546 seconds
+  measured time= 0.054 seconds (=98.8%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 11.2%
+  newtonIncrement   = 9.08%
+  integrationFormula= 0.854%
+  ODE2RHS           = 70.9%
+  ODE1RHS           = 0.035%
+  AERHS             = 0.0382%
+  totalJacobian     = 7.6%
+  __jacobianODE2    = 7.35%
+  __jacobianODE1    = 0.00222%
+  __jacobianAE      = 0.00148%
+  massMatrix        = 0.239%
+  reactionForces    = 0.0445%
+  Python          = 0.000371%
+  overhead          = 0.0326%
+  visualization/user= 0.00574%
+special timers:
+  finalize matrix = 0.00067536s (1.25%)
+  factorize = 0.0053638s (9.94%)
+
+result perfAccessFunctionsAD:rigidRxyz-n100-implicit= 38.06977882602514
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (RK44)
+STEP600, t = 0.06s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 0.352077 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.352 seconds
+  measured time= 0.351 seconds (=99.7%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 56.7%
+  newtonIncrement   = 1.08%
+  integrationFormula= 0.464%
+  ODE2RHS           = 33.9%
+  massMatrix        = 7.81%
+  overhead          = 0.0202%
+  visualization/user= 0.00658%
+result perfAccessFunctionsAD:rigidRxyz-n100-explicit= 39.70816787868967
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP200, t = 0.2s, timeToGo = 0s, Nit/step = 2.92
+Solver terminated successfully after 0.0505902 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0506 seconds
+  measured time= 0.0499 seconds (=98.6%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 0.471%
+  newtonIncrement   = 6.77%
+  integrationFormula= 1.08%
+  ODE2RHS           = 91.2%
+  ODE1RHS           = 0.0369%
+  AERHS             = 0.0373%
+  totalJacobian     = 0.304%
+  __jacobianODE2    = 0.302%
+  __jacobianODE1    = 0.000401%
+  massMatrix        = 0.0012%
+  reactionForces    = 0.0393%
+  overhead          = 0.0253%
+  visualization/user= 0.00842%
+special timers:
+  finalize matrix = 2.6955e-05s (0.054%)
+  factorize = 0.00020766s (0.416%)
+
+result perfAccessFunctionsAD:rigid2D-n200-implicit= 333.24168654621536
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP200, t = 0.2s, timeToGo = 0s, Nit/step = 2.67
+Solver terminated successfully after 0.0787249 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.0787 seconds
+  measured time= 0.0779 seconds (=98.9%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 0.519%
+  newtonIncrement   = 6.21%
+  integrationFormula= 0.807%
+  ODE2RHS           = 91.1%
+  ODE1RHS           = 0.0239%
+  AERHS             = 0.0226%
+  totalJacobian     = 1.23%
+  __jacobianODE2    = 1.23%
+  __jacobianODE1    = 0.000514%
+  __jacobianAE      = 0.000128%
+  massMatrix        = 0.00655%
+  reactionForces    = 0.0258%
+  Python          = 0.000128%
+  overhead          = 0.0247%
+  visualization/user= 0.00462%
+special timers:
+  finalize matrix = 8.3255e-05s (0.107%)
+  factorize = 0.00032116s (0.412%)
+
+result perfAccessFunctionsAD:cable-n200-implicit= 0.14313283378235975
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: explicit time integration (RK44)
+STEP1000, t = 0.1s, timeToGo = 0s, Nit/step = 0
+Solver terminated successfully after 0.301614 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.302 seconds
+  measured time= 0.3 seconds (=99.5%) 
+  non-zero timer [__ sub-timer]:
+  newtonIncrement   = 1.89%
+  integrationFormula= 0.867%
+  ODE2RHS           = 97.2%
+  overhead          = 0.0352%
+  visualization/user= 0.00806%
+result perfAccessFunctionsAD:rigid2D-n200-explicit= 439.41627874357835
+****************************************************
+  PERFORMANCE TEST 9 ("perfAccessFunctionsAD.py") FINISHED SUCCESSFUL
+  RESULT   = 439.41627874357835
+  ERROR    = 0.0
+  CPU TIME = 0.89324951171875
+****************************************************
+
+
+****************************************************
+  START PERFORMANCE TEST 10 ("perfSolidFEM.py"):
+****************************************************
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP40, t = 0.004s, timeToGo = 1.93108e-16s, Nit/step = 1.975
+Solver terminated successfully after 0.296868 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.297 seconds
+  measured time= 0.296 seconds (=99.8%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 12.3%
+  newtonIncrement   = 9.42%
+  integrationFormula= 0.152%
+  ODE2RHS           = 73.2%
+  ODE1RHS           = 0.00128%
+  AERHS             = 0.174%
+  totalJacobian     = 4.12%
+  __jacobianODE2    = 4.06%
+  __jacobianODE1    = 0.000169%
+  __jacobianAE      = 0.00874%
+  massMatrix        = 0.0512%
+  reactionForces    = 0.536%
+  Python          = 3.37e-05%
+  overhead          = 0.00682%
+  visualization/user= 0.00111%
+special timers:
+  finalize matrix = 0.0040596s (1.37%)
+  factorize = 0.032397s (10.9%)
+
+result perfSolidFEM:tet4-threads1= 0.00010326556325437952
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+Start multi-threading with 8 threads (multithreading & load balancing)
+STEP40, t = 0.004s, timeToGo = 0s, Nit/step = 1.975
+Solver terminated successfully after 0.113996 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.114 seconds
+  measured time= 0.114 seconds (=99.7%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 32.4%
+  newtonIncrement   = 20.4%
+  integrationFormula= 0.411%
+  ODE2RHS           = 40.5%
+  ODE1RHS           = 0.00264%
+  AERHS             = 0.0214%
+  totalJacobian     = 6.15%
+  __jacobianODE2    = 5.98%
+  __jacobianODE1    = 0.000704%
+  __jacobianAE      = 0.0278%
+  massMatrix        = 0.137%
+  reactionForces    = 0.0469%
+  Python          = 8.8e-05%
+  overhead          = 0.0138%
+  visualization/user= 0.000792%
+special timers:
+  finalize matrix = 0.0043331s (3.81%)
+  factorize = 0.032509s (28.6%)
+
+Stop multi-threading
+result perfSolidFEM:tet4-threads8= 0.00010326556325434787
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+STEP40, t = 0.004s, timeToGo = 0s, Nit/step = 2
+Solver terminated successfully after 0.162315 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.162 seconds
+  measured time= 0.162 seconds (=99.7%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 16.7%
+  newtonIncrement   = 17.2%
+  integrationFormula= 0.274%
+  ODE2RHS           = 57.8%
+  ODE1RHS           = 0.00222%
+  AERHS             = 0.297%
+  totalJacobian     = 6.82%
+  __jacobianODE2    = 6.72%
+  __jacobianODE1    = 0.000432%
+  __jacobianAE      = 0.0192%
+  massMatrix        = 0.0739%
+  reactionForces    = 0.883%
+  Python          = 6.18e-05%
+  overhead          = 0.0105%
+  visualization/user= 0.00142%
+special timers:
+  finalize matrix = 0.0041056s (2.54%)
+  factorize = 0.022866s (14.1%)
+
+result perfSolidFEM:tet10-threads1= 0.00010510777711939568
++++++++++++++++++++++++++++++++
+EXUDYN V1.14.6 solver: implicit second order time integration
+Start multi-threading with 8 threads (multithreading & load balancing)
+STEP40, t = 0.004s, timeToGo = 0s, Nit/step = 2
+Solver terminated successfully after 0.161235 seconds.
+====================
+CPU-time statistics:
+  total time   = 0.161 seconds
+  measured time= 0.161 seconds (=99.8%) 
+  non-zero timer [__ sub-timer]:
+  factorization     = 16.5%
+  newtonIncrement   = 16.8%
+  integrationFormula= 0.298%
+  ODE2RHS           = 58.7%
+  ODE1RHS           = 0.00193%
+  AERHS             = 0.0175%
+  totalJacobian     = 7.53%
+  __jacobianODE2    = 7.42%
+  __jacobianODE1    = 0.000746%
+  __jacobianAE      = 0.0305%
+  massMatrix        = 0.0758%
+  reactionForces    = 0.0389%
+  Python          = 6.22e-05%
+  overhead          = 0.00957%
+  visualization/user= 0.00087%
+special timers:
+  finalize matrix = 0.0041143s (2.56%)
+  factorize = 0.022412s (13.9%)
+
+Stop multi-threading
+result perfSolidFEM:tet10-threads8= 0.00010510777711939568
+****************************************************
+  PERFORMANCE TEST 10 ("perfSolidFEM.py") FINISHED SUCCESSFUL
+  RESULT   = 0.00010510777711939568
+  ERROR    = 0.0
+  CPU TIME = 0.9523417949676514
+****************************************************
+
+
+CPU usage (%/thread)= [3.1, 3.1, 10.3, 0.0, 0.0, 0.0, 10.8, 3.1, 0.0, 1.5, 1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 1.6, 0.0, 1.6, 0.0, 0.0, 0.0, 1.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
++++++ SINGLE RUNS (solver time) +++++
+run                                               solver[s]                   result        error
+perfRigidPendulum.py                                  4.337        2.473549922166941    0.000e+00
+perfSpringDamperExplicit.py                           3.248                     0.52    0.000e+00
+perfSpringDamperUserFunction.py                       2.409       0.5065575311444153    4.603e-11
+perfUserFunctions:spring-python                       0.112      0.05386283407605861    0.000e+00
+perfUserFunctions:spring-symbolic                     0.074      0.05386283407605861    0.000e+00
+perfUserFunctions:cartesian-python                    0.487     0.001483134053850663    2.168e-19
+perfUserFunctions:cartesian-symbolic                  0.110     0.001483134053850663    2.168e-19
+perfUserFunctions:load-python                         0.244      0.01022870840576388    0.000e+00
+perfUserFunctions:load-symbolic                       0.096      0.01022870840576388    0.000e+00
+perfUserFunctions:generic6-python                     0.335     0.002166149242445594    4.337e-19
+perfUserFunctions:generic6-symbolic                   0.075     0.002166149242445594    4.337e-19
+perfUserFunctions:generic10-python                    0.364     0.002673309822656376    0.000e+00
+perfUserFunctions:generic10-symbolic                  0.076     0.002673309822656376    0.000e+00
+perfUserFunctions:generic100-python                   0.192       0.2113803044944779    0.000e+00
+perfUserFunctions:generic100-symbolic                 0.132       0.2113803044944779    0.000e+00
+perfUserFunctions:rigid6-python                       0.853    0.0008349292410866857    1.084e-19
+perfUserFunctions:rigid6-symbolic                     0.234    0.0008349292410866857    1.084e-19
+perfUserFunctions:ode1x6-python                       0.206    0.0003200109513691279    0.000e+00
+perfUserFunctions:ode1x6-symbolic                     0.079    0.0003200109513691279    0.000e+00
+perfUserFunctions:mass6-python                        0.539      0.01657399074907935    0.000e+00
+perfUserFunctions:mass6-symbolic                      0.127      0.01657399074907935    0.000e+00
+perfUserFunctions:preStep-python                      0.140      0.04774096378068018    0.000e+00
+perfUserFunctions:preStep-symbolic                    0.118      0.04774096378068018    0.000e+00
+generalContactSpheresPerf:nt1                         4.873       -1.779402864432935   -1.110e-15
+generalContactSpheresPerf:nt4                         1.434       -1.779402864432936   -1.998e-15
+generalContactSpheresPerf:nt8                         0.823       -1.779402864432935   -1.332e-15
+perf3DRigidBodies.py                                  0.913         4.54117341794084   -1.283e-12
+perfObjectFFRFreducedOrder.py                         0.978        21.00863102425271   -2.117e-12
+perfLargeMassSpringChain:rigid-n1000-explicit         1.084      0.00969140311923411    0.000e+00
+perfLargeMassSpringChain:rigid-n1000-implicit         0.473      0.02018347680001398   -6.821e-12
+perfLargeMassSpringChain:rigid-n5000-explicit         1.056      0.03706120534025104   -6.939e-18
+perfLargeMassSpringChain:rigid-n5000-implicit         0.421      0.01663000268354153   -2.319e-11
+perfLargeMassSpringChain:rigid-n20000-explicit        1.373      0.01426191722384829   -3.469e-18
+perfConnectorInterface:spring-n200-implicit           0.097        8.222900066918612   -3.553e-15
+perfConnectorInterface:spring-n200-explicit           0.205        6.071378918057476    0.000e+00
+perfConnectorInterface:gravity-n200-implicit          0.110        17.45251636096264    1.063e-11
+perfConnectorInterface:coordinate-n1000-explicit      0.303       0.9526968492542502    0.000e+00
+perfConnectorInterface:rigid-n100-implicit            0.021        1.552725084826273    2.463e-11
+perfConnectorInterface:rigid-n100-explicit            0.167        1.887176681522813    0.000e+00
+perfAccessFunctionsAD:rigidEP-n100-implicit           0.021        1.552725084826273    2.463e-11
+perfAccessFunctionsAD:rigidRxyz-n100-implicit         0.055        38.06977882602514    2.132e-14
+perfAccessFunctionsAD:rigidRxyz-n100-explicit         0.352        39.70816787868967   -7.105e-15
+perfAccessFunctionsAD:rigid2D-n200-implicit           0.051        333.2416865462154    5.684e-14
+perfAccessFunctionsAD:cable-n200-implicit             0.079       0.1431328337823597   -1.384e-12
+perfAccessFunctionsAD:rigid2D-n200-explicit           0.302        439.4162787435783    0.000e+00
+perfSolidFEM:tet4-threads1                            0.297    0.0001032655632543795    0.000e+00
+perfSolidFEM:tet4-threads8                            0.114    0.0001032655632543479    4.346e-17
+perfSolidFEM:tet10-threads1                           0.162    0.0001051077771193957    0.000e+00
+perfSolidFEM:tet10-threads8                           0.161    0.0001051077771193957    0.000e+00
+
+ALL 49 SINGLE RUNS SUCCESSFUL
+
+****************************************************
+ALL 11 PERFORMANCE TESTS SUCCESSFUL
+
++++++ PERFORMANCE TEST TIMINGS +++++
+name                                        group      time[s] % of total
+perfRigidPendulum.py                        small        4.339     10.8%
+perfSpringDamperExplicit.py                 small        5.228     13.0%
+perfSpringDamperUserFunction.py             small        2.426      6.1%
+perfUserFunctions.py                        small        4.610     11.5%
+  --> subtotal small                                    16.603     41.4%
+generalContactSpheresPerf.py                large        8.538     21.3%
+perf3DRigidBodies.py                        large        0.993      2.5%
+perfObjectFFRFreducedOrder.py               large        1.186      3.0%
+perfLargeMassSpringChain.py                 large        9.951     24.8%
+perfConnectorInterface.py                   large        0.968      2.4%
+perfAccessFunctionsAD.py                    large        0.893      2.2%
+perfSolidFEM.py                             large        0.952      2.4%
+  --> subtotal large                                    23.481     58.6%
+  ==> TOTAL                                             40.084    100.0%
+
+TOTAL PERFORMANCE TEST TIME = 40.08426904678345 seconds
+Reference value (i9, 2023-12, Windows)= 48 - 51 seconds (regular) / 39.5 seconds  (exudynFast)
+Reference value (i9, 2023-12, Linux  )= 42 - 44 seconds (regular) / 34 - 36 seconds (exudynFast)
+****************************************************
+
+#JSON{
+ "format": 1,
+ "exudyn": {
+  "version": "1.14.6",
+  "module": "regular",
+  "avx2": false,
+  "buildDate": "2026-11-28 00:18:58"
+ },
+ "machine": {
+  "id": "",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads)",
+  "system": "win32",
+  "python": "3.10.16",
+  "numpy": "2.2.5"
+ },
+ "date": "2026-11-28 01:22:23",
+ "tolerant": false,
+ "cpuLoad": {
+  "before": {
+   "mean": 2.2406249999999996,
+   "max": 23.4
+  },
+  "after": {
+   "mean": 1.1937500000000003,
+   "max": 10.8
+  }
+ },
+ "files": {
+  "perfRigidPendulum.py": {
+   "group": "small",
+   "time": 4.33946967124939,
+   "result": 2.4735499221669413,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfSpringDamperExplicit.py": {
+   "group": "small",
+   "time": 5.227691411972046,
+   "result": 0.52,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfSpringDamperUserFunction.py": {
+   "group": "small",
+   "time": 2.4256205558776855,
+   "result": 0.5065575311444153,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfUserFunctions.py": {
+   "group": "small",
+   "time": 4.6101250648498535,
+   "result": 0.6945286696349366,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "generalContactSpheresPerf.py": {
+   "group": "large",
+   "time": 8.537953615188599,
+   "result": -1.7794028644329354,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perf3DRigidBodies.py": {
+   "group": "large",
+   "time": 0.9929332733154297,
+   "result": 4.54117341794084,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfObjectFFRFreducedOrder.py": {
+   "group": "large",
+   "time": 1.1861708164215088,
+   "result": 21.00863102425271,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfLargeMassSpringChain.py": {
+   "group": "large",
+   "time": 9.951135396957397,
+   "result": 0.014261917223848286,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfConnectorInterface.py": {
+   "group": "large",
+   "time": 0.9675779342651367,
+   "result": 1.887176681522813,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfAccessFunctionsAD.py": {
+   "group": "large",
+   "time": 0.89324951171875,
+   "result": 439.41627874357835,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  },
+  "perfSolidFEM.py": {
+   "group": "large",
+   "time": 0.9523417949676514,
+   "result": 0.00010510777711939568,
+   "passed": true,
+   "raised": false,
+   "skipped": null
+  }
+ },
+ "runs": {
+  "perfRigidPendulum.py": {
+   "time": 4.336533,
+   "result": 2.4735499221669413,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.0152597999998898,
+    "newtonIncrement": 0.1654458000003567,
+    "integrationFormula": 0.22059470000034676,
+    "ODE2RHS": 0.8160876999989934,
+    "ODE1RHS": 0.14411440000047016,
+    "AERHS": 0.8497407999998519,
+    "totalJacobian": 0.03511360000003361,
+    "jacobianODE2": 0.0021474000000001325,
+    "jacobianODE1": 0.0017246000000383788,
+    "jacobianAE": 0.018280999999920056,
+    "massMatrix": 0.002309699999998749,
+    "reactionForces": 0.8759684999996225,
+    "overhead": 0.02457800000001953,
+    "python": 0.0014946999999834176,
+    "visualization": 0.02138210000007401
+   }
+  },
+  "perfSpringDamperExplicit.py": {
+   "time": 3.2477259,
+   "result": 0.52,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.17237079999974902,
+    "integrationFormula": 0.32116509999897325,
+    "ODE2RHS": 0.762519899999095,
+    "overhead": 0.16496869999898323,
+    "visualization": 0.12999970000134553
+   }
+  },
+  "perfSpringDamperUserFunction.py": {
+   "time": 2.4089048,
+   "result": 0.5065575311444153,
+   "error": 4.602751513260728e-11,
+   "passed": true,
+   "timers": {
+    "factorization": 5.999999999062311e-07,
+    "newtonIncrement": 0.02290549999968583,
+    "integrationFormula": 0.05487949999934294,
+    "ODE2RHS": 1.8560628000008546,
+    "ODE1RHS": 0.030073099999766484,
+    "AERHS": 0.031654800000282535,
+    "totalJacobian": 1.100000000064938e-05,
+    "jacobianODE2": 9.899999998452813e-06,
+    "jacobianODE1": 5.000000005139782e-07,
+    "massMatrix": 2.0000000056086265e-07,
+    "reactionForces": 0.033190600000120085,
+    "writeSolution": 0.03125500000006376,
+    "overhead": 0.01194629999970509,
+    "userFunctions": 1.5944787999992815,
+    "visualization": 0.01022530000023636
+   }
+  },
+  "perfUserFunctions:spring-python": {
+   "time": 0.11219219999999908,
+   "result": 0.05386283407605861,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005323799999858991,
+    "integrationFormula": 0.006854000000165783,
+    "ODE2RHS": 0.07549240000012958,
+    "overhead": 0.0010255000001002657,
+    "userFunctions": 0.056313399999945446,
+    "visualization": 0.0008011999999322228
+   }
+  },
+  "perfUserFunctions:spring-symbolic": {
+   "time": 0.0737589000000014,
+   "result": 0.05386283407605861,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005289100000048563,
+    "integrationFormula": 0.00634720000018163,
+    "ODE2RHS": 0.03910179999974339,
+    "overhead": 0.0010361999998949045,
+    "userFunctions": 0.02132370000037831,
+    "visualization": 0.000825400000039167
+   }
+  },
+  "perfUserFunctions:cartesian-python": {
+   "time": 0.4874956999999984,
+   "result": 0.0014831340538506634,
+   "error": 2.168404344971009e-19,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005421400000026111,
+    "integrationFormula": 0.007618300000112654,
+    "ODE2RHS": 0.4457249999996886,
+    "overhead": 0.001045100000045096,
+    "userFunctions": 0.39966299999989907,
+    "visualization": 0.0008200999999683489
+   }
+  },
+  "perfUserFunctions:cartesian-symbolic": {
+   "time": 0.10991829999999858,
+   "result": 0.0014831340538506634,
+   "error": 2.168404344971009e-19,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005308600000084596,
+    "integrationFormula": 0.006371800000186667,
+    "ODE2RHS": 0.07444619999989577,
+    "overhead": 0.0010139000000268794,
+    "userFunctions": 0.038045600000257807,
+    "visualization": 0.0007992999999810735
+   }
+  },
+  "perfUserFunctions:load-python": {
+   "time": 0.24415660000000017,
+   "result": 0.010228708405763877,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005397999999926739,
+    "integrationFormula": 0.006970399999760346,
+    "ODE2RHS": 0.2067328999998228,
+    "overhead": 0.0010073000000794252,
+    "userFunctions": 0.15744879999988193,
+    "visualization": 0.0007953000000124888
+   }
+  },
+  "perfUserFunctions:load-symbolic": {
+   "time": 0.09639099999999878,
+   "result": 0.010228708405763877,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005253000000047692,
+    "integrationFormula": 0.006146499999946542,
+    "ODE2RHS": 0.06159769999979936,
+    "overhead": 0.0010497000000206924,
+    "userFunctions": 0.0176892999999545,
+    "visualization": 0.0008500000000193353
+   }
+  },
+  "perfUserFunctions:generic6-python": {
+   "time": 0.3352619000000008,
+   "result": 0.002166149242445594,
+   "error": 4.336808689942018e-19,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.006316400000100586,
+    "integrationFormula": 0.0070977999999328745,
+    "ODE2RHS": 0.2955000000005352,
+    "overhead": 0.001074900000006096,
+    "userFunctions": 0.2738051999996447,
+    "visualization": 0.0008043000000981237
+   }
+  },
+  "perfUserFunctions:generic6-symbolic": {
+   "time": 0.0749297999999996,
+   "result": 0.002166149242445594,
+   "error": 4.336808689942018e-19,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.006434599999252555,
+    "integrationFormula": 0.006776600000220512,
+    "ODE2RHS": 0.037538200000932775,
+    "overhead": 0.001120699999763275,
+    "userFunctions": 0.018239300000637115,
+    "visualization": 0.0008143000000799816
+   }
+  },
+  "perfUserFunctions:generic10-python": {
+   "time": 0.36421559999999964,
+   "result": 0.0026733098226563758,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.008654900000147236,
+    "integrationFormula": 0.007922300000096527,
+    "ODE2RHS": 0.3202730000001921,
+    "overhead": 0.0011557999999407542,
+    "userFunctions": 0.29458139999975685,
+    "visualization": 0.0008147000000366944
+   }
+  },
+  "perfUserFunctions:generic10-symbolic": {
+   "time": 0.07572629999999947,
+   "result": 0.0026733098226563758,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.007989599999740804,
+    "integrationFormula": 0.0068185000001683704,
+    "ODE2RHS": 0.03764820000008484,
+    "overhead": 0.001041799999986992,
+    "userFunctions": 0.018450100000031,
+    "visualization": 0.0007973000000980335
+   }
+  },
+  "perfUserFunctions:generic100-python": {
+   "time": 0.1919991000000003,
+   "result": 0.21138030449447787,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.09706269999972328,
+    "integrationFormula": 0.005287299999892525,
+    "ODE2RHS": 0.0816956000005824,
+    "overhead": 0.0003632000000663993,
+    "userFunctions": 0.06859790000040888,
+    "visualization": 0.00020689999996115205
+   }
+  },
+  "perfUserFunctions:generic100-symbolic": {
+   "time": 0.1320540999999995,
+   "result": 0.21138030449447787,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.09638349999995555,
+    "integrationFormula": 0.005318500000029758,
+    "ODE2RHS": 0.022964900000019384,
+    "overhead": 0.0003217000000361736,
+    "userFunctions": 0.011132699999917506,
+    "visualization": 0.00020619999999915706
+   }
+  },
+  "perfUserFunctions:rigid6-python": {
+   "time": 0.8532803000000015,
+   "result": 0.0008349292410866857,
+   "error": 1.0842021724855044e-19,
+   "passed": true,
+   "timers": {
+    "factorization": 0.027088900000865834,
+    "newtonIncrement": 0.0062499999997847056,
+    "integrationFormula": 0.006911300000069787,
+    "ODE2RHS": 0.7394756999997316,
+    "massMatrix": 0.03540210000031152,
+    "overhead": 0.0011077000000874193,
+    "userFunctions": 0.6512198000001792,
+    "visualization": 0.000818999999964376
+   }
+  },
+  "perfUserFunctions:rigid6-symbolic": {
+   "time": 0.23363609999999824,
+   "result": 0.0008349292410866857,
+   "error": 1.0842021724855044e-19,
+   "passed": true,
+   "timers": {
+    "factorization": 0.025835100000929145,
+    "newtonIncrement": 0.006250899999617587,
+    "integrationFormula": 0.0070940000004320325,
+    "ODE2RHS": 0.12626320000024194,
+    "massMatrix": 0.0347315999986435,
+    "overhead": 0.0010882000001899428,
+    "userFunctions": 0.05102520000068367,
+    "visualization": 0.0008591999997555888
+   }
+  },
+  "perfUserFunctions:ode1x6-python": {
+   "time": 0.20567060000000126,
+   "result": 0.00032001095136912787,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.004925400000303171,
+    "integrationFormula": 0.007056399999626706,
+    "ODE2RHS": 0.0059096999995063015,
+    "ODE1RHS": 0.1585939000017973,
+    "overhead": 0.0010803000002077567,
+    "userFunctions": 0.1411740000012145,
+    "visualization": 0.0008145000000503444
+   }
+  },
+  "perfUserFunctions:ode1x6-symbolic": {
+   "time": 0.0794421000000014,
+   "result": 0.00032001095136912787,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005036700000882632,
+    "integrationFormula": 0.006711099999822778,
+    "ODE2RHS": 0.0061279999996024515,
+    "ODE1RHS": 0.03225839999965885,
+    "overhead": 0.0011668000001883172,
+    "userFunctions": 0.014762899999123391,
+    "visualization": 0.0008229000004185139
+   }
+  },
+  "perfUserFunctions:mass6-python": {
+   "time": 0.5391566999999995,
+   "result": 0.016573990749079354,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.02372960000028712,
+    "newtonIncrement": 0.00615939999947912,
+    "integrationFormula": 0.007413299999697642,
+    "ODE2RHS": 0.022271200000666624,
+    "massMatrix": 0.44346189999987473,
+    "overhead": 0.0010775999997925112,
+    "userFunctions": 0.42001910000144704,
+    "visualization": 0.000801999999943348
+   }
+  },
+  "perfUserFunctions:mass6-symbolic": {
+   "time": 0.12741000000000113,
+   "result": 0.016573990749079354,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.020233399999973756,
+    "newtonIncrement": 0.005935900000153538,
+    "integrationFormula": 0.006648199999929716,
+    "ODE2RHS": 0.016517499999565644,
+    "massMatrix": 0.045767299999866395,
+    "overhead": 0.0010764999999537395,
+    "userFunctions": 0.031235300000236776,
+    "visualization": 0.0008282000000825462
+   }
+  },
+  "perfUserFunctions:preStep-python": {
+   "time": 0.13998949999999866,
+   "result": 0.047740963780680185,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.011990500000191417,
+    "integrationFormula": 0.015636200000354705,
+    "ODE2RHS": 0.03310569999971591,
+    "overhead": 0.0025616999998518963,
+    "python": 0.018998500000439122,
+    "userFunctions": 0.014791100000351776,
+    "visualization": 0.0020133000000086554
+   }
+  },
+  "perfUserFunctions:preStep-symbolic": {
+   "time": 0.11824769999999774,
+   "result": 0.047740963780680185,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.011764800000271691,
+    "integrationFormula": 0.013926000000243022,
+    "ODE2RHS": 0.028658100000185982,
+    "overhead": 0.002521300000235982,
+    "python": 0.006952899999909334,
+    "userFunctions": 0.002817799999640158,
+    "visualization": 0.0019852999999407928
+   }
+  },
+  "generalContactSpheresPerf:nt1": {
+   "time": 4.87255,
+   "result": -1.7794028644329352,
+   "error": -1.1102230246251565e-15,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.014116099999981202,
+    "integrationFormula": 0.009005599999998282,
+    "ODE2RHS": 4.81014179999999,
+    "overhead": 0.0046217000000083885,
+    "visualization": 2.349999998685348e-05
+   }
+  },
+  "generalContactSpheresPerf:nt4": {
+   "time": 1.4335945000000017,
+   "result": -1.779402864432936,
+   "error": -1.9984014443252818e-15,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.015324899999988872,
+    "integrationFormula": 0.003096500000022928,
+    "ODE2RHS": 1.3788309999999946,
+    "overhead": 0.005098700000001344,
+    "visualization": 1.7000000003264404e-05
+   }
+  },
+  "generalContactSpheresPerf:nt8": {
+   "time": 0.8230946999999986,
+   "result": -1.7794028644329354,
+   "error": -1.3322676295501878e-15,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.015327699999993172,
+    "integrationFormula": 0.0015513000000062505,
+    "ODE2RHS": 0.7733617999999893,
+    "overhead": 0.0036316999999996824,
+    "visualization": 1.8599999989987737e-05
+   }
+  },
+  "perf3DRigidBodies.py": {
+   "time": 0.9131851999999974,
+   "result": 4.54117341794084,
+   "error": -1.283417816466681e-12,
+   "passed": true,
+   "timers": {
+    "factorization": 0.21021799999999402,
+    "newtonIncrement": 0.24287170000007308,
+    "integrationFormula": 0.01772469999987436,
+    "ODE2RHS": 0.38106179999996925,
+    "ODE1RHS": 0.00010969999989640655,
+    "AERHS": 0.005702300000052674,
+    "totalJacobian": 0.010535200000010292,
+    "jacobianODE2": 0.0016903000000034751,
+    "jacobianODE1": 1.4899999985829027e-05,
+    "jacobianAE": 0.007520399999993543,
+    "massMatrix": 0.001263999999995491,
+    "reactionForces": 0.017714000000140118,
+    "overhead": 0.00031600000001930084,
+    "python": 1.4000000021496817e-06,
+    "visualization": 1.9500000011163365e-05
+   }
+  },
+  "perfObjectFFRFreducedOrder.py": {
+   "time": 0.9777891000000025,
+   "result": 21.00863102425271,
+   "error": -2.1174173525650986e-12,
+   "passed": true,
+   "timers": {
+    "factorization": 0.010369300000245829,
+    "newtonIncrement": 0.011692699998846479,
+    "integrationFormula": 0.009057100000614327,
+    "ODE2RHS": 0.6713843999997096,
+    "ODE1RHS": 0.004023399999535826,
+    "AERHS": 0.00786940000096692,
+    "totalJacobian": 0.21608600000013212,
+    "jacobianODE2": 0.205009799999889,
+    "jacobianODE1": 0.00014740000005275533,
+    "jacobianAE": 0.0005379999999988172,
+    "massMatrix": 0.009503699999925175,
+    "reactionForces": 0.010300900000274282,
+    "writeSolution": 0.0005213999999185148,
+    "overhead": 0.0004969999999886454,
+    "python": 0.00011950000000027217,
+    "visualization": 0.000450299999897652
+   }
+  },
+  "perfLargeMassSpringChain:rigid-n1000-explicit": {
+   "time": 1.0839293999999988,
+   "result": 0.00969140311923411,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.007553599999990723,
+    "integrationFormula": 0.0031849000000363503,
+    "ODE2RHS": 0.7685727999999976,
+    "massMatrix": 0.29708950000008016,
+    "overhead": 0.0012650000000284933,
+    "visualization": 2.8299999950576193e-05
+   }
+  },
+  "perfLargeMassSpringChain:rigid-n1000-implicit": {
+   "time": 0.47277539999999973,
+   "result": 0.020183476800013977,
+   "error": -6.821213732743914e-12,
+   "passed": true,
+   "timers": {
+    "factorization": 0.001976100000000258,
+    "newtonIncrement": 0.024474599999976476,
+    "integrationFormula": 0.004439900000015484,
+    "ODE2RHS": 0.42969769999998064,
+    "ODE1RHS": 2.190000000013015e-05,
+    "AERHS": 2.6999999992227686e-05,
+    "totalJacobian": 0.005896700000000976,
+    "jacobianODE2": 0.005804100000002421,
+    "jacobianODE1": 2.9999999995311555e-07,
+    "jacobianAE": 7.000000010748408e-07,
+    "massMatrix": 9.069999999766765e-05,
+    "reactionForces": 2.6000000044490434e-05,
+    "overhead": 3.199999998315661e-05,
+    "visualization": 1.5300000001161607e-05
+   }
+  },
+  "perfLargeMassSpringChain:rigid-n5000-explicit": {
+   "time": 1.0556997999999957,
+   "result": 0.037061205340251036,
+   "error": -6.938893903907228e-18,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.00684979999999058,
+    "integrationFormula": 0.0030614999999798442,
+    "ODE2RHS": 0.7521548999999865,
+    "massMatrix": 0.28687129999998007,
+    "overhead": 0.0011393999999995685,
+    "visualization": 8.199999975033734e-06
+   }
+  },
+  "perfLargeMassSpringChain:rigid-n5000-implicit": {
+   "time": 0.4214652000000001,
+   "result": 0.016630002683541534,
+   "error": -2.319211489520967e-11,
+   "passed": true,
+   "timers": {
+    "factorization": 0.009245599999999854,
+    "newtonIncrement": 0.017567399999968814,
+    "integrationFormula": 0.003273999999969135,
+    "ODE2RHS": 0.35562860000003127,
+    "ODE1RHS": 4.999999980270786e-06,
+    "AERHS": 1.3300000013316549e-05,
+    "totalJacobian": 0.031015600000003474,
+    "jacobianODE2": 0.03054780000000079,
+    "jacobianODE1": 5.999999999062311e-07,
+    "jacobianAE": 4.999999987376214e-07,
+    "massMatrix": 0.0004631000000046015,
+    "reactionForces": 1.0100000054080738e-05,
+    "overhead": 2.1700000012003784e-05,
+    "python": 1.9999999523179213e-07,
+    "visualization": 4.899999986207604e-06
+   }
+  },
+  "perfLargeMassSpringChain:rigid-n20000-explicit": {
+   "time": 1.3728538000000015,
+   "result": 0.014261917223848286,
+   "error": -3.469446951953614e-18,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.006163199999988933,
+    "integrationFormula": 0.002181100000001379,
+    "ODE2RHS": 1.0223036000000292,
+    "massMatrix": 0.3319185999999732,
+    "overhead": 0.0023795000000035316,
+    "visualization": 8.299999997518626e-06
+   }
+  },
+  "perfConnectorInterface:spring-n200-implicit": {
+   "time": 0.09710869999999971,
+   "result": 8.222900066918612,
+   "error": -3.552713678800501e-15,
+   "passed": true,
+   "timers": {
+    "factorization": 0.0022891999999998802,
+    "newtonIncrement": 0.011947899999874778,
+    "integrationFormula": 0.0010506000000205518,
+    "ODE2RHS": 0.07156909999987704,
+    "ODE1RHS": 2.039999996128472e-05,
+    "AERHS": 0.002930999999989581,
+    "totalJacobian": 0.0013107999999988351,
+    "jacobianODE2": 0.0012135999999927094,
+    "jacobianODE1": 4.0000000467443897e-07,
+    "jacobianAE": 1.9499999993399797e-05,
+    "massMatrix": 7.630000000347081e-05,
+    "reactionForces": 0.0042664000001195745,
+    "overhead": 1.989999999096881e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 3.000000006636583e-06
+   }
+  },
+  "perfConnectorInterface:spring-n200-explicit": {
+   "time": 0.20469469999999745,
+   "result": 6.071378918057476,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.004882200000231762,
+    "integrationFormula": 0.024878599999993867,
+    "ODE2RHS": 0.17391669999992132,
+    "overhead": 9.509999994605778e-05,
+    "visualization": 8.799999982045392e-06
+   }
+  },
+  "perfConnectorInterface:gravity-n200-implicit": {
+   "time": 0.10973669999999913,
+   "result": 17.45251636096264,
+   "error": 1.06332720406499e-11,
+   "passed": true,
+   "timers": {
+    "factorization": 0.00017780000000300333,
+    "newtonIncrement": 0.008490999999878568,
+    "integrationFormula": 0.0017687000001060937,
+    "ODE2RHS": 0.09676650000005083,
+    "ODE1RHS": 5.309999998104331e-05,
+    "AERHS": 5.490000009444884e-05,
+    "totalJacobian": 0.00013599999999769352,
+    "jacobianODE2": 0.00013469999999671245,
+    "jacobianODE1": 2.0000000233721948e-07,
+    "massMatrix": 7.000000010748408e-07,
+    "reactionForces": 5.6499999985248905e-05,
+    "overhead": 3.209999999143065e-05,
+    "visualization": 1.6999999992606263e-05
+   }
+  },
+  "perfConnectorInterface:coordinate-n1000-explicit": {
+   "time": 0.3030643000000026,
+   "result": 0.9526968492542502,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.011724200000045926,
+    "integrationFormula": 0.005182699999942031,
+    "ODE2RHS": 0.2831617999998741,
+    "overhead": 0.00019930000004819703,
+    "visualization": 2.8700000036963047e-05
+   }
+  },
+  "perfConnectorInterface:rigid-n100-implicit": {
+   "time": 0.020507700000003126,
+   "result": 1.5527250848262732,
+   "error": 2.4629187578284473e-11,
+   "passed": true,
+   "timers": {
+    "factorization": 0.00057650000000109,
+    "newtonIncrement": 0.0029768999999930656,
+    "integrationFormula": 0.0003331000000059703,
+    "ODE2RHS": 0.01352019999997367,
+    "ODE1RHS": 1.1100000001817989e-05,
+    "AERHS": 0.000826100000026031,
+    "totalJacobian": 0.0005388000000010607,
+    "jacobianODE2": 0.0005150000000000432,
+    "jacobianODE1": 2.0000000233721948e-07,
+    "jacobianAE": 5.000000001587068e-06,
+    "massMatrix": 1.810000000546097e-05,
+    "reactionForces": 0.001211399999967,
+    "overhead": 1.1899999996956012e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 1.9000000150981577e-06
+   }
+  },
+  "perfConnectorInterface:rigid-n100-explicit": {
+   "time": 0.1670268999999962,
+   "result": 1.887176681522813,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.0052097999998821365,
+    "integrationFormula": 0.02732480000003079,
+    "ODE2RHS": 0.13319670000002048,
+    "overhead": 9.240000007082472e-05,
+    "visualization": 1.9599999980357552e-05
+   }
+  },
+  "perfAccessFunctionsAD:rigidEP-n100-implicit": {
+   "time": 0.02059069999999963,
+   "result": 1.5527250848262732,
+   "error": 2.4629187578284473e-11,
+   "passed": true,
+   "timers": {
+    "factorization": 0.0005504000000016163,
+    "newtonIncrement": 0.002976100000005033,
+    "integrationFormula": 0.0003366999999627751,
+    "ODE2RHS": 0.013690399999966019,
+    "ODE1RHS": 1.030000004931253e-05,
+    "AERHS": 0.0008310999999778801,
+    "totalJacobian": 0.0004526999999967529,
+    "jacobianODE2": 0.00043009999999554793,
+    "jacobianODE1": 2.0000000233721948e-07,
+    "jacobianAE": 5.100000002755678e-06,
+    "massMatrix": 1.689999999854308e-05,
+    "reactionForces": 0.0012177000000193061,
+    "overhead": 4.399999998838666e-05,
+    "python": 9.999999406318238e-08,
+    "visualization": 2.7000000244470357e-06
+   }
+  },
+  "perfAccessFunctionsAD:rigidRxyz-n100-implicit": {
+   "time": 0.054631600000000446,
+   "result": 38.06977882602514,
+   "error": 2.1316282072803006e-14,
+   "passed": true,
+   "timers": {
+    "factorization": 0.00604119999999142,
+    "newtonIncrement": 0.004902300000054538,
+    "integrationFormula": 0.00046089999994336495,
+    "ODE2RHS": 0.03825139999995031,
+    "ODE1RHS": 1.8900000000598993e-05,
+    "AERHS": 2.060000001335993e-05,
+    "totalJacobian": 0.004104100000006383,
+    "jacobianODE2": 0.0039696000000049025,
+    "jacobianODE1": 1.1999999998124622e-06,
+    "jacobianAE": 7.999999951380232e-07,
+    "massMatrix": 0.0001290000000082614,
+    "reactionForces": 2.3999999967827534e-05,
+    "overhead": 2.0900000009760333e-05,
+    "python": 1.9999999523179213e-07,
+    "visualization": 3.100000036226902e-06
+   }
+  },
+  "perfAccessFunctionsAD:rigidRxyz-n100-explicit": {
+   "time": 0.35207690000000014,
+   "result": 39.70816787868967,
+   "error": -7.105427357601002e-15,
+   "passed": true,
+   "timers": {
+    "factorization": 0.19890100000033328,
+    "newtonIncrement": 0.003785200000073985,
+    "integrationFormula": 0.0016291000002226497,
+    "ODE2RHS": 0.11907699999992616,
+    "massMatrix": 0.027391400000105648,
+    "overhead": 7.270000003245514e-05,
+    "visualization": 2.3100000021258893e-05
+   }
+  },
+  "perfAccessFunctionsAD:rigid2D-n200-implicit": {
+   "time": 0.05059019999999492,
+   "result": 333.24168654621536,
+   "error": 5.684341886080802e-14,
+   "passed": true,
+   "timers": {
+    "factorization": 0.00023480000000120071,
+    "newtonIncrement": 0.003378400000116244,
+    "integrationFormula": 0.0005386000000342506,
+    "ODE2RHS": 0.045498499999922615,
+    "ODE1RHS": 1.8400000065810218e-05,
+    "AERHS": 1.8599999968671455e-05,
+    "totalJacobian": 0.00015160000000236096,
+    "jacobianODE2": 0.0001504000000025485,
+    "jacobianODE1": 1.9999999523179213e-07,
+    "massMatrix": 5.999999999062311e-07,
+    "reactionForces": 1.9599999973252125e-05,
+    "overhead": 1.549999998928797e-05,
+    "visualization": 4.199999999343618e-06
+   }
+  },
+  "perfAccessFunctionsAD:cable-n200-implicit": {
+   "time": 0.07872489999999743,
+   "result": 0.14313283378235975,
+   "error": -1.3837819778927951e-12,
+   "passed": true,
+   "timers": {
+    "factorization": 0.0004046000000030858,
+    "newtonIncrement": 0.004837799999997117,
+    "integrationFormula": 0.000628699999957405,
+    "ODE2RHS": 0.07097029999998483,
+    "ODE1RHS": 1.859999998288231e-05,
+    "AERHS": 1.7600000020934203e-05,
+    "totalJacobian": 0.0009603999999967527,
+    "jacobianODE2": 0.0009545000000059645,
+    "jacobianODE1": 4.0000000467443897e-07,
+    "jacobianAE": 1.0000000116860974e-07,
+    "massMatrix": 5.099999995650251e-06,
+    "reactionForces": 2.0099999993306028e-05,
+    "overhead": 2.2400000005973197e-05,
+    "python": 9.999999406318238e-08,
+    "visualization": 3.599999985226532e-06
+   }
+  },
+  "perfAccessFunctionsAD:rigid2D-n200-explicit": {
+   "time": 0.3016141000000019,
+   "result": 439.41627874357835,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "newtonIncrement": 0.005664500000001738,
+    "integrationFormula": 0.002602899999743613,
+    "ODE2RHS": 0.2918059000003339,
+    "overhead": 0.00010719999995245644,
+    "visualization": 2.4200000019902745e-05
+   }
+  },
+  "perfSolidFEM:tet4-threads1": {
+   "time": 0.2968682000000058,
+   "result": 0.00010326556325437952,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.036457599999998536,
+    "newtonIncrement": 0.027932699999993815,
+    "integrationFormula": 0.00045089999999703423,
+    "ODE2RHS": 0.21705949999999063,
+    "ODE1RHS": 3.8000000088800334e-06,
+    "AERHS": 0.00051569999995138,
+    "totalJacobian": 0.012218300000000681,
+    "jacobianODE2": 0.012038600000003896,
+    "jacobianODE1": 4.999999987376214e-07,
+    "jacobianAE": 2.5900000004241974e-05,
+    "massMatrix": 0.00015189999999876136,
+    "reactionForces": 0.001588600000019369,
+    "overhead": 2.3400000010553867e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 3.3000000030369847e-06
+   }
+  },
+  "perfSolidFEM:tet4-threads8": {
+   "time": 0.11399619999999544,
+   "result": 0.00010326556325434787,
+   "error": 4.346295458951266e-17,
+   "passed": true,
+   "timers": {
+    "factorization": 0.036844100000003266,
+    "newtonIncrement": 0.0231284000000187,
+    "integrationFormula": 0.0004675000000489149,
+    "ODE2RHS": 0.04597459999997966,
+    "ODE1RHS": 2.999999992425728e-06,
+    "AERHS": 2.4299999907384517e-05,
+    "totalJacobian": 0.006984400000000335,
+    "jacobianODE2": 0.006794400000003975,
+    "jacobianODE1": 8.000000022434506e-07,
+    "jacobianAE": 3.1599999999798456e-05,
+    "massMatrix": 0.00015609999999810498,
+    "reactionForces": 5.330000006864566e-05,
+    "overhead": 1.8899999993493566e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 9.000000034120603e-07
+   }
+  },
+  "perfSolidFEM:tet10-threads1": {
+   "time": 0.1623151000000007,
+   "result": 0.00010510777711939568,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.02697210000000183,
+    "newtonIncrement": 0.027777600000021607,
+    "integrationFormula": 0.00044409999998862304,
+    "ODE2RHS": 0.0936244999999829,
+    "ODE1RHS": 3.6000000207536687e-06,
+    "AERHS": 0.00048069999995448143,
+    "totalJacobian": 0.011035499999998422,
+    "jacobianODE2": 0.010882600000002185,
+    "jacobianODE1": 7.000000010748408e-07,
+    "jacobianAE": 3.1100000001060835e-05,
+    "massMatrix": 0.00011969999999905667,
+    "reactionForces": 0.0014293999999921425,
+    "overhead": 1.9999999992137418e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 2.300000005561742e-06
+   }
+  },
+  "perfSolidFEM:tet10-threads8": {
+   "time": 0.16123540000000247,
+   "result": 0.00010510777711939568,
+   "error": 0.0,
+   "passed": true,
+   "timers": {
+    "factorization": 0.026526799999999184,
+    "newtonIncrement": 0.02708229999998224,
+    "integrationFormula": 0.00047959999997004843,
+    "ODE2RHS": 0.09440740000002279,
+    "ODE1RHS": 3.1000000006997652e-06,
+    "AERHS": 2.820000000269829e-05,
+    "totalJacobian": 0.012112699999995868,
+    "jacobianODE2": 0.01193940000000282,
+    "jacobianODE1": 1.1999999998124622e-06,
+    "jacobianAE": 4.899999999707916e-05,
+    "massMatrix": 0.00012189999999634438,
+    "reactionForces": 6.249999997720579e-05,
+    "overhead": 9.689999997419818e-05,
+    "python": 1.0000000116860974e-07,
+    "visualization": 1.4000000021496817e-06
+   }
+  }
+ },
+ "totals": {
+  "small": 16.602906703948975,
+  "large": 23.481362342834473,
+  "total": 40.08426904678345
+ }
+}

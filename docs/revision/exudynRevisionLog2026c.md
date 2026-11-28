@@ -8223,6 +8223,13 @@ Maintainer 2026-11-24: P1-P4 accepted - the signature with h0 and h of one histo
 - The PDF has the changelog and the tracker page again (#3781, maintainer: the same pages as the HTML): leaving them
   out was not needed, since #3777 already removed the duplication of 1.13. The PDF of 1.14.0 had 2390 pages, that of
   1.14.5 without the two pages 1607. The names of the releases 1.15-1.21 are planned in releases.json. The release is 1.14.6.
+- The logs of 1.14.6, from the wheels of the GitHub rehearsal: the test suites of GitHub CI (Windows, macOS 3.10-3.15);
+  local, with the same wheels, the test suites with the fast module on Windows 3.10-3.15, regular and fast on Linux (WSL)
+  3.10-3.15, the performance tests regular and fast on both (those of Python 3.13 in performanceHistory.json) and the examples on Windows 3.13
+  (220 passed). Accepted differences: the conda environments venvP310-venvP313 of Windows (numpy 2.2 with MKL) about
+  1e-13 in 6-8 models; the three ngsolve FEM models with another ngsolve version (other meshes); the fast module on Linux
+  in createSphereQuadContact (6e-9), createSphereTriangleContact, geometricallyExactBeamRightAngleFrame and
+  standardMaterialsTest (relative 1e-6 in the deflection). Windows 3.14/3.15 and Linux regular 3.10-3.14 pass.
 
 <a id="rg1-7-1"></a>
 ### RG1.7.1 — rotationMode = Standard declared deprecated (2026-11-27)
