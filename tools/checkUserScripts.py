@@ -92,8 +92,8 @@ utilitiesNames['GraphicsDataOrthoCubeLines'] = ('exudyn.graphicsDataUtilities', 
                                                 'z1, addFaces=False, addEdges=True, edgeColor=color)')
 
 #NAMES THAT ARE GONE, with what to write instead: the vector helpers removed from basicUtilities
-#(#2442), the GraphicsData... aliases removed from exudyn.utilities (#2443) and the old sparse format of exudyn.FEM
-#(#3721)
+#(#2442), the GraphicsData... aliases removed from exudyn.utilities (#2443), the old sparse format of exudyn.FEM
+#(#3721) and the items removed after their deprecation (#3786)
 removedNames = {
     'NormL2':         'np.linalg.norm(v)',
     'VSum':           'np.sum(v)',
@@ -115,6 +115,11 @@ removedNames = {
     'ScipySparseCSRtoCSR': 'the SciPy CSR matrix itself',
     'ConvertDenseToCompressedRowMatrix': 'scipy.sparse.csr_matrix(m)',
     'CSRtoRowsAndColumns': 'the .shape of the SciPy matrix',
+    'ObjectJointSliding': 'ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements, with elementShape=True '
+                          'for the curve of the elements (removed in 1.15, #3786)',
+    'SlidingJoint':       'ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements (removed in 1.15, #3786)',
+    'MarkerBodyBeamShape': 'one MarkerBeamCurve over the chain of beam elements, with ObjectJointCurve (removed in 1.15, '
+                           '#3786)',
     }
 for (alias, name) in [('GraphicsDataOrthoCubePoint', 'Brick'), ('GraphicsDataCube', 'Cuboid'),
                       ('GraphicsDataOrthoCube', 'BrickXYZ'), ('GraphicsDataSphere', 'Sphere'),

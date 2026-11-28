@@ -16,7 +16,6 @@ ObjectJointSpherical
 ObjectJointRollingDisc
 ObjectJointRevolute2D
 ObjectJointPrismatic2D
-ObjectJointSliding
 ObjectJointCurve
 ObjectJointCurve2D
 ObjectJointSliding2D

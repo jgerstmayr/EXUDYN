@@ -174,7 +174,7 @@ the segment that contains $s$).
 
 **`ObjectJointCurve`** (`JointCurve.h` for what it shares with `ObjectJointCurve2D`): the data node is
 `[segment, s]`; $s$ is the start-of-step value of data coordinate 1 plus the algebraic coordinate 0, its change in the
-step (as `ObjectJointSliding`). The algebraic coordinates: 0 the change of $s$, 1-3 the force $\boldsymbol{\lambda}$, 4-6 the
+step. The algebraic coordinates: 0 the change of $s$, 1-3 the force $\boldsymbol{\lambda}$, 4-6 the
 torque multipliers with rotation constraints. The equations are those of the item page: $\mathbf{r}(s) - \mathbf{p}_{m0}$,
 the locked axes $h_k = \mathbf{a}_i\cdot\mathbf{c}_j$ (turned by `twist` $\tau s$ about the tangent, curvature
 $\boldsymbol{\kappa} + \tau\mathbf{c}_0$), and for $s$ the tangential balance $\mathbf{r}'\cdot\boldsymbol{\lambda} + \sum_k\mu_k\,

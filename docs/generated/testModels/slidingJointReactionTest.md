@@ -10,8 +10,9 @@ You can view and download this file on Github: [slidingJointReactionTest.py](htt
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The reaction forces of ObjectJointSliding on a moving cable: a mass point slides along a free, flexible
-#           ANCF cable bent to a quarter circle, without gravity and without supports. The joint forces act equally
+# Details:  The reaction forces of a sliding joint on a moving cable, ObjectJointCurve on the curve of the elements
+#           (MarkerBeamCurve with elementShape): a mass point slides along a free, flexible ANCF cable bent to a quarter
+#           circle, without gravity and without supports. The joint forces act equally
 #           and oppositely on the point and on the cable, at the same place, so the total linear and angular momentum
 #           of point and cable are kept; the change of the sliding coordinate, an algebraic coordinate of the joint, is
 #           no multiplier and gives no force. The momenta of the cable are integrated with 4 Gauss points per element
@@ -53,11 +54,10 @@ v0, s0 = 3., 0.1
 mass = mbs.CreateMassPoint(referencePosition=[R*cMath.sin(s0/R), R - R*cMath.cos(s0/R), 0],
                            initialVelocity=[v0*cMath.cos(s0/R), v0*cMath.sin(s0/R), 0], mass=mPoint,
                            graphicsDataList=[graphics.Sphere(radius=0.05, color=graphics.color.red)])
-cableMarkers = [mbs.AddMarker(MarkerBodyBeamShape(bodyNumber=e)) for e in elements]
+mCable = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements, elementShape=True))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, s0]))
-joint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), cableMarkers[0]],
-                                         slidingMarkerNumbers=cableMarkers, slidingMarkerOffsets=[h*i for i in range(nElements)],
-                                         nodeNumber=nData, constrainRotations=[0, 0, 0]))
+joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass)), mCable],
+                                       nodeNumber=nData))
 mbs.Assemble()
 
 a, b = np.sqrt(3/7 - 2/7*np.sqrt(6/5)), np.sqrt(3/7 + 2/7*np.sqrt(6/5))

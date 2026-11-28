@@ -29,12 +29,6 @@ cable contacts, would serve the planar curves of `MarkerBeamCurve` (`ObjectANCFC
 `ObjectBeamGeometricallyExact2D`); deferred, without a step. `ObjectJointALEMoving2D` and the contacts on ALE cables
 cannot move to the curve markers, which have no ALE velocity.
 
-## 4. The removal of the 3D sliding joint
-
-`ObjectJointSliding` and `MarkerBodyBeamShape` are deprecated and are removed in 1.15, with their C++, test models and
-test data; their examples run on `ObjectJointCurve` on `MarkerBeamCurve` (with `elementShape` the results agree to
-$10^{-15}$).
-
 ## 5. What remains of the general shape markers (#2980)
 
 The curves are served on rigid bodies, beams and superelements, the surfaces on rigid bodies, plates and meshes

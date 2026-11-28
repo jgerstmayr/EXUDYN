@@ -2,7 +2,7 @@
 * @brief        implementation of ObjectJointCurve: a point, or a frame, of a body on the curve of a curve marker
 * @details      Details:
 *               - the curve parameter s is the start-of-step value of the data node plus the change in the step, the
-*                 algebraic coordinate 0, as ObjectJointSliding; the active segment is in the data node and is
+*                 algebraic coordinate 0; the active segment is in the data node and is
 *                 switched only in PostNewtonStep (internals/curves.md section 5)
 *               - the reaction forces are those of the constraints, without the equation of s
 *

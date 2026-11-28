@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 11 | 1.14.10 |
+| 1.14 | Parker | 12 | 1.14.11 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.11** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJointSliding and MarkerBodyBeamShape removed, deprecated since 1.13.870 (#3786)
+  - description: The 3D sliding joint on beam elements and its marker, deprecated in 1.14 with the advice ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements (with elementShape=True the results agree to round-off), are removed in 1.15: their definitions, C++, checks, mini examples and test data. The test models that compared ObjectJointCurve with ObjectJointSliding compare with the values ObjectJointSliding gave; slidingJointReactionTest and slidingJointRotationTest run on ObjectJointCurve. exudev scripts reports both names as removed, with the replacement. ObjectJointSliding2D stays.
+  - **notes:** ObjectJointSliding and MarkerBodyBeamShape are removed, deprecated since 1.14: use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements, with elementShape=True for the curve of the elements, which gives their results to round-off. exudev scripts reports both names in a script.
+  - date resolved: **2026-11-28 02:57**, date raised: 2026-11-28
 - **1.14.10** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The revision plan 1.15 continues plan 2026c, which is closed as a record; planManager.py works on the plan 1.15 (#3785)
   - description: After the release 1.14 the plans are named after the release they lead to. docs/revision/exudynRevisionPlan1.15.md holds the open steps of plan 2026c: the steps that keep their group keep their number, the others got a new one in groups 13 (Advanced solvers, formerly group RG20), 15 (FEM), 17 (Surfaces and curves); new are the RG1 steps of a plan from its beginning, the issues of the triage as steps, and the first steps of groups 15, 16 (FFRFnonlinear) and 18 (MultiContact). exudynRevisionPlan2026c.md keeps one line per step with its status, the texts as they stood at the closing are appended to its log; exudynRevisionLog1.15.md is opened. planManager.py checks and edits the plan 1.15 and takes the numbers of the plans 2026c and 2026b as given; the design notes, CLAUDE.md and docs/dev cite the steps of the plan 1.15.
   - **notes:** The revision plans are named after the release they lead to: docs/revision/exudynRevisionPlan1.15.md continues plan 2026c, which is a record with one line per step and its texts in its log; planManager.py works on the plan 1.15.

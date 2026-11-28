@@ -58,11 +58,10 @@ curved or twisted reference configuration of the nodes, as `beams.GenerateBeamEl
 constant strains give a precurved or pretwisted beam, a heated bimetal strip or a piezo layer without loads.
 $f_{ref}$ is a real factor, so the reference deformation is computed only where it is not zero.
 
-## 4. What takes only the 2-node element
+## 4. The curve over the elements
 
-`MarkerBodyBeamShape`, and with it `ObjectJointSliding`, take the 2-node element only: the pre-assemble check of the
-marker refuses a 3-node ObjectANCFBeam. `MarkerBeamCurve` takes both, the middle node of a 3-node element at the half
-of its length.
+`MarkerBeamCurve` takes the 2-node and the 3-node element, the middle node of a 3-node element at the half of its
+length.
 
 ## 5. Tests
 

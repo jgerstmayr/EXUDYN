@@ -162,8 +162,7 @@ def _Assembles(build):
 
 
 @pytest.mark.parametrize('markerName, bodies', [('MarkerBodyCable2DShape', ['ObjectANCFCable2D']),
-                                                ('MarkerBodyCable2DCoordinates', ['ObjectANCFCable2D']),
-                                                ('MarkerBodyBeamShape', ['ObjectANCFCable'])])
+                                                ('MarkerBodyCable2DCoordinates', ['ObjectANCFCable2D'])])
 def test_theShapeMarkersTakeTheirCablesOnly(markerName, bodies):
     """a shape marker computes with the shape functions of its cable element; on another body Assemble()
     refuses it (#2731) - it cast the body to a cable before"""

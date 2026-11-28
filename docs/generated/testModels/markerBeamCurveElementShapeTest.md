@@ -16,7 +16,8 @@ You can view and download this file on Github: [markerBeamCurveElementShapeTest.
 #           (b) ObjectANCFBeam with 3 nodes on a half circle: the curve is the axis of the elements, their quadratic
 #               polynomial; ObjectBeamGeometricallyExact: the chord between the nodes;
 #           (c) the rigid body hanging on a cable by a sliding joint, the model of ANCFslidingJoint.py with 24 elements:
-#               ObjectJointCurve on the curve of the elements against ObjectJointSliding, and on the B-spline;
+#               ObjectJointCurve on the curve of the elements against the values of the former ObjectJointSliding,
+#               and on the B-spline;
 #           (d) a mass point on the cable of (c), a load at the joint: the coordinates of the joint are those of the 2
 #               nodes of its element.
 #           The result is the number of passed checks plus the sliding coordinate of (c) at 0.5 s.
@@ -34,7 +35,6 @@ import exudyn.graphics as graphics
 from exudyn.beams import GenerateBeamElementsAlongLine
 from exudyn import cMath
 import numpy as np
-import warnings
 
 testIsActive = exu.sys.get('testIsActive', False)
 checks = []
@@ -139,25 +139,16 @@ def SlidingBody(joint, tEnd=0.5, steps=1000):
     body = mbs.CreateRigidBody(referencePosition=[s0, -0.5*hy, -sz], inertia=InertiaCuboid(2*7800, sizes), gravity=[0, -9.81, 0],
                                graphicsDataList=[graphics.Brick(size=sizes, color=graphics.color.dodgerblue)])
     mTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0.5*hy, sz]))
-    first = int(s0/(L/24)) #the element of s0, for ObjectJointSliding
-    nData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1 if joint != 'sliding' else first, s0], numberOfDataCoordinates=2))
-    if joint == 'sliding':
-        with warnings.catch_warnings(): #the deprecated items, the reference here
-            warnings.simplefilter('ignore', DeprecationWarning)
-            markers = [mbs.AddMarker(MarkerBodyBeamShape(bodyNumber=e)) for e in ancf['elements']]
-            oJoint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mTop, markers[first]], slidingMarkerNumbers=markers,
-                                                      slidingMarkerOffsets=[L/24*i for i in range(24)], nodeNumber=nData,
-                                                      constrainRotations=[0, 0, 0]))
-    else:
-        mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=(joint == 'elements')))
-        oJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mTop, mCurve], nodeNumber=nData))
+    nData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1, s0], numberOfDataCoordinates=2))
+    mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=(joint == 'elements')))
+    oJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mTop, mCurve], nodeNumber=nData))
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = tEnd
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.newton.useModifiedNewton = True
-    settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #ObjectJointSliding has no velocity level
+    settings.timeIntegration.generalizedAlpha.checkInitialConstraints = False
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive and joint == 'elements' #for the SolutionViewer
@@ -168,9 +159,11 @@ def SlidingBody(joint, tEnd=0.5, steps=1000):
             np.array(mbs.GetObjectOutputBody(body, exu.OutputVariableType.Position)), oJoint)
 
 SCc, mbsC, sElements, pElements, jointC = SlidingBody('elements')
-_, _, sSliding, pSliding, _ = SlidingBody('sliding')
+#the sliding coordinate and the body position of ObjectJointSliding on the same model (1.14.10.dev1, the last version
+#with it, which ObjectJointCurve on elementShape=True replaces)
+sSliding, pSliding = 0.4777184391840922, np.array([0.46733925877981963, -0.33597991429258195, 0.04258333729407954])
 _, _, sSpline, pSpline, _ = SlidingBody('spline')
-exu.Print('(c) the sliding coordinate at 0.5 s: the curve of the elements', sElements, ', ObjectJointSliding', sSliding,
+exu.Print('(c) the sliding coordinate at 0.5 s: the curve of the elements', sElements, ', the former ObjectJointSliding', sSliding,
           ', the B-spline', sSpline, '; the body positions differ by', cMath.norm(pElements - pSliding), 'and', cMath.norm(pSpline - pSliding))
 checks += [abs(sElements - sSliding) < 1e-6, cMath.norm(pElements - pSliding) < 1e-6, abs(sSpline - sSliding) > 10*abs(sElements - sSliding)]
 

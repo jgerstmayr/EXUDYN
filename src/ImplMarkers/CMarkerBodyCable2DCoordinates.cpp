@@ -26,11 +26,6 @@ void CMarkerBodyCable2DCoordinates::GetPosition(const CSystemData& cSystemData, 
 	position = ((CObjectBody*)(cSystemData.GetCObjects()[parameters.bodyNumber]))->GetPosition(Vector3D({0.,0.,0.}), configuration);
 }
 
-//void CMarkerBodyBeamShape::GetVelocity(const CSystemData& cSystemData, Vector3D& velocity, ConfigurationType configuration) const
-//{
-//	velocity = ((CNodeODE2*)(cSystemData.GetCNodes()[parameters.nodeNumber]))->GetVelocity(configuration);
-//}
-
 //very specific marker for Cable2D shape; this is not the usual way to compute markerdata!
 void CMarkerBodyCable2DCoordinates::ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const
 {

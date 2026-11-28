@@ -313,7 +313,7 @@ def TestExamplesReferenceSolution():
         'markerSuperElementCurveTest.py':27.043443, #2026-11-23: MarkerSuperElementCurve on a cantilever of tetrahedra (ObjectSolidFEM) against the beam, on its reduced-order model, a mass point along it, the Jacobians on a free reduced body (#3655); on ObjectGenericODE2 and ObjectFFRF with the coordinates of a segment, a mass point through the segments (#3657)
         'jointCurveTracksTest.py':18.351744214322455, #new 2026-11-23: ObjectJointCurve, a rigid body on closed tracks of C1, C2 and C4: the jumps of the angular velocity and acceleration (#3653)
         'jointCurveTest.py':19.40943972, #2026-11-23: (f) a prescribed s, (g) the twist (#3653); new 2026-11-22: ObjectJointCurve on MarkerRigidCurve: helix (analytic), against ObjectJointSliding on fixed ANCF cables, a rigid body with locked rotations on a looping, a point on a turning disc (energy, momentum) (#3650)
-        'slidingJointReactionTest.py':4.2465685198157725, #new 2026-11-23: ObjectJointSliding on a free bent cable keeps the linear and angular momentum; the change of the sliding coordinate no multiplier (#3652)
+        'slidingJointReactionTest.py':4.2465685198157725, #2026-11-28: on ObjectJointCurve with elementShape (#3786); new 2026-11-23: ObjectJointSliding on a free bent cable keeps the linear and angular momentum; the change of the sliding coordinate no multiplier (#3652)
         'markerRigidCurveTest.py':10.55039127, #new 2026-11-22: MarkerRigidCurve on a rigid body, a rigid node and a kinematic-tree link against the curve moved by hand, the Jacobians, mbs.GetMarkerCurveOutput (#3647)
         'contactSphereSphereSwitchAtStepStartTest.py':3.699566614930232, #new 2026-11-26: a contact switching closer to the start of the step than the minimum step size (#3755)
         'contactSphereDeformableSurfaceTest.py':13.350811, #2026-11-26: (f) a heavy ball across a soft plate (#3757), before 10.350811; new 2026-11-26: ObjectContactSphereSurface on MarkerPlateSurface and MarkerSuperElementSurface: a plate and a solid block against a point load, sliding across elements and triangles, an impact on a free reduced body (#3749)
@@ -444,7 +444,6 @@ def TestExamplesReferenceSolution():
         'persistentThreadsTest.py':9.803795126547822, #new 2026-11-11: exu.special.solver.StartPersistentThreads (#3437)
         'threadPlacementTest.py':-5.988047563090855, #new 2026-11-13: exu.special.solver.pinThreadsToCores and workersIdleSpinTime (#3494)
         'parallelResidualTest.py':-7.298045513530521, #new 2026-11-13: objects, loads, reaction forces and algebraic equations of a residual in one parallel region (#3494)
-        'slidingJointRotationTest.py':5.4755933056037795, #2026-11-23: the inertia of the cross section vectors of ObjectANCFBeam (#3665), before 5.471640313018477; 2026-11-23: the weight of the ANCF beam elements distributed over [-L/2, L/2] (#3664); the reaction forces without the sliding coordinate (#3652); new 2026-11-13: ObjectJointSliding with locked rotations on an ANCF cable (y, z) and on an ANCF beam (x, y, z) (#2315, #2316, #2317)
         'userNodeMarkerTest.py':0.4647887105261809, #new 2026-11-14: MarkerNodeUser, a coordinate marker on several nodes by user functions (#3236)
         'explicitEulerParametersTest.py':2.3286083, #new 2026-11-14: the explicit solvers with NodeRigidBodyEP, the constraint on the acceleration level and the projection, against generalized-alpha (#3507)
         'userKinematicTreeTest.py':1.76153993, #new 2026-11-14: UserItemCreator.CreateKinematicTree against mbs.CreateKinematicTree (#3508)
@@ -759,7 +758,6 @@ def MiniExamplesReferenceSolution():
         'ObjectJointRevolute2D.py':-3.133419661240955,
         'ObjectJointPrismatic2D.py':0.24999999999999895,
         'ObjectJointSliding2D.py':1.0999999999999979,
-        'ObjectJointSliding.py':1.0999999999999979,
         'MarkerBeamCurve.py':1.2,
         'ObjectContactSphereCurve.py':0.1499018999999999, #new 2026-11-23 (#3658)
         'ObjectContactSphereSurface.py':0.0999018999999999, #new 2026-11-26 (#3746)
@@ -798,7 +796,6 @@ def MiniExamplesReferenceSolution():
         'MarkerRigidSurface.py':1.5, #new 2026-11-26 (#3746)
         'MarkerObjectODE2Coordinates.py':0.49999999999999795,
         'MarkerBodyCable2DCoordinates.py':1.0999999999999979,
-        'MarkerBodyBeamShape.py':1.0999999999999979,
         'MarkerBodyCable2DShape.py':-0.08340198465657866,
         'LoadForceVector.py':0.24999999999999897,
         'LoadTorqueVector.py':0.9996439632248505,

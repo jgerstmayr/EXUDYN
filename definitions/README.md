@@ -74,7 +74,7 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   definition and adds `deprecated=Deprecated('<version>', <year>, advice='<what to do instead>')`: it is stored and
   works as before, setting it other than its default warns, the page lists it below the table with the advice, and
   `exudev scripts` reports it (#2804, #2805).
-- **A deprecated item** - one that is removed after its expiry, as `MarkerBodyBeamShape` and `ObjectJointSliding` -
+- **A deprecated item** - one that is removed after its expiry -
   gets `deprecated=Deprecated('<version>', <year>, advice='<what to use instead>')` in its `ItemDefinition(...)`;
   `advice` is required. Its description starts with `DEPRECATED since <version>: <advice>`, creating or changing the
   item warns (`PyDeprecated`, source `items`), and the item is listed in `docs/generated/deprecations.md` (#3693).

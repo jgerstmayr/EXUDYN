@@ -14,9 +14,9 @@ You can view and download this file on Github: [markerBeamCurveTest.py](https://
 #           (a) a cable of 8 elements deformed to a sine: the curve, its first and second derivative are continuous at
 #               the element boundaries, the curve passes the nodes within O(h^4), and the Jacobians times the nodal
 #               velocities give the velocity, the angular velocity of the frame and the derivative of the velocity by s;
-#           (b) a mass point slides on a flexible cantilever cable under gravity, with ObjectJointCurve on the curve and
-#               with ObjectJointSliding on the elements: the two agree to the difference of the curves (B-spline and
-#               the Hermite curve of the elements);
+#           (b) a mass point slides on a flexible cantilever cable under gravity, with ObjectJointCurve on the B-spline
+#               and on the curve of the elements (elementShape): the two agree to the difference of the curves (B-spline
+#               and the Hermite curve of the elements);
 #           (c) a closed ring of 12 cables with all coordinates fixed, a mass point running around it more than once
 #               without gravity: its speed and its distance to the centre are kept, the segments are switched
 #               cyclically;
@@ -97,8 +97,8 @@ for s in [0.1, 0.77, 1.25, 1.9]:
 exu.Print('(a) jumps of r, r\', r\'\' at the element boundaries', jumps, ', at the nodes', nodeError, ', Jacobians', jacobianError)
 checks += [jumps < 1e-12, nodeError < 2e-4, jacobianError < 1e-8]
 
-#(b) a mass point on a flexible cantilever, with the curve joint and with the sliding joint
-def Cantilever(useSlidingJoint):
+#(b) a mass point on a flexible cantilever, with the curve joint on the B-spline and on the curve of the elements
+def Cantilever(elementShape):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nElements, L = 10, 2.
@@ -113,14 +113,11 @@ def Cantilever(useSlidingJoint):
                                graphicsDataList=[graphics.Sphere(radius=0.04, color=graphics.color.red)])
     mMass = mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0.1]))
-    if useSlidingJoint:
-        cableMarkers = [mbs.AddMarker(MarkerBodyBeamShape(bodyNumber=e)) for e in elements]
-        joint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mMass, cableMarkers[0]], slidingMarkerNumbers=cableMarkers,
-                                                 slidingMarkerOffsets=[h*i for i in range(nElements)], nodeNumber=nData,
-                                                 constrainRotations=[0, 0, 0]))
+    if elementShape:
+        mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements, elementShape=True))
     else:
         mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
-        joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mMass, mCurve], nodeNumber=nData))
+    joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mMass, mCurve], nodeNumber=nData))
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
@@ -138,7 +135,7 @@ def Cantilever(useSlidingJoint):
 
 SCb, mbsB, pCurve, sCurve, tipCurve = Cantilever(False)
 _, _, pSliding, sSliding, tipSliding = Cantilever(True)
-exu.Print('(b) curve joint', pCurve, sCurve, tipCurve, ', sliding joint', pSliding, sSliding, tipSliding)
+exu.Print('(b) curve joint', pCurve, sCurve, tipCurve, ', on the curve of the elements', pSliding, sSliding, tipSliding)
 checks += [cMath.norm(pCurve - pSliding) < 2e-3, abs(sCurve - sSliding) < 2e-3, abs(tipCurve - tipSliding) < 2e-3, sCurve > 1.]
 
 #(c) a closed ring of radius 1 of 12 cables, fixed; a mass point runs around it

@@ -144,36 +144,35 @@ __all__ = [
     'ObjectJointSpherical', 'SphericalJoint', 'VSphericalJoint', 'VObjectJointRollingDisc',
     'ObjectJointRollingDisc', 'RollingDiscJoint', 'VRollingDiscJoint', 'VObjectJointRevolute2D',
     'ObjectJointRevolute2D', 'RevoluteJoint2D', 'VRevoluteJoint2D', 'VObjectJointPrismatic2D',
-    'ObjectJointPrismatic2D', 'PrismaticJoint2D', 'VPrismaticJoint2D', 'VObjectJointSliding',
-    'ObjectJointSliding', 'SlidingJoint', 'VSlidingJoint', 'VObjectJointCurve', 'ObjectJointCurve',
-    'CurveJoint', 'VCurveJoint', 'VObjectJointCurve2D', 'ObjectJointCurve2D', 'CurveJoint2D',
-    'VCurveJoint2D', 'VObjectJointSliding2D', 'ObjectJointSliding2D', 'SlidingJoint2D',
-    'VSlidingJoint2D', 'VObjectJointALEMoving2D', 'ObjectJointALEMoving2D', 'ALEMovingJoint2D',
-    'VALEMovingJoint2D', 'VMarkerBodyMass', 'MarkerBodyMass', 'VMarkerBodyPosition',
-    'MarkerBodyPosition', 'VMarkerBodyRigid', 'MarkerBodyRigid', 'VMarkerNodePosition',
-    'MarkerNodePosition', 'VMarkerNodeRigid', 'MarkerNodeRigid', 'VMarkerNodeCoordinate',
-    'MarkerNodeCoordinate', 'VMarkerNodeCoordinates', 'MarkerNodeCoordinates',
-    'VMarkerNodeODE1Coordinate', 'MarkerNodeODE1Coordinate', 'VMarkerNodeRotationCoordinate',
-    'MarkerNodeRotationCoordinate', 'VMarkerBodiesRelativeTranslationCoordinate',
-    'MarkerBodiesRelativeTranslationCoordinate', 'VMarkerBodiesRelativeRotationCoordinate',
-    'MarkerBodiesRelativeRotationCoordinate', 'VMarkerSuperElementPosition',
-    'MarkerSuperElementPosition', 'VMarkerSuperElementRigid', 'MarkerSuperElementRigid',
-    'VMarkerSuperElementInterface', 'MarkerSuperElementInterface', 'VMarkerKinematicTreeRigid',
-    'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates', 'MarkerObjectODE2Coordinates',
-    'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape', 'VMarkerBodyCable2DCoordinates',
-    'MarkerBodyCable2DCoordinates', 'VMarkerBodyBeamShape', 'MarkerBodyBeamShape',
-    'VMarkerBodyUser', 'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve',
-    'MarkerRigidCurve', 'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerPlateSurface',
-    'MarkerPlateSurface', 'VMarkerSuperElementSurface', 'MarkerSuperElementSurface',
-    'VMarkerBeamCurve', 'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve',
-    'VLoadForceVector', 'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector',
-    'LoadTorqueVector', 'Torque', 'VTorque', 'VLoadMassProportional', 'LoadMassProportional',
-    'Gravity', 'VGravity', 'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed',
-    'LoadDistributed', 'VSensorNode', 'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody',
-    'SensorBody', 'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree',
-    'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad',
-    'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion',
-    'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'ObjectJointPrismatic2D', 'PrismaticJoint2D', 'VPrismaticJoint2D', 'VObjectJointCurve',
+    'ObjectJointCurve', 'CurveJoint', 'VCurveJoint', 'VObjectJointCurve2D', 'ObjectJointCurve2D',
+    'CurveJoint2D', 'VCurveJoint2D', 'VObjectJointSliding2D', 'ObjectJointSliding2D',
+    'SlidingJoint2D', 'VSlidingJoint2D', 'VObjectJointALEMoving2D', 'ObjectJointALEMoving2D',
+    'ALEMovingJoint2D', 'VALEMovingJoint2D', 'VMarkerBodyMass', 'MarkerBodyMass',
+    'VMarkerBodyPosition', 'MarkerBodyPosition', 'VMarkerBodyRigid', 'MarkerBodyRigid',
+    'VMarkerNodePosition', 'MarkerNodePosition', 'VMarkerNodeRigid', 'MarkerNodeRigid',
+    'VMarkerNodeCoordinate', 'MarkerNodeCoordinate', 'VMarkerNodeCoordinates',
+    'MarkerNodeCoordinates', 'VMarkerNodeODE1Coordinate', 'MarkerNodeODE1Coordinate',
+    'VMarkerNodeRotationCoordinate', 'MarkerNodeRotationCoordinate',
+    'VMarkerBodiesRelativeTranslationCoordinate', 'MarkerBodiesRelativeTranslationCoordinate',
+    'VMarkerBodiesRelativeRotationCoordinate', 'MarkerBodiesRelativeRotationCoordinate',
+    'VMarkerSuperElementPosition', 'MarkerSuperElementPosition', 'VMarkerSuperElementRigid',
+    'MarkerSuperElementRigid', 'VMarkerSuperElementInterface', 'MarkerSuperElementInterface',
+    'VMarkerKinematicTreeRigid', 'MarkerKinematicTreeRigid', 'VMarkerObjectODE2Coordinates',
+    'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
+    'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyUser',
+    'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve', 'MarkerRigidCurve',
+    'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerPlateSurface', 'MarkerPlateSurface',
+    'VMarkerSuperElementSurface', 'MarkerSuperElementSurface', 'VMarkerBeamCurve',
+    'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector',
+    'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque',
+    'VTorque', 'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity',
+    'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed', 'VSensorNode',
+    'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody',
+    'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree',
+    'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction',
+    'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2',
+    'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
     'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
@@ -11025,98 +11024,6 @@ class ObjectJointPrismatic2D:
 PrismaticJoint2D = ObjectJointPrismatic2D
 VPrismaticJoint2D = VObjectJointPrismatic2D
 
-class VObjectJointSliding:
-    """Visualization data for ObjectJointSliding.
-    
-    Args:
-        show: set true, if item is shown in visualization and false if it is not shown; type: bool
-
-        drawSize: drawing size = radius of revolute joint; size == -1.f means that default connector size is used; type: float
-
-        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
-
-    """
-    def __init__(self, show = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
-        self.show = show
-        self.drawSize = drawSize
-        self.color = np.array(color)
-
-    def __iter__(self):
-        yield 'show', self.show
-        yield 'drawSize', self.drawSize
-        yield 'color', self.color
-
-    def __repr__(self):
-        return str(dict(self))
-
-class ObjectJointSliding:
-    """DEPRECATED since 1.13.870: removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements.
-    
-    A specialized 3D sliding joint between a list of beam elements - ANCF cable or ANCF beam - (updated marker1) and a position-based or rigid body marker (marker0), which may lock the rotations of marker0 relative to the beam; the data coordinate x[0] provides the current index in slidingMarkerNumbers, and x[1] the local position in the beam element at the beginning of the timestep.
-    
-    Args:
-        name: constraints's unique name
-
-        markerNumbers: marker m0: position or rigid body marker of mass point or rigid body; marker m1: updated marker to Cable2D element, where the sliding joint currently is attached to; must be initialized with an appropriate (global) marker number according to the starting position of the sliding object; this marker changes with time (PostNewtonStep); type: ArrayMarkerIndex
-
-        slidingMarkerNumbers: these markers are used to update marker m1, if the sliding position exceeds the current cable's range; the markers must be sorted such that marker :math:`m_{si}` at x=cable(i).length is equal to marker(i+1) at x=0 of cable(i+1); type: ArrayMarkerIndex
-
-        slidingMarkerOffsets: this list contains the offsets of every sliding object (given by slidingMarkerNumbers) w.r.t. to the initial position (0): marker m0: offset=0, marker m1: offset=Length(cable0), marker m2: offset=Length(cable0)+Length(cable1), ...; type: array_like
-
-        nodeNumber: node number of a NodeGenericData for 1 dataCoordinate showing the according marker number which is currently active and the start-of-step (global) sliding position; type: NodeIndex
-
-        constrainRotations: flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) can be locked on the ANCF beam, not on the ANCF cable (#2315, #2317); type: array_like
-
-        constrainTranslations: flags for constrained translation in x, y and z-direction: if flag=1, add constraint on translation of marker m0 relative to respective axis; flag=0: sliding body can translate freely about this axis; along x-axis this should be usually 0, except for driven motion; type: array_like
-
-        axialForce: ONLY APPLIES if useClassicalFormulation==True; axialForce represents an additional sliding force acting between beam and marker m0 body in axial (beam) direction; this force can be used to drive a body on a beam, but can only be changed with user functions.; type: float
-
-        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
-
-        visualization: visualization data, see VObjectJointSliding
-
-    Notes:
-        Object has/provides the following types: ``Connector``, ``Constraint``
-
-        Requested Marker type: ``_None``
-
-        Requested Node type: ``GenericData``
-
-    """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], slidingMarkerNumbers = [], slidingMarkerOffsets = [], nodeNumber = exudyn.InvalidIndex(), constrainRotations = [1,1,1], constrainTranslations = [1,1,1], axialForce = 0, activeConnector = True, visualization = None):
-        self.name = name
-        self.markerNumbers = copy.copy(markerNumbers)
-        self.slidingMarkerNumbers = copy.copy(slidingMarkerNumbers)
-        self.slidingMarkerOffsets = np.array(slidingMarkerOffsets)
-        self.nodeNumber = nodeNumber
-        self.constrainRotations = copy.copy(constrainRotations)
-        self.constrainTranslations = copy.copy(constrainTranslations)
-        self.axialForce = axialForce
-        self.activeConnector = activeConnector
-        self.visualization = _ItemVisualization(visualization, VObjectJointSliding)
-
-    def __iter__(self):
-        yield 'objectType', 'JointSliding'
-        yield 'name', self.name
-        yield 'markerNumbers', self.markerNumbers
-        yield 'slidingMarkerNumbers', self.slidingMarkerNumbers
-        yield 'slidingMarkerOffsets', self.slidingMarkerOffsets
-        yield 'nodeNumber', self.nodeNumber
-        yield 'constrainRotations', self.constrainRotations
-        yield 'constrainTranslations', self.constrainTranslations
-        yield 'axialForce', self.axialForce
-        yield 'activeConnector', self.activeConnector
-        yield 'Vshow', dict(self.visualization)["show"]
-        yield 'VdrawSize', dict(self.visualization)["drawSize"]
-        yield 'Vcolor', dict(self.visualization)["color"]
-
-    def __repr__(self):
-        return str(dict(self))
-
-#add typedef for short usage:
-SlidingJoint = ObjectJointSliding
-VSlidingJoint = VObjectJointSliding
-
 class VObjectJointCurve:
     """Visualization data for ObjectJointCurve.
     
@@ -12444,52 +12351,6 @@ class MarkerBodyCable2DCoordinates:
 
     def __iter__(self):
         yield 'markerType', 'BodyCable2DCoordinates'
-        yield 'name', self.name
-        yield 'bodyNumber', self.bodyNumber
-        yield 'Vshow', dict(self.visualization)["show"]
-
-    def __repr__(self):
-        return str(dict(self))
-
-class VMarkerBodyBeamShape:
-    """Visualization data for MarkerBodyBeamShape.
-    
-    Args:
-        show: set true, if item is shown in visualization and false if it is not shown; type: bool
-
-    """
-    def __init__(self, show = True):
-        self.show = show
-
-    def __iter__(self):
-        yield 'show', self.show
-
-    def __repr__(self):
-        return str(dict(self))
-
-class MarkerBodyBeamShape:
-    """DEPRECATED since 1.13.870: removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve.
-    
-    A special Marker attached to a 3D beam finite element which provides at least position and tangent to the beam axis.
-    
-    Args:
-        name: marker's unique name; type: str
-
-        bodyNumber: body number to which marker is attached to (beam type); type: ObjectIndex
-
-        visualization: visualization data, see VMarkerBodyBeamShape
-
-    Notes:
-        Marker has/provides the following types: ``Object``, ``Body``
-
-    """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), visualization = None):
-        self.name = name
-        self.bodyNumber = bodyNumber
-        self.visualization = _ItemVisualization(visualization, VMarkerBodyBeamShape)
-
-    def __iter__(self):
-        yield 'markerType', 'BodyBeamShape'
         yield 'name', self.name
         yield 'bodyNumber', self.bodyNumber
         yield 'Vshow', dict(self.visualization)["show"]

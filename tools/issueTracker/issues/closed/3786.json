@@ -1,0 +1,16 @@
+{
+  "number": 3786,
+  "title": "ObjectJointSliding and MarkerBodyBeamShape removed, deprecated since 1.13.870",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The 3D sliding joint on beam elements and its marker, deprecated in 1.14 with the advice ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements (with elementShape=True the results agree to round-off), are removed in 1.15: their definitions, C++, checks, mini examples and test data. The test models that compared ObjectJointCurve with ObjectJointSliding compare with the values ObjectJointSliding gave; slidingJointReactionTest and slidingJointRotationTest run on ObjectJointCurve. exudev scripts reports both names as removed, with the replacement. ObjectJointSliding2D stays.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "dateResolved": "2026-11-28 02:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "ObjectJointSliding and MarkerBodyBeamShape are removed, deprecated since 1.14: use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements, with elementShape=True for the curve of the elements, which gives their results to round-off. exudev scripts reports both names in a script.",
+  "resolvedInVersion": "1.14.11"
+}

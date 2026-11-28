@@ -2108,29 +2108,6 @@ items = {
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
     },
   },
-  'ObjectJointSliding': {
-    'kind': 'Object',
-    'types': ['Connector', 'Constraint'],
-    'requestedNodeTypes': ['GenericData'],
-    'requestedMarkerTypes': [],
-    'outputVariables': ['Position', 'Velocity', 'SlidingCoordinate', 'Force', 'ConstraintEquation'],
-    'parameters': {
-      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "constraints's unique name"},
-      'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'marker m0: position or rigid body marker of mass point or rigid body; marker m1: updated marker to Cable2D element, where the sliding joint currently is attached to; must be initialized with an appropriate (global) marker number according to the starting position of the sliding object; this marker changes with time (PostNewtonStep)'},
-      'slidingMarkerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "these markers are used to update marker m1, if the sliding position exceeds the current cable's range; the markers must be sorted such that marker :math:`m_{si}` at x=cable(i).length is equal to marker(i+1) at x=0 of cable(i+1)"},
-      'slidingMarkerOffsets': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'this list contains the offsets of every sliding object (given by slidingMarkerNumbers) w.r.t. to the initial position (0): marker m0: offset=0, marker m1: offset=Length(cable0), marker m2: offset=Length(cable0)+Length(cable1), ...'},
-      'nodeNumber': {'type': 'NodeIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'node number of a NodeGenericData for 1 dataCoordinate showing the according marker number which is currently active and the start-of-step (global) sliding position'},
-      'constrainRotations': {'type': 'ArrayIndex', 'size': '3', 'range': '', 'default': '[1,1,1]', 'mustBeGiven': False, 'description': 'flags for locked rotations of marker m0 about its local x-, y- and z-axis: flag=1 locks the rotation, flag=0 lets the sliding body rotate freely about this axis; locking y and z keeps the local x-axis of marker m0 along the slope of the beam and needs a rigid body marker m0; the rotation about x (torsion) can be locked on the ANCF beam, not on the ANCF cable (#2315, #2317)'},
-      'constrainTranslations': {'type': 'ArrayIndex', 'size': '3', 'range': '', 'default': '[1,1,1]', 'mustBeGiven': False, 'description': 'flags for constrained translation in x, y and z-direction: if flag=1, add constraint on translation of marker m0 relative to respective axis; flag=0: sliding body can translate freely about this axis; along x-axis this should be usually 0, except for driven motion'},
-      'axialForce': {'type': 'Real', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'ONLY APPLIES if useClassicalFormulation==True; axialForce represents an additional sliding force acting between beam and marker m0 body in axial (beam) direction; this force can be used to drive a body on a beam, but can only be changed with user functions.'},
-      'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'},
-    },
-    'visualization': {
-      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'drawSize': {'type': 'float', 'size': '', 'range': '', 'default': '-1.', 'mustBeGiven': False, 'description': 'drawing size = radius of revolute joint; size == -1.f means that default connector size is used'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
-    },
-  },
   'ObjectJointCurve': {
     'kind': 'Object',
     'types': ['Connector', 'Constraint'],
@@ -2474,18 +2451,6 @@ items = {
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
       'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'body number to which marker is attached to'},
-    },
-    'visualization': {
-      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-    },
-  },
-  'MarkerBodyBeamShape': {
-    'kind': 'Marker',
-    'types': ['Body', 'Object', 'Beam3DShape', 'JacobianDerivativeAvailable'],
-    'outputVariables': [],
-    'parameters': {
-      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
-      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'body number to which marker is attached to (beam type)'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

@@ -31,8 +31,7 @@ _markerAccessFunctions = {'Position': 'TranslationalVelocity_qt', 'Orientation':
 
 #markers whose C++ code casts the object to one specific class; not expressed by type bits
 _markerObjects = {'MarkerBodyCable2DShape': ['ObjectANCFCable2D', 'ObjectALEANCFCable2D'],
-                  'MarkerBodyCable2DCoordinates': ['ObjectANCFCable2D', 'ObjectALEANCFCable2D'],
-                  'MarkerBodyBeamShape': ['ObjectANCFCable']}
+                  'MarkerBodyCable2DCoordinates': ['ObjectANCFCable2D', 'ObjectALEANCFCable2D']}
 
 
 def _Item(name):

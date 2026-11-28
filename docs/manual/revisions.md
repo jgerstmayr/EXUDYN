@@ -9,9 +9,24 @@ added on top of it at each release.
 
 This chapter is deliberately short. The development behind it is recorded **step by step** in
 plans and logs, which are working documents of the project rather than user documentation:
-*revision2026* (what version 1.12 is) and *revision2026b* are closed, *revision2026c* is open.
+*revision2026* (what version 1.12 is), *revision2026b* and *revision2026c* (what version 1.14 is) are closed, the plan
+*revision1.15* is open.
 They are linked from the [developer documentation](../dev/README.md), together with the
 [decisions](../dev/DECISIONS.md) that set the course of the project.
+
+(sec-revisions-after-1-14)=
+## After version 1.14
+
+The development versions after 1.14.6, which lead to 1.15.
+
+### What can break a script
+
+- **`ObjectJointSliding` and `MarkerBodyBeamShape` are removed** (#3786), deprecated since 1.14: the sliding joint on
+  a chain of beam elements is `ObjectJointCurve` on one `MarkerBeamCurve` over the elements; with `elementShape=True`
+  the curve is the shape of the elements and the results are those of `ObjectJointSliding` to round-off. The data node
+  holds the segment and the curve parameter, `[-1, s]` lets the joint find the segment of `s`; `constrainRotations`
+  locks the rotations about the tangent, the normal and the binormal (none by default). `exudev scripts` reports both
+  names in a script.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

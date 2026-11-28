@@ -25,7 +25,6 @@ MarkerKinematicTreeRigid
 MarkerObjectODE2Coordinates
 MarkerBodyCable2DShape
 MarkerBodyCable2DCoordinates
-MarkerBodyBeamShape
 MarkerBodyUser
 MarkerNodeUser
 MarkerRigidCurve

@@ -61,7 +61,7 @@ class SystemQuantity:
 **SystemConstraintDrift**: `names = ['positionDrift', 'velocityResidual']`. The items: the objects and nodes for which
 `mbs.ComputeItem(item)` lists `ComputeItemType.ConstraintDrift` - constraints and nodes with algebraic equations (Euler
 parameters). The contribution of an item is the largest absolute value of its `ConstraintDrift` and of its
-`AlgebraicEquations_t`; the reduction is the maximum. An item without a velocity level (ObjectJointSliding) is in
+`AlgebraicEquations_t`; the reduction is the maximum. An item without a velocity level (ObjectJointSliding2D with `useClassicalFormulation`) is in
 `.unavailable` for `velocityResidual`, whose value is then NaN. The check of the solver runs in C++ in every step and
 uses the same definition (`ComputeItemType.ConstraintDrift`: position level, velocity-level constraints left out).
 

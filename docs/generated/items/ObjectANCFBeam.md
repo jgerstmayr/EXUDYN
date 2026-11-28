@@ -170,8 +170,7 @@ rotation Jacobian times a torque is computed by automatic differentiation.
 ### Limitations
 
 The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
-of the axis jumps at the nodes between elements. MarkerBodyBeamShape and ObjectJointSliding take the linear element
-only. Under development and not fully tested.
+of the axis jumps at the nodes between elements. Under development and not fully tested.
 
 (miniexample-objectancfbeam)=
 ## Mini example
