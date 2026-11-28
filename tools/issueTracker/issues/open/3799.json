@@ -1,0 +1,13 @@
+{
+  "number": 3799,
+  "title": "Python 3.10 is no longer supported from 1.14.7 on: no wheels, no CI and no local test runs for it; requires-python >= 3.11",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "The wheels, the CI of GitHub and GitLab and the local release runs cover Python 3.11 to 3.15. requires-python becomes \">=3.11\", the classifiers and the ruff target follow, the cp310 entries leave .github/workflows/wheels.yml, .gitlab-ci.yml and the release matrix of exudev, the tomllib fallback of setup.py goes. The environment venvP310 may stay for exudev build, but no release step uses it. README.rst, INSTALL.txt, gettingStartedInstall.md, docs/dev (BUILD, GETTING_STARTED, RELEASE, WORKFLOW) and condaEnvironments.md say 3.11-3.15; revisions.md says it in the section after 1.14.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "pyproject.toml"
+}

@@ -1,0 +1,13 @@
+{
+  "number": 3790,
+  "title": "A singular mass matrix in ComputeODE2Eigenvalues and the explicit solvers names the coordinates without mass and their node, e.g. crossSectionInertia=0 of the 2D beam",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "ObjectBeamGeometricallyExact2D with crossSectionInertia=0 has no mass on the rotation coordinates. The implicit solvers run (a warning on the initial accelerations); ComputeODE2Eigenvalues stops with the LinAlgError of scipy \"The leading minor of order 3 of B is not positive definite\", and the explicit solvers with \"System mass matrix seems to be singular / not invertible\" - neither names the coordinate, its node or the cause. ComputeODE2Eigenvalues checks the diagonal of M (and catches the LinAlgError of eigh) and raises an exudyn error with the coordinates without mass, their nodes and objects; the explicit solvers name the node of the singular row. The descriptions of crossSectionInertia (ObjectBeamGeometricallyExact2D, ObjectBeamGeometricallyExact, ObjectANCFBeam) say that 0 leaves the rotations without mass, which the explicit solvers and the eigenvalues cannot handle.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "python/exudyn/solver.py"
+}

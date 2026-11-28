@@ -1,0 +1,13 @@
+{
+  "number": 3792,
+  "title": "Newton at tolerances below the round-off of the residual: the implicit Runge-Kutta solvers and the modified Newton accept the round-off level as the other solvers do",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A double pendulum of two rigid bodies with 1000 steps and newton.relativeTolerance = absoluteTolerance = tol: GeneralizedAlpha and TrapezoidalIndex2 run up to tol = 1e-15, at 1e-16 they need step reductions (TrapezoidalIndex2 with modified Newton 104516 steps instead of 1001), at 1e-18 TrapezoidalIndex2 stops with \"reduction of step size reached minimum step size\"; LobattoIIIA4 stops already at 1e-15. The acceptance of a residual that stagnates at its round-off level (newton.roundOffFactor) is in the Newton of CSolverBase with a Jacobian of this iteration only; the Newton of the implicit Runge-Kutta solvers has none, and the modified Newton reaches it only after a Jacobian update. The implicit Runge-Kutta Newton gets the same acceptance, the modified Newton updates the Jacobian when the residual stagnates and then accepts; a tolerance below the attainable level is accepted at that level and counted in exudyn.diagnostics (newtonRoundOff), so that a convergence study with tight tolerances runs. A test model with the solvers at 1e-16.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "src/Solver/CSolverImplicitRungeKutta.cpp"
+}

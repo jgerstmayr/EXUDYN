@@ -1,0 +1,13 @@
+{
+  "number": 3787,
+  "title": "A setting name that is not in its group raises an error that names the setting it means: the current name of a former setting, else the closest names of the group",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "The former names of the simulation and visualization settings work in 1.14.6, with a DeprecationWarning that names the current one (simulationSettings.solutionSettings.writeSolutionToFile, simulationSettings.linearSolverType, linearSolverSettings.ignoreSingularJacobian, ...). A former setting under its current group, which never existed (simulationSettings.solution.writeSolutionToFile, solution.solutionWritePeriod, timeIntegration.linearSolverType, staticSolver.linearSolverType), raises the AttributeError of pybind11, \"object has no attribute ... and no __dict__ for setting new attributes\", which names neither the setting nor where it is now. Reading or setting an attribute that a settings structure does not have raises an exudyn error that names the structure and the attribute and, for a former name, the current full name (simulationSettings.solution.file.write), otherwise the closest names of the structure (difflib); the table of former names is the one the generator already has for the deprecations. Tested for the simulation and visualization settings, reading and setting.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "tools/generators/structureHeaderEmitter.py"
+}

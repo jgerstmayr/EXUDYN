@@ -1,0 +1,13 @@
+{
+  "number": 3794,
+  "title": "Output variables that are vectors return numpy arrays also when they have one component, e.g. the coordinates of a node with one coordinate",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "OutputVariableToPython returns a float for every output value of size 1, so GetNodeOutput(n, Coordinates) of a node with one coordinate (NodeGenericODE2 with one coordinate, NodeGenericODE1, NodeGenericData, NodeGenericAE) returns a float and the same call on a node with two coordinates an array; sensors and user code then need a case for the size. Output variables that are vectors by their kind (Coordinates, Coordinates_t, Coordinates_tt, Force or Displacement of a coordinate connector, ...) return an array of their size; scalars by kind (Distance, Energy, Strain of a 1D element, Rotation of a 2D body, ...) stay float. The kind is declared per output variable in the definitions; the change is listed in revisions.md as a change of the return type, with the cases that change.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "src/Pymodules/PyHomogeneousTransformation.h"
+}

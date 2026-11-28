@@ -1,0 +1,13 @@
+{
+  "number": 3796,
+  "title": "visualizationSettings.nodes.drawNodesAsPoint is renamed nodes.drawSimplified, as for connectors, markers, loads and sensors; the former name deprecated",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Every group of visualizationSettings with a simplified drawing calls it drawSimplified (connectors, markers, loads, sensors), only nodes call it drawNodesAsPoint. nodes.drawSimplified replaces it, with the former name deprecated (expiry 2031) as the other renamed settings; the drawing descriptions of the nodes and objects, the item kind definitions, the GUI, the examples and test models use the new name.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "definitions/structureDefsVisualizationSettings.py"
+}

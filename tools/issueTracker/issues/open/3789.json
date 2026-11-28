@@ -1,0 +1,13 @@
+{
+  "number": 3789,
+  "title": "ComputeLinearizedSystem and ComputeODE2Eigenvalues include the Jacobian of the loads, as staticSolver.computeLoadsJacobian says",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "ComputeLinearizedSystem, ComputeODE2Eigenvalues and ComputeSystemDegreeOfFreedom call MainSolverStatic.ComputeJacobianODE2RHS without computeLoadsJacobian, whose default is 0: a load whose user function depends on the coordinates (a controller F = -k x) is missing in K and D, although staticSolver.computeLoadsJacobian is True by default. With computeLoadsJacobian=1 the load is differentiated by the coordinates of its marker, which gives K = k; a dependency on other coordinates needs mbs.systemData.AddODE2LoadDependencies, as for the implicit solvers. The functions pass staticSolver.computeLoadsJacobian (2 for the damping matrix, the velocity dependencies); their docstrings say that loads with user functions are included by the coordinates of their marker and by AddODE2LoadDependencies. A test model with a load user function as a spring and a damper, against the connector.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "python/exudyn/solver.py"
+}

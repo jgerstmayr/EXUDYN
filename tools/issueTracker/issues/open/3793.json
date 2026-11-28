@@ -1,0 +1,13 @@
+{
+  "number": 3793,
+  "title": "Craig-Bampton modes and MarkerSuperElementRigid check their interface nodes: nodes on a line or one node raise an error naming the interface; nodes in two interfaces are reported",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The rigid-body interface of ComputeHurtyCraigBamptonModes (RBE2: the six rigid-body motions mapped to the boundary nodes) has a zero column for the rotation about the line if the nodes of an interface lie on a line, and the reduced matrices become singular without a message; RBE3 warns only about small singular values. MarkerSuperElementRigid on nodes on a line has the same singular rotation. Nodes that belong to two interfaces overconstrain them with RBE2 (RBE3 averages and may be fine). Per interface the second moment of the node positions about their weighted mid point is checked: a zero eigenvalue (collinear nodes, one node) raises an error that names the interface, its number of nodes and the remedy (more nodes, or no rotation modes); MarkerSuperElementRigid checks the same at Assemble; nodes in more than one interface raise an error with RBE2 and a warning with RBE3, with the node numbers. Test models for the three cases.",
+  "dateRaised": "2026-11-28",
+  "deadline": "2027-05-27",
+  "file": "python/exudyn/FEM/CMS.py"
+}
