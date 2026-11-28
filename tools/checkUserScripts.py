@@ -199,6 +199,10 @@ removedKeywords = {
     'rBoundingSphere': 'ObjectContactConvexRoll computes it from coefficientsHull; leave it out',
     'bodyOrNodeList': 'the Create functions take the items in itemNumbers (#2863)',
     'bodyList': 'the Create functions take the items in itemNumbers (#2863)',
+    'createJointTorqueLoads': 'Robot.CreateRedundantCoordinateMBS creates no joint loads; use Robot.SetControl '
+                              '(removed in 1.15, #3361)',
+    'jointLoadUserFunctionList': 'Robot.CreateRedundantCoordinateMBS creates no joint loads; use Robot.SetControl '
+                                 '(removed in 1.15, #3361)',
     }
 #the removed keywords that --fix renames: keyword -> its name now
 removedKeywordRenames = {'bodyOrNodeList': 'itemNumbers', 'bodyList': 'itemNumbers'}

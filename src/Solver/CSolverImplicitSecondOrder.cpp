@@ -145,7 +145,13 @@ void CSolverImplicitSecondOrderTimeInt::CheckConstraintDrift(CSystem& computatio
 
 	CSystemData& systemData = computationalSystem.GetSystemData();
 	const Real t = systemData.GetCData().currentState.time;
-	const STDstring switchOff = "timeIntegration.generalizedAlpha.checkConstraintDrift = False switches the check off";
+	//TrapezoidalIndex2 is GeneralizedAlpha with useNewmark and useIndex2Constraints, whose settings are in
+	//timeIntegration.generalizedAlpha; SolveDynamic switches its check on unless index2CheckConstraints = False (#3791)
+	const bool trapezoidal = simulationSettings.timeIntegration.solverType == DynamicSolverType::TrapezoidalIndex2;
+	const STDstring switchOff = trapezoidal
+		? STDstring("TrapezoidalIndex2 is GeneralizedAlpha with useNewmark and useIndex2Constraints, whose settings are in "
+			"timeIntegration.generalizedAlpha; mbs.SolveDynamic(..., index2CheckConstraints=False) switches the check off")
+		: STDstring("timeIntegration.generalizedAlpha.checkConstraintDrift = False switches the check off");
 	Vector residual;
 	Index index = 0;
 	Real drift = 0.;
@@ -175,14 +181,14 @@ void CSolverImplicitSecondOrderTimeInt::CheckConstraintDrift(CSystem& computatio
 			+ ", exceeds timeIntegration.generalizedAlpha.constraintDriftTolerance = " + EXUstd::ToString(tolerance)
 			+ " (#565); the positions drift with velocity-level (index 2) constraints: reduce the step size, use a solver that "
 			"fulfills the position-level constraints (GeneralizedAlpha with useIndex2Constraints = False), or raise "
-			"constraintDriftTolerance; " + switchOff, PyErrorType::solverError);
+			"timeIntegration.generalizedAlpha.constraintDriftTolerance; " + switchOff, PyErrorType::solverError);
 	}
 	if (drift > 1e-3*tolerance && !constraintDriftWarned)
 	{
 		constraintDriftWarned = true;
 		PyWarning("solver.constraintDrift", "the drift of the constraints exceeds 0.001 constraintDriftTolerance (#565): " + EXUstd::ToString(drift) + " in "
 			+ item + " at t = " + EXUstd::ToString(t) + "; the solver stops above constraintDriftTolerance = " + EXUstd::ToString(tolerance)
-			+ "; the largest drift of the run is reported at its end", file.solverFile);
+			+ "; the largest drift of the run is reported at its end; " + switchOff, file.solverFile);
 	}
 }
 

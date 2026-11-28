@@ -146,18 +146,72 @@ def ModuleText():
     return s
 
 
+def FormerSettings():
+    """the former names of the settings: {class name: {former name: (root, current name)}}; the current name is
+    the path from the root (simulationSettings, visualizationSettings), a name of the same structure if it has no
+    dot, or None for a setting without a successor; also the expired ones, so that their error still names the
+    successor (#3787)"""
+    import structureModel as sm                                                     # noqa: PLC0415
+    result = {}
+    for definition in sm.StructureDefinitions():
+        className = definition['className']
+        topClass = sm.TopClassName(className)
+        if topClass == '':
+            continue
+        root = topClass[0].lower() + topClass[1:]
+        for member in definition['members']:
+            if member.get('deprecated') is None:
+                continue
+            currentName = sm.Description(member)
+            if currentName.split('.')[-1] in ['dummy', 'dummyBool']:
+                currentName = None
+            result.setdefault(className, {})[member['pythonName']] = (root, currentName)
+        if className in result: #the path of the structure, if it is not reached from the root (a former structure)
+            result[className]['_path'] = root if topClass == className else root + '.' + sm.ConvertClassName2member(className)
+    return result
+
+
+def SettingsModuleText():
+    s = ('#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n'
+         '# AUTO GENERATED FILE - DO NOT EDIT\n'
+         '#\n'
+         '# Details:  The former names of the simulation and visualization settings, generated from definitions/\n'
+         '#           by tools/generators/typesEmitter.py: per structure class, the former name, its root and its\n'
+         '#           current name - a path from the root, a name of the same structure (no dot), or None (no\n'
+         '#           successor). The error of a setting name that a structure does not have names them.\n'
+         '#\n'
+         "# Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'\n"
+         '#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n'
+         '\n'
+         "__all__ = ['formerSettings']\n"
+         '\n'
+         '#structure class -> {former name: (root, current name)}\n'
+         'formerSettings = {\n')
+    for className, names in FormerSettings().items():
+        s += '  ' + repr(className) + ': {\n'
+        for formerName, value in names.items():
+            s += '    ' + repr(formerName) + ': ' + repr(value) + ',\n'
+        s += '  },\n'
+    s += '}\n'
+    return s
+
+
+def WriteIfChanged(path, text, label):
+    existing = io.open(path, encoding='utf8').read() if os.path.isfile(path) else ''
+    if existing != text:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        io.open(path, 'w', encoding='utf8', newline='\n').write(text)
+        print(label + ' written')
+    else:
+        print(label + ' unchanged')
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Emit python/exudyn/types/items.py from definitions/.')
+    parser = argparse.ArgumentParser(description='Emit python/exudyn/types/items.py and settings.py from definitions/.')
     parser.add_argument('--output', default=os.path.join(im.repositoryRoot, 'python', 'exudyn', 'types', 'items.py'))
     args = parser.parse_args(argv)
-    text = ModuleText()
-    existing = io.open(args.output, encoding='utf8').read() if os.path.isfile(args.output) else ''
-    if existing != text:
-        os.makedirs(os.path.dirname(args.output), exist_ok=True)
-        io.open(args.output, 'w', encoding='utf8', newline='\n').write(text)
-        print('types/items.py written')
-    else:
-        print('types/items.py unchanged')
+    WriteIfChanged(args.output, ModuleText(), 'types/items.py')
+    WriteIfChanged(os.path.join(os.path.dirname(args.output), 'settings.py'), SettingsModuleText(), 'types/settings.py')
     return 0
 
 

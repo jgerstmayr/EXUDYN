@@ -224,6 +224,14 @@ try:
 except Exception as e: #a failed patch must never stop 'import exudyn'
     _compiledModule.diagnostics.Warn('import.symbolicConstructors', 'exudyn.HT and exudyn.Twist take no symbolic arguments: ' + str(e))
 
+#a setting name that a settings structure does not have: an AttributeError naming the current name of a former
+#setting or the closest names (#3787)
+try:
+    from .misc import settingsNames as _settingsNames
+    _settingsNames.Install(_compiledModule)
+except Exception as e: #a failed patch must never stop 'import exudyn'
+    _compiledModule.diagnostics.Warn('import.settingsNames', 'the settings give the plain AttributeError of an unknown name: ' + str(e))
+
 #use exudyn.demos.Demo1() from 1.9.137 onwards!
 try:
     from . import demos #noqa: F401 - re-export, available as exudyn.demos

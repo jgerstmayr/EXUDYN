@@ -1048,7 +1048,9 @@ left out:
   `constraintDriftItem`, `constraintDriftTime`.
 
 `mbs.SolveDynamic(..., solverType = exu.DynamicSolverType.TrapezoidalIndex2)` switches the check on for its run, unless
-`index2CheckConstraints = False` is given.
+`index2CheckConstraints = False` is given. `TrapezoidalIndex2` is the generalized-alpha solver with `useNewmark` and
+`useIndex2Constraints`, so its settings - and the settings its messages name - are those of
+`timeIntegration.generalizedAlpha`.
 
 The drift in the current state, e.g., in a user function: `mbs.ComputeConstraintResiduals()` returns the residuals of
 all algebraic equations of the system and the item of each, `velocityLevel = True` those at velocity level;

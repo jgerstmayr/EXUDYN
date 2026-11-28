@@ -2,12 +2,16 @@
   "number": 3791,
   "title": "The constraint drift messages of TrapezoidalIndex2 say that it is the generalized-alpha solver with Newmark and index 2, and name SolveDynamic(index2CheckConstraints=False) to switch the check off",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "The drift check of the velocity-level constraints names timeIntegration.generalizedAlpha.constraintDriftTolerance and says that timeIntegration.generalizedAlpha.checkConstraintDrift = False switches it off. With solverType TrapezoidalIndex2, SolveDynamic sets checkConstraintDrift to True as long as index2CheckConstraints=True (its default), so the advice has no effect, and a reader of TrapezoidalIndex2 does not know why generalized-alpha settings appear. The messages say, for TrapezoidalIndex2, that it is GeneralizedAlpha with useNewmark and useIndex2Constraints, whose settings are in timeIntegration.generalizedAlpha, and that SolveDynamic(..., index2CheckConstraints=False) switches the check off; solver.md says the same at TrapezoidalIndex2.",
   "dateRaised": "2026-11-28",
   "deadline": "2027-05-27",
-  "file": "src/Solver/CSolverImplicitSecondOrder.cpp"
+  "dateResolved": "2026-11-28 19:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverImplicitSecondOrder.cpp",
+  "releaseNotes": "The constraint drift messages of TrapezoidalIndex2 say that it is the generalized-alpha solver with Newmark and index 2 constraints, whose settings are in timeIntegration.generalizedAlpha, and that mbs.SolveDynamic(..., index2CheckConstraints=False) switches the check off.",
+  "resolvedInVersion": "1.14.17"
 }

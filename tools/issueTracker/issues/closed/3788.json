@@ -2,12 +2,16 @@
   "number": 3788,
   "title": "ComputeODE2Eigenvalues with a stiffness matrix that is not symmetric: the general eigenvalue problem instead of eigh, with a warning",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "HIGH",
   "effort": "LOW",
   "description": "ComputeODE2Eigenvalues solves K v = lambda M v with scipy.linalg.eigh (scipy.sparse.linalg.eigsh with useSparseSolver), which reads one triangle of K: a stiffness matrix that is not symmetric (a controller as a load or connector, a follower load, friction) gives wrong eigenvalues without a message. Example: K = [[100, 0], [50, 100]], M = I gives 50 and 150 instead of 100 and 100; ComputeLinearizedSystem with scipy.linalg.eig gives the right ones. A K (or M) whose asymmetry exceeds a tolerance relative to its norm is solved with scipy.linalg.eig (scipy.sparse.linalg.eigs for the sparse case, the nullspace projection likewise), with a warning (exudyn.diagnostics) that the eigenvalues may be complex; real parts are returned if the imaginary parts vanish, else complex values, and convert2Frequencies then raises an error that names computeComplexEigenvalues. A test model with a controller.",
   "dateRaised": "2026-11-28",
   "deadline": "2027-05-27",
-  "file": "python/exudyn/solver.py"
+  "dateResolved": "2026-11-28 19:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/solver.py",
+  "releaseNotes": "ComputeODE2Eigenvalues with a stiffness matrix that is not symmetric (a controller, a follower load) solves the general eigenvalue problem by scipy.linalg.eig or scipy.sparse.linalg.eigs, with the warning solver.nonsymmetricStiffness, instead of eigh, which read one triangle of the matrix; the eigenvalues may be complex.",
+  "resolvedInVersion": "1.14.14"
 }

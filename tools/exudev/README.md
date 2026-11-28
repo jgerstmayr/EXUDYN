@@ -66,7 +66,7 @@ the incomplete SDK in the Visual Studio Installer makes the default work again.
 
 ## How the environment is chosen
 
-`--py 313` / `P313` / `3.13` / `all` / `310,313` selects the `venvP3xx` environments;
+`--py 313` / `P313` / `3.13` / `all` / `311,313` selects the `venvP3xx` environments;
 `--env NAME` names one directly (not for `build`, which needs to know which `cp3xx` wheel belongs
 to it). Generation and documentation default to `venvExuP313`.
 

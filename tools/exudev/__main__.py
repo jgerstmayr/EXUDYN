@@ -74,7 +74,7 @@ def VersionParser():
     """--py / --env, for the commands that work per Python version."""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument('--py', metavar='VERSIONS',
-                        help='Python version(s): 313, P313, 3.13, "all", or a list like 310,313')
+                        help='Python version(s): 313, P313, 3.13, "all", or a list like 311,313')
     parser.add_argument('--env', metavar='NAME',
                         help='conda environment to use (default: ' + runner.generatorEnvironment
                              + ' for generation and documentation, venvP3xx for the version matrix);'

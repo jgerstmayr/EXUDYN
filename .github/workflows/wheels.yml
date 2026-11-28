@@ -31,7 +31,7 @@ jobs:
       fail-fast: false        # CHANGED: don't cancel siblings on first failure
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
-        python-version: ['10', '11', '12', '13', '14', '15']   # 3.15 since cibuildwheel 4.3.0 (#2928)
+        python-version: ['11', '12', '13', '14', '15']   # 3.15 since cibuildwheel 4.3.0 (#2928)
 
     steps:
       - uses: actions/checkout@v6          # CHANGED: v4 -> v6

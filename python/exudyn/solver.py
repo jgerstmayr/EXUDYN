@@ -434,6 +434,15 @@ def UseSparseLinearSolver(simulationSettings, sparse):
         simulationSettings.linearSolver.solverType = exudyn.LinearSolverType.EigenSparse
     return stored
 
+def _LoadsJacobian(simulationSettings, velocities):
+    """computeLoadsJacobian of ComputeJacobianODE2RHS for the linearization (#3789): the loads by the coordinates of
+    their markers and of AddODE2LoadDependencies, if staticSolver.computeLoadsJacobian; for the damping matrix also
+    by the velocities"""
+    if not simulationSettings.staticSolver.computeLoadsJacobian:
+        return 0
+    return 2 if velocities else 1
+
+
 @extends(exudyn.MainSystem)
 def ComputeLinearizedSystem(mbs, 
                             simulationSettings = None,
@@ -444,7 +453,7 @@ def ComputeLinearizedSystem(mbs,
                             autoAssemble = True,
                             useSparseMatrices = False,
                             ) -> list:
-    r"""compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems
+    r"""compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems; with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. for a load user function of a controller
 
     Args:
         mbs: the MainSystem containing the assembled system
@@ -516,7 +525,8 @@ def ComputeLinearizedSystem(mbs,
 
     staticSolver.ComputeJacobianODE2RHS(mbs,scalarFactor_ODE2=-1,
                                         scalarFactor_ODE2_t=0, 
-                                        scalarFactor_ODE1=0)    #compute ODE2 part of jacobian ==> stored internally in solver
+                                        scalarFactor_ODE1=0,
+                                        computeLoadsJacobian=_LoadsJacobian(simulationSettings, False)) #ODE2 part of jacobian ==> stored internally in solver
 
     if nAE != 0 and (projectIntoConstraintNullspace or returnConstraintJacobian or returnConstraintNullspace):
         #compute AE part of jacobian if needed for constraint projection
@@ -530,7 +540,8 @@ def ComputeLinearizedSystem(mbs,
 
     staticSolver.ComputeJacobianODE2RHS(mbs,scalarFactor_ODE2=0,
                                         scalarFactor_ODE2_t=-1, 
-                                        scalarFactor_ODE1=0)    #reset jacobian
+                                        scalarFactor_ODE1=0,
+                                        computeLoadsJacobian=_LoadsJacobian(simulationSettings, True)) #reset jacobian
     jacobian_t = staticSolver.GetSystemJacobian(sparse=useSparseMatrices) #read out stored jacobian
     
     Dode2 = jacobian_t[0:nODE2,0:nODE2] #obtain ODE2_t part from jacobian == damping matrix
@@ -574,6 +585,54 @@ def ComputeLinearizedSystem(mbs,
     else:
         return [Mode2, Kode2, Dode2] + listCN
 
+def _CoordinatesWithoutMass(mbs, M, indices):
+    """the coordinates (of the full ODE2 vector) whose diagonal of the mass matrix is not positive, with their nodes"""
+    diagonal = np.asarray(M.diagonal()).ravel()
+    zero = [int(indices[i]) for i in range(len(diagonal)) if not diagonal[i] > 0.]
+    nodes = []
+    for n in range(mbs.systemData.NumberOfNodes()):
+        ltg = list(mbs.systemData.GetNodeLTGODE2(n))
+        local = [ltg.index(c) for c in zero if c in ltg]
+        if local:
+            nodes.append('node ' + str(n) + ' (' + mbs.GetNode(n)['nodeType'] + ', its coordinates ' + str(local) + ')')
+    return zero, nodes
+
+
+def _GeneralizedEigenvalues(mbs, K, M, functionName, indices=None):
+    """[eigenvalues, eigenvectors] of K v = lambda M v, dense: eigh for a symmetric K, eig with a warning otherwise
+    (#3788); a mass matrix that is not positive definite raises an error that names the coordinates without mass
+    (#3790); indices maps the rows of M to the ODE2 coordinates (None: the same)"""
+    from scipy.linalg import eigh, eig, LinAlgError                         # noqa: PLC0415
+    if indices is None:
+        indices = np.arange(M.shape[0])
+    normK = np.linalg.norm(K, np.inf)
+    symmetric = np.linalg.norm(K - K.T, np.inf) <= 1e-10*normK
+    try:
+        if symmetric:
+            return eigh(K, M)
+        exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric '
+                                '(e.g. by a controller, a follower load or friction); the eigenvalues are computed by '
+                                'scipy.linalg.eig and may be complex')
+        [values, vectors] = eig(K, M)
+    except LinAlgError as error:
+        (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
+        text = functionName + ': the mass matrix is not positive definite (' + str(error) + ')'
+        if zero:
+            text += ('; no mass on the ODE2 coordinates ' + str(zero[:20]) + (' ...' if len(zero) > 20 else '')
+                     + ', of ' + ', '.join(nodes[:10]) + ' - e.g. a beam with crossSectionInertia=0 or a node without '
+                     'a body; constrain them (constrainedCoordinates) or give them mass')
+        raise exudyn.ModelError(text) from None
+    if not np.isfinite(values).all():
+        (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
+        raise exudyn.ModelError(functionName + ': the mass matrix is singular; no mass on the ODE2 coordinates '
+                                + str(zero[:20]) + ', of ' + ', '.join(nodes[:10]))
+    scale = max(1., np.abs(values).max())
+    if np.abs(values.imag).max() <= 1e-10*scale: #real eigenvalues of a non-symmetric K
+        values = values.real
+        vectors = vectors.real
+    return [values, vectors]
+
+
 @docmeta(author='Johannes Gerstmayr, Michael Pieber')
 @extends(exudyn.MainSystem)
 def ComputeODE2Eigenvalues(mbs, 
@@ -584,7 +643,7 @@ def ComputeODE2Eigenvalues(mbs,
                            ignoreAlgebraicEquations=False, singularValuesTolerance=1e-12,
                            autoAssemble = True,
                            ) -> list:
-    r"""compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see [Section](#sec:mbs:systemData)); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense).
+    r"""compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see [Section](#sec:mbs:systemData)); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense); the stiffness matrix contains the Jacobian of the loads as in ComputeLinearizedSystem; a stiffness matrix that is not symmetric (a controller, a follower load) is solved by scipy.linalg.eig (scipy.sparse.linalg.eigs), with a warning, and may give complex eigenvalues; a mass matrix that is not positive definite raises an error naming the coordinates without mass
 
     Args:
         mbs: the MainSystem containing the assembled system
@@ -650,7 +709,7 @@ def ComputeODE2Eigenvalues(mbs,
     linearSolverTypeStored = UseSparseLinearSolver(simulationSettings, sparseMatrices)
 
     try:
-        from scipy.linalg import eigh, eig, svd  #eigh for symmetric matrices, positive definite; eig for standard eigen value problems
+        from scipy.linalg import eig, svd  #eig for standard eigen value problems; the generalized ones by _GeneralizedEigenvalues
         from scipy.sparse.linalg import eigsh #eigh for symmetric matrices, positive definite
         from scipy.sparse import csr_matrix
     except ImportError:
@@ -674,7 +733,8 @@ def ComputeODE2Eigenvalues(mbs,
     #compute ODE2 part of jacobian ==> stored internally in solver
     staticSolver.ComputeJacobianODE2RHS(mbs,scalarFactor_ODE2=-1,
                                         scalarFactor_ODE2_t=0, 
-                                        scalarFactor_ODE1=0)    #could be 1 to include ODE1 part
+                                        scalarFactor_ODE1=0,    #could be 1 to include ODE1 part
+                                        computeLoadsJacobian=_LoadsJacobian(simulationSettings, False))
     if nAE != 0:
         #compute AE part of jacobian if needed for constraint projection
         staticSolver.ComputeJacobianAE(mbs, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., 
@@ -693,7 +753,8 @@ def ComputeODE2Eigenvalues(mbs,
         #compute damping matrix
         staticSolver.ComputeJacobianODE2RHS(mbs,scalarFactor_ODE2=0,
                                                 scalarFactor_ODE2_t=-1, 
-                                                scalarFactor_ODE1=0)    #could be 1 to include ODE1 part
+                                                scalarFactor_ODE1=0,    #could be 1 to include ODE1 part
+                                                computeLoadsJacobian=_LoadsJacobian(simulationSettings, True))
         jacobianD = staticSolver.GetSystemJacobian() #read out stored jacobian; includes ODE2, ODE1 and nAE part
         Dode2 = jacobianD[0:nODE2,0:nODE2]
 
@@ -721,7 +782,7 @@ def ComputeODE2Eigenvalues(mbs,
     if constrainedCoordinates != [] or nAE == 0 or ignoreAlgebraicEquations:
         if not useSparseSolver:
             if not computeComplexEigenvalues:
-                [eigenValuesUnsorted, eigenVectors] = eigh(Kode2, Mode2) #this gives omega^2 ... squared eigen frequencies (rad/s)
+                [eigenValuesUnsorted, eigenVectors] = _GeneralizedEigenvalues(mbs, Kode2, Mode2, 'ComputeODE2Eigenvalues', remappingIndices) #omega^2 ... squared eigen frequencies (rad/s)
             else:
                 #complex eigenvalues
                 B = np.block([[                  Kode2, Dode2     ],
@@ -753,8 +814,17 @@ def ComputeODE2Eigenvalues(mbs,
     
             #use "LM" (largest magnitude), but shift-inverted mode with sigma=0, to find the zero-eigenvalues:
             #see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
-            [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr, 
-                                       which='LM', sigma=0, mode='normal') 
+            asymmetry = abs(Kcsr - Kcsr.T).max() if Kcsr.nnz else 0.
+            if asymmetry <= 1e-10*(abs(Kcsr).max() if Kcsr.nnz else 0.):
+                [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr, 
+                                           which='LM', sigma=0, mode='normal') 
+            else: #a non-symmetric stiffness matrix (#3788)
+                from scipy.sparse.linalg import eigs #noqa: PLC0415
+                exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', 'ComputeODE2Eigenvalues: the stiffness matrix is '
+                                        'not symmetric; the eigenvalues are computed by scipy.sparse.linalg.eigs and may be complex')
+                [eigenValues, eigenVectors] = eigs(A=Kcsr, k=min(numberOfEigenvalues, nODE2-2), M=Mcsr, which='LM', sigma=0)
+                if np.abs(eigenValues.imag).max() <= 1e-10*max(1., np.abs(eigenValues).max()):
+                    (eigenValues, eigenVectors) = (eigenValues.real, eigenVectors.real)
     
             #sort eigenvalues
             if useAbsoluteValues:
@@ -803,7 +873,7 @@ def ComputeODE2Eigenvalues(mbs,
             Amod = -np.dot(np.linalg.inv(A),B)
             [eigenValuesUnsorted, eigenVectorsReduced] = eig(Amod)
         else:
-            [eigenValuesUnsorted, eigenVectorsReduced] = eigh(Knullspace,Mnullspace)
+            [eigenValuesUnsorted, eigenVectorsReduced] = _GeneralizedEigenvalues(mbs, Knullspace, Mnullspace, 'ComputeODE2Eigenvalues')
             
         if useAbsoluteValues:
             sortIndices = np.argsort(abs(eigenValuesUnsorted)) #get resorting index
@@ -825,6 +895,9 @@ def ComputeODE2Eigenvalues(mbs,
 
 
     if convert2Frequencies: #not possible for computeComplexEigenvalues !
+        if np.iscomplexobj(eigenValues) and not useAbsoluteValues:
+            raise ValueError('ComputeODE2Eigenvalues: the eigenvalues are complex (a stiffness matrix that is not symmetric); '
+                             'use convert2Frequencies=False, or computeComplexEigenvalues=True for the damped system')
         eigenFrequencies = np.sqrt(eigenValues)/(2*np.pi)
         return [eigenFrequencies, eigenVectors]
     else:

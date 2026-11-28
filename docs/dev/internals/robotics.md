@@ -38,8 +38,7 @@ model of rigid bodies and joints. Both give the same control and the same sensor
   enableEndStops=False)` and `SetJointFriction` for all links.
 - **Sensors**: `AddSensors` with a list of output variables per group (joint angles, velocities, torques, ...).
 
-The joint torque loads of the redundant model by `jointLoadUserFunctionList` and `createJointTorqueLoads` are
-deprecated and removed on 2027-01-01 (#3361); `SetControl` replaces them.
+The redundant model has no joint torque loads; `SetControl` actuates its joints.
 
 ## 3. The kinematic chain, in C++ and in Python
 

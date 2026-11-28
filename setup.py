@@ -75,21 +75,8 @@ config['useAVX512'] = False           #requires useAVX2; exists to be measured, 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def LoadTomlBytes(fileName):
-    """Read a TOML file. tomllib is stdlib only from Python 3.11, while requires-python allows
-    3.10 and CI builds cp310, so tomli is the fallback. Under build isolation pip installs it from
-    build-system.requires; a direct 'python setup.py bdist_wheel' has NO isolation, so say exactly
-    what to install rather than guessing defaults - a wrong-but-silent build is the failure mode
-    this whole step exists to remove."""
-    try:
-        import tomllib
-    except ImportError:
-        try:
-            import tomli as tomllib
-        except ImportError:
-            raise ImportError(
-                'reading the [tool.exudyn] build switches needs a TOML parser.\n'
-                '  Python ' + sys.version.split()[0] + ' has no tomllib (stdlib from 3.11).\n'
-                '  Install it with:  pip install tomli')
+    """Read a TOML file with tomllib, stdlib since Python 3.11, the floor of requires-python"""
+    import tomllib
 
     with open(fileName, 'rb') as tomlFile:
         return tomllib.load(tomlFile)
@@ -601,7 +588,7 @@ class BuildExt(_build_ext):
     #The lest C++ unit tests in src/Tests/ are compiled into the module only with this switch,
     #and are then run by exudyn.special.RunCppUnitTests(), which runTestSuite.py calls when it
     #finds it. They were gated on Python 3.7 until 2026-09-16, and 3.7 stopped being built long
-    #ago - requires-python is >=3.10 - so they ran NOWHERE: not in a wheel, not in CI, not in a
+    #ago - requires-python is >=3.11 - so they ran NOWHERE: not in a wheel, not in CI, not in a
     #local build (#2464). They stay OFF by default, being a developer
     #tool that costs compile time and module size in a shipped wheel:
     #  pip wheel . -w dist --no-deps --config-settings=--build-option=--unittests
@@ -985,9 +972,7 @@ setup(
     classifiers=[
         developmentStatus,
         "Programming Language :: Python :: 3",
-        #these follow the wheels that CI actually builds (cp310-cp314), not requires-python,
-        #which still says >=3.6 settles the real floor
-        "Programming Language :: Python :: 3.10",
+        #these follow the wheels that CI builds (cp311-cp315)
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",

@@ -82,7 +82,7 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 > **spyder-kernels** in the `ide` group is `3.*`, matching Spyder 6; for an older Spyder see the
 > table below and install the matching version afterwards.
 
-Test environments per Python version are named `venvP310` ... `venvP315` and carry an Exudyn build
+Test environments per Python version are named `venvP311` ... `venvP315` and carry an Exudyn build
 for that version. `--py all` of `exudev` means these six; a newer Python is used when named, e.g.
 `--py 316` with `venvP316`, until wheels are built for it (#2891).
 

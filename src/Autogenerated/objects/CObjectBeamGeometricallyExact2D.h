@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:44:25 (last modified)
+* @date         2026-11-28  19:11:00 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,7 +30,7 @@ public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: two node numbers for beam element
     Real length;                                  //!< AUTO: must be >= 0;  [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives \f$\rho A L\f$; must be positive
     Real massPerLength;                           //!< AUTO: must be >= 0;  [SI:kg/m] mass per length of beam
-    Real crossSectionInertia;                     //!< AUTO: must be >= 0;  [SI:kg m] cross section mass moment of inertia; inertia acting against rotation of cross section
+    Real crossSectionInertia;                     //!< AUTO: must be >= 0;  [SI:kg m] cross section mass moment of inertia; inertia acting against rotation of cross section; with 0 the rotation coordinates have no mass, which the explicit solvers and ComputeODE2Eigenvalues cannot handle
     Real bendingStiffness;                        //!< AUTO: must be >= 0;  [SI:Nm\f$^2\f$] bending stiffness of beam; the bending moment is \f$m = EI (\kappa - \kappa_0)\f$, in which \f$\kappa\f$ is the material measure of curvature
     Real axialStiffness;                          //!< AUTO: must be >= 0;  [SI:N] axial stiffness of beam; the axial force is \f$f_{ax} = EA (\varepsilon -\varepsilon_0)\f$, in which \f$\varepsilon\f$ is the axial strain
     Real shearStiffness;                          //!< AUTO: must be >= 0;  [SI:N] effective shear stiffness of beam, including stiffness correction

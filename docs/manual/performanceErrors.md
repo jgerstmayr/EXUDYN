@@ -85,6 +85,11 @@ your script with
 
  which turns each of them into an error at the line that caused it.
 
+A setting name that a settings structure does not have raises an `AttributeError` that names the setting meant: a
+former name under the group it moved to - `simulationSettings.solution.writeSolutionToFile` - gives its current name,
+`simulationSettings.solution.file.write`; a name of another group gives that group; a misspelled one the closest names
+of the structure.
+
 ### Behaviour that is not in your script
 
 A script that behaves differently than it reads — a different output directory, a renderer that

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  22:03:12 (last modified)
+* @date         2026-11-28  19:11:00 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -31,7 +31,7 @@ public: // AUTO:
     Index2 nodeNumbers;                           //!< AUTO: two node numbers for beam element
     Real length;                                  //!< AUTO: must be > 0;  [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives \f$\rho A L\f$; must be positive
     Real massPerLength;                           //!< AUTO: must be >= 0;  [SI:kg/m] mass per length of beam; this data is used internally for computation
-    Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor; this data is used internally for computation
+    Matrix3D crossSectionInertia;                 //!< AUTO:  [SI:kg m] cross section mass moment of inertia tensor; with 0 the rotation coordinates have no mass, which the explicit solvers and ComputeODE2Eigenvalues cannot handle; this data is used internally for computation
     Vector3D torsionalBendingStiffness;           //!< AUTO:  [SI:Nm\f$^2\f$] bending and torsional stiffness vector;
     Vector3D axialShearStiffness;                 //!< AUTO:  [SI:N] axial and shear stiffness;
     Vector3D torsionalBendingDamping;             //!< AUTO:  [SI:Nm\f$^2\f$/s] viscous damping of the torsion and the bending, of the rates of the curvatures

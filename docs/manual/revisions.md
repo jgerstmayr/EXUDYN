@@ -27,6 +27,30 @@ The development versions after 1.14.6, which lead to 1.15.
   holds the segment and the curve parameter, `[-1, s]` lets the joint find the segment of `s`; `constrainRotations`
   locks the rotations about the tangent, the normal and the binormal (none by default). `exudev scripts` reports both
   names in a script.
+- **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
+  `>=3.11`.
+- **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
+  `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
+  `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`ComputeLinearizedSystem` and `ComputeODE2Eigenvalues` include the loads** (#3789): with
+  `staticSolver.computeLoadsJacobian` (default True) the stiffness and damping matrices contain the Jacobian of the
+  loads by the coordinates of their markers and of `mbs.systemData.AddODE2LoadDependencies` - a load user function of a
+  controller, a load fixed to a body. `computeLoadsJacobian = False` gives the matrices without them.
+- **`ComputeODE2Eigenvalues` with a stiffness matrix that is not symmetric** (#3788) solves the general eigenvalue
+  problem (`scipy.linalg.eig`, `scipy.sparse.linalg.eigs`) with the warning `solver.nonsymmetricStiffness`, instead of
+  `eigh`, which read one triangle of the matrix; the eigenvalues may be complex.
+
+### Errors that say more
+
+- A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and the
+  setting meant (#3787): for a former name under its new group, as `simulationSettings.solution.writeSolutionToFile`,
+  the current name `simulationSettings.solution.file.write`; for a name of another group that group; otherwise the
+  closest names. The former names themselves keep working with their `DeprecationWarning`.
+- A **mass matrix without mass on some coordinates** - a beam with `crossSectionInertia=0` - stops
+  `ComputeODE2Eigenvalues` and the explicit solvers with an error that names the coordinates and their nodes (#3790).
+- The **constraint drift messages of `TrapezoidalIndex2`** say that it is the generalized-alpha solver with Newmark and
+  index 2 constraints, whose settings are in `timeIntegration.generalizedAlpha`, and that
+  `mbs.SolveDynamic(..., index2CheckConstraints=False)` switches the check off (#3791).
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

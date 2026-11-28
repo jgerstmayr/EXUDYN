@@ -5564,7 +5564,7 @@ class ObjectBeamGeometricallyExact2D:
 
         massPerLength: [SI:kg/m] mass per length of beam; type: float
 
-        crossSectionInertia: [SI:kg m] cross section mass moment of inertia; inertia acting against rotation of cross section; type: float
+        crossSectionInertia: [SI:kg m] cross section mass moment of inertia; inertia acting against rotation of cross section; with 0 the rotation coordinates have no mass, which the explicit solvers and ComputeODE2Eigenvalues cannot handle; type: float
 
         bendingStiffness: [SI:Nm:math:`^2`] bending stiffness of beam; the bending moment is :math:`m = EI (\kappa - \kappa_0)`, in which :math:`\kappa` is the material measure of curvature; type: float
 

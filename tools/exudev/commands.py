@@ -812,7 +812,7 @@ def Test(options):
 
 #%%******************************************************************************************************
 #pytest and pytest-xdist are development tools (CLAUDE.md rule 6) and are installed in the development
-#environment only; the version matrix venvP310..venvP315 does not have them
+#environment only; the version matrix venvP311..venvP315 does not have them
 pytestEnvironment = 'venvExuP313'
 
 #the graphics tests: what the renderer would draw, as data and as small raytraced images (#2704, #2751)

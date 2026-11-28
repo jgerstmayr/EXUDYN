@@ -209,7 +209,7 @@ def testEnvListsOnlyTheEnvironmentsThatExist(monkeypatch):
     labels = [step.label for step in steps]
     assert runner.generatorEnvironment in labels
     assert labels[0] == 'environments of the version matrix that do not exist'
-    assert 'venvP310' in steps[0].note and 'build --complete' in steps[0].note
+    assert 'venvP311' in steps[0].note and 'build --complete' in steps[0].note
     assert len(labels) == 2
 
 
@@ -234,11 +234,11 @@ def testIssueHtmlWritesTheOverviewAlone(tmp_path, monkeypatch):
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def testNewerPythonsAreAcceptedWhenNamedButNotInAll():
-    """#2891: --py 316 selects venvP316; 'all' is the version matrix 3.10-3.15 (#2928)"""
+    """#2891: --py 316 selects venvP316; 'all' is the version matrix 3.11-3.15 (#2928, #3799)"""
     assert runner.NormalizePythonVersions('315') == ['P315']
     assert runner.NormalizePythonVersions('3.16,P313') == ['P316', 'P313']
     assert runner.EnvironmentName('P315') == 'venvP315'
-    assert runner.NormalizePythonVersions('all') == ['P310', 'P311', 'P312', 'P313', 'P314', 'P315']
+    assert runner.NormalizePythonVersions('all') == ['P311', 'P312', 'P313', 'P314', 'P315']
     with pytest.raises(SystemExit):
         runner.NormalizePythonVersions('317')
 

@@ -24,7 +24,7 @@ buildOne="$scriptDir/buildManylinux.sh"
 
 pythonTags=("$@")
 if [ ${#pythonTags[@]} -eq 0 ]; then
-    pythonTags=(cp310 cp311 cp312 cp313 cp314)
+    pythonTags=(cp311 cp312 cp313 cp314 cp315)
 fi
 
 for pyTag in "${pythonTags[@]}"; do

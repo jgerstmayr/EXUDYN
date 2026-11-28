@@ -111,7 +111,7 @@ index.md, README.rst, CHANGELOG.md     the table of contents and landing page (h
    in its reason. Resolve several issues in ascending order.
 4. **Never `git push`. Never commit without approval** - prepare the commit, show the overview, wait. **Never touch the
    network without saying so first**: announce the command and the reason before running it.
-5. **The environments**: `venvExuP313` for generators, docs and tests, `venvP310`-`venvP315` for the version matrix
+5. **The environments**: `venvExuP313` for generators, docs and tests, `venvP311`-`venvP315` for the version matrix
    (WORKFLOW.md §1, `docs/howTo/condaEnvironments.md`). The plain `python` is not on the path.
 6. **Keep the project small.** numpy is the only mandatory runtime dependency; optional ones (scipy, networkx, Gym,
    stable-baselines, NGsolve) fail clearly at the point of use. Dev-only tools are fine. No heavy C++ dependencies.

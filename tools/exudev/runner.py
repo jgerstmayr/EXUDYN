@@ -29,7 +29,7 @@ import sys
 import time
 
 #the conda environments, see docs/howTo/condaEnvironments.md
-allPythonVersions = ['P310', 'P311', 'P312', 'P313', 'P314', 'P315']   #the version matrix, which 'all' means
+allPythonVersions = ['P311', 'P312', 'P313', 'P314', 'P315']   #the version matrix, which 'all' means
 #newer Pythons, accepted when named (--py 315 -> venvP315) but not part of 'all' until wheels are built
 #for them (#2891)
 newerPythonVersions = ['P316']
@@ -119,7 +119,7 @@ def CondaExecutable():
 
 #%%******************************************************************************************************
 def NormalizePythonVersions(specification):
-    """'313', 'P313', '3.13', 'all' and comma lists like '310,313' all become ['P310', ...]."""
+    """'313', 'P313', '3.13', 'all' and comma lists like '311,313' all become ['P311', ...]."""
     if specification is None:
         return []
 

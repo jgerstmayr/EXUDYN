@@ -20,7 +20,7 @@ workflows, documentation, tests and examples.
 
 Exudyn is a C++ computational core exposed to Python: rigid and flexible multibody systems,
 solved efficiently, with the model built and varied from a Python script. It is free and open
-source, pre-built for Python 3.10 – 3.14 under Windows, Linux and macOS, and it links to whatever
+source, pre-built for Python 3.11 – 3.15 under Windows, Linux and macOS, and it links to whatever
 else the script needs — numpy and scipy, NGsolve, the Robotics Toolbox, the reinforcement learning
 packages.
 

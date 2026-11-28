@@ -220,6 +220,7 @@ libraryDeprecationTest
 libraryErrorsTest
 lieGroupOutputWithinStepTest
 linearFEMgenericODE2
+linearizedSystemLoadsTest
 linearSolverDropThresholdTest
 loadDistributedTest
 loadUserFunctionTest
@@ -325,6 +326,7 @@ screwGraphicsTest
 sensorUserFunctionItemsTest
 sensorUserFunctionTest
 serialRobotTest
+settingsNameErrorTest
 shellMeshSlopesScalingTest
 simulationSettingsDeprecationTest
 simulationSettingsRenamesTest

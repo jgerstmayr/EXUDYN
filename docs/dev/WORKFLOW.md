@@ -16,7 +16,7 @@ Python is **not** on `PATH` under a plain shell. Use the named conda environment
 packages are the dependency groups in `pyproject.toml` (`pip install --group dev`, pip >= 25.1) plus
 the `[tests]` extra of the locally built wheel; the recipe is in
 [`docs/howTo/condaEnvironments.md`](../howTo/condaEnvironments.md). The
-driver `exudev` selects the environment itself – `--py P310`…`P315`, `--py all`, or
+driver `exudev` selects the environment itself – `--py P311`…`P315`, `--py all`, or
 `--env NAME` – so nothing has to be activated by hand; see
 [`tools/exudev/README.md`](../../tools/exudev/README.md).
 
@@ -521,8 +521,8 @@ exemption.
 
 | leg | how it is covered |
 |---|---|
-| **all four platforms**: Windows, Linux x86_64 and ARM, macOS; cp310–315 | GitHub Actions `wheels.yml`, on a push to `master`, a pull request, weekly on `master`, or *Run workflow* - at a release, and in its rehearsal on a `release/*` branch as a release build ([RELEASE.md](RELEASE.md), #2922) |
-| **Linux x86_64, cp310–315** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
+| **all four platforms**: Windows, Linux x86_64 and ARM, macOS; cp311–315 | GitHub Actions `wheels.yml`, on a push to `master`, a pull request, weekly on `master`, or *Run workflow* - at a release, and in its rehearsal on a `release/*` branch as a release build ([RELEASE.md](RELEASE.md), #2922) |
+| **Linux x86_64, cp311–315** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
 | **Windows x64** | this development machine; `exudev build --complete --fast` weekly - with the fast module, which a development version has for Python 3.13 only - and `exudev release` at a release |
 | **macOS** | GitHub CI; a real Mac for the manual check of the dialogs ([GUI_MANUAL_CHECK.md](GUI_MANUAL_CHECK.md)) |
 | **docs** | GitLab's `docs` job builds sphinx with `-W` and does not deploy; GitHub Pages and Read the Docs build from `master` |
@@ -578,7 +578,7 @@ result.
 |---|---|---|
 | **sync** | `v2-dev` only, knowingly non-working, to move work between machines | none — but the message must be prefixed `WIP:` and say what is broken |
 | **normal** | the default for every real change | all four gates in §8 |
-| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P310–P315, and maintainer sign-off |
+| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P311–P315, and maintainer sign-off |
 
 ## 8. The four gates for a normal commit
 

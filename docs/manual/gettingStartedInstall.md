@@ -6,7 +6,7 @@
 
 Exudyn is a Python package with a compiled core, so what you need is a Python it was built for.
 
-**Wheels are published for Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15**, on Windows, Linux and
+**Wheels are published for Python 3.11, 3.12, 3.13, 3.14 and 3.15**, on Windows, Linux and
 MacOS. Newer Python versions are usually added in line with the Python release cycle (every
 October).
 
@@ -105,7 +105,7 @@ example):
 - **Linux**, Python 3.13: `pip3 install exudyn-1.11.0-cp313-cp313-manylinux_2_28_x86_64.whl`
 - **MacOS**, Python 3.13: `pip3 install exudyn-1.11.0-cp313-cp313-macosx_11_0_arm64.whl`
 
- The same pattern holds for `cp310` to `cp314`. Installing a wheel built
+ The same pattern holds for `cp311` to `cp314`. Installing a wheel built
 for a different Python version fails with a message about the wheel not being supported on this
 platform, which is the intended outcome rather than a problem to work around.
 

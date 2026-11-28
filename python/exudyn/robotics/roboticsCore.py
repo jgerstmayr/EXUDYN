@@ -15,7 +15,7 @@
 
 #constants and fixed structures:
 from exudyn.misc.docmeta import docmeta
-from exudyn.misc.deprecation import Deprecated, DeprecatedArgument #the deprecations of the library (#2807)
+from exudyn.misc.deprecation import Deprecated #the deprecations of the library (#2807)
 import numpy as np
 
 import exudyn
@@ -1571,8 +1571,7 @@ class Robot:
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def CreateRedundantCoordinateMBS(self, mbs, baseMarker, jointSpringDamperUserFunctionList= [], 
-                                     jointLoadUserFunctionList=[], 
-                                     createJointTorqueLoads=None, rotationMarkerBase=None,
+                                     rotationMarkerBase=None,
                                      rigidBodyNodeType=exudyn.NodeType.RotationEulerParameters): 
         """Add items to existing mbs from the robot structure inside this robot class; robot is attached to baseMarker (can be ground object or moving/deformable body);
         The (serial) robot is built as rigid bodies (containing rigid body nodes), where bodies represent the links which are connected by joints;
@@ -1584,21 +1583,15 @@ class Robot:
             mbs: the multibody system, which will be extended
             baseMarker: a rigid body marker, at which the robot will be placed (usually ground); note that the local coordinate system of the base must be in accordance with the DH-parameters, i.e., the z-axis must be the first rotation axis. For correction of the base coordinate system, use rotationMarkerBase
             jointSpringDamperUserFunctionList: NOT IMPLEMENTED yet: jointSpringDamperUserFunctionLista list of user functions for actuation of joints with more efficient spring-damper based connector (spring-damper directly emulates PD-controller); uses torsional spring damper for revolute joints and linear spring damper for prismatic joints; can be empty list (no spring dampers); if entry of list is 0, no user function is created, just pure spring damper; parameters are taken from RobotLink PDcontrol structure, which MUST be defined using SetPDcontrol(...) in RobotLink
-            jointLoadUserFunctionList: DEPRECATED, removed on 2027-01-01, use Robot.SetControl: a list of user functions for actuation of joints according to a LoadTorqueVector userFunction; can be empty list
-            createJointTorqueLoads: DEPRECATED, removed on 2027-01-01, use Robot.SetControl: None creates no loads; if True, joint loads with zero torques are created, stored in jointTorque0List and jointTorque1List, which need to be updated in every step
             rotationMarkerBase: add a numpy 3x3 matrix for rotation of the base, in order that the robot can be attached to any rotated base marker; the rotationMarkerBase is according to the definition in GenericJoint; note, that for moving base, the static compensation does not work (base rotation must be updated)
             rigidBodyNodeType: specify node type of rigid body node, e.g., exudyn.NodeType.RotationEulerParameters, etc.
 
         Returns:
-            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList', list of load numbers for joint torques (jointTorque0List, jointTorque1List); unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of its friction and of its end stops, or None
+            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of its friction and of its end stops, or None
 
         Note:
             the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
         """
-        if len(jointLoadUserFunctionList) != 0: #removed on 2027-01-01 (#3361, #3386)
-            DeprecatedArgument('jointLoadUserFunctionList', '1.13.0', 2027, use='Robot.SetControl')
-        if createJointTorqueLoads is not None:
-            DeprecatedArgument('createJointTorqueLoads', '1.13.0', 2027, use='Robot.SetControl')
         #build robot model:
         nodeList = []           #node number or rigid node for link
         bodyList = []           #body number or rigid body for link
@@ -1608,8 +1601,6 @@ class Robot:
         jointEndStopList = [] #the CoordinateSpringDamperExt of the end stops of each joint, or None
         markerList0 = []        #contains n marker numbers per link (=body) which connect to previous/left link
         markerList1 = []        #contains n marker numbers per link (=body) which connect to next/right link
-        jointTorque0List = []   #load number of joint torque at previous/left link (negative); 
-        jointTorque1List = []   #load number of joint torque at next/right link (positive)
         unitTorque0List = []    #contains unit torque0 (previous/left link) for joint i, should be multiplied with according factor to represent joint torque
         unitTorque1List = []    #contains unit torque1 (next/right link) for joint i, should be multiplied with according factor to represent joint torque
         springDamperList = []   #contains torsional or linear spring dampers for control of joint axes
@@ -1774,24 +1765,6 @@ class Robot:
                 unitTorque0List += [torque0]
                 unitTorque1List += [torque1]
     
-                if i < len(jointLoadUserFunctionList):
-                    load0 = mbs.AddLoad(eii.LoadTorqueVector(markerNumber=marker0, loadVector=torque0,
-                                                                    bodyFixed=True, loadVectorUserFunction=jointLoadUserFunctionList[i]))
-                    load1 = mbs.AddLoad(eii.LoadTorqueVector(markerNumber=marker1, loadVector=torque1, 
-                                                                    bodyFixed=True, loadVectorUserFunction=jointLoadUserFunctionList[i]))
-                    jointTorque0List += [load0]
-                    jointTorque1List += [load1]
-                elif createJointTorqueLoads: #loads then must be updated in, e.g., mbs.SetPreStepUserFunction(...)
-                    load0 = mbs.AddLoad(eii.LoadTorqueVector(markerNumber=marker0, loadVector=[0,0,0], 
-                                                                    bodyFixed=True))
-                    load1 = mbs.AddLoad(eii.LoadTorqueVector(markerNumber=marker1, loadVector=[0,0,0],
-                                                                    bodyFixed=True))
-                    jointTorque0List += [load0]
-                    jointTorque1List += [load1]
-                else:
-                    jointTorque0List += [None]
-                    jointTorque1List += [None]
-                
                 if i < len(jointSpringDamperUserFunctionList) or link.HasPDcontrol():
                     PDcontrol = link.GetPDcontrol()
                     #generic node for infinite revolutions:
@@ -1815,9 +1788,6 @@ class Robot:
                                                         visualization=eii.VTorsionalSpringDamper(show=False)
                                                         ))
             else:
-                if (createJointTorqueLoads):
-                    raise ValueError('CreateRedundantCoordinateMBS: createJointTorqueLoads only valid for Revolute joint')
-
                 if i < len(jointSpringDamperUserFunctionList) or link.HasPDcontrol():
                     PDcontrol = link.GetPDcontrol()
                     #linear spring-damper allows control in translational direction
@@ -1869,8 +1839,6 @@ class Robot:
              'markerList0': markerList0,
              'markerList1': markerList1,
              'springDamperList': springDamperList,
-             'jointTorque0List': jointTorque0List,
-             'jointTorque1List': jointTorque1List,
              'unitTorque0List': unitTorque0List,
              'unitTorque1List': unitTorque1List,
              'jointCoordinateMarkerList': jointCoordinateMarkerList,

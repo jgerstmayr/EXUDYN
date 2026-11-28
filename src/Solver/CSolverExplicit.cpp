@@ -38,6 +38,26 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 //! initialize things at the very beginning of initialize
+//! the node of the ODE2 coordinate of a singular row of the mass matrix, for the error of the explicit solvers (#3790)
+static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Index coordinate)
+{
+	const ResizableArray<CNode*>& nodes = systemData.GetCNodes();
+	for (Index i = 0; i < nodes.NumberOfItems(); i++)
+	{
+		Index n = nodes[i]->GetNumberOfODE2Coordinates();
+		if (n == 0) { continue; }
+		Index start = nodes[i]->GetGlobalODE2CoordinateIndex();
+		if (coordinate >= start && coordinate < start + n)
+		{
+			return "the ODE2 coordinate " + EXUstd::ToString(coordinate) + " (coordinate " + EXUstd::ToString(coordinate - start)
+				+ " of node " + EXUstd::ToString(i) + ") has no mass, e.g. a rotation of a beam with crossSectionInertia=0 or a "
+				"node without a body; the explicit solvers need a mass matrix that can be inverted - give it mass, constrain it "
+				"or use an implicit solver\n";
+		}
+	}
+	return "the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(coordinate) + "\n";
+}
+
 void CSolverExplicitTimeInt::PreInitializeSolverSpecific(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	//some variables are already needed in parent initialization functions
@@ -125,10 +145,10 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 			Index factorizeOutput = data.systemMassMatrix->FactorizeNew();
 			if (factorizeOutput != -1)
 			{
-				std::string s = "CSolverExplicit: Initialization (with constant mass matrix): System mass matrix seems to be singular / not invertible!";
-				if (factorizeOutput < data.systemJacobian->NumberOfRows())
+				std::string s = "CSolverExplicit: Initialization (with constant mass matrix): System mass matrix seems to be singular / not invertible; ";
+				if (factorizeOutput >= 0 && factorizeOutput < data.systemMassMatrix->NumberOfRows())
 				{
-					s += "The solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(factorizeOutput) + "\n";
+					s += SingularMassMatrixCoordinate(computationalSystem.GetSystemData(), factorizeOutput);
 				}
 				conv.linearSolverFailed = true;
 				conv.massMatrixNotInvertible = true;
@@ -754,10 +774,10 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 				VerboseWrite(1, str);
 			}
 			//now raise exception:
-			std::string s = "CSolverExplicit: System mass matrix seems to be singular / not invertible!\n";
-			if (factorizeOutput < data.systemJacobian->NumberOfRows())
+			std::string s = "CSolverExplicit: System mass matrix seems to be singular / not invertible; ";
+			if (factorizeOutput >= 0 && factorizeOutput < data.systemMassMatrix->NumberOfRows())
 			{
-				s += "The solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(factorizeOutput) + "\n";
+				s += SingularMassMatrixCoordinate(computationalSystem.GetSystemData(), factorizeOutput);
 			}
 			SysError(s, PyErrorType::solverError); //this error is not recoverable
 		}
