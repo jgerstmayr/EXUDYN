@@ -100,7 +100,7 @@ def ForceManipulability(robot, HT, mode,singularWeight=100):
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-@docmeta(author='Martin Sereinig', status='this function is **currently under development** and under testing!')
+@docmeta(author='Martin Sereinig')
 def StiffnessManipulability(robot, JointStiffness, HT, mode,singularWeight=1000):
     """compute cartesian stiffness measure for given pose (homogeneous transformation)
 
@@ -129,9 +129,8 @@ def StiffnessManipulability(robot, JointStiffness, HT, mode,singularWeight=1000)
     try:
         CartesianStiffness = np.linalg.inv(J@np.linalg.inv(JointStiffness)@J.T)
         
-    except np.linalg.LinAlgError: 
-        HelpMatrix = np.ones(CartesianStiffness.shape)
-        CartesianStiffness = HelpMatrix*singularWeight
+    except np.linalg.LinAlgError: #the shape of J J^T; CartesianStiffness does not exist yet
+        CartesianStiffness = np.ones((J.shape[0], J.shape[0]))*singularWeight
     
     HelpSum = np.sum(CartesianStiffness)
     if np.isnan(HelpSum):       #to weight infinite stiffnes solutino to 1000
@@ -242,7 +241,7 @@ def MassMatrix(robot, HT, jointJacobian):
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-@docmeta(author='Martin Sereinig', status='this function is **currently under development** and under testing!')
+@docmeta(author='Martin Sereinig')
 def DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight=1000):
     """compute dynamic manipulability measure for given pose (homogeneous transformation)
 
@@ -293,7 +292,7 @@ def DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight=1000
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #+++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-@docmeta(author='Martin Sereinig', status='this function is **currently under development** and under testing!')
+@docmeta(author='Martin Sereinig')
 def CalculateAllMeasures(robot,robotDic,q,mode, flag = [0,0,0,0] ):
     """calculation of 4 different manipulability measures using a certain serial robot
 

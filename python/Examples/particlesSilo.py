@@ -361,7 +361,6 @@ if not simulate:
 # +++++++++++++++++++++++++++++++
 # EXUDYN V1.9.68.dev1 solver: explicit time integration (VelocityVerlet)
 # Start multi-threading with 8 threads
-# WARNING: VelocityVerlet: still under development
 # STEP526, t = 0.0526s, timeToGo = 5.60837s, Nit/step = 0
 # STEP1091, t = 0.1091s, timeToGo = 3.33273s, Nit/step = 0
 # STEP1655, t = 0.1655s, timeToGo = 1.25102s, Nit/step = 0

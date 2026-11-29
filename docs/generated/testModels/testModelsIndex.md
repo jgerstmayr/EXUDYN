@@ -310,6 +310,7 @@ robotDictionaryTest
 robotFloatingBaseTest
 robotFrictionEndStopsTest
 robotFromURDFdataTest
+roboticsManipulabilityTest
 robotInverseDynamicsTest
 robotModelsTest
 robotNavigationTest
@@ -320,6 +321,7 @@ rollerChainDriveTest
 rollerChainPolygonEffectTest
 rollingCoinPenaltyTest
 rollingCoinTest
+rollingContactComparisonTest
 rollingDiscRollingFrictionTest
 rollingDiscTangentialForces
 rotatingTableTest

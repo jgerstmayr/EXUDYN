@@ -1354,8 +1354,7 @@ class Robot:
         Joints defined by the kinematics as well as links (and inertia) are transferred to the kinematic tree object;
         Current implementation only works for serial robots;
         Control can be realized simply by adding PDcontrol to RobotLink structures, then modifying jointPositionOffsetVector and jointVelocityOffsetVector in ObjectKinematicTree; force offsets (e.g., static or dynamic torque compensation) can be added to KinematicTree jointForceVector; more general control can be added by using KinematicTree forceUserFunction;
-        The coordinates in KinematicTree (as well as jointPositionOffsetVector, etc.) are sorted in the order as the RobotLinks are added to the Robot class;
-        Note that the ObjectKinematicTree is still under development and interfaces may change.
+        The coordinates in KinematicTree (as well as jointPositionOffsetVector, etc.) are sorted in the order as the RobotLinks are added to the Robot class.
 
         Args:
             mbs: the multibody system, which will be extended
@@ -2015,7 +2014,9 @@ class InverseKinematicsNumerical():
             T: a List of homogeneous transformations (exudyn.HT) for each step between
 
         Note:
-            still under development; interpolation may be changed to using logSE3
+            the translation is interpolated linearly, the rotation linearly in the rotation vector of the relative
+            rotation from T1 to T2 (not along the screw motion of logSE3); the number of steps is
+            max(minSteps, 1+int(angle/rotStep)), the last pose is T2
         """
         (T1, T2) = (np.asarray(T1), np.asarray(T2)) #a 4x4 array or an exudyn.HT
         R1, t1 = T1[:3,:3], erb.HT2translation(T1)

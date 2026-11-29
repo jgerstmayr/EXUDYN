@@ -461,3 +461,62 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   mini examples; h5py is not installed in the container, so robotFromURDFdataTest skips its HDF5 part, as before.
 - With this, #3784 is resolved; RG2.13 stays open for .3 (#3808) and .4 (#3809).
 
+<a id="rg6-36-d"></a>
+### RG6.36 — closed (2026-11-29, #3774)
+
+- GUI check S1 (maintainer): the solution viewer reopens the window with the view, the size and the position the
+  simulation left.
+
+<a id="rg2-13-4"></a>
+### RG2.13.4 — exudev and --py (2026-11-29, #3809)
+
+- exudev linux built and tested cp311 to cp315 whatever --py said: the manylinux path called manylinuxBuild.sh
+  without tags. The tags of --py are passed now (cp315 for --py 315); without --py the script builds all, as before.
+- The other commands checked: build, test, examples, perf, env and release read --py; generate, docs, scripts,
+  notebooks and figures accepted it and ignored it - they run one tool in venvExuP313 or --env. They now take --env
+  only, so that a --py there is an error of the parser.
+- test_exudev.py: every command that declares --py reads it (its function uses options.py, SelectedVersions,
+  TargetEnvironments or Complete), docs --py is refused, and linux --py 315,3.13 gives the tags cp315 cp313.
+
+<a id="rg1-9-2-a"></a>
+### RG1.9.2 (in part) — The remarks under development: removed, rewritten, tested (2026-11-29, #3805)
+
+- The maintainer accepted the three lists, with: robotics.special tested against expected values; RollingDiscPenalty
+  compared with the disc joint; ConvexRoll compared with another convex contact of the same shape.
+- Removed (out of date): the notes of ObjectBeamGeometricallyExact and ObjectANCFThinPlate in the table of the finite
+  elements, the VelocityVerlet warning in the output listed in particlesSilo.py, the notes of
+  ConvertFunctionToSymbolic and CreateSymbolicUserFunction, of ObjectKinematicTree in Robot.CreateKinematicTree, of
+  addEdges of graphics.Sphere, the module note of signalProcessing.py, the header note of
+  symbolicUserFunctionMasses.py, and the status of StiffnessManipulability, DynamicManipulability and
+  CalculateAllMeasures.
+- Rewritten: GetDictionary and SetDictionary of MainSystem and SystemContainer say what is copied (the items, the
+  materials, the system user functions, the variables, the symbolic variables; not the state of a simulation;
+  GeneralContact not, with a warning; an object with a user function refused unless
+  special.exceptions.dictionaryNonCopyable is False); Robot.InterpolateHTs says how it interpolates; the header of
+  artificialIntelligence.py says what it has.
+- roboticsManipulabilityTest.py: an anthropomorphic arm with point masses and the inertia of one link. The velocity
+  and the force manipulability agree with the closed form of the determinant to 1e-12; the Cartesian stiffness, the
+  mass matrix and the dynamic manipulability matrix with those from the Jacobians by central differences to 1e-8
+  (relative 1e-4 for the stiffness, from the differences). A singular joint stiffness matrix ended in a NameError
+  (the except branch used CartesianStiffness before it existed): fixed, it gives the matrix of singularWeight.
+- rollingContactComparisonTest.py, two systems each solved on its own:
+  - a disc inclined by 20 degrees, spinning and rolling on a curve for 0.5 s: ObjectConnectorRollingDiscPenalty
+    ($k = 10^6$, dry friction 1, proportional zone $10^{-4}$) against ObjectJointRollingDisc: $3\cdot10^{-6}$ m,
+    $1.5\cdot10^{-5}$ m/s, $10^{-4}$ rad/s with $h = 10^{-4}$ s; with $2\cdot10^{-4}$ s they are 40 to 200 times
+    larger;
+  - ObjectContactConvexRoll: a fine polytope of the same roll with ObjectContactConvexConvex is no reference - 32
+    facets lose 20 percent of the speed in 0.2 s at the facets, 64 facets take 330 s. A roll of spherical profile is
+    one: for a sphere the inclination of the axis does not change the contact, so ObjectContactSphereTriangle on an
+    infinite plane gives the same motion. Inclined by 22.5 degrees and rolling with a spin about the vertical:
+    $4\cdot10^{-5}$ m, $1.5\cdot10^{-4}$ m/s; sliding until it rolls: $3\cdot10^{-5}$ m/s while it slides,
+    $9\cdot10^{-4}$ m/s over 0.5 s - with $k = 10^7$; with $10^5$ the penetration of the sphere changes its rolling
+    radius by 0.7 percent, while the convex roll rolls on its nominal radius.
+  - Found: with $h = 2\cdot10^{-4}$ s the convex roll keeps a slip of $5\cdot10^{-4}$ m/s after it starts to roll
+    (the sphere $10^{-5}$ m/s), and the paths depart by 10 percent in 0.5 s; with $10^{-4}$ s it rolls as the sphere.
+    This replaces "still under development" in its description; the description of RollingDiscPenalty says that an
+    inclined disc rolls as with the joint.
+- Raytraced at the start and at the end: the pairs move together.
+- Open: ObjectANCFBeam in shear and torsion, processing.Minimize and GeneticOptimization,
+  robotics.mobile.MobileKinematics; rosInterface.py with RG11.15. Not part of the step: the notes on GeneralContact in
+  introductionAdvanced.md and theoryContact.md, which are not in its lists.
+

@@ -78,11 +78,13 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The double click that selects** (RG6.39, #3804): GUI check R5 by the maintainer; then RG6.39 closes.
-2. **The size and position of the render window on reopening** (RG6.36, #3774): GUI check S1 by the maintainer -
-   resize and move the window, then the solution viewer reopens it there; then RG6.36 closes.
-3. **The remarks under construction and under development** (RG1.9.2, #3805): the three lists of the step decided by
-   the maintainer; the remarks that are out of date go first, the tests follow.
+1. **The double click that selects at once** (RG6.39, #3804): a second item selected without waiting for the end of
+   the highlight - what the second double click shows decides where the cause is; then GUI check R5 again.
+2. **The remaining tests of the remarks under development** (RG1.9.2, #3805): ObjectANCFBeam in shear and torsion,
+   processing.Minimize and GeneticOptimization, robotics.mobile.MobileKinematics - each with a test, then the remark
+   goes or names the limitation.
+3. **The continuous joint angle** (tmp/ObjectJointGenericExt.md, not in the plan): the decision between the sensor
+   that unwraps and ObjectJointGenericExt with modes per axis.
 4. **The linearization about a steady motion** (RG13.12.1, #3807): the benchmark bicycle over its speed.
 5. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
@@ -103,13 +105,12 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (2 open sub-steps)
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.36 The solution viewer reopens with the view of the renderer before
   - RG6.39 A double click with the left mouse button selects an item in the render window, a single click only activates it
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -163,10 +164,10 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 6 | Release and publication |
-| RG2 | OPEN | 3 | Testing and verification |
+| RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | OPEN | 2 | Graphics and rendering |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 1 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
@@ -203,6 +204,8 @@ As revision2026c step RG1.5: after the last feature commit, before the README (R
 - **Says what it is instead**: MainSystem and SystemContainer GetDictionary/SetDictionary ("[UNDER DEVELOPMENT] ... todo: and state"): they copy the system data and the user functions, not the state, and refuse GeneralContact and Python user functions (pickleCopyMbs and 7 more test it); Robot.InterpolateHTs: the interpolation it does, without "may be changed to logSE3"; the headers of artificialIntelligence.py and rosInterface.py ("under construction (2022-05)"): what they support; rosInterface with RG11.15.
 - **Needs a test first, then the remark goes or names the limitation**: ObjectConnectorRollingDiscPenalty with an inclined disc axis and ObjectContactConvexRoll, against ObjectJointRollingDisc at a high contact stiffness [11, 2]; ObjectANCFBeam in shear and torsion against the Timoshenko beam and ObjectBeamGeometricallyExact, its limitations (the tangent jumps at the nodes) kept [21]; processing.Minimize, no test model [0]; processing.GeneticOptimization [2], the unused arguments named; robotics.mobile.MobileKinematics, forward against inverse kinematics [0]; robotics.special StiffnessManipulability, DynamicManipulability, CalculateAllMeasures (author M. Sereinig) against a planar two-link robot [0] - or kept with the author's status.
 - Not part of it: "experimental" settings and exu.experimental, which are experimental by intent.
+
+2026-11-29 (maintainer: the lists accepted, with robotics.special tested against expected values, ObjectConnectorRollingDiscPenalty compared with the disc joint, ObjectContactConvexRoll with another convex contact of the same shape): done in part - the out-of-date remarks removed, GetDictionary/SetDictionary, InterpolateHTs and the header of artificialIntelligence.py say what they do; roboticsManipulabilityTest (the four measures against the closed form and central differences; StiffnessManipulability with a singular joint stiffness failed with a NameError, fixed) and rollingContactComparisonTest (the penalty disc against the joint to 1e-5; the convex roll of spherical profile against ObjectContactSphereTriangle, as a fine polytope with ObjectContactConvexConvex loses energy at every facet and takes minutes; the roll needs 1e-4 s steps when it sticks, now in its description), see [log](exudynRevisionLog1.15.md#rg1-9-2-a). Open: ObjectANCFBeam in shear and torsion, processing.Minimize and GeneticOptimization, robotics.mobile.MobileKinematics; rosInterface.py with RG11.15.
 
 ### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
 
@@ -258,9 +261,11 @@ What the test suite, the examples and pytest do not cover.
 
 #3808: not reproduced in 20 runs alone (values within 2.3e-16, the random start of the sparse eigensolver).
 
-#### **OPEN_RG2.13.4** exudev linux builds only the Python versions of --py
+#### **CLOSED_RG2.13.4** exudev linux builds only the Python versions of --py
 
 #3809, found in the cp315 run of RG2.13 (2026-11-29): the manylinux path passed no tags to manylinuxBuild.sh, so every run built and tested cp311 to cp315.
+
+2026-11-29: done - exudev linux passes the tags of --py to manylinuxBuild.sh; generate, docs, scripts, notebooks and figures take --env only, a --py there is an error instead of being ignored; test_exudev.py checks that every command that declares --py reads it, see [log](exudynRevisionLog1.15.md#rg2-13-4).
 
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
@@ -366,7 +371,7 @@ Its closed sub-steps are in revision2026c step RG5.10.
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
 
-### **OPEN_RG6.36** The solution viewer reopens with the view of the renderer before
+### **CLOSED_RG6.36** The solution viewer reopens with the view of the renderer before
 
 #3774 (2026-11-27): to the plan 1.15 with the transition; cancelling zoomAll in SetState was tried before the release and reverted.
 
@@ -375,6 +380,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 2026-11-29: GUI check S1 (maintainer): the view is restored; the size and the position of a resized or moved window are not - the window is created before the stored state is applied. Proposed on #3774: the stored geometry applied when the next window of the session is created.
 
 2026-11-29 (maintainer: the revised proposal accepted): SetState, and with it RestoreSavedState, writes the size and position into the settings of the view as before and requests the open window to take them; the render loop resizes and moves it. Start stays independent of exu.sys. To be confirmed by GUI check S1, see [log](exudynRevisionLog1.15.md#rg6-36-c).
+
+2026-11-29: GUI check S1 (maintainer): the size and position are restored - done; #3774 resolved.
 
 ### **CLOSED_RG6.37** nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
 
@@ -391,6 +398,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **OPEN_RG6.39** A double click with the left mouse button selects an item in the render window, a single click only activates it
 
 #3804, maintainer 2026-11-29: the click that activates the window, e.g. coming back from the solution viewer, selected an item.
+
+2026-11-29: GUI check R5 (maintainer): works, but after a double click a second item can be selected only after the highlight period (2 s) has ended; it should be accepted at once. Not found by reading the code - neither the double-click detection (reset after a selection) nor the selection rendering depends on the highlight; the maintainer is asked what the second double click shows.
 
 ## **OPEN_RG8** Compiled C++ user items
 

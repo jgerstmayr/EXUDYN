@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 34 | 1.14.33 |
+| 1.14 | Parker | 36 | 1.14.35 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.35** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev linux ignores --py and builds every Python version in docker (#3809)
+  - description: The manylinux path of exudev linux calls tools/ci/manylinuxBuild.sh without the Python tags of --py, so the script builds and tests cp311 to cp315 every time; the dry run shows no tags either. manylinuxBuild.sh takes the tags as arguments (cp312 cp313 for a subset), so the driver passes the selected versions as tags; the --wsl-conda path already selects them.
+  - **notes:** exudev linux builds and tests only the Python versions of --py; generate, docs, scripts, notebooks and figures refuse --py, which they ignored.
+  - date resolved: **2026-11-29 22:12**, date raised: 2026-11-29
+- **1.14.34** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
+  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27). \[2026-11-29, Claude-JG\]: 2026-11-29: SC.renderer.Stop() asked whether a window is open after StopRenderer had closed it, so no view was stored in exudyn.sys\['renderState'\] and the solution viewer had nothing to restore; the views are taken before the stop (also of a window the user closed), and RestoreSavedState cancels the zoom all of Start(). Open: GUI check S1.
+  - **notes:** The solution viewer reopens the render window with the view, the size and the position of the renderer before; SetState and RestoreSavedState also resize and move an open window.
+  - date resolved: **2026-11-29 22:12**, date raised: 2026-11-27
 - **1.14.33** `DOCU` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Installation: the versions of numpy, scipy and NGsolve that work together (#3806)
   - description: Some combinations of numpy and scipy give problems with Exudyn: the numpy of conda (MKL) together with scipy 1.18.0 made the dense eigenvalue solvers of the tests many times slower, and conda's numpy sums differently from the numpy of pip. The installation section of the getting started pages recommends working combinations - numpy 2.5.5 with scipy 1.18.1, and the older numpy 2.4 with scipy 1.15.2 - installed with pip, and names the NGsolve version the tests use (6.2.2608).
   - **notes:** The installation page names the versions of numpy and scipy that work together and the NGsolve version of the tests.

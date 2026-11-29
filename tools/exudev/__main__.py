@@ -84,6 +84,17 @@ def VersionParser():
 
 
 #%%******************************************************************************************************
+def EnvironmentParser():
+    """--env alone, for the commands that run one tool in one environment: they have no version
+    matrix, so a --py there is refused by the parser instead of being ignored (#3809)."""
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--env', metavar='NAME',
+                        help='conda environment to use (default: ' + runner.generatorEnvironment + ')')
+
+    return parser
+
+
+#%%******************************************************************************************************
 def FastParser():
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument('--fast', action='store_true',
@@ -321,6 +332,7 @@ def IssueParser(subParsers, globalParser):
 def BuildParsers():
     globalParser = GlobalParser()
     versionParser = VersionParser()
+    environmentParser = EnvironmentParser()
     fastParser = FastParser()
 
     parser = argparse.ArgumentParser(
@@ -340,7 +352,7 @@ def BuildParsers():
 
     subParsers = parser.add_subparsers(dest='command', metavar='<command>')
 
-    generate = subParsers.add_parser('generate', parents=[globalParser, versionParser],
+    generate = subParsers.add_parser('generate', parents=[globalParser, environmentParser],
         help='regenerate the generated files (and optionally run the checking tools)',
         description='Run tools/regenerate.py, which drives the code generators and reports drift '
                     'against the commit.')
@@ -433,7 +445,7 @@ def BuildParsers():
                         help="after '--': arguments passed to pytest verbatim")
     pytest.set_defaults(function=commands.Pytest)
 
-    docs = subParsers.add_parser('docs', parents=[globalParser, versionParser],
+    docs = subParsers.add_parser('docs', parents=[globalParser, environmentParser],
         help='build the html documentation with sphinx',
         description='sphinx-build -b html . _build -E, from the repository root. With --pdf it '
                     'also builds the printable documentation, a release artifact; --check checks it '
@@ -453,7 +465,7 @@ def BuildParsers():
     docs.add_argument('--open', action='store_true', help='open _build/index.html afterwards')
     docs.set_defaults(function=commands.Docs)
 
-    scripts = subParsers.add_parser('scripts', parents=[globalParser, versionParser],
+    scripts = subParsers.add_parser('scripts', parents=[globalParser, environmentParser],
         help='check user scripts for what changed in Exudyn (static; never runs them)',
         description='Parses every .py file under the given folders that imports exudyn and reports, '
                     'per file and line, what an earlier Exudyn let it do and this one does not: names '
@@ -471,7 +483,7 @@ def BuildParsers():
     scripts.add_argument('--timeout', type=float, default=120, help='seconds a script may run with --run (default 120)')
     scripts.set_defaults(function=commands.Scripts)
 
-    notebooks = subParsers.add_parser('notebooks', parents=[globalParser, versionParser],
+    notebooks = subParsers.add_parser('notebooks', parents=[globalParser, environmentParser],
         help='run the notebooks of python/Notebooks and store their outputs',
         description='Runs the notebooks (all, or the ones named) with tools/runNotebooks.py, without a '
                     'window, and stores their outputs - text, plots, images of ShowImage - in them; the '
@@ -484,7 +496,7 @@ def BuildParsers():
                            help='only list the notebooks whose outputs are older than their code')
     notebooks.set_defaults(function=commands.Notebooks)
 
-    figures = subParsers.add_parser('figures', parents=[globalParser, versionParser],
+    figures = subParsers.add_parser('figures', parents=[globalParser, environmentParser],
         help='compile the TikZ flow charts of the documentation that changed (needs LaTeX)',
         description='Compiles every chart in docs/figures/tikz/ whose source changed into '
                     'docs/figures/<name>.pdf and .svg, with pdflatex and pdftocairo (#2812).')

@@ -260,14 +260,14 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetAvailableFactoryItems', cName
 #++++++++++++++++++++++++++++++++++++++++++++++++++
 #see: https://pybind11.readthedocs.io/en/stable/upgrade.html
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetDictionary', cName='GetDictionary', 
-                        description="[UNDER DEVELOPMENT]: return the dictionary of the system data (todo: and state), e.g., to copy the system or for pickling",
+                        description="return the dictionary of the system data, e.g., to copy the system or for pickling: the nodes, objects, markers, loads, sensors and materials, the system user functions, variables, systemVariables and the symbolic variables - not the state of a simulation; a GeneralContact is not copied (warning), and an object with a user function raises a ModelError unless exudyn.special.exceptions.dictionaryNonCopyable is False",
                         argList=[],
                         argTypes=[],
                         returnType='dict',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetDictionary', cName='SetDictionary', 
-                        description="[UNDER DEVELOPMENT]: set system data (todo: and state) from given dictionary; used for pickling",
+                        description="set the system data from a dictionary of GetDictionary(), after a Reset() of the system; used for pickling; the state is the initial state of the items, not a state of a simulation",
                         argList=['systemDict'],
                         argTypes=['dict'],
                         returnType='None',

@@ -953,8 +953,7 @@ class _SymbolicSystemData:
 
 
 def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, itemTypeName=None, verbose=0, optimize=True):
-    """Internal function to convert a Python user function into a dictionary containing the symbolic representation;
-    this function is under development and should be used with care
+    """Internal function to convert a Python user function into a dictionary containing the symbolic representation
 
     Args:
         mbs: MainSystem, needed currently for interface
@@ -1191,8 +1190,7 @@ def _ObjectCoordinatesSize(mbs, itemIndex):
 
 
 def CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex=None, itemTypeName=None, verbose=0, optimize=True):
-    """Helper function to convert a Python user function into a symbolic user function;
-    this function is under development and should be used with care
+    """Helper function to convert a Python user function into a symbolic user function
 
     Args:
         mbs: MainSystem, needed currently for interface

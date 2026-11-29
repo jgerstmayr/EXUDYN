@@ -96,6 +96,8 @@ The development versions after 1.14.6, which lead to 1.15.
   interface in `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) and in `MarkerSuperElementRigid`
   at `Assemble` (#3793), also for a line that is not along an axis; RBE2 gave a zero or a dependent static mode
   without a message, RBE3 a singular factorization.
+- `robotics.special.StiffnessManipulability` with a **singular joint stiffness matrix** returns the Cartesian
+  stiffness matrix of `singularWeight`, as documented, instead of failing with a `NameError` (#3805).
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

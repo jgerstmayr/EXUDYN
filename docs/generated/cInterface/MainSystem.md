@@ -115,8 +115,8 @@ The class **MainSystem** has the following **functions and structures**:
 - **`DeleteGeneralContact(generalContactNumber)`**: delete GeneralContact with index generalContactNumber in mbs; other general contacts are resorted (index changes!)
 - **`NumberOfGeneralContacts()`**: Return number of GeneralContact objects in mbs
 - **`GetAvailableFactoryItems()`**: get all available items to be added (nodes, objects, etc.); this is useful in particular in case of additional user elements to check if they are available; the available items are returned as dictionary, containing lists of strings for Node, Object, etc.
-- **`GetDictionary()`**: [UNDER DEVELOPMENT]: return the dictionary of the system data (todo: and state), e.g., to copy the system or for pickling
-- **`SetDictionary(systemDict)`**: [UNDER DEVELOPMENT]: set system data (todo: and state) from given dictionary; used for pickling
+- **`GetDictionary()`**: return the dictionary of the system data, e.g., to copy the system or for pickling: the nodes, objects, markers, loads, sensors and materials, the system user functions, variables, systemVariables and the symbolic variables - not the state of a simulation; a GeneralContact is not copied (warning), and an object with a user function raises a ModelError unless exudyn.special.exceptions.dictionaryNonCopyable is False
+- **`SetDictionary(systemDict)`**: set the system data from a dictionary of GetDictionary(), after a Reset() of the system; used for pickling; the state is the initial state of the items, not a state of a simulation
 - **`__repr__()`**: return the representation of the system, which can be, e.g., printed
 
   *Example*:

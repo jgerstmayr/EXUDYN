@@ -8,5 +8,6 @@
   "effort": "MEDIUM",
   "description": "About 25 remarks in docstrings, item definitions, module headers and examples say that a function, item or module is under construction or under development; several are out of date (ObjectANCFThinPlate, VelocityVerlet, CreateSymbolicUserFunction, ObjectKinematicTree, ObjectBeamGeometricallyExact), others name a real limitation without saying which. Each remark is either removed, because the feature is complete and covered by a test model, or replaced by what the limitation is, with a test model where one is missing (ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll with an inclined disc axis, ObjectANCFBeam in shear and torsion, processing.Minimize, robotics.mobile.MobileKinematics, the manipulability measures of robotics.special). GetDictionary and SetDictionary of MainSystem and SystemContainer say what they copy (the system data, not the state).",
   "dateRaised": "2026-11-29",
-  "deadline": "2027-05-28"
+  "deadline": "2027-05-28",
+  "workingRemarks": "2026-11-29: done in part - remarks removed or rewritten, roboticsManipulabilityTest and rollingContactComparisonTest added; open: ObjectANCFBeam shear/torsion, processing.Minimize and GeneticOptimization, MobileKinematics; rosInterface with RG11.15."
 }

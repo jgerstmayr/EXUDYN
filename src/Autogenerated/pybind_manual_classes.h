@@ -582,8 +582,8 @@
         .def("DeleteGeneralContact", &MainSystem::DeleteGeneralContact, "delete GeneralContact with index generalContactNumber in mbs; other general contacts are resorted (index changes!)", py::arg("generalContactNumber"))
         .def("NumberOfGeneralContacts", &MainSystem::NumberOfGeneralContacts, "Return number of GeneralContact objects in mbs")
         .def("GetAvailableFactoryItems", &MainSystem::GetAvailableFactoryItems, "get all available items to be added (nodes, objects, etc.); this is useful in particular in case of additional user elements to check if they are available; the available items are returned as dictionary, containing lists of strings for Node, Object, etc.")
-        .def("GetDictionary", &MainSystem::GetDictionary, "[UNDER DEVELOPMENT]: return the dictionary of the system data (todo: and state), e.g., to copy the system or for pickling")
-        .def("SetDictionary", &MainSystem::SetDictionary, "[UNDER DEVELOPMENT]: set system data (todo: and state) from given dictionary; used for pickling", py::arg("systemDict"))
+        .def("GetDictionary", &MainSystem::GetDictionary, "return the dictionary of the system data, e.g., to copy the system or for pickling: the nodes, objects, markers, loads, sensors and materials, the system user functions, variables, systemVariables and the symbolic variables - not the state of a simulation; a GeneralContact is not copied (warning), and an object with a user function raises a ModelError unless exudyn.special.exceptions.dictionaryNonCopyable is False")
+        .def("SetDictionary", &MainSystem::SetDictionary, "set the system data from a dictionary of GetDictionary(), after a Reset() of the system; used for pickling; the state is the initial state of the items, not a state of a simulation", py::arg("systemDict"))
         .def(py::pickle(
             [](const MainSystem& self) {
                 return py::make_tuple(self.GetDictionary());

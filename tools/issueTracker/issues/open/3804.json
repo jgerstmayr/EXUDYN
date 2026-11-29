@@ -9,5 +9,6 @@
   "description": "A single left click without a move selected the item under the mouse and showed its information, also the click that only activates the render window, e.g. when coming back from the solution viewer or another window. Now a double click (two clicks within 0.4 s and 5 pixels) selects and highlights the item, as visualizationSettings.interactive.advanced.selectionLeftMouse enables it; a single click only activates the window. The right mouse click still opens the item dictionary. The help of the render window (key H), the mouse bindings, GUI.md, the descriptions of the selection settings and of SC.renderer.GetItemSelection and ZoomToItem say so.",
   "dateRaised": "2026-11-29",
   "deadline": "2027-05-28",
-  "file": "src/Graphics/GlfwClient.cpp"
+  "file": "src/Graphics/GlfwClient.cpp",
+  "workingRemarks": "2026-11-29: GUI check R5 (maintainer): works; a second item can be selected only after the highlight period has ended - to be fixed."
 }

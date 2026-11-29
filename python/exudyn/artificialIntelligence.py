@@ -1,8 +1,9 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python artificial intelligence library
 #
-# Details:  This library collects interfaces and functionality for artificial intelligence
-#           This library is under construction (2022-05);
+# Details:  This library collects interfaces and functionality for artificial intelligence:
+#           OpenAIGymInterfaceEnv, an Exudyn model as a gymnasium environment (gym for stable-baselines3 1.8 and older),
+#           for reinforcement learning with stable-baselines3;
 #           To make use of this libraries, you need to install openAI gym with 'pip install gym';
 #           For standard machine learning algorithms, install e.g. stable\_baselines3 using 'pip install stable\_baselines3'
 #

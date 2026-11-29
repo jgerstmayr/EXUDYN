@@ -34,7 +34,7 @@ three from any platform.
 | `exudev perf --mini [--full] [--processes N] [--only A,B] [--compare LOG1 LOG2]` | `runMiniExamplePerformance.py`: every MiniExample solved once more with a small step, the solver timers recorded; the regular module only |
 | `exudev pytest [--graphics] [--gate] [--record] [--models] [-k EXPR] [--processes N]` | pytest over `python/testing/` in `venvExuP313` (the environment with pytest), 8 processes, without `test_testModels.py` (the models of `exudev test`) unless `--models` or `-k`; `--graphics` the graphics tests only, `--gate` the commit-gate subset, `--record` writes the graphics references anew and lists what changed |
 | `exudev docs [--keep-cache] [--open] [--pdf]` | `sphinx-build -b html . _build -E`; `--pdf` adds the printable documentation in `dist/` (LaTeX needed, release only) |
-| `exudev linux [--manylinux \| --wsl-conda]` | the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS |
+| `exudev linux [--py] [--manylinux \| --wsl-conda]` | the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS; `--py` builds and tests only these versions (default all) |
 | `exudev release [--dev] [--no-linux]` | `build --complete` over every version, with the guards a release needs |
 | `exudev clean [--dist] [--linux] [--vs] [--all]` | the build directories and eggs, the caches of pytest, ruff and mypy, pytest's `build/pytestOutput`, `_buildpdf`, a `solution/` in the root; `--vs` also `bin/` and `msvc/x64/`; never `_build`, `build/` itself or `tmp/` (#3122) |
 | `exudev env [--py]` | python, exudyn, numpy, scipy and matplotlib per environment |
@@ -68,7 +68,8 @@ the incomplete SDK in the Visual Studio Installer makes the default work again.
 
 `--py 313` / `P313` / `3.13` / `all` / `311,313` selects the `venvP3xx` environments;
 `--env NAME` names one directly (not for `build`, which needs to know which `cp3xx` wheel belongs
-to it). Generation and documentation default to `venvExuP313`.
+to it). Generation and documentation default to `venvExuP313`; `generate`, `docs`, `scripts`, `notebooks` and
+`figures` run one tool in one environment and take `--env` only - a `--py` there is an error.
 
 Dispatch is `conda run -n <env> --no-capture-output …` — one process, the exit code propagated, no
 activate/deactivate dance and no way to leave the shell in the wrong environment. The conda base is

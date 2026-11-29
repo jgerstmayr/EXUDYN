@@ -34,7 +34,7 @@ The class **SystemContainer** has the following **functions and structures**:
 - **`NumberOfSystems()`**: obtain number of multibody systems available in system container
 - **`GetSystem(systemNumber)`**: obtain multibody systems with index from system container; the returned MainSystem keeps the system container alive
 - **`visualizationSettings`**: this structure is read/writeable and contains visualization settings, which are immediately applied to the rendering window. EXAMPLE: `SC = exu.SystemContainer(); SC.visualizationSettings.autoFitScene=False`
-- **`GetDictionary()`**: [UNDER DEVELOPMENT]: return the dictionary of the system container data, e.g., to copy the system or for pickling
-- **`SetDictionary(systemDict)`**: [UNDER DEVELOPMENT]: set system container data from given dictionary; used for pickling
+- **`GetDictionary()`**: return the dictionary of the system container data, e.g., to copy the system or for pickling: the GetDictionary() of each system, the render state, the visualizationSettings and the textures
+- **`SetDictionary(systemDict)`**: set the system container data from a dictionary of GetDictionary(), after a Reset(); used for pickling
 - **`renderer`**: The substructure in SystemContainer responsible for rendering (except visualizationSettings)
 - **`visualizationSettings`**: Structure representing the settings for renderer; for details of visualizationSettings see Section Structures and Settings

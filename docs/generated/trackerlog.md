@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.33.dev1
+- Exudyn version = 1.14.35.dev1
 - last change = 2026-11-29
 - Number of issues = 3810
-- Number of resolved issues = 3786 (33 in current version)
+- Number of resolved issues = 3788 (35 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,9 +12619,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-29
 - `DOCU` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The remarks under construction and under development in the documentation: removed where the feature is complete and tested, tests added where they are missing (#3805)
   - description: About 25 remarks in docstrings, item definitions, module headers and examples say that a function, item or module is under construction or under development; several are out of date (ObjectANCFThinPlate, VelocityVerlet, CreateSymbolicUserFunction, ObjectKinematicTree, ObjectBeamGeometricallyExact), others name a real limitation without saying which. Each remark is either removed, because the feature is complete and covered by a test model, or replaced by what the limitation is, with a test model where one is missing (ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll with an inclined disc axis, ObjectANCFBeam in shear and torsion, processing.Minimize, robotics.mobile.MobileKinematics, the manipulability measures of robotics.special). GetDictionary and SetDictionary of MainSystem and SystemContainer say what they copy (the system data, not the state).
+  - **remarks:** 2026-11-29: done in part - remarks removed or rewritten, roboticsManipulabilityTest and rollingContactComparisonTest added; open: ObjectANCFBeam shear/torsion, processing.Minimize and GeneticOptimization, MobileKinematics; rosInterface with RG11.15.
   - date raised: 2026-11-29
 - `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Render window: a double click with the left mouse button selects an item, a single click only activates the window (#3804)
   - description: A single left click without a move selected the item under the mouse and showed its information, also the click that only activates the render window, e.g. when coming back from the solution viewer or another window. Now a double click (two clicks within 0.4 s and 5 pixels) selects and highlights the item, as visualizationSettings.interactive.advanced.selectionLeftMouse enables it; a single click only activates the window. The right mouse click still opens the item dictionary. The help of the render window (key H), the mouse bindings, GUI.md, the descriptions of the selection settings and of SC.renderer.GetItemSelection and ZoomToItem say so.
+  - **remarks:** 2026-11-29: GUI check R5 (maintainer): works; a second item can be selected only after the highlight period has ended - to be fixed.
   - date raised: 2026-11-29
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
@@ -12690,10 +12692,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudev linux ignores --py and builds every Python version in docker (#3809)
-  - description: The manylinux path of exudev linux calls tools/ci/manylinuxBuild.sh without the Python tags of --py, so the script builds and tests cp311 to cp315 every time; the dry run shows no tags either. manylinuxBuild.sh takes the tags as arguments (cp312 cp313 for a subset), so the driver passes the selected versions as tags; the --wsl-conda path already selects them.
-  - date raised: 2026-11-29
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
-  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27). \[2026-11-29, Claude-JG\]: 2026-11-29: SC.renderer.Stop() asked whether a window is open after StopRenderer had closed it, so no view was stored in exudyn.sys\['renderState'\] and the solution viewer had nothing to restore; the views are taken before the stop (also of a window the user closed), and RestoreSavedState cancels the zoom all of Start(). Open: GUI check S1.
-  - **remarks:** GUI check S1 of 1.14.31: the view is restored; the size and the position of a resized or moved window are not. Cause: the solution viewer calls Start() and then RestoreSavedState(); the window is created with the settings (renderWindowSize, renderWindowPosition) and the size and position of the stored render state reach only the settings afterwards. Proposed: the stored geometry of exudyn.sys\['renderState'\] is applied when the next window of the same session is created (Start after Stop), so it lives only in the session; a size or position set by the script or by ~/.exudyn/config.json still applies to the first window, storeRenderWindowGeometry keeps its meaning, and diff to default and the config file are unchanged.; 2026-11-29: the revised proposal accepted and implemented: SetState (and RestoreSavedState) requests the open window to take the size and position it writes into the settings; the render loop resizes and moves it. Open until GUI check S1.
-  - date raised: 2026-11-27

@@ -1325,6 +1325,8 @@ def Linux(options):
 
     #driver --fast means "with the fast module"; the container variable is the negation
     noFast = '' if options.fast else '-e EXUDYN_NOFAST=1 '
+    #--py becomes the tags of manylinuxBuild.sh; without it, the script builds all its versions (#3809)
+    tags = ''.join(' cp' + tag[1:] for tag in SelectedVersions(options, '')) if getattr(options, 'py', None) else ''
 
     def ResolveClean():
         return InWslIfNeeded(
@@ -1334,7 +1336,7 @@ def Linux(options):
         return InWslIfNeeded(
             "docker run --rm -e PLAT=manylinux_2_28_x86_64 " + noFast
             + "-v '" + LinuxBuildRoot() + ":/work' -w /work "
-            + "quay.io/pypa/manylinux_2_28_x86_64 bash /work/tools/ci/manylinuxBuild.sh")
+            + "quay.io/pypa/manylinux_2_28_x86_64 bash /work/tools/ci/manylinuxBuild.sh" + tags)
 
     shell = 'wsl -e bash -lc' if runner.onWindows else 'bash -lc'
     where = '<wsl path of the repository>' if runner.onWindows else runner.RepositoryRoot()
@@ -1349,7 +1351,7 @@ def Linux(options):
                  resolve=ResolveBuild,
                  note=(shell + ' "docker run --rm -e PLAT=manylinux_2_28_x86_64 ' + noFast
                        + "-v '" + where + ":/work' -w /work "
-                       + 'quay.io/pypa/manylinux_2_28_x86_64 bash /work/tools/ci/manylinuxBuild.sh"'))]
+                       + 'quay.io/pypa/manylinux_2_28_x86_64 bash /work/tools/ci/manylinuxBuild.sh' + tags + '"'))]
 
 
 #%%******************************************************************************************************

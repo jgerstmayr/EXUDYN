@@ -11,7 +11,6 @@ You can view and download this file on Github: [symbolicUserFunctionMasses.py](h
 # This is an EXUDYN example
 #
 # Details:  car with wheels modeled by ObjectConnectorRollingDiscPenalty
-#           formulation is still under development and needs more testing
 #
 # Author:   Johannes Gerstmayr
 # Date:     2023-11-28

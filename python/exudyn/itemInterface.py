@@ -7764,7 +7764,7 @@ class VObjectConnectorRollingDiscPenalty:
 class ObjectConnectorRollingDiscPenalty:
     r"""A (flexible) connector representing a rolling rigid disc (marker 1) on a flat surface (marker 0, ground body, not moving) in global :math:`x`-:math:`y` plane.
     
-    The connector is based on a penalty formulation and adds friction and slipping. The contraints works for discs as long as the disc axis and the plane normal vector are not parallel. Parameters may need to be adjusted for better convergence (e.g., dryFrictionProportionalZone). The formulation for the arbitrary disc axis is still under development and needs further testing. Note that the rolling body must have the reference point at the center of the disc.
+    The connector is based on a penalty formulation and adds friction and slipping. The contraints works for discs as long as the disc axis and the plane normal vector are not parallel. Parameters may need to be adjusted for better convergence (e.g., dryFrictionProportionalZone). An inclined disc axis rolls as with ObjectJointRollingDisc when the contact is stiff and dryFrictionProportionalZone small. Note that the rolling body must have the reference point at the center of the disc.
     
     Args:
         name: constraints's unique name
@@ -7881,7 +7881,7 @@ class VObjectContactConvexRoll:
 class ObjectContactConvexRoll:
     r"""A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global :math:`x`-:math:`y` plane.
     
-    The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. The formulation is still under development and needs further testing. Note that the rolling body must have the reference point at the center of the disc.
+    The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
     
     Args:
         name: constraints's unique name

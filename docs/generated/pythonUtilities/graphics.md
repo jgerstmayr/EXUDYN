@@ -23,7 +23,7 @@ GraphicsData helper functions generate dictionaries which contain line, text or 
   - `radius`: positive value
   - `color`: provided as list of 4 RGBA values
   - `nTiles`: resolution of the sphere, the number of segments of a half circle (>= 2); -1: a whole sphere takes visualizationSettings.general.sphereTiling when it is drawn, the other shapes 8
-  - `addEdges`: True or number of edges along sphere shell (under development); for optimal drawing, nTiles shall be multiple of 4 or 8
+  - `addEdges`: True or number of edges along sphere shell; for optimal drawing, nTiles shall be multiple of 4 or 8
   - `edgeColor`: optional color for edges
   - `addFaces`: if False, no faces are added (only edges); ignored in case of hollow sphere
   - `majorAngleMin`: starting angle for sphere to be drawn; if > -0.5*pi, it will be shortened at -Z coordinate

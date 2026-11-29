@@ -216,8 +216,8 @@ definitions.append(ItemKindDefinition(
     | `ObjectANCFCable` | 2 `NodePointSlope1` | ANCF, Bernoulli-Euler, 3D | axial, bending; no torsion |
     | `ObjectANCFBeam` | 2 `NodePointSlope23` | ANCF, shear deformable (under development) | axial, shear, torsion, bending, cross section |
     | `ObjectBeamGeometricallyExact2D` | 2 or 3 `NodeRigidBody2D` | geometrically exact (Simo-Reissner) | axial, shear, bending |
-    | `ObjectBeamGeometricallyExact` | 2 rigid body nodes | geometrically exact, 3D (under development) | |
-    | `ObjectANCFThinPlate` | 4 `NodePointSlope12` | ANCF, Kirchhoff plate (under construction) | in-plane, bending |
+    | `ObjectBeamGeometricallyExact` | 2 rigid body nodes | geometrically exact, 3D | |
+    | `ObjectANCFThinPlate` | 4 `NodePointSlope12` | ANCF, Kirchhoff plate | in-plane, bending |
 
     ## The page of an element
 

@@ -85,14 +85,14 @@ pb.DefDataAccess('visualizationSettings',r"""this structure is read/writeable an
                        dataType = 'VisualizationSettings')
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetDictionary', cName='GetDictionary', 
-                        description="[UNDER DEVELOPMENT]: return the dictionary of the system container data, e.g., to copy the system or for pickling",
+                        description="return the dictionary of the system container data, e.g., to copy the system or for pickling: the GetDictionary() of each system, the render state, the visualizationSettings and the textures",
                         argList=[],
                         argTypes=[],
                         returnType='dict',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetDictionary', cName='SetDictionary', 
-                        description="[UNDER DEVELOPMENT]: set system container data from given dictionary; used for pickling",
+                        description="set the system container data from a dictionary of GetDictionary(), after a Reset(); used for pickling",
                         argList=['systemDict'],
                         argTypes=['dict'],
                         returnType='None',

@@ -25,6 +25,9 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 - **notes**: compute velocity dependent manipulability definded by Yoshikawa, see [Yoshikawa1985]
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+
+
 (sec-special-forcemanipulability)=
 ## Function: ForceManipulability
 
@@ -41,6 +44,9 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 - **notes**: compute force dependent manipulability definded by Yoshikawa, see [Yoshikawa1985]
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+
+
 (sec-special-stiffnessmanipulability)=
 ## Function: StiffnessManipulability
 
@@ -55,13 +61,15 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
   - `singularWeight`: Weighting of singular configurations where the value would be infinity,default value=1000
 - **output**: stiffness manipulability measure as scalar value, defined as minimum Eigenvalaue of the Cartesian stiffness matrix Cartesian stiffness matrix
 - **author**: Martin Sereinig
-- **status**: this function is **currently under development** and under testing!
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-jointjacobian)=
 ## Function: JointJacobian
 
-[`JointJacobian(robot, HTJoint, HTLink)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L153)
+[`JointJacobian(robot, HTJoint, HTLink)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L152)
 
 - **function description**: compute joint jacobian for each frame for given pose (homogeneous transformation)
 - **input**:
@@ -72,10 +80,13 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 - **notes**: runs over number of HTs given in HT (may be less than number of links), caclulations in link coordinate system located at the end of each link regarding Standard  Denavid-Hartenberg parameters, see [Corke2013]
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+
+
 (sec-special-massmatrix)=
 ## Function: MassMatrix
 
-[`MassMatrix(robot, HT, jointJacobian)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L212)
+[`MassMatrix(robot, HT, jointJacobian)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L211)
 
 - **function description**: compute mass matrix from jointJacobian
 - **input**:
@@ -87,13 +98,13 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 - **notes**: Mass Matrix calculation calculated in joint coordinates regarding (std) DH parameter: Dynamic equations in minimal coordinates as described in Mehrkörpersysteme by Woernle, [woernle2016], p206, eq6.90. Calculations in link coordinate system at the end of each link
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemRigidBodyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`genericDAEUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicParameterJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicParameterJacobianTest.py) (TM), [`symbolicRigidBodyInertiaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicRigidBodyInertiaTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM), [`symbolicSparseMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemRigidBodyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`genericDAEUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py) (TM), [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicParameterJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicParameterJacobianTest.py) (TM), [`symbolicRigidBodyInertiaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicRigidBodyInertiaTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM), ...
 
 
 (sec-special-dynamicmanipulability)=
 ## Function: DynamicManipulability
 
-[`DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L246)
+[`DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L245)
 
 - **function description**: compute dynamic manipulability measure for given pose (homogeneous transformation)
 - **input**:
@@ -106,13 +117,15 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 - **output**: dynamic manipulability measure as scalar value, defined as minimum Eigenvalaue of the dynamic manipulability matrix N dynamic manipulability matrix
 - **author**: Martin Sereinig
 - **notes**: acceleration dependent manipulability definded by Chiacchio, see [Chiacchio1998], eq.32. The eigenvectors and eigenvalues of N ([eigenvec eigenval]=eig(N))gives the direction and value of minimal and maximal accaleration )
-- **status**: this function is **currently under development** and under testing!
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-calculateallmeasures)=
 ## Function: CalculateAllMeasures
 
-[`CalculateAllMeasures(robot, robotDic, q, mode, flag = [0,0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L297)
+[`CalculateAllMeasures(robot, robotDic, q, mode, flag = [0,0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L296)
 
 - **function description**: calculation of 4 different manipulability measures using a certain serial robot
 - **input**:
@@ -125,4 +138,6 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
   - `flag`: flag vector to swich individual measure on and of [flagmv,flagmf,flagmst,flagma] = [1,1,1,1]
 - **output**: [mv,mf,mst,mstM,ma,maM]
 - **author**: Martin Sereinig
-- **status**: this function is **currently under development** and under testing!
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)

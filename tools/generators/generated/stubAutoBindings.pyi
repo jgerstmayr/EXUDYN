@@ -706,11 +706,11 @@ class MainSystem:
         ...
     @overload
     def GetDictionary(self) -> dict: 
-        """[UNDER DEVELOPMENT]: return the dictionary of the system data (todo: and state), e.g., to copy the system or for pickling."""
+        """Return the dictionary of the system data, e.g., to copy the system or for pickling: the nodes, objects, markers, loads, sensors and materials, the system user functions, variables, systemVariables and the symbolic variables - not the state of a simulation; a GeneralContact is not copied (warning), and an object with a user function raises a ModelError unless exudyn.special.exceptions.dictionaryNonCopyable is False."""
         ...
     @overload
     def SetDictionary(self, systemDict: dict) -> None: 
-        """[UNDER DEVELOPMENT]: set system data (todo: and state) from given dictionary; used for pickling."""
+        """Set the system data from a dictionary of GetDictionary(), after a Reset() of the system; used for pickling; the state is the initial state of the items, not a state of a simulation."""
         ...
     systemIsConsistent:bool
     """this flag is used by solvers to decide, whether the system is in a solvable state; this flag is set to False as long as Assemble() has not been called; any modification to the system, such as Add...(), Modify...(), etc. will set the flag to False again; this flag can be modified (set to True), if a change of e.g.~an object (change of stiffness) or load (change of force) keeps the system consistent, but would normally lead to systemIsConsistent=False."""
@@ -1595,11 +1595,11 @@ class SystemContainer:
     """this structure is read/writeable and contains visualization settings, which are immediately applied to the rendering window. EXAMPLE: ``SC = exu.SystemContainer(); SC.visualizationSettings.autoFitScene=False``."""
     @overload
     def GetDictionary(self) -> dict: 
-        """[UNDER DEVELOPMENT]: return the dictionary of the system container data, e.g., to copy the system or for pickling."""
+        """Return the dictionary of the system container data, e.g., to copy the system or for pickling: the GetDictionary() of each system, the render state, the visualizationSettings and the textures."""
         ...
     @overload
     def SetDictionary(self, systemDict: dict) -> None: 
-        """[UNDER DEVELOPMENT]: set system container data from given dictionary; used for pickling."""
+        """Set the system container data from a dictionary of GetDictionary(), after a Reset(); used for pickling."""
         ...
     @overload
     def GetRenderState(self) -> dict: 

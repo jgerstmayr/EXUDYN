@@ -201,6 +201,35 @@ def testEveryCommandThatReadsEnvHasTheOption():
     assert '(venvP313)' in step.label and step.argv[-1] == 'solving'
 
 
+def testEveryCommandWithPyReadsIt():
+    """#3809: 'exudev linux --py 315' built every version, and generate and docs ignored --py; a command
+    that declares --py reads it, and the others refuse it"""
+    import argparse
+    import inspect
+    spec = importlib.util.spec_from_file_location('exudevMain', os.path.join(driverDirectory, '__main__.py'))
+    main = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(main)
+    parser = main.BuildParsers()
+    [subParsers] = [action for action in parser._actions if isinstance(action, argparse._SubParsersAction)]
+    readers = ['options.py', 'SelectedVersions(', 'TargetEnvironments(', 'Complete(']
+    for (name, subParser) in subParsers.choices.items():
+        function = subParser.get_default('function')
+        if function is not None and any(action.dest == 'py' for action in subParser._actions):
+            assert any(reader in inspect.getsource(function) for reader in readers), name
+    with pytest.raises(SystemExit):
+        parser.parse_args(['docs', '--py', '313'])
+
+
+def testLinuxBuildsOnlyTheVersionsOfPy(onPlatform):
+    """#3809: the tags of --py reach manylinuxBuild.sh; without --py the script builds all"""
+    onPlatform('linux')
+    [_, build] = commands.Linux(Options(wsl_conda=False, fast=False, py='315,3.13'))
+    assert build.resolve()[-1].endswith('manylinuxBuild.sh cp315 cp313')
+    assert build.note.endswith('manylinuxBuild.sh cp315 cp313"')
+    [_, build] = commands.Linux(Options(wsl_conda=False, fast=False, py=None))
+    assert build.resolve()[-1].endswith('manylinuxBuild.sh')
+
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def testEnvListsOnlyTheEnvironmentsThatExist(monkeypatch):
     """#2833: 'exudev env' stopped at the first environment of the version matrix that a developer does not
