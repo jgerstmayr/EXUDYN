@@ -1,0 +1,15 @@
+{
+  "number": 1032,
+  "title": "ObjectConnectorCoordinateVector",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "cleanup, consider better UF and check implementation with theory (jac?)",
+  "dateRaised": "2022-04-04",
+  "deadline": "2022-06-03",
+  "dateResolved": "2026-11-29 15:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectConnectorCoordinateVector with quadratic terms: the equations of the index 2 solvers are the time derivative of the position equations, 2 Y (q o q_t) instead of Y q_t^2, and with velocityLevel=True the Jacobian of the quadratic terms is the one by the velocities; the description gives the equations, the size of the Jacobian of the user function (n_ae rows) and that it is dense; a test checks the Jacobians against finite differences.",
+  "resolvedInVersion": "1.14.28"
+}

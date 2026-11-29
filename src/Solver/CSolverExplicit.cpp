@@ -37,7 +37,6 @@
 //+++++++++++++++++   EXPLICIT TIME INTEGRATION SOLVER   ++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-//! initialize things at the very beginning of initialize
 //! the node of the ODE2 coordinate of a singular row of the mass matrix, for the error of the explicit solvers (#3790)
 static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Index coordinate)
 {
@@ -58,6 +57,7 @@ static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Ind
 	return "the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(coordinate) + "\n";
 }
 
+//! initialize things at the very beginning of initialize
 void CSolverExplicitTimeInt::PreInitializeSolverSpecific(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	//some variables are already needed in parent initialization functions

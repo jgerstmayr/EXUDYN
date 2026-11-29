@@ -12296,7 +12296,7 @@ def ObjectConnectorCoordinateVector_jacobianUserFunction(mbs: MainSystem, t: Rea
         q_t: $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})}$ connector velocity coordinates in current configuration
         velocityLevel: velocityLevel as currently stored in connector
     Returns:
-        $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})\times n_{ae}}$ returns special jacobian for connector, as exu.MatrixContainer, numpy array or list of lists; use MatrixContainer sparse format for larger matrices to speed up computations; sparse triplets MAY NOT contain zero values!
+        $\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$ returns the Jacobian of the constraint equations as a dense matrix: a numpy array, a list of lists or a dense exu.MatrixContainer
     """
 
 definitions.append(ItemDefinition(
@@ -12371,17 +12371,27 @@ definitions.append(ItemDefinition(
 
     Note that the squared coordinates are understood as $\qv^2_{m0} = [q^2_{0,m0}, \; q^2_{1,m0}, \; \ldots]\tp$, same for $\qv^2_{m1}$.
 
-    The index 2 (velocity level) algebraic equation accordingly reads
+    The index 2 (velocity level) algebraic equations of the index 2 solvers are their time derivative,
 
     $$
-                        \dot \cv(\dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1} 
-                              + \Ym_{m1} \cdot \dot \qv^2_{m1} 
-                              - \Xm_{m0} \cdot \dot \qv_{m0} 
-                              - \Ym_{m0} \cdot \dot \qv^2_{m0} 
-                              - \dv_\mathrm{off} = 0
+                        \dot \cv(\qv_{m0}, \qv_{m1}, \dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1}
+                              + 2 \Ym_{m1} \cdot (\qv_{m1} \circ \dot \qv_{m1})
+                              - \Xm_{m0} \cdot \dot \qv_{m0}
+                              - 2 \Ym_{m0} \cdot (\qv_{m0} \circ \dot \qv_{m0}) = 0
                         $$
 
-    The vector $\dv$ in velocity level equations is zero, except if `parameters.velocityLevel = True`, then $\dv=\vv_\mathrm{off}$.
+    with the element-wise product $\qv \circ \dot \qv = [q_0 \dot q_0, \; q_1 \dot q_1, \; \ldots]\tp$.
+    With `velocityLevel = True` the connector constrains the velocities, with the offset between them,
+
+    $$
+                        \cv(\dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1}
+                              + \Ym_{m1} \cdot \dot \qv^2_{m1}
+                              - \Xm_{m0} \cdot \dot \qv_{m0}
+                              - \Ym_{m0} \cdot \dot \qv^2_{m0}
+                              - \vv_\mathrm{off} = 0 ,
+                        $$
+
+    and its Jacobian is the one by the velocities, $\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})$ for marker m1.
 
     Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag `parameters.velocityLevel = True` (or both).
     However, the `constraintUserFunction` has to be chosen accordingly by the user, either as position or as velocity level.
@@ -12442,7 +12452,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='quadraticTermMarker1',
             defaultValue='Matrix()',
-            description=r"""$\Ym_{m0} \in \Rcal^{n_{ae} \times n_{q_{m0}}}$quadratic scaling matrix for coordinate vector of marker 1; matrix provided in Python numpy format"""),
+            description=r"""$\Ym_{m1} \in \Rcal^{n_{ae} \times n_{q_{m1}}}$quadratic scaling matrix for coordinate vector of marker 1; matrix provided in Python numpy format"""),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue='Vector()',
@@ -12450,7 +12460,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='velocityLevel',
             defaultValue=False,
-            description=r"""If true: connector constrains velocities (only works for ABRV:ODE2 coordinates!); offset is used between velocities; in this case, the offsetUserFunction\_t is considered and offsetUserFunction is ignored"""),
+            description=r"""If true: connector constrains velocities (only works for ABRV:ODE2 coordinates!); offset is used between velocities"""),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='constraintUserFunction',
             defaultValue=0,
@@ -12459,7 +12469,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='jacobianUserFunction',
             defaultValue=0,
-            description=r"""$\Jm_{user} \in \Rcal^{(n_{q_{m0}}+n_{q_{m1}}) \times n_{ae}}$A Python user function which computes the jacobian, i.e., the derivative of the left-hand-side object equation w.r.t. the coordinates (times $f_{ODE2}$) and w.r.t. the velocities (times $f_{ODE2_t}$). Terms on the RHS must be subtracted from the LHS equation; the respective terms for the stiffness matrix and damping matrix are automatically added; see description below""",
+            description=r"""$\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$A Python user function which computes the Jacobian of the constraint equations of constraintUserFunction by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below""",
             userFunction=ObjectConnectorCoordinateVector_jacobianUserFunction),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',

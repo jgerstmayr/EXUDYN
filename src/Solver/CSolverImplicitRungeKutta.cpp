@@ -849,7 +849,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	bool factorized = false;
 	Real initialResidual = -1.;
 	Real residualNorm = 0.;
-	Real lastResidual = -1.; //the smallest residual of the iterations before
+	Real smallestResidual = -1.; //the smallest residual of the iterations before
 	bool stagnatedBefore = false;
 	for (Index iteration = 0; iteration < newton.maxIterations; iteration++)
 	{
@@ -890,9 +890,9 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 		//the stagnation at the round-off level of the residual, as in CSolverBase::Newton (#3643, #3792): the residual not
 		//reduced in this and the previous iteration - with the factorization of the step, which the modified Newton keeps - and the changes of the stage
 		//coordinates, h^2 times the increments of the accelerations, below what the coordinates can resolve
-		if (newton.roundOffFactor > 0. && lastResidual > 0.)
+		if (newton.roundOffFactor > 0. && smallestResidual > 0.)
 		{
-			const bool stagnates = residualNorm >= newton.stagnationContraction * lastResidual;
+			const bool stagnates = residualNorm >= newton.stagnationContraction * smallestResidual;
 			if (stagnates && stagnatedBefore)
 			{
 				Real maxIncrement = 0.;
@@ -911,7 +911,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			}
 			stagnatedBefore = stagnates;
 		}
-		lastResidual = (lastResidual < 0.) ? residualNorm : EXUstd::Minimum(lastResidual, residualNorm); //the smallest residual so far: a fluctuating residual stagnates as well
+		smallestResidual = (smallestResidual < 0.) ? residualNorm : EXUstd::Minimum(smallestResidual, residualNorm); //the smallest residual so far: a fluctuating residual stagnates as well
 	}
 	solver.conv.residual = residualNorm;
 	if (!converged)

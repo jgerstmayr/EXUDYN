@@ -80,6 +80,10 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+    #the Jacobian of the mesh is numerical: one Newton step leaves a relative error of 1e-6, which differs between
+    #platforms; a second step reaches the round-off level
+    settings.staticSolver.newton.relativeTolerance = 1e-14
+    settings.staticSolver.newton.absoluteTolerance = 1e-11
     mbs.SolveStatic(settings)
     deflections += [-mbs.GetNodeOutput(nodes[tip[0]], exu.OutputVariableType.Displacement)[2]]
     if not testIsActive:
@@ -89,10 +93,10 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
 
 ratio = deflections[1]/deflections[0]
 exu.Print('tip deflections of copper and titanium', deflections, ', ratio', ratio)
-checks += [abs(ratio - 120/114) < 1e-5*ratio] #the static Newton iteration stops at its tolerance
+checks += [abs(ratio - 120/114) < 1e-9*ratio]
 
 exu.Print('checks', checks)
-testResult = sum(checks) + round(1e6*deflections[1], 6)
+testResult = sum(checks) + 1e6*deflections[1]
 exu.Print('solution of standardMaterialsTest=', testResult)
 exu.sys['testResult'] = testResult
 ```

@@ -1052,7 +1052,7 @@ class _CMSMixin:
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
-            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes)
+            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 mode uses singular value decomposition, which requires full matrices for boundary nodes; this becomes slow in particular if the number of a single boundary node set gets larger than 500 nodes
@@ -1165,6 +1165,26 @@ class _CMSMixin:
     
             if verboseMode:
                 exu.Print('calculated boundary midpoints=', boundaryNodesMidPoints)
+
+            #the rotation of an interface needs nodes that are not on a line: their second moment about the mid point,
+            #sum w (|p|^2 I - p p^T), has a zero eigenvalue for the rotation about the line, all three zero for one point;
+            #the rigid first interface without its rigid motion only holds its nodes, which any nodes can
+            rigidInterfaces = computationMode in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE)
+            if addRotationModes and (rigidInterfaces or computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE)):
+                for (k, boundaryNodes) in enumerate(boundaryNodesList):
+                    if k == 0 and rigidInterfaces and excludeRigidBodyMotion:
+                        continue
+                    W = np.zeros((3, 3))
+                    for (j, node) in enumerate(boundaryNodes):
+                        q = nodesPos[node] - boundaryNodesMidPoints[k]
+                        W += BNWlist[k][j]*((q @ q)*np.eye(3) - np.outer(q, q))
+                    eigenvalues = np.linalg.eigvalsh(W)
+                    if eigenvalues[-1] <= 0 or eigenvalues[0] <= 1e-10*eigenvalues[-1]:
+                        where = 'are at one point' if eigenvalues[-1] <= 0 else 'lie on a line'
+                        raise ValueError('ComputeHurtyCraigBamptonModes: the nodes of interface ' + str(k) + ' (' + str(len(boundaryNodes))
+                                         + ' nodes) ' + where + ', which does not determine the rotation of the interface'
+                                         + ('' if eigenvalues[-1] <= 0 else ' about the line') + '; an interface needs at '
+                                         'least three nodes that are not on a line')
     
             #compute boundary and internal DOF numbers:
             nb = len(DOFb)

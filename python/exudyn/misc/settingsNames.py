@@ -77,7 +77,7 @@ def _FormerHints(classes, name):
     return hints
 
 
-def Message(module, structure, name):
+def Message(structure, name):
     """the text of the error for the setting name that structure does not have"""
     (classes, leaves) = _tree
     className = type(structure).__name__
@@ -98,16 +98,16 @@ def Message(module, structure, name):
 class SettingsAttributeError(AttributeError):
     """the AttributeError of a setting name that a settings structure does not have; its text is built when it
     is read, so that hasattr() and getattr() with a default stay cheap"""
-    def __init__(self, module, structure, name):
+    def __init__(self, structure, name):
         super().__init__(name)
         self.name = name
-        self._arguments = (module, structure, name)
+        self._arguments = (structure, name)
 
     def __str__(self):
         try:
             return Message(*self._arguments)
         except Exception: #the text must never hide the error
-            return type(self._arguments[1]).__name__ + ' has no setting ' + repr(self.name)
+            return type(self._arguments[0]).__name__ + ' has no setting ' + repr(self.name)
 
 
 def Install(module):
@@ -136,12 +136,12 @@ def _InstallClass(module, cls):
         except AttributeError:
             if name.startswith('_'):
                 raise
-            raise SettingsAttributeError(module, self, name) from None
+            raise SettingsAttributeError(self, name) from None
 
     def __getattr__(self, name):
         if name.startswith('_'): #copy, pickle and pybind11 ask for these
             raise AttributeError(name)
-        raise SettingsAttributeError(module, self, name)
+        raise SettingsAttributeError(self, name)
 
     cls.__setattr__ = __setattr__
     cls.__getattr__ = __getattr__

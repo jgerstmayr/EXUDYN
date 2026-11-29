@@ -78,7 +78,7 @@ exu.Print('(b) the eigenvalues with the coupling:', eigenvaluesDense, eigenvalue
 
 #(c) crossSectionInertia = 0: the errors name the node
 messages = []
-for case in ['eigenvalues', 'explicit']:
+for case in ['eigenvalues', 'explicit', 'sparse']:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nodes = [mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.5*i, 0, 0])) for i in range(3)]
@@ -93,6 +93,9 @@ for case in ['eigenvalues', 'explicit']:
     try:
         if case == 'eigenvalues':
             mbs.ComputeODE2Eigenvalues(constrainedCoordinates=[0, 1, 2], ignoreAlgebraicEquations=True)
+        elif case == 'sparse':
+            mbs.ComputeODE2Eigenvalues(constrainedCoordinates=[0, 1, 2], ignoreAlgebraicEquations=True, useSparseSolver=True,
+                                       numberOfEigenvalues=2)
         else:
             settings = exu.SimulationSettings()
             settings.timeIntegration.numberOfSteps = 10
@@ -105,6 +108,7 @@ for case in ['eigenvalues', 'explicit']:
         messages.append(str(error))
 errors += not ('no mass' in messages[0] and 'node 1' in messages[0])
 errors += not ('has no mass' in messages[1] and 'of node' in messages[1])
+errors += not ('no mass' in messages[2] and 'node 1' in messages[2])
 exu.Print('(c) crossSectionInertia = 0:', messages)
 
 #(d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring k_s: at the initial

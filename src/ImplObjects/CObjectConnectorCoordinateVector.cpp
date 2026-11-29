@@ -27,6 +27,26 @@ Index CObjectConnectorCoordinateVector::GetAlgebraicEquationsSize() const
 		parameters.quadraticTermMarker1.NumberOfRows()); //number of algebraic equations
 }
 
+//! the values the quadratic terms are of: the coordinates, or the velocities of a velocity level constraint
+static const ResizableVector& QuadraticTermValues(const MarkerData& marker, bool velocityLevel)
+{
+	return velocityLevel ? marker.vectorValue_t : marker.vectorValue;
+}
+
+//! the quadratic term Y*q^2 on velocity level: Y*q_t^2 of a velocity level constraint, otherwise the time derivative
+//! of the position level term, Y*(2 q q_t), for the index 2 solvers
+static void AddQuadraticTermVelocityLevel(const Matrix& Y, const MarkerData& marker, bool velocityLevel, Vector& algebraicEquations)
+{
+	if (velocityLevel)
+	{
+		EXUmath::MultMatrixVectorSquaredAdd(Y, marker.vectorValue_t, algebraicEquations);
+		return;
+	}
+	Vector derivative(marker.vectorValue.NumberOfItems());
+	for (Index i = 0; i < derivative.NumberOfItems(); i++) { derivative[i] = 2. * marker.vectorValue[i] * marker.vectorValue_t[i]; }
+	EXUmath::MultMatrixVectorAdd(Y, derivative, algebraicEquations);
+}
+
 //! Computational function: compute algebraic equations and write residual into "algebraicEquations"
 void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel) const
 {
@@ -39,7 +59,7 @@ void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebra
 
 			if (!velocityLevel && !parameters.velocityLevel)
 			{
-				//C(q,q_t,t) = scalingMarker1*qMarker1 - scalingMarker0*qMarker0 - quadraticTermMarker0*qMarker0^2 - quadraticTermMarker1*qMarker1^2 - offset = 0
+				//C(q) = scalingMarker1*qMarker1 + quadraticTermMarker1*qMarker1^2 - scalingMarker0*qMarker0 - quadraticTermMarker0*qMarker0^2 - offset = 0
 
 				algebraicEquations.SetAll(0.);
 				if (markerData.GetMarkerData(0).vectorValue.NumberOfItems() != 0)
@@ -78,7 +98,8 @@ void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebra
 				CHECKandTHROW(markerData.GetMarkerData(1).velocityAvailable && markerData.GetMarkerData(0).velocityAvailable,
 					"CObjectConnectorCoordinateVector::ComputeAlgebraicEquations: marker do not provide velocityLevel information", ExudynModelError);
 
-				//C(q,q_t,t) = scalingMarker1*qMarker1_t - scalingMarker0*qMarker0_t = 0
+				//index 2: dC/dt = scalingMarker1*qMarker1_t + 2*quadraticTermMarker1*(qMarker1 o qMarker1_t) - (the same for marker 0) = 0;
+				//velocityLevel: scalingMarker1*qMarker1_t + quadraticTermMarker1*qMarker1_t^2 - (the same for marker 0) - offset = 0
 				algebraicEquations.SetAll(0.);
 				if (markerData.GetMarkerData(0).vectorValue_t.NumberOfItems() != 0)
 				{
@@ -88,7 +109,7 @@ void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebra
 					}
 					if (parameters.quadraticTermMarker0.NumberOfColumns() != 0)
 					{
-						EXUmath::MultMatrixVectorSquaredAdd(parameters.quadraticTermMarker0, markerData.GetMarkerData(0).vectorValue_t, algebraicEquations);
+						AddQuadraticTermVelocityLevel(parameters.quadraticTermMarker0, markerData.GetMarkerData(0), parameters.velocityLevel, algebraicEquations);
 					}
 					algebraicEquations *= -1.;
 				}
@@ -100,7 +121,7 @@ void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebra
 					}
 					if (parameters.quadraticTermMarker1.NumberOfColumns() != 0)
 					{
-						EXUmath::MultMatrixVectorSquaredAdd(parameters.quadraticTermMarker1, markerData.GetMarkerData(1).vectorValue_t, algebraicEquations);
+						AddQuadraticTermVelocityLevel(parameters.quadraticTermMarker1, markerData.GetMarkerData(1), parameters.velocityLevel, algebraicEquations);
 					}
 				}
 
@@ -170,7 +191,7 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 					temp2.CopyFrom(parameters.quadraticTermMarker0);
 					for (Index i = 0; i < temp2.NumberOfColumns(); i++)
 					{
-						temp2.MultiplyColumn(i, -2.*markerData.GetMarkerData(0).vectorValue[i]); //'-' because of factor -1 for marker0
+						temp2.MultiplyColumn(i, -2.*QuadraticTermValues(markerData.GetMarkerData(0), parameters.velocityLevel)[i]); //'-' because of factor -1 for marker0
 					}
 					EXUmath::MultMatrixMatrix(temp2, markerData.GetMarkerData(0).jacobian, temp);
 					usedJac->AddSubmatrix(temp, 0, 0);
@@ -190,7 +211,7 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 					temp2.CopyFrom(parameters.quadraticTermMarker1);
 					for (Index i = 0; i < temp2.NumberOfColumns(); i++)
 					{
-						temp2.MultiplyColumn(i, 2.*markerData.GetMarkerData(1).vectorValue[i]);
+						temp2.MultiplyColumn(i, 2.*QuadraticTermValues(markerData.GetMarkerData(1), parameters.velocityLevel)[i]);
 					}
 					//pout << "temp2=" << temp2 << "\n";
 					EXUmath::MultMatrixMatrix(temp2, markerData.GetMarkerData(1).jacobian, temp);
@@ -214,7 +235,7 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 				EXUstd::ToString(usedJac->NumberOfRows()) + " but expected nAE=" + EXUstd::ToString(nAE), ExudynValueError);
 			CHECKandTHROW(usedJac->NumberOfColumns() == sizeOfCoordinates, 
 				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of columns returned=" + 
-				EXUstd::ToString(usedJac->NumberOfColumns()) + " but expected nAE=" + EXUstd::ToString(sizeOfCoordinates), ExudynValueError);
+				EXUstd::ToString(usedJac->NumberOfColumns()) + " but expected the number of coordinates=" + EXUstd::ToString(sizeOfCoordinates), ExudynValueError);
 		}
 
 	}

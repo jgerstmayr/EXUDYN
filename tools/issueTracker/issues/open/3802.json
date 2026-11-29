@@ -1,0 +1,11 @@
+{
+  "number": 3802,
+  "title": "A newer scipy for the tests: whether scipy 1.18 or later still slows the test suite in the eigensolver, its cause, or another way, so that the pins scipy==1.15.2 and numpy<2.5 can go",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "The dev group and the local environments venvP311-venvP313 pin scipy 1.15.2, because scipy 1.18.0 slowed the test suite from about 22 s to over 10 minutes, apparently in the eigensolver path; scipy 1.15.2 requires numpy below 2.5, so these environments cannot have the current numpy, and Python 3.14 and later already run with a newer scipy. To check with the current scipy: the time of the test suite and of the slow models, the eigensolver calls that take the time (eigsh with sigma=0, the dense eigh, the sparse factorization), and whether other arguments (a solver, mode, tolerance or a factorization passed as OPinv) or a changed call in exudyn give the old speed; then the pins removed, or kept with the reason measured.",
+  "dateRaised": "2026-11-29",
+  "deadline": "2027-05-28"
+}

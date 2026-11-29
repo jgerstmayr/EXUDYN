@@ -226,7 +226,8 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   `GUI.ShowVisualizationSettingsDialog(openGroups=...)`, and `EditDictionaryWithTypeInfo` and the tree take
   `openGroups` as dotted paths (the key names alone are ambiguous: camera, scene and window are in view0 to view3).
 - test_settingsDialogGroups.py builds the tree in a withdrawn tkinter window (skipped without a display); GUI.md, the
-  tooltips and I3, I5, I6 of GUI_MANUAL_CHECK.md describe it. The manual GUI check of I3, I5, I6 is the maintainer's.
+  tooltips and I3, I5, I6 of GUI_MANUAL_CHECK.md describe it.
+- The manual GUI check of I3, I5 and I6: done by the maintainer, 2026-11-29, they work.
 
 <a id="rg15-4-a"></a>
 ### RG15.4 (in part) — Interfaces that share nodes (2026-11-29, #3793)
@@ -278,3 +279,64 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   the tree and the redundant model row by row at the same steps and switches the recommendation off (the steps to the
   switch differ slightly between the two). The AVX2 reference of coordinateSpringDamperExt.py is to be recorded again
   with the next run of the fast module.
+
+<a id="rg15-4-b"></a>
+### RG15.4 (completed) — Interface nodes on a line or at one point (2026-11-29, #3793)
+
+- Probed first: RBE2 on the nodes of an edge gave a zero static mode, on the diagonal of a face a dependent one,
+  both without a message; RBE3 stopped in the factorization ("Factor is exactly singular"); MarkerSuperElementRigid
+  refused all three at Assemble already (an exception of the inverse of W), with a message about [0,0,0].
+- ComputeHurtyCraigBamptonModes (RBE2, RBE3, FlexibleIE, PolynomialIE): per interface the second moment of its nodes
+  about the weighted mid point, $\sum_i w_i (|\mathbf{p}_i|^2 \mathbf{I} - \mathbf{p}_i \mathbf{p}_i^T)$; its smallest
+  eigenvalue below $10^{-10}$ of the largest (a line) or a largest one of zero (one point) raises a ValueError with
+  the interface, its number of nodes and the remedy. The first interface of RBE2 and PolynomialIE without its rigid
+  motion (excludeRigidBodyMotion) only holds its nodes and may lie on a line: a block hinged on an edge works.
+- MarkerSuperElementRigid: the check relative to the trace of W, $\det \mathbf{W} \le 10^{-12} (\mathrm{tr}\,
+  \mathbf{W})^3$, so that a line that is not along an axis is found despite the round-off, with a message that says
+  line or point.
+- interfaceNodesOnLineTest: an edge, the diagonal and one node refused by RBE2, RBE3 and the marker, the hinged
+  block; the existing models are unchanged.
+
+<a id="rg4-51"></a>
+### RG4.51 — ObjectConnectorCoordinateVector: the quadratic terms on velocity level, the description, the test (2026-11-29, #1032)
+
+- As proposed and accepted. The equations of the index 2 solvers are the time derivative of the position equations,
+  the quadratic terms $2 \mathbf{Y} (\mathbf{q} \circ \dot{\mathbf{q}})$ instead of $\mathbf{Y} \dot{\mathbf{q}}^2$; a
+  velocity constraint (velocityLevel=True) keeps $\mathbf{Y} \dot{\mathbf{q}}^2$, and its Jacobian by the velocities
+  has $2 \mathbf{Y} \mathrm{diag}(\dot{\mathbf{q}})$ instead of the coordinates. No test model used the quadratic
+  terms with an index 2 solver or on velocity level; the FFRF objects and the shell constraints are linear.
+- The description: the index 2 and the velocity level equations, the size $n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})$ of the
+  Jacobian of the user function (it said the transposed one) and that it is dense (a sparse MatrixContainer is
+  refused), the symbol of quadraticTermMarker1, no offsetUserFunction\_t.
+- test_coordinateVectorConstraint.py: the Jacobian of the linear and quadratic terms and of the user functions against
+  finite differences, on position level and by the velocities; the index 2 equations against the time derivative.
+
+<a id="rg2-13-c"></a>
+### RG2.13 (continued) — standardMaterialsTest, a newer scipy (2026-11-29, #3784, #3802)
+
+- standardMaterialsTest: the cantilever of ObjectSolidFEM has a numerical Jacobian, and one static Newton step met the
+  tolerances with a relative error of the deflection of about $10^{-6}$ - the difference the fast module of Linux
+  showed, made visible by the rounding of the deflection to six digits. Two steps (relativeTolerance $10^{-14}$,
+  absoluteTolerance $10^{-11}$) reach the round-off level: the ratio of the deflections is the ratio of Young's moduli
+  to $4 \cdot 10^{-11}$ (was $10^{-6}$); the deflection is not rounded, and its AVX2 reference is not needed any more.
+  To be confirmed by the next run of the Linux matrix.
+- #3802 (maintainer 2026-11-29), RG2.13.1: whether a newer scipy runs the eigensolver of the test suite as fast as
+  1.15.2, so that the pins of scipy and numpy can go.
+
+<a id="rg4-cleanup"></a>
+### RG4 closed — the cleanup review of the group (2026-11-29)
+
+- The changes of RG4.51 to RG4.59 read once more (a review by an agent, the findings checked here). Changed:
+  - ComputeODE2Eigenvalues: the symmetry test, the warning of a non-symmetric stiffness, the real parts of real
+    eigenvalues and the error of a mass matrix without mass are one helper each (they were in the dense and the sparse
+    path twice, with two texts of the warning); the sparse path names the coordinates without mass too (it raised the
+    ARPACK error), and in the projection into the nullspace of the constraints the error no longer reads the rows of
+    the projected mass matrix as coordinates; linearizedSystemLoadsTest (c) has the sparse case.
+  - settingsNames.Message and SettingsAttributeError without the unused argument module.
+  - Comments: the equations of ObjectConnectorCoordinateVector in its C++, the message of the columns of the Jacobian
+    of its user function, the comment of PreInitializeSolverSpecific of the explicit solvers back above it, a
+    commented-out line of CoordinateSpringDamperExt removed, smallestResidual in the implicit Runge-Kutta Newton as in
+    CSolverBase; the issue numbers of the docstrings of private helpers of solver.py as comments.
+- Kept: the round-off acceptance of the Newton of CSolverBase and of the implicit Runge-Kutta solvers stays in both:
+  they measure different increments (coordinates against the h^2-scaled stage accelerations), the common part is the
+  two comparisons with stagnationContraction and roundOffFactor.

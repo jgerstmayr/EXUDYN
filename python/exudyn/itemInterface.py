@@ -1765,7 +1765,7 @@ class ObjectConnectorCoordinateVectorJacobianUserFunction(Protocol):
         velocityLevel (bool): velocityLevel as currently stored in connector
 
     Returns:
-        exudyn.MatrixContainer: returns special jacobian for connector, as exu.MatrixContainer, numpy array or list of lists; use MatrixContainer sparse format for larger matrices to speed up computations; sparse triplets MAY NOT contain zero values!
+        exudyn.MatrixContainer: returns the Jacobian of the constraint equations as a dense matrix: a numpy array, a list of lists or a dense exu.MatrixContainer
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, q: np.ndarray, q_t: np.ndarray, velocityLevel: bool) -> exudyn.MatrixContainer: ...
 
@@ -7686,11 +7686,11 @@ class ObjectConnectorCoordinateVector:
 
         offset: offset added to constraint equation; only active, if no userFunction is defined; type: array_like
 
-        velocityLevel: If true: connector constrains velocities (only works for ODE2 coordinates!); offset is used between velocities; in this case, the offsetUserFunction_t is considered and offsetUserFunction is ignored; type: bool
+        velocityLevel: If true: connector constrains velocities (only works for ODE2 coordinates!); offset is used between velocities; type: bool
 
         constraintUserFunction: A Python user function which computes the constraint equations; to define the number of algebraic equations, set scalingMarker0 as a numpy.zeros((nAE,1)) array with nAE being the number algebraic equations; see description below; type: ObjectConnectorCoordinateVectorConstraintUserFunction
 
-        jacobianUserFunction: A Python user function which computes the jacobian, i.e., the derivative of the left-hand-side object equation w.r.t. the coordinates (times :math:`f_{ODE2}`) and w.r.t. the velocities (times :math:`f_{ODE2_t}`). Terms on the RHS must be subtracted from the LHS equation; the respective terms for the stiffness matrix and damping matrix are automatically added; see description below; type: ObjectConnectorCoordinateVectorJacobianUserFunction
+        jacobianUserFunction: A Python user function which computes the Jacobian of the constraint equations of constraintUserFunction by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below; type: ObjectConnectorCoordinateVectorJacobianUserFunction
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 

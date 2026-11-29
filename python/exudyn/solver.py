@@ -437,8 +437,9 @@ def UseSparseLinearSolver(simulationSettings, sparse):
 _allLoadsInLinearization = False #True while _AtStaticEquilibrium linearizes at the static equilibrium (#3800)
 
 
+#the loads in the linearization (#3789, #3800)
 def _LoadsJacobian(simulationSettings, velocities):
-    """computeLoadsJacobian of ComputeJacobianODE2RHS for the linearization (#3789, #3800): at the initial state the
+    """computeLoadsJacobian of ComputeJacobianODE2RHS for the linearization: at the initial state the
     loads with a user function, the couplings, by the coordinates of their markers and of AddODE2LoadDependencies; at the
     static equilibrium all loads; if staticSolver.computeLoadsJacobian; for the damping matrix also by the velocities"""
     if not simulationSettings.staticSolver.computeLoadsJacobian:
@@ -448,7 +449,7 @@ def _LoadsJacobian(simulationSettings, velocities):
 
 
 def _AtStaticEquilibrium(mbs, simulationSettings, Linearize):
-    """Linearize(simulationSettings) at the static equilibrium (#3800): SolveStatic, its solution as the initial state,
+    """Linearize(simulationSettings) at the static equilibrium: SolveStatic, its solution as the initial state,
     the Jacobian of all loads and the derivative of the reaction forces of the constraints; the initial state of mbs
     is restored afterwards"""
     global _allLoadsInLinearization                                           # noqa: PLW0603
@@ -630,39 +631,56 @@ def _CoordinatesWithoutMass(mbs, M, indices):
     return zero, nodes
 
 
-def _GeneralizedEigenvalues(mbs, K, M, functionName, indices=None):
-    """[eigenvalues, eigenvectors] of K v = lambda M v, dense: eigh for a symmetric K, eig with a warning otherwise
-    (#3788); a mass matrix that is not positive definite raises an error that names the coordinates without mass
-    (#3790); indices maps the rows of M to the ODE2 coordinates (None: the same)"""
-    from scipy.linalg import eigh, eig, LinAlgError                         # noqa: PLC0415
+def _IsSymmetric(K):
+    """True if the dense or sparse matrix K is symmetric to 1e-10 of its largest entry"""
+    asymmetry = abs(K - K.T).max() if K.shape[0] else 0.
+    return asymmetry <= 1e-10*(abs(K).max() if K.shape[0] else 0.)
+
+
+def _WarnNonsymmetricStiffness(functionName, eigenSolver):
+    exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric '
+                            '(e.g. by a controller, a follower load or friction); the eigenvalues are computed by '
+                            + eigenSolver + ' and may be complex')
+
+
+def _RealIfReal(values, vectors):
+    """the real parts of eigenvalues and eigenvectors of a non-symmetric problem whose eigenvalues are real"""
+    if np.abs(values.imag).max() <= 1e-10*max(1., np.abs(values).max()):
+        return values.real, vectors.real
+    return values, vectors
+
+
+def _MassMatrixError(mbs, M, indices, functionName, error):
+    """the error of a mass matrix that is not positive definite, with the coordinates without mass; indices maps the rows
+    of M to the ODE2 coordinates, None for a mass matrix projected into the nullspace of the constraints"""
     if indices is None:
-        indices = np.arange(M.shape[0])
-    normK = np.linalg.norm(K, np.inf)
-    symmetric = np.linalg.norm(K - K.T, np.inf) <= 1e-10*normK
+        return exudyn.ModelError(functionName + ': the mass matrix projected into the nullspace of the constraints is not '
+                                 'positive definite (' + str(error) + ')')
+    (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
+    text = functionName + ': the mass matrix is not positive definite (' + str(error) + ')'
+    if zero:
+        text += ('; no mass on the ODE2 coordinates ' + str(zero[:20]) + (' ...' if len(zero) > 20 else '')
+                 + ', of ' + ', '.join(nodes[:10]) + ' - e.g. a beam with crossSectionInertia=0 or a node without '
+                 'a body; constrain them (constrainedCoordinates) or give them mass')
+    return exudyn.ModelError(text)
+
+
+#the eigenvalues of a non-symmetric stiffness (#3788); a mass matrix without mass on some coordinates (#3790)
+def _GeneralizedEigenvalues(mbs, K, M, functionName, indices):
+    """[eigenvalues, eigenvectors] of K v = lambda M v, dense: eigh for a symmetric K, eig with a warning otherwise; a mass
+    matrix that is not positive definite raises an error that names the coordinates without mass; indices maps the
+    rows of M to the ODE2 coordinates, None for matrices projected into the nullspace of the constraints"""
+    from scipy.linalg import eigh, eig, LinAlgError                         # noqa: PLC0415
     try:
-        if symmetric:
+        if _IsSymmetric(K):
             return eigh(K, M)
-        exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric '
-                                '(e.g. by a controller, a follower load or friction); the eigenvalues are computed by '
-                                'scipy.linalg.eig and may be complex')
+        _WarnNonsymmetricStiffness(functionName, 'scipy.linalg.eig')
         [values, vectors] = eig(K, M)
     except LinAlgError as error:
-        (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
-        text = functionName + ': the mass matrix is not positive definite (' + str(error) + ')'
-        if zero:
-            text += ('; no mass on the ODE2 coordinates ' + str(zero[:20]) + (' ...' if len(zero) > 20 else '')
-                     + ', of ' + ', '.join(nodes[:10]) + ' - e.g. a beam with crossSectionInertia=0 or a node without '
-                     'a body; constrain them (constrainedCoordinates) or give them mass')
-        raise exudyn.ModelError(text) from None
+        raise _MassMatrixError(mbs, M, indices, functionName, error) from None
     if not np.isfinite(values).all():
-        (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
-        raise exudyn.ModelError(functionName + ': the mass matrix is singular; no mass on the ODE2 coordinates '
-                                + str(zero[:20]) + ', of ' + ', '.join(nodes[:10]))
-    scale = max(1., np.abs(values).max())
-    if np.abs(values.imag).max() <= 1e-10*scale: #real eigenvalues of a non-symmetric K
-        values = values.real
-        vectors = vectors.real
-    return [values, vectors]
+        raise _MassMatrixError(mbs, M, indices, functionName, 'singular')
+    return list(_RealIfReal(values, vectors))
 
 
 @docmeta(author='Johannes Gerstmayr, Michael Pieber')
@@ -854,17 +872,19 @@ def ComputeODE2Eigenvalues(mbs,
     
             #use "LM" (largest magnitude), but shift-inverted mode with sigma=0, to find the zero-eigenvalues:
             #see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
-            asymmetry = abs(Kcsr - Kcsr.T).max() if Kcsr.nnz else 0.
-            if asymmetry <= 1e-10*(abs(Kcsr).max() if Kcsr.nnz else 0.):
-                [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr, 
-                                           which='LM', sigma=0, mode='normal') 
-            else: #a non-symmetric stiffness matrix (#3788)
-                from scipy.sparse.linalg import eigs #noqa: PLC0415
-                exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', 'ComputeODE2Eigenvalues: the stiffness matrix is '
-                                        'not symmetric; the eigenvalues are computed by scipy.sparse.linalg.eigs and may be complex')
-                [eigenValues, eigenVectors] = eigs(A=Kcsr, k=min(numberOfEigenvalues, nODE2-2), M=Mcsr, which='LM', sigma=0)
-                if np.abs(eigenValues.imag).max() <= 1e-10*max(1., np.abs(eigenValues).max()):
-                    (eigenValues, eigenVectors) = (eigenValues.real, eigenVectors.real)
+            try:
+                if _IsSymmetric(Kcsr):
+                    [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr,
+                                                        which='LM', sigma=0, mode='normal')
+                else: #a non-symmetric stiffness matrix (#3788)
+                    from scipy.sparse.linalg import eigs #noqa: PLC0415
+                    _WarnNonsymmetricStiffness('ComputeODE2Eigenvalues', 'scipy.sparse.linalg.eigs')
+                    [eigenValues, eigenVectors] = _RealIfReal(*eigs(A=Kcsr, k=min(numberOfEigenvalues, nODE2-2), M=Mcsr,
+                                                                    which='LM', sigma=0))
+            except (RuntimeError, ValueError) as error: #ARPACK or the factorization: a mass matrix without mass (#3790)
+                if (np.asarray(Mcsr.diagonal()) > 0).all():
+                    raise
+                raise _MassMatrixError(mbs, Mcsr, remappingIndices, 'ComputeODE2Eigenvalues', error) from None
     
             #sort eigenvalues
             if useAbsoluteValues:
@@ -913,7 +933,7 @@ def ComputeODE2Eigenvalues(mbs,
             Amod = -np.dot(np.linalg.inv(A),B)
             [eigenValuesUnsorted, eigenVectorsReduced] = eig(Amod)
         else:
-            [eigenValuesUnsorted, eigenVectorsReduced] = _GeneralizedEigenvalues(mbs, Knullspace, Mnullspace, 'ComputeODE2Eigenvalues')
+            [eigenValuesUnsorted, eigenVectorsReduced] = _GeneralizedEigenvalues(mbs, Knullspace, Mnullspace, 'ComputeODE2Eigenvalues', None)
             
         if useAbsoluteValues:
             sortIndices = np.argsort(abs(eigenValuesUnsorted)) #get resorting index

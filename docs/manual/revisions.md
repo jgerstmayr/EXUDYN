@@ -63,6 +63,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Hurty-Craig-Bampton modes with RBE3 interfaces that share nodes** (#3793): `ComputeHurtyCraigBamptonModes` with
   `RBE3` or `FlexibleIE` takes interfaces with common nodes, whose displacements enter the averages of each of them;
   shared nodes made the static modes wrong before.
+- **`ObjectConnectorCoordinateVector` with quadratic terms on velocity level** (#1032): the equations of the index 2
+  solvers are the time derivative of the position equations, $2\mathbf{Y}(\mathbf{q} \circ \dot{\mathbf{q}})$, where they had
+  $\mathbf{Y}\dot{\mathbf{q}}^2$, and with `velocityLevel=True` the Jacobian of the quadratic terms is the one by the velocities.
+  Models with `quadraticTermMarker0/1` and an index 2 solver or `velocityLevel=True` change.
 
 ### Errors that say more
 
@@ -78,6 +82,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Rigid interfaces that share nodes** - `RBE2`, `PolynomialIE` and `allBoundaryNodes` of
   `ComputeHurtyCraigBamptonModes`, and `ComputeHurtyCraigBamptonModesNGsolve` - raise a `ValueError` that names the
   interfaces and the nodes (#3793): a shared node cannot follow the rigid motions of two interfaces.
+- **Interface nodes on a line or at one point** - which do not determine a rotation - raise an error that names the
+  interface in `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) and in `MarkerSuperElementRigid`
+  at `Assemble` (#3793), also for a line that is not along an axis; RBE2 gave a zero or a dependent static mode
+  without a message, RBE3 a singular factorization.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

@@ -77,12 +77,12 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 
 The title of each says what it does; the sentence after it, why it comes now.
 
-1. **The checks of the interface nodes** (RG15.4, #3793): nodes on a line or one node in an interface of the
-   Craig-Bampton modes and of MarkerSuperElementRigid - the second half of the step.
-2. **ObjectConnectorCoordinateVector** (RG4.51, #1032): the proposal in the step, to decide; then the cleanup review
-   of group RG4, its last step.
-3. **The fast module on Linux** (RG2.13, #3784): standardMaterialsTest, the last part of the step, with the next run
-   of the Linux matrix.
+1. **A newer scipy for the tests** (RG2.13.1, #3802): the eigensolver with the current scipy, so that the pins of
+   scipy and numpy can go; then RG2.13 closes with the next run of the Linux matrix (standardMaterialsTest under the
+   fast module).
+2. **The re-recording of the AVX2 references** with the next run of the fast module (contactBeamImpactTest,
+   userJointTest, journalBearingTest, coordinateSpringDamperExt).
+3. **The next group to close**: the open steps of the smaller groups (RG6, RG15), to be chosen with the maintainer.
 4. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
    open questions of the contact module (RG18.3); the order of the FEM items (RG15.3).
 5. **The larger open work**: the plugin interface (RG8), the curve and surface contacts (RG17.8).
@@ -99,9 +99,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
-- **RG4** Implementation problems and bugs
-  - RG4.51 ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -140,7 +138,6 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
-  - RG15.4 Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -161,8 +158,8 @@ The title of each says what it does; the sentence after it, why it comes now.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 1 | Testing and verification |
-| RG4 | OPEN | 1 | Implementation problems and bugs |
+| RG2 | OPEN | 2 | Testing and verification |
+| RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -171,7 +168,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 6 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | OPEN | 3 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -225,6 +222,12 @@ What the test suite, the examples and pytest do not cover.
 
 2026-11-29: numpy and scipy from pip in venvP311-venvP313, NGsolve in venvP314; the models with NGsolve meshes take their values from block meshes and compare with NGsolve within a large tolerance where it is installed (maintainer); open: standardMaterialsTest under the fast module on Linux, see [log](exudynRevisionLog1.15.md#rg2-13-b).
 
+2026-11-29: standardMaterialsTest converges to the round-off level, its AVX2 reference gone; to be confirmed by the next Linux run, see [log](exudynRevisionLog1.15.md#rg2-13-c).
+
+#### **OPEN_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
+
+#3802, maintainer 2026-11-29 (from the numpy of pip in the local environments).
+
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
 #3798. 2026-11-29: 287 s -> 97 s serially, 43 s in parallel (SerialTests), exudev pytest 69 s -> 30 s without test_testModels.py. [log](exudynRevisionLog1.15.md#rg2-14)
@@ -233,16 +236,20 @@ What the test suite, the examples and pytest do not cover.
 
 #3795. 2026-11-29: the models fixed by exudev scripts --fix, test_modelsUseCurrentNames.py, two false findings of the checker fixed. [log](exudynRevisionLog1.15.md#rg2-15)
 
-## **OPEN_RG4** Implementation problems and bugs
+## **CLOSED_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
 `NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
 
-### **OPEN_RG4.51** ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
+2026-11-29: all steps closed; the cleanup review of the group, see [log](exudynRevisionLog1.15.md#rg4-cleanup).
+
+### **CLOSED_RG4.51** ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
 
 #1032 (triage 2026-11-26): a check of one item, small; the Jacobian against the numerical one as in test_connectorInterface.
 
 2026-11-29, the state checked (maintainer: a proposal first). The item is used by the FFRF objects (the rigid-body constraint of ObjectFFRF, linear) and by the multi-point constraints of exudyn.shells; the quadratic terms only by rigidBodyAsUserFunctionTest. Found: (a) on velocity level the quadratic terms are not the time derivative of the position equation - the index 2 equation has $\mathbf{Y} \dot{\mathbf{q}}^2$ instead of $2 \mathbf{Y} \mathrm{diag}(\mathbf{q}) \dot{\mathbf{q}}$, and with `velocityLevel=True` the Jacobian by the velocities is $2 \mathbf{Y} \mathrm{diag}(\mathbf{q})$ instead of $2 \mathbf{Y} \mathrm{diag}(\dot{\mathbf{q}})$; (b) the description names an offsetUserFunction\_t that does not exist, and gives the Jacobian of the user function as $(n_{q_{m0}}+n_{q_{m1}}) \times n_{ae}$ where the code expects $n_{ae}$ rows; (c) no test checks the Jacobian against the numerical one. Proposal: (1) the two velocity-level terms corrected, with the index 2 solver and with `velocityLevel=True`; (2) the description corrected; (3) a test in test_connectorInterface: the Jacobian of the linear and the quadratic terms and of a user function against the numerical one, on position and on velocity level; (4) the user function interface unchanged. To decide by the maintainer.
+
+2026-11-29: maintainer: the proposal accepted; done, see [log](exudynRevisionLog1.15.md#rg4-51).
 
 ### **CLOSED_RG4.52** CoordinateSpringDamperExt: a flag for the recommended step size
 
@@ -334,6 +341,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 #3797. Maintainer 2026-11-28: the repetition of the last choice (lastView, lastDisplay, lastContour of IconBarState, per view, not saved) is not intuitive and goes; Contour opens the dialog with the contour group expanded, Display with view0 camera, scene and window expanded; GUI.md and docs/dev/GUI_MANUAL_CHECK.md follow.
 
 2026-11-29: done as decided; the dialog of the visualization settings takes the groups to open, see [log](exudynRevisionLog1.15.md#rg6-38).
+
+2026-11-29: the manual GUI check of I3, I5, I6 done by the maintainer: they work.
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -531,11 +540,13 @@ Moved from revision2026c step RG22.3.2: the laws of the groups when the temperat
 
 FEMredesign.md section 13: the C++ postprocessing modes and the surface (6.1, 6.2); the vectorized node selection and weights (1); the sparse RBE3, one factorization, a repeatable eigsh, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell diagram (3); CreateFFRFReducedOrderObject and the data of the FEMinterface (4); the deprecation of KirchhoffMaterial (5); the NGsolve-free examples (7). Sub-steps after the decision.
 
-### **OPEN_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
+### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 
 #3793; reported from tests of users with 1.14, checked 2026-11-28: from the code of RBE2 (the rotation about the line has a zero column) and of RBE3 (a warning about small singular values only); the overlap of interfaces overconstrains RBE2, possibly not RBE3 (maintainer 2026-11-28) - to be confirmed by the test models of the step.
 
 2026-11-29, in part (maintainer: first the overlapping interfaces, a solution where it is technically possible): RBE3 and FlexibleIE take interfaces that share nodes, the rigid interfaces refuse them; open: the checks of nodes on a line or of one node, see [log](exudynRevisionLog1.15.md#rg15-4-a).
+
+2026-11-29: the nodes on a line or at one point refused by the Craig-Bampton modes and MarkerSuperElementRigid, see [log](exudynRevisionLog1.15.md#rg15-4-b).
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

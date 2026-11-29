@@ -437,18 +437,17 @@ bool MainMarkerSuperElementRigid::CheckPreAssembleConsistency(const MainSystem& 
 
 		if (cMarker->GetParameters().rotationMode != MarkerRotationMode::Standard) //check if nodes provide a regular rotation matrix
 		{
-			bool rv = true;
-			//factorMatrix.GetInverse();
-			try
+			//W = sum w_i (|p_i|^2 I - p_i p_i^T) is positive semi-definite: zero on the line of collinear nodes, zero for
+			//one point; relative to its trace, so that a line that is not along an axis is found despite the round-off
+			const Real trace = factorMatrix.Trace();
+			if (trace <= 0. || factorMatrix.GetDeterminant() <= 1e-12 * trace * trace * trace)
 			{
-				factorMatrix.GetInverse(); //raises exception, if singular
+				errorString = "MarkerSuperElementRigid: the mesh nodes (" + EXUstd::ToString(nodeNumbers.NumberOfItems()) + " nodes) " +
+					(trace <= 0. ? STDstring("are at one point") : STDstring("lie on a line")) +
+					" (with their weighting factors), which does not determine the rotation of the marker; the nodes must not lie on a line, "
+					"at least three of them with weights > 0; W = " + EXUstd::ToString(factorMatrix) + "\n";
+				return false;
 			}
-			catch (...) //any exception
-			{
-				errorString = "MarkerSuperElementRigid: W=" + EXUstd::ToString(factorMatrix) + "\nmeshNodes must be able to represent a rigid body motion; check node reference positions and weighting factors; a minimum requirement is to have 2 nodes, which are not lying at [0,0,0] and not lying on a line which goes trough [0,0,0]\n";
-				rv = false;
-			}
-			if (!rv) { return false; }
 		}
 		else
 		{

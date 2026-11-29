@@ -228,6 +228,7 @@ def TestExamplesReferenceSolution():
         'beamSectionClassesTest.py':-0.16604062028033326, #new 2026-11-25: BeamSection, BeamSectionGeometry and PlateSection with keyword arguments, dict, pickle, copy, repr; a cantilever on the section (#3736)
         'beamSectionTubeTest.py':432, #new 2026-11-25: Tube and Circular sections of BeamSectionGeometry drawn, the triangles and radii of the graphics data (#3735)
         'coordinateSpringDamperExtLimitStopStepTest.py':2.5393927868327086, #new 2026-11-29: the recommended step size of the limit stops, an elastic impact against a stiff stop with and without it (#1415)
+        'interfaceNodesOnLineTest.py':9.019587434407653, #new 2026-11-29: interface nodes on a line or one node refused by RBE2, RBE3 and MarkerSuperElementRigid, a block hinged on an edge (#3793)
         'interfaceSharedNodesTest.py':2.993167131169858, #new 2026-11-29: RBE3 interfaces that share nodes, the constraints of the static modes, the reduced body against the full mesh; RBE2 refuses them (#3793)
         'interfaceJointFFRFTest.py':22.62705071431805, #2026-11-29: shorter (#3798), before 22.716333145459025; 2026-11-26: the von Mises stresses of both halves against the one body (#3748), before 10.6895396894277; 2026-11-26: the spring-damper as a layer (#3743), before 10.689601217578726; new 2026-11-26: ObjectJointInterface on the C profile against the one body, the stiff spring-damper, the solid half, a rigid end (#3742)
         'interfaceLayerTest.py':6.062777050633902, #new 2026-11-26: the layer of ObjectConnectorInterfaceSpringDamper against the resultant formulas, a bilinear user law, the nodes as points, InterfaceQuadrature (#3743, #3744)
@@ -433,7 +434,7 @@ def TestExamplesReferenceSolution():
         'explicitEliminatedCoordinatesTest.py':-0.50118554, #new 2026-11-22: the explicit solvers take the eliminated coordinates out of the mass matrix; an ANCF cantilever clamped by constraints against the implicit solution (#3639)
         'diagnosticsTest.py':151, #new 2026-11-22: exudyn.diagnostics, the events of a sliding joint at the end of its chain, of inconsistent initial conditions and of a deprecated name (#3638)
         'diagnosticsWarningsTest.py':12, #new 2026-11-25: the warnings of exudyn.diagnostics from Python and C++, printed, suppressed, stored (#3711)
-        'standardMaterialsTest.py':21.699251, #new 2026-11-25: StandardMaterial of exudyn.materials, the groups, a cantilever of copper and titanium (#3720)
+        'standardMaterialsTest.py':21.699239032853395, #2026-11-29: the static Newton iteration to the round-off level, the deflection not rounded: one step with the numerical Jacobian left 1e-6, which the fast module on Linux moved (#3784), before 21.699251; new 2026-11-25: StandardMaterial of exudyn.materials, the groups, a cantilever of copper and titanium (#3720)
         'ANCFBeamJacobianTest.py':16.64686859678111, #new 2026-11-25: the ODE2 Jacobian of ObjectANCFBeam against a numerical one, 2 and 3 nodes, damping, reference strains (#3213)
         'libraryErrorsTest.py':3, #new 2026-11-25: the errors of the Python library raise, the warnings counted once; SolidOfRevolution with nTiles < 2, the convexity of Generatrix2Polynomial (#3716)
         'rollerChainPolygonEffectTest.py':0.964597, #new 2026-11-22: the polygon effect of a roller chain, the speed of the strand against the exact kinematics (#3636); 10 links on the sprocket (#3637)
@@ -631,6 +632,7 @@ def TestExamplesToleranceFactors():
         'ANCFThinPlateSchwabPlateTest.py': 100,
         'markerSuperElementRigidBeamTest.py': 100,
         'interfaceSharedNodesTest.py': 100,
+        'interfaceNodesOnLineTest.py': 100,
         'solidFEMInterfaceWeightsTest.py': 100,
         }
 
@@ -980,7 +982,6 @@ def AVX2ReferenceSolutionUpdate():
         'explicitSolversPostNewtonTest.py':        4.557770844507367,         #drift 1.1e-04
         'sphereTriangleTest2.py':                  4.356260087466184,         #drift 8.0e-06
         'contactSphereSphereTest.py':              0.4113703289637088,        #drift 3.0e-06
-        'standardMaterialsTest.py':                21.69925,                  #drift 1.0e-06
         'restartFileTest.py':                      -2.931848,                 #drift 1.0e-06
         'generalContactImplicit1.py':              0.7758156549599001,        #drift 8.9e-08
         'createSphereQuadContact.py':              1.1244584415483136,        #drift 2.3e-08

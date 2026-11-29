@@ -274,7 +274,6 @@ Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataS
     Real& currentStateFriction = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[0];
     Real startofStepStateLastStick = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[1];
     Real& currentStateLastStick = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[1];
-    //Real startofStepStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[2];
     Real& currentStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[2];
 
 	Real relPos, relVel;

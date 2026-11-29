@@ -197,6 +197,7 @@ inspectTest
 interfaceElementsTorsionTest
 interfaceJointFFRFTest
 interfaceLayerTest
+interfaceNodesOnLineTest
 interfaceSharedNodesTest
 interfaceSpringDamperFFRFTest
 itemParameterRenamesTest
