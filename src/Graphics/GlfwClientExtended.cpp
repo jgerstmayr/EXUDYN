@@ -757,6 +757,24 @@ STDstring GlfwRenderer::IconBarIconText(Index viewID, Index icon, bool control)
 	}
 }
 
+//! open the dialog of the visualization settings in the Python thread; groups: -1 all, 0 the contour group, 1 + viewID
+//! the camera, scene and window of that view, the others closed
+void GlfwRenderer::OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups)
+{
+	if (PyGetRendererPythonCommandLock())
+	{
+		ShowMessage("edit VisualizationSettings not possible; other dialog already running", 5);
+		return;
+	}
+	ShowMessage("edit VisualizationSettings (see other window)", 2);
+	UpdateGraphicsDataNow();
+	Render(window);
+	//queue process and execute as soon as possible in Python (main) thread
+	PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
+	PyQueuePythonProcess(ProcessID::ShowVisualizationSettingsDialog, groups);
+	UpdateGraphicsDataNow();
+}
+
 //! the action of an icon; SHIFT and CTRL as described in its tooltip
 void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods)
 {
@@ -773,20 +791,9 @@ void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, 
 		iconBarStates[viewID].regionStep = (iconBarStates[viewID].regionStep == 0) ? 1 : 0;
 		ShowMessage(iconBarStates[viewID].regionStep ? "zoom to a region: click two of its corners (right mouse button: cancel; or SHIFT+drag)" : "", 5);
 		break;
-	case IconBar::Icon::View: //the last view again (#3592)
-		IconBarExecuteChoice(window, viewID, icon, IconBarChoices(icon)[(size_t)iconBarStates[viewID].lastView], mods);
-		break;
-	case IconBar::Icon::Display: //the last switch again
-		IconBarExecuteChoice(window, viewID, icon, IconBarChoices(icon)[(size_t)iconBarStates[viewID].lastDisplay], mods);
-		break;
-	case IconBar::Icon::Contour: //off, or on with the last output variable, Displacement before any (#3593)
-	{
-		std::vector<IconBarChoice> choices = IconBarChoices(icon);
-		Index last = iconBarStates[viewID].lastContour;
-		bool on = visSettings->contour.outputVariable != OutputVariableType::_None;
-		IconBarExecuteChoice(window, viewID, icon, choices[on ? 0 : (last > 0 ? (size_t)last : 2)], mods);
-		break;
-	}
+	case IconBar::Icon::View: break; //its choices are in the second layer
+	case IconBar::Icon::Display: OpenVisualizationSettingsDialog(window, 1 + viewID); break; //the settings behind its choices
+	case IconBar::Icon::Contour: OpenVisualizationSettingsDialog(window, 0); break;
 	case IconBar::Icon::ContourComponent: //the next component
 	{
 		std::vector<IconBarChoice> choices = IconBarChoices(icon);
@@ -944,7 +951,6 @@ bool GlfwRenderer::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoi
 void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods)
 {
 	VSettingsView& view = GetSettingsView(viewID, *visSettings);
-	IconBarState& bar = iconBarStates[viewID];
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
 	auto Key = [&](int key, int keyMods) { key_callback(window, key, 0, GLFW_PRESS, keyMods); };
 	//a new output variable or component: the range of the contour plot starts anew, also without contour.reduceRange
@@ -962,12 +968,10 @@ void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index 
 	case IconBar::Icon::View:
 	{
 		const int keys[7] = { GLFW_KEY_1, GLFW_KEY_4, GLFW_KEY_3, GLFW_KEY_6, GLFW_KEY_2, GLFW_KEY_5, GLFW_KEY_7 };
-		bar.lastView = choice.value;
 		Key(keys[choice.value], GLFW_MOD_CONTROL + (shift && choice.value < 6 ? GLFW_MOD_SHIFT : 0));
 		break;
 	}
 	case IconBar::Icon::Display:
-		bar.lastDisplay = choice.value;
 		switch (choice.value)
 		{
 		case 0: view.scene.showLines = !view.scene.showLines; break;
@@ -995,7 +999,6 @@ void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index 
 	case IconBar::Icon::Contour:
 	{
 		OutputVariableType type = iconBarContourVariables[choice.value].type;
-		if (choice.value > 0) { bar.lastContour = choice.value; }
 		visSettings->contour.outputVariable = type;
 		std::vector<std::pair<Index, STDstring>> components;
 		STDstring normName;

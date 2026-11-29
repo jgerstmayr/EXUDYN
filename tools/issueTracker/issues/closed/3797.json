@@ -2,12 +2,16 @@
   "number": 3797,
   "title": "The icons with a second layer: a click on Contour or Display opens visualizationSettings with only its group expanded; a click on View does nothing",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "A click on the icon View, Display or Contour of the icon bar repeats the last choice of its second layer (lastView, lastDisplay, lastContour of IconBarState in GlfwClient.h, per view and not saved), which a user cannot see. A click on Contour opens the visualizationSettings dialog with only the group contour expanded, a click on Display with only view0 camera, scene and window expanded, a click on View does nothing - its choices are in the second layer; the last choices are no longer stored. The settings dialog gets the groups to expand as an argument. GUI.md, the key and mouse bindings pages and docs/dev/GUI_MANUAL_CHECK.md describe the new behaviour.",
   "dateRaised": "2026-11-28",
   "deadline": "2027-05-27",
-  "file": "src/Graphics/GlfwClientExtended.cpp"
+  "dateResolved": "2026-11-29 14:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClientExtended.cpp",
+  "releaseNotes": "A click on the icon Contour of the icon bar opens the dialog of the visualization settings with only the group contour expanded, a click on Display with only camera, scene and window of the view expanded, a click on View does nothing; the clicks no longer repeat the last choice of the second layer. ShowVisualizationSettingsDialog and EditDictionaryWithTypeInfo take the groups to open as openGroups.",
+  "resolvedInVersion": "1.14.27"
 }

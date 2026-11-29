@@ -84,7 +84,10 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 
 Test environments per Python version are named `venvP311` ... `venvP315` and carry an Exudyn build
 for that version. `--py all` of `exudev` means these six; a newer Python is used when named, e.g.
-`--py 316` with `venvP316`, until wheels are built for it (#2891).
+`--py 316` with `venvP316`, until wheels are built for it (#2891). numpy and scipy come from pip, as in the CI and
+in `venvExuP313`: the numpy of conda (MKL) sums in another order, and the test models differ from their references in
+the last digits. `venvP314` has the current NGsolve, so that the matrix runs the comparisons of the test models with
+NGsolve with it; the results of the test models do not depend on the version of NGsolve.
 
 ### Documentation toolchain only
 

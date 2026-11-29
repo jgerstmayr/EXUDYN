@@ -308,9 +308,6 @@ private:
 		Index hoverIcon = -1;			//!< the icon of the bar under the mouse, since hoverStart
 		double hoverStart = 0.;			//!< the time the mouse came onto hoverIcon: a second layer opens iconBarOpenDelay later
 		double groupLastInside = 0.;	//!< the last time the mouse was on the open group: it stays iconBarCloseDelay longer
-		Index lastView = 6;				//!< the last choice of the icon View, repeated by a click on it: the 3D view
-		Index lastDisplay = 2;			//!< the last choice of the icon Display: faces
-		Index lastContour = -1;			//!< the last output variable of the icon Contour, as Index of OutputVariableType; -1: none yet
 	};
 	//! a choice of the second layer of an icon (#3592, #3593)
 	struct IconBarChoice
@@ -791,6 +788,9 @@ public:
 	static STDstring IconBarTooltip(Index icon);
 	static STDstring IconBarIconText(Index viewID, Index icon, bool control);
 	static void IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods);
+	//! open the dialog of the visualization settings, as the key V; groups as the info of
+	//! PyProcessShowVisualizationSettingsDialog: -1 all, 0 the contour group, 1 + viewID the camera, scene and window of the view
+	static void OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups);
 	static std::vector<IconBarChoice> IconBarChoices(Index icon);
 	static bool IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice);
 	static void IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods);

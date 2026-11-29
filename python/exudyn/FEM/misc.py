@@ -102,3 +102,24 @@ def _FileNameToMode(fileName, mode):
         fileName = fileName[:-len(fileExtension)]
 
     return [fileName, fileExtension, mode]
+
+
+def _InterfaceSharedNodes(boundaryNodesList, functionName):
+    """the nodes that are in more than one interface of boundaryNodesList, as {node: [interfaces]}; a node twice in
+    one interface raises a ValueError"""
+    interfacesOfNode = {}
+    for (k, nodes) in enumerate(boundaryNodesList):
+        if len(set(int(node) for node in nodes)) != len(nodes):
+            twice = sorted({int(node) for node in nodes if list(nodes).count(node) > 1})
+            raise ValueError(functionName + ': interface ' + str(k) + ' has the nodes ' + str(twice[:10]) + ' more than once')
+        for node in nodes:
+            interfacesOfNode.setdefault(int(node), []).append(k)
+    return {node: interfaces for (node, interfaces) in interfacesOfNode.items() if len(interfaces) > 1}
+
+
+def _SharedNodesText(sharedNodes):
+    """the interfaces that share nodes and the first of these nodes, for a message"""
+    pairs = sorted({tuple(interfaces) for interfaces in sharedNodes.values()})
+    nodes = sorted(sharedNodes)
+    return ('the interfaces ' + ', '.join(str(list(pair)) for pair in pairs) + ' share ' + str(len(nodes)) + ' nodes ('
+            + ', '.join(str(node) for node in nodes[:10]) + (', ...' if len(nodes) > 10 else '') + ')')

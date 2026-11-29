@@ -10129,6 +10129,11 @@ definitions.append(ItemDefinition(
                                        \end{cases}
                         $$
 
+    A step in which a limit stop is reached or left recommends the step to the switch, as the contact items do: the
+    penetration at the start of the step over the velocity when the stop is left, the step size less the current
+    penetration over the velocity when it is reached; the solver repeats the step with it if
+    `timeIntegration.discontinuous.useRecommendedStepSize` is True.
+
     <!-- -->
     NOTE: while a combination of friction and limit stop is possible, it may be wanted to put a friction with 
     `frictionProportionalZone != 0` and a limit stop into two different objects, as the combined behavior 

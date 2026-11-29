@@ -214,3 +214,67 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   load. MainMarker::GetOutputVariable goes through OutputVariableToPython as nodes and objects; the two users of
   `GetMarkerOutput(...)[0]` (the joint sensors of Robot.AddSensors for the redundant model, and
   relativeRotationTranslationMechanism) take the float.
+
+<a id="rg6-38"></a>
+### RG6.38 — The icon bar: Contour and Display open the settings of their groups (2026-11-29, #3797)
+
+- As decided: lastView, lastDisplay and lastContour of IconBarState are gone; a click on View does nothing, on Display
+  it opens the dialog of the visualization settings with camera, scene and window of the view of the window
+  expanded, on Contour with the group contour expanded and scrolled into view.
+- GlfwRenderer::OpenVisualizationSettingsDialog(window, groups) is the key V and the two icons; the groups go as the
+  info of the queued process (ProcessID::ShowVisualizationSettingsDialog) to
+  `GUI.ShowVisualizationSettingsDialog(openGroups=...)`, and `EditDictionaryWithTypeInfo` and the tree take
+  `openGroups` as dotted paths (the key names alone are ambiguous: camera, scene and window are in view0 to view3).
+- test_settingsDialogGroups.py builds the tree in a withdrawn tkinter window (skipped without a display); GUI.md, the
+  tooltips and I3, I5, I6 of GUI_MANUAL_CHECK.md describe it. The manual GUI check of I3, I5, I6 is the maintainer's.
+
+<a id="rg15-4-a"></a>
+### RG15.4 (in part) — Interfaces that share nodes (2026-11-29, #3793)
+
+- Maintainer 2026-11-29: first the overlapping interfaces, with a solution where it is technically possible. RBE3 and
+  FlexibleIE: the constraints are weighted means and moments, a shared node simply enters both; the boundary
+  coordinates are now the union of the interfaces (each node once), the constraint matrix places each interface at its
+  nodes, and the eigenmodes take the null space of the constraints of all interfaces together (the null space per
+  interface is kept when no node is shared, so that the results of the existing models stay to the bit). Before, a
+  shared node was a boundary coordinate twice, which doubled its stiffness in Kbb and made the static modes wrong.
+  Dependent constraints (interfaces with nearly the same nodes) raise a ValueError.
+- RBE2, PolynomialIE, allBoundaryNodes and ComputeHurtyCraigBamptonModesNGsolve: a shared node would follow two rigid
+  motions - impossible; a ValueError names the interfaces and the first ten nodes. A node twice in one interface is an
+  error in every mode.
+- interfaceSharedNodesTest: a cantilever with the end face and a strip of the top face as two interfaces that share
+  their edge; the static modes fulfil the constraints of all interfaces (2e-12), the reduced body under a force on each
+  interface agrees with the full mesh of ObjectSolidFEM with BestFit markers within 0.3 percent; RBE2 refuses.
+- Open in the step: the nodes on a line or one node (the rotation of the interface undetermined).
+
+<a id="rg2-13-b"></a>
+### RG2.13 (continued) — numpy from pip, NGsolve once in the matrix (2026-11-29, #3784)
+
+- Maintainer 2026-11-29: numpy from pip in the local environments; NGsolve in one environment of the matrix, Python
+  3.14, as a check that the interface works, with a large tolerance; the values of the models from the internal
+  meshes.
+- venvP311-venvP313: the conda numpy 2.2.4 (MKL) and scipy 1.15.2 removed (`conda remove --force --offline`), numpy
+  2.4.6 and scipy 1.15.2 from pip (OpenBLAS), as venvExuP313; numpy 2.5 does not go with scipy 1.15.2, and scipy 1.18
+  slows the suite (#2886). venvP314: ngsolve 6.2.2608 from pip. condaEnvironments.md says so.
+- FEMmaterialArgumentsTest takes its result from a block mesh of the same box and checks the eigenfrequencies of the
+  NGsolve mesh against it within 20 percent (Tet4, coarse: 3 and 11 percent); solidFEMMassStiffnessTest and
+  solidFEMInterfaceWeightsTest compare with NGsolve only where it is installed (the comparisons on the same mesh stay
+  tight) and take their results from block meshes - both run without NGsolve now and are no longer in
+  OptionalPackageTests. NGsolveCMStest reads a stored mesh already.
+- Open in the step: standardMaterialsTest under the fast module on Linux.
+
+<a id="rg4-52"></a>
+### RG4.52 — The limit stops of CoordinateSpringDamperExt recommend a step size (2026-11-29, #1415)
+
+- Maintainer 2026-11-29: as the other items with a recommended step size; the flag of the issue (0, -1, a value) is
+  not needed - `timeIntegration.discontinuous.useRecommendedStepSize` switches all of them.
+- PostNewtonStep: when the stop is reached or left in the step (its state at the start of the step against the new
+  one), the step to the switch - leaving: the penetration at the start of the step over the velocity; reaching: the
+  step size less the penetration over the velocity - if it is smaller than the step.
+- An elastic impact against a stop of 1e6 N/m, contact 3.1 ms, steps of 10 ms (coordinateSpringDamperExtLimitStopStepTest):
+  with the recommendation the penetration is the exact one to 1e-7 and the rebound -1 m/s to 1e-6; without it the
+  penetration is 0.54 of it and the rebound -1.54 m/s. A soft stop (1e4 N/m, steps of 2 ms): the error of the position
+  after the impact 7e-4 instead of 2e-2, against steps of 1e-6.
+- coordinateSpringDamperExt.py and robotUserKinematicTreeTest have new references; robotFrictionEndStopsTest compares
+  the tree and the redundant model row by row at the same steps and switches the recommendation off (the steps to the
+  switch differ slightly between the two). The AVX2 reference of coordinateSpringDamperExt.py is to be recorded again
+  with the next run of the fast module.

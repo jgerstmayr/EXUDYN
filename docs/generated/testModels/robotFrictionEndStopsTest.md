@@ -57,6 +57,9 @@ def Simulate(robot, model, endTime=1., numberOfSteps=500, show=False):
     simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.verboseMode = 0
+    #the two models are compared row by row at the same steps; the step to the switch of an end stop, which differs
+    #slightly between them, is tested in coordinateSpringDamperExtLimitStopStepTest
+    simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False
     simulationSettings.solution.file.write = False
     simulationSettings.solution.storeInternal = not testIsActive and show #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps

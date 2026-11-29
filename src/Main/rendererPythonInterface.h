@@ -126,7 +126,9 @@ void PyProcessRendererControlQueue();
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! specific process called:
-void PyProcessShowVisualizationSettingsDialog();
+//! the dialog of the visualization settings; groups: -1 all, 0 the contour group, 1 + viewID the camera, scene and
+//! window of that view, which are then the only groups open
+void PyProcessShowVisualizationSettingsDialog(Index groups = -1);
 void PyProcessShowHelpDialog();
 void PyProcessShowPythonCommandDialog();
 void PyProcessShowRightMouseSelectionDialog(Index itemID);

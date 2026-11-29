@@ -53,6 +53,16 @@ The development versions after 1.14.6, which lead to 1.15.
   mesh of stiff beams, whose residual stagnates at the round-off of its elastic forces far above `absoluteTolerance`,
   is accepted there instead of reducing its steps without end; the implicit Runge-Kutta solvers (`LobattoIIIA4`,
   `Radau5`, ...) accept the round-off level as well. Results of models that stagnated in some steps change slightly.
+- **`ObjectConnectorCoordinateSpringDamperExt` recommends a step size at its limit stops** (#1415), as the contact
+  items do: a step in which a stop is reached or left is repeated with the step to the switch, if
+  `timeIntegration.discontinuous.useRecommendedStepSize` is True (the default); a stiff stop that a constant step
+  jumped over gets its penetration and its rebound, and results of models with limit stops change.
+- **A click on the icons Contour and Display of the icon bar** opens the dialog of the visualization settings with only
+  the group `contour`, or `camera`, `scene` and `window` of the view, expanded (#3797); a click on the icon View does
+  nothing. The clicks no longer repeat the last choice of the second layer, which was not visible.
+- **Hurty-Craig-Bampton modes with RBE3 interfaces that share nodes** (#3793): `ComputeHurtyCraigBamptonModes` with
+  `RBE3` or `FlexibleIE` takes interfaces with common nodes, whose displacements enter the averages of each of them;
+  shared nodes made the static modes wrong before.
 
 ### Errors that say more
 
@@ -65,6 +75,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - The **constraint drift messages of `TrapezoidalIndex2`** say that it is the generalized-alpha solver with Newmark and
   index 2 constraints, whose settings are in `timeIntegration.generalizedAlpha`, and that
   `mbs.SolveDynamic(..., index2CheckConstraints=False)` switches the check off (#3791).
+- **Rigid interfaces that share nodes** - `RBE2`, `PolynomialIE` and `allBoundaryNodes` of
+  `ComputeHurtyCraigBamptonModes`, and `ComputeHurtyCraigBamptonModesNGsolve` - raise a `ValueError` that names the
+  interfaces and the nodes (#3793): a shared node cannot follow the rigid motions of two interfaces.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

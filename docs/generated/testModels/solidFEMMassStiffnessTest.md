@@ -13,8 +13,9 @@ You can view and download this file on Github: [solidFEMMassStiffnessTest.py](ht
 # Details:  FEMinterface.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the
 #           elements of ObjectSolidFEM, against those of NGsolve on the same mesh; two boxes of steel and aluminium,
 #           glued, with straight edges, as Tet4 and Tet10, one material per element set; the eigenfrequencies of the
-#           free body and the Hurty-Craig-Bampton modes (RBE2) of both. The result is the sum of the first
-#           eigenfrequencies in kHz plus the number of failed checks.
+#           free body and the Hurty-Craig-Bampton modes (RBE2) of both. The comparison with NGsolve runs where NGsolve
+#           is installed; the result does not depend on it: the first eigenfrequencies of the steel box as block meshes
+#           of FEMinterface, Tet4 and Tet10, in kHz, plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-25
@@ -27,8 +28,11 @@ import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
 from exudyn.FEM import FEMinterface, HCBstaticModeSelection
 import numpy as np
-import ngsolve as ngs
-import netgen.occ as occ
+try:
+    import ngsolve as ngs
+    import netgen.occ as occ
+except ImportError:
+    ngs = None
 
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -54,7 +58,7 @@ def Mesh():
 
 nModes = 6
 result = 0
-for meshOrder in [1, 2]:
+for meshOrder in ([1, 2] if ngs is not None else []):
     fem = FEMinterface()
     fem.ImportMeshFromNGsolve(Mesh(), materials={'steel': steel, 'aluminium': aluminium}, meshOrder=meshOrder)
     (Mng, Kng) = (fem.massMatrix.copy(), fem.stiffnessMatrix.copy())
@@ -76,7 +80,6 @@ for meshOrder in [1, 2]:
     fng = np.sort(fem.GetEigenFrequenciesHz())[6:6 + nModes]
     exu.Print('  eigenfrequencies in Hz:', np.round(f, 3))
     Check(np.max(np.abs(f - fng)/fng) < 1e-10, 'the eigenfrequencies of meshOrder ' + str(meshOrder))
-    result += f[0]/1000
 
     #the Hurty-Craig-Bampton modes with RBE2 at both ends, up to the sign of each mode
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1.6, 0, 0], [1, 0, 0])]
@@ -97,6 +100,16 @@ fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 [M2, K2] = fem.ComputeMassAndStiffnessMatrices(dict(MaterialSolidBasic(**steel)))
 Check(RelativeDifference(M, M2) == 0 and RelativeDifference(K, K2) == 0, 'a material item and its dict')
 Check(abs(M.sum()/3 - 7850*0.02) < 1e-12*7850*0.02, 'the mass of the block')
+
+#the values of the result: the first eigenfrequencies of the steel box as block meshes, Tet4 and Tet10
+for meshOrder in [1, 2]:
+    fem = FEMinterface()
+    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1], meshOrder=meshOrder)
+    fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
+    fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
+    f = np.sort(fem.GetEigenFrequenciesHz())[6:6 + nModes]
+    exu.Print('block mesh, meshOrder', meshOrder, ': eigenfrequencies in Hz:', np.round(f, 3))
+    result += f[0]/1000
 
 exu.Print('failed checks:', failed)
 u = result + failed

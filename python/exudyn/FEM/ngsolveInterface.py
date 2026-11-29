@@ -16,7 +16,7 @@ import exudyn.itemInterface as eii
 from exudyn.advancedUtilities import IsValidURealInt
 from exudyn.rigidBodyUtilities import Skew
 import numpy as np
-from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
+from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets, _InterfaceSharedNodes, _SharedNodesText
 from exudyn.materials import _MaterialValues #density, youngsModulus, poissonsRatio of a MaterialSolidBasic or its dict
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -579,7 +579,7 @@ class _NGsolveMixin:
         Args:
             bfM: bilinearform for mass matrix as retured in ImportMeshFromNGsolve(...)
             bfK: bilinearform for stiffness matrix as retured in ImportMeshFromNGsolve(...)
-            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; NOTE THAT boundary nodes may not overlap between the different node lists (no duplicated node indices!)
+            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; the interfaces are rigid (RBE2) and may not share nodes (a ValueError names the interfaces and nodes)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             maxEigensolveIterations: maximum number of iterations for iterative eigensolver; default=40
             verbose: if True, output some relevant information during solving
@@ -593,6 +593,11 @@ class _NGsolveMixin:
         start_time = time.time()
         #from scipy.linalg import solve, eigh, eig #eigh for symmetric matrices, positive definite
         
+        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'ComputeHurtyCraigBamptonModesNGsolve')
+        if sharedNodes: #a shared node would follow two rigid motions
+            raise ValueError('ComputeHurtyCraigBamptonModesNGsolve: ' + _SharedNodesText(sharedNodes) + '; the rigid '
+                             'interfaces may not share nodes; use ComputeHurtyCraigBamptonModes with RBE3, or interfaces '
+                             'without common nodes')
         nNodeLists = len(boundaryNodesList)
         #sizes of internal and boundary nodes:
         #M = bfM.mat

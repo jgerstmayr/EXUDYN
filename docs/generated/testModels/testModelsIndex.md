@@ -96,6 +96,7 @@ convexConvexContactTest
 convexDistanceTest
 coordinateConstraintForceTest
 coordinateSpringDamperExt
+coordinateSpringDamperExtLimitStopStepTest
 coordinateSpringDamperExtVelocityOffsetTest
 CoordinateSpringDamperTest
 coordinateVectorConstraint
@@ -196,6 +197,7 @@ inspectTest
 interfaceElementsTorsionTest
 interfaceJointFFRFTest
 interfaceLayerTest
+interfaceSharedNodesTest
 interfaceSpringDamperFFRFTest
 itemParameterRenamesTest
 itemVisualizationArgumentTest

@@ -299,6 +299,16 @@ Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataS
     if (parameters.useLimitStops)
     {
         ComputeLimitStops(relPos, relVel, currentStateLS, parameters, newContactState, discontinuousError);
+        //a stop reached or left in the step: the step to the switch, as the contacts recommend it - from the penetration
+        //at the start of the step when leaving, from the current one when reaching the stop
+        Real startofStepStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[2];
+        if ((newContactState == 0) != (startofStepStateLS == 0) && relVel != 0)
+        {
+            Real stepSize = markerDataCurrent.GetTime() - cSystemData->GetConfigurationTime(ConfigurationType::StartOfStep);
+            Real stepToSwitch = (startofStepStateLS != 0) ? fabs(startofStepStateLS / relVel) :
+                EXUstd::Maximum(0., stepSize - fabs(newContactState / relVel));
+            if (stepToSwitch < stepSize) { recommendedStepSize = stepToSwitch; }
+        }
     }
     currentStateLS = newContactState;
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

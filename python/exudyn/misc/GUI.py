@@ -649,7 +649,8 @@ class Tooltip:
 #updateOnChange: every change is directly applied to the settingsStructure and redraw is signaled in stored renderer
 class TkinterEditDictionaryWithTypeInfo(tk.Frame):
     def __init__(self, parent, settingsStructure, dictionaryTypesT, updateOnChange=False, treeOpen=False,
-                 textHeight = 15, systemScaling = 1, fontFactor = 1, columnScale = 1., columnWidths=None):
+                 textHeight = 15, systemScaling = 1, fontFactor = 1, columnScale = 1., columnWidths=None,
+                 openGroups=None):
         tk.Frame.__init__(self, parent)
         
         self.parentFrame = parent #parent frame stored for member functions
@@ -660,6 +661,10 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         #takes what they leave (#2667)
         self.columnWidths = list(columnWidths) if columnWidths is not None else defaultColumnWidths
         self.treeOpen = treeOpen
+        #the dotted paths of the only groups open, with the groups that hold them; None: as treeOpen
+        #and the open items say
+        self.openGroups = openGroups
+        self.firstOpenGroup = None
         self.textHeight = textHeight
         self.systemScaling = systemScaling
         self.fontFactor = fontFactor
@@ -752,6 +757,8 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             widget.bind('<Control-Button-5>', lambda event: self.ChangeFontSize(1/1.1))
 
         self.AddNodeFromDictionaryWithTypeInfo(value=self.dictionaryData, parentNode="")
+        if self.firstOpenGroup is not None:
+            self.tree.see(self.firstOpenGroup)
         self.tree.bind('<<TreeviewSelect>>', self.TreeviewSelect) #selection changed
         self.tree.bind("<Double-1>", self.OnTreeDoubleClick) #an item has been selected for change
         self.tree.bind("<Return>", self.OnTreeEdit) #an item has been selected for change
@@ -906,17 +913,22 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             widget.bind('<F3>', self.OnFindNext)
 
     #create treeview from dictionary with type info
-    def AddNodeFromDictionaryWithTypeInfo(self, value, parentNode="", key=None, level=0):
+    def AddNodeFromDictionaryWithTypeInfo(self, value, parentNode="", key=None, level=0, path=''):
         if key is None:
             id = ""
         else:
             id = self.tree.insert(parentNode, "end", text=key)
+            path = (path + '.' if path else '') + key
         isOpen = self.treeOpen and (level<=1)
 
         if isinstance(value, dict):
             itemIsOpen = isOpen
             if ('itemIdentifier' not in value) and (key in self.openItems): 
                 itemIsOpen = True
+            if self.openGroups is not None and 'itemIdentifier' not in value:
+                itemIsOpen = any(group == path or group.startswith(path + '.') for group in self.openGroups)
+                if path in self.openGroups and self.firstOpenGroup is None:
+                    self.firstOpenGroup = id
                 
             self.tree.item(id, open=itemIsOpen)
             if 'itemIdentifier' in value: #is a value with types:
@@ -936,7 +948,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 self.descriptionStorage[id] = str(value.get('structureDescription', ''))
                 for (key, value) in value.items():
                     if key != 'structureDescription':    #a description, not a settings value
-                        self.AddNodeFromDictionaryWithTypeInfo(value, id, key, level=level+1)
+                        self.AddNodeFromDictionaryWithTypeInfo(value, id, key, level=level+1, path=path)
         else:
             exudyn.diagnostics.Warn('GUI.settingsTree', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
                          + ' (parent=' + str(parentNode) + ', key=' + str(key)
@@ -1745,13 +1757,15 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         self.cellEditor.bind('<FocusOut>', self.OnCellCommit)
 
 
-def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit'):
+def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit', openGroups=None):
     """edit dictionaryData and return modified (new) dictionary
 
     Args:
         settingsStructure: hierarchical settings structure, e.g., SC.visualizationSettings
         exu: exudyn module
         dictionaryName: name displayed in dialog
+        openGroups: None, or a list of the dotted paths of the groups open when the dialog opens, such as
+            ['view0.scene']; the others are closed, and the first is scrolled into view
 
     Returns:
         returns modified dictionary, which can be used, e.g., for SC.visualizationSettings.SetDictionary(...)
@@ -1817,7 +1831,8 @@ def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit
     ex=TkinterEditDictionaryWithTypeInfo(parent=tkWindow, settingsStructure=settingsStructure, dictionaryTypesT=comboListsT, 
                                          updateOnChange=updateOnChange, treeOpen=treeOpen, textHeight = textHeight,
                                          systemScaling = systemScaling, fontFactor = fontFactor,
-                                         columnScale = columnScale, columnWidths = columnWidths)
+                                         columnScale = columnScale, columnWidths = columnWidths,
+                                         openGroups = openGroups)
     ex.pack(fill="both", expand=True)
 
     if not tkinterAlreadyRunning:
@@ -2438,8 +2453,12 @@ def ShowPythonCommandDialog():
         tk.mainloop()
 
 
-def ShowVisualizationSettingsDialog():
-    """The settings tree of the renderer; opened with V in the render window.
+def ShowVisualizationSettingsDialog(openGroups=None):
+    """The settings tree of the renderer; opened with V in the render window, and by the icons
+    Contour and Display of the icon bar with only their groups open.
+
+    Args:
+        openGroups: None, or a list of the dotted paths of the groups open, such as ['contour']
 
     Returns:
         None
@@ -2450,7 +2469,7 @@ def ShowVisualizationSettingsDialog():
                      ' SystemContainer, probably not attached to the renderer yet')
         return
 
-    EditDictionaryWithTypeInfo(guiSC.visualizationSettings, exudyn, 'Visualization Settings')
+    EditDictionaryWithTypeInfo(guiSC.visualizationSettings, exudyn, 'Visualization Settings', openGroups=openGroups)
 
 
 def ShowRightMouseSelectionDialog():

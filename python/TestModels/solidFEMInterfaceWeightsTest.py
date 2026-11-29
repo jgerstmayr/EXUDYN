@@ -3,7 +3,7 @@
 #
 # Details:  The node weights of an interface, FEMinterface.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh
 #           every node carries weight, the corners A/19 and the mid nodes 16A/57 of each 6-node triangle, the same for
-#           the block mesh and the NGsolve import; Tet4 keeps A/3 per corner. A cantilever of Tet10 (Poisson's ratio 0,
+#           the block mesh and the NGsolve import (where NGsolve is installed); Tet4 keeps A/3 per corner. A cantilever of Tet10 (Poisson's ratio 0,
 #           so that pure bending is exact in the mesh) under a moment distributed by the RBE3 weights rotates its tip
 #           face as the beam does, which the weights of the corner triangles alone missed by 5 percent. The result is
 #           the rotation of the tip face over that of the beam plus the number of failed checks.
@@ -20,8 +20,11 @@ from exudyn.itemInterface import MaterialSolidBasic
 from exudyn.FEM import FEMinterface
 import numpy as np
 from scipy.sparse.linalg import spsolve
-import ngsolve as ngs
-import netgen.occ as occ
+try:
+    import ngsolve as ngs
+    import netgen.occ as occ
+except ImportError:
+    ngs = None #the NGsolve import is checked where NGsolve is installed
 
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -47,9 +50,12 @@ def NGsolveMesh():
     return ngs.Mesh(occ.OCCGeometry(occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 0.2, 0.1))).GenerateMesh(maxh=0.05))
 femBlock = FEMinterface()
 femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[10, 4, 2], meshOrder=2)
-femNG = FEMinterface()
-femNG.ImportMeshFromNGsolve(NGsolveMesh(), density=1000, youngsModulus=1e9, poissonsRatio=0.3, meshOrder=2)
-for (name, fem) in [('block mesh', femBlock), ('NGsolve', femNG)]:
+meshes = [('block mesh', femBlock)]
+if ngs is not None:
+    femNG = FEMinterface()
+    femNG.ImportMeshFromNGsolve(NGsolveMesh(), density=1000, youngsModulus=1e9, poissonsRatio=0.3, meshOrder=2)
+    meshes.append(('NGsolve', femNG))
+for (name, fem) in meshes:
     face = fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])
     weights = fem.GetNodeWeightsFromSurfaceAreas(face, normalizeWeights=False)
     centroid = weights @ fem.GetNodePositionsAsArray()[face]/np.sum(weights)

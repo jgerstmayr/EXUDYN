@@ -94,7 +94,7 @@ def TestExamplesReferenceSolution():
         'contactSphereSphereTest.py':0.4113733606870714, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.4416615668422053;2026-09-30: step size recommended also where a contact ends (#2109); before 0.5348463502652304;           #new 2025-02-03
         'contactSphereSphereTestEAPM.py': 0.20000219249662216,      #new 2025-02-03
         'ConvexContactTest.py':0.01176977970056434, #2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 0.011770267407335158; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.011770267407519278; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.011770267735619335; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.011770267410491468; new 2022-07-11 (CState Parallel); #before 2022-01-25?: 0.05737886603111926,
-        'coordinateSpringDamperExt.py':17.43264255999021, #2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 17.432698710805155; 2026-11-02: #3204: the Jacobian with factor0/factor1, the contacts on the connector interface with dv/dq (#3201); before 17.084935539349033; new 2023-01-23
+        'coordinateSpringDamperExt.py':16.84514113668389, #2026-11-29: the limit stops recommend the step to the switch (#1415), before 17.43264255999021; 2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 17.432698710805155; 2026-11-02: #3204: the Jacobian with factor0/factor1, the contacts on the connector interface with dv/dq (#3201); before 17.084935539349033; new 2023-01-23
         'coordinateVectorConstraint.py':-1.0825265797698307,
         'coordinateVectorConstraintGenericODE2.py':-1.0825265797698307,
         'createKinematicTreeTest.py':3.340830142730577,            #2026-10-04: the tree on the placements of its links (#2829), -1.2e-13; before 3.3408301427307276; new 2025-06-14
@@ -227,13 +227,15 @@ def TestExamplesReferenceSolution():
         'beamSectionDataTest.py':-1.4880832001536726, #new 2026-11-25: sectionData of the cables, the 2D beams and the thin plate, the refused combinations, a cable cantilever on a section (#3737)
         'beamSectionClassesTest.py':-0.16604062028033326, #new 2026-11-25: BeamSection, BeamSectionGeometry and PlateSection with keyword arguments, dict, pickle, copy, repr; a cantilever on the section (#3736)
         'beamSectionTubeTest.py':432, #new 2026-11-25: Tube and Circular sections of BeamSectionGeometry drawn, the triangles and radii of the graphics data (#3735)
+        'coordinateSpringDamperExtLimitStopStepTest.py':2.5393927868327086, #new 2026-11-29: the recommended step size of the limit stops, an elastic impact against a stiff stop with and without it (#1415)
+        'interfaceSharedNodesTest.py':2.993167131169858, #new 2026-11-29: RBE3 interfaces that share nodes, the constraints of the static modes, the reduced body against the full mesh; RBE2 refuses them (#3793)
         'interfaceJointFFRFTest.py':22.62705071431805, #2026-11-29: shorter (#3798), before 22.716333145459025; 2026-11-26: the von Mises stresses of both halves against the one body (#3748), before 10.6895396894277; 2026-11-26: the spring-damper as a layer (#3743), before 10.689601217578726; new 2026-11-26: ObjectJointInterface on the C profile against the one body, the stiff spring-damper, the solid half, a rigid end (#3742)
         'interfaceLayerTest.py':6.062777050633902, #new 2026-11-26: the layer of ObjectConnectorInterfaceSpringDamper against the resultant formulas, a bilinear user law, the nodes as points, InterfaceQuadrature (#3743, #3744)
         'interfaceSpringDamperFFRFTest.py':8.472291579244237, #2026-11-29: shorter (#3798) and the Newton round-off level (#3792), before 8.539792058532857; 2026-11-26: the spring-damper a stiff layer at the nodes of the cut instead of penalties on poses and amplitudes (#3743), before 8.541129890422601; 2026-11-25: the reduced half tied to the solid half (#3734), before 6.531742818785108; new 2026-11-25: two ObjectFFRFreducedOrder tied by ObjectConnectorInterfaceSpringDamper on MarkerSuperElementInterface, a C profile against the one reduced body and the nonlinear ObjectSolidFEM, static and dynamic, its own tolerance 1e-8 (#3733)
         'interfaceElementsTorsionTest.py':5.337311409733212, #2026-11-29: shorter (#3798), before 5.432865943164909; new 2026-11-25: FlexibleIE and PolynomialIE on a C profile cut in two reduced bodies under torsion, its own tolerance 1e-9 (#3732)
-        'FEMmaterialArgumentsTest.py':3.120233931239209, #2026-11-29: shorter (#3798), before 2.119092619221438; new 2026-11-25: the material items in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve against the old arguments (#3731)
+        'FEMmaterialArgumentsTest.py':2.9763477278706207, #2026-11-29: the eigenfrequencies of a block mesh, those of NGsolve checked against them within 20 percent (#3784), before 3.120233931239209; 2026-11-29: shorter (#3798), before 2.119092619221438; new 2026-11-25: the material items in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve against the old arguments (#3731)
         'solidFEMInterfaceWeightsTest.py':1.00208162836355, #new 2026-11-25: the weights of Tet10 interfaces from the 6-node triangles, block mesh and NGsolve, a cantilever under an RBE3 moment (#3730)
-        'solidFEMMassStiffnessTest.py':0.7017871358408011, #2026-11-29: shorter (#3798), before 0.6395952648805404; new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
+        'solidFEMMassStiffnessTest.py':1.9044362627442486, #2026-11-29: the eigenfrequencies of block meshes, NGsolve only where installed (#3784), before 0.7017871358408011; 2026-11-29: shorter (#3798), before 0.6395952648805404; new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
@@ -452,7 +454,7 @@ def TestExamplesReferenceSolution():
         'kinematicTreeLinkForcesTest.py':2.188611459222069, #new 2026-11-14: linkForces and linkTorques of ObjectKinematicTree against loads on MarkerKinematicTreeRigid, the arguments of mbs.CreateKinematicTree (#3509, #3510)
         'vectorListsTest.py':3735.0, #new 2026-11-14: Vector2D/3D/6DList and Matrix3D/6DList iterate, raise IndexError and copy a list of their own type (#3512)
         'userKinematicTreeFloatingBaseTest.py':1.40790132,#2026-11-29: shorter (#3798), before 4.01166858; 
-        'robotUserKinematicTreeTest.py':9.69545127, #new 2026-11-15: Robot.CreateKinematicTree with a UserItemCreator against ObjectKinematicTree: TX2-90L with control, friction, end stop and sensors, ANYmal on a floating base, SymbolicSystem (#3519)
+        'robotUserKinematicTreeTest.py':9.69545549, #2026-11-29: the end stop recommends the step to the switch (#1415), before 9.69545127; new 2026-11-15: Robot.CreateKinematicTree with a UserItemCreator against ObjectKinematicTree: TX2-90L with control, friction, end stop and sensors, ANYmal on a floating base, SymbolicSystem (#3519)
         'userKinematicTreeParametersTest.py':2.61057246, #new 2026-11-15: UserItemCreator.SetKinematicTreeParameter in a preStepUserFunction against mbs.SetObjectParameter of ObjectKinematicTree (#3518)
         'userKinematicTreeJointsTest.py':1.233388, #2026-11-29: shorter (#3798), before 4.09659912; new 2026-11-15: the revolute, prismatic and spherical joints of UserItemCreator on the markers of the user kinematic tree against the built-in items, SymbolicSystem (#3517)
         'userKinematicTreeSymbolicSystemTest.py':2.11965789, #new 2026-11-15: the user kinematic tree with its markers, connectors, a distance constraint and loads in SymbolicSystem (#3515)
@@ -550,8 +552,6 @@ def OptionalPackageTests():
         'ACFtest.py': 'ngsolve',
         'NGsolveCMStest.py': 'ngsolve',
         'NGsolveTetrahedraImportTest.py': 'ngsolve',
-        'solidFEMMassStiffnessTest.py': 'ngsolve',
-        'solidFEMInterfaceWeightsTest.py': 'ngsolve',
         'FEMmaterialArgumentsTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }
@@ -630,6 +630,7 @@ def TestExamplesToleranceFactors():
         'modelLibraryTest.py': 100,
         'ANCFThinPlateSchwabPlateTest.py': 100,
         'markerSuperElementRigidBeamTest.py': 100,
+        'interfaceSharedNodesTest.py': 100,
         'solidFEMInterfaceWeightsTest.py': 100,
         }
 

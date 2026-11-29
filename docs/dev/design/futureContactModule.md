@@ -161,7 +161,9 @@ Materials as items (`docs/dev/internals/materials.md`) may give the elastic cons
 ## 9. The issues of GeneralContact taken over
 
 The issues of GeneralContact are closed as not done in GeneralContact, and their ideas are kept here; #1008 is
-closed as well. #608, #737 and #1415 concern the contact objects and the spring-dampers and stay open.
+closed as well. #608 and #737 concern the contact objects and stay open; #1415 is resolved: the limit stops of
+CoordinateSpringDamperExt recommend the step to the switch, as the contact objects do, under the one setting
+`useRecommendedStepSize`.
 
 | issue | idea | where here |
 |---|---|---|
@@ -185,7 +187,7 @@ closed as well. #608, #737 and #1415 concern the contact objects and the spring-
 | #608 | recommended step size of ObjectContactCoordinate | 7 |
 | #737 | switching close to the end of a step without step reduction | 7 |
 | #1008 | resolution of switching, correction of the integral of discontinuous forces | 7 |
-| #1415 | a flag for the step size recommendation of a spring-damper: off, automatic, a value | 7 (the same setting for contacts) |
+| #1415 | a flag for the step size recommendation of a spring-damper: off, automatic, a value | resolved without a flag: the step to the switch, under `useRecommendedStepSize` |
 
 ## 10. Interface, output, serialization
 

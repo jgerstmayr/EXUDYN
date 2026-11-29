@@ -20,7 +20,7 @@ import exudyn.cMath as cMath
 from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, GetRigidBodyNode, Skew, StrNodeType2NodeType
 import numpy as np
 from enum import Enum
-from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
+from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import KirchhoffMaterial, _KirchhoffMaterialOf
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
@@ -1052,7 +1052,7 @@ class _CMSMixin:
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
-            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; NOTE THAT boundary nodes may not overlap between the different node lists (no duplicated node indices!)
+            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 mode uses singular value decomposition, which requires full matrices for boundary nodes; this becomes slow in particular if the number of a single boundary node set gets larger than 500 nodes
@@ -1104,6 +1104,12 @@ class _CMSMixin:
         for bnl in boundaryNodesList:
             if not IsListOrArray(bnl,checkIfNoneEmpty=True):
                 raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesList must contain non-empty node lists')
+        #a node of two rigid interfaces would follow two rigid motions; the averages of RBE3 can share it
+        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'ComputeHurtyCraigBamptonModes')
+        if sharedNodes and computationMode not in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
+            raise ValueError('ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + '; with computationMode '
+                             + getattr(computationMode, 'name', str(computationMode)) + ' a shared node would have to follow the rigid motions of both; '
+                             'use RBE3 or FlexibleIE, or interfaces without common nodes')
                 
     
             
@@ -1132,8 +1138,8 @@ class _CMSMixin:
         #implementation with RBE2 boundary mode
         if len(boundaryNodesList) != 0:
             
-            nb = 0
             DOFb = []
+            boundaryNodeIndex = {} #the index of each boundary node in DOFb, once also if interfaces share it
             if 'Position' not in self.nodes or len(self.nodes) != 1:
                 raise ValueError('ComputeHurtyCraigBamptonModes: nodes in FEMinterface must be of position type!')
             nodesPos = self.nodes['Position']
@@ -1142,10 +1148,11 @@ class _CMSMixin:
             #determine sizes and some parameters:
             for boundaryIndex, boundaryNodes in enumerate(boundaryNodesList):
             #sizes of internal and boundary nodes:
-                nb += len(boundaryNodes)*3
                 #compute indices for internal and boundary DOF/coordinates:
                 for node in boundaryNodes:
-                    DOFb += [node*3,node*3+1,node*3+2]
+                    if int(node) not in boundaryNodeIndex:
+                        boundaryNodeIndex[int(node)] = len(boundaryNodeIndex)
+                        DOFb += [node*3,node*3+1,node*3+2]
     
                 #compute midpoints of boundary nodes:
                 p = np.zeros(3)
@@ -1160,6 +1167,7 @@ class _CMSMixin:
                 exu.Print('calculated boundary midpoints=', boundaryNodesMidPoints)
     
             #compute boundary and internal DOF numbers:
+            nb = len(DOFb)
             DOFb = np.array(DOFb)
             DOFi = np.arange(n)
             DOFi = np.delete(DOFi, DOFb) #sorting not needed for DOFb
@@ -1300,10 +1308,14 @@ class _CMSMixin:
 
                 Knew = sparse.bmat([[Kbb,Kbi],[Kib, Kii]])
                 Cmat = np.zeros((rowsC, n)) #the constraint Jacobian, the boundary DOF first
-                column = 0
                 for (k, Clocal) in enumerate(ClocalList):
-                    Cmat[rowsStart[k]:rowsStart[k+1], column:column + Clocal.shape[1]] = Clocal
-                    column += Clocal.shape[1]
+                    columns = np.array([3*boundaryNodeIndex[int(node)] + i for node in boundaryNodesList[k] for i in range(3)])
+                    Cmat[rowsStart[k]:rowsStart[k+1], columns] = Clocal
+                if sharedNodes: #shared nodes may make the constraints of the interfaces dependent
+                    s = svd(Cmat[:, :nb], compute_uv=False)
+                    if np.amin(s) < 1e-8*np.amax(s):
+                        raise ValueError('ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + ', and their '
+                                         'constraints are not independent of each other; use interfaces that share fewer nodes')
 
                 #stiffness matrix + constraints:
                 KC = sparse.bmat([[Knew,Cmat.T],[Cmat, None]])
@@ -1335,14 +1347,18 @@ class _CMSMixin:
                 #the eigenmodes in the null space of the constraints of each interface
                 if nEigenModes != 0:
                     nbReduced = nb-rowsC
-                    VlocalList = []
-                    for (rows, Clocal) in zip(rowsList, ClocalList):
-                        [U, s, V] = svd(Clocal)
-                        VlocalList.append(V[rows:,:])
-                        if np.amin(s) / np.amax(s) < 1e-8:
-                            exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
-                                                                       ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
-                    V1 = block_diag(*VlocalList)
+                    if sharedNodes: #the null space of the constraints of all interfaces together
+                        [U, s, V] = svd(Cmat[:, :nb])
+                        V1 = V[rowsC:,:]
+                    else:
+                        VlocalList = []
+                        for (rows, Clocal) in zip(rowsList, ClocalList):
+                            [U, s, V] = svd(Clocal)
+                            VlocalList.append(V[rows:,:])
+                            if np.amin(s) / np.amax(s) < 1e-8:
+                                exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
+                                                                           ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
+                        V1 = block_diag(*VlocalList)
 
                     #compute reduced size matrices (the rows of the constraints less per boundary/interface)
                     KbbV = V1 @ Kbb @ V1.T

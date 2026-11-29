@@ -1,0 +1,15 @@
+{
+  "number": 1415,
+  "title": "CoordinateSpringDamperExt",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "add flag for stepSizeRecommendation, where 0 is no recommendation, -1 is automatic and >0 is a directly recommended step size",
+  "dateRaised": "2023-01-22",
+  "deadline": "2023-07-21",
+  "dateResolved": "2026-11-29 14:33",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The limit stops of ObjectConnectorCoordinateSpringDamperExt recommend the step to the switch when a stop is reached or left in a step, as the contact objects do, under timeIntegration.discontinuous.useRecommendedStepSize; a stiff stop that a constant step jumped over gets its penetration and its rebound. No flag of its own.",
+  "resolvedInVersion": "1.14.26"
+}

@@ -275,7 +275,7 @@ void PyProcessPythonProcessQueue()
 			case ProcessID::_None:
 				break;
 			case ProcessID::ShowVisualizationSettingsDialog:
-				PyProcessShowVisualizationSettingsDialog();  break;
+				PyProcessShowVisualizationSettingsDialog(processInfo);  break;
 			case ProcessID::ShowHelpDialog:
 				PyProcessShowHelpDialog(); break;
 			case ProcessID::ShowPythonCommandDialog:
@@ -457,15 +457,22 @@ void PyProcessRendererKeyQueue()
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-void PyProcessShowVisualizationSettingsDialog()
+void PyProcessShowVisualizationSettingsDialog(Index groups)
 {
 #ifdef USE_GLFW_GRAPHICS
-    //open window to execute a python command ... 
+    STDstring openGroups = "None";
+    if (groups == 0) { openGroups = "['contour']"; }
+    else if (groups > 0)
+    {
+        STDstring view = "'view" + EXUstd::ToString(groups - 1);
+        openGroups = "[" + view + ".camera', " + view + ".scene', " + view + ".window']";
+    }
+    //open window to execute a python command ...
     std::string str = R"PY(
 try:
     import exudyn.misc.GUI   #this may fail if tkinter is missing
     try:
-        exudyn.misc.GUI.ShowVisualizationSettingsDialog()
+        exudyn.misc.GUI.ShowVisualizationSettingsDialog(openGroups=)PY" + openGroups + R"PY()
     except Exception as exceptionVariable:
         print("edit dialog for visualizationSettings failed")
         print(exceptionVariable) #not necessary, but can help to identify reason

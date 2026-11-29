@@ -506,23 +506,7 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 			}
 		}
 		//visualization settings dialog
-		if (key == GLFW_KEY_V && action == GLFW_PRESS && mods == 0)
-		{
-			if (PyGetRendererPythonCommandLock())
-			{
-				ShowMessage("edit VisualizationSettings not possible; other dialog already running", 5);
-			}
-			else
-			{
-				ShowMessage("edit VisualizationSettings (see other window)", 2);
-				UpdateGraphicsDataNow();
-				Render(window);
-				//queue process and execute as soon as possible in Python (main) thread
-				PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
-				PyQueuePythonProcess(ProcessID::ShowVisualizationSettingsDialog);
-				UpdateGraphicsDataNow();
-			}
-		}
+		if (key == GLFW_KEY_V && action == GLFW_PRESS && mods == 0) { OpenVisualizationSettingsDialog(window, -1); }
 
 		//add further view, if available:
 		if (key == GLFW_KEY_V && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
