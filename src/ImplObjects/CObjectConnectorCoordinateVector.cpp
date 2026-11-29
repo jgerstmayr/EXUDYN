@@ -220,6 +220,31 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 			}
 			//pout << "jac=" << *usedJac << "\n";
 		}
+		else if (!parameters.jacobianUserFunction) //central differences of the constraintUserFunction, by the coordinates or the velocities
+		{
+			ResizableVector q[2] = { markerData.GetMarkerData(0).vectorValue, markerData.GetMarkerData(1).vectorValue };
+			ResizableVector q_t[2] = { markerData.GetMarkerData(0).vectorValue_t, markerData.GetMarkerData(1).vectorValue_t };
+			const bool velocityLevel = parameters.velocityLevel;
+			Vector cPlus, cMinus;
+			Index column = 0;
+			for (Index k = 0; k < 2; k++)
+			{
+				ResizableVector& values = velocityLevel ? q_t[k] : q[k];
+				for (Index j = 0; j < values.NumberOfItems(); j++, column++)
+				{
+					const Real value = values[j];
+					const Real h = 1e-7 * EXUstd::Maximum(1., fabs(value));
+					values[j] = value + h;
+					EvaluateUserFunctionConstraint(cPlus, cSystemData->GetMainSystemBacklink(), markerData.GetTime(), q[0], q[1], q_t[0], q_t[1], velocityLevel);
+					values[j] = value - h;
+					EvaluateUserFunctionConstraint(cMinus, cSystemData->GetMainSystemBacklink(), markerData.GetTime(), q[0], q[1], q_t[0], q_t[1], velocityLevel);
+					values[j] = value;
+					CHECKandTHROW(cPlus.NumberOfItems() == nAE && cMinus.NumberOfItems() == nAE, "CObjectConnectorCoordinateVector::ComputeJacobianAE: "
+						"the constraintUserFunction returned " + EXUstd::ToString(cPlus.NumberOfItems()) + " equations, but nAE=" + EXUstd::ToString(nAE), ExudynValueError);
+					for (Index i = 0; i < nAE; i++) { (*usedJac)(i, column) = (cPlus[i] - cMinus[i]) / (2. * h); }
+				}
+			}
+		}
 		else
 		{
 			EXUmath::MatrixContainer MC;
@@ -227,8 +252,18 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 				markerData.GetMarkerData(0).vectorValue, markerData.GetMarkerData(1).vectorValue,
 				markerData.GetMarkerData(0).vectorValue_t, markerData.GetMarkerData(1).vectorValue_t, parameters.velocityLevel);
 
-			CHECKandTHROW(MC.UseDenseMatrix(), "ObjectConnectorCoordinateVector::ComputeJacobianAE: jacobian currently only accepts dense matrices", ExudynValueError);
-			usedJac->CopyFrom(MC.GetInternalDenseMatrix());
+			if (MC.UseDenseMatrix()) { usedJac->CopyFrom(MC.GetInternalDenseMatrix()); }
+			else //sparse triplets into the dense Jacobian of the connector
+			{
+				usedJac->SetNumberOfRowsAndColumns(nAE, sizeOfCoordinates);
+				usedJac->SetAll(0.);
+				for (const EXUmath::Triplet& item : MC.GetInternalSparseTripletMatrix().GetTriplets())
+				{
+					CHECKandTHROW(item.row() >= 0 && item.row() < nAE && item.col() >= 0 && item.col() < sizeOfCoordinates,
+						"CObjectConnectorCoordinateVector::ComputeJacobianAE: a triplet of the jacobianUserFunction is outside of its matrix", ExudynValueError);
+					(*usedJac)(item.row(), item.col()) += item.value();
+				}
+			}
 
 			CHECKandTHROW(usedJac->NumberOfRows() == nAE, 
 				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of rows returned=" + 

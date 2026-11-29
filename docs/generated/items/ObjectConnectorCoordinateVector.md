@@ -28,7 +28,7 @@ The parameters of the item; in a dictionary, its type is 'ConnectorCoordinateVec
 | **offset** | NumpyVector |  | [] | (symbol: $\vv_\mathrm{off} \in \Rcal^{n_{ae}}$) offset added to constraint equation; only active, if no userFunction is defined |
 | **velocityLevel** | Bool |  | False | If true: connector constrains velocities (only works for {ref}`ODE2 <ODE2>` coordinates!); offset is used between velocities |
 | **constraintUserFunction** | ObjectConnectorCoordinateVectorConstraintUserFunction |  | 0 | (symbol: $\cv_{user} \in \Rcal^{n_{ae}}$) A Python user function which computes the constraint equations; to define the number of algebraic equations, set scalingMarker0 as a numpy.zeros((nAE,1)) array with nAE being the number algebraic equations; see description below |
-| **jacobianUserFunction** | ObjectConnectorCoordinateVectorJacobianUserFunction |  | 0 | (symbol: $\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$) A Python user function which computes the Jacobian of the constraint equations of constraintUserFunction by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below |
+| **jacobianUserFunction** | ObjectConnectorCoordinateVectorJacobianUserFunction |  | 0 | (symbol: $\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$) An optional Python user function which computes the Jacobian of the constraint equations of constraintUserFunction (without it: central differences) by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectConnectorCoordinateVector |  |  | parameters for visualization of item |
 
@@ -127,7 +127,9 @@ $$
 \cv(\tlambda) = \tlambda = 0
 $$
 
-If a `constraintUserFunction` is defined, it also requires an according `jacobianUserFunction` (and vice versa).
+The `jacobianUserFunction` is optional: without it, the Jacobian of the `constraintUserFunction` is computed by
+central differences, by the coordinates or, with `velocityLevel = True`, by the velocities, with two calls of the
+user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`.
 
 **Userfunction**: `constraintUserFunction(mbs, t, itemNumber, q, q_t, velocityLevel)`
 A user function, which computes algebraic equations for the connector based on the marker coordinates stored in `q` and `q_t`.
@@ -166,7 +168,7 @@ The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` 
 | `q` | Vector $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})}$ | connector coordinates, subsequently for marker $m0$ and marker $m1$, in current configuration |
 | `q_t` | Vector $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})}$ | connector velocity coordinates in current configuration |
 | `velocityLevel` | Bool | velocityLevel as currently stored in connector |
-| **return value** | MatrixContainer $\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$ | returns the Jacobian of the constraint equations as a dense matrix: a numpy array, a list of lists or a dense exu.MatrixContainer |
+| **return value** | MatrixContainer $\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$ | returns the Jacobian of the constraint equations: a numpy array, a list of lists, or an exu.MatrixContainer, dense or with sparse triplets for a large and sparse Jacobian (added into the dense Jacobian of the connector) |
 
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
@@ -195,4 +197,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nB, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), [`coordinateConstraintForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py) (TM), [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), [`coordinateConstraintForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py) (TM), [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`coordinateVectorNumericalJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorNumericalJacobianTest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)

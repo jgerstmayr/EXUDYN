@@ -12296,7 +12296,7 @@ def ObjectConnectorCoordinateVector_jacobianUserFunction(mbs: MainSystem, t: Rea
         q_t: $\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})}$ connector velocity coordinates in current configuration
         velocityLevel: velocityLevel as currently stored in connector
     Returns:
-        $\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$ returns the Jacobian of the constraint equations as a dense matrix: a numpy array, a list of lists or a dense exu.MatrixContainer
+        $\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$ returns the Jacobian of the constraint equations: a numpy array, a list of lists, or an exu.MatrixContainer, dense or with sparse triplets for a large and sparse Jacobian (added into the dense Jacobian of the connector)
     """
 
 definitions.append(ItemDefinition(
@@ -12404,7 +12404,9 @@ definitions.append(ItemDefinition(
                         \cv(\tlambda) = \tlambda = 0
                         $$
 
-    If a `constraintUserFunction` is defined, it also requires an according `jacobianUserFunction` (and vice versa).
+    The `jacobianUserFunction` is optional: without it, the Jacobian of the `constraintUserFunction` is computed by
+    central differences, by the coordinates or, with `velocityLevel = True`, by the velocities, with two calls of the
+    user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`.
     <!--
     without $\Km$ and $\Dm$ (these matrices are added internally),
     \be \label{eq_ObjectGenericODE2_Jac}
@@ -12469,7 +12471,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='jacobianUserFunction',
             defaultValue=0,
-            description=r"""$\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$A Python user function which computes the Jacobian of the constraint equations of constraintUserFunction by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below""",
+            description=r"""$\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}$An optional Python user function which computes the Jacobian of the constraint equations of constraintUserFunction (without it: central differences) by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below""",
             userFunction=ObjectConnectorCoordinateVector_jacobianUserFunction),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',

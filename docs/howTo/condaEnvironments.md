@@ -18,7 +18,7 @@ install requirements.
 | package | needed for |
 |---|---|
 | numpy | required, always |
-| scipy | FEM, eigenvalue computations, sparse solvers — **pin to 1.15.2**, see note below |
+| scipy | FEM, eigenvalue computations, sparse solvers |
 | matplotlib | plotting in examples and `exudyn.plot` |
 | ngsolve, h5py | FEM mesh import and `FEMinterface` |
 | numpy-stl | the optional second STL reader, `graphics.FromSTLfile(..., useNumpySTL=True)` |
@@ -54,7 +54,7 @@ pip install --pre --find-links=dist "exudyn[tests]"   #the local wheel plus what
 | `test` | `pytest`, `pytest-xdist`, `quickjs` | `pytest -n 8`; the suite itself runs without them |
 | `ide` | `spyder-kernels`, `ipykernel`, `ipywidgets` | Spyder and Jupyter |
 | `release` | `twine>=6.1`, `pkginfo>=1.12`, which read the metadata of the wheels | the upload to PyPI, [RELEASE.md](../dev/RELEASE.md) |
-| `dev` | all of the above except `release`, plus `scipy==1.15.2` (any scipy on macOS and Python 3.14+), `jinja2`, `griffe` | the development environment |
+| `dev` | all of the above except `release`, plus `scipy`, `jinja2`, `griffe` | the development environment |
 
 Groups are never published with the wheel, unlike the extras (`exudyn[tests]` etc.) below, which
 users see. A single group can be installed alone, e.g. `pip install --group docs`.
@@ -63,11 +63,6 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 > `python -m build` install it themselves under build isolation. A direct
 > `python setup.py bdist_wheel` does **not** use build isolation, so there it has to be present in
 > the environment.
-
-> **Why scipy 1.15.2?** scipy 1.18.0 slows the Exudyn test suite from ~22 s to over 10 minutes,
-> apparently in the eigensolver path. The pin is in
-> the `dev` group; `exudyn[tests]` itself does not pin scipy. It does not apply on macOS and on Python 3.14 and later,
-> where scipy 1.15.2 has no wheel and `pip install --group dev` would fail (#2886); there the suite may be slower.
 
 > **Linux: jagged fonts in the dialogs?** The `tk` package of the Anaconda channel is built without Xft, so tkinter
 > draws its fonts without anti-aliasing and in few sizes; the dialogs of Exudyn say so once when they open. The

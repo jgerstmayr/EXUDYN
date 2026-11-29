@@ -2,7 +2,8 @@
 # This is an EXUDYN test file
 #
 # Details:  ObjectConnectorCoordinateVector: the Jacobian of its linear and quadratic terms and of
-#           its user functions against finite differences of its equations, on position level and
+#           its user functions - the Jacobian dense, as sparse triplets, or left out (central
+#           differences of the constraint) - against finite differences of its equations, on position level and
 #           with velocityLevel = True (by the velocities); the equations of the index 2 solvers
 #           against the time derivative of the position level equations along the motion.
 #
@@ -35,6 +36,14 @@ def UFjacobian(mbs, t, itemNumber, q, q_t, velocityLevel):
     v = q_t if velocityLevel else q
     return np.hstack((-X0 - 2*Y0*v[:3], X1 + 2*Y1*v[3:]))
 
+def UFjacobianSparse(mbs, t, itemNumber, q, q_t, velocityLevel):
+    J = UFjacobian(mbs, t, itemNumber, q, q_t, velocityLevel)
+    rows, columns = np.nonzero(J)
+    mc = exu.MatrixContainer()
+    mc.SetWithSparseMatrix(np.array([rows, columns, J[rows, columns]]).T, numberOfRows=J.shape[0], numberOfColumns=J.shape[1],
+                           useDenseMatrix=False)
+    return mc
+
 def Build(velocityLevel, userFunctions):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -46,7 +55,9 @@ def Build(velocityLevel, userFunctions):
     arguments = dict(markerNumbers=markers, scalingMarker0=X0, scalingMarker1=X1, quadraticTermMarker0=Y0,
                      quadraticTermMarker1=Y1, offset=offset, velocityLevel=velocityLevel)
     if userFunctions:
-        arguments.update(constraintUserFunction=UFconstraint, jacobianUserFunction=UFjacobian)
+        arguments['constraintUserFunction'] = UFconstraint
+    if userFunctions in ['dense', 'sparse']:
+        arguments['jacobianUserFunction'] = UFjacobian if userFunctions == 'dense' else UFjacobianSparse
     mbs.AddObject(ObjectConnectorCoordinateVector(**arguments))
     mbs.Assemble()
     solver = exu.MainSolverImplicitSecondOrder()
@@ -70,7 +81,7 @@ def State(mbs):
     return np.array(mbs.systemData.GetODE2Coordinates()), np.array(mbs.systemData.GetODE2Coordinates_t())
 
 
-@pytest.mark.parametrize('userFunctions', [False, True])
+@pytest.mark.parametrize('userFunctions', [False, 'dense', 'sparse', 'numerical'])
 @pytest.mark.parametrize('velocityLevel', [False, True])
 def test_theJacobianIsTheNumericalOne(velocityLevel, userFunctions):
     """by the coordinates on position level, by the velocities with velocityLevel = True"""
@@ -85,6 +96,10 @@ def test_theJacobianIsTheNumericalOne(velocityLevel, userFunctions):
         numerical = np.array([(Equations(mbs, solver, q + h*E[j], q_t) - Equations(mbs, solver, q - h*E[j], q_t))/(2*h) for j in range(6)]).T
     assert np.abs(numerical).max() > 0.5
     assert np.abs(jacobian - numerical).max() < 1e-8
+    if userFunctions:
+        qMarkers = q + np.array(mbs.systemData.GetODE2Coordinates(configuration=exu.ConfigurationType.Reference)) #with the reference
+        exact = UFjacobian(mbs, 0, 0, qMarkers, q_t, velocityLevel)
+        assert np.abs(jacobian - exact).max() < (1e-7 if userFunctions == 'numerical' else 1e-14)
 
 
 def test_theIndex2EquationsAreTheTimeDerivative():

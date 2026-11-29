@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-29  15:15:52 (last modified)
+* @date         2026-11-29  16:40:41 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,7 +39,7 @@ public: // AUTO:
     Vector offset;                                //!< AUTO: offset added to constraint equation; only active, if no userFunction is defined
     bool velocityLevel;                           //!< AUTO: If true: connector constrains velocities (only works for ABRV:ODE2 coordinates!); offset is used between velocities
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,bool)> > constraintUserFunction;//!< AUTO: A Python user function which computes the constraint equations; to define the number of algebraic equations, set scalingMarker0 as a numpy.zeros((nAE,1)) array with nAE being the number algebraic equations; see description below
-    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,bool)> > jacobianUserFunction;//!< AUTO: A Python user function which computes the Jacobian of the constraint equations of constraintUserFunction by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below
+    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,bool)> > jacobianUserFunction;//!< AUTO: An optional Python user function which computes the Jacobian of the constraint equations of constraintUserFunction (without it: central differences) by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     //! AUTO: default constructor with parameter initialization
     CObjectConnectorCoordinateVectorParameters()

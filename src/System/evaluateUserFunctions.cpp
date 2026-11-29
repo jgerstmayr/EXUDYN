@@ -329,9 +329,11 @@ void CObjectConnectorCoordinateVector::EvaluateUserFunctionJacobian(EXUmath::Mat
 {
 	UserFunctionExceptionHandling([&] //lambda function to add consistent try{..} catch(...) block
 	{
-		EvaluateUserFunctionIntoMatrixContainer(parameters.jacobianUserFunction, jacobian, ArrayIndex(), (const MainSystem&)mainSystem, t, GetObjectNumber(),
+		//sparse triplets keep their rows and columns: the identity as the local-to-global map
+		ArrayIndex identity;
+		for (Index i = 0; i < EXUstd::Maximum(GetAlgebraicEquationsSize(), qMarker0.NumberOfItems() + qMarker1.NumberOfItems()); i++) { identity.Append(i); }
+		EvaluateUserFunctionIntoMatrixContainer(parameters.jacobianUserFunction, jacobian, identity, (const MainSystem&)mainSystem, t, GetObjectNumber(),
 			(StdVector)(qMarker0.Append(qMarker1)), (StdVector)(qMarker0_t.Append(qMarker1_t)), velocityLevel);
-		CHECKandTHROW(jacobian.UseDenseMatrix(), "ObjectConnectorCoordinateVector::EvaluateUserFunctionJacobian: jacobian currently only accepts dense matrices", ExudynValueError);
 
 	}, "ObjectConnectorCoordinateVector::jacobianUserFunction");
 }

@@ -1,0 +1,15 @@
+{
+  "number": 3803,
+  "title": "ObjectConnectorCoordinateVector: the jacobianUserFunction optional (central differences of the constraintUserFunction), and sparse triplets accepted from it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "A constraintUserFunction of ObjectConnectorCoordinateVector needed a jacobianUserFunction, which is the larger part of the work of a user; without it, the Jacobian is computed by central differences of the constraint user function, by the coordinates or, with velocityLevel=True, by the velocities. The jacobianUserFunction may return an exu.MatrixContainer with sparse triplets, which were refused although the description recommended them; they are added into the dense Jacobian of the connector. Proposed by Claude with RG4.51, accepted by the maintainer 2026-11-29.",
+  "dateRaised": "2026-11-29",
+  "deadline": "2027-05-28",
+  "dateResolved": "2026-11-29 16:52",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The jacobianUserFunction of ObjectConnectorCoordinateVector is optional: without it, the Jacobian of the constraintUserFunction is computed by central differences, by the coordinates or, with velocityLevel=True, by the velocities; a jacobianUserFunction may return an exu.MatrixContainer with sparse triplets.",
+  "resolvedInVersion": "1.14.31"
+}

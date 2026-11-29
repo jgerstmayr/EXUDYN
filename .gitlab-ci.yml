@@ -183,7 +183,7 @@ sanitizers_linux:
     # pybind11 the first run of this job died with "exudyn needs the pybind11 headers"
     - pip install --no-cache-dir --upgrade pip "setuptools>=77" wheel "pybind11<3.0"
     # scipy and matplotlib are optional for exudyn but decide whether ~10 test models run at all
-    - pip install --no-cache-dir numpy matplotlib "scipy==1.15.2"
+    - pip install --no-cache-dir numpy matplotlib scipy
   script:
     - bash tools/ci/buildSanitizers.sh python3
   artifacts:

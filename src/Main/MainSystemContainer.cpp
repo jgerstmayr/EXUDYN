@@ -1217,6 +1217,8 @@ bool MainRenderer::RestoreSavedState(Index viewID)
 	if (!systemVariables.contains(key.c_str())) { return false; }
 
 	SetState(py::cast<py::dict>(systemVariables[key.c_str()]), false, viewID);
+	//the zoom all that Start() requests with general.autoFitScene would replace the restored view (#3774)
+	mainSystemContainer->GetVisualizationSystemContainer().SetZoomAllRequest(viewID, false);
 	return true;
 }
 

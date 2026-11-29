@@ -91,14 +91,10 @@ echo "=== repaired wheel: $repairedWheel"
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #test the wheel that would actually ship, not the source tree
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#scipy is PINNED: newer releases have a much slower sparse eigenvalue solver. Measured on the
-#GitLab runner 2026-09-10 with an unpinned scipy, abaqusImportTest.py alone took 60.0 s of the
-#106 s test suite - 56% of the whole run for one otherwise unremarkable test. Raise this pin
-#deliberately, and re-measure when doing so.
-#The pin applies only where a cp<3.14 wheel exists. On 3.14 there is no scipy 1.15.2 wheel, so
-#pip fell back to building it from source and the job died on a missing OpenBLAS - BEFORE exudyn
-#was ever compiled. Unpinned there; re-pin once a 3.14 wheel of a fast-enough scipy is published.
-"$pyBin/pip" install --no-cache-dir numpy matplotlib     "scipy==1.15.2; python_version < '3.14'"     "scipy; python_version >= '3.14'"
+#the current scipy: 1.18.1 runs the test suite as fast as 1.15.2 (#3802); if abaqusImportTest.py
+#takes tens of seconds here again, as on the GitLab runner on 2026-09-10, look at the scipy version
+#and the BLAS threads in the log header first
+"$pyBin/pip" install --no-cache-dir numpy matplotlib scipy
 "$pyBin/pip" install --no-cache-dir --force-reinstall --no-deps "$repairedWheel"
 
 cd "$mainDir/python/testing"

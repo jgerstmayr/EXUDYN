@@ -309,11 +309,20 @@ void PyStopOpenGLRenderer(bool deprecationWarning = false)
 #ifdef USE_GLFW_GRAPHICS
 	try
 	{
-		glfwRenderer.StopRenderer();
-		py::module exudynModule = py::module::import("exudyn");
+		//the views to save, taken BEFORE the stop, which closes the windows; also the view of a window that the user
+		//closed already, whose state stays valid, so that the solution viewer reopens with it (#3774)
+		std::vector<bool> saveView;
 		for (Index viewID = 0; viewID < glfwRenderer.GetRenderViews()->NumberOfViews(); viewID++)
 		{
-			if (glfwRenderer.GetRenderViews()->IsWindowOpen(viewID))
+			const RenderState* state = glfwRenderer.GetRenderViews()->State(viewID, false);
+			saveView.push_back(state != nullptr && (glfwRenderer.GetRenderViews()->IsWindowOpen(viewID) ||
+				(state->validInitialization && state->viewEnabled)));
+		}
+		glfwRenderer.StopRenderer();
+		py::module exudynModule = py::module::import("exudyn");
+		for (Index viewID = 0; viewID < (Index)saveView.size(); viewID++)
+		{
+			if (saveView[viewID])
 			{
 				py::dict d = MainSystemContainer::RenderState2PyDict(*glfwRenderer.GetRenderViews()->State(viewID));
 				if (viewID == 0) { exudynModule.attr("sys")["renderState"] = d; }

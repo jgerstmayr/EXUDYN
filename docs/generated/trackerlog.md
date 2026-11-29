@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.29.dev1
+- Exudyn version = 1.14.31.dev1
 - last change = 2026-11-29
-- Number of issues = 3803
-- Number of resolved issues = 3782 (29 in current version)
+- Number of issues = 3804
+- Number of resolved issues = 3784 (31 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` A newer scipy for the tests: whether scipy 1.18 or later still slows the test suite in the eigensolver, its cause, or another way, so that the pins scipy==1.15.2 and numpy\<2.5 can go (#3802)
-  - description: The dev group and the local environments venvP311-venvP313 pin scipy 1.15.2, because scipy 1.18.0 slowed the test suite from about 22 s to over 10 minutes, apparently in the eigensolver path; scipy 1.15.2 requires numpy below 2.5, so these environments cannot have the current numpy, and Python 3.14 and later already run with a newer scipy. To check with the current scipy: the time of the test suite and of the slow models, the eigensolver calls that take the time (eigsh with sigma=0, the dense eigh, the sparse factorization), and whether other arguments (a solver, mode, tolerance or a factorization passed as OPinv) or a changed call in exudyn give the old speed; then the pins removed, or kept with the reason measured.
-  - date raised: 2026-11-29
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Test models whose results depend on numpy, ngsolve or the fused multiply-add of the fast module get tolerances that accept these differences; the local environments get the numpy of the CI (#3784)
   - description: The release logs of 1.14.6 show differences of the test models that come from the environment, not from Exudyn: the conda environments venvP310-venvP313 on Windows (numpy 2.2 with MKL) differ by 1e-13 to 1e-12 in 6-8 models (userRigidBodyTest, userTetrahedronTest, interfaceLayerTest, modelLibraryTest, ANCFThinPlateSchwabPlateTest, markerSuperElementRigidBeamTest, solidFEMInterfaceWeightsTest); the ngsolve FEM models FEMmaterialArgumentsTest and solidFEMMassStiffnessTest differ by up to 2 with another ngsolve version, which gives another mesh; the fast module on Linux (gcc with -mfma) differs in createSphereQuadContact (6e-9), createSphereTriangleContact (1e-10), geometricallyExactBeamRightAngleFrame (4e-10) and standardMaterialsTest (relative 1e-6 in the deflection, to be looked at). One reference value per model stays; the tolerance of a model that goes through the linear algebra of numpy becomes about 1e-11 relative, a model with an ngsolve mesh becomes independent of the ngsolve version (a stored mesh), and the local environments of Windows and WSL get numpy from pip as the CI has. \[2026-11-29, Claude-JG\]: 2026-11-29: the seven models whose results go through the linear algebra of numpy get the tolerance factor 100 (5e-12). Open: the ngsolve meshes independent of the ngsolve version, standardMaterialsTest under the fast module on Linux, numpy from pip in the local environments. \[2026-11-29, Claude-JG\]: 2026-11-29: numpy 2.4.6 and scipy 1.15.2 from pip in venvP311-venvP313 (the conda numpy with MKL removed), NGsolve in venvP314; FEMmaterialArgumentsTest, solidFEMMassStiffnessTest and solidFEMInterfaceWeightsTest take their results from block meshes of FEMinterface and compare with NGsolve where it is installed, the eigenfrequencies of another mesh within 20 percent. Open: standardMaterialsTest under the fast module on Linux. \[2026-11-29, Claude-JG\]: 2026-11-29: standardMaterialsTest: one static Newton step with the numerical Jacobian of the mesh left a relative error of 1e-6, which the fast module on Linux moved; it now iterates to the round-off level and the deflection is not rounded, its AVX2 reference is gone. Open: the confirmation by the next Linux run; a newer scipy is \#3802.
   - date raised: 2026-11-28
@@ -12684,5 +12681,5 @@ The following list contains the issues which have been **RESOLVED** in the accor
 ## Known bugs
 
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The solution viewer does not reopen with the view of the renderer before (#3774)
-  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27).
+  - description: GUI check S1 (Ubuntu, macOS, Windows): mbs.SolutionViewer() after a simulation starts the renderer with the fitted scene, not with the model view the renderer had when it was stopped, although it calls SC.renderer.RestoreSavedState() after SC.renderer.Start(). One cause: Start() requests a zoom all (general.autoFitScene), which the renderer does after the restored view; cancelling the request in SetState was not enough in the check of 1.13.974. Behaviour of all earlier versions; for the version after 1.14 (maintainer 2026-11-27). \[2026-11-29, Claude-JG\]: 2026-11-29: SC.renderer.Stop() asked whether a window is open after StopRenderer had closed it, so no view was stored in exudyn.sys\['renderState'\] and the solution viewer had nothing to restore; the views are taken before the stop (also of a window the user closed), and RestoreSavedState cancels the zoom all of Start(). Open: GUI check S1.
   - date raised: 2026-11-27

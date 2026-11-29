@@ -697,9 +697,9 @@ never as a subset**. Record the failed-test count and compare it against the run
 
 Two things that will otherwise look like breakage:
 
-- **Pin scipy to 1.15.2.** scipy 1.18.0 slows the suite from ~22 s to over 10 minutes, apparently
-  in the eigensolver path. The `dev` group pins it except on macOS and Python 3.14+, which have no 1.15.2 wheel (#2886). If a run suddenly takes minutes, check the scipy version
-  before looking for a regression in Exudyn.
+- **A run that suddenly takes minutes**: check the versions of numpy and scipy and the BLAS threads in the header of
+  the log before looking for a regression in Exudyn; scipy 1.18.0 with the numpy of conda once made the suite take
+  over 10 minutes, scipy 1.18.1 from pip runs it as fast as 1.15.2 (#3802).
 - **The global tolerance is 5e-14 and some models sit close to it.** A failure just above it — for
   example `movingGroundRobotTest.py` at `5.0688e-14`, with result and reference agreeing to ~13
   significant digits — is floating-point noise from a different numpy/BLAS build, not a real
@@ -725,8 +725,8 @@ delete. The release-named logs go to `python/logs/{testmodels,examples,performan
 
 The header records what results depend on: Exudyn version and build date, CPU and core count, and
 the installed versions of the relevant packages (`numpy`, `scipy`, `matplotlib`, `ngsolve`, …,
-listed as `not installed` when absent). scipy 1.18 vs 1.15 already changed suite runtime by more
-than an order of magnitude, so this is not decoration.
+listed as `not installed` when absent). A scipy version once changed the suite runtime by more than an order of
+magnitude, so this is not decoration.
 
 The log ends with a per-test overview — one fixed-width line per test with result, error, effective
 tolerance and runtime, for both TestModels and MiniExamples, with sensitive tests marked `*`. That

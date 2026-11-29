@@ -498,10 +498,9 @@ bool MainObjectConnectorCoordinateVector::CheckPreAssembleConsistency(const Main
 		errorString = "ObjectConnectorCoordinateVector: number of algebraic equations is zero, which is forbidden; define number of algebraic equations by number of rows of scaling matrices or quadratic term matrices";
 		return false;
 	}
-	if ((cObject->GetParameters().constraintUserFunction != 0 && cObject->GetParameters().jacobianUserFunction == 0) ||
-		(cObject->GetParameters().constraintUserFunction == 0 && cObject->GetParameters().jacobianUserFunction != 0))
+	if (cObject->GetParameters().constraintUserFunction == 0 && cObject->GetParameters().jacobianUserFunction != 0) //without it, the Jacobian is numerical
 	{
-		errorString = "ObjectConnectorCoordinateVector: if constraintUserFunction is provided, a jacobianUserFunction is also needed!";
+		errorString = "ObjectConnectorCoordinateVector: a jacobianUserFunction needs the constraintUserFunction it is the Jacobian of";
 		return false;
 	}
 

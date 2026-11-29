@@ -159,5 +159,5 @@ exu.Print('failed checks:', failed)
 u = sum(twists.values()) + failed
 exu.Print('solution of interfaceElementsTorsionTest=', u)
 exu.sys['testResult'] = u
-exu.sys['testTolerance'] = 1e-9 #the clamp by stiff springs conditions the solves
+exu.sys['testTolerance'] = 1e-8 #the clamp by stiff springs conditions the solves; scipy 1.18 against 1.15: 3e-9
 ```

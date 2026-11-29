@@ -77,11 +77,11 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 
 The title of each says what it does; the sentence after it, why it comes now.
 
-1. **A newer scipy for the tests** (RG2.13.1, #3802): the eigensolver with the current scipy, so that the pins of
-   scipy and numpy can go; then RG2.13 closes with the next run of the Linux matrix (standardMaterialsTest under the
-   fast module).
-2. **The re-recording of the AVX2 references** with the next run of the fast module (contactBeamImpactTest,
-   userJointTest, journalBearingTest, coordinateSpringDamperExt).
+1. **The Linux matrix and the fast module** (RG2.13, #3784): standardMaterialsTest under the fast module on Linux,
+   the AVX2 references to record again (contactBeamImpactTest, userJointTest, journalBearingTest,
+   coordinateSpringDamperExt), the runtime with the current scipy; then RG2.13 closes.
+2. **GUI check S1** (RG6.36, #3774): the solution viewer reopens with the view of the renderer before; then RG6.36
+   closes.
 3. **The next group to close**: the open steps of the smaller groups (RG6, RG15), to be chosen with the maintainer.
 4. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
    open questions of the contact module (RG18.3); the order of the FEM items (RG15.3).
@@ -99,7 +99,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -158,7 +158,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 2 | Testing and verification |
+| RG2 | OPEN | 1 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
@@ -224,9 +224,11 @@ What the test suite, the examples and pytest do not cover.
 
 2026-11-29: standardMaterialsTest converges to the round-off level, its AVX2 reference gone; to be confirmed by the next Linux run, see [log](exudynRevisionLog1.15.md#rg2-13-c).
 
-#### **OPEN_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
+#### **CLOSED_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
 
 #3802, maintainer 2026-11-29 (from the numpy of pip in the local environments).
+
+2026-11-29: no slowdown with scipy 1.18.1 from pip; the pins removed, see [log](exudynRevisionLog1.15.md#rg2-13-1).
 
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
@@ -250,6 +252,10 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 2026-11-29, the state checked (maintainer: a proposal first). The item is used by the FFRF objects (the rigid-body constraint of ObjectFFRF, linear) and by the multi-point constraints of exudyn.shells; the quadratic terms only by rigidBodyAsUserFunctionTest. Found: (a) on velocity level the quadratic terms are not the time derivative of the position equation - the index 2 equation has $\mathbf{Y} \dot{\mathbf{q}}^2$ instead of $2 \mathbf{Y} \mathrm{diag}(\mathbf{q}) \dot{\mathbf{q}}$, and with `velocityLevel=True` the Jacobian by the velocities is $2 \mathbf{Y} \mathrm{diag}(\mathbf{q})$ instead of $2 \mathbf{Y} \mathrm{diag}(\dot{\mathbf{q}})$; (b) the description names an offsetUserFunction\_t that does not exist, and gives the Jacobian of the user function as $(n_{q_{m0}}+n_{q_{m1}}) \times n_{ae}$ where the code expects $n_{ae}$ rows; (c) no test checks the Jacobian against the numerical one. Proposal: (1) the two velocity-level terms corrected, with the index 2 solver and with `velocityLevel=True`; (2) the description corrected; (3) a test in test_connectorInterface: the Jacobian of the linear and the quadratic terms and of a user function against the numerical one, on position and on velocity level; (4) the user function interface unchanged. To decide by the maintainer.
 
 2026-11-29: maintainer: the proposal accepted; done, see [log](exudynRevisionLog1.15.md#rg4-51).
+
+#### **CLOSED_RG4.51.1** The jacobianUserFunction of ObjectConnectorCoordinateVector optional, sparse triplets accepted
+
+#3803, proposed with RG4.51, accepted by the maintainer 2026-11-29; done, see [log](exudynRevisionLog1.15.md#rg4-51-1).
 
 ### **CLOSED_RG4.52** CoordinateSpringDamperExt: a flag for the recommended step size
 
@@ -331,6 +337,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **OPEN_RG6.36** The solution viewer reopens with the view of the renderer before
 
 #3774 (2026-11-27): to the plan 1.15 with the transition; cancelling zoomAll in SetState was tried before the release and reverted.
+
+2026-11-29, in part: the cause found and fixed in the code (Stop stored no view); to be confirmed by GUI check S1, see [log](exudynRevisionLog1.15.md#rg6-36-a).
 
 ### **CLOSED_RG6.37** nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
 

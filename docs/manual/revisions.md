@@ -67,6 +67,12 @@ The development versions after 1.14.6, which lead to 1.15.
   solvers are the time derivative of the position equations, $2\mathbf{Y}(\mathbf{q} \circ \dot{\mathbf{q}})$, where they had
   $\mathbf{Y}\dot{\mathbf{q}}^2$, and with `velocityLevel=True` the Jacobian of the quadratic terms is the one by the velocities.
   Models with `quadraticTermMarker0/1` and an index 2 solver or `velocityLevel=True` change.
+- **`ObjectConnectorCoordinateVector`: the `jacobianUserFunction` is optional** (#3803): without it, the Jacobian of
+  the `constraintUserFunction` is computed by central differences; the `jacobianUserFunction` may also return an
+  `exu.MatrixContainer` with sparse triplets.
+- **The solution viewer reopens with the view of the renderer before** (#3774): `SC.renderer.Stop()` saves the view
+  of the windows it closes, also of one the user closed already, and `RestoreSavedState()` cancels the zoom all of
+  `Start()`.
 
 ### Errors that say more
 

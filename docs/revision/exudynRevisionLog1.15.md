@@ -340,3 +340,43 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
 - Kept: the round-off acceptance of the Newton of CSolverBase and of the implicit Runge-Kutta solvers stays in both:
   they measure different increments (coordinates against the h^2-scaled stage accelerations), the common part is the
   two comparisons with stagnationContraction and roundOffFactor.
+
+<a id="rg2-13-1"></a>
+### RG2.13.1 — The current scipy for the tests, the pins removed (2026-11-29, #3802)
+
+- Measured: the dense generalized eigenvalue problems of abaqusImportTest (the model of the slowdown on the GitLab
+  runner in 2026-09) dumped and timed with scipy 1.15.2, 1.16.2 and 1.18.1 (pip, OpenBLAS): 0.25 s each on Windows,
+  0.13 / 0.11 / 0.17 s on Linux (WSL, MKL); no slowdown. The whole suite in venvP315 (numpy 2.5.3, scipy 1.18.1)
+  101.6 s, in venvExuP313 after the upgrade to numpy 2.5.5 and scipy 1.18.1 116.7 s and 103.7 s in two runs, against
+  103 s with 1.15.2. The slowdown of 2026-09 was scipy 1.18.0 with the numpy of conda; with the scipy of pip it is
+  gone.
+- The pins removed: the dev group of pyproject.toml, tools/ci/buildManylinux.sh, .gitlab-ci.yml, the notes of
+  condaEnvironments.md and WORKFLOW.md; venvExuP313, venvP312 and venvP313 have numpy 2.5.5 and scipy 1.18.1,
+  venvP311 numpy 2.4.6 and scipy 1.17.1 (the newest for Python 3.11).
+- One model differs: interfaceElementsTorsionTest by 3e-9 (its own tolerance was 1e-9; the clamp by stiff springs
+  conditions the solves): tolerance 1e-8, the reference of the new reference environment. All other models agree
+  with their references.
+- To watch: the GitLab runner and the Linux matrix, which take the current scipy now.
+
+<a id="rg4-51-1"></a>
+### RG4.51.1 — The jacobianUserFunction of ObjectConnectorCoordinateVector optional, sparse triplets (2026-11-29, #3803)
+
+- Proposed with RG4.51, accepted by the maintainer 2026-11-29. Without a jacobianUserFunction, ComputeJacobianAE
+  takes central differences of the constraintUserFunction (step $10^{-7} \max(1, |q_j|)$), by the coordinates or, with
+  velocityLevel = True, by the velocities: two calls per coordinate. A jacobianUserFunction without a
+  constraintUserFunction stays an error.
+- A MatrixContainer with sparse triplets from the jacobianUserFunction is added into the dense Jacobian of the
+  connector (it was refused; the triplets are mapped by the identity).
+- test_coordinateVectorConstraint.py: dense, sparse and numerical against finite differences and the analytic
+  Jacobian; coordinateVectorNumericalJacobianTest: a double pendulum with the three, which agree to 2e-11.
+
+<a id="rg6-36-a"></a>
+### RG6.36 (in part) — The solution viewer and the view of the renderer before (2026-11-29, #3774)
+
+- Found in the code: `SC.renderer.Stop()` (PyStopOpenGLRenderer) stores the view of each open window in
+  `exudyn.sys['renderState']` - but it asked whether the window is open after StopRenderer, which has closed it; so no
+  view was ever stored, and RestoreSavedState of the solution viewer had nothing to restore. This is why cancelling
+  the zoom all in SetState did not help in the check of 1.13.974.
+- Now the views to store are taken before the stop - also the view of a window the user closed already, whose state
+  stays valid - and RestoreSavedState cancels the zoom all of Start() after restoring.
+- Not checked here (no windows from the session's runs): GUI check S1 by the maintainer; #3774 stays open until then.
