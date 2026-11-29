@@ -71,7 +71,7 @@ def Strip(pzt, eigenstress):
     steel = mbs.AddMaterial(MaterialSolidBasic(density=rhoSteel, youngsModulus=Esteel, poissonsRatio=nuSteel))
     nPzt = mbs.AddMaterial(pzt)
     fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[L, b, tSteel + tPZT], divisions=[20, 2, 3], meshOrder=2, position=[0, 0, 0])
+    fem.CreateTetrahedralBlockMesh(size=[L, b, tSteel + tPZT], divisions=[10, 2, 3], meshOrder=2, position=[0, 0, 0])
     elements = fem.GetSolidElements()
     positions = fem.GetNodePositionsAsArray()
     centroids = np.array([np.mean(positions[element[0:4]], axis=0) for element in elements])
@@ -95,7 +95,7 @@ def Strip(pzt, eigenstress):
     settings = exu.SimulationSettings()
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
-    settings.staticSolver.numberOfLoadSteps = 4
+    settings.staticSolver.numberOfLoadSteps = 1
     settings.staticSolver.verboseMode = 0
     settings.staticSolver.newton.relativeTolerance = 1e-12
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse

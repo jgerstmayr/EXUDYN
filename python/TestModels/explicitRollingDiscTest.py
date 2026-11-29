@@ -6,7 +6,7 @@
 #           DOPRI5 against the implicit solver with 10 times the steps of the model. At the impact the friction of the
 #           proportional zone is far beyond the stability limit of the step: the stages of DOPRI5 get nan coordinates,
 #           and the step is rejected and repeated with a smaller one instead of stopping with a singular mass matrix.
-#           The position of the contact point after 0.5 s is compared; after the impact it depends on how the impact
+#           The position of the contact point is compared, after 0.25 s in (a) and after 0.5 s in (b); after the impact it depends on how the impact
 #           is resolved, for the implicit solver with 1 to 7 times the steps by up to 9 %, so (b) checks that DOPRI5
 #           finishes with a finite result close to the implicit one.
 #           Run alone, it shows the dropped coin of the DOPRI5 run in the SolutionViewer.
@@ -37,7 +37,7 @@ r = 0.01            #radius of the coin
 m = 1
 phi0 = 5./180.*np.pi #the initial tilt
 
-def ContactPosition(drop, solverType, stepFactor, show=False):
+def ContactPosition(drop, solverType, stepFactor, show=False, tEnd=0.5):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     p0 = [r*cMath.sin(phi0), 0, r*cMath.cos(phi0) + drop]
@@ -59,7 +59,6 @@ def ContactPosition(drop, solverType, stepFactor, show=False):
     mbs.Assemble()
 
     simulationSettings = exu.SimulationSettings()
-    tEnd = 0.5
     simulationSettings.timeIntegration.numberOfSteps = int(stepFactor*tEnd/1e-4)
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 0
@@ -77,9 +76,9 @@ def ContactPosition(drop, solverType, stepFactor, show=False):
 
 implicit = exu.DynamicSolverType.GeneralizedAlpha
 #(a) on the ground: all solvers converge to the same path
-xImplicit = ContactPosition(-1e-5, implicit, 3)
+xImplicit = ContactPosition(-1e-5, implicit, 3, tEnd=0.25)
 for solverType in [exu.DynamicSolverType.RK44, exu.DynamicSolverType.DOPRI5]:
-    x = ContactPosition(-1e-5, solverType, 3)
+    x = ContactPosition(-1e-5, solverType, 3, tEnd=0.25)
     Check(abs(x - xImplicit) < 1e-5*abs(xImplicit), str(solverType) + ' on the ground: ' + str(x) + ' against ' + str(xImplicit))
 
 #(b) dropped: DOPRI5 reduces its step at the impact

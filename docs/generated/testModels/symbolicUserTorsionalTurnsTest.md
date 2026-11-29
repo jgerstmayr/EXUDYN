@@ -14,11 +14,12 @@ You can view and download this file on Github: [symbolicUserTorsionalTurnsTest.p
 #           turns by a data node of the connector, which its post-Newton step sets to the angle of the step, as
 #           ObjectConnectorTorsionalSpringDamper does. A free disc, started at 20 rad/s about its axis z against a soft
 #           torsional spring to the ground, turns by about 3.5 rad - beyond pi, where the angle in (-pi, pi] jumps -
-#           and swings back; the Python and the recorded user items against mbs.CreateTorsionalSpringDamper, by
-#           generalized-alpha and RK44, SymbolicSystem by SolveGeneralizedAlpha and SolveExplicit against SolveDynamic,
-#           and the angle in (-pi, pi] of unlimitedRotations=False giving another motion. The result is the final angular velocity of the
-#           generalized-alpha solution plus the number of checks that pass. Run directly, the SolutionViewer shows the
-#           disc of the recorded user items by generalized-alpha, whose edges show the turns.
+#           and swings back below pi within 0.4 s, by 100 steps; the Python and the recorded user items against
+#           mbs.CreateTorsionalSpringDamper, by generalized-alpha and RK44, SymbolicSystem by SolveGeneralizedAlpha and
+#           SolveExplicit against SolveDynamic, and the angle in (-pi, pi] of unlimitedRotations=False giving another
+#           motion. The result is the final angular velocity of the generalized-alpha solution plus the number of checks
+#           that pass. Run directly, the SolutionViewer shows the disc of the recorded user items by generalized-alpha,
+#           whose edges show the turns.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-02
@@ -56,8 +57,8 @@ def Build(userItems, record=False, unlimitedRotations=True):
     return (SC, mbs, disc)
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 2000
-simulationSettings.timeIntegration.endTime = 1
+simulationSettings.timeIntegration.numberOfSteps = 100
+simulationSettings.timeIntegration.endTime = 0.4
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 simulationSettings.solution.file.write = False
@@ -89,7 +90,7 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
     (SC, mbs, disc) = Build(True, False, unlimitedRotations=False)
     mbs.SolveDynamic(simulationSettings)
     differenceLimited = np.max(np.abs(State(mbs, disc) - results[1]))
-    exu.Print(str(solverType) + ': angular velocity and rim point at t=1', results[0], ', user items against built-in',
+    exu.Print(str(solverType) + ': angular velocity and rim point at t=0.4', results[0], ', user items against built-in',
               difference, ', SymbolicSystem against SolveDynamic', differenceSystem, ', without the turns', differenceLimited)
     passed += int(difference < 1e-9) + int(differenceSystem < 1e-9) + int(differenceLimited > 1e-2)
     if solverType == exu.DynamicSolverType.GeneralizedAlpha:

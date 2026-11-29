@@ -128,6 +128,9 @@ if len(sys.argv) > 1:
             otherCompiler = True
         elif sys.argv[i+1] == '--write-diagnostics-baseline':
             writeDiagnosticsBaseline = True
+        elif sys.argv[i+1] == '--compile-exports':
+            #the test models that compile C++ (symbolicSystemExportTest) compile it; for the release tests (#3798)
+            os.environ['EXUDYN_TEST_COMPILE_EXPORTS'] = '1'
         # elif sys.argv[i+1] == '-copylog': #not needed any more
         #     copyLog = True
         else:

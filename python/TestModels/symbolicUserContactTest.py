@@ -4,13 +4,13 @@
 # Details:  CreateSphereSphereContact of UserItemCreator (#3187, #3197): ObjectConnectorUser with a data node of the gap
 #           and the impact velocity, switched in its post-Newton step as ObjectContactSphereSphere, against
 #           mbs.CreateSphereSphereContact: a ball - a user mass point under gravity - falls onto a fixed sphere off its
-#           axis, bounces off and falls onto a second sphere; the linear contact with damping (impactModel 0) and the
+#           axis and bounces off within 0.2 s, by 1 ms steps; the linear contact with damping (impactModel 0) and the
 #           restitution model (impactModel 2, recommended), by generalized-alpha and RK44, the Python and the recorded
 #           user items against the built-in ones, and SymbolicSystem by SolveGeneralizedAlpha and SolveExplicit against
 #           SolveDynamic. The recommended step size of the switch is not used, as the solvers of SymbolicSystem have a
 #           constant step size. The result is the final position of the ball with the linear contact plus the number of
 #           checks that pass. Run directly, the SolutionViewer shows the ball of the recorded user items bouncing off
-#           the two spheres with the restitution model, by generalized-alpha.
+#           the sphere with the restitution model, by generalized-alpha.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-01
@@ -37,14 +37,12 @@ def Build(userItems, record=False, impactModel=0):
     mbs = SC.AddSystem()
     creator = UserItemCreator(mbs) if userItems else mbs
     ground = creator.CreateGround(graphicsDataList=[graphics.Sphere(point=[0, 0, 0], radius=0.2, color=graphics.color.grey),
-                                                    graphics.Sphere(point=[0.6, -0.4, 0], radius=0.15, color=graphics.color.grey),
-                                                    graphics.CheckerBoard(point=[0.3, -0.553, 0], normal=[0, 1, 0], size=1.5)]) #below the lower sphere
+                                                    graphics.CheckerBoard(point=[0, -0.2, 0], normal=[0, 1, 0], size=1)]) #below the sphere
     ball = creator.CreateMassPoint(referencePosition=[0.05, 0.4, 0], mass=0.5, gravity=[0, -9.81, 0], drawSize=2*radius,
                                    graphicsDataList=[graphics.Sphere(radius=radius, color=graphics.color.orange)])
     model = dict(contactDamping=20.) if impactModel == 0 else dict(impactModel=impactModel, restitutionCoefficient=0.7)
-    for (position, sphereRadius) in [([0, 0, 0], 0.2), ([0.6, -0.4, 0], 0.15)]:
-        creator.CreateSphereSphereContact(itemNumbers=[ground, ball], localPosition0=position, spheresRadii=[sphereRadius, radius],
-                                          contactStiffness=k, dataInitialCoordinates=[0.1, 0, 0, 0], **model)
+    creator.CreateSphereSphereContact(itemNumbers=[ground, ball], localPosition0=[0, 0, 0], spheresRadii=[0.2, radius],
+                                      contactStiffness=k, dataInitialCoordinates=[0.1, 0, 0, 0], **model)
     if record:
         creator.Record()
     mbs.variables['creator'] = creator #the recordings live as long as the system
@@ -52,8 +50,8 @@ def Build(userItems, record=False, impactModel=0):
     return (SC, mbs, ball)
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 4000
-simulationSettings.timeIntegration.endTime = 0.8
+simulationSettings.timeIntegration.numberOfSteps = 200
+simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False
@@ -83,7 +81,7 @@ for impactModel in [0, 2]:
         else:
             SolveExplicit(system, simulationSettings, solverType=solverType)
         differenceSystem = np.max(np.abs(Position(mbs, ball) - results[2]))
-        exu.Print('impactModel', impactModel, str(solverType) + ': ball at t=0.8', results[0], ', user items against built-in',
+        exu.Print('impactModel', impactModel, str(solverType) + ': ball at t=0.2', results[0], ', user items against built-in',
                   difference, ', SymbolicSystem against SolveDynamic', differenceSystem)
         passed += int(difference < 1e-9) + int(differenceSystem < 1e-9)
         if impactModel == 0 and solverType == exu.DynamicSolverType.GeneralizedAlpha:

@@ -158,8 +158,8 @@ joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPo
 mbs.Assemble()
 settings = exu.SimulationSettings()
 settings.timeIntegration.verboseMode = 0
-settings.timeIntegration.endTime = 2.
-settings.timeIntegration.numberOfSteps = 2000
+settings.timeIntegration.endTime = 1.7 #more than one turn
+settings.timeIntegration.numberOfSteps = 850
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.95
 settings.solution.file.write = False
 settings.solution.storeInternal = not testIsActive #for the SolutionViewer
@@ -219,8 +219,8 @@ def Ring(withReference):
     mbs.Assemble()
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
-    settings.timeIntegration.endTime = 1.
-    settings.timeIntegration.numberOfSteps = 1000
+    settings.timeIntegration.endTime = 0.5
+    settings.timeIntegration.numberOfSteps = 500
     settings.solution.file.write = False
     mbs.SolveDynamic(settings)
     radii = [cMath.norm(p) for p in mbs.GetSensorStoredData(sensor)[:, 1:4]]

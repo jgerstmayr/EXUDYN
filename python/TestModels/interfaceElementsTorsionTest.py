@@ -32,7 +32,7 @@ def Check(condition, message):
         exu.Print('interfaceElementsTorsionTest: FAILED: ' + message)
         failed += 1
 
-(t, L, cells) = (0.05, 1.2, 24)       #wall thickness, length, cells along x
+(t, L, cells) = (0.05, 1.2, 8)       #wall thickness, length, cells along x
 material = MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3)
 moment = np.array([1000., 0, 0])     #the end moment about x
 

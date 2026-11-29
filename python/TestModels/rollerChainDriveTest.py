@@ -121,7 +121,7 @@ sensors = [mbs.AddSensor(SensorNode(nodeNumber=n, storeInternal=True, outputVari
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-tEnd = 0.5
+tEnd = 0.25
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/2e-4)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 0

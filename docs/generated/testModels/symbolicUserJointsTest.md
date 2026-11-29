@@ -14,9 +14,9 @@ You can view and download this file on Github: [symbolicUserJointsTest.py](https
 #           two rigid bars on revolute joints with tilted axes, a body on a prismatic joint pulled by a spring-damper, a
 #           bar on a spherical joint and a mass point on a distance constraint to the end of a bar, under gravity. The
 #           same script builds the system with the built-in items (creator = mbs) and with ObjectJointUser and
-#           ObjectUserBody, with Python and with recorded user functions; SolveDynamic by the generalized-alpha method,
-#           the positions and angular velocities of the bodies compared. Run directly, the SolutionViewer shows the
-#           system of user items with recorded user functions.
+#           ObjectUserBody, with Python and with recorded user functions; SolveDynamic by the generalized-alpha method
+#           over 0.05 s, the positions and angular velocities of the bodies compared. Run directly, the SolutionViewer
+#           shows the system of user items with recorded user functions.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-28
@@ -75,8 +75,8 @@ def State(mbs, bodies, point):
                     + [list(mbs.GetObjectOutputBody(point, exu.OutputVariableType.Position, localPosition=[0, 0, 0])) + [0, 0, 0]])
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 200
-simulationSettings.timeIntegration.endTime = 0.2
+simulationSettings.timeIntegration.numberOfSteps = 20
+simulationSettings.timeIntegration.endTime = 0.05
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10
 simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-12

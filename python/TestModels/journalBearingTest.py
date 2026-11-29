@@ -37,8 +37,8 @@ omegaShort, omegaLong = 100., 10. #loads that give eccentricity ratios above 0.8
 kc = 1e8
 checks = []
 
-def Journal(y, omega=omegaShort, **bearing):
-    node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, y, 0] + eulerParameters0,
+def Journal(y, omega=omegaShort, displacement=[0, 0, 0], **bearing):
+    node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, y, 0] + eulerParameters0, initialCoordinates=displacement + [0]*4,
                                        initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
     journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 2e-3, 0, 0, 0]))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0, -g, 0]))
@@ -69,7 +69,7 @@ def UFshortBearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelo
 bShort = Journal(0, viscosity=mu, bearingModel=exu.JournalBearingModel.Short)
 bLong = Journal(0.1, omega=omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)
 bUser = Journal(0.2, viscosity=mu, forceUserFunction=UFshortBearing)
-bDry = Journal(0.3)
+bDry = Journal(0.3, displacement=[0, -(c + m*g/kc), 0]) #starts at rest on the contact
 bShortReverse = Journal(0.4, omega=-omegaShort, viscosity=mu, bearingModel=exu.JournalBearingModel.Short) #turning the other way (#3345)
 bLongReverse = Journal(0.5, omega=-omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)
 mbs.Assemble()
@@ -96,7 +96,7 @@ mbs.SetNodeParameter(mbs.GetObject(mbs.GetMarker(mbs.GetObject(bShort)['markerNu
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 8000
+simulationSettings.timeIntegration.numberOfSteps = 2000
 simulationSettings.timeIntegration.endTime = 2
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10 #the film forces are small against the contact of the dry journal
 simulationSettings.solution.file.write = False

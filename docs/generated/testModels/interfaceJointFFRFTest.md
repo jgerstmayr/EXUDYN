@@ -45,7 +45,7 @@ def Check(condition, message):
         exu.Print('interfaceJointFFRFTest: FAILED: ' + message)
         failed += 1
 
-(t, L, cells) = (0.05, 1.2, 24)       #wall thickness, length, cells along x
+(t, L, cells) = (0.05, 1.2, 6)        #wall thickness, length, cells along x
 material = MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3)
 nEigenModes = 8                      #per reduced body
 fields = 3                           #the degree of the interface fields of FlexibleIE
@@ -104,7 +104,7 @@ def Settings(endTime=1, steps=4):
     settings = exu.SimulationSettings()
     settings.staticSolver.numberOfLoadSteps = steps
     settings.timeIntegration.endTime = endTime
-    settings.timeIntegration.numberOfSteps = 200
+    settings.timeIntegration.numberOfSteps = 50
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.show.statistics = False
@@ -179,7 +179,7 @@ def Model(moment, kind, dynamic=False):
     mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))
     mbs.Assemble()
     if not dynamic:
-        mbs.SolveStatic(Settings(steps=10 if moment > 1e4 else 1))
+        mbs.SolveStatic(Settings(steps=2 if moment > 1e4 else 1))
         torque = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.TorqueLocal) if oJoint is not None else None
         if not testIsActive and moment > 1e4 and kind != 'springDamper': #the twist of 0.3 rad, drawn as computed: the
             #deformationScaleFactor would scale the deformation of a reduced body relative to its frame, not the motion

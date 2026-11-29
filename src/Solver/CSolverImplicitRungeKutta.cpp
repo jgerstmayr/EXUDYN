@@ -16,6 +16,7 @@
 #include "Linalg/RigidBodyMath.h"
 #include "Main/CSystem.h"
 #include "Solver/CSolverImplicitSecondOrder.h"
+#include "Main/Diagnostics.h"		//the event newtonRoundOff (#3792)
 
 //! the five methods; the Python version is _rungeKuttaTableaus and implicitRungeKuttaMethods of exudyn.symbolics.advancedSolvers
 bool CSolverImplicitRungeKutta::GetMethod(DynamicSolverType type, ImplicitRungeKuttaMethod& m)
@@ -848,6 +849,8 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	bool factorized = false;
 	Real initialResidual = -1.;
 	Real residualNorm = 0.;
+	Real lastResidual = -1.; //the smallest residual of the iterations before
+	bool stagnatedBefore = false;
 	for (Index iteration = 0; iteration < newton.maxIterations; iteration++)
 	{
 		if (!factorized || !newton.useModifiedNewton)
@@ -884,6 +887,31 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			converged = true;
 			break;
 		}
+		//the stagnation at the round-off level of the residual, as in CSolverBase::Newton (#3643, #3792): the residual not
+		//reduced in this and the previous iteration - with the factorization of the step, which the modified Newton keeps - and the changes of the stage
+		//coordinates, h^2 times the increments of the accelerations, below what the coordinates can resolve
+		if (newton.roundOffFactor > 0. && lastResidual > 0.)
+		{
+			const bool stagnates = residualNorm >= newton.stagnationContraction * lastResidual;
+			if (stagnates && stagnatedBefore)
+			{
+				Real maxIncrement = 0.;
+				for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
+				{
+					for (Index j = 0; j < n2; j++) { maxIncrement = EXUstd::Maximum(maxIncrement, h * h * fabs(increment[offA[k] + j])); }
+					for (Index j = 0; j < n1; j++) { maxIncrement = EXUstd::Maximum(maxIncrement, h * fabs(increment[offY[k] + j])); }
+				}
+				if (maxIncrement <= newton.roundOffFactor * std::numeric_limits<Real>::epsilon() * qMax)
+				{
+					pyDiagnostics.solver.Event("newtonRoundOff", "SolveDynamic", -1, "Newton accepted at the round-off level of the residual", residualNorm);
+					if (solver.IsVerboseCheck(2)) { solver.VerboseWrite(2, "    " + STDstring(method.name) + " Newton converged at the round-off level, residual = " + EXUstd::ToString(residualNorm) + "\n"); }
+					converged = true;
+					break;
+				}
+			}
+			stagnatedBefore = stagnates;
+		}
+		lastResidual = (lastResidual < 0.) ? residualNorm : EXUstd::Minimum(lastResidual, residualNorm); //the smallest residual so far: a fluctuating residual stagnates as well
 	}
 	solver.conv.residual = residualNorm;
 	if (!converged)

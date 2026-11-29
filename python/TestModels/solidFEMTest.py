@@ -78,7 +78,7 @@ def Matrices(mbs):
     result.append(np.array(solver.GetSystemMassMatrix())[:n, :n])
     return result
 
-def DynamicSettings(steps=20, endTime=2e-4, threads=1):
+def DynamicSettings(steps=10, endTime=2e-4, threads=1):
     settings = exu.SimulationSettings()
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.endTime = endTime
@@ -116,9 +116,12 @@ for element in ['C3D4', 'C3D10']:
     [residual, tangent, unused, massMatrix] = Matrices(System(fem, 'mesh', lumpedMass=(element == 'C3D4'))[1])
     differenceK = np.max(np.abs(-tangent - KAbaqus))/np.max(np.abs(KAbaqus))
     differenceM = np.max(np.abs(massMatrix - MAbaqus))/np.max(np.abs(MAbaqus))
-    #the eigenfrequencies of the free block, the six rigid body modes left out
-    frequencies = np.sqrt(np.abs(np.sort(np.linalg.eigvals(np.linalg.solve(massMatrix, -tangent)).real)))[6:16]/(2*np.pi)
-    frequenciesAbaqus = np.sqrt(np.abs(np.sort(np.linalg.eigvals(np.linalg.solve(MAbaqus, KAbaqus)).real)))[6:16]/(2*np.pi)
+    #the eigenfrequencies of the free block, the six rigid body modes left out; symmetric with the Cholesky factor of M
+    def Frequencies(K, M):
+        Linv = np.linalg.inv(np.linalg.cholesky(M))
+        return np.sqrt(np.abs(np.linalg.eigvalsh(Linv @ (0.5*(K + K.T)) @ Linv.T)))[6:16]/(2*np.pi)
+    frequencies = Frequencies(-tangent, massMatrix)
+    frequenciesAbaqus = Frequencies(KAbaqus, MAbaqus)
     differenceF = np.max(np.abs(frequencies - frequenciesAbaqus)/frequenciesAbaqus)
     exu.Print(element, ': against Abaqus, relative differences of stiffness', differenceK, ', mass', differenceM,
               ', eigenfrequencies', differenceF, '; first frequency', frequencies[0], 'Hz')

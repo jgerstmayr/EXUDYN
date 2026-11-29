@@ -134,8 +134,8 @@ mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[marker, mFixedX], nod
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 4000
-simulationSettings.timeIntegration.endTime = 2
+simulationSettings.timeIntegration.numberOfSteps = 1000
+simulationSettings.timeIntegration.endTime = 0.5
 simulationSettings.solution.file.write = False
 simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)

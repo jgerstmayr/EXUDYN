@@ -578,7 +578,7 @@ result.
 |---|---|---|
 | **sync** | `v2-dev` only, knowingly non-working, to move work between machines | none — but the message must be prefixed `WIP:` and say what is broken |
 | **normal** | the default for every real change | all four gates in §8 |
-| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P311–P315, and maintainer sign-off |
+| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the suite with `--compile-exports` (the C++ export compiled, #3798), the wheel matrix across P311–P315, and maintainer sign-off |
 
 ## 8. The four gates for a normal commit
 

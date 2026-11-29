@@ -6,7 +6,7 @@
 #           gravity. With numericalJacobian = False (default) the object computes its Jacobian - by the mesh
 #           coordinates analytic, by the rotation parameters by local differences -, with True the system
 #           differentiates it numerically. The Newton Jacobians of both agree to the accuracy of the numerical
-#           differentiation, the motion with full Newton to round-off; the result is the sum of the displacements
+#           differentiation, the motion of 5 steps with full Newton to round-off; the result is the sum of the displacements
 #           of the middle node.
 #
 # Author:   Johannes Gerstmayr
@@ -62,7 +62,7 @@ def Model(numericalJacobian):
     mbs.Assemble()
     return (SC, mbs, oFFRF, sDisp)
 
-def Settings(numberOfSteps=25):
+def Settings(numberOfSteps=5):
     h = 1e-4
     simulationSettings = exu.SimulationSettings()
     simulationSettings.timeIntegration.numberOfSteps = numberOfSteps

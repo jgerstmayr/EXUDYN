@@ -47,7 +47,7 @@ sampleParameters = [L*i/10 for i in range(11)]
 
 def Mesh():
     fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[10, 1, 1], meshOrder=2, position=[0, -a/2, -a/2])
+    fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[5, 1, 1], meshOrder=2, position=[0, -a/2, -a/2])
     return fem
 
 def Deflection(x):

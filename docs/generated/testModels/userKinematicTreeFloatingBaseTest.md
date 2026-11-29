@@ -16,7 +16,8 @@ You can view and download this file on Github: [userKinematicTreeFloatingBaseTes
 #           with revolute and prismatic joints, two root links, a base offset, gravity, joint forces, PD control and
 #           forces per link. The mass matrix and the forces at random states, with the Python user functions and
 #           recorded; generalized-alpha and RK44 - the Euler-parameter constraint of the node handled by the solvers -
-#           over 0.4 s, and the norm of the Euler parameters. Run directly, the SolutionViewer shows the user tree.
+#           over 0.05 s by 10 steps, and the norm of the Euler parameters. Run directly, the SolutionViewer shows the
+#           user tree.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-14
@@ -123,8 +124,8 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
     for (user, record) in [(False, False), (True, False), (True, True)]:
         (SC, mbs, tree) = Model(user, record)
         settings = exu.SimulationSettings()
-        settings.timeIntegration.numberOfSteps = 400
-        settings.timeIntegration.endTime = 0.4
+        settings.timeIntegration.numberOfSteps = 10
+        settings.timeIntegration.endTime = 0.05
         settings.timeIntegration.verboseMode = 0
         settings.timeIntegration.newton.relativeTolerance = 1e-12
         settings.timeIntegration.newton.absoluteTolerance = 1e-14
@@ -139,7 +140,7 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
         normError = abs(cMath.norm(qTotal[baseCoordinates + 3:baseCoordinates + 7]) - 1)
         Check(normError < 1e-10, str(solverType) + ': the norm of the Euler parameters ' + str(normError))
     difference = max(np.max(np.abs(results[1] - results[0])), np.max(np.abs(results[2] - results[0])))
-    exu.Print(str(solverType).split('.')[-1], ': the user tree against ObjectKinematicTree after 0.4 s:', difference)
+    exu.Print(str(solverType).split('.')[-1], ': the user tree against ObjectKinematicTree after 0.05 s:', difference)
     Check(difference < 1e-9, str(solverType) + ': ' + str(difference))
     u += float(np.sum(np.abs(results[0])))
 

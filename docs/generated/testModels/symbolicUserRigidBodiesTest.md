@@ -82,8 +82,8 @@ def Build(userItems, record=False):
     return (SC, mbs, bodies)
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 250
-simulationSettings.timeIntegration.endTime = 0.25
+simulationSettings.timeIntegration.numberOfSteps = 30
+simulationSettings.timeIntegration.endTime = 0.03
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10
 simulationSettings.solution.file.write = False
@@ -118,8 +118,8 @@ exu.Print(system)
 differencesSymbolic = {}
 settings = exu.SimulationSettings()
 settings.SetDictionary(simulationSettings.GetDictionary())
-for (solverType, steps, Solve) in [(exu.DynamicSolverType.RK44, 250, lambda: SolveExplicit(system, settings, exu.DynamicSolverType.RK44)),
-                                   (exu.DynamicSolverType.GeneralizedAlpha, 50, lambda: SolveGeneralizedAlpha(system, settings))]:
+for (solverType, steps, Solve) in [(exu.DynamicSolverType.RK44, 30, lambda: SolveExplicit(system, settings, exu.DynamicSolverType.RK44)),
+                                   (exu.DynamicSolverType.GeneralizedAlpha, 20, lambda: SolveGeneralizedAlpha(system, settings))]:
     settings.timeIntegration.numberOfSteps = steps #fewer for the generalized-alpha method, which is slower here
     settings.timeIntegration.endTime = 0.001*steps
     start = time.perf_counter()
@@ -142,7 +142,7 @@ differenceJacobian = np.max(np.abs(J - JDifferences))/np.max(np.abs(J))
 exu.Print('the Jacobian of the residual against central differences:', differenceJacobian)
 
 for ((solverType, userItems, record), cpuTime) in times.items():
-    exu.Print('time of SolveDynamic, 250 steps,', solverType + ',', 'recorded user items' if record else
+    exu.Print('time of SolveDynamic, 30 steps,', solverType + ',', 'recorded user items' if record else
               ('Python user items' if userItems else 'built-in items'), ':', round(cpuTime, 4), 's')
 
 #the arguments of the Create functions are those of mbs

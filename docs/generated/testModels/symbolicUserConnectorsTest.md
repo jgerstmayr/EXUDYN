@@ -15,10 +15,11 @@ You can view and download this file on Github: [symbolicUserConnectorsTest.py](h
 #           rigid bodies on NodeRigidBodyRxyz, the first held to the ground by a rigid-body spring-damper with a full
 #           stiffness and damping matrix in a turned joint frame, the second on the first by a Cartesian spring-damper and
 #           a rigid-body spring-damper, its z-coordinate constrained to that of a mass point and a torque on it; the
-#           Python user items, the recorded ones, and SymbolicSystem by SolveGeneralizedAlpha; both rigid-body
-#           spring-dampers in each formulation, and one of each in one system, which Record records once per formulation
-#           (#3203). The result is the final position of the second body plus the number of checks that pass. Run
-#           directly, the SolutionViewer shows the model of the Python user items.
+#           Python user items, the recorded ones, and SymbolicSystem by SolveGeneralizedAlpha over 0.05 s; the first
+#           rigid-body spring-damper in the intrinsic formulation, the second on Tait-Bryan angles - one of each in one
+#           system, which Record records once per formulation (#3203). The result is the sum of the final position of
+#           the first body plus the number of checks that pass. Run directly, the SolutionViewer shows the model of the
+#           Python user items.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-01
@@ -77,8 +78,8 @@ def Build(userItems, record=False, intrinsic=(True, True)):
     return (mbs, bodies)
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 100
-simulationSettings.timeIntegration.endTime = 0.2
+simulationSettings.timeIntegration.numberOfSteps = 10
+simulationSettings.timeIntegration.endTime = 0.05
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-12
 simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-12
@@ -90,22 +91,22 @@ def State(mbs, bodies):
                      + list(mbs.GetObjectOutputBody(body, exu.OutputVariableType.AngularVelocity, [0, 0, 0]))])
 
 passed = 0
-for intrinsic in [(True, True), (True, False), (False, False)]:
-    results = []
-    for (userItems, record) in [(False, False), (True, False), (True, True)]:
-        (mbs, bodies) = Build(userItems, record, intrinsic)
-        mbs.SolveDynamic(simulationSettings)
-        results.append(State(mbs, bodies))
-    differences = [np.max(np.abs(result - results[0])) for result in results[1:]]
-    exu.Print(['Tait-Bryan', 'intrinsic'][intrinsic[0]], 'and', ['Tait-Bryan', 'intrinsic'][intrinsic[1]], ': Python, recorded user items against built-in:', differences)
-    passed += int(max(differences) < 1e-9)
+intrinsic = (True, False) #the first rigid-body spring-damper intrinsic, the second on Tait-Bryan angles
+results = []
+for (userItems, record) in [(False, False), (True, False), (True, True)]:
+    (mbs, bodies) = Build(userItems, record, intrinsic)
+    mbs.SolveDynamic(simulationSettings)
+    results.append(State(mbs, bodies))
+differences = [np.max(np.abs(result - results[0])) for result in results[1:]]
+exu.Print('intrinsic and Tait-Bryan: Python, recorded user items against built-in:', differences)
+passed += int(max(differences) < 1e-9)
 
-    (mbs, bodies) = Build(True, True, intrinsic)
-    system = SymbolicSystem(mbs)
-    SolveGeneralizedAlpha(system, simulationSettings)
-    difference = np.max(np.abs(State(mbs, bodies) - results[2]))
-    exu.Print('  SymbolicSystem by SolveGeneralizedAlpha against SolveDynamic:', difference)
-    passed += int(difference < 1e-9)
+(mbs, bodies) = Build(True, True, intrinsic)
+system = SymbolicSystem(mbs)
+SolveGeneralizedAlpha(system, simulationSettings)
+difference = np.max(np.abs(State(mbs, bodies) - results[2]))
+exu.Print('  SymbolicSystem by SolveGeneralizedAlpha against SolveDynamic:', difference)
+passed += int(difference < 1e-9)
 
 u = np.sum(results[0][0:3]) + passed
 

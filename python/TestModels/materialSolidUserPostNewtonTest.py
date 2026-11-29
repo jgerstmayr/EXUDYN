@@ -96,7 +96,7 @@ def Cantilever(material, numberOfThreads=1):
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material)
     fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[8, 2, 2], meshOrder=1, position=[0, 0, 0])
+    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[4, 1, 1], meshOrder=1, position=[0, 0, 0])
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, elementsPerTask=8)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):

@@ -320,18 +320,23 @@ number of equations with `weightTolerancePerCoordinate`):
   $r_0$ (with `adaptInitialResidual`, $r_0$ is raised to the residual of the first iteration if that is larger);
 - $r_k \leq$ `absoluteTolerance`, for a step that starts close to the solution;
 - the iteration **stagnates at the round-off level**: the Jacobian was computed in this iteration, the residual is
-  reduced by no more than `stagnationContraction` (0.5) in this and in the previous iteration,
-  $r_k \geq 0.5 r_{k-1}$, and the largest Newton increment of the coordinates is below the resolution of the coordinates,
+  reduced by no more than `stagnationContraction` (0.5) against the smallest residual before, in this and in the
+  previous iteration, $r_k \geq 0.5 \min_{j<k} r_j$, and the largest Newton increment of the coordinates is below the resolution of the coordinates,
 
   $$
   \max_i |\Delta q_i| \leq c_{ro}\, \varepsilon \max_i |q_{ref,i} + q_i|
   $$
 
-  with $c_{ro}$ = `roundOffFactor` (10), $\varepsilon$ the machine precision and the maximum over the ODE2 and ODE1
+  with $c_{ro}$ = `roundOffFactor` (100), $\varepsilon$ the machine precision and the maximum over the ODE2 and ODE1
   coordinates. Then the correction cannot change the coordinates any more and the residual is the round-off of its
   evaluation: a contact of stiffness $10^6$ at positions of 0.5 m evaluates its force to about
   $10^6 \cdot 0.5 \varepsilon \approx 10^{-10}$, so that a body at rest on stiff contacts does not reach `absoluteTolerance` $=10^{-10}$
-  and its steps would be reduced to the minimum. With a small step size the increment is small as well, but then the
+  and its steps would be reduced to the minimum; a fine mesh of stiff beams has a round-off level of its elastic
+  forces of $10^{-7}$ and more, which the iteration reaches after one or two iterations. The increments of such a
+  residual are the round-off mapped through the inverse of the Jacobian, larger in the soft directions: some ten times
+  $\varepsilon$ of the coordinates, hence the factor 100. The implicit Runge-Kutta solvers apply the same criterion,
+  with the factorization they keep over the step, to the changes of their stage coordinates, $h^2$ times the increments
+  of the stage accelerations. With a small step size the increment is small as well, but then the
   update of the accelerations still reduces the residual, so the iteration does not stagnate. Each such step is
   counted as the event `newtonRoundOff` of `exudyn.diagnostics.solver`, see {ref}`sec-solver-diagnostics`;
   `roundOffFactor = 0` switches the criterion off.

@@ -233,14 +233,14 @@ sliding = {}
 for (kind, nodesPerElement) in [('ANCF', 2), ('ANCF', 3), ('Rxyz', 2)]:
     SCc, mbsC, settingsC, jointC, bodyC, elementsC = CantileverBody(kind, nodesPerElement, 100, 0.1)
     jacobianError, multipliers = JacobianError(mbsC, settingsC, jointC)
-    SCc, mbsC, settingsC, jointC, bodyC, elementsC = CantileverBody(kind, nodesPerElement, 400, 0.4)
+    SCc, mbsC, settingsC, jointC, bodyC, elementsC = CantileverBody(kind, nodesPerElement, 200, 0.2)
     s = mbsC.GetObjectOutput(jointC, exu.OutputVariableType.SlidingCoordinate)
     drift = np.max(np.abs(mbsC.GetObjectOutput(jointC, exu.OutputVariableType.ConstraintEquation)))
     #the body turns with the cross section of the beam: its rotation about the axis
     twist = RotationMatrix2RotXYZ(mbsC.GetObjectOutputBody(bodyC, exu.OutputVariableType.RotationMatrix, localPosition=[0, 0, 0]).reshape(3, 3))[0]
-    exu.Print('(c)', kind, nodesPerElement, 'nodes per element: |Jacobian - central differences|', jacobianError, ', after 0.4 s: s =', s,
+    exu.Print('(c)', kind, nodesPerElement, 'nodes per element: |Jacobian - central differences|', jacobianError, ', after 0.2 s: s =', s,
               ', drift', drift, ', twist of the body', twist)
-    checks += [jacobianError < 1e-6, multipliers > 1e-4, drift < 1e-7, s > 0.6, abs(twist) > 0.01]
+    checks += [jacobianError < 1e-6, multipliers > 1e-4, drift < 1e-7, s > 0.5, abs(twist) > 0.01] #started at s = 0.3
     sliding[(kind, nodesPerElement)] = s
     viewers.append((SCc, mbsC))
 exu.Print('(c) the sliding coordinates', sliding)

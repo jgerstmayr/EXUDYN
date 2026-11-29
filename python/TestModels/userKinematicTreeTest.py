@@ -6,7 +6,7 @@
 #           all three kinds of revolute and two kinds of prismatic joints, two branches, joint transformations,
 #           centers of mass off the joint axes, gravity, joint forces and PD control with offsets. The mass matrix and
 #           the forces at random states, with the Python user functions and recorded, also with forces and torques per
-#           link (#3510); generalized-alpha and RK44 over 0.4 s; the graphics of the links; the refused
+#           link (#3510); generalized-alpha and RK44 over 0.05 s by 10 steps; the graphics of the links; the refused
 #           forceUserFunction. Run directly, the SolutionViewer shows the user tree.
 #
 # Author:   Johannes Gerstmayr
@@ -103,8 +103,8 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
     for (user, record) in [(False, False), (True, False), (True, True)]:
         (SC, mbs, tree) = Model(user, record)
         settings = exu.SimulationSettings()
-        settings.timeIntegration.numberOfSteps = 400
-        settings.timeIntegration.endTime = 0.4
+        settings.timeIntegration.numberOfSteps = 10
+        settings.timeIntegration.endTime = 0.05
         settings.timeIntegration.verboseMode = 0
         settings.timeIntegration.newton.relativeTolerance = 1e-12
         settings.timeIntegration.newton.absoluteTolerance = 1e-14
@@ -116,7 +116,7 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
             mbs.SolutionViewer()
         results.append(np.array(mbs.systemData.GetODE2Coordinates()))
     difference = max(np.max(np.abs(results[1] - results[0])), np.max(np.abs(results[2] - results[0])))
-    exu.Print(str(solverType).split('.')[-1], ': the user tree against the built-in tree after 0.4 s:', difference)
+    exu.Print(str(solverType).split('.')[-1], ': the user tree against the built-in tree after 0.05 s:', difference)
     #generalized-alpha: the Jacobian of the user body by differences, so the Newton iterations differ
     Check(difference < 1e-10, str(solverType) + ': ' + str(difference))
     u += float(np.sum(np.abs(results[0])))

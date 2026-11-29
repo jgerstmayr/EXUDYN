@@ -13,6 +13,5 @@
   "resolvedAuthor": "Claude-JG",
   "file": "python/TestModels/serialRobotTest.py",
   "releaseNotes": "Robot.CreateRedundantCoordinateMBS creates no joint loads: the arguments createJointTorqueLoads and jointLoadUserFunctionList, deprecated since 1.13, are removed, and its result has no jointTorque0List and jointTorque1List; Robot.SetControl actuates the joints. exudev scripts reports both arguments.",
-  "resolvedInVersion": "1.14.12",
-  "deferredUntil": "2027-01-01"
+  "resolvedInVersion": "1.14.12"
 }

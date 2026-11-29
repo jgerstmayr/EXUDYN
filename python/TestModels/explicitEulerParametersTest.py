@@ -4,11 +4,11 @@
 # Details:  The explicit solvers with rigid bodies on Euler parameters, NodeRigidBodyEP (#3507): the constraint of the
 #           Euler parameters on the acceleration level in the mass matrix and their projection onto the unit norm after
 #           each step. An asymmetric body on a spring-damper to the ground under gravity, with RK44, DOPRI5, RK67,
-#           explicit Euler and the explicit midpoint rule, against generalized-alpha with small steps and against RK44
-#           on the Lie group node; RK44 of order 4 and the norm of the Euler parameters kept to rounding; RK44 against
-#           SolveExplicit of exudyn.symbolics on the same body as user item. ObjectKinematicTree with a floating base on
-#           Euler parameters, with RK44 against generalized-alpha. Run directly, the SolutionViewer shows the body with
-#           RK44.
+#           explicit Euler and the explicit midpoint rule, against generalized-alpha (Richardson-extrapolated from two
+#           step sizes) and against RK44 on the Lie group node; RK44 of order 4 and the norm of the Euler parameters
+#           kept to rounding; RK44 against SolveExplicit of exudyn.symbolics on the same body as user item.
+#           ObjectKinematicTree with a floating base on Euler parameters, with RK44 against generalized-alpha. Run
+#           directly, the SolutionViewer shows the body with RK44.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-14
@@ -81,8 +81,12 @@ def Solve(solverType, steps, nodeType=exu.NodeType.RotationEulerParameters, show
     p = np.array(mbs.GetNodeOutput(mbs.variables['node'], exu.OutputVariableType.Position))
     return (q, qRef, A, p)
 
-#the reference: generalized-alpha with small steps; RK44 on the Lie group node
-(qGA, qRef, AGA, pGA) = Solve(exu.DynamicSolverType.GeneralizedAlpha, 50000)
+def Extrapolated(result1, result2):
+    """the Richardson extrapolation of two results of generalized-alpha (of second order), result2 with half the step"""
+    return [(4*r2 - r1)/3 for (r1, r2) in zip(result1, result2)]
+
+#the reference: generalized-alpha, extrapolated from 2000 and 4000 steps; RK44 on the Lie group node
+(qGA, qRef, AGA, pGA) = Extrapolated(Solve(exu.DynamicSolverType.GeneralizedAlpha, 2000), Solve(exu.DynamicSolverType.GeneralizedAlpha, 4000))
 (qLG, qRefLG, ALG, pLG) = Solve(exu.DynamicSolverType.RK44, 2000, exu.NodeType.RotationRotationVector)
 errorLG = max(np.max(np.abs(ALG - AGA)), np.max(np.abs(pLG - pGA)))
 exu.Print('RK44 on the Lie group node against generalized-alpha:', errorLG)
@@ -154,7 +158,7 @@ def TreeModel(solverType, steps):
     mbs.SolveDynamic(s, solverType=solverType)
     return np.array(mbs.GetSensorValues(sensor))
 
-pTreeGA = TreeModel(exu.DynamicSolverType.GeneralizedAlpha, 20000)
+pTreeGA = Extrapolated([TreeModel(exu.DynamicSolverType.GeneralizedAlpha, 1000)], [TreeModel(exu.DynamicSolverType.GeneralizedAlpha, 2000)])[0]
 pTreeRK = TreeModel(exu.DynamicSolverType.RK44, 400)
 differenceTree = np.max(np.abs(pTreeRK - pTreeGA))
 exu.Print('kinematic tree with a floating base on Euler parameters, RK44 against generalized-alpha:', differenceTree)

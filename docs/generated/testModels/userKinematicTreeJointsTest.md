@@ -14,9 +14,9 @@ You can view and download this file on Github: [userKinematicTreeJointsTest.py](
 #           a fixed and with a floating base, a rigid body each on a revolute joint at link 3, a prismatic joint at link 1
 #           and a spherical joint at link 2, all on markers of AddKinematicTreeMarker,
 #           against the same model of ObjectKinematicTree, MarkerKinematicTreeRigid and mbs.Create...Joint with
-#           generalized-alpha; the rotation of a marker with localRotation; SymbolicSystem of the user model: its exact
-#           Jacobian against central differences and SolveGeneralizedAlpha against SolveDynamic. Run directly, the
-#           SolutionViewer shows the user model on the floating base.
+#           generalized-alpha over 0.05 s; the rotation of a marker with localRotation; SymbolicSystem of the user model:
+#           its exact Jacobian against central differences and SolveGeneralizedAlpha against SolveDynamic. Run directly,
+#           the SolutionViewer shows the user model on the floating base.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-15
@@ -98,8 +98,8 @@ def Model(user, floating, record=True):
 def Settings():
     settings = exu.SimulationSettings()
     settings.solution.file.write = False
-    settings.timeIntegration.numberOfSteps = 200
-    settings.timeIntegration.endTime = 0.2
+    settings.timeIntegration.numberOfSteps = 10
+    settings.timeIntegration.endTime = 0.05
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.newton.relativeTolerance = 1e-12
     settings.timeIntegration.newton.absoluteTolerance = 1e-14
@@ -119,7 +119,7 @@ for floating in [False, True]:
             mbs.SolutionViewer()
         results.append(np.array(mbs.systemData.GetODE2Coordinates()))
     difference = np.max(np.abs(results[1] - results[0]))/np.max(np.abs(results[0]))
-    exu.Print(name, ': the joints on the markers of the user tree against the built-in items after 0.2 s:', difference)
+    exu.Print(name, ': the joints on the markers of the user tree against the built-in items after 0.05 s:', difference)
     Check(difference < 1e-9, name + ': ' + str(difference))
     u += float(np.sum(np.abs(results[0])))
 

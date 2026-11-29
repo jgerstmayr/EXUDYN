@@ -40,6 +40,11 @@ The development versions after 1.14.6, which lead to 1.15.
   problem (`scipy.linalg.eig`, `scipy.sparse.linalg.eigs`) with the warning `solver.nonsymmetricStiffness`, instead of
   `eigh`, which read one triangle of the matrix; the eigenvalues may be complex.
 
+- **Newton at the round-off level of its residual** (#3792): `newton.roundOffFactor` is 100 (was 10), so that a fine
+  mesh of stiff beams, whose residual stagnates at the round-off of its elastic forces far above `absoluteTolerance`,
+  is accepted there instead of reducing its steps without end; the implicit Runge-Kutta solvers (`LobattoIIIA4`,
+  `Radau5`, ...) accept the round-off level as well. Results of models that stagnated in some steps change slightly.
+
 ### Errors that say more
 
 - A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and the

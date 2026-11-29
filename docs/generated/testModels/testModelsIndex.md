@@ -249,6 +249,7 @@ mecanumWheelRollingDiscTest
 modelLibraryTest
 movingGroundRobotTest
 multithreadingUserFunctionTest
+newtonRoundOffFloorTest
 newtonRoundOffTest
 NGsolveCMStest
 NGsolveTetrahedraImportTest
@@ -267,7 +268,6 @@ orientTrianglesTest
 outputInterpolationOrderTest
 parallelResidualTest
 parallelSubstitutionTest
-parameterConversionTest
 pardisoSolverTest
 PARTS_ATEs_moving
 pendulumFriction

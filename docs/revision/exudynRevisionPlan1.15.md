@@ -77,13 +77,13 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 
 The title of each says what it does; the sentence after it, why it comes now.
 
-1. **Newton at the round-off floor** (RG4.58, #3792): a flexible model stalls at the default tolerances and its step
-   reductions do not end - a failure users meet without asking for tight tolerances.
-2. **The test suite below a minute** (RG2.14, #3798; the maintainer decides the special cases of its table) and the
-   tolerances that depend on the environment (RG2.13, #3784): every later step runs the suite.
+1. **The linearization at the initial state** (RG4.59, #3800; the maintainer decides the proposal): since #3789 the
+   eigenvalues contain the stiffness of applied loads such as gravity, which the initial state does not have.
+2. **The test suite below a minute** (RG2.14, #3798, now 96 s) and the tolerances that depend on the environment
+   (RG2.13, #3784): every later step runs the suite.
 3. **The icon bar** (RG6.38), **drawSimplified of the nodes** (RG6.37), **the current names in the test models**
    (RG2.15), **the interface checks of the FEM modes** (RG15.4): small, each with its test.
-4. **The outputs of size one** (RG9.21, #3794): after the maintainer confirms the list of places and decides.
+4. **The outputs of size one** (RG9.21, #3794): the rule documented, the coordinate markers following it.
 5. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
    open questions of the contact module (RG18.3); the order of the FEM items (RG15.3).
 6. **The larger open work**: the plugin interface (RG8), the curve and surface contacts (RG17.8).
@@ -106,7 +106,7 @@ The title of each says what it does; the sentence after it, why it comes now.
 - **RG4** Implementation problems and bugs
   - RG4.51 ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
   - RG4.52 CoordinateSpringDamperExt: a flag for the recommended step size
-  - RG4.58 Newton at the round-off floor of the residual: a robust acceptance with a force-scaled level in every Newton, no step reduction at a round-off stall
+  - RG4.59 The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -128,7 +128,7 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
-  - RG9.21 Output variables that are vectors as numpy arrays also with one component, scalars by kind as float
+  - RG9.21 Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -199,6 +199,8 @@ As revision2026c step RG1.5: after the last feature commit, before the README (R
 
 #3361. 2026-11-28: createJointTorqueLoads and jointLoadUserFunctionList removed with jointTorque0List/1List; robotDeprecatedJointLoadsTest checks the removal. [log](exudynRevisionLog1.15.md#rg1-9-1)
 
+#3801: resolving it kept its deferral, which the store refuses; resolve and close end a deferral now.
+
 ### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
 
 As revision2026c step RG1.6: a short list of what is new to use in 1.15, each with one line and a link to its manual section, and the GIFs of new examples.
@@ -247,6 +249,8 @@ The models that need more than a shorter simulation or a smaller mesh (local ser
 All others (about 55 models, the two longest of 53 s and 50 s among them) get a shorter end time, fewer steps or a
 coarser FEM mesh, with the reference value recorded again.
 
+2026-11-29, in part: the special cases as decided and 42 models shortened, the serial suite 287 s -> 96 s; open: below 60 s, the models not yet looked at, see [log](exudynRevisionLog1.15.md#rg2-14-a).
+
 ### **OPEN_RG2.15** The test models with the current parameter names; the test gate fails on deprecated names in the models
 
 #3795; reported from tests of users with 1.14, checked 2026-11-28: the Examples are clean, five TestModels use physicsMass and the former class names.
@@ -284,9 +288,13 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3791. 2026-11-28: the messages and solver.md for TrapezoidalIndex2. [log](exudynRevisionLog1.15.md#rg4-57)
 
-### **OPEN_RG4.58** Newton at the round-off floor of the residual: a robust acceptance with a force-scaled level in every Newton, no step reduction at a round-off stall
+### **CLOSED_RG4.58** Newton at the round-off floor of the residual: a robust acceptance with a force-scaled level in every Newton, no step reduction at a round-off stall
 
-#3792; reported from tests of users with 1.14, checked 2026-11-28: confirmed with a double pendulum at tolerances 1e-15 to 1e-18 (LobattoIIIA4 fails from 1e-15, TrapezoidalIndex2 at 1e-18, many step reductions at 1e-16); the improvement of #3643 covers the Newton of CSolverBase with a fresh Jacobian only. Second case 2026-11-28 (tmp/newtonStall, in #3792): at the **default** tolerances a flexible two-link robot of 2 x 18 ANCF cables stalls at its round-off floor (3e-7, fluctuating contraction), the acceptance does not trigger, and the step reductions cascade - so the step also makes the acceptance robust to a fluctuating contraction, keeps the step size at a round-off stall and scales the round-off level by the forces.
+#3792. 2026-11-29: roundOffFactor 100, the stagnation against the smallest residual before, the round-off acceptance in the implicit Runge-Kutta Newton; the reported robot runs at the default tolerances. newtonRoundOffFloorTest. [log](exudynRevisionLog1.15.md#rg4-58)
+
+### **OPEN_RG4.59** The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
+
+#3800. Maintainer 2026-11-28: the eigenvalues are computed around the initial state, where the loads are not applied; the couplings of loads that read the state (a controller) belong into the linearization, the stiffness of applied loads such as gravity does not - #3789 (RG4.55) includes all loads, which gives bricardMechanism the eigenvalue 0.979 of gravity at a state that is no equilibrium. Proposed (to be decided): only loads with a user function and their AddODE2LoadDependencies at the initial state; staticEquilibrium=True solves the static problem first and then linearizes with all loads and the stiffness of the reaction forces.
 
 ## **OPEN_RG5** Performance
 
@@ -413,11 +421,9 @@ special objects (#2202).
 
 #1989 (triage 2026-11-26): an extension of SensorBody.
 
-### **OPEN_RG9.21** Output variables that are vectors as numpy arrays also with one component, scalars by kind as float
+### **OPEN_RG9.21** Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 
-#3794; reported from tests of users with 1.14, checked 2026-11-28: GetNodeOutput returns a float for nodes with one coordinate, as every output of size 1 (OutputVariableToPython). Maintainer 2026-11-28: a design error from early Exudyn that can be resolved now. Open: the kinds of the output variables (vector or scalar) and how the change is announced (a change of the return type, no deprecation possible).
-
-The places where an output of size one becomes a float, and where it does not (markers, loads, sensor files), are listed in #3794 (2026-11-28) for the maintainer's confirmation.
+#3794; reported from tests of users with 1.14, checked 2026-11-28. Maintainer 2026-11-28: the current rule stays (a numpy array of size 1 fails in float(), int() and string formats; ForceLocal is a scalar for one item and a vector for another, so a rule by kind would switch); it is documented once, and the size-1 outputs of the coordinate markers, the only arrays of size 1 today, become a float, as a change in revisions.md. The places are listed in #3794.
 
 ## **OPEN_RG11** Misc
 

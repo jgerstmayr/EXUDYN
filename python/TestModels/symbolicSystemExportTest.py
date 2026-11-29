@@ -7,7 +7,8 @@
 #           SolveExplicit integrates them as the SymbolicSystem; the parameter is set in the compiled system; the
 #           explicit steps run in the compiled code (CompiledSystem.Simulate) and in the driver of the C++ export, a
 #           program on its own; the user outputs - an expression of SystemVariables and a SensorMarker - against the
-#           sensors of mbs; the refusals. Run directly, the
+#           sensors of mbs; the refusals. The C++ exports are compiled and checked when run directly and in the
+#           release tests (EXUDYN_TEST_COMPILE_EXPORTS=1), the numpy exports always. Run directly, the
 #           SolutionViewer shows the motion.
 #
 # Author:   Johannes Gerstmayr
@@ -33,6 +34,8 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 esym = exu.symbolic
 
 testIsActive = exu.sys.get('testIsActive', False)
+#the C++ exports are compiled when run directly and in the release tests, which set EXUDYN_TEST_COMPILE_EXPORTS=1
+compileExports = not testIsActive or os.environ.get('EXUDYN_TEST_COMPILE_EXPORTS') == '1'
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -105,7 +108,7 @@ with open(files['header']) as file:
 Check('static const int Bar_nODE2 = 9;' in header and 'Bar_massMatrix_rows[]' in header
       and 'extern "C" void Bar_ODE2RHS_massMatrix_double(' in header, 'the header')
 try:
-    files = CompileExport(files)
+    files = CompileExport(files) if compileExports else None
 except RuntimeError as error: #no compiler found: the result does not depend on it
     exu.Print('no C++ compiler, the compiled export is not checked:', error)
     files = None
@@ -143,7 +146,7 @@ settingsImplicit.solution.file.write = False
 referenceImplicit = SolveGeneralizedAlpha(system, settingsImplicit)
 files = system.Export(directory, name='BarJacobians', jacobians=jacobians)
 try:
-    files = CompileExport(files)
+    files = CompileExport(files) if compileExports else None
 except RuntimeError as error:
     files = None
 if files is not None:
@@ -164,10 +167,11 @@ settings.solution.sensors.writePeriod = settings.solution.file.writePeriod #the 
 reference = SolveExplicit(system, settings, exu.DynamicSolverType.RK44)
 (tip, pointVelocity) = (mbs.GetSensorStoredData(sTip)[:, 1:], mbs.GetSensorStoredData(sPoint)[:, 1:])
 exports = [CompiledSystem(system.Export(directory, name='BarOutputsNumpy', language='numpy', outputs=outputs, variables=variables))]
-try:
-    exports.append(CompiledSystem(CompileExport(system.Export(directory, name='BarOutputs', outputs=outputs, variables=variables))))
-except RuntimeError as error: #no compiler
-    pass
+if compileExports:
+    try:
+        exports.append(CompiledSystem(CompileExport(system.Export(directory, name='BarOutputs', outputs=outputs, variables=variables))))
+    except RuntimeError as error: #no compiler
+        pass
 for compiled in exports:
     values = compiled.OutputsOfSolution(SolveExplicit(compiled, settings, exu.DynamicSolverType.RK44))
     difference = max(np.max(np.abs(values['tip'] - tip)), np.max(np.abs(values['pointVelocity'] - pointVelocity)))

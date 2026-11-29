@@ -218,7 +218,7 @@ endMoment = plateStiffnessD * momentWidth / cylinderRadius
 
 def MomentSettings():
     settings = exu.SimulationSettings()
-    settings.staticSolver.numberOfLoadSteps = 10
+    settings.staticSolver.numberOfLoadSteps = 5
     settings.staticSolver.verboseMode = 0
     settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse

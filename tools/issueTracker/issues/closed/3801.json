@@ -1,0 +1,17 @@
+{
+  "number": 3801,
+  "title": "Resolving or closing a deferred issue ends its deferral",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "exudev issue resolve of the deferred #3361 kept its deferredUntil, and the store check then refuses the store: only an open issue may wait. ResolveIssue and CloseIssue remove deferredUntil; #3361 is repaired through the tracker; a test resolves a deferred issue and checks the store.",
+  "dateRaised": "2026-11-29",
+  "deadline": "2027-05-28",
+  "dateResolved": "2026-11-29 09:35",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/issueTracker/issueTracker.py",
+  "releaseNotes": "exudev issue resolve and close end the deferral of a deferred issue, so the issue store stays consistent.",
+  "resolvedInVersion": "1.14.20"
+}

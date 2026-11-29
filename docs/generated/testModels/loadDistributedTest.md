@@ -111,12 +111,12 @@ Check(difference < 1e-14, 'the pendulum against LoadForceVector: ' + str(differe
 #against ObjectSolidFEM in the centrifugal field
 E, nu, rho = 1000., 0.3, 50.
 def Cube(meshOrder, loadType, tetrahedra=False, material=None, linearKinematics=True, initialDeformation=0.,
-         loadUserFunction=0, parameters=None, densityWeighted=False):
+         loadUserFunction=0, parameters=None, densityWeighted=False, divisions=[2, 2, 2]):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material if material is not None else MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
     fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=divisions, meshOrder=meshOrder, position=[0, 0, 0])
     if not tetrahedra:
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
         meshes = [oMesh]
@@ -226,8 +226,8 @@ if not testIsActive: #the disc, deformed, with the hoop stress at the nodes
     mbs.SolutionViewer()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) the Jacobians against central differences of the right-hand side, a deformed free cube of TET4 with a material
-#of a very small stiffness, so that the field dominates
+#(5) the Jacobians against central differences of the right-hand side, a deformed free cube of one cell of TET4 with
+#a material of a very small stiffness, so that the field dominates
 def UFcentrifugal(mbs, t, loadNumber, position, referencePosition, velocity, density, parameters):
     r = np.array(position) - np.array(parameters[0:3])
     w = np.array(parameters[3:6])
@@ -267,7 +267,7 @@ for (name, loadType, function, parameters, densityWeighted) in [('centrifugal', 
         ('user function, centrifugal', 'user', UFcentrifugal, [-0.2, 0.1, 0, 0.5, -0.3, 2.], True),
         ('user function of the velocity', 'user', UFvelocity, [0.7, 0.4], False)]:
     SC, mbs, nodes = Cube(1, loadType, material=soft, linearKinematics=False, initialDeformation=0.03,
-                          loadUserFunction=function, parameters=parameters, densityWeighted=densityWeighted)
+                          loadUserFunction=function, parameters=parameters, densityWeighted=densityWeighted, divisions=[1, 1, 1])
     n = mbs.systemData.ODE2Size()
     if loadType == 'user' and function == UFvelocity: #a velocity
         rng = np.random.default_rng(2)

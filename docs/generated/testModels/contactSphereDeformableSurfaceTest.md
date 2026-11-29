@@ -21,7 +21,7 @@ You can view and download this file on Github: [contactSphereDeformableSurfaceTe
 #           (d) a ball resting on a soft solid block: the deflection under the ball against that of the block under the
 #               weight of the ball as a point load on the nodes of the triangle;
 #           (e) a ball hitting a free reduced body: the momentum of ball and body, the rebound;
-#           (f) as (b) with a heavy ball on a soft plate, dented by 4 cm: across the elements in a few Newton
+#           (f) as (b) with a heavy ball on a soft plate, dented by 3.5 cm: across the elements in a few Newton
 #               iterations per step.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
@@ -85,9 +85,9 @@ def Ball(mbs, position, radius, mass, gravity, fixXY=False):
     return (ball, mbs.AddMarker(MarkerBodyPosition(bodyNumber=ball)))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the plates: a square of side 1 in the plane z = 0, of 4 x 4 elements, clamped at all edges
+#the plates: a square of side 1 in the plane z = 0, of 2 x 2 elements, clamped at all edges
 def Plate(mbs, ground, youngsModulus, thickness):
-    plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=4, numberOfElementsY=4,
+    plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=2, numberOfElementsY=2,
                       youngsModulus=youngsModulus, poissonsRatio=0.3, density=1000, thickness=thickness)
     plate.CreateANCFThinPlateElements(mbs)
     for node in plate.boundaryNodeNumbers['all']:
@@ -127,9 +127,9 @@ checks += [abs(zA - expectedA) < 1e-3*abs(wL), abs(forceA[2] - mBall*g) < 1e-6*m
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(b) a ball sliding without friction across the elements of a stiff plate; gravity inclined by alpha along x; the
 #    same ball on the plate as a rigid plane
-alpha = 0.2
+alpha = 0.5
 gravity = [g*cMath.sin(alpha), 0, -g*cMath.cos(alpha)]
-(tEnd, x0) = (0.6, 0.15)
+(tEnd, x0) = (0.4, 0.15)
 travel = {}
 for surfaceType in ['plate', 'rigid']:
     mbs, ground = NewSystem([0.5, 0.5, -0.02], 1.4)
@@ -142,14 +142,14 @@ for surfaceType in ['plate', 'rigid']:
                                  patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([0, 0, 0.01], [1, 0, 0], [0, 1, 0])])))
     (contactB, nDataB) = Contact(mbs, mBallB, mSurface, initialGap=-1e-10, sphereRadius=rS, contactStiffness=1e7, contactDamping=1e4)
     mbs.Assemble()
-    mbs.SolveDynamic(Settings(tEnd, 600))
+    mbs.SolveDynamic(Settings(tEnd, 50))
     travel[surfaceType] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[0] - x0
     if surfaceType == 'plate':
         patchB = mbs.GetNodeOutput(nDataB, exu.OutputVariableType.Coordinates)[0]
 travelB = travel['plate']
 expectedB = 0.5*g*cMath.sin(alpha)*tEnd**2
 exu.Print('(b) the travel on the stiff plate', travelB, ', on the rigid plane', travel['rigid'], ', expected', expectedB, ', the patch at the end', patchB)
-checks += [abs(travelB - expectedB) < 1e-3*expectedB, abs(travelB - travel["rigid"]) < 1e-3*expectedB, patchB == 6]
+checks += [abs(travelB - expectedB) < 1e-3*expectedB, abs(travelB - travel["rigid"]) < 1e-3*expectedB, patchB == 1]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the solid blocks: Tet10, the bottom z = 0 fixed; the faces of the upper side z = height
@@ -168,13 +168,13 @@ def Block(mbs, youngsModulus, size, divisions):
 #(c) a ball sliding without friction across the curved triangles of a stiff block
 height = 0.1
 mbs, ground = NewSystem([0.5, 0.2, -0.01], 1.4)
-(fem, block) = Block(mbs, 2e11, [1, 0.4, height], [8, 3, 1])
+(fem, block) = Block(mbs, 2e11, [1, 0.4, height], [4, 3, 1])
 (ball, mBallC) = Ball(mbs, [x0, 0.2, height + rS], rS, mBall, gravity)
 mFaces = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=block, faces=fem.GetSurfaceTriangles6()))
 (contactC, nDataC) = Contact(mbs, mBallC, mFaces, initialGap=-1e-10, sphereRadius=rS, contactStiffness=1e7, contactDamping=1e4)
 mbs.Assemble()
 patchStart = mbs.GetNodeOutput(nDataC, exu.OutputVariableType.Coordinates)[0]
-mbs.SolveDynamic(Settings(tEnd, 600))
+mbs.SolveDynamic(Settings(tEnd, 50))
 travelC = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[0] - x0
 patchC = mbs.GetNodeOutput(nDataC, exu.OutputVariableType.Coordinates)[0]
 exu.Print('(c) the travel on the stiff block', travelC, ', expected', expectedB, ', the triangle at the end', patchC)
@@ -224,7 +224,7 @@ mbs.SetNodeParameter(mbs.GetObject(ball)['nodeNumber'], 'initialVelocities', [0,
 mFaces = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=reduced['oFFRFreducedOrder'], faces=fem.GetSurfaceTriangles6()))
 Contact(mbs, mBallE, mFaces, sphereRadius=rS, contactStiffness=1e6)
 mbs.Assemble()
-settings = Settings(0.05, 2000)
+settings = Settings(0.025, 250)
 settings.timeIntegration.generalizedAlpha.spectralRadius = 1 #no numerical damping of the elastic impact
 mbs.SolveDynamic(settings)
 vBall = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Velocity)[2]
@@ -248,13 +248,13 @@ plate = Plate(mbs, ground, 2e7, 0.02)
 mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
 (contactF, nDataF) = Contact(mbs, mBallF, mSurface, initialGap=-1e-10, sphereRadius=rS, contactStiffness=1e7, contactDamping=1e4)
 mbs.Assemble()
-stepsF = 600
+stepsF = 100
 mbs.SolveDynamic(Settings(tEnd, stepsF))
 iterationsF = mbs.sys['dynamicSolver'].it.newtonStepsCount
 patchF = mbs.GetNodeOutput(nDataF, exu.OutputVariableType.Coordinates)[0]
 dentF = 0.01 + rS + 0.01 - mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2]
 exu.Print('(f) the heavy ball on the soft plate: the dent', dentF, ', the patch at the end', patchF, ', Newton iterations per step', iterationsF/stepsF)
-checks += [patchF == 6, dentF > 0.02, iterationsF < 12*stepsF]
+checks += [patchF == 1, dentF > 0.02, iterationsF < 12*stepsF]
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

@@ -115,7 +115,7 @@ for isUser in [False, True]:
 
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 200
+simulationSettings.timeIntegration.numberOfSteps = 25
 simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10

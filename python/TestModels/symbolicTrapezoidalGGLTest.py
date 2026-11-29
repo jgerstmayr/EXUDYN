@@ -7,7 +7,9 @@
 #           fulfilled, converging to the solution of SolveGeneralizedAlpha; a slider crank of rigid bodies on the joints
 #           of UserItemCreator as SymbolicSystem, of order 2 against a fine solution of mbs.SolveDynamic; ODE1
 #           coordinates of order 2; the step size controlled by the local error, its steps and error with two
-#           tolerances; an algebraic equation of the velocities refused.
+#           tolerances; an algebraic equation of the velocities refused. As a test, the orders come from two step
+#           sizes on a quarter second of the pendulum and a tenth of a second of the slider crank; run directly, the
+#           full second of the pendulum and three step sizes give the convergence study.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-04
@@ -24,6 +26,11 @@ from exudyn.symbolics.solvers import SolveGeneralizedAlpha
 from exudyn.symbolics.advancedSolvers import SolveTrapezoidalGGL
 import exudyn.cMath as cMath
 import numpy as np
+
+testIsActive = exu.sys.get('testIsActive', False)
+#as a test: a quarter of the motion and two step sizes; run directly: the full motion and three step sizes
+(endTime, stepsList, referenceSteps) = (0.25, [32, 64], 512) if testIsActive else (1., [100, 200, 400], 3200)
+(endTimeCrank, stepsCrank, referenceStepsCrank) = (0.1, [5, 10], 1000) if testIsActive else (0.25, [25, 50, 100], 5000)
 
 testError = 0
 def Check(condition, message):
@@ -47,27 +54,28 @@ def Settings(steps, endTime=1., automatic=False, tolerance=1e-6):
     return settings
 
 def Order(errors):
-    return [float(np.log2(e0/e1)) for (e0, e1) in zip(errors[0], errors[1])]
+    """the orders of each pair of consecutive step sizes, the smaller one of each quantity"""
+    return [min(float(np.log2(e0[i]/e1[i])) for (e0, e1) in zip(errors[:-1], errors[1:])) for i in range(len(errors[0]))]
 
 #a pendulum of a mass point, c = (q^T q - L^2)/2, released horizontally
 L, g = 1., 9.81
 pendulum = NumpySystem(np.eye(2), lambda q, q_t, t: np.array([0., -g]), initialState=([L, 0.], [0., 0.]),
                        constraints=lambda q, q_t, y, z, t: np.array([0.5*(q @ q - L**2)]),
                        constraintJacobian=lambda q, q_t, y, t: np.array([q]), numberOfConstraints=1)
-reference = SolveTrapezoidalGGL(pendulum, Settings(1600))
+reference = SolveTrapezoidalGGL(pendulum, Settings(referenceSteps, endTime))
 names = ['q', 'q_t', 'q_tt', 'z']
 errors = []
 u = 0
-for steps in [100, 200]:
-    result = SolveTrapezoidalGGL(pendulum, Settings(steps))
+for steps in stepsList:
+    result = SolveTrapezoidalGGL(pendulum, Settings(steps, endTime))
     errors.append([np.max(np.abs(result[name][-1] - reference[name][-1])) for name in names])
     (q, v) = (result['q'][-1], result['q_t'][-1])
     Check(abs(0.5*(q @ q - L**2)) < 1e-12 and abs(q @ v) < 1e-12, 'the constraints of the pendulum')
     u += float(np.sum(np.abs(q)))
 order = Order(errors)
-exu.Print('pendulum: errors with 100 and 200 steps', errors[1], ', order of q, q_t, q_tt, z', order)
+exu.Print('pendulum: errors with', stepsList[-1], 'steps', errors[-1], ', order of q, q_t, q_tt, z', order)
 Check(min(order) > 1.9, 'the order of the pendulum: ' + str(order))
-settings = Settings(1600)
+settings = Settings(referenceSteps, endTime)
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
 generalizedAlpha = SolveGeneralizedAlpha(pendulum, settings)
 difference = np.max(np.abs(generalizedAlpha['q'][-1] - reference['q'][-1]))
@@ -93,20 +101,19 @@ creator.CreateCoordinateConstraint(itemNumbers=[slider, None], coordinates=[1, N
 creator.Record()
 mbs.Assemble()
 system = SymbolicSystem(mbs)
-endTime = 0.25
-settings = Settings(5000, endTime)
+settings = Settings(referenceStepsCrank, endTimeCrank)
 settings.timeIntegration.generalizedAlpha.spectralRadius = 1.
 mbs.SolveDynamic(settings)
 referenceCrank = [np.array(mbs.systemData.GetODE2Coordinates()), np.array(mbs.systemData.GetODE2Coordinates_t())]
 errors = []
-for steps in [25, 50]:
-    result = SolveTrapezoidalGGL(system, Settings(steps, endTime))
+for steps in stepsCrank:
+    result = SolveTrapezoidalGGL(system, Settings(steps, endTimeCrank))
     errors.append([np.max(np.abs(result[name][-1] - value)) for (name, value) in zip(['q', 'q_t'], referenceCrank)])
-    constraints = system.AlgebraicEquations(result['q'][-1], result['q_t'][-1], None, None, endTime)
+    constraints = system.AlgebraicEquations(result['q'][-1], result['q_t'][-1], None, None, endTimeCrank)
     Check(np.max(np.abs(constraints)) < 1e-12, 'the constraints of the slider crank')
     u += float(np.sum(np.abs(result['q'][-1])))
 order = Order(errors)
-exu.Print('slider crank: errors with 50 steps', errors[1], ', order of q, q_t', order)
+exu.Print('slider crank: errors with', stepsCrank[-1], 'steps', errors[-1], ', order of q, q_t', order)
 Check(min(order) > 1.8, 'the order of the slider crank: ' + str(order))
 
 #ODE1 coordinates: y_t = -y beside the pendulum, y = exp(-t)
@@ -114,16 +121,16 @@ withODE1 = NumpySystem(np.eye(2), lambda q, q_t, t, y: np.array([0., -g]), initi
                        ode1RHS=lambda q, q_t, y, t: -y, initialStateODE1=[1.],
                        constraints=lambda q, q_t, y, z, t: np.array([0.5*(q @ q - L**2)]),
                        constraintJacobian=lambda q, q_t, y, t: np.array([q]), numberOfConstraints=1)
-errorsODE1 = [abs(SolveTrapezoidalGGL(withODE1, Settings(steps))['y'][-1][0] - cMath.exp(-1.)) for steps in [50, 100]]
-orderODE1 = float(np.log2(errorsODE1[0]/errorsODE1[1]))
+errorsODE1 = [[abs(SolveTrapezoidalGGL(withODE1, Settings(steps, endTime))['y'][-1][0] - cMath.exp(-endTime))] for steps in stepsList]
+orderODE1 = Order(errorsODE1)[0]
 Check(orderODE1 > 1.9, 'the order of the ODE1 coordinates: ' + str(orderODE1))
 
 #the step size by the local error: smaller tolerances, more steps and a smaller error; the end time reached
 adaptive = []
 for tolerance in [1e-5, 1e-7]:
-    result = SolveTrapezoidalGGL(pendulum, Settings(10, automatic=True, tolerance=tolerance))
+    result = SolveTrapezoidalGGL(pendulum, Settings(10, endTime, automatic=True, tolerance=tolerance))
     adaptive.append((result['steps'], result['rejectedStepsError'], np.max(np.abs(result['q'][-1] - reference['q'][-1]))))
-    Check(abs(result['time'][-1] - 1.) < 1e-12, 'the end time of the adaptive steps')
+    Check(abs(result['time'][-1] - endTime) < 1e-12, 'the end time of the adaptive steps')
 exu.Print('automatic step size, tolerances 1e-5 and 1e-7: (steps, rejected, error)', adaptive)
 ratio = adaptive[1][0]/adaptive[0][0]
 Check(3 < ratio < 7 and adaptive[1][2] < adaptive[0][2]/10, 'the automatic step size: ' + str(adaptive))

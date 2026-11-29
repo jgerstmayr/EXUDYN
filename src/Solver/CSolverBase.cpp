@@ -1573,6 +1573,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 	bool addRestartNewtonStep = false; //request additional Newton step after restart (reduces disturbances due to algorithmic accelerations)
 	bool jacobianOfThisIteration = false; //the Jacobian was computed in this iteration
 	bool stagnatedBefore = false; //the previous iteration stagnated with its own Jacobian
+	Real smallestResidual = -1.; //the smallest residual of the iterations of this attempt: a fluctuating residual stagnates as well (#3792)
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//Newton iterations
@@ -1723,7 +1724,8 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 				//the previous iteration, and an increment the coordinates cannot resolve - the residual is the round-off
 				//of its evaluation; with a small step the increment is small as well, but then the accelerations still
 				//reduce the residual, so it does not stagnate
-				bool stagnates = jacobianOfThisIteration && conv.residual >= newton.stagnationContraction * conv.lastResidual;
+				bool stagnates = jacobianOfThisIteration && conv.residual >= newton.stagnationContraction *
+					(smallestResidual > 0. ? EXUstd::Minimum(smallestResidual, conv.lastResidual) : conv.lastResidual);
 				if (stagnates && stagnatedBefore)
 				{
 					const CSystemState& reference = computationalSystem.GetSystemData().GetCData().referenceState;
@@ -1747,6 +1749,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 					}
 				}
 				stagnatedBefore = stagnates;
+				smallestResidual = (smallestResidual > 0.) ? EXUstd::Minimum(smallestResidual, conv.residual) : conv.residual;
 			}
 
 			if (addRestartNewtonStep && conv.newtonConverged)
@@ -1833,6 +1836,8 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 
 						conv.residual = initialResidual;  //current residual
 						conv.lastResidual = initialResidual; //to determine contractivity
+						smallestResidual = -1.;
+						stagnatedBefore = false;
 
 						//initialize states with beginning of time step; dataCoords are not changed here, as they are modified only outside Newton
 						solutionODE2 = computationalSystem.GetSystemData().GetCData().startOfStepState.ODE2Coords;

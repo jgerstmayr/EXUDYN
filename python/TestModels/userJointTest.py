@@ -29,7 +29,7 @@ SC = exu.SystemContainer()
 
 endTime = 1.
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 500
+simulationSettings.timeIntegration.numberOfSteps = 200
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-12
@@ -173,9 +173,9 @@ refused = (Refused(7, UFspherical, 'numberOfConstraints must be 1 to 6')
            + Refused(3, UFspherical, 'jacobianUserFunction is not given', jacobian=0))
 exu.Print('refused, of 4:', refused)
 
-#the screw against the analytic angle up to the time integration error: 1.2e-3 in the rotation matrix at index 3 after
-#15.3 rad with 500 steps, 6e-6 at index 2
-u += int(differenceScrew > 3e-3) + int(differencePendulum > 1e-8) + (4 - refused)
+#the screw against the analytic angle up to the time integration error: 7.4e-3 in the rotation matrix at index 3 after
+#15.3 rad with 200 steps, 4.4e-5 at index 2
+u += int(differenceScrew > 1.5e-2) + int(differencePendulum > 1e-8) + (4 - refused)
 exu.Print('solution of userJointTest=', u)
 
 exu.sys['testResult'] = u

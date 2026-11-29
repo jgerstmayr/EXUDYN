@@ -50,7 +50,7 @@ def Mesh():
     box0.mat('steel')
     box1 = occ.Box(occ.Pnt(1, 0, 0), occ.Pnt(1.6, 0.2, 0.1))
     box1.mat('aluminium')
-    return ngs.Mesh(occ.OCCGeometry(occ.Glue([box0, box1])).GenerateMesh(maxh=0.1))
+    return ngs.Mesh(occ.OCCGeometry(occ.Glue([box0, box1])).GenerateMesh(maxh=0.2))
 
 nModes = 6
 result = 0

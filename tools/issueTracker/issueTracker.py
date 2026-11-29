@@ -1443,6 +1443,7 @@ def ResolveIssue(issueNumber, notes='', author='JG', noteProposals=True): #raise
     #are dropped here rather than carried into the release notes
     StampVersion(d)                 #before the status changes: it counts the issue itself
     d['status'] = 'RESOLVED'
+    d['deferredUntil'] = ''         #only an open issue waits (#3801)
     d['dateResolved'] = GetDateTimeStr()
     d['resolvedAuthor'] = author
     d['releaseNotes'] = notes
@@ -1489,6 +1490,7 @@ def CloseIssue(issueNumber, reason, author='JG'):
     #are not and are dropped
     StampVersion(d)                 #a closed issue counts for the version like a resolved one
     d['status'] = 'CLOSED'
+    d['deferredUntil'] = ''         #only an open issue waits (#3801)
     d['dateResolved'] = GetDateTimeStr()
     d['resolvedAuthor'] = author
     d['releaseNotes'] = reason

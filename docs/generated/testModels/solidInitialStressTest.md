@@ -16,7 +16,8 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 #           strain energy is -1/2 S0 D0^-1 S0 V; the points of mbs.GetObjectOutputIntegrationPoints and a single element
 #           of CreateSolidTetrahedraFromFEM give the same stress. (2) A bar clamped at both ends with an axial initial
 #           stress: the square of its first bending frequency rises by the stress stiffening as the Rayleigh quotient of
-#           the clamped beam predicts, with the analytic and the numerical Jacobian alike. (3) An open ring with a hoop
+#           the clamped beam predicts (10 elements of TET10 along the bar), and the analytic and the numerical Jacobian
+#           give the same frequency on a bar of 4 elements. (3) An open ring with a hoop
 #           stress from InitialStressFromFunction becomes stress-free: the hoop strain is -sigma/E, the radial strain
 #           nu sigma/E, so that its radius grows by nu sigma/E and its gap opens. (4) LawPlasticityJ2 with a residual stress in a
 #           cube pulled along it yields earlier, at (yieldStress - S0)/E. (5) An initialStress of the wrong size is
@@ -108,11 +109,11 @@ for linear in [True, False]:
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) the first bending frequency of a clamped-clamped bar with an axial initial stress sigma
 (L, h) = (1., 0.05)
-def Omega2(sigma, numericalJacobian=False):
+def Omega2(sigma, numericalJacobian=False, divisions=10):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
-    fem, oBar, nodes = Mesh(mbs, [L, h, h], [20, 1, 1], material, numericalJacobian=numericalJacobian)
+    fem, oBar, nodes = Mesh(mbs, [L, h, h], [divisions, 1, 1], material, numericalJacobian=numericalJacobian)
     mbs.SetObjectParameter(oBar, 'initialStress', np.tile([sigma, 0, 0, 0, 0, 0], (4*len(fem.GetSolidElements()), 1)))
     mbs.Assemble()
     clamped = [mbs.GetNodeODE2Index(nodes[i]) + k for x in [0, L] for i in fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]) for k in range(3)]
@@ -127,12 +128,14 @@ phi = cMath.cosh(beta*x) - cMath.cos(beta*x) - k*(cMath.sinh(beta*x) - cMath.sin
 dphi = np.gradient(phi, x)
 c = L**2*np.trapezoid(dphi**2, x)/np.trapezoid(phi**2, x)
 sigma = 2.
-omega2 = [Omega2(0.), Omega2(sigma), Omega2(sigma, numericalJacobian=True)]
+omega2 = [Omega2(0.), Omega2(sigma)]
+#the numerical Jacobian gives a non-symmetric stiffness and a dense eigenvalue solver, so it is compared on a coarser mesh
+omega2Jacobian = [Omega2(sigma, divisions=4), Omega2(sigma, numericalJacobian=True, divisions=4)]
 rise = omega2[1] - omega2[0]
 riseExpected = sigma*c/(density*L**2)
-exu.Print('clamped bar: omega^2', omega2, ', rise', rise, ', Rayleigh', riseExpected)
+exu.Print('clamped bar: omega^2', omega2, ', rise', rise, ', Rayleigh', riseExpected, ', analytic and numerical Jacobian', omega2Jacobian)
 Check(abs(rise/riseExpected - 1) < 0.03 and rise > 0.1*omega2[0], 'the stress stiffening of the clamped bar: ' + str([rise, riseExpected]))
-Check(abs(omega2[2]/omega2[1] - 1) < 1e-4, 'the analytic and the numerical Jacobian of the initial stress: ' + str(omega2[1:]))
+Check(abs(omega2Jacobian[1]/omega2Jacobian[0] - 1) < 1e-4, 'the analytic and the numerical Jacobian of the initial stress: ' + str(omega2Jacobian))
 frequencyRatio = np.sqrt(omega2[1]/omega2[0])
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

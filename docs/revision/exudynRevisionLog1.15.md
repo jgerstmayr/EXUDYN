@@ -98,3 +98,53 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
 - With `solverType` TrapezoidalIndex2 the error and the first warning say that it is GeneralizedAlpha with useNewmark
   and useIndex2Constraints, whose settings are in timeIntegration.generalizedAlpha, and name
   `SolveDynamic(..., index2CheckConstraints=False)`; solver.md says the same. Not tested by a model: the message text.
+
+<a id="rg4-58"></a>
+### RG4.58 — Newton at the round-off floor of its residual (2026-11-29, #3792)
+
+- The case of the maintainer (tmp/newtonStall: 2 x 18 ANCF cables, generalized-alpha, default tolerances) measured with
+  the Newton history: the residual stays between 2e-7 and 5e-7 after the first iteration, the Jacobian is updated in
+  every iteration, and the increments are 2e-15 to 6e-15 at coordinates of about 1 - 10 to 30 times epsilon, just
+  above the limit 10 eps |q| of `roundOffFactor`. The criterion itself was right; its factor was too tight for the
+  round-off of a fine stiff mesh mapped through the inverse of the Jacobian, which is larger in the soft directions.
+- `newton.roundOffFactor` 10 -> 100: the case runs to 0.3 s in 0.3 s CPU (before: 170 s at t = 0.057, the steps
+  reduced to 1e-6 s), the tip agrees with the run at absoluteTolerance = 1e-6.
+- The stagnation is measured against the smallest residual of the iterations before, not the previous one, so a
+  residual that fluctuates around its floor stagnates as well (the contraction of the reported case went 0.68, 1.65,
+  0.90, ...).
+- The implicit Runge-Kutta Newton had no round-off acceptance: it gets the same criterion on the changes of its stage
+  coordinates, h^2 times the increments of the stage accelerations, without the condition of a Jacobian of this
+  iteration, as its modified Newton keeps the factorization over the step. LobattoIIIA4 on a double pendulum at
+  tolerances of 1e-16 runs its 100 steps (before: the minimum step size).
+- Not done, as not needed for the cases: a round-off level scaled by the forces instead of the coordinates; a Newton
+  stalled at the floor never reaches the step reduction now.
+- Three test models moved by the earlier acceptance: interfaceSpringDamperFFRFTest (2.6e-8), contactBeamImpactTest
+  (its rounded result by 1e-6) and generalContactTriangleMomentumTest (3.9e-10). newtonRoundOffFloorTest: the robot
+  to 0.05 s and the double pendulum.
+
+<a id="rg2-14-a"></a>
+### RG2.14 (in part) — The slow test models shortened (2026-11-29, #3798)
+
+- The maintainer's decisions of the table carried out: the symbolic solver tests run two step sizes at a shorter end
+  time as a test and the full study when run directly; symbolicTrapezoidalGGLStepSizeTest stores the errors of the
+  constant steps; symbolicSystemExportTest compiles the C++ export only with `runTestSuite.py --compile-exports`
+  (EXUDYN_TEST_COMPILE_EXPORTS, WORKFLOW.md release tier); symbolicSparseMatrixProductTest has 20 rows, the times are
+  the new performance model perfSymbolicSparseMatrix (about 3 s); parameterConversionTest is
+  python/testing/test_parameterConversion.py with parameterConversionRecord.py and parameterConversionReference.txt;
+  the Python user item tests run shorter with one case per kind.
+- Shortened by end time, steps or mesh, each model twice with the same result: 42 models. The suite
+  serially from 287 s to 96 s (Windows, Python 3.13), 47 models still above 0.5 s; the longest now 3.5 s
+  (interfaceSpringDamperFFRFTest). SlowTests() holds the new times; the AVX2 references of contactBeamImpactTest,
+  userJointTest and journalBearingTest are removed, to be recorded again with the next fast-module run.
+- Checks that changed: the LobattoIIIA4 energy of symbolicImplicitRungeKuttaTest is the largest deviation over the run
+  below 1e-2 (the former end value below 1e-3 held by chance, the energy oscillates by 5.5e-3); userJointTest 1.5e-2
+  instead of 3e-3 for the screw at 200 steps; markerBeamCurveBeamsTest s > 0.5; the friction zone of
+  symbolicUserContactFrictionTest 1e-2 instead of 1e-3; symbolicUserConnectorsTest one case instead of three;
+  symbolicUserContactTest without the second sphere; contactBeamImpactTest reads its contact force at a sensor period
+  of 0.3 ms (it read the default 0.01 s, so the check passed by chance). interfaceSpringDamperFFRFTest has a tolerance
+  of 1e-6: its result moves by up to 2e-7 with the models run before it in the same process.
+- Open in the step: below 60 s; contactPrimitivesTableTest, symbolicScalarExportTest and resultsMonitorTest kept (the
+  impacts they test, the Numba compile, matplotlib); symbolicSystemJointsTest, symbolicEulerParametersTest,
+  robotNavigationTest, contactComparisonTest and the models between 0.5 and 0.9 s not yet looked at.
+- pytest: `exudev pytest` takes 69 s, of which test_testModels.py, all test models and mini examples once more in 8
+  processes, about 40 s; without it 29 s.

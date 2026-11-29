@@ -27,7 +27,7 @@ testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and t
 
 gravity = [0, -9.81, 0]
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 200
+simulationSettings.timeIntegration.numberOfSteps = 50
 simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10

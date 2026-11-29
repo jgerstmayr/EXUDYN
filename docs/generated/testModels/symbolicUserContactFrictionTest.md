@@ -14,9 +14,10 @@ You can view and download this file on Github: [symbolicUserContactFrictionTest.
 #           with the friction force of ObjectContactSphereSphere at the contact point, regularized below
 #           frictionProportionalZone, the tangential speed in the data node, switched between stick and slip in the
 #           post-Newton step. A ball - a user rigid body - is set sliding at 1 m/s without spin onto a large fixed
-#           sphere; friction slows it and spins it up until it rolls at 5/7 of the speed. The Python and the recorded
-#           user items against mbs.CreateSphereSphereContact by generalized-alpha and RK44, SymbolicSystem by
-#           SolveGeneralizedAlpha and SolveExplicit against SolveDynamic. The result is the final speed of the ball
+#           sphere; friction slows it and spins it up until it sticks after 0.1 s and rolls at 5/7 of the speed at the
+#           end, 0.12 s. The Python and the recorded user items against mbs.CreateSphereSphereContact by
+#           generalized-alpha and RK44, SymbolicSystem by SolveGeneralizedAlpha and SolveExplicit against SolveDynamic,
+#           by 1 ms steps. The result is the final speed of the ball
 #           by generalized-alpha plus the number of checks that pass. Run directly, the SolutionViewer shows the ball
 #           of the recorded user items by generalized-alpha, whose edges show it spin up, on the top of the large sphere.
 #
@@ -50,7 +51,7 @@ def Build(userItems, record=False):
                                    gravity=[0, -9.81, 0], nodeType=exu.NodeType.RotationRxyz,
                                    graphicsDataList=[graphics.Sphere(radius=radius, color=graphics.color.orange, nTiles=16, addEdges=True)])
     creator.CreateSphereSphereContact(itemNumbers=[ground, ball], localPosition0=[0, -R, 0], spheresRadii=[R, radius],
-                                      contactStiffness=k, contactDamping=200., dynamicFriction=mu, frictionProportionalZone=1e-3,
+                                      contactStiffness=k, contactDamping=200., dynamicFriction=mu, frictionProportionalZone=1e-2,
                                       dataInitialCoordinates=[-penetration, 1., 0, 0])
     if record:
         creator.Record()
@@ -59,8 +60,8 @@ def Build(userItems, record=False):
     return (SC, mbs, ball)
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 2000
-simulationSettings.timeIntegration.endTime = 0.2
+simulationSettings.timeIntegration.numberOfSteps = 120
+simulationSettings.timeIntegration.endTime = 0.12
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = False
 simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize = False
@@ -92,7 +93,7 @@ for solverType in [exu.DynamicSolverType.GeneralizedAlpha, exu.DynamicSolverType
         SolveExplicit(system, simulationSettings, solverType=solverType)
     differenceSystem = np.max(np.abs(State(mbs, ball) - results[2]))
     rolling = abs(results[0][0] + (radius - 0.5*penetration)*results[0][1]) #the slip at the contact point, half the penetration inside
-    exu.Print(str(solverType) + ': velocity and angular velocity at t=0.2', results[0], ', slip', rolling,
+    exu.Print(str(solverType) + ': velocity and angular velocity at t=0.12', results[0], ', slip', rolling,
               ', user items against built-in', difference, ', SymbolicSystem against SolveDynamic', differenceSystem)
     passed += int(difference < 1e-8) + int(differenceSystem < 1e-8) + int(rolling < 1e-3) + int(abs(results[0][0] - 5/7) < 1e-2)
     if solverType == exu.DynamicSolverType.GeneralizedAlpha:

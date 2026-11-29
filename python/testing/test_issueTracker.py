@@ -1256,6 +1256,15 @@ def testDeferringNeedsADateAReasonAndAnOpenIssue(tracker):
         tracker.DeferIssue(ClosedIssueNumber(tracker), '2099-01-01', 'closed', author='Claude-JG')
 
 
+def testAResolvedDeferredIssueWaitsNoLonger(tracker):
+    """#3801: resolving a deferred issue ends its deferral, so the store stays consistent"""
+    number = OpenIssueNumber(tracker)
+    tracker.DeferIssue(number, '2099-01-01', 'waits for the scripts to change', author='Claude-JG')
+    tracker.ResolveIssue(number, 'done before its date', author='Claude-JG', noteProposals=False)
+    assert tracker.GetIssue(number)['deferredUntil'] == ''
+    assert tracker.issueStore.CheckStore() == []
+
+
 def testTheStoreRefusesADeferredClosedIssue(tracker):
     number = ClosedIssueNumber(tracker)
     issue = tracker.GetIssue(number)

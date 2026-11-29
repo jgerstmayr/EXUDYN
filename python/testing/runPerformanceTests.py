@@ -211,6 +211,7 @@ testGroups = {
                 'perfConnectorInterface.py',
                 'perfAccessFunctionsAD.py',
                 'perfSolidFEM.py',
+                'perfSymbolicSparseMatrix.py',
              ],
     }
 

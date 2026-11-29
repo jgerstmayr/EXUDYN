@@ -89,14 +89,14 @@ def ConvexRoll(solverType, numberOfSteps, show=False):
                   contactStiffness=1e3, contactDamping=1, dynamicFriction=0.9, staticFrictionOffset=0, viscousFriction=0,
                   exponentialDecayStatic=1e-3, frictionProportionalZone=1e-4, rollLength=length, coefficientsHull=poly))
     mbs.Assemble()
-    Solve(mbs, solverType, 0.1, numberOfSteps, show=show, spectralRadius=0.7)
+    Solve(mbs, solverType, 0.05, numberOfSteps, show=show, spectralRadius=0.7)
     if show:
         SC.visualizationSettings.openGL.light0.shadow = 0.3
         mbs.SolutionViewer()
     return mbs.GetNodeOutput(nRoll, exu.OutputVariableType.Displacement)[0:2] #the position on the ground
 
-xImplicit = ConvexRoll(implicit, 20000)
-for (solverType, n) in [(RK44, 20000), (DOPRI5, 200)]:
+xImplicit = ConvexRoll(implicit, 10000)
+for (solverType, n) in [(RK44, 10000), (DOPRI5, 100)]:
     x = ConvexRoll(solverType, n, show=(solverType == DOPRI5 and not testIsActive))
     Check(cMath.norm(x - xImplicit) < 1e-3*cMath.norm(xImplicit), '(a) ' + str(solverType) + ': ' + str(x) + ' against ' + str(xImplicit))
 exu.Print('(a) ConvexRoll: implicit', xImplicit, ', DOPRI5', x)
@@ -136,7 +136,7 @@ def CableRoll(solverType, numberOfSteps):
     Solve(mbs, solverType, 0.15, numberOfSteps, spectralRadius=1.)
     return mbs.GetNodeOutput(nRoll, exu.OutputVariableType.Coordinates) #x, y, angle of the roll
 
-qImplicit = CableRoll(implicit, 9000)
+qImplicit = CableRoll(implicit, 3000)
 for (solverType, n) in [(RK44, 9000), (DOPRI5, 300)]:
     q = CableRoll(solverType, n)
     Check(cMath.norm(q - qImplicit) < 1e-3*cMath.norm(qImplicit), '(b) ' + str(solverType) + ': ' + str(q) + ' against ' + str(qImplicit))
@@ -202,9 +202,9 @@ def Cube(solverType, numberOfSteps, plastic):
 
 cubeImplicit = []
 for plastic in [True, False]:
-    (fImplicit, hImplicit) = Cube(implicit, 2000, plastic)
+    (fImplicit, hImplicit) = Cube(implicit, 500, plastic)
     cubeImplicit.append(fImplicit)
-    for (solverType, n, tolerance) in [(RK44, 2000, 2e-3), (DOPRI5, 100, 2e-2)]: #the history is updated once per step, of first order
+    for (solverType, n, tolerance) in [(RK44, 500, 2e-3), (DOPRI5, 100, 2e-2)]: #the history is updated once per step, of first order
         (f, h) = Cube(solverType, n, plastic)
         text = '(d) ' + ('plasticity ' if plastic else 'viscoelasticity ') + str(solverType)
         Check(abs(f - fImplicit) < tolerance*abs(fImplicit), text + ': the reaction ' + str(f) + ' against ' + str(fImplicit))

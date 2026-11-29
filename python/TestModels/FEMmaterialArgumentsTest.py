@@ -48,10 +48,10 @@ def Mesh(twoMaterials):
     box0 = occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 0.2, 0.1))
     box0.mat('steel')
     if not twoMaterials:
-        return ngs.Mesh(occ.OCCGeometry(box0).GenerateMesh(maxh=0.1))
+        return ngs.Mesh(occ.OCCGeometry(box0).GenerateMesh(maxh=0.2))
     box1 = occ.Box(occ.Pnt(1, 0, 0), occ.Pnt(1.6, 0.2, 0.1))
     box1.mat('aluminium')
-    return ngs.Mesh(occ.OCCGeometry(occ.Glue([box0, box1])).GenerateMesh(maxh=0.1))
+    return ngs.Mesh(occ.OCCGeometry(occ.Glue([box0, box1])).GenerateMesh(maxh=0.2))
 
 #one material: the item, its dict and the old arguments
 mesh = Mesh(False)

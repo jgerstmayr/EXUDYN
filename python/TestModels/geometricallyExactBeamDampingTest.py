@@ -103,15 +103,15 @@ def Cantilever(kind, cDamping):
     energy0 = sum(mbs.GetObjectOutputBody(e, exu.OutputVariableType.PotentialEnergy, localPosition=[0, 0, 0]) for e in elements)
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
-    settings.timeIntegration.endTime = 1.
-    settings.timeIntegration.numberOfSteps = 2000
+    settings.timeIntegration.endTime = 0.6 #three periods of the first mode
+    settings.timeIntegration.numberOfSteps = 300
     settings.timeIntegration.generalizedAlpha.spectralRadius = 1.
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     mbs.SolveDynamic(settings)
     z = mbs.GetSensorStoredData(sTip)[:, 3]
     peaks = [-z[i] for i in range(1, len(z) - 1) if z[i] < z[i - 1] and z[i] <= z[i + 1]] #the largest deflections downwards
-    zeta = cMath.log(peaks[0]/peaks[3])/(3*2*np.pi) if len(peaks) > 3 else 0.
+    zeta = cMath.log(peaks[0]/peaks[2])/(2*2*np.pi) if len(peaks) > 2 else 0.
     energy1 = sum(mbs.GetObjectOutputBody(e, exu.OutputVariableType.PotentialEnergy, localPosition=[0, 0, 0]) +
                   mbs.GetObjectOutputBody(e, exu.OutputVariableType.KineticEnergy, localPosition=[0, 0, 0]) for e in elements)
     return zeta, energy0, energy1, SC, mbs
@@ -122,7 +122,7 @@ zetaExact = 0.5*c*omega1
 exu.Print('(b) damping ratio of the first mode: geometrically exact', zetaGE, ', ANCF', zetaANCF, ', c omega_1/2 =', zetaExact)
 checks += [abs(zetaGE/zetaExact - 1) < 0.05, abs(zetaGE/zetaANCF - 1) < 0.05]
 zeta0, energy00, energy01 = Cantilever('GE', 0.)[:3]
-exu.Print('(c) energy after 1 s, with damping', energy1, 'of', energy0, ', without', energy01, 'of', energy00)
+exu.Print('(c) energy after 0.6 s, with damping', energy1, 'of', energy0, ', without', energy01, 'of', energy00)
 checks += [energy1 < 0.5*energy0, abs(energy01/energy00 - 1) < 1e-3]
 
 if not testIsActive:
