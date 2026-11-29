@@ -5824,7 +5824,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractiveAdvanced& da
     d["value"] = data.selectionHighlights;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: enable mouse click to highlights item (default: red)";
+    d["description"] = "True: the item selected by a double click with the left mouse button is highlighted (default: red)";
     structureDict["selectionHighlights"] = d;
 
     d = py::dict(); //reset local dict
@@ -5832,7 +5832,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractiveAdvanced& da
     d["value"] = data.selectionLeftMouse;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: enable left mouse click on items to show basic information";
+    d["description"] = "True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window";
     structureDict["selectionLeftMouse"] = d;
 
     d = py::dict(); //reset local dict
@@ -5840,7 +5840,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractiveAdvanced& da
     d["value"] = data.selectionLeftMouseItemTypes;
     d["type"] = "Index";
     d["size"] = std::vector<int>{1};
-    d["description"] = "binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection";
+    d["description"] = "binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button";
     structureDict["selectionLeftMouseItemTypes"] = d;
 
     d = py::dict(); //reset local dict

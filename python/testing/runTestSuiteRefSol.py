@@ -689,6 +689,20 @@ def UnresolvedOnLinux():
 
     return unresolved
 
+#%%+++++++++++++++++++++++++++++++++++++++
+#the models whose result under the FAST module on Linux differs from that of the fast module on Windows, which
+#AVX2ReferenceSolutionUpdate() holds, by more than the Linux tolerance of 3e-11: what UnresolvedOnLinux() is to the
+#regular module, excluded from the exit code on Linux under the fast module only. Measured 2026-11-29 (#3784),
+#manylinux_2_28 / cp313 / numpy 2.5.5 against Windows / Python 3.13; the regular module agrees on both platforms.
+def UnresolvedOnLinuxFastModule():
+
+    return set([
+        'createSphereQuadContact.py',               #6.0e-9, contact switching
+        'createSphereTriangleContact.py',           #1.0e-10, contact switching
+        'geometricallyExactBeamRightAngleFrame.py', #4.1e-10, one Newton failure at step 218, then a smaller step
+        'standardMaterialsTest.py',                 #4.7e-11 (relative 2e-12), static Newton at the round-off level
+        ])
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def UnresolvedOnMacOS():
     """the models whose result differs on macOS by more than their tolerance
@@ -988,7 +1002,7 @@ def AVX2ReferenceSolutionUpdate():
         'createSphereQuadContact.py':              1.1244584415483136,        #drift 2.3e-08
         'computeItemTest.py':                      71.26280786192554,         #drift 4.6e-09
         'homogeneousTransformationParameterTest.py': 8.98193284701776,          #drift 2.2e-09
-        'coordinateSpringDamperExt.py':            17.432642561648407,        #drift 1.7e-09
+        'coordinateSpringDamperExt.py':            16.84514113702232,         #2026-11-29: the limit stops recommend a step size (#1415), before 17.432642561648407
         'helicalJointTest.py':                     62.32477542985392,         #drift 1.4e-09
         'sliderCrank3Dbenchmark.py':               5.791191499298896,         #drift 7.1e-10
         'rollingDiscTangentialForces.py':          1.0342017357978477,        #drift 5.8e-10
@@ -1021,12 +1035,18 @@ def AVX2ReferenceSolutionUpdate():
         'mainSystemExtensionsTests.py':            57.64639447537322,         #drift 1.6e-13
         'genericJointUserFunctionTest.py':         1.1922383980561242,        #drift 1.4e-13
         'symbolicItemOutputTest.py':               3.4207948324001975,        #drift 9.6e-14
-        'generalContactTriangleMomentumTest.py':   4.035299999516507,         #drift 9.4e-14
+        'generalContactTriangleMomentumTest.py':   4.035299999910538,         #2026-11-29: the Newton round-off level (#3792), before 4.035299999516507
         'contactComparisonTest.py':                4.773734739232122,         #drift 9.4e-14
         'createSphereQuadContact2.py':             0.156165309361329,         #drift 8.0e-14
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
         'createRollingDiscPenaltyTest.py':         2.1129927199921457,        #drift 7.8e-14
         'geometricallyExactBeam2DquadraticTest.py': 0.7426300926714137,        #drift 5.6e-14
+        #2026-11-29, Windows fast module (#3784): recorded again after the models were shortened (#3798), the round-off level
+        #of Newton (#3792) and the new models; the Linux fast module agrees except for UnresolvedOnLinuxFastModule()
+        'contactBeamImpactTest.py':               8.700239,
+        'userJointTest.py':                       28.40668457810548,
+        'standardMaterialsTest.py':               21.69923903272259,
+        'coordinateVectorNumericalJacobianTest.py': 0.7921083921835432,
         }
 
     return refSolAVX2

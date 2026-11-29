@@ -847,7 +847,7 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 				{
 					ZoomToItem(viewID, Index2ItemID(state->mouseSelectionItemID, state->mouseSelectionItemType, state->mouseSelectionMbsNumber));
 				}
-				else { ShowMessage("CTRL+A zooms to the selected item: select one with the left mouse button first", 3); }
+				else { ShowMessage("CTRL+A zooms to the selected item: select one by a double click with the left mouse button first", 3); }
 				keyPressed = true;
 			}
 			if (key == GLFW_KEY_O && action == GLFW_PRESS && mods == 0)
@@ -987,18 +987,26 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 			visSettings->interactive.advanced.selectionLeftMouse &&
 			!GetSettingsView(viewID, *visSettings).window.showMouseCoordinates) //but not done if mouse coordinates shown
 		{
-			//rendererOut << "mouse pressed!\n";
-			//MouseSelect(window, stateMachine.mousePositionX, stateMachine.mousePositionY);
-			stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			Index itemID;
-			//ItemType itemType;
-			//Index mbsNumber;
-			MouseSelect(viewID,
-				(Index)stateMachine.selectionMouseCoordinates[0],
-				(Index)stateMachine.selectionMouseCoordinates[1],
-				itemID);
+			//a double click selects; a single click only activates the window, e.g. when coming back from the solution viewer
+			double now = EXUstd::GetTimeInSeconds();
+			if (stateMachine.lastLeftClickTime >= 0. && now - stateMachine.lastLeftClickTime < 0.4 &&
+				std::fabs(stateMachine.mousePositionX - stateMachine.lastLeftClickX) < 5. &&
+				std::fabs(stateMachine.mousePositionY - stateMachine.lastLeftClickY) < 5.)
+			{
+				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
+				stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
+				Index itemID;
+				MouseSelect(viewID,
+					(Index)stateMachine.selectionMouseCoordinates[0],
+					(Index)stateMachine.selectionMouseCoordinates[1],
+					itemID);
+			}
+			else
+			{
+				stateMachine.lastLeftClickTime = now;
+				stateMachine.lastLeftClickX = stateMachine.mousePositionX;
+				stateMachine.lastLeftClickY = stateMachine.mousePositionY;
+			}
 		}
 
 		stateMachine.mouseLeftPressed = false;

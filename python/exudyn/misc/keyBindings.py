@@ -42,9 +42,10 @@ mouseBindings = [
                'keep left mouse button pressed to move the model in the current x/y plane',
                'hold and drag'),
     KeyBinding('left mouse button', 'select item',
-               'mouse click on any node, object, etc. to see its basic information in the status '
-               'line; selection is deactivated if mouse coordinates are shown (see F3)',
-               'click; deactivated if mouse coordinates are shown'),
+               'double click on any node, object, etc. to highlight it and see its basic information in '
+               'the status line; a single click only activates the window; selection is deactivated if '
+               'mouse coordinates are shown (see F3)',
+               'double click; deactivated if mouse coordinates are shown'),
     KeyBinding('SHIFT + left mouse button', 'zoom to region',
                'hold SHIFT and drag a rectangle with the left mouse button; on release, the '
                'rectangle fills the window', 'hold SHIFT and drag'),
@@ -198,7 +199,7 @@ keyBindings = [
                'GLFW_KEY_F2'),
     KeyBinding('F3', 'show mouse coordinates', 'shown in the status line', '', 'GLFW_KEY_F3'),
     KeyBinding('CTRL+A', 'zoom to the selected item',
-               'centers the view on the item selected with the left mouse button and zooms such that it fills the '
+               'centers the view on the item selected by a double click and zooms such that it fills the '
                'window, as SC.renderer.ZoomToItem (#3027)', 'zoom to selection', 'GLFW_KEY_A+CONTROL'),
     KeyBinding('F5', 'show ruler',
                'a ruler along the bottom and the left border, in model units; in an axis-aligned view with the '

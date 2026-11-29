@@ -274,7 +274,7 @@ TSScope.examplesFailedNames=set()   #names rather than indices, for the overview
 TSScope.invalidResult = 1234567890123456 #should not happen occasionally
 if TSScope.runTestExamples:
     from runTestSuiteRefSol import (TestExamplesReferenceSolution, TestExamplesToleranceFactors,
-                                    SensitiveTests, UnresolvedOnLinux, UnresolvedOnMacOS,
+                                    SensitiveTests, UnresolvedOnLinux, UnresolvedOnLinuxFastModule, UnresolvedOnMacOS,
                                     DeliberatelyNotRun)
     TSScope.examplesTestRefSol = TestExamplesReferenceSolution()
     #the values above belong to the BASELINE module; a module with vector extensions gets the
@@ -297,6 +297,8 @@ if TSScope.runTestExamples:
         TSScope.unresolvedTests = UnresolvedOnMacOS()
     elif not isWindows:
         TSScope.unresolvedTests = UnresolvedOnLinux()
+        if testRunnerTools.ModuleUsesAVX2():
+            TSScope.unresolvedTests = TSScope.unresolvedTests | UnresolvedOnLinuxFastModule()
     #the tests whose failure must not set the exit code, whatever the reason
     TSScope.excludedFromExitCode = TSScope.sensitiveTests | TSScope.unresolvedTests
     

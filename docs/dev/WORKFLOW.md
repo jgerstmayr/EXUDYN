@@ -508,7 +508,9 @@ about a third of the suite and would gut the gate.
 `UnresolvedOnLinux()` and `UnresolvedOnMacOS()` hold tests that fail on Linux x86-64, or on macOS and Linux ARM,
 against the Windows reference values for a **reproducible** reason that has not been found yet.
 `UnresolvedOnLinux()` is empty; `UnresolvedOnMacOS()` contains it and the models whose result on arm64 comes from a
-third-party eigenvalue solver. An entry is excluded from the exit code **on its platform only**; on Windows they must
+third-party eigenvalue solver. `UnresolvedOnLinuxFastModule()` holds the models whose result under the fast module
+on Linux differs from the AVX2 reference values of the Windows fast module, and applies under the fast module only.
+An entry is excluded from the exit code **on its platform only**; on Windows they must
 still pass, since that is where the reference values come from. Marked `L` in the overview table,
 against `*` for sensitive.
 

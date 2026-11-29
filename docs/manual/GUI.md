@@ -39,7 +39,7 @@ The renderer is set up in a minimalistic way, just to ensure that you can check 
 - zoom all: key A
 - open visualization dialog: key V, see {ref}`sec-overview-basics-visualizationsettings`
 - open Python command dialog: key X, see {ref}`sec-overview-basics-commandandhelp`
-- show item number: click on graphics element with left mouse button
+- show item number: double click on graphics element with left mouse button; a single click only activates the window
 - show item dictionary: click on graphics element with right mouse button
 - for further keys, see {ref}`sec-gui-sec-keyboardinput` or press H in renderer
 - raytracing mode, see {ref}`sec-overview-basics-raytracing`
@@ -103,7 +103,7 @@ settings for display and contour plot, with only the groups of the icon expanded
 - **quit**: closes the renderer, as ESCAPE;
 - **zoom all** (A) and **zoom to a region**: after the icon, two clicks into the window are the corners of the
   region, which then fills the window (a right click cancels); dragging a rectangle with the left mouse button and
-  SHIFT held does the same without the icon; CTRL+A zooms to the item selected with the mouse;
+  SHIFT held does the same without the icon; CTRL+A zooms to the item selected by a double click;
 - **views**: the second layer has the views in the planes XY, YX, YZ, ZY, XZ and ZX and the 3D view (CTRL+1,
   CTRL+4, CTRL+3, CTRL+6, CTRL+2, CTRL+5, CTRL+7); with SHIFT, the view in a plane from behind;
 - **ruler** (F5) and **mouse coordinates** (F3);

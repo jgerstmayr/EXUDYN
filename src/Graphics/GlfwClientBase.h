@@ -54,6 +54,9 @@ public:
 	double lastMousePressedX;	//!< last mouse button position pressed
 	double lastMousePressedY;	//!< last mouse button position pressed
 	Index hasLastMousePressed;   //!< true, if last lastMousePressed is valid
+	double lastLeftClickTime;	//!< time of the last left click without a move, for the double click that selects; negative: none
+	double lastLeftClickX;		//!< position of the last left click without a move
+	double lastLeftClickY;		//!< position of the last left click without a move
 
 	float storedCenterPointX;	//!< stored centerpoint position during mouse-move
 	float storedCenterPointY;	//!< stored centerpoint position during mouse-move
@@ -88,6 +91,9 @@ public:
 		lastMousePressedX = 0;	//!< last left mouse button position pressed
 		lastMousePressedY = 0;
 		hasLastMousePressed = 0; //!< 0=no, >0 is yes
+		lastLeftClickTime = -1.;
+		lastLeftClickX = 0;
+		lastLeftClickY = 0;
 
 		storedCenterPointX = 0;
 		storedCenterPointY = 0;

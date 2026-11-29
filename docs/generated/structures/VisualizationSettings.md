@@ -887,9 +887,9 @@ VSettingsInteractiveAdvanced has the following items:
 | `keypressTranslationStep` | float | 0.1 | translation increment per keypress relative to window size |
 | `mouseMoveRotationFactor` | float | 1. | rotation increment per 1 pixel mouse movement in degree |
 | `pauseWithSpacebar` | bool | True | True: during simulation, space bar can be pressed to pause simulation |
-| `selectionHighlights` | bool | True | True: enable mouse click to highlights item (default: red) |
-| `selectionLeftMouse` | bool | True | True: enable left mouse click on items to show basic information |
-| `selectionLeftMouseItemTypes` | Index | 31 | binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection |
+| `selectionHighlights` | bool | True | True: the item selected by a double click with the left mouse button is highlighted (default: red) |
+| `selectionLeftMouse` | bool | True | True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window |
+| `selectionLeftMouseItemTypes` | Index | 31 | binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button |
 | `selectionRightMouse` | bool | True | True: enable right mouse click on items to show dictionary (read only!) |
 | `selectionRightMouseGraphicsData` | bool | False | True: right mouse click on items also shows GraphicsData information for inspectation (may sometimes be very large and may not fit into dialog for large graphics objects!) |
 | `zoomStepFactor` | float | 1.15 | change of zoom per keypress (keypad +/-) or mouse wheel increment |

@@ -47,7 +47,7 @@ Report each check as **OK / FAIL / n.a.** with the ID; for a FAIL, one line on w
 | R2 | left mouse: press, drag, release | model moves with the mouse in the screen plane |
 | R3 | right mouse: press, drag, release | model rotates about the screen axes; release stops it |
 | R4 | mouse wheel up/down; with CTRL | zoom in/out; CTRL gives small steps |
-| R5 | left **click** (no drag) on the red mass; then on empty space | status line *Selected item: ...*; item highlighted for ~2 s; empty space: *no item selected* |
+| R5 | left **click** (no drag) on the red mass; then a left **double click** on it; then a double click on empty space | the single click selects nothing; the double click: status line *Selected item: ...*, item highlighted for ~2 s; empty space: *no item selected* |
 | R6 | right **click** (no drag) on a pendulum link | read-only dialog *properties of <...>* opens with the item dictionary; ESCAPE closes it; render window still reacts afterwards |
 | R7 | keys `A`, `.` / `,` (and keypad `+` / `-` if present) | zoom all, zoom in, zoom out |
 | R8 | cursor keys; CTRL+cursor; SHIFT+cursor; ALT+LEFT/RIGHT | move; small move; rotate about screen x/y; rotate about screen z |

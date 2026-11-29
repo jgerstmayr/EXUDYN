@@ -73,6 +73,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The solution viewer reopens with the view of the renderer before** (#3774): `SC.renderer.Stop()` saves the view
   of the windows it closes, also of one the user closed already, and `RestoreSavedState()` cancels the zoom all of
   `Start()`.
+- **A double click selects an item in the render window** (#3804): a double click with the left mouse button shows
+  the information of the item under the mouse and highlights it; a single click only activates the window, which it
+  did not before when coming back from another window, e.g. the solution viewer.
 
 ### Errors that say more
 

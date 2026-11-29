@@ -3079,9 +3079,9 @@ public: // AUTO:
   float keypressTranslationStep;                  //!< AUTO: translation increment per keypress relative to window size
   float mouseMoveRotationFactor;                  //!< AUTO: rotation increment per 1 pixel mouse movement in degree
   bool pauseWithSpacebar;                         //!< AUTO: True: during simulation, space bar can be pressed to pause simulation
-  bool selectionHighlights;                       //!< AUTO: True: enable mouse click to highlights item (default: red)
-  bool selectionLeftMouse;                        //!< AUTO: True: enable left mouse click on items to show basic information
-  Index selectionLeftMouseItemTypes;              //!< AUTO: binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection
+  bool selectionHighlights;                       //!< AUTO: True: the item selected by a double click with the left mouse button is highlighted (default: red)
+  bool selectionLeftMouse;                        //!< AUTO: True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window
+  Index selectionLeftMouseItemTypes;              //!< AUTO: binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button
   bool selectionRightMouse;                       //!< AUTO: True: enable right mouse click on items to show dictionary (read only!)
   bool selectionRightMouseGraphicsData;           //!< AUTO: True: right mouse click on items also shows GraphicsData information for inspectation (may sometimes be very large and may not fit into dialog for large graphics objects!)
   float zoomStepFactor;                           //!< AUTO: change of zoom per keypress (keypad +/-) or mouse wheel increment

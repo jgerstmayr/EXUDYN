@@ -1339,11 +1339,11 @@ class VSettingsInteractiveAdvanced:
     pauseWithSpacebar: bool
     """True: during simulation, space bar can be pressed to pause simulation."""
     selectionHighlights: bool
-    """True: enable mouse click to highlights item (default: red)."""
+    """True: the item selected by a double click with the left mouse button is highlighted (default: red)."""
     selectionLeftMouse: bool
-    """True: enable left mouse click on items to show basic information."""
+    """True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window."""
     selectionLeftMouseItemTypes: int
-    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection."""
+    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button."""
     selectionRightMouse: bool
     """True: enable right mouse click on items to show dictionary (read only!)."""
     selectionRightMouseGraphicsData: bool

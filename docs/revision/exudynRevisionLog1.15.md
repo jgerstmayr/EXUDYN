@@ -380,3 +380,51 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
 - Now the views to store are taken before the stop - also the view of a window the user closed already, whose state
   stays valid - and RestoreSavedState cancels the zoom all of Start() after restoring.
 - Not checked here (no windows from the session's runs): GUI check S1 by the maintainer; #3774 stays open until then.
+
+<a id="rg6-36-b"></a>
+### RG6.36 (in part) — GUI check S1, and the size and position of the window (2026-11-29, #3774)
+
+- GUI check S1 (maintainer): the solution viewer reopens with the view of the renderer before. The size and the
+  position of a window that was resized or moved are not restored.
+- Why: the solution viewer calls Start() and then RestoreSavedState(). Start() creates the window with
+  renderWindowSize and renderWindowPosition of the settings; RestoreSavedState() writes the size and the position of
+  the stored state into these settings only after that, so they would reach a third window, not the second.
+- Proposed on #3774: the stored geometry of exudyn.sys['renderState'] is applied when the next window of the same
+  session is created. A size or position given by the script or by ~/.exudyn/config.json still applies to the first
+  window; storeRenderWindowGeometry keeps its meaning (the geometry into the settings at the close, for storing it);
+  the config file and diff to default see no change, so it can be tried in practice during 1.14.x. A stored position
+  lies on a screen of this session, so the risk of a window off the screens, which the persistent position has,
+  does not arise.
+
+<a id="rg6-39"></a>
+### RG6.39 — A double click selects in the render window (2026-11-29, #3804)
+
+- A left click without a move selected the item under the mouse, also the click that only activates the window
+  after the solution viewer or another window. Now a double click selects - two clicks within 0.4 s and 5 pixels, as
+  for the scopes - and a single click only activates the window; selectionLeftMouse enables the double click, the
+  right click is unchanged.
+- Changed with it: the descriptions of selectionHighlights, selectionLeftMouse and selectionLeftMouseItemTypes, of
+  GetItemSelection and ZoomToItem, the mouse bindings (help H, mouseBindings.md), GUI.md, the message of CTRL+A, and
+  GUI check R5.
+- Not checked here (no windows): GUI check R5 by the maintainer.
+
+<a id="rg2-13-d"></a>
+### RG2.13 (in part) — The Linux matrix with the current scipy and the fast module (2026-11-29, #3784)
+
+- manylinux_2_28 in docker, the wheels of 1.14.31.dev1: cp311 (numpy 2.4.6, scipy 1.17.1) 86.6 s, cp312 84.2 s,
+  cp313 83.0 s, cp314 83.4 s (numpy 2.5.5, scipy 1.18.1), all passing; the current scipy does not slow the suite on
+  Linux either. cp315 is not built: the local manylinux image has no Python 3.15, a newer image needs a docker pull.
+- A Windows build during the Linux build removed the Python files of the cp312 wheel (both use build/), so its suite
+  imported the source tree; built again alone, it passes.
+- The fast module, cp313: on Windows and Linux coordinateSpringDamperExt, contactBeamImpactTest and
+  generalContactTriangleMomentumTest have the same value on both platforms, recorded as AVX2 references (the first and
+  the last were stale after #1415 and #3792); userJointTest, coordinateVectorNumericalJacobianTest and
+  standardMaterialsTest recorded on Windows, where they missed the tolerance of 5e-14 by up to 1.3e-10.
+  journalBearingTest agrees without its own AVX2 value.
+- On Linux four models differ from the AVX2 values of Windows by more than 3e-11: createSphereQuadContact 6.0e-9,
+  createSphereTriangleContact 1.0e-10 (contact switching), geometricallyExactBeamRightAngleFrame 4.1e-10 (one Newton
+  failure at step 218, then a smaller step), standardMaterialsTest 4.7e-11 (relative 2e-12). They are in
+  UnresolvedOnLinuxFastModule(), which runTestSuite.py excludes from the exit code on Linux under the fast module only,
+  as UnresolvedOnLinux() does for the regular module; the regular module agrees on both platforms.
+- objectFFRFreducedOrderTest failed once in three Windows fast runs in parallel; not reproduced in 20 runs alone (the
+  values vary by 2.3e-16, the random start of the sparse eigensolver): #3808, RG2.13.3.
