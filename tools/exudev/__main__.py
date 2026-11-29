@@ -415,12 +415,15 @@ def BuildParsers():
         help='run the pytest files of python/testing (graphics, dialogs, settings, tools)',
         description='pytest over python/testing/ in the development environment (venvExuP313, the one '
                     'that has pytest and pytest-xdist), in 8 processes. The test models are run by '
-                    '"exudev test"; these are the tests that are not models.')
+                    '"exudev test"; these are the tests that are not models - test_testModels.py, which runs the '
+                    'test models and mini examples once more, only with --models.')
     pytest.add_argument('--env', metavar='NAME', help='conda environment (default venvExuP313)')
     pytest.add_argument('--processes', type=int, metavar='N', help='processes, default 8; 1 runs in one')
     pytest.add_argument('-k', dest='keyword', metavar='EXPRESSION', help='only the tests matching it (pytest -k)')
     pytest.add_argument('--graphics', action='store_true',
                         help='the graphics tests only: regression, MiniExamples, markers, ZoomAll, GraphicsData')
+    pytest.add_argument('--models', action='store_true',
+                        help='also test_testModels.py: the test models and mini examples through pytest, which "exudev test" runs anyway')
     pytest.add_argument('--gate', action='store_true',
                         help='the commit gate: -m "not slow and not optionalPackage"')
     pytest.add_argument('--record', action='store_true',

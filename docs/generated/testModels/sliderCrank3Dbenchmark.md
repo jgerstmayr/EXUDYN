@@ -137,9 +137,10 @@ if useSensors:
                                           outputVariableType=exu.OutputVariableType.Velocity))
 
     nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0], numberOfDataCoordinates=1)) #for infinite rotations
-    oTSD = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[markerGroundA, markerCrankA], nodeNumber=nGeneric,
-                                               rotationMarker0=RotationMatrixY(0.5*cMath.pi),
-                                               rotationMarker1=RotationMatrixY(0.5*cMath.pi),
+    #the frames of the spring-damper, its z-axis along the crank axis x
+    markerGroundTSD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(rotation=RotationMatrixY(0.5*cMath.pi), translation=pA)))
+    markerCrankTSD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localHT=exu.HT(rotation=RotationMatrixY(0.5*cMath.pi))))
+    oTSD = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[markerGroundTSD, markerCrankTSD], nodeNumber=nGeneric,
                                                visualization=VTorsionalSpringDamper(show=False)))
     sCrankAngle = mbs.AddSensor(SensorObject(objectNumber=oTSD, storeInternal=True,
                                              outputVariableType=exu.OutputVariableType.Rotation))
@@ -163,7 +164,7 @@ simulationSettings.show.computationTime = not (testIsActive or doTimings)
 SC.visualizationSettings.connectors.showJointAxes = True
 SC.visualizationSettings.connectors.jointAxesLength = 0.02
 SC.visualizationSettings.connectors.jointAxesRadius = 0.002
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.05
 

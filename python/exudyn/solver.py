@@ -434,13 +434,38 @@ def UseSparseLinearSolver(simulationSettings, sparse):
         simulationSettings.linearSolver.solverType = exudyn.LinearSolverType.EigenSparse
     return stored
 
+_allLoadsInLinearization = False #True while _AtStaticEquilibrium linearizes at the static equilibrium (#3800)
+
+
 def _LoadsJacobian(simulationSettings, velocities):
-    """computeLoadsJacobian of ComputeJacobianODE2RHS for the linearization (#3789): the loads by the coordinates of
-    their markers and of AddODE2LoadDependencies, if staticSolver.computeLoadsJacobian; for the damping matrix also
-    by the velocities"""
+    """computeLoadsJacobian of ComputeJacobianODE2RHS for the linearization (#3789, #3800): at the initial state the
+    loads with a user function, the couplings, by the coordinates of their markers and of AddODE2LoadDependencies; at the
+    static equilibrium all loads; if staticSolver.computeLoadsJacobian; for the damping matrix also by the velocities"""
     if not simulationSettings.staticSolver.computeLoadsJacobian:
         return 0
-    return 2 if velocities else 1
+    base = 2 if velocities else 1
+    return base if _allLoadsInLinearization else base + 2
+
+
+def _AtStaticEquilibrium(mbs, simulationSettings, Linearize):
+    """Linearize(simulationSettings) at the static equilibrium (#3800): SolveStatic, its solution as the initial state,
+    the Jacobian of all loads and the derivative of the reaction forces of the constraints; the initial state of mbs
+    is restored afterwards"""
+    global _allLoadsInLinearization                                           # noqa: PLW0603
+    if not mbs.systemIsConsistent:
+        mbs.Assemble()
+    initialState = mbs.systemData.GetSystemState(configuration=exudyn.ConfigurationType.Initial)
+    numericalDifferentiation = simulationSettings.staticSolver.newton.numericalDifferentiation
+    reactionDerivativeStored = numericalDifferentiation.constraintReactionDerivative
+    try:
+        numericalDifferentiation.constraintReactionDerivative = True #also in the static solve: a mechanism gets its stiffness from the reaction forces
+        SolveStatic(mbs, simulationSettings, updateInitialValues=True, storeSolver=False)
+        _allLoadsInLinearization = True
+        return Linearize(simulationSettings)
+    finally:
+        _allLoadsInLinearization = False
+        numericalDifferentiation.constraintReactionDerivative = reactionDerivativeStored
+        mbs.systemData.SetSystemState(systemStateList=initialState, configuration=exudyn.ConfigurationType.Initial)
 
 
 @extends(exudyn.MainSystem)
@@ -452,8 +477,9 @@ def ComputeLinearizedSystem(mbs,
                             returnConstraintNullspace = False,
                             autoAssemble = True,
                             useSparseMatrices = False,
+                            computeAtStaticEquilibrium = False,
                             ) -> list:
-    r"""compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems; with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. for a load user function of a controller
+    r"""compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems; the linearization is done at the initial state of the mbs, where the loads are not applied: with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads with a user function, the couplings they add - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. a controller -, while constant loads such as gravity give no stiffness; with computeAtStaticEquilibrium=True, the static equilibrium of the loads is computed first (SolveStatic) and the linearization is done there, with the Jacobian of all loads and the derivative of the reaction forces of the constraints; the initial state of mbs is not changed
 
     Args:
         mbs: the MainSystem containing the assembled system
@@ -464,6 +490,7 @@ def ComputeLinearizedSystem(mbs,
         returnConstraintNullspace: if True, the returned list contains [M, K, D, C, N] where C is the constraint jacobian (may be empty) and N is the nullspace matrix
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
         useSparseMatrices: if True, the matrices are computed with the sparse solver and returned as scipy.sparse.csr_matrix, without dense matrices on the way - for large systems; needs scipy; not together with projectIntoConstraintNullspace or returnConstraintNullspace, which need a dense singular value decomposition
+        computeAtStaticEquilibrium: if True, the linearization is done at the static equilibrium of the loads, which SolveStatic computes first with simulationSettings, including the stiffness of all loads (e.g. gravity on a pendulum) and of the reaction forces; the initial state of mbs is restored afterwards
 
     Returns:
         :[ArrayLike, ArrayLike, ArrayLike]: [M, K, D]; list containing numpy mass matrix M, stiffness matrix K and damping matrix D (scipy.sparse.csr_matrix with useSparseMatrices=True); for constraints, see options with arguments above, return values may change to [M, K, D, C, N]
@@ -496,6 +523,11 @@ def ComputeLinearizedSystem(mbs,
         exu.Print('M=\n',M,'\nK=\n',K,'\nD=\n',D)
     """
     if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
+    if computeAtStaticEquilibrium:
+        return _AtStaticEquilibrium(mbs, simulationSettings, lambda settings: ComputeLinearizedSystem(mbs, settings,
+            projectIntoConstraintNullspace=projectIntoConstraintNullspace, singularValuesTolerance=singularValuesTolerance,
+            returnConstraintJacobian=returnConstraintJacobian, returnConstraintNullspace=returnConstraintNullspace,
+            autoAssemble=autoAssemble, useSparseMatrices=useSparseMatrices))
     if useSparseMatrices and (projectIntoConstraintNullspace or returnConstraintNullspace):
         raise ValueError('ComputeLinearizedSystem: useSparseMatrices=True cannot be combined with projectIntoConstraintNullspace '
                          'or returnConstraintNullspace, which need a dense singular value decomposition')
@@ -642,8 +674,9 @@ def ComputeODE2Eigenvalues(mbs,
                            computeComplexEigenvalues = False,
                            ignoreAlgebraicEquations=False, singularValuesTolerance=1e-12,
                            autoAssemble = True,
+                           computeAtStaticEquilibrium = False,
                            ) -> list:
-    r"""compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see [Section](#sec:mbs:systemData)); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense); the stiffness matrix contains the Jacobian of the loads as in ComputeLinearizedSystem; a stiffness matrix that is not symmetric (a controller, a follower load) is solved by scipy.linalg.eig (scipy.sparse.linalg.eigs), with a warning, and may give complex eigenvalues; a mass matrix that is not positive definite raises an error naming the coordinates without mass
+    r"""compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see [Section](#sec:mbs:systemData)); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense); the stiffness matrix contains the Jacobian of the loads with a user function as in ComputeLinearizedSystem, or with computeAtStaticEquilibrium=True the stiffness of all loads and of the reaction forces at the static equilibrium; a stiffness matrix that is not symmetric (a controller, a follower load) is solved by scipy.linalg.eig (scipy.sparse.linalg.eigs), with a warning, and may give complex eigenvalues; a mass matrix that is not positive definite raises an error naming the coordinates without mass
 
     Args:
         mbs: the MainSystem containing the assembled system
@@ -657,6 +690,7 @@ def ComputeODE2Eigenvalues(mbs,
         ignoreAlgebraicEquations: if True, algebraic equations (and constraint jacobian) are not considered for eigenvalue computation; otherwise, the solver tries to automatically project the system into the nullspace kernel of the constraint jacobian using a SVD; this gives eigenvalues of the constrained system; eigenvectors are not computed
         singularValuesTolerance: tolerance used to distinguish between zero and nonzero singular values for algebraic constraints projection
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
+        computeAtStaticEquilibrium: if True, the eigenvalues are computed at the static equilibrium of the loads, which SolveStatic computes first with simulationSettings, including the stiffness of all loads (e.g. gravity on a pendulum) and of the reaction forces; the initial state of mbs is restored afterwards
 
     Returns:
         :[ArrayLike, ArrayLike]: [eigenValues, eigenVectors]; eigenValues being a numpy array of eigen values ($\omega_i^2$, being the squared eigen frequencies in ($\omega_i$ in rad/s)!), eigenVectors a numpy array containing the eigenvectors in every column
@@ -695,6 +729,12 @@ def ComputeODE2Eigenvalues(mbs,
                                                               useAbsoluteValues=False)
     """
     if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
+    if computeAtStaticEquilibrium:
+        return _AtStaticEquilibrium(mbs, simulationSettings, lambda settings: ComputeODE2Eigenvalues(mbs, settings,
+            useSparseSolver=useSparseSolver, numberOfEigenvalues=numberOfEigenvalues, constrainedCoordinates=constrainedCoordinates,
+            convert2Frequencies=convert2Frequencies, useAbsoluteValues=useAbsoluteValues,
+            computeComplexEigenvalues=computeComplexEigenvalues, ignoreAlgebraicEquations=ignoreAlgebraicEquations,
+            singularValuesTolerance=singularValuesTolerance, autoAssemble=autoAssemble))
 
     store = DeactivateWritingOfSolvers(simulationSettings)
 

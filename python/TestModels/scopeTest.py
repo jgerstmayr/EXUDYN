@@ -192,7 +192,7 @@ if not testIsActive:
     v.bodies.show = True
     v.connectors.show = True
     v.nodes.show = True
-    v.nodes.drawNodesAsPoint = False
+    v.nodes.drawSimplified = False
     simulationSettings.timeIntegration.endTime = 10
     simulationSettings.timeIntegration.numberOfSteps = 10000
     simulationSettings.timeIntegration.realtime.active = not exu.special.userInterface.suppressRenderer

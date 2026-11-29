@@ -186,7 +186,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
   simulationSettings = exu.SimulationSettings() #takes currently set values or default values
   simulationSettings.timeIntegration.numberOfSteps = 1000
   simulationSettings.timeIntegration.endTime = 2
-  SC.visualizationSettings.nodes.drawNodesAsPoint=False
+  SC.visualizationSettings.nodes.drawSimplified=False
   mbs.SolveDynamic(simulationSettings = simulationSettings)
 ```
 
@@ -239,7 +239,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutori
   simulationSettings = exu.SimulationSettings() #takes currently set values or default values
   simulationSettings.timeIntegration.numberOfSteps = 1000
   simulationSettings.timeIntegration.endTime = 2
-  SC.visualizationSettings.nodes.drawNodesAsPoint=False
+  SC.visualizationSettings.nodes.drawSimplified=False
   mbs.SolveDynamic(simulationSettings = simulationSettings)
 ```
 

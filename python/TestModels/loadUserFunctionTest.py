@@ -79,7 +79,7 @@ for case in cases:
     SC.visualizationSettings.loads.fixedLoadSize = False #otherwise only sign will be shown
     SC.visualizationSettings.loads.loadSizeFactor = 0.025
     SC.visualizationSettings.general.useMultiThreadedRendering = useSymbolicUF
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.nodes.tiling = 32
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.02
     SC.visualizationSettings.general.renderWindowString = 'Test case: '+case

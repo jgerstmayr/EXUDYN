@@ -402,7 +402,7 @@ SC.visualizationSettings.bodies.kinematicTree.showJointFrames=False
 SC.visualizationSettings.view0.scene.drawCoordinateSystem=False
 SC.visualizationSettings.view0.scene.drawWorldBasis=False
 
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.show = True
 SC.visualizationSettings.markers.show = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size

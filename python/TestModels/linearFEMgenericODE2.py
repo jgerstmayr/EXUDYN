@@ -157,7 +157,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = 0.02
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.loads.drawSimplified = False
 SC.visualizationSettings.openGL.multiSampling=4
 SC.visualizationSettings.openGL.lineWidth=2

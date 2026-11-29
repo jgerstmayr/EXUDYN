@@ -136,7 +136,7 @@ for element in elements:
     simulationSettings = exu.SimulationSettings()
     
     # SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.bodies.deformationScaleFactor = 1e4 #use this factor to scale the deformation of modes
     
     SC.visualizationSettings.loads.drawSimplified = False

@@ -318,7 +318,7 @@ simulationSettings.timeIntegration.generalizedAlpha.useNewmark = True
 
 simulationSettings.solution.file.information = "rigid body tests"
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 #simulationSettings.show.computationTime = True

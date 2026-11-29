@@ -68,7 +68,7 @@ simulationSettings.timeIntegration.verboseMode = 1
 
 SC.visualizationSettings.view0.window.renderWindowSize=[1600,2000]
 SC.visualizationSettings.openGL.multiSampling=4
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.tiling = 16
 
 #start solver:q

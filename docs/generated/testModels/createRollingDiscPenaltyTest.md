@@ -125,7 +125,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse #does not work for initial accelerations
 
 SC.visualizationSettings.nodes.show = True
-SC.visualizationSettings.nodes.drawNodesAsPoint  = False
+SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.015
 SC.visualizationSettings.view0.camera.perspective = 1

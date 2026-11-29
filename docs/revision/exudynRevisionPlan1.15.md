@@ -77,17 +77,16 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 
 The title of each says what it does; the sentence after it, why it comes now.
 
-1. **The linearization at the initial state** (RG4.59, #3800; the maintainer decides the proposal): since #3789 the
-   eigenvalues contain the stiffness of applied loads such as gravity, which the initial state does not have.
-2. **The test suite below a minute** (RG2.14, #3798, now 96 s) and the tolerances that depend on the environment
-   (RG2.13, #3784): every later step runs the suite.
-3. **The icon bar** (RG6.38), **drawSimplified of the nodes** (RG6.37), **the current names in the test models**
-   (RG2.15), **the interface checks of the FEM modes** (RG15.4): small, each with its test.
-4. **The outputs of size one** (RG9.21, #3794): the rule documented, the coordinate markers following it.
-5. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
+1. **The icon bar** (RG6.38, #3797) and **the interface checks of the FEM modes** (RG15.4, #3793): accepted, small,
+   each with its test; the icon bar with the manual GUI check.
+2. **The rest of the environment tolerances** (RG2.13, #3784): the ngsolve meshes independent of the ngsolve version,
+   the fast module on Linux, numpy from pip in the local environments (with the maintainer: network, the version
+   matrix).
+3. **The cleanup review of group RG4** when its last steps close (RG4.51, RG4.52 remain).
+4. **The decisions of the maintainer** before their groups start: the open decisions of nonlinearFFRF.md (RG16.14) and the
    open questions of the contact module (RG18.3); the order of the FEM items (RG15.3).
-6. **The larger open work**: the plugin interface (RG8), the curve and surface contacts (RG17.8).
-7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+5. **The larger open work**: the plugin interface (RG8), the curve and surface contacts (RG17.8).
+6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 # Revision plan open steps
@@ -101,19 +100,15 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
-  - RG2.14 The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
-  - RG2.15 The test models with the current parameter names; the test gate fails on deprecated names in the models
 - **RG4** Implementation problems and bugs
   - RG4.51 ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
   - RG4.52 CoordinateSpringDamperExt: a flag for the recommended step size
-  - RG4.59 The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
   - RG6.36 The solution viewer reopens with the view of the renderer before
-  - RG6.37 nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
   - RG6.38 The icon bar: a click on Contour or Display opens visualizationSettings with only its groups expanded, a click on View does nothing
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -128,7 +123,6 @@ The title of each says what it does; the sentence after it, why it comes now.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
-  - RG9.21 Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -169,12 +163,12 @@ The title of each says what it does; the sentence after it, why it comes now.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 3 | Testing and verification |
-| RG4 | OPEN | 3 | Implementation problems and bugs |
+| RG2 | OPEN | 1 | Testing and verification |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | OPEN | 3 | Graphics and rendering |
+| RG6 | OPEN | 2 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 2 | Structural core improvements |
+| RG9 | OPEN | 1 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 6 | Advanced solvers |
@@ -229,31 +223,15 @@ What the test suite, the examples and pytest do not cover.
 
 #3784, from the release logs of 1.14.6 (maintainer 2026-11-28: the small differences accepted for the release, both done after it).
 
-### **OPEN_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
+2026-11-29, in part: the tolerance factor 100 for the seven numpy models; open: the ngsolve meshes, the fast module on Linux, numpy from pip locally, see [log](exudynRevisionLog1.15.md#rg2-13-a).
 
-#3798. Maintainer 2026-11-28: the serial suite takes about 4 minutes; every model above 0.5 s is checked; the goal is below a minute serially and about 20 s in parallel. Measured 2026-11-28 (local serial run of 1.14.10, 287 s): 69 models above 0.5 s take 247 s; the two longest (contactSphereDeformableSurfaceTest 53 s, interfaceSpringDamperFFRFTest 50 s) are long simulations, the symbolic and Python user item tests spend their time in Python (the solvers of exudyn.symbolics, user functions per step), interfaceJointFFRFTest in the modes of 34 FEM interfaces. Other reasons for long single files: none found beyond these three.
+### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
-The models that need more than a shorter simulation or a smaller mesh (local serial times of 1.14.10, proposed
-2026-11-28, the maintainer decides):
+#3798. 2026-11-29: 287 s -> 97 s serially, 43 s in parallel (SerialTests), exudev pytest 69 s -> 30 s without test_testModels.py. [log](exudynRevisionLog1.15.md#rg2-14)
 
-| model | time | why it is long | proposal |
-|---|---|---|---|
-| symbolicImplicitRungeKuttaTest | 10.8 s | the orders of convergence of the Python solvers of exudyn.symbolics.advancedSolvers, several step sizes per method | two step sizes per method at a shorter end time, the order from their errors; the full study as a pytest marked slow |
-| symbolicTrapezoidalGGLTest | 4.1 s | the same for SolveTrapezoidalGGL | as above |
-| symbolicTrapezoidalGGLStepSizeTest | 6.3 s | the controlled step against a constant step with ten times the steps | the result of the constant step as a stored value, only the controlled run in the suite |
-| symbolicSystemExportTest | 7.4 s | the C++ export compiled by CompileExport | the compilation only in the release tests (a variable, as for the fast module), the numpy export always |
-| symbolicSparseMatrixProductTest | 4.6 s | a matrix of 100 rows, and the times measured | 20 rows; the times into the performance models |
-| parameterConversionTest | 2.8 s | every probe value through every parameter of every item and setting | to python/testing as a pytest (it is no user example), which runs in parallel |
-| userKinematicTree*Test (3), symbolicUser*Test (6) | 58 s together | the Python user items evaluated per step against their C++ items | a shorter end time with the comparison at its end, and one case per kind of joint or contact instead of several |
+### **CLOSED_RG2.15** The test models with the current parameter names; the test gate fails on deprecated names in the models
 
-All others (about 55 models, the two longest of 53 s and 50 s among them) get a shorter end time, fewer steps or a
-coarser FEM mesh, with the reference value recorded again.
-
-2026-11-29, in part: the special cases as decided and 42 models shortened, the serial suite 287 s -> 96 s; open: below 60 s, the models not yet looked at, see [log](exudynRevisionLog1.15.md#rg2-14-a).
-
-### **OPEN_RG2.15** The test models with the current parameter names; the test gate fails on deprecated names in the models
-
-#3795; reported from tests of users with 1.14, checked 2026-11-28: the Examples are clean, five TestModels use physicsMass and the former class names.
+#3795. 2026-11-29: the models fixed by exudev scripts --fix, test_modelsUseCurrentNames.py, two false findings of the checker fixed. [log](exudynRevisionLog1.15.md#rg2-15)
 
 ## **OPEN_RG4** Implementation problems and bugs
 
@@ -292,9 +270,9 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3792. 2026-11-29: roundOffFactor 100, the stagnation against the smallest residual before, the round-off acceptance in the implicit Runge-Kutta Newton; the reported robot runs at the default tolerances. newtonRoundOffFloorTest. [log](exudynRevisionLog1.15.md#rg4-58)
 
-### **OPEN_RG4.59** The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
+### **CLOSED_RG4.59** The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
 
-#3800. Maintainer 2026-11-28: the eigenvalues are computed around the initial state, where the loads are not applied; the couplings of loads that read the state (a controller) belong into the linearization, the stiffness of applied loads such as gravity does not - #3789 (RG4.55) includes all loads, which gives bricardMechanism the eigenvalue 0.979 of gravity at a state that is no equilibrium. Proposed (to be decided): only loads with a user function and their AddODE2LoadDependencies at the initial state; staticEquilibrium=True solves the static problem first and then linearizes with all loads and the stiffness of the reaction forces.
+#3800. 2026-11-29: computeLoadsJacobian 3 and 4 for the loads with a user function at the initial state; computeAtStaticEquilibrium with all loads and the reaction forces. linearizedSystemLoadsTest (d). [log](exudynRevisionLog1.15.md#rg4-59)
 
 ## **OPEN_RG5** Performance
 
@@ -343,9 +321,9 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 #3774 (2026-11-27): to the plan 1.15 with the transition; cancelling zoomAll in SetState was tried before the release and reverted.
 
-### **OPEN_RG6.37** nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
+### **CLOSED_RG6.37** nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
 
-#3796; maintainer 2026-11-28: a change of the 1.14 kind, as the other item settings.
+#3796. 2026-11-29: renamed everywhere, the former name deprecated. [log](exudynRevisionLog1.15.md#rg6-37)
 
 ### **OPEN_RG6.38** The icon bar: a click on Contour or Display opens visualizationSettings with only its groups expanded, a click on View does nothing
 
@@ -421,9 +399,9 @@ special objects (#2202).
 
 #1989 (triage 2026-11-26): an extension of SensorBody.
 
-### **OPEN_RG9.21** Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
+### **CLOSED_RG9.21** Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 
-#3794; reported from tests of users with 1.14, checked 2026-11-28. Maintainer 2026-11-28: the current rule stays (a numpy array of size 1 fails in float(), int() and string formats; ForceLocal is a scalar for one item and a vector for another, so a rule by kind would switch); it is documented once, and the size-1 outputs of the coordinate markers, the only arrays of size 1 today, become a float, as a change in revisions.md. The places are listed in #3794.
+#3794. 2026-11-29: the rule in the docstrings, GetMarkerOutput of the coordinate markers a float. [log](exudynRevisionLog1.15.md#rg9-21)
 
 ## **OPEN_RG11** Misc
 

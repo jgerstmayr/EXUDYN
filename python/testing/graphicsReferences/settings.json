@@ -3064,7 +3064,7 @@
     }
    }
   },
-  "nodes.drawNodesAsPoint=False": {
+  "nodes.drawSimplified=False": {
    "Node 0": {
     "spheres": {
      "colors": {
@@ -3130,7 +3130,7 @@
     }
    }
   },
-  "nodes.drawNodesAsPoint=False, nodes.tiling=8": {
+  "nodes.drawSimplified=False, nodes.tiling=8": {
    "Node 0": {
     "spheres": {
      "colors": {

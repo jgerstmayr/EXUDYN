@@ -80,7 +80,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 simulationSettings.show.statistics = True
 simulationSettings.timeIntegration.verboseMode = 1
 
-# SC.visualizationSettings.nodes.drawNodesAsPoint = False
+# SC.visualizationSettings.nodes.drawSimplified = False
 
 if not testIsActive:
     SC.renderer.Start()              #start graphics visualization

@@ -149,7 +149,7 @@ for nMasses in [0, 1, 2, 4]:
                         
                         simulationSettings.parallel.numberOfThreads = nThreads
                         
-                        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+                        SC.visualizationSettings.nodes.drawSimplified = False
                         SC.visualizationSettings.nodes.tiling = 32
                         SC.visualizationSettings.view0.window.alwaysOnTop = True
                         

@@ -53,7 +53,7 @@ def Solve(mbs, endTime=0.5, steps=200, show=''):
     if not testIsActive and show != '':
         visualizationSettings = mbs.GetSystemContainer().visualizationSettings
         visualizationSettings.general.renderWindowString = show
-        visualizationSettings.nodes.drawNodesAsPoint = False
+        visualizationSettings.nodes.drawSimplified = False
         visualizationSettings.nodes.showBasis = True
         visualizationSettings.nodes.defaultSize = 0.05
         visualizationSettings.nodes.basisSize = 0.3
@@ -94,7 +94,7 @@ for kind in ['jacobian']:
 u = float(np.sum(np.abs(reference)))
 
 #the node is drawn, in the main thread
-SC1.visualizationSettings.nodes.drawNodesAsPoint = False
+SC1.visualizationSettings.nodes.drawSimplified = False
 data = SC1.renderer.GetGraphicsData()
 Check(any(item[1] == int(exu.ItemType.Node) for item in data['spheres']['items'].tolist() + data['triangles']['items'].tolist()),
       'the node is not drawn')

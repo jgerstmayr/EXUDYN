@@ -50,7 +50,7 @@ The parameters of `VObjectGenericODE2`, given as `visualization`:
 
 Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the nodes, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes; or what its `graphicsDataUserFunction` returns.
 
-Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
+Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 

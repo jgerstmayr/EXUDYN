@@ -169,7 +169,7 @@ for case in cases:
     SC.visualizationSettings.openGL.multiSampling = 4
     SC.visualizationSettings.general.autoFitScene = False
 
-    SC.visualizationSettings.nodes.drawNodesAsPoint=False
+    SC.visualizationSettings.nodes.drawSimplified=False
     SC.visualizationSettings.nodes.showBasis=True
 
     if useGraphics:

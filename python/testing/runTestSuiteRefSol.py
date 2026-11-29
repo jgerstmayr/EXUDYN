@@ -79,7 +79,7 @@ def TestExamplesReferenceSolution():
         'ANCFmovingRigidBodyTest.py':-0.1289309693498482,          #2026-11-24: the force on the circle of ObjectContactCircleCable2D (#3685); new 2022-12-25; old solution differs for 1e-10 since several updates -0.12893096921737698,
         'ANCFslidingAndALEjointTest.py':-4.426408498340362,         #2026-11-19: the sliding coordinate of JointSliding2D is no multiplier in the reaction forces (#3603), before -4.426408423264769; 2026-11-17: the static residual with the signs of the time integration (#3562), the same Newton iterates up to round-off, before -4.426408391497691; 2026-11-17: the static solver with -C_q^T lambda, its Jacobian consistent (#3552), before -4.426408394755268; before 2023-05-01 (loads jacobian): -4.426408390697862,         #before 2022-12-25(resolved BUG 1274): -4.426403044189653; with old ObjectContactFrictionCircleCable2D until: 2022-03-09: -4.42640304418963,
         'ballBearingTest.py':0.03675601877390584, #2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 0.03675600776165853; 2026-11-18: the projection of the sphere into the plane of the torus along its normal, the balls leave the plane under the axial load (#3595), before 0.037928434966353994; 2026-11-18: the post Newton step of ContactSphereTorus estimates the friction error with the contact force, not with the center of the groove circle (#3547), before 0.03785241400815142; 2026-11-11: the substitution by the rows of the factors (#3441); before 0.037852414010131834; 2026-11-06: the initial accelerations: the differences of fourth order in another order of summation (#303), before 0.037852414007063746; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 0.03785241401039906; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 0.037852414003386826; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before 0.03785241403274696; 2026-10-01: the cage's CartesianSpringDamper on the connector interface (#2745), round-off of the projection; before 0.03785241402944885
-        'bricardMechanism.py': 5.1512314873351555, #2026-11-28: the eigenvalue with the stiffness of gravity, ComputeODE2Eigenvalues includes the Jacobian of the loads (#3789), before 4.172189592784478; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.172189592784658; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.172189651042737; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306256; #2026-10-02: rigid joints on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306508;
+        'bricardMechanism.py': 4.172189592784478, #2026-11-29: at the initial state only the loads with a user function are differentiated (#3800), as before #3789; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 4.172189592784658; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 4.172189651042737; 2026-10-02: JointGeneric on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306256; #2026-10-02: rigid joints on the connector interface, reaction forces summed in another order (#2745), before 4.172189649306508;
         'carRollingDiscTest.py':-0.2394004880419081, #2026-11-10: the joints with analytic derivatives (#2884), before -0.2394004875461003; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before -0.23940048754619528; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before -0.23940048692143728; 2026-11-02: the contacts on the connector interface with dv/dq (#3201); before -0.2394004871711386
         'compareAbaqusAnsysRotorEigenfrequencies.py':0.0004185480476228394,
         'compareFullModifiedNewton.py':0.039080737277342445, #2026-11-06: the solution file at each write period 1e-4 within the steps of 0.02 (#3286); before 0.00020079676000188396
@@ -528,6 +528,18 @@ def SlowTests():
 
 
 #%%+++++++++++++++++++++++++++++++++++++++
+#test models that --parallel runs in the interpreter of the suite, after the others, as a serial run does: their results
+#depend on the threads of the linear algebra of numpy (MKL), which the parallel interpreters run with one thread each, so
+#that they would differ from the reference by round-off (1e-13 to 1e-12, measured 2026-11-29, #3798)
+def SerialTests():
+    """name -> reason"""
+    return {
+        'solidFEMMassStiffnessTest.py': 'the matrices of NGsolve against those of the solid, through the linear algebra of numpy',
+        'ANCFThinPlateSchwabPlateTest.py': 'the eigenfrequencies by scipy',
+        }
+
+
+#%%+++++++++++++++++++++++++++++++++++++++
 #test models that need an OPTIONAL package, i.e. one that is not in [project.optional-dependencies]
 #'tests' or that a small CI runner should not have to install. A pull-request run can skip these
 #(runTestSuite.py --fast, pytest -m 'not optionalPackage'), a nightly run must not.
@@ -610,6 +622,15 @@ def TestExamplesToleranceFactors():
         #the energies after a dynamic run: -5.9e-11 (rel. 3.3e-12) with numpy 2.2 (venvP310, Windows, 2026-10-07) and on
         #Linux (WSL, 1.12.372) against the reference of numpy 2.4; a round-off difference, not a platform one (#2900)
         'energiesTest.py': 1e4,
+        #through the linear algebra of numpy, whose versions and libraries (pip OpenBLAS, conda MKL) sum in other orders:
+        #1e-13 to 1e-12 with numpy 2.2 of conda against the reference of numpy 2.4 of pip (release logs of 1.14.6, #3784)
+        'userRigidBodyTest.py': 100,
+        'userTetrahedronTest.py': 100,
+        'interfaceLayerTest.py': 100,
+        'modelLibraryTest.py': 100,
+        'ANCFThinPlateSchwabPlateTest.py': 100,
+        'markerSuperElementRigidBeamTest.py': 100,
+        'solidFEMInterfaceWeightsTest.py': 100,
         }
 
     return tolFact
@@ -981,7 +1002,7 @@ def AVX2ReferenceSolutionUpdate():
         'contactCylinderTriangleRollingTest.py':   0.6730120458905576,        #drift 2.2e-12
         'genericODE2matrixFormatsTest.py':         2.089237240674427,         #drift 1.9e-12
         'ballBearingTest.py':                      0.036756018775660454,      #drift 1.8e-12
-        'bricardMechanism.py':                     5.151231487333547,         #drift 1.6e-12; 2026-11-28: + the eigenvalue with the stiffness of gravity (#3789), to be recorded again
+        'bricardMechanism.py':                     4.172189592782869,         #drift 1.6e-12
         'contactSphereTorusRollingTest.py':        7.500477418241087,         #drift 8.7e-13
         'sphereCylinderContactTest.py':            8.613788897718896,         #drift 8.0e-13
         'connectorRigidBodySpringDamperTest.py':   0.1827622474313096,        #drift 6.4e-13

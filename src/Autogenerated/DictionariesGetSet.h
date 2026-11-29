@@ -2700,11 +2700,11 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsNodes& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.drawNodesAsPoint;
+    d["value"] = data.drawSimplified;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines";
-    structureDict["drawNodesAsPoint"] = d;
+    d["description"] = "simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines";
+    structureDict["drawSimplified"] = d;
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
@@ -2727,7 +2727,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsNodes& data) {
     d["value"] = data.showNodalSlopes;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint";
+    d["description"] = "draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified";
     structureDict["showNodalSlopes"] = d;
 
     d = py::dict(); //reset local dict
@@ -2755,7 +2755,7 @@ inline py::dict GetDictionary(const VSettingsNodes& data) {
     structureDict["basisSize"] = data.basisSize;
     structureDict["defaultColor"] = EPyUtils::ToPythonMember(data.defaultColor);
     structureDict["defaultSize"] = data.defaultSize;
-    structureDict["drawNodesAsPoint"] = data.drawNodesAsPoint;
+    structureDict["drawSimplified"] = data.drawSimplified;
     structureDict["show"] = data.show;
     structureDict["showBasis"] = data.showBasis;
     structureDict["showNodalSlopes"] = data.showNodalSlopes;
@@ -2769,7 +2769,7 @@ inline void SetDictionary(VSettingsNodes& data, const py::dict& d) {
     EPyUtils::FromPython(d["basisSize"], data.basisSize, "VSettingsNodes.basisSize");
     EPyUtils::FromPython(d["defaultColor"], data.defaultColor, "VSettingsNodes.defaultColor");
     EPyUtils::FromPython(d["defaultSize"], data.defaultSize, "VSettingsNodes.defaultSize");
-    EPyUtils::FromPython(d["drawNodesAsPoint"], data.drawNodesAsPoint, "VSettingsNodes.drawNodesAsPoint");
+    EPyUtils::FromPython(d["drawSimplified"], data.drawSimplified, "VSettingsNodes.drawSimplified");
     EPyUtils::FromPython(d["show"], data.show, "VSettingsNodes.show");
     EPyUtils::FromPython(d["showBasis"], data.showBasis, "VSettingsNodes.showBasis");
     EPyUtils::FromPython(d["showNodalSlopes"], data.showNodalSlopes, "VSettingsNodes.showNodalSlopes");
@@ -6062,6 +6062,7 @@ inline py::dict GetDictionary(const VisualizationSettings& data) {
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
     py::dict d = ForwardSettingsDictionary(GetDictionary(data), dGiven, {
+        {"nodes.drawNodesAsPoint", "nodes.drawSimplified"},
         {"contour.showColorBar", "contour.advanced.showColorBar"},
         {"contour.colorBarPrecision", "contour.advanced.colorBarPrecision"},
         {"contour.colorBarTiling", "contour.advanced.colorBarTiling"},

@@ -117,7 +117,7 @@ simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.timeIntegration.newton.useModifiedNewton = True #for faster simulation
 
 SC.visualizationSettings.nodes.defaultSize = 0.01
-SC.visualizationSettings.nodes.drawNodesAsPoint = False #show beam nodes
+SC.visualizationSettings.nodes.drawSimplified = False #show beam nodes
 SC.visualizationSettings.bodies.beams.crossSectionFilled = True
 SC.visualizationSettings.loads.show = False  #the gravity loads of the nodes
 SC.visualizationSettings.general.showSolverInformation = False

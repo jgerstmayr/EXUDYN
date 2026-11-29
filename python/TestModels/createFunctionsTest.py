@@ -227,7 +227,7 @@ mbs.SolveDynamic(simulationSettings)
 #%%
 #TAG: visualization
 #DIFFICULTY: 10000
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 if not testIsActive:

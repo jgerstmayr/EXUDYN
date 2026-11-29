@@ -197,7 +197,7 @@ SC.visualizationSettings.openGL.light0.shadow = 0.25
 SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.loads.drawSimplified=False
 SC.visualizationSettings.nodes.basisSize = radiusBalls*1.5
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 
 SC.visualizationSettings.sensors.traces.listOfPositionSensors = listContactSensors
 SC.visualizationSettings.sensors.traces.showPositionTrace = True if len(listContactSensors) else False

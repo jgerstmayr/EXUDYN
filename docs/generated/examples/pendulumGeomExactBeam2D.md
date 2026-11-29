@@ -111,7 +111,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True #for faster s
 
 ## add some visualization settings
 SC.visualizationSettings.nodes.defaultSize = 0.01
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.bodies.beams.crossSectionFilled = True
 
 ## run dynamic simulation

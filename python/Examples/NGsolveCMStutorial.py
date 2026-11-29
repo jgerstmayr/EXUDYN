@@ -292,7 +292,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

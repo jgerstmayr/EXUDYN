@@ -197,7 +197,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.bodies.show = True

@@ -50,7 +50,7 @@ def Solve(name, solverType, stepSize, endTime, automaticStepSize=False, toleranc
     if not testIsActive and show != '':
         visualizationSettings = mbs.GetSystemContainer().visualizationSettings
         visualizationSettings.general.renderWindowString = show
-        visualizationSettings.nodes.drawNodesAsPoint = False #the mass points have no graphics
+        visualizationSettings.nodes.drawSimplified = False #the mass points have no graphics
         visualizationSettings.nodes.defaultSize = 0.05
         mbs.SolutionViewer()
     return (np.array(mbs.systemData.GetODE2Coordinates()), mbs.sys['dynamicSolver'].it.currentStepIndex)

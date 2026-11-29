@@ -120,7 +120,7 @@ simulationSettings.solution.storeInternal = not testIsActive #for the SolutionVi
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
 #mbs.SolutionViewer()
@@ -157,7 +157,7 @@ simulationSettings.solution.storeInternal = not testIsActive #for the SolutionVi
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
 simulationSettings.timeIntegration.numberOfSteps = 1000
 simulationSettings.timeIntegration.endTime = 2
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
@@ -443,7 +443,7 @@ simulationSettings.timeIntegration.endTime = 2
 
 mbs.SolveDynamic(simulationSettings = simulationSettings)
 
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 #mbs.SolutionViewer()
 
 testError = cMath.norm(mbs.systemData.GetODE2Coordinates())

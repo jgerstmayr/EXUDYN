@@ -204,7 +204,7 @@ SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.loads.drawSimplified=False
 SC.visualizationSettings.nodes.basisSize = radiusBalls*1.5
 #SC.visualizationSettings.nodes.tiling = 32
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.showContact = False
 #SC.visualizationSettings.general.sphereTiling = 32
 

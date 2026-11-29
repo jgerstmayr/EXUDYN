@@ -130,7 +130,7 @@ simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.6 #0.6 wo
 
 simulationSettings.solution.file.information = "rigid body tests"
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 #simulationSettings.show.computationTime = True

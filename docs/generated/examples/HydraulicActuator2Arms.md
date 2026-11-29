@@ -22,6 +22,7 @@ You can view and download this file on Github: [HydraulicActuator2Arms.py](https
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+import exudyn.plot  #added by exudev scripts --fix
 import exudyn
 import exudyn.graphics as graphics
 

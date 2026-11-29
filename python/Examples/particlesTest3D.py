@@ -186,7 +186,7 @@ SC.visualizationSettings.bodies.show=False
 SC.visualizationSettings.markers.show=False
 
 SC.visualizationSettings.nodes.show=True
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
 SC.visualizationSettings.nodes.tiling = 4
 

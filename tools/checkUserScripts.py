@@ -386,6 +386,8 @@ def DeprecatedLibrary():
     found = {'functions': {}, 'arguments': []}
     for (entry, kind, functionName, argument, function) in deprecationModel.LibraryDeclarations():
         data = (entry['use'], entry['since'], str(entry['expires']))
+        if kind == 'function' and functionName.startswith('__'):
+            continue #a deprecated constructor: its name __init__ would match every super().__init__ (#3795)
         if kind == 'function':
             found['functions'][functionName] = data
         else:
@@ -511,6 +513,9 @@ def CheckTree(tree, tables, fixes=None, source=None):
             parents[id(child)] = parent
     moduleBound = ScopeBindings(tree)
     definedFunctions = set(n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)))
+    #a name imported from the module its deprecation names as the new place is the new one (#3795)
+    importedFrom = {alias.asname or alias.name: str(n.module or '') for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                    for alias in n.names}
     #the one SystemContainer of the script, which a module function of the renderer becomes a method of
     containers = set(node.targets[0].id for node in tree.body if isinstance(node, ast.Assign) and len(node.targets) == 1
                      and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Call)
@@ -1002,6 +1007,9 @@ def CheckTree(tree, tables, fixes=None, source=None):
                         Replace(keyword.value, NodeTypeText(keyword.value))
             #a function the script defines itself, called by its name, is not the one of the library (#2945)
             ownFunction = isinstance(node.func, ast.Name) and className in definedFunctions
+            if className in library['functions'] and isinstance(node.func, ast.Name) and className in importedFrom:
+                newPlace = library['functions'][className][0]
+                ownFunction = ownFunction or newPlace == importedFrom[className].replace('exudyn.', '', 1) + '.' + className
             if className in library['functions'] and not ownFunction:
                 (use, since, expires) = library['functions'][className]
                 Report(node.lineno, ('library', className), "'" + className + "' is deprecated since " + since

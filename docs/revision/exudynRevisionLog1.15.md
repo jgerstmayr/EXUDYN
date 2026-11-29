@@ -148,3 +148,69 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   robotNavigationTest, contactComparisonTest and the models between 0.5 and 0.9 s not yet looked at.
 - pytest: `exudev pytest` takes 69 s, of which test_testModels.py, all test models and mini examples once more in 8
   processes, about 40 s; without it 29 s.
+
+<a id="rg4-59"></a>
+### RG4.59 — The linearization at the initial state and at the static equilibrium (2026-11-29, #3800)
+
+- As proposed, the argument named `computeAtStaticEquilibrium` by the maintainer. `computeLoadsJacobian` of
+  ComputeJacobianODE2RHS has the values 3 and 4: as 1 and 2 for the loads with a user function only
+  (JacobianODE2Loads and JacobianODE1Loads skip the others). ComputeLinearizedSystem and ComputeODE2Eigenvalues use them
+  at the initial state; bricardMechanism has its eigenvalue 0 again (4.172189592784478, as before #3789).
+- With `computeAtStaticEquilibrium=True` both run SolveStatic with the given settings, its solution as the initial
+  state, then the linearization with all loads and with `constraintReactionDerivative` (the derivative of the reaction
+  forces, which the system Jacobian already had as an option, #3201) - also during the static solve, where a mechanism
+  gets its lateral stiffness from the reaction forces; the initial state is restored afterwards.
+- A pendulum without any stiffness across its rod has a singular static problem at lambda = 0 even with
+  stabilizerODE2term (it acts with (1 - loadFactor^2), zero in the last step); the test model holds the mass point
+  laterally by a weak spring: omega^2 = k_s/m at the initial state, k_s/m + g/L at the equilibrium
+  (linearizedSystemLoadsTest (d)).
+
+<a id="rg2-14"></a>
+### RG2.14 — The test suite below 100 s serially, reliable in parallel (2026-11-29, #3798)
+
+- Maintainer 2026-11-29: below 100 s is good. The serial suite 97 s, the parallel one 43 s, three runs each without
+  failure; `exudev pytest` 30 s (was 69 s).
+- `--parallel` failed in solidFEMMassStiffnessTest (1.2e-12) and ANCFThinPlateSchwabPlateTest (1e-13): the parallel
+  interpreters run numpy with one thread (OMP/OPENBLAS/MKL_NUM_THREADS=1), which sums in another order than the
+  threads of the serial run. SerialTests() of runTestSuiteRefSol.py lists them, and --parallel runs them in the
+  interpreter of the suite after the others, as a serial run does.
+- `exudev pytest` leaves out test_testModels.py, which ran all test models and mini examples a second time
+  (`--models` or `-k` includes it); WORKFLOW.md and the exudev README say so.
+
+<a id="rg2-13-a"></a>
+### RG2.13 (in part) — Tolerances for the linear algebra of numpy (2026-11-29, #3784)
+
+- The seven models of the release logs that differ by 1e-13 to 1e-12 with the numpy of conda get the tolerance factor
+  100 (5e-12). Open in the step: the ngsolve meshes (FEMmaterialArgumentsTest, solidFEMMassStiffnessTest) independent
+  of the ngsolve version, standardMaterialsTest under the fast module on Linux, and numpy from pip in the local
+  environments (network, changes the version matrix: with the maintainer).
+
+<a id="rg6-37"></a>
+### RG6.37 — nodes.drawSimplified (2026-11-29, #3796)
+
+- `nodes.drawNodesAsPoint` renamed in the definitions, the C++ of the nodes, 50 examples, the test models, notebooks,
+  the graphics references and the GUI check model; the former name is a deprecated member of the same structure
+  (forwarding, DeprecationWarning, expiry 2031); parameterConversionReference.txt recorded again (the new member);
+  tutorialFlexibleBeams.ipynb run again.
+
+<a id="rg2-15"></a>
+### RG2.15 — The models with the current names, and the check (2026-11-29, #3795)
+
+- `exudev scripts --fix` on the test models and examples that used deprecated names; sliderCrank3Dbenchmark by hand
+  (the rotations of its torsional spring-damper in the localHT of two markers of its own); results unchanged.
+- Seven test models test deprecated names on purpose and say so in a line "uses deprecated names on purpose";
+  test_modelsUseCurrentNames.py runs checkUserScripts.py over TestModels, Examples, MiniExamples and
+  PerformanceModels and fails on any other deprecated or removed name.
+- Two false findings of checkUserScripts.py fixed: the deprecated constructor of InverseKinematicsNumerical was
+  matched as `__init__` in every `super().__init__`, and a name imported from its new module
+  (robotics.urdfImport.LoadURDFrobot) as the deprecated one of robotics.utilities.
+- The former class names (MassPoint, PointGround, Force, CoordinateConstraint) are aliases, not deprecated, and stay.
+
+<a id="rg9-21"></a>
+### RG9.21 — The outputs of size one (2026-11-29, #3794)
+
+- The rule - one component a float, more a numpy array - in the docstrings of GetNodeOutput, GetObjectOutput,
+  GetObjectOutputBody, GetObjectOutputSuperElement, GetMarkerOutput, GetSensorValues; GetLoadValues by the kind of the
+  load. MainMarker::GetOutputVariable goes through OutputVariableToPython as nodes and objects; the two users of
+  `GetMarkerOutput(...)[0]` (the joint sensors of Robot.AddSensors for the redundant model, and
+  relativeRotationTranslationMechanism) take the float.

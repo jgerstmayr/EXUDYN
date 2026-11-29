@@ -182,6 +182,7 @@ exudyn.VSettingsLoads
 exudyn.VSettingsMarkers
 exudyn.VSettingsMaterial-redefinition
 exudyn.VSettingsNodes
+exudyn.VSettingsNodes.drawNodesAsPoint
 exudyn.VSettingsOpenGL
 exudyn.VSettingsOpenGL.clippingPlaneColor
 exudyn.VSettingsOpenGL.clippingPlaneDistance

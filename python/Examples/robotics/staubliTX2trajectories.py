@@ -98,7 +98,7 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.show.computationTime = True
 SC.visualizationSettings.connectors.showJointAxes = True
 SC.visualizationSettings.nodes.show = False
-SC.visualizationSettings.window.renderWindowSize = [1600, 1200]
+SC.visualizationSettings.view0.window.renderWindowSize = [1600, 1200]
 
 SC.renderer.Start()
 SC.renderer.DoIdleTasks()

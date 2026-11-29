@@ -88,8 +88,8 @@ def Cantilever(tipMass):
     L, nElements, m, g = 1., 8, 0.5, 9.81
     nodes = [mbs.AddNode(NodePoint2DSlope1(referenceCoordinates=[i*L/nElements, 0, 1, 0])) for i in range(nElements+1)]
     for i in range(nElements):
-        mbs.AddObject(ObjectANCFCable2D(nodeNumbers=[nodes[i], nodes[i+1]], physicsLength=L/nElements, physicsMassPerLength=0.1,
-                                        physicsBendingStiffness=10, physicsAxialStiffness=1e5))
+        mbs.AddObject(ObjectANCFCable2D(nodeNumbers=[nodes[i], nodes[i+1]], length=L/nElements, massPerLength=0.1,
+                                        bendingStiffness=10, axialStiffness=1e5))
     mFixed = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in range(4): #clamped
         mbs.AddObject(CoordinateConstraint(markerNumbers=[mFixed, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[0], coordinate=i))]))
@@ -117,17 +117,17 @@ def Refused(kind):
     mbs = SC.AddSystem()
     if kind == 'RigidBody2D':
         n = mbs.AddNode(NodePoint2DSlope1(referenceCoordinates=[0, 0, 1, 0]))
-        mbs.AddObject(ObjectRigidBody2D(nodeNumber=n, physicsMass=1, physicsInertia=1))
+        mbs.AddObject(ObjectRigidBody2D(nodeNumber=n, mass=1, inertia=1))
     elif kind == 'Beam2D':
         n0 = mbs.AddNode(NodePoint2DSlope1(referenceCoordinates=[0, 0, 1, 0]))
         n1 = mbs.AddNode(NodePoint2DSlope1(referenceCoordinates=[1, 0, 1, 0]))
-        mbs.AddObject(ObjectBeamGeometricallyExact2D(nodeNumbers=[n0, n1], physicsLength=1, physicsMassPerLength=1,
-                                                     physicsCrossSectionInertia=1, physicsBendingStiffness=1,
-                                                     physicsAxialStiffness=1, physicsShearStiffness=1))
+        mbs.AddObject(ObjectBeamGeometricallyExact2D(nodeNumbers=[n0, n1], length=1, massPerLength=1,
+                                                     crossSectionInertia=1, bendingStiffness=1,
+                                                     axialStiffness=1, shearStiffness=1))
     else:
         n0 = mbs.AddNode(NodePointSlope23(referenceCoordinates=[0, 0, 0, 0, 1, 0, 0, 0, 1]))
         n1 = mbs.AddNode(NodePointSlope23(referenceCoordinates=[1, 0, 0, 0, 1, 0, 0, 0, 1]))
-        mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=[n0, n1], physicsLength=1))
+        mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=[n0, n1], length=1))
     try:
         mbs.Assemble()
         return False

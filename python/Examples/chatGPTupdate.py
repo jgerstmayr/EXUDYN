@@ -172,7 +172,7 @@ simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenDense
 
 mbs.SolveDynamic(simulationSettings = simulationSettings,
                  solverType=exu.DynamicSolverType.GeneralizedAlpha)
-SC.visualizationSettings.nodes.drawNodesAsPoint=False #draw nodes as spheres; better graphics for nodes
+SC.visualizationSettings.nodes.drawSimplified=False #draw nodes as spheres; better graphics for nodes
 
 #visualize results:
 mbs.SolutionViewer()

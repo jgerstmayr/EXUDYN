@@ -132,9 +132,9 @@ simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #the analytic Jacobian of the contacts is cheap
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.timeIntegration.verboseMode = 1
-simulationSettings.displayStatistics = True
+simulationSettings.show.statistics = True
 
-SC.visualizationSettings.window.renderWindowSize = [1600, 1000]
+SC.visualizationSettings.view0.window.renderWindowSize = [1600, 1000]
 SC.visualizationSettings.openGL.multiSampling = 4
 SC.visualizationSettings.openGL.light0.shadow = 0.3
 SC.visualizationSettings.loads.show = False

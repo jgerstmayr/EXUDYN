@@ -11,6 +11,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import exudyn as exu
 from exudyn.utilities import *
+import exudyn.plot  #added by exudev scripts --fix
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn.beams import CreateReevingCurve

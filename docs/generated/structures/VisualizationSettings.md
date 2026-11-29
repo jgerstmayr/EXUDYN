@@ -132,10 +132,10 @@ VSettingsNodes has the following items:
 | `basisSize` | float | 0.2 | size of basis for nodes |
 | `defaultColor` | Float4 | [0.2,0.2,1.,1.] | default RGBA color for nodes; 4th value is alpha-transparency |
 | `defaultSize` | float | -1. | global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize |
-| `drawNodesAsPoint` | bool | True | simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines |
+| `drawSimplified` | bool | True | simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines |
 | `show` | bool | True | flag to decide, whether the nodes are shown |
 | `showBasis` | bool | False | show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame |
-| `showNodalSlopes` | bool | False | draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint |
+| `showNodalSlopes` | bool | False | draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified |
 | `showNumbers` | bool | False | flag to decide, whether the node number is shown |
 | `tiling` | PInt | 4 | tiling for node if drawn as sphere; used to lower the amount of triangles to draw each node; if drawn as circle, this value is multiplied with 4 |
 
@@ -969,6 +969,7 @@ The following parameter changes have been made:
 - `visualizationSettings.contour.colorBarPrecision` → `visualizationSettings.contour.advanced.colorBarPrecision` (changed in version 1.10.80, expires: 2030)
 - `visualizationSettings.contour.colorBarTiling` → `visualizationSettings.contour.advanced.colorBarTiling` (changed in version 1.10.80, expires: 2030)
 - `visualizationSettings.contour.showColorBar` → `visualizationSettings.contour.advanced.showColorBar` (changed in version 1.10.80, expires: 2030)
+- `visualizationSettings.nodes.drawNodesAsPoint` → `visualizationSettings.nodes.drawSimplified` (changed in version 1.14.23, expires: 2031)
 - `visualizationSettings.contact.colorSpheres` → `visualizationSettings.contact.color.spheres` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.contact.colorTori` → `visualizationSettings.contact.color.tori` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.contact.colorTriangles` → `visualizationSettings.contact.color.triangles` (changed in version 1.13.454, expires: 2031)

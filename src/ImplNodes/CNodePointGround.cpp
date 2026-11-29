@@ -112,7 +112,7 @@ void VisualizationNodePointGround::UpdateGraphics(const VisualizationSettings& v
 		EXUvis::ComputeContourColor<Vector>(value, visualizationSettings.contour.outputVariable, visualizationSettings.contour.outputVariableComponent, currentColor);
 	}
 
-	Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
+	Index tiling = visualizationSettings.nodes.drawSimplified ? 0 : visualizationSettings.nodes.tiling;
 	EXUvis::DrawNode(pos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling);
 
 	if (visualizationSettings.nodes.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "N", visualizationSettings.nodes.defaultColor); }

@@ -156,7 +156,7 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 #simulationSettings.show.computationTime = True
 
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.tiling = 6
 SC.visualizationSettings.loads.show = False
 

@@ -148,7 +148,7 @@ for swap in [False, True]:
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         nPoint = mbs.AddNode(NodePoint(referenceCoordinates=[0, -L, 0]))
-        point = mbs.AddObject(MassPoint(physicsMass=m, nodeNumber=nPoint))
+        point = mbs.AddObject(MassPoint(mass=m, nodeNumber=nPoint))
         mGroundCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
         for c in ([0, 2] if kind in ['DistanceConstraint', 'SpringDamper'] else []): #x, z fixed for a regular static problem
             mbs.AddObject(CoordinateConstraint(markerNumbers=[mGroundCoordinate, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=c))]))

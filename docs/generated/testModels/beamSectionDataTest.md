@@ -25,6 +25,7 @@ You can view and download this file on Github: [beamSectionDataTest.py](https://
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#uses deprecated names on purpose: it tests them (the check of the current names leaves it out)
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.beams import GenerateBeamElementsAlongLine

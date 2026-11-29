@@ -331,7 +331,7 @@ if addSensors:
 # (not needed)
 nodeDrawSize = 0.0025 #for joint drawing
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = nodeDrawSize
 
 SC.visualizationSettings.nodes.show = False

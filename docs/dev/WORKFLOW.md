@@ -342,7 +342,7 @@ The gates that require them are §8.
 | run | what | how |
 |---|---|---|
 | commit gate / pull request | test models without the slow ones and without optional packages | `runTestSuite.py --fast` (12 s) or `exudev pytest --gate` |
-| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` and `exudev pytest` |
+| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` (about 100 s serially) and `exudev pytest` (about 30 s) |
 | graphics | what the renderer would draw, every item through its MiniExample, small raytraced images | `exudev pytest --graphics` (15 s); `--record` after an intended change, then read the diff of `python/testing/graphicsReferences/` |
 | performance of the items | every MiniExample, the solver timers | `exudev perf --mini` (regular), `--full` for a comparison, `--compare LOG1 LOG2` |
 | performance over versions | the performance tests, before and after a change expected to matter, regular and fast module | `exudev perf` and `exudev perf --fast`, then `exudev perf --history-add LOG ...`: the run goes into `python/logs/performance/performanceHistory.json`, and `performanceHistory.md` shows the tables and plots (#3079); an older version, down to 1.11, installed in an environment of its own: `exudev perf --env ENV -- --tolerant` (#3080) |
@@ -437,7 +437,8 @@ renames of 1.12.256 does not run them; its runs of 1.11.0 and 1.12.0.dev1 are in
 `python/testing/test_testModels.py`: one test case per test model and per mini example, each in
 its own interpreter, judged against the same reference values, tolerance factors and
 sensitive/unresolved lists as `runTestSuite.py` - those have one definition in
-`runTestSuiteRefSol.py` and `testRunnerTools.BaseTolerance()`.
+`runTestSuiteRefSol.py` and `testRunnerTools.BaseTolerance()`. `exudev pytest` leaves this file out, since
+`exudev test` runs the same models; `exudev pytest --models` or `-k` includes it.
 
 ```
 pytest                       all models and mini examples

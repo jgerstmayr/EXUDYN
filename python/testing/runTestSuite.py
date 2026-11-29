@@ -342,9 +342,10 @@ if TSScope.runTestExamples:
     if TSScope.parallel:
         exu.Print('running ' + str(TSScope.totalTests) + ' test models in parallel')
         print('running ' + str(TSScope.totalTests) + ' test models in parallel', flush=True)
-        from runTestSuiteRefSol import SlowTests
+        from runTestSuiteRefSol import SlowTests, SerialTests
+        #the models of SerialTests() run in this interpreter in the loop below, as in a serial run (#3798)
         TSScope.parallelResults = testRunnerTools.RunModelsInParallel(
-            TSScope.testFileList, TSScope.solutionDirectory, TSScope.invalidResult,
+            [f for f in TSScope.testFileList if f not in SerialTests()], TSScope.solutionDirectory, TSScope.invalidResult,
             numberOfProcesses=TSScope.numberOfProcesses, printProgress=True,
             compactProgress=not writeToConsole, #a line rewritten in place when quiet (#2895)
             startFirst=SlowTests()) #the long models first (#3497)
@@ -377,8 +378,9 @@ if TSScope.runTestExamples:
         exu.sys.pop('testTolerance', None)
         TSScope.testTimeStart = time.perf_counter()
         exu.diagnostics.Reset() #counted per model (#2234)
+        ranInParallel = TSScope.parallel and TSScope.file in TSScope.parallelResults
         try:
-            if TSScope.parallel:
+            if ranInParallel:
                 #already run in its own interpreter; reproduce its output in the log here
                 TSScope.modelRun = TSScope.parallelResults[TSScope.file]
                 exu.Print(TSScope.modelRun['output'])
@@ -399,18 +401,18 @@ if TSScope.runTestExamples:
             print('TESTMODEL ' + str(TSScope.testExamplesCnt) + ' ("' + TSScope.file + '") raised exception:\n'+str(e), flush=True)
         finally:
             TSScope.examplesTestTimeList[TSScope.name] = (TSScope.parallelResults[TSScope.file]['seconds']
-                                                          if TSScope.parallel else
+                                                          if ranInParallel else
                                                           time.perf_counter() - TSScope.testTimeStart)
             #a converted model writes exu.sys['testResult']; one that has not been converted
             #yet still writes into the suite's own variable
             if exu.sys.get('testResult', TSScope.invalidResult) != TSScope.invalidResult:
                 TSScope.testResult = exu.sys['testResult']
             exu.sys['testIsActive'] = False
-            violations = (TSScope.modelRun.get('initialConstraintsViolations', 0) if TSScope.parallel else
+            violations = (TSScope.modelRun.get('initialConstraintsViolations', 0) if ranInParallel else
                           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0))
             if violations > 0:
                 TSScope.initialConstraintsViolations[TSScope.name] = violations
-            TSScope.diagnosticsCounts[TSScope.name] = (TSScope.modelRun.get('diagnostics', {}) if TSScope.parallel else
+            TSScope.diagnosticsCounts[TSScope.name] = (TSScope.modelRun.get('diagnostics', {}) if ranInParallel else
                                                        testRunnerTools.DiagnosticsCounts())
             if TSScope.diagnosticsCounts[TSScope.name]:
                 exu.Print('  ' + testRunnerTools.DiagnosticsLine(TSScope.diagnosticsCounts[TSScope.name]))

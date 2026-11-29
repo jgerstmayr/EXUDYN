@@ -29,12 +29,12 @@ definitions.append(ItemKindDefinition(
     kind='Nodes',
     overallDescription=r"""Nodes provide coordinates for objects. Loads can be applied and Markers or Sensors can be attached to Nodes. The sorting of Nodes in the system (the order they are added to mbs) defines the order of system coordinates.""",
     drawing=r"""A node is drawn if `nodes.show` and its own `show` are True: as a sphere of diameter
-    `nodes.defaultSize` with `nodes.tiling` segments, or as a point with `nodes.drawNodesAsPoint`, in
+    `nodes.defaultSize` with `nodes.tiling` segments, or as a point with `nodes.drawSimplified`, in
     `nodes.defaultColor` or its own `color`; a size of -1 takes a fraction of `openGL.advanced.initialMaxSceneSize`. In a
     contour plot (`contour.outputVariable`, `contour.outputVariableComponent`) with `contour.nodesColored`, it takes the
     color of its value. `nodes.showNumbers` writes its number. A node without a position - `Node1D`, the generic nodes -
     draws nothing.""",
-    drawingSettings=['nodes.show', 'nodes.defaultSize', 'nodes.defaultColor', 'nodes.drawNodesAsPoint', 'nodes.tiling', 'nodes.showNumbers', 'contour.outputVariable', 'contour.outputVariableComponent', 'contour.nodesColored', 'openGL.advanced.initialMaxSceneSize'],
+    drawingSettings=['nodes.show', 'nodes.defaultSize', 'nodes.defaultColor', 'nodes.drawSimplified', 'nodes.tiling', 'nodes.showNumbers', 'contour.outputVariable', 'contour.outputVariableComponent', 'contour.nodesColored', 'openGL.advanced.initialMaxSceneSize'],
     detailedDescription=r"""
     ## What a node is
 

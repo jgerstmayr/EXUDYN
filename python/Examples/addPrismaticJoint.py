@@ -106,7 +106,7 @@ simulationSettings.timeIntegration.generalizedAlpha.computeInitialAccelerations=
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 
 SC.visualizationSettings.nodes.show = True
-SC.visualizationSettings.nodes.drawNodesAsPoint  = False
+SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.015
 SC.visualizationSettings.connectors.showJointAxes = True

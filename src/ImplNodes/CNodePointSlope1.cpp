@@ -238,11 +238,11 @@ void VisualizationNodePointSlope1::UpdateGraphics(const VisualizationSettings& v
 		EXUvis::ComputeContourColor<Vector>(value, visualizationSettings.contour.outputVariable, visualizationSettings.contour.outputVariableComponent, currentColor);
 	}
 
-	Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
+	Index tiling = visualizationSettings.nodes.drawSimplified ? 0 : visualizationSettings.nodes.tiling;
 	EXUvis::DrawNode(pos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling);
 
 	const Real basisSize = visualizationSettings.nodes.basisSize;
-	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint;
+	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawSimplified;
 	if (visualizationSettings.nodes.showNodalSlopes) //the slope vectors in the colors of their axes, of length basisSize times their length
 	{
 		LinkedDataVector reference(cNode->GetReferenceCoordinateVector());

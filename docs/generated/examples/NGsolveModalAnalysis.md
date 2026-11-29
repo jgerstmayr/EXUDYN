@@ -325,7 +325,7 @@ if True:
     
     #++++++++++++++++
     SC.visualizationSettings.nodes.defaultSize = meshSize*0.05
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = meshSize*0.05
     
     SC.visualizationSettings.nodes.show = False

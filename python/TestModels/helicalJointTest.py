@@ -176,7 +176,7 @@ oHelical = mbs.CreateHelicalJoint(itemNumbers=[oGround, bNut], position=[0, 0, 0
                                   axisRadius=0.02, axisLength=0.6)
 k = 400.
 mbs.CreateCartesianSpringDamper(itemNumbers=[oGround, bNut], localPosition0=[0, 0, 0], localPosition1=[0, 0, 0], stiffness=[k, 0, 0], damping=[0, 0, 0])
-mbs.CreateTorque(bodyNumber=bNut, loadVector=[torque, 0, 0])
+mbs.CreateTorque(itemNumber=bNut, loadVector=[torque, 0, 0])
 mbs.Assemble()
 staticSettings = exu.SimulationSettings()
 staticSettings.staticSolver.numberOfLoadSteps = 10
@@ -195,7 +195,7 @@ oGround = mbs.CreateGround()
 bNut = mbs.CreateRigidBody(inertia=inertia, referencePosition=[0, 0, 0])
 oInactive = mbs.CreateHelicalJoint(itemNumbers=[oGround, bNut], position=[0, 0, 0], axis=[1, 0, 0], pitch=pitch)
 mbs.SetObjectParameter(oInactive, 'activeConnector', False)
-mbs.CreateTorque(bodyNumber=bNut, loadVector=[torque, 0, 0])
+mbs.CreateTorque(itemNumber=bNut, loadVector=[torque, 0, 0])
 mbs.Assemble()
 simulationSettings.timeIntegration.numberOfSteps = 10
 simulationSettings.timeIntegration.endTime = 0.1

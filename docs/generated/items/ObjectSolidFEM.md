@@ -52,7 +52,7 @@ The parameters of `VObjectSolidFEM`, given as `visualization`:
 
 Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.
 
-Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
+Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 

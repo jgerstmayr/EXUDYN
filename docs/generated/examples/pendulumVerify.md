@@ -287,7 +287,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

@@ -134,7 +134,7 @@ mbs.Assemble() #needed to compute marker output for current configuration
 
 #compute values in reference/initial configuration in order to avoid jumps in constraints
 for mRelative in markerList:
-    refValue = mbs.GetMarkerOutput(mRelative, exu.OutputVariableType.Coordinates)[0]
+    refValue = mbs.GetMarkerOutput(mRelative, exu.OutputVariableType.Coordinates)
     print('refValue=',refValue)
     refValuesList.append(refValue)
     mbs.SetMarkerParameter(mRelative, 'offset', refValue)
@@ -199,7 +199,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 SC.visualizationSettings.markers.defaultSize = 0.1
 SC.visualizationSettings.markers.drawSimplified = False
 SC.visualizationSettings.nodes.show = True
-SC.visualizationSettings.nodes.drawNodesAsPoint  = False
+SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.015
 SC.visualizationSettings.connectors.showJointAxes = True

@@ -311,7 +311,7 @@ def testTheCylindersAndConesOfCPlusPlusWindOutward():
     SC.visualizationSettings.contact.show.cylinders = True
     SC.visualizationSettings.nodes.show = True
     SC.visualizationSettings.nodes.showBasis = True
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False #the basis as cylinders and cones
+    SC.visualizationSettings.nodes.drawSimplified = False #the basis as cylinders and cones
     triangles = SC.renderer.GetGraphicsData()['triangles']
     points, normals = np.array(triangles['points']), np.array(triangles['normals'])
     assert len(points) > 64

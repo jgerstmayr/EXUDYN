@@ -152,7 +152,7 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.8 #SHOULD work with 0.9 as well
 
 SC.visualizationSettings.nodes.showBasis=True
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.defaultSize=r
 
 if not testIsActive:

@@ -308,7 +308,7 @@ def DifferentialDriveRobot(SC, mbs,
     
     SC.visualizationSettings.nodes.show=True
     # SC.visualizationSettings.nodes.showBasis =True
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
     
     SC.visualizationSettings.openGL.multiSampling = 4

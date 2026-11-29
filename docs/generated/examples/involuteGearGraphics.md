@@ -219,7 +219,7 @@ SC.visualizationSettings.openGL.light0.position = [0.2,1,0.2,1]
 #SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.loads.drawSimplified=False
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 
 useGraphics=True
 if useGraphics:

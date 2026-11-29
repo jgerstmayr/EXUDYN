@@ -186,7 +186,7 @@ simulationSettings.solution.file.information = "mouse interaction example: press
 #+++++++++++++++++++++++++++++++++++
 #these options are not necessary:
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = False
 
 SC.visualizationSettings.openGL.light0.position = [0.2,0.2,10,0]

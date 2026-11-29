@@ -321,7 +321,7 @@ void VisualizationNodePoint2DSlope1::UpdateGraphics(const VisualizationSettings&
 	vSystem->graphicsData.AddCircleXY(pos, radius, currentColor, 2 * visualizationSettings.nodes.tiling, itemID);
 
 	const Real basisSize = visualizationSettings.nodes.basisSize;
-	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint;
+	const bool draw3D = drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawSimplified;
 	if (visualizationSettings.nodes.showNodalSlopes) //the slope vectors in the colors of their axes, of length basisSize times their length
 	{
 		LinkedDataVector reference(cNode->GetReferenceCoordinateVector());

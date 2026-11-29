@@ -169,7 +169,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectRigidBody2D.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectRigidBody2D) |
 | `ObjectRotationalMass1D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRotationalMass1D) |
 
-## Settings (163)
+## Settings (164)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
@@ -333,6 +333,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsContact.showTriangles` | 1.13.454 | 2031 | contact.show.triangles | definitions (VSettingsContact) |
 | `VSettingsGeneral.linuxDisplayScaleFactor` | 1.12.445 | 2031 | displayScaleFactor | definitions (VSettingsGeneral) |
 | `VSettingsGeneral.useWindowsDisplayScaleFactor` | 1.12.445 | 2031 | (no effect) | definitions (VSettingsGeneral) |
+| `VSettingsNodes.drawNodesAsPoint` | 1.14.23 | 2031 | drawSimplified | definitions (VSettingsNodes) |
 | `exudyn.special.deprecations.userFunctionListArguments` | 1.13.104 | 2031 | the read-only numpy arrays of the arguments; copy one to change it | definitions/pybindModule.py |
 | `exudyn.special.solver.multiThreadingLoadBalancing` | 1.13.812 | 2031 | simulationSettings.parallel.useLoadBalancing | definitions/pybindModule.py |
 | `VSettingsDialogs.fontScalingMacOS` | 1.12.15 | 2032 | dialogs.fontScaling | definitions (VSettingsDialogs) |

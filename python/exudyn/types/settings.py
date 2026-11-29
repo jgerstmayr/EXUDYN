@@ -114,6 +114,10 @@ formerSettings = {
     'colorBarTiling': ('visualizationSettings', 'contour.advanced.colorBarTiling'),
     '_path': 'visualizationSettings.contour',
   },
+  'VSettingsNodes': {
+    'drawNodesAsPoint': ('visualizationSettings', 'drawSimplified'),
+    '_path': 'visualizationSettings.nodes',
+  },
   'VSettingsContact': {
     'showTriangles': ('visualizationSettings', 'contact.show.triangles'),
     'showSpheres': ('visualizationSettings', 'contact.show.spheres'),

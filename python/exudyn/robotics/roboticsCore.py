@@ -854,7 +854,7 @@ class Robot:
                 markers = data['jointCoordinateMarkerList']
                 ovtMarker = ovt
                 def SensorUF(mbs, t, sensorNumbers, factors, configuration, markers=markers, ovtMarker=ovtMarker):
-                    return np.array([mbs.GetMarkerOutput(m, ovtMarker, configuration=configuration)[0] for m in markers])
+                    return np.array([mbs.GetMarkerOutput(m, ovtMarker, configuration=configuration) for m in markers])
 
             sensors[ovt] = mbs.AddSensor(eii.SensorUserFunction(sensorUserFunction=SensorUF, **args))
         return sensors

@@ -604,14 +604,14 @@ class VSettingsNodes:
     """default RGBA color for nodes; 4th value is alpha-transparency."""
     defaultSize: float
     """global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize."""
-    drawNodesAsPoint: bool
-    """simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines."""
+    drawSimplified: bool
+    """simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines."""
     show: bool
     """flag to decide, whether the nodes are shown."""
     showBasis: bool
     """show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame."""
     showNodalSlopes: bool
-    """draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint."""
+    """draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified."""
     showNumbers: bool
     """flag to decide, whether the node number is shown."""
     tiling: int

@@ -343,8 +343,9 @@ public:
 	bool ComputeODE1SingleLoad(Index loadIndex, TemporaryComputationData& temp, ResizableVector& load, Index& nodeCoordinate);
 
     //! compute jacobian for loads on ODE2 equations
+    //! userFunctionLoadsOnly: only the loads with a user function, the couplings of a linearization at the initial state (#3800)
     void JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const NumericalDifferentiationSettings& numDiff,
-        GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1);
+        GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1, bool userFunctionLoadsOnly = false);
 
     //! the derivative of the reaction forces C_q^T lambda by the ODE2 coordinates and velocities, numerical per item
     //! with algebraic equations, added with the factors of the right-hand side (constraintReactionDerivative, #3201)
@@ -353,7 +354,7 @@ public:
 
     //! the Jacobian of the loads on ODE1 equations, numerical (#1548)
     void JacobianODE1Loads(TemporaryComputationDataArray& tempArray, const NumericalDifferentiationSettings& numDiff,
-        GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1);
+        GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1, bool userFunctionLoadsOnly = false);
 
     //! add the projected action of Lagrange multipliers (reaction forces) to the ODE2 coordinates and add it to the ode2ReactionForces residual:
 	//! ode2ReactionForces += C_{q2}^T * \lambda

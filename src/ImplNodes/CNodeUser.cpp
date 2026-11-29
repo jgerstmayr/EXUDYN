@@ -240,7 +240,7 @@ void VisualizationNodeUser::UpdateGraphics(const VisualizationSettings& visualiz
 	}
 
 	Vector3D pos(cNode->GetPosition(ConfigurationType::Visualization));
-	Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
+	Index tiling = visualizationSettings.nodes.drawSimplified ? 0 : visualizationSettings.nodes.tiling;
 	EXUvis::DrawNode(pos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling);
 
 	if (visualizationSettings.nodes.showBasis && cNode->GetParameters().rotationMatrixUserFunction.IsValid())
@@ -248,7 +248,7 @@ void VisualizationNodeUser::UpdateGraphics(const VisualizationSettings& visualiz
 		Index nn = visualizationSettings.nodes.showNumbers ? itemNumber : EXUstd::InvalidIndex;
 		Matrix3D A(cNode->GetRotationMatrix(ConfigurationType::Visualization));
 		EXUvis::DrawOrthonormalBasis(pos, A, visualizationSettings.nodes.basisSize, 0.025*visualizationSettings.nodes.basisSize,
-			vSystem->graphicsData, itemID, 1.f, drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawNodesAsPoint,
+			vSystem->graphicsData, itemID, 1.f, drawNodesMarkersLoadsWithFaces && !visualizationSettings.nodes.drawSimplified,
 			visualizationSettings.general.axesTiling, 2.5, nn, visualizationSettings.nodes.showNumbers ? "N" : "");
 	}
 	if (visualizationSettings.nodes.showNumbers) { EXUvis::DrawItemNumber(pos, vSystem, itemID, "N", visualizationSettings.nodes.defaultColor); }

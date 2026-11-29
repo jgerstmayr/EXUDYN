@@ -30,7 +30,7 @@ mbs.interactiveMode=True
 SC.renderer.Start()
 
 #better visible nodes:
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 #make nodes bigger
 SC.visualizationSettings.nodes.defaultSize=0.1
 #modify system online

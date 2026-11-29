@@ -251,7 +251,7 @@ for case in caseList:
 
 
     #add some drawing parameters for this example
-    SC.visualizationSettings.nodes.drawNodesAsPoint=False
+    SC.visualizationSettings.nodes.drawSimplified=False
     SC.visualizationSettings.nodes.defaultSize=0.01
 
     SC.visualizationSettings.bodies.beams.axialTiling = 50

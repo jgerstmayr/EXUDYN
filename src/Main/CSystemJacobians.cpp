@@ -72,7 +72,7 @@ static bool MassProportionalLoadIsConstant(const CObjectBody& body)
 
 //! precompute load dependency lists needed for jacobians of loads
 void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const NumericalDifferentiationSettings& numDiff,
-    GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1)
+    GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1, bool userFunctionLoadsOnly)
 {
 
     //compute dependencies not needed, as ltgs can be easily retrieved on the fly
@@ -114,6 +114,7 @@ void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const 
         //a field on MarkerBodyMass: the derivatives of the body, analytic or per point, instead of differentiating the
         //load by all coordinates of the body (#3600)
         const CLoad* cLoadJ = cSystemData.GetCLoads()[j];
+        if (userFunctionLoadsOnly && !cLoadJ->HasUserFunction()) { continue; }
         const CMarker* markerJ = cSystemData.GetCMarkers()[cLoadJ->GetMarkerNumber()];
         if (cLoadJ->GetType() == LoadType::Distributed && (markerJ->GetType() & Marker::BodyMass))
         {
@@ -188,7 +189,7 @@ void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const 
 //! the load's node, by the ODE1 coordinates of the node and of AddODE1LoadDependencies, by the ODE2 coordinates of
 //! AddODE2LoadDependencies and, for factorODE2_t != 0, their velocities; ADDed to jacobianGM
 void CSystem::JacobianODE1Loads(TemporaryComputationDataArray& tempArray, const NumericalDifferentiationSettings& numDiff,
-    GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1)
+    GeneralMatrix& jacobianGM, Real factorODE2, Real factorODE2_t, Real factorODE1, bool userFunctionLoadsOnly)
 {
     TemporaryComputationData& temp = tempArray[0]; //always exists
     ResizableVector& f0 = temp.numericalJacobianf0;
@@ -209,6 +210,7 @@ void CSystem::JacobianODE1Loads(TemporaryComputationDataArray& tempArray, const 
 
     for (Index j = 0; j < cSystemData.GetCLoads().NumberOfItems(); j++)
     {
+        if (userFunctionLoadsOnly && !cSystemData.GetCLoads()[j]->HasUserFunction()) { continue; }
         if (!ComputeODE1SingleLoad(j, temp, f0, nodeCoordinate)) { continue; }
         Index nRows = f0.NumberOfItems();
         ltgODE1eq.SetNumberOfItems0();
@@ -567,9 +569,10 @@ void CSystem::JacobianODE2RHS(TemporaryComputationDataArray& tempArray, const Nu
     {
         if (computeLoadsJacobian) //in case of doSystemWideDifferentiation it is done already above
         {
-            Real loadsFactorODE2_t = (computeLoadsJacobian > 1) ? factorODE2_t : 0.;
+            //3 and 4: as 1 and 2 for the loads with a user function only (#3800)
+            Real loadsFactorODE2_t = (computeLoadsJacobian == 2 || computeLoadsJacobian == 4) ? factorODE2_t : 0.;
 
-            JacobianODE2Loads(tempArray, numDiff, jacobianGM, factorODE2, loadsFactorODE2_t, factorODE1);
+            JacobianODE2Loads(tempArray, numDiff, jacobianGM, factorODE2, loadsFactorODE2_t, factorODE1, computeLoadsJacobian > 2);
         }
 
 
@@ -796,7 +799,8 @@ void CSystem::JacobianODE1RHS(TemporaryComputationDataArray& tempArray, const Nu
 		}
 		if (computeLoadsJacobian) //the system-wide differentiation includes the loads
 		{
-			JacobianODE1Loads(tempArray, numDiff, jacobianGM, factorODE2, (computeLoadsJacobian > 1) ? factorODE2_t : 0., factorODE1);
+			JacobianODE1Loads(tempArray, numDiff, jacobianGM, factorODE2, (computeLoadsJacobian == 2 || computeLoadsJacobian == 4) ? factorODE2_t : 0.,
+				factorODE1, computeLoadsJacobian > 2);
 		}
 	}
 	else

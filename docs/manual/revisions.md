@@ -32,14 +32,23 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
   `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
   `jointTorque1List`; `Robot.SetControl` actuates the joints.
-- **`ComputeLinearizedSystem` and `ComputeODE2Eigenvalues` include the loads** (#3789): with
-  `staticSolver.computeLoadsJacobian` (default True) the stiffness and damping matrices contain the Jacobian of the
-  loads by the coordinates of their markers and of `mbs.systemData.AddODE2LoadDependencies` - a load user function of a
-  controller, a load fixed to a body. `computeLoadsJacobian = False` gives the matrices without them.
+- **`ComputeLinearizedSystem` and `ComputeODE2Eigenvalues` include the couplings of loads** (#3789, #3800): they
+  linearize at the initial state, where the loads are not applied; with `staticSolver.computeLoadsJacobian` (default
+  True) the stiffness and damping matrices contain the Jacobian of the loads with a user function by the coordinates
+  of their markers and of `mbs.systemData.AddODE2LoadDependencies` - a controller in a load user function. With the new
+  argument `computeAtStaticEquilibrium=True` both compute the static equilibrium of the loads first and linearize
+  there, with the stiffness of all loads and of the reaction forces of the constraints - a pendulum under gravity gets
+  its frequency; the initial state of the system is not changed.
 - **`ComputeODE2Eigenvalues` with a stiffness matrix that is not symmetric** (#3788) solves the general eigenvalue
   problem (`scipy.linalg.eig`, `scipy.sparse.linalg.eigs`) with the warning `solver.nonsymmetricStiffness`, instead of
   `eigh`, which read one triangle of the matrix; the eigenvalues may be complex.
 
+- **`GetMarkerOutput` of the coordinate markers returns a float** (#3794): an output with one component is a float
+  and one with more components a numpy array, for nodes, objects, sensors and now also markers - `Coordinates` of
+  `MarkerNodeCoordinate` and its kin was an array of size 1. The docstrings of the `Get...Output` functions state the
+  rule.
+- **`visualizationSettings.nodes.drawNodesAsPoint` is `nodes.drawSimplified`** (#3796), as for connectors, markers,
+  loads and sensors; the former name works with a `DeprecationWarning`.
 - **Newton at the round-off level of its residual** (#3792): `newton.roundOffFactor` is 100 (was 10), so that a fine
   mesh of stiff beams, whose residual stagnates at the round-off of its elastic forces far above `absoluteTolerance`,
   is accepted there instead of reducing its steps without end; the implicit Runge-Kutta solvers (`LobattoIIIA4`,

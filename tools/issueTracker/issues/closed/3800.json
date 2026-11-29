@@ -2,12 +2,16 @@
   "number": 3800,
   "title": "The linearization at the initial state differentiates only the loads that couple coordinates (user functions, AddODE2LoadDependencies); all loads and the reaction forces at a static equilibrium computed first by an option",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "priority": "HIGH",
   "effort": "MEDIUM",
   "description": "ComputeLinearizedSystem and ComputeODE2Eigenvalues linearize at the initial values of the system, where the loads are not applied: the internal forces and the constraints carry no prestress. With #3789 the Jacobian of all loads is included (staticSolver.computeLoadsJacobian), which adds the stiffness of gravity on bodies whose center of mass is off their node, or of a load fixed to a body - the stiffness of a load that is applied, without the prestress it would cause, an inconsistent mix (bricardMechanism: an eigenvalue of 0.979 instead of 0 at a state that is no equilibrium). Intended are the couplings of loads that read the state, e.g. a controller in a load user function. Proposed: (1) at the initial state only the loads with a user function (and their AddODE2LoadDependencies) are differentiated - C++ JacobianODE2Loads gets a mode for it, ComputeLinearizedSystem and ComputeODE2Eigenvalues use it; (2) an argument staticEquilibrium=False of both: with True, SolveStatic first (loads applied, the state becomes the initial state of the linearization), then the Jacobian of all loads and the stiffness of the constraint reaction forces (lambda C_qq, to be checked whether the system Jacobian already contains it), so that a pendulum under gravity gets its frequency; (3) the docstrings and solver.md say which state and which loads. Test models: the controller of linearizedSystemLoadsTest unchanged, bricardMechanism back to its eigenvalue 0, a rigid pendulum under gravity with staticEquilibrium=True against sqrt(g/l).",
   "dateRaised": "2026-11-28",
   "deadline": "2027-05-27",
-  "file": "python/exudyn/solver.py"
+  "dateResolved": "2026-11-29 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/solver.py",
+  "releaseNotes": "ComputeLinearizedSystem and ComputeODE2Eigenvalues linearize at the initial state with the Jacobian of the loads with a user function only, the couplings such as a controller; with computeAtStaticEquilibrium=True they compute the static equilibrium of the loads first and linearize there, with the stiffness of all loads and of the reaction forces of the constraints, so that a pendulum under gravity gets its frequency; the initial state is not changed.",
+  "resolvedInVersion": "1.14.25"
 }

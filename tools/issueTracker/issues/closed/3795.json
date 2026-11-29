@@ -2,12 +2,16 @@
   "number": 3795,
   "title": "The test models use the current parameter names; a test of the suite reports deprecated names in TestModels, Examples and MiniExamples",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Users take TestModels as examples, and five of them use the deprecated parameters physicsMass, physicsInertia and physicsMassPerLength (coordinateConstraintForceTest, jointForce3DTest, jointForceBasicTest, massPointNodesTest; beamSectionDataTest checks the deprecated name on purpose), some with the former class names (MassPoint, MassPoint2D, PointGround, Force, CoordinateConstraint). They use the current names; a model that tests a deprecated name declares it. A check of the test gate (exudev scripts on TestModels, Examples, MiniExamples, PerformanceModels and the notebooks) fails on a deprecated or removed name that a model does not declare.",
   "dateRaised": "2026-11-28",
   "deadline": "2027-05-27",
-  "file": "python/TestModels"
+  "dateResolved": "2026-11-29 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels",
+  "releaseNotes": "The test models and examples use the current names; a test (test_modelsUseCurrentNames.py) fails on a deprecated or removed name in TestModels, Examples, MiniExamples or PerformanceModels, except in the models that test deprecated names on purpose. exudev scripts no longer reports super().__init__ as the deprecated constructor of InverseKinematicsNumerical, nor a name imported from its new module as the deprecated one.",
+  "resolvedInVersion": "1.14.22"
 }

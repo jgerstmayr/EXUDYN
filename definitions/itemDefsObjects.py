@@ -1508,7 +1508,7 @@ def ObjectGenericODE2_graphicsDataUserFunction(mbs: MainSystem, itemNumber: Inde
 definitions.append(ItemDefinition(
     className='ObjectGenericODE2',
     drawing=r'Its `triangleMesh` on the nodes, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes; or what its `graphicsDataUserFunction` returns.',
-    drawingSettings=['nodes.defaultSize', 'nodes.drawNodesAsPoint', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
+    drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     addIncludesC=r"""//#include <pybind11/numpy.h>//for NumpyMatrix
 //#include <pybind11/stl.h>//for NumpyMatrix
 //#include <pybind11/pybind11.h>
@@ -3639,7 +3639,7 @@ def ObjectFFRF_massMatrixUserFunction(mbs: MainSystem, t: Real, itemNumber: Inde
 definitions.append(ItemDefinition(
     className='ObjectFFRF',
     drawing=r'Its `triangleMesh` on the nodes, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes.',
-    drawingSettings=['nodes.defaultSize', 'nodes.drawNodesAsPoint', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
+    drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     addIncludesC=r"""#include <pybind11/numpy.h>//for NumpyMatrix
 #include <pybind11/stl.h>//for NumpyMatrix
 #include <pybind11/pybind11.h>
@@ -4201,7 +4201,7 @@ def ObjectFFRFreducedOrder_massMatrixUserFunction(mbs: MainSystem, t: Real, item
 definitions.append(ItemDefinition(
     className='ObjectFFRFreducedOrder',
     drawing=r'Its `triangleMesh` on the nodes of the mesh, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes.',
-    drawingSettings=['nodes.defaultSize', 'nodes.drawNodesAsPoint', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
+    drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     image='itemImages/ObjectFFRFreducedOrder.png', #the representative image of the page (#2830)
     addIncludesC=r"""#include <pybind11/numpy.h>//for NumpyMatrix
 #include <pybind11/stl.h>//for NumpyMatrix
@@ -7571,7 +7571,7 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
 """,
     drawing=r'Its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
-    drawingSettings=['nodes.defaultSize', 'nodes.drawNodesAsPoint', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
+    drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     addProtectedC=r"""    typedef SolidTetrahedron::ElementVector ElementVector;
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
     static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< TET10

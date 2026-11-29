@@ -68,7 +68,7 @@ def SpringModel(factor1=1., swap=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0], initialCoordinates=[0.1, 0, 0]))
-    mbs.AddObject(MassPoint(physicsMass=1, nodeNumber=n))
+    mbs.AddObject(MassPoint(mass=1, nodeNumber=n))
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     mx = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))
     mbs.AddObject(CoordinateSpringDamper(markerNumbers=[g, mx], stiffness=k, damping=20))
@@ -114,7 +114,7 @@ for solver in ['static', DST.GeneralizedAlpha]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, 0, 0], initialCoordinates=[0, 0, 0.1]))
-    mbs.AddObject(ObjectRigidBody2D(physicsMass=1, physicsInertia=1, nodeNumber=n))
+    mbs.AddObject(ObjectRigidBody2D(mass=1, inertia=1, nodeNumber=n))
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for cc in [0, 1]:
         mbs.AddObject(CoordinateConstraint(markerNumbers=[g, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=cc))]))
@@ -133,7 +133,7 @@ for solver in ['static', DST.GeneralizedAlpha]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodePoint2D(referenceCoordinates=[0, 0], initialCoordinates=[0.1, 0.2]))
-    mbs.AddObject(MassPoint2D(physicsMass=1, nodeNumber=n))
+    mbs.AddObject(MassPoint2D(mass=1, nodeNumber=n))
     nGround = mbs.AddNode(NodePointGround())
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
     for cc in [0, 1]:

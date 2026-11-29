@@ -151,7 +151,9 @@ def PytestOptions(**values):
 def testPytestRunsTheTestingDirectoryInEightProcesses():
     [step] = commands.Pytest(PytestOptions())
     assert step.argv[1:4] == ['-m', 'pytest', commands.ModelsDirectory()]
-    assert step.argv[4:6] == ['-n', '8'] and step.env['PYTHONPATH'] == ''
+    #the test models once more only with --models or -k (#3798)
+    assert step.argv[4:6] == ['--ignore', os.path.join(commands.ModelsDirectory(), 'test_testModels.py')]
+    assert step.argv[6:8] == ['-n', '8'] and step.env['PYTHONPATH'] == ''
     assert step.check
 
 

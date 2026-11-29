@@ -705,7 +705,7 @@ if True:
         SC.visualizationSettings.openGL.lineWidth = 2
 
         SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+        SC.visualizationSettings.nodes.drawSimplified = False
         SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
         SC.visualizationSettings.connectors.show = False
         

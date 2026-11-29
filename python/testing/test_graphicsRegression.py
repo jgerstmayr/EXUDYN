@@ -191,8 +191,8 @@ def testTheComparisonSeesWhatChanged():
 #the settings of the second case, each drawn on the same model; a variant of more than one setting
 #takes what the first one switches on, as the tiling of the nodes needs them drawn as solids
 settingVariants = [
-    {'nodes.show': False}, {'nodes.showNumbers': True}, {'nodes.drawNodesAsPoint': False},
-    {'nodes.drawNodesAsPoint': False, 'nodes.tiling': 8}, {'nodes.showBasis': True}, {'nodes.defaultSize': 0.2},
+    {'nodes.show': False}, {'nodes.showNumbers': True}, {'nodes.drawSimplified': False},
+    {'nodes.drawSimplified': False, 'nodes.tiling': 8}, {'nodes.showBasis': True}, {'nodes.defaultSize': 0.2},
     {'bodies.show': False}, {'bodies.showNumbers': True}, {'bodies.beams.axialTiling': 16},
     {'connectors.show': False}, {'connectors.showNumbers': True}, {'connectors.showJointAxes': True},
     {'connectors.showJointAxes': True, 'general.axesTiling': 24}, {'connectors.springNumberOfWindings': 4},

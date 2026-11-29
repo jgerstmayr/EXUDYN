@@ -1282,7 +1282,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   VisualizationSettings.interactive.advanced: pauseWithSpacebar(attribute,dict) selectionHighlights(attribute,dict) selectionLeftMouse(attribute,dict) selectionRightMouse(attribute,dict) selectionRightMouseGraphicsData(attribute,dict)
   VisualizationSettings.loads: drawSimplified(attribute,dict) drawWithUserFunction(attribute,dict) fixedLoadSize(attribute,dict) show(attribute,dict) showNumbers(attribute,dict)
   VisualizationSettings.markers: drawSimplified(attribute,dict) show(attribute,dict) showBasis(attribute,dict) showNumbers(attribute,dict)
-  VisualizationSettings.nodes: drawNodesAsPoint(attribute,dict) show(attribute,dict) showBasis(attribute,dict) showNodalSlopes(attribute,dict) showNumbers(attribute,dict)
+  VisualizationSettings.nodes: drawSimplified(attribute,dict) show(attribute,dict) showBasis(attribute,dict) showNodalSlopes(attribute,dict) showNumbers(attribute,dict)
   VisualizationSettings.openGL: drawFaceNormals(attribute,dict) drawVertexNormals(attribute,dict) showTextures(attribute,dict)
   VisualizationSettings.openGL.advanced: depthSorting(attribute,dict) enableLighting(attribute,dict) lightModelLocalViewer(attribute,dict) lightModelTwoSide(attribute,dict) lineSmooth(attribute,dict) shadeModelSmooth(attribute,dict) showBoundingBox(attribute,dict) textLineSmooth(attribute,dict)
   VisualizationSettings.openGL.light0: enable(attribute,dict) useCameraFrame(attribute,dict)

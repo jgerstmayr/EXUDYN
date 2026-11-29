@@ -73,7 +73,7 @@ mbs.Assemble()
 #visualization: only what is needed to SEE every item kind; everything else stays default,
 #because the defaults are what users get
 vs = SC.visualizationSettings
-vs.nodes.drawNodesAsPoint = False
+vs.nodes.drawSimplified = False
 vs.nodes.defaultSize = 0.15
 vs.nodes.showBasis = True
 #sizes well above the defaults, so that the checker sees each item kind (#2880)

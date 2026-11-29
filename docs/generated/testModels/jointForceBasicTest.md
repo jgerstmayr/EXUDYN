@@ -83,14 +83,14 @@ def Model(kind, swap=False, rotated=False, deflected=False):
     gBody = [graphics.Sphere(radius=0.08*L, color=graphics.color.orange), graphics.Basis(length=0.2*L)]
     if kind == 'revolute2D': #a 2D rigid body, rotated by 0.7 if rotated
         nBody = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[position[0], position[1], 0.7 if rotated else 0.]))
-        oBody = mbs.AddObject(ObjectRigidBody2D(physicsMass=m, physicsInertia=0.01, nodeNumber=nBody,
+        oBody = mbs.AddObject(ObjectRigidBody2D(mass=m, inertia=0.01, nodeNumber=nBody,
                                                 visualization=VObjectRigidBody2D(graphicsData=gBody)))
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBody)), loadVector=[0, -weight, 0]))
         if not deflected: #the rotation is free, singular in the static solver; held, it carries no torque
             mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0)),
                                                               mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nBody, coordinate=2))]))
     else:
-        oBody = mbs.CreateMassPoint(physicsMass=m, referencePosition=position, gravity=[0, -g, 0], graphicsDataList=gBody[0:1])
+        oBody = mbs.CreateMassPoint(mass=m, referencePosition=position, gravity=[0, -g, 0], graphicsDataList=gBody[0:1])
     #the spherical joint holds the mass point at its position; the distance and the revolute joint at the ground point
     mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=position if kind == 'spherical' else [0, 0, 0]))
     mBody = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBody, localPosition=[0, 0, 0]))

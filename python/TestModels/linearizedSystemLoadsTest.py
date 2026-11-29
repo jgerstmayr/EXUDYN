@@ -9,7 +9,10 @@
 #               ComputeODE2Eigenvalues gives the eigenvalues of scipy.linalg.eig with a warning, dense and sparse
 #               (#3788);
 #           (c) ObjectBeamGeometricallyExact2D with crossSectionInertia=0 has no mass on its rotations:
-#               ComputeODE2Eigenvalues and the explicit solver raise errors that name the node (#3790).
+#               ComputeODE2Eigenvalues and the explicit solver raise errors that name the node (#3790);
+#           (d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring: at the
+#               initial state the gravity gives no stiffness, at the static equilibrium (computeAtStaticEquilibrium)
+#               the reaction force adds omega^2 = g/L (#3800).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-28
@@ -103,6 +106,30 @@ for case in ['eigenvalues', 'explicit']:
 errors += not ('no mass' in messages[0] and 'node 1' in messages[0])
 errors += not ('has no mass' in messages[1] and 'of node' in messages[1])
 exu.Print('(c) crossSectionInertia = 0:', messages)
+
+#(d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring k_s: at the initial
+#state the gravity is not applied and gives no stiffness, omega^2 = k_s/m; at the static equilibrium
+#(computeAtStaticEquilibrium) the reaction force adds that of the pendulum, omega^2 = k_s/m + g/L
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+g, lengthPendulum, massPendulum, springLateral = 9.81, 0.5, 2., 1.
+oGround = mbs.CreateGround()
+oPoint = mbs.CreateMassPoint(referencePosition=[0, -lengthPendulum, 0], mass=massPendulum, gravity=[0, -g, 0])
+mbs.CreateDistanceConstraint(itemNumbers=[oGround, oPoint], localPosition0=[0, 0, 0], localPosition1=[0, 0, 0])
+mbs.CreateCartesianSpringDamper(itemNumbers=[oGround, oPoint], localPosition0=[0, -lengthPendulum, 0],
+                                stiffness=[springLateral]*3, damping=[0]*3)
+mbs.Assemble()
+settings = exu.SimulationSettings()
+settings.staticSolver.verboseMode = 0
+eigenvaluesInitial = mbs.ComputeODE2Eigenvalues(settings)[0]
+eigenvaluesEquilibrium = mbs.ComputeODE2Eigenvalues(settings, computeAtStaticEquilibrium=True)[0]
+[Mequilibrium, Kequilibrium, Dequilibrium] = mbs.ComputeLinearizedSystem(settings, computeAtStaticEquilibrium=True)
+errors += np.abs(eigenvaluesInitial - springLateral/massPendulum).max() > 1e-8
+errors += np.abs(eigenvaluesEquilibrium - (springLateral/massPendulum + g/lengthPendulum)).max() > 1e-6*g/lengthPendulum
+errors += abs(Kequilibrium[0, 0] - (springLateral + massPendulum*g/lengthPendulum)) > 1e-6*massPendulum*g/lengthPendulum
+errors += np.abs(mbs.systemData.GetODE2Coordinates(exu.ConfigurationType.Initial)).max() != 0 #the initial state restored
+exu.Print('(d) the pendulum: eigenvalues at the initial state', eigenvaluesInitial, ', at the static equilibrium',
+          eigenvaluesEquilibrium, ', k_s/m + g/L =', springLateral/massPendulum + g/lengthPendulum)
 
 exu.Print('linearizedSystemLoadsTest: errors =', errors)
 exu.sys['testResult'] = 10*errors + eigenvaluesDense.sum()/(k/mass) #3 without errors

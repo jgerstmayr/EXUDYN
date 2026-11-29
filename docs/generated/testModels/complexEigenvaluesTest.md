@@ -111,7 +111,7 @@ simulationSettings.timeIntegration.verboseMode = 1             #show some solver
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 
 #add some drawing parameters for this example
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.defaultSize=0.1
 
 

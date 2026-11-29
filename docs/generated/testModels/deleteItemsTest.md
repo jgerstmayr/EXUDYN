@@ -114,7 +114,7 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize) #must be i
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 1
 
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.defaultSize=0.05
 SC.visualizationSettings.nodes.tiling = 8
 

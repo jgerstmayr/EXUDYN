@@ -430,7 +430,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetNodeDefaults', cName='PyGetNo
 #                                )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetNodeOutput', cName='PyGetNodeOutputVariable', 
-                                description="get the ouput of the node specified with the OutputVariableType; output may be scalar or array (e.g., displacement vector)",
+                                description="get the ouput of the node specified with the OutputVariableType; e.g., the displacement vector; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)",
                                 argList=['nodeNumber','variableType','configuration'],
                                 defaultArgs=['','','exu.ConfigurationType::Current'],
                                 example = "mbs.GetNodeOutput(nodeNumber=0, variableType=exu.OutputVariableType.Displacement)",
@@ -546,7 +546,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectDefaults', cName='PyGet
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutput', cName='PyGetObjectOutputVariable', 
-                                description="get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!",
+                                description="get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)",
                                 argList=['objectNumber', 'variableType', 'configuration'],
                                 argTypes=['ObjectIndex','OutputVariableType','ConfigurationType'],
                                 defaultArgs=['','','exu.ConfigurationType::Current'],
@@ -572,7 +572,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='ComputeItem', cName='PyComputeIt
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputBody', cName='PyGetObjectOutputVariableBody', 
-                                description="get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody",
+                                description="get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)",
                                 argList=['objectNumber', 'variableType', 'localPosition', 'configuration'],
                                 argTypes=['ObjectIndex','OutputVariableType',vector3D,'ConfigurationType'],
                                 defaultArgs=['','','(std::vector<Real>)Vector3D({0,0,0})','exu.ConfigurationType::Current'],
@@ -581,7 +581,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputBody', cName='PyG
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputSuperElement', cName='PyGetObjectOutputVariableSuperElement', 
-                                description="get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType; the meshNodeNumber is the object's local node number, not the global node number!",
+                                description="get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType; the meshNodeNumber is the object's local node number, not the global node number!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)",
                                 argList=['objectNumber', 'variableType', 'meshNodeNumber', 'configuration'],
                                 argTypes=['ObjectIndex','OutputVariableType','int','ConfigurationType'],
                                 defaultArgs=['','','','exu.ConfigurationType::Current'],
@@ -695,7 +695,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetMarkerParameter', cName='PySe
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerOutput', cName='PyGetMarkerOutputVariable', 
-                                description="get the ouput of the marker specified with the OutputVariableType; currently only provides Displacement, Position and Velocity for position based markers, and RotationMatrix, Rotation and AngularVelocity(Local) for markers providing orientation; Coordinates and Coordinates_t available for coordinate markers",
+                                description="get the ouput of the marker specified with the OutputVariableType; currently only provides Displacement, Position and Velocity for position based markers, and RotationMatrix, Rotation and AngularVelocity(Local) for markers providing orientation; Coordinates and Coordinates_t available for coordinate markers; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)",
                                 argList=['markerNumber','variableType','configuration'],
                                 defaultArgs=['','','exu.ConfigurationType::Current'],
                                 example = "mbs.GetMarkerOutput(markerNumber=0, variableType=exu.OutputVariableType.Position)",
@@ -787,7 +787,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetLoadDefaults', cName='PyGetLo
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetLoadValues', cName='PyGetLoadValues', 
-                                description="Get current load values, specifically if user-defined loads are used; can be scalar or vector-valued return value",
+                                description="Get current load values, specifically if user-defined loads are used; a scalar load (LoadCoordinate) as float, a vector load as numpy array",
                                 argList=['loadNumber'],
                                 argTypes=['LoadIndex'],
                                 returnType=returnedArray,
@@ -871,7 +871,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorDefaults', cName='PyGet
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorValues', cName='PyGetSensorValues', 
-                                description="get sensors's values for configuration; can be a scalar or vector-valued return value!",
+                                description="get sensors's values for configuration; one value is returned as float, more values as numpy array",
                                 defaultArgs=['','exu.ConfigurationType::Current'],
                                 argList=['sensorNumber', 'configuration'],
                                 argTypes=['SensorIndex','ConfigurationType'],

@@ -53,8 +53,7 @@ py::object MainMarker::GetOutputVariable(const CSystemData& cSystemData, OutputV
 	Vector values;
 	if (GetCMarker()->GetOutputVariable(cSystemData, variableType, configuration, values))
 	{
-		if (variableType == OutputVariableType::HomogeneousTransformation) { return OutputVariableToPython(variableType, values); } //exu.HT (#2789)
-		return py::array_t<Real>(values.NumberOfItems(), values.GetDataPointer());
+		return OutputVariableToPython(variableType, values); //exu.HT (#2789); one component as float, as for nodes and objects (#3794)
 	}
 	else
 	{

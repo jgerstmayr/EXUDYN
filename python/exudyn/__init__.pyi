@@ -1957,14 +1957,14 @@ class VSettingsNodes:
     """default RGBA color for nodes; 4th value is alpha-transparency."""
     defaultSize: float
     """global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize."""
-    drawNodesAsPoint: bool
-    """simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines."""
+    drawSimplified: bool
+    """simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines."""
     show: bool
     """flag to decide, whether the nodes are shown."""
     showBasis: bool
     """show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame."""
     showNodalSlopes: bool
-    """draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint."""
+    """draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified."""
     showNumbers: bool
     """flag to decide, whether the node number is shown."""
     tiling: int
@@ -4140,7 +4140,7 @@ class MainSystem:
         ...
     @overload
     def GetNodeOutput(self, nodeNumber: NodeIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get the ouput of the node specified with the OutputVariableType; output may be scalar or array (e.g., displacement vector).
+        """Get the ouput of the node specified with the OutputVariableType; e.g., the displacement vector; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation).
         
         Examples:
             mbs.GetNodeOutput(nodeNumber=0, variableType=exu.OutputVariableType.Displacement)
@@ -4243,7 +4243,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectOutput(self, objectNumber: ObjectIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!."""
+        """Get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)."""
         ...
     @overload
     def Inspect(self, itemIndex: Any, what: InspectType=None) -> Any: 
@@ -4265,7 +4265,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectOutputBody(self, objectNumber: ObjectIndex, variableType: OutputVariableType, localPosition: [float,float,float]=[0,0,0], configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody.
+        """Get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation).
         
         Examples:
             u = mbs.GetObjectOutputBody(objectNumber = 1, variableType = exu.OutputVariableType.Position, localPosition=[1,0,0], configuration = exu.ConfigurationType.Initial)
@@ -4273,7 +4273,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectOutputSuperElement(self, objectNumber: ObjectIndex, variableType: OutputVariableType, meshNodeNumber: int, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType; the meshNodeNumber is the object's local node number, not the global node number!.
+        """Get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType; the meshNodeNumber is the object's local node number, not the global node number!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation).
         
         Examples:
             u = mbs.GetObjectOutputSuperElement(objectNumber = 1, variableType = exu.OutputVariableType.Position, meshNodeNumber = 12, configuration = exu.ConfigurationType.Initial)
@@ -4367,7 +4367,7 @@ class MainSystem:
         ...
     @overload
     def GetMarkerOutput(self, markerNumber: MarkerIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get the ouput of the marker specified with the OutputVariableType; currently only provides Displacement, Position and Velocity for position based markers, and RotationMatrix, Rotation and AngularVelocity(Local) for markers providing orientation; Coordinates and Coordinates_t available for coordinate markers.
+        """Get the ouput of the marker specified with the OutputVariableType; currently only provides Displacement, Position and Velocity for position based markers, and RotationMatrix, Rotation and AngularVelocity(Local) for markers providing orientation; Coordinates and Coordinates_t available for coordinate markers; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation).
         
         Examples:
             mbs.GetMarkerOutput(markerNumber=0, variableType=exu.OutputVariableType.Position)
@@ -4446,7 +4446,7 @@ class MainSystem:
         ...
     @overload
     def GetLoadValues(self, loadNumber: LoadIndex) -> List[float]: 
-        """Get current load values, specifically if user-defined loads are used; can be scalar or vector-valued return value."""
+        """Get current load values, specifically if user-defined loads are used; a scalar load (LoadCoordinate) as float, a vector load as numpy array."""
         ...
     @overload
     def GetLoadParameter(self, loadNumber: LoadIndex, parameterName: str) -> Any: 
@@ -4513,7 +4513,7 @@ class MainSystem:
         ...
     @overload
     def GetSensorValues(self, sensorNumber: SensorIndex, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get sensors's values for configuration; can be a scalar or vector-valued return value!."""
+        """Get sensors's values for configuration; one value is returned as float, more values as numpy array."""
         ...
     @overload
     def GetSensorStoredData(self, sensorNumber: SensorIndex) -> ArrayLike: 

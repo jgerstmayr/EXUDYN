@@ -120,7 +120,7 @@ SC.visualizationSettings.openGL.light0.shadow = 0.2*0
 # SC.visualizationSettings.openGL.light0.position = [3,4,10,1]
 SC.visualizationSettings.general.autoFitScene = True
 
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.showBasis=True
 SC.visualizationSettings.general.useGradientBackground = True
 

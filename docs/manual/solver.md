@@ -10,8 +10,8 @@ The user has a couple of basic solvers available in Exudyn , see {numref}`fig-av
 
 - `mbs.SolveStatic(...)`: compute static solution for given problem (may also be used to compute kinematic behavior by prescribing joint motion)
 - `mbs.SolveDynamic(...)`: time integration of equations of motion, by one of the solvers of {ref}`sec-solver-overview`
-- `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations and returns mass, stiffness, damping matrices
-- `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations; only possible if no algebraic constraints in system; uses scipy to compute eigenvalues
+- `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations at the initial state, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the loads, and returns mass, stiffness, damping matrices
+- `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues
 
 (fig-available-solvers)=
 ```{figure} /docs/figures/solversAvailableSolvers.*

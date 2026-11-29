@@ -105,7 +105,7 @@ void VisualizationObjectSuperElement::UpdateGraphics(const VisualizationSettings
 		{
 			nodePos = cObject->GetMeshNodePositionVisualization(i, scaleFactor);
 
-			Index tiling = visualizationSettings.nodes.drawNodesAsPoint ? 0 : visualizationSettings.nodes.tiling;
+			Index tiling = visualizationSettings.nodes.drawSimplified ? 0 : visualizationSettings.nodes.tiling;
 			EXUvis::DrawNode(nodePos, radius, currentColor, vSystem->graphicsData, itemID, drawNodesMarkersLoadsWithFaces, tiling); //itemID of SuperElement object!!!
 
 			if (visualizationSettings.nodes.showNumbers) 

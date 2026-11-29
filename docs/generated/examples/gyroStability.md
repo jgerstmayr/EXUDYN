@@ -117,7 +117,7 @@ SC.visualizationSettings.general.showSolverInformation = 0
 SC.visualizationSettings.general.renderWindowString = 'gyro stability for rotation about axis with \nsmallest (red), middle (green), largest (blue) moment of inertia\ninitial angular velocity = '+str(angVel)+' rad/s, disturbed by '+str(eps*angVel)+' rad/s'
 SC.visualizationSettings.view0.window.globalFontSize = 16
 
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.showBasis=False
 
 #h=5e-4:

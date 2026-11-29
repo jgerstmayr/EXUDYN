@@ -832,6 +832,9 @@ def Pytest(options):
         argv += [os.path.join(testingDirectory, name) for name in graphicsTestFiles]
     else:
         argv += [testingDirectory]
+        #the test models and mini examples once more: "exudev test" runs them, the pytest gate does not (#3798)
+        if not getattr(options, 'models', False) and not options.keyword:
+            argv += ['--ignore', os.path.join(testingDirectory, 'test_testModels.py')]
     processes = 8 if options.processes is None else options.processes
     if processes > 1:
         argv += ['-n', str(processes)]

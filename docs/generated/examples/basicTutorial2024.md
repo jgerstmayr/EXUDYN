@@ -37,7 +37,7 @@ oSD = mbs.CreateSpringDamper(itemNumbers=[oGround, oMass],
 
 mbs.Assemble()
 
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.view0.scene.drawWorldBasis = True
 
 tEnd = 10

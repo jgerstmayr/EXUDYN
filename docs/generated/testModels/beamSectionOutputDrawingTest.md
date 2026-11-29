@@ -129,10 +129,10 @@ for kind in ['ANCF2', 'ANCF3', 'GE']:
     checks += [len(points) > 0 and distinct > 1 and difference < 1e-5]
 
     if kind == 'ANCF3':
-        #(c) the slope vectors of the nodes, as lines with drawNodesAsPoint, and the frame of the slopes
+        #(c) the slope vectors of the nodes, as lines with drawSimplified, and the frame of the slopes
         SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType._None
         SC.visualizationSettings.nodes.showNodalSlopes = True
-        SC.visualizationSettings.nodes.drawNodesAsPoint = True
+        SC.visualizationSettings.nodes.drawSimplified = True
         SC.visualizationSettings.nodes.basisSize = 0.1
         lines = SC.renderer.GetGraphicsData()['lines']
         node = nodes[-1]
@@ -160,7 +160,7 @@ for kind in ['ANCF2', 'ANCF3', 'GE']:
         SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.TorqueLocal
         SC.visualizationSettings.contour.outputVariableComponent = 2
         SC.visualizationSettings.nodes.showNodalSlopes = True
-        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+        SC.visualizationSettings.nodes.drawSimplified = False
         mbs.SolutionViewer()
 
 exu.Print('checks', checks)

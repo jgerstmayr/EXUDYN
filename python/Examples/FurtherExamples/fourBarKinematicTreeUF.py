@@ -158,7 +158,7 @@ mbs.ComputeSystemDegreeOfFreedom(verbose=True)
 
 
 
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.view0.scene.drawWorldBasis = True
 
 simulationSettings = exu.SimulationSettings()

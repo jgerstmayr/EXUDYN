@@ -24,6 +24,7 @@ You can view and download this file on Github: [simulationSettingsDeprecationTes
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#uses deprecated names on purpose: it tests them (the check of the current names leaves it out)
 import exudyn as exu
 import copy
 import warnings

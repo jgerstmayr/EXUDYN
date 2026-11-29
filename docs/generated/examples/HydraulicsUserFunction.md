@@ -23,6 +23,7 @@ You can view and download this file on Github: [HydraulicsUserFunction.py](https
 
 import exudyn as exu
 from exudyn.itemInterface import *
+import exudyn.plot  #added by exudev scripts --fix
 import exudyn
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
