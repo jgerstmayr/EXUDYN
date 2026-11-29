@@ -114,7 +114,7 @@ The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 (the previous view is not kept yet, #3774); dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
+| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 and with the view, window size and window position the simulation left (resize and move the window before the simulation ends, #3774); dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
 | S2 | let it run; then **Static**; drag the *Solution steps* slider | animation plays; in static mode the model follows the slider |
 | S3 | *Increment* to 10; *update period* to max | animation faster (skips frames) / slower |
 | S4 | **One cycle**, **Run** | plays once and stops |

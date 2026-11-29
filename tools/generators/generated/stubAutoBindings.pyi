@@ -1386,7 +1386,7 @@ class Renderer:
         ...
     @overload
     def SetState(self, renderState: dict, waitForRendererFullStartup: bool=True, viewID: int=0) -> None: 
-        """Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; NOTE: before setting available state values, this function may also first initialize renderState from visualizationSettings (if renderer is inactive).
+        """Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; currentWindowSize and currentWindowPosition go into renderWindowSize and renderWindowPosition of the view, and an open window is resized and moved to them at the next update of the renderer; NOTE: before setting available state values, this function may also first initialize renderState from visualizationSettings (if renderer is inactive).
         
         Examples:
             SC = exu.SystemContainer()
@@ -1395,7 +1395,7 @@ class Renderer:
         ...
     @overload
     def RestoreSavedState(self, viewID: int=0) -> bool: 
-        """Restore the render state that exu.sys holds: renderer.Stop() saves the state of every open view there, so this brings back the view of the previous run; returns False if nothing has been saved yet, which is not an error but the ordinary case on the first run of a script; it replaces the two lines that tested for renderState in exu.sys and called SetState with it.
+        """Restore the render state that exu.sys holds: renderer.Stop() saves the state of every open view there, so this brings back the view of the previous run, with the size and position of its window; returns False if nothing has been saved yet, which is not an error but the ordinary case on the first run of a script; it replaces the two lines that tested for renderState in exu.sys and called SetState with it.
         
         Examples:
             SC = exu.SystemContainer()

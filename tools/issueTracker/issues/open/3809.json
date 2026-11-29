@@ -1,0 +1,13 @@
+{
+  "number": 3809,
+  "title": "exudev linux ignores --py and builds every Python version in docker",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The manylinux path of exudev linux calls tools/ci/manylinuxBuild.sh without the Python tags of --py, so the script builds and tests cp311 to cp315 every time; the dry run shows no tags either. manylinuxBuild.sh takes the tags as arguments (cp312 cp313 for a subset), so the driver passes the selected versions as tags; the --wsl-conda path already selects them.",
+  "dateRaised": "2026-11-29",
+  "deadline": "2027-05-28",
+  "file": "tools/exudev/commands.py",
+  "line": "1333"
+}

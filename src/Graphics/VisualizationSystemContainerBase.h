@@ -475,6 +475,7 @@ public:
 	virtual bool GetAndResetZoomAllRequest(Index viewID) = 0;//! get zoom all request and reset to false
 	virtual void SetZoomAllRequest(Index viewID, bool flag) = 0; //!< request ZoomAll
 	virtual Index GetAndResetZoomToItemRequest(Index viewID) = 0; //!< the item to zoom to, or itemIDinvalidValue (#3027)
+	virtual bool GetAndResetWindowGeometryRequest(Index viewID) = 0; //!< true: the open window shall take the size and position of the settings of its view (#3774)
 	virtual void SetComputeMaxSceneRequest(bool flag) = 0;
 	virtual bool GetComputeMaxSceneRequest() = 0;
 

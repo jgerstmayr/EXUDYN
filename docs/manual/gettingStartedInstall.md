@@ -68,6 +68,13 @@ build from source as described in {ref}`sec-dev-build`.
 - **Without Anaconda**: Exudyn needs numpy, which pip installs with it; the extras above add scipy and matplotlib. The
   dialogs (right mouse click, settings, SolutionViewer) need `tkinter`, which is part of Python on Windows and macOS and
   of the Anaconda Python; a Linux system Python needs the package `python3-tk` (`apt install python3-tk`).
+- **Versions of numpy and scipy that work together**, from pip: numpy 2.5.5 with scipy 1.18.1 (Python 3.12 and
+  later), numpy 2.4.6 with scipy 1.17.1 or 1.15.2 (Python 3.11); numpy 2.5 does not go with scipy 1.15. Do not mix
+  the numpy of conda with a scipy of pip: conda's numpy (MKL) with scipy 1.18.0 makes the dense eigenvalue solvers
+  many times slower, and it sums in a different order, so that results differ in the last digits. In a conda
+  environment, install both with pip (`pip install -U numpy scipy`).
+- **NGsolve**, for the meshes and the eigenvalues of `exudyn.FEM`, is installed with `pip install ngsolve`; the
+  tests of Exudyn run with NGsolve 6.2.2608.
 - **Videos from recorded frames** need the program ffmpeg, on every platform: `conda install ffmpeg` and
   `pip install ffmpeg-python` (part of `[common]`), see {ref}`sec-overview-basics-animations`.
 

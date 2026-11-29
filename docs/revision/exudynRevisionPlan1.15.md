@@ -79,17 +79,15 @@ The title of each says what it does; the sentence after it, why it comes now. Th
 that they are cleaned up.
 
 1. **The double click that selects** (RG6.39, #3804): GUI check R5 by the maintainer; then RG6.39 closes.
-2. **The size and position of the render window on reopening** (RG6.36, #3774): the proposal on #3774 decided by the
-   maintainer - the stored geometry applied to the next window of the session; then RG6.36 closes.
-3. **The working versions of numpy, scipy and NGsolve in the installation pages** (RG2.13.2, #3806): small and
-   decided.
-4. **The remarks under construction and under development** (RG1.9.2, #3805): the three lists of the step decided by
+2. **The size and position of the render window on reopening** (RG6.36, #3774): GUI check S1 by the maintainer -
+   resize and move the window, then the solution viewer reopens it there; then RG6.36 closes.
+3. **The remarks under construction and under development** (RG1.9.2, #3805): the three lists of the step decided by
    the maintainer; the remarks that are out of date go first, the tests follow.
-5. **The linearization about a steady motion** (RG13.12.1, #3807): the benchmark bicycle over its speed.
-6. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+4. **The linearization about a steady motion** (RG13.12.1, #3807): the benchmark bicycle over its speed.
+5. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
    equation of the solid (RG15.2).
-7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -242,19 +240,27 @@ What the test suite, the examples and pytest do not cover.
 
 2026-11-29: the Linux matrix cp311-cp314 passes (about 85 s each, numpy 2.4.6/scipy 1.17.1 and numpy 2.5.5/scipy 1.18.1); cp315 not built, the local manylinux image has no Python 3.15 (a docker pull). The fast module: the AVX2 references recorded again on Windows; on Linux four models differ from them by 5e-11 to 6e-9, in UnresolvedOnLinuxFastModule(); see [log](exudynRevisionLog1.15.md#rg2-13-d).
 
+2026-11-29: cp315 on Linux passes with the updated manylinux image, the whole matrix again; #3784 resolved, see [log](exudynRevisionLog1.15.md#rg2-13-e). Open: .3, .4.
+
 #### **CLOSED_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
 
 #3802, maintainer 2026-11-29 (from the numpy of pip in the local environments).
 
 2026-11-29: no slowdown with scipy 1.18.1 from pip; the pins removed, see [log](exudynRevisionLog1.15.md#rg2-13-1).
 
-#### **OPEN_RG2.13.2** Installation: the working versions of numpy, scipy and NGsolve
+#### **CLOSED_RG2.13.2** Installation: the working versions of numpy, scipy and NGsolve
 
 #3806, from the scipy and numpy of RG2.13.1 (maintainer 2026-11-29): the getting started pages recommend numpy 2.5.5 with scipy 1.18.1 and the older numpy 2.4 with scipy 1.15.2, from pip, and name NGsolve 6.2.2608.
+
+2026-11-29: done - gettingStartedInstall.md names the combinations of the local environments and the Linux matrix (scipy 1.17.1 on Python 3.11, the newest there) and NGsolve 6.2.2608, see [log](exudynRevisionLog1.15.md#rg2-13-2).
 
 #### **OPEN_RG2.13.3** objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run
 
 #3808: not reproduced in 20 runs alone (values within 2.3e-16, the random start of the sparse eigensolver).
+
+#### **OPEN_RG2.13.4** exudev linux builds only the Python versions of --py
+
+#3809, found in the cp315 run of RG2.13 (2026-11-29): the manylinux path passed no tags to manylinuxBuild.sh, so every run built and tested cp311 to cp315.
 
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
@@ -367,6 +373,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 2026-11-29, in part: the cause found and fixed in the code (Stop stored no view); to be confirmed by GUI check S1, see [log](exudynRevisionLog1.15.md#rg6-36-a).
 
 2026-11-29: GUI check S1 (maintainer): the view is restored; the size and the position of a resized or moved window are not - the window is created before the stored state is applied. Proposed on #3774: the stored geometry applied when the next window of the session is created.
+
+2026-11-29 (maintainer: the revised proposal accepted): SetState, and with it RestoreSavedState, writes the size and position into the settings of the view as before and requests the open window to take them; the render loop resizes and moves it. Start stays independent of exu.sys. To be confirmed by GUI check S1, see [log](exudynRevisionLog1.15.md#rg6-36-c).
 
 ### **CLOSED_RG6.37** nodes.drawNodesAsPoint renamed nodes.drawSimplified, the former name deprecated
 

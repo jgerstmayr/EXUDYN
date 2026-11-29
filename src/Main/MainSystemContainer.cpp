@@ -1278,6 +1278,12 @@ void MainRenderer::SetState(py::dict renderState, bool waitForRendererFullStartu
 			state.currentWindowPosition[1] = (Index)windowPosition[1];
 			GetSettingsView(viewID, VSC.GetVisualizationSettings()).window.renderWindowPosition = state.currentWindowPosition;
 		}
+		//AN OPEN WINDOW FOLLOWS THE SETTINGS (#3774): the window exists already, so the renderer
+		//resizes and moves it at its next update - GLFW changes a window only on its own thread
+		if (IsActive() && (renderState.contains("currentWindowSize") || renderState.contains("currentWindowPosition")))
+		{
+			RVD.windowGeometryRequest = true;
+		}
 		if (renderState.contains("modelRotation"))
 		{
 			//check if all parts of modelRotation (translation part) shall be modified?

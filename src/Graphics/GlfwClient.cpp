@@ -1729,6 +1729,21 @@ namespace
 		windowSettings.renderWindowSize = state->currentWindowSize;
 		windowSettings.renderWindowPosition = state->currentWindowPosition;
 	}
+
+	//! THE OPEN WINDOW TAKES THE SIZE AND POSITION of the settings of its view (#3774), which
+	//! renderer.SetState - and so RestoreSavedState - has just written; the same values and the same
+	//! sentinel as when CreateViewWindow places a new window
+	void ApplyWindowGeometry(Index viewID, GLFWwindow* window)
+	{
+		VisualizationSettings* settings = GlfwRenderer::GetVisualizationSettings();
+		if (settings == nullptr || window == nullptr) { return; }
+		const VSettingsWindow& windowSettings = GetSettingsView(viewID, *settings).window;
+
+		const Index2& size = windowSettings.renderWindowSize;
+		if (size[0] >= 2 && size[1] >= 2) { glfwSetWindowSize(window, (int)size[0], (int)size[1]); }
+		const Index2& position = windowSettings.renderWindowPosition;
+		if (position[0] >= 0 && position[1] >= 0) { glfwSetWindowPos(window, (int)position[0], (int)position[1]); }
+	}
 }
 
 bool GlfwRenderer::CreateViewWindow(Index viewID)
@@ -2101,6 +2116,13 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 			}
 		}
 	}
+
+	ForEachWindowOpen([&](Index viewID) {
+		if (basicVisualizationSystemContainer->GetAndResetWindowGeometryRequest(viewID))
+		{
+			ApplyWindowGeometry(viewID, renderViews.GetWindow(viewID));
+		}
+		});
 
 	if (useMultiThreadedRendering ||
 		(time >= lastGraphicsUpdate + updateInterval) ||

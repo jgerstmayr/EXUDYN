@@ -2,11 +2,15 @@
   "number": 3806,
   "title": "Installation: the versions of numpy, scipy and NGsolve that work together",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Some combinations of numpy and scipy give problems with Exudyn: the numpy of conda (MKL) together with scipy 1.18.0 made the dense eigenvalue solvers of the tests many times slower, and conda's numpy sums differently from the numpy of pip. The installation section of the getting started pages recommends working combinations - numpy 2.5.5 with scipy 1.18.1, and the older numpy 2.4 with scipy 1.15.2 - installed with pip, and names the NGsolve version the tests use (6.2.2608).",
   "dateRaised": "2026-11-29",
-  "deadline": "2027-05-28"
+  "deadline": "2027-05-28",
+  "dateResolved": "2026-11-29 21:27",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The installation page names the versions of numpy and scipy that work together and the NGsolve version of the tests.",
+  "resolvedInVersion": "1.14.33"
 }

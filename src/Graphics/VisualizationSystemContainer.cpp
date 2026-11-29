@@ -343,6 +343,7 @@ void VisualizationSystemContainer::InitializeRenderState(bool validInitializatio
 
 		renderViewData.zoomAllRequest = false;
 		renderViewData.zoomToItemRequest = itemIDinvalidValue;
+		renderViewData.windowGeometryRequest = false;
 		renderViewData.saveImage = false;
 		renderViewData.saveImageOpenGL = false;
 		renderViewData.saveImageAsData = false; //#2887

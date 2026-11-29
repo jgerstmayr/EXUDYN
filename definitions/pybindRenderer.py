@@ -180,7 +180,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetDictionary', cName='SetDictio
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetState', cName='SetState', 
-                        description="Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; NOTE: before setting available state values, this function may also first initialize renderState from visualizationSettings (if renderer is inactive)",
+                        description="Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; currentWindowSize and currentWindowPosition go into renderWindowSize and renderWindowPosition of the view, and an open window is resized and moved to them at the next update of the renderer; NOTE: before setting available state values, this function may also first initialize renderState from visualizationSettings (if renderer is inactive)",
                         example = r"""SC = exu.SystemContainer()\\SC.renderer.SetState(renderState)""",
                         argList=['renderState','waitForRendererFullStartup','viewID'],
                         argTypes=['dict','bool','int'],
@@ -189,7 +189,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetState', cName='SetState',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='RestoreSavedState', cName='RestoreSavedState',
-                        description="Restore the render state that exu.sys holds: renderer.Stop() saves the state of every open view there, so this brings back the view of the previous run; returns False if nothing has been saved yet, which is not an error but the ordinary case on the first run of a script; it replaces the two lines that tested for renderState in exu.sys and called SetState with it",
+                        description="Restore the render state that exu.sys holds: renderer.Stop() saves the state of every open view there, so this brings back the view of the previous run, with the size and position of its window; returns False if nothing has been saved yet, which is not an error but the ordinary case on the first run of a script; it replaces the two lines that tested for renderState in exu.sys and called SetState with it",
                         example = r"""SC = exu.SystemContainer()\\SC.renderer.Start()\\SC.renderer.RestoreSavedState()""",
                         argList=['viewID'],
                         argTypes=['int'],

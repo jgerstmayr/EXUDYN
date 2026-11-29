@@ -396,6 +396,19 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   lies on a screen of this session, so the risk of a window off the screens, which the persistent position has,
   does not arise.
 
+<a id="rg6-36-c"></a>
+### RG6.36 (in part) — The open window takes the stored size and position (2026-11-29, #3774)
+
+- The maintainer accepted the revised proposal: not at the creation of the next window, but in SetState. SetState -
+  and so RestoreSavedState - wrote currentWindowSize and currentWindowPosition into renderWindowSize and
+  renderWindowPosition of the view already; now, with the renderer active, it also sets windowGeometryRequest of the
+  view, and the render loop resizes and moves the open window to these settings (GLFW changes a window only on its
+  own thread). The sentinels are those of CreateViewWindow: a negative position leaves the window where it is.
+- Start() stays independent of exudyn.sys, so a script that restores nothing is unaffected; the config file,
+  diff to default and storeRenderWindowGeometry are unchanged. The window opens at its place first and then moves.
+- Changed with it: the descriptions of SetState and RestoreSavedState, revisions.md, GUI check S1.
+- Not checked here (no windows): GUI check S1 by the maintainer.
+
 <a id="rg6-39"></a>
 ### RG6.39 — A double click selects in the render window (2026-11-29, #3804)
 
@@ -428,3 +441,23 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   as UnresolvedOnLinux() does for the regular module; the regular module agrees on both platforms.
 - objectFFRFreducedOrderTest failed once in three Windows fast runs in parallel; not reproduced in 20 runs alone (the
   values vary by 2.3e-16, the random start of the sparse eigensolver): #3808, RG2.13.3.
+
+<a id="rg2-13-2"></a>
+### RG2.13.2 — The versions of numpy, scipy and NGsolve in the installation page (2026-11-29, #3806)
+
+- gettingStartedInstall.md, in the notes of the pip installation: numpy 2.5.5 with scipy 1.18.1 (Python 3.12 and
+  later), numpy 2.4.6 with scipy 1.17.1 or 1.15.2 (Python 3.11), all from pip; numpy 2.5 not with scipy 1.15; not the
+  numpy of conda with a scipy of pip (the slow dense eigenvalue solvers with scipy 1.18.0, the different sums); NGsolve
+  with pip, the tests with 6.2.2608.
+- The combinations are those of the local environments and the Linux matrix of RG2.13: scipy 1.17.1 on Python 3.11
+  instead of 1.15.2 of the issue text, which is the newest scipy there; 1.15.2 passed the suite before RG2.13.1.
+
+<a id="rg2-13-e"></a>
+### RG2.13 (in part) — Python 3.15 on Linux (2026-11-29, #3784)
+
+- The manylinux image updated (docker pull, now with cp315). exudev linux built all five versions instead of cp315
+  alone - it passes no tags to manylinuxBuild.sh, #3809, RG2.13.4 - so the whole matrix ran again with the code of
+  #3774: cp311 (numpy 2.4.6, scipy 1.17.1) and cp312 to cp315 (numpy 2.5.5, scipy 1.18.1) all pass, test models and
+  mini examples; h5py is not installed in the container, so robotFromURDFdataTest skips its HDF5 part, as before.
+- With this, #3784 is resolved; RG2.13 stays open for .3 (#3808) and .4 (#3809).
+
