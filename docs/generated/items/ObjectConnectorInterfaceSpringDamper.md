@@ -180,4 +180,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Posit
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorInterfaceMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorInterfaceMarkerTest.py) (TM), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)

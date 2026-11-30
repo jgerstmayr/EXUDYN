@@ -151,7 +151,30 @@ which is by default rather low (1e-10) -- in order to achieve accurate results f
   - `simulationSettings.linearSolver.ignoreSingularJacobian=True` ;
   - however, check your results as they may be erroneous, because the solver tries to find an optimal solution / compromise which may not be what you intend to get!
 
+- **bodies without mass**: see {ref}`sec-performanceerrors-massless`.
+
 - if you see further problems, please post them (including relevant example) at the Exudyn github page!
+
+(sec-performanceerrors-massless)=
+### Bodies without mass
+
+The mass and the inertia of a mass point or a rigid body may be 0, the default of `ObjectMassPoint` and
+`ObjectRigidBody`; a beam with `crossSectionInertia = 0` has rotations without mass. Whether a model with such
+coordinates runs depends on the solver:
+
+- **implicit and static solvers** need every coordinate without mass to be fixed by constraints, as a massless link
+  between two joints, or held by a stiffness: then the system matrix is regular, and the link moves with the bodies
+  it connects. A massless point between two springs runs as well; its initial accelerations cannot be computed, which
+  the warning `solver.singularInitialJacobian` names with the coordinate and its node, and they are set to zero. A
+  coordinate with neither mass nor constraint nor stiffness, e.g. a free rotation of a massless body, makes the
+  Jacobian singular, and the solver stops with the item;
+- **explicit solvers** invert the mass matrix: they stop with an error that names the coordinate and its node, and
+  with `timeIntegration.explicit.computeMassMatrixInversePerBody = True` with the error of the body ("mass may not
+  be 0"); constraints are no remedy, as the explicit solvers do not solve constraints;
+- **`ComputeODE2Eigenvalues`** needs a positive definite mass matrix and names the coordinates without mass.
+
+A massless frame on a body, e.g. for a joint or a sensor, needs no body: a `MarkerBodyRigid` with `localPosition` and
+`localHT` on the parent body, or the local positions and rotations of the joint.
 
 (sec-overview-basics-speedup)=
 ## Performance and ways to speed up computations

@@ -78,19 +78,23 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The output RotationVector, continued by the sensors** (RG9.23): the decisions of
-   [continuousRotation.md](../dev/design/continuousRotation.md), section 5 - the name, the memory of the continuation,
-   the form of SetSensorStoredData; then the implementation, which replaces the sensor parameter continuousRotation.
-2. **The serial robot whose axes turn several times** (RG9.24): the example after RG9.23, as specified in section 3
-   of the same note.
-3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+1. **The static equilibrium of a hanging pendulum** (RG4.68, #3822): found with the user reports; why the first
+   Jacobian of SolveStatic is singular at the equilibrium of a mechanism without lateral stiffness.
+2. **The output RotationVector, continued by the sensors** (RG9.23): decided
+   ([continuousRotation.md](../dev/design/continuousRotation.md), section 5); the start waits for the maintainer, who
+   weighs the alternatives of section 6 (RotationVector only in sensors, continued at every step).
+3. **The serial robot whose axes turn several times** (RG9.24): the UR5 example after RG9.23, section 3 of the same
+   note.
+4. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+   maintainer, before steps or issues.
+5. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-4. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+6. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-5. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+7. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
    equation of the solid (RG15.2).
-6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+8. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -107,6 +111,8 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
+- **RG4** Implementation problems and bugs
+  - RG4.68 The static equilibrium of a hanging pendulum without lateral stiffness
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -165,7 +171,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
-| RG4 | CLOSED | 0 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -277,12 +283,14 @@ What the test suite, the examples and pytest do not cover.
 
 #3795. 2026-11-29: the models fixed by exudev scripts --fix, test_modelsUseCurrentNames.py, two false findings of the checker fixed. [log](exudynRevisionLog1.15.md#rg2-15)
 
-## **CLOSED_RG4** Implementation problems and bugs
+## **OPEN_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
 `NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
 
 2026-11-29: all steps closed; the cleanup review of the group, see [log](exudynRevisionLog1.15.md#rg4-cleanup).
+
+2026-12-01: open again for the user reports on 1.14 (tmp/userReportsEvaluation.md), RG4.60 to RG4.69.
 
 ### **CLOSED_RG4.51** ObjectConnectorCoordinateVector: cleanup, user function, its Jacobian against the numerical one
 
@@ -329,6 +337,46 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 ### **CLOSED_RG4.59** The linearization at the initial state with the loads that couple coordinates only; all loads and the reaction forces at a static equilibrium computed first by an option
 
 #3800. 2026-11-29: computeLoadsJacobian 3 and 4 for the loads with a user function at the initial state; computeAtStaticEquilibrium with all loads and the reaction forces. linearizedSystemLoadsTest (d). [log](exudynRevisionLog1.15.md#rg4-59)
+
+### **CLOSED_RG4.60** The check of the initial velocities with a time-dependent offset without its derivative
+
+#3814, user report U5 of 2026-11-30 (tmp/userReportsEvaluation.md), accepted 2026-12-01. 2026-12-01: done, the velocity residual of a position-level constraint from its velocity level and g_t by differences in time. initialConstraintsCheckTest (6). [log](exudynRevisionLog1.15.md#rg4-60)
+
+### **CLOSED_RG4.61** ObjectConnectorCoordinateVector: the user Jacobians times the Jacobians of the markers, the shapes documented once
+
+#3815, user report U4, accepted 2026-12-01. 2026-12-01: done; coordinateVectorInterfaceMarkerTest. [log](exudynRevisionLog1.15.md#rg4-61)
+
+### **CLOSED_RG4.62** CreateRigidBody(create2D=True) with a center of mass in the plane
+
+#3816, user report U10, accepted 2026-12-01. 2026-12-01: done; rigidBody2DcenterOfMassTest. [log](exudynRevisionLog1.15.md#rg4-62)
+
+### **CLOSED_RG4.63** The joints of 3D bodies refused between planar items by their Create functions
+
+#3817, user report U9, maintainer 2026-11-30: a message that names the 2D joints and the generic joint. 2026-12-01: done, a ValueError of CreateRevoluteJoint, CreatePrismaticJoint, CreateSphericalJoint (constrained z); rigidBody2DcenterOfMassTest. [log](exudynRevisionLog1.15.md#rg4-63)
+
+### **CLOSED_RG4.64** The outputs of the spring-dampers with a user function, the force at coincident points, the available outputs in the sensor messages
+
+#3818, user report U7; maintainer 2026-12-01: check whether Force and ForceLocal are mixed up with user functions. 2026-12-01: no fault in the outputs; the page of ObjectConnectorSpringDamper at L=0 corrected; springDamperUserForceOutputTest. [log](exudynRevisionLog1.15.md#rg4-64)
+
+### **CLOSED_RG4.65** The messages of SensorSuperElement and of SensorObject on a superelement
+
+#3819, user report U11, accepted 2026-12-01. 2026-12-01: done; springDamperUserForceOutputTest (c). [log](exudynRevisionLog1.15.md#rg4-65)
+
+### **CLOSED_RG4.66** Bodies without mass: documented for the implicit and explicit solvers, the coordinates named
+
+#3820, user reports U1 and U3; maintainer 2026-12-01: test the explicit solvers with the inverse per body, and document. 2026-12-01: done; masslessBodiesTest, linearizedSystemLoadsTest (c). [log](exudynRevisionLog1.15.md#rg4-66)
+
+### **CLOSED_RG4.67** ComputeLinearizedSystem: the constraints described, a warning when they are left out
+
+#3821, user report U2, accepted 2026-12-01. 2026-12-01: done; linearizedSystemLoadsTest (d). [log](exudynRevisionLog1.15.md#rg4-67)
+
+### **OPEN_RG4.68** The static equilibrium of a hanging pendulum without lateral stiffness
+
+#3822, found with user report U2 (2026-12-01): SolveStatic fails at the equilibrium of a pendulum, so computeAtStaticEquilibrium fails for it; the least-squares multipliers as start values do not help. To find before a fix.
+
+### **CLOSED_RG4.69** The error of a load that jumps, and the state seen by PreStepUserFunction, documented
+
+#3823, user reports U6 and U12, accepted 2026-12-01. 2026-12-01: done, solver.md (Prescribed values and the stage times) and SetPreStepUserFunction. [log](exudynRevisionLog1.15.md#rg4-69)
 
 ## **OPEN_RG5** Performance
 

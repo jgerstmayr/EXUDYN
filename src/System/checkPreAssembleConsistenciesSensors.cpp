@@ -53,6 +53,18 @@
 //SENSORS
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+//! "; available: Position, Velocity, ..." - the output variables of the item, for the message of a type it has not (#3818)
+static STDstring AvailableOutputVariables(OutputVariableType types)
+{
+	STDstring list;
+	for (Index64 bit = 1; bit <= (Index64)OutputVariableType::UserType3; bit <<= 1)
+	{
+		if (!((Index64)types & bit)) { continue; }
+		list += (list.empty() ? "" : ", ") + STDstring(GetOutputVariableTypeString((OutputVariableType)bit));
+	}
+	return list.empty() ? STDstring("; it has no output variables") : "; available: " + list;
+}
+
 bool MainSensorNode::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CSensorNode* cSensor = (CSensorNode*)GetCSensor();
@@ -62,7 +74,8 @@ bool MainSensorNode::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainNode(n).GetCNode()->GetOutputVariableTypes(), cSensor->GetOutputVariableType()))
 	{
 		errorString = STDstring("SensorNode: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) +
-			"' is not available in node with node number " + EXUstd::ToString(n);
+			"' is not available in node with node number " + EXUstd::ToString(n)
+			+ AvailableOutputVariables(mainSystem.GetMainSystemData().GetMainNode(n).GetCNode()->GetOutputVariableTypes());
 		return false;
 	}
 
@@ -74,17 +87,24 @@ bool MainSensorObject::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 	CSensorObject* cSensor = (CSensorObject*)GetCSensor();
 	Index n = GetCSensor()->GetObjectNumber();
 
-	if (EXUstd::IsOfType(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetType(), CObjectType::Body))
+	const CObject& cObject = *mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject();
+	if (EXUstd::IsOfType(cObject.GetType(), CObjectType::Body))
 	{
-		errorString = STDstring("SensorObject: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) +
-			"' cannot be attached to a body. Use SensorBody instead";
+		//a superelement such as ObjectGenericODE2 is a body as well, whose mesh nodes have their own sensor (#3819)
+		errorString = STDstring("SensorObject: object ") + EXUstd::ToString(n) + " (" + mainSystem.GetMainSystemData().GetMainObjects()[n]->GetTypeName()
+			+ ") is a body; use SensorBody for its OutputVariableType '" + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) + "'";
+		if (EXUstd::IsOfType(cObject.GetType(), CObjectType::SuperElement))
+		{
+			errorString += ", or SensorSuperElement with meshNodeNumber for a quantity of one of its mesh nodes, e.g. Position";
+		}
 		return false;
 	}
 	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(), 
 		GetCSensor()->GetOutputVariableType()))
 	{
 		errorString = STDstring("SensorObject: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) +
-			"' is not available in object with object number " + EXUstd::ToString(n);
+			"' is not available in object with object number " + EXUstd::ToString(n)
+			+ AvailableOutputVariables(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes());
 		return false;
 	}
 
@@ -105,7 +125,8 @@ bool MainSensorBody::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 		GetCSensor()->GetOutputVariableType()))
 	{
 		errorString = STDstring("SensorBody: OutputVariableType '") + GetOutputVariableTypeString(GetCSensor()->GetOutputVariableType()) + 
-			"' is not available in object with object number " + EXUstd::ToString(n);
+			"' is not available in object with object number " + EXUstd::ToString(n)
+			+ AvailableOutputVariables(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes());
 		return false;
 	}
 
@@ -136,7 +157,8 @@ bool MainSensorSuperElement::CheckPreAssembleConsistency(const MainSystem& mainS
 		cSensor->GetOutputVariableType()))
 	{
 		errorString = STDstring("SensorSuperElement: OutputVariableType '") + GetOutputVariableTypeString(GetCSensor()->GetOutputVariableType()) +
-			"' is not available in mesh node " + EXUstd::ToString(n) + " of object " + EXUstd::ToString(cSensor->GetMeshNodeNumber());
+			"' is not available in mesh node " + EXUstd::ToString(cSensor->GetMeshNodeNumber()) + " of object " + EXUstd::ToString(n)
+			+ AvailableOutputVariables(cObjectSuperElement->GetOutputVariableTypesSuperElement(cSensor->GetMeshNodeNumber()));
 		return false;
 	}
 
@@ -190,7 +212,8 @@ bool MainSensorMarker::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 	if (!(EXUstd::IsOfTypeAndNotNone(cMarker.GetOutputVariableTypes(), cSensor->GetOutputVariableType()) ))
 	{
 		errorString = STDstring("SensorMarker: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) + 
-			"' is not available in marker with marker number " + EXUstd::ToString(n);
+			"' is not available in marker with marker number " + EXUstd::ToString(n)
+			+ AvailableOutputVariables(cMarker.GetOutputVariableTypes());
 		return false;
 	}
 

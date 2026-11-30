@@ -84,6 +84,15 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`robotics.mobile.MobileKinematics(R, lx, ly)`** takes half the wheel track and half the wheel base, as its
   formulas always did; its docstring said the full distances, and `ROSMobileManipulator.py` turned the platform twice
   as fast as commanded (#3805).
+- **The `jacobianUserFunction` of `ObjectConnectorCoordinateVector`** is the derivative by the values of the markers,
+  $n_{ae}$ rows and `len(q)` columns, which the connector multiplies by the Jacobians of the markers (#3815); for
+  `MarkerSuperElementInterface`, whose values are field amplitudes, it had to be given by the coordinates of the body,
+  and the central differences without a `jacobianUserFunction` were wrong. For `MarkerNodeCoordinates` and
+  `MarkerObjectODE2Coordinates` nothing changes.
+- **The check of the initial velocities** of the implicit solvers takes the time derivative of a position-level
+  constraint from its residual (#3814): a coordinate constraint or a generic joint with a time-dependent
+  `offsetUserFunction` and without `offsetUserFunction_t` no longer warns for consistent initial velocities, warns for
+  inconsistent ones, and `projectInitialVelocities` moves the velocities to the offset velocity instead of to zero.
 
 ### What is new to use
 
@@ -99,6 +108,11 @@ The development versions after 1.14.6, which lead to 1.15.
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
   ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)).
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
+- **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
+  `ObjectRigidBody2D.centerOfMass` (#3816).
+- **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,
+  {ref}`sec-performanceerrors-massless` (#3820); a load that jumps, and the state that `PreStepUserFunction` sees,
+  {ref}`sec-solver-stagetimes` (#3823).
 
 ### Errors that say more
 
@@ -107,7 +121,17 @@ The development versions after 1.14.6, which lead to 1.15.
   the current name `simulationSettings.solution.file.write`; for a name of another group that group; otherwise the
   closest names. The former names themselves keep working with their `DeprecationWarning`.
 - A **mass matrix without mass on some coordinates** - a beam with `crossSectionInertia=0` - stops
-  `ComputeODE2Eigenvalues` and the explicit solvers with an error that names the coordinates and their nodes (#3790).
+  `ComputeODE2Eigenvalues` and the explicit solvers with an error that names the coordinates and their nodes (#3790),
+  also with constraints projected into their nullspace; the warning of the implicit solvers that the initial
+  accelerations cannot be computed names the coordinate and its node (#3820).
+- **`CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateSphericalJoint` between planar bodies** raise a
+  `ValueError` that names `ObjectJointRevolute2D`, `ObjectJointPrismatic2D` and `CreateGenericJoint` with
+  `constrainedAxes` (#3817); the joints of 3D bodies gave a singular Jacobian there.
+- A **sensor with an output variable its item does not have** names the available ones; `SensorSuperElement` names
+  its mesh node and object the right way round, and `SensorObject` on a superelement such as `ObjectGenericODE2` names
+  `SensorBody` and `SensorSuperElement` (#3818, #3819).
+- **`ComputeLinearizedSystem` of a system with constraints** warns (`solver.constraintsIgnored`) that M, K, D leave
+  them out, unless they are asked for (#3821).
 - The **constraint drift messages of `TrapezoidalIndex2`** say that it is the generalized-alpha solver with Newmark and
   index 2 constraints, whose settings are in `timeIntegration.generalizedAlpha`, and that
   `mbs.SolveDynamic(..., index2CheckConstraints=False)` switches the check off (#3791).

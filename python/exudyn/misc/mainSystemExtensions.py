@@ -200,6 +200,38 @@ def JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, 
     return [p0, A0, p1, A1, mBody0, mBody1, pJoint]
 
 
+#a joint of 3D bodies between planar items: its out-of-plane constraints are redundant and the Jacobian singular (#3817)
+def _ItemIsPlanar(mbs, item):
+    """'ground', 'planar' or '3D': a body (an int or ObjectIndex) or a marker, by the type of the object or node"""
+    if isinstance(item, exudyn.MarkerIndex):
+        marker = mbs.GetMarker(item)
+        if 'bodyNumber' in marker:
+            return _ItemIsPlanar(mbs, exudyn.ObjectIndex(marker['bodyNumber']))
+        if 'nodeNumber' in marker:
+            nodeType = mbs.GetNode(marker['nodeNumber'])['nodeType']
+            return 'ground' if 'Ground' in nodeType else ('planar' if '2D' in nodeType else '3D')
+        return '3D'
+    obj = mbs.GetObject(item)
+    if obj['objectType'] == 'Ground':
+        return 'ground'
+    if obj['objectType'].endswith('2D'):
+        return 'planar'
+    nodes = obj.get('nodeNumbers', [obj['nodeNumber']] if 'nodeNumber' in obj else [])
+    if len(nodes) != 0 and all('2D' in mbs.GetNode(n)['nodeType'] for n in nodes):
+        return 'planar'
+    return '3D'
+
+@docmeta(public=False)
+def CheckJointNotPlanar(where, mbs, itemNumbers, jointType, alternatives):
+    """a ValueError if both items are planar, or one planar and the other ground: the joint jointType is for 3D bodies"""
+    if exudyn.__useExudynFast:
+        return
+    kinds = [_ItemIsPlanar(mbs, item) for item in itemNumbers]
+    if 'planar' in kinds and '3D' not in kinds:
+        raise ValueError('ERROR in ' + where + ': ' + jointType + ' is designed for 3D bodies; between planar (2D) bodies '
+                         'its out-of-plane constraints are redundant and the system Jacobian becomes singular. For planar bodies use '
+                         + alternatives)
+
 @docmeta(public=False)
 def ItemMarker(mbs, name, i, item, localPosition, useRigidMarker):
     """the marker of entry i of itemNumbers: a new one for a body or a node, a rigid one or a position one, named
@@ -523,7 +555,7 @@ def MainSystemCreateRigidBody(mbs,
         drawSize: general drawing size of node
         color: color of node
         show: True: if graphicsData list is empty, node is shown, otherwise body is shown; False: nothing is shown
-        create2D: if True, create NodeRigidBody2D and ObjectRigidBody2D
+        create2D: if True, create NodeRigidBody2D and ObjectRigidBody2D, moving in the x-y plane; the center of mass of inertia must lie in this plane, the inertia about the z-axis is taken
         returnDict: if False, returns object index; if True, returns dict of all information on created object and node
         referenceHT: referenceRotationMatrix and referencePosition at once, as homogeneous transformation: an exu.HT, a 4x4 matrix or its 16 values; None: not given; it raises if given together with referencePosition or referenceRotationMatrix
         initialHT: initialRotationMatrix and initialDisplacement at once, the transformation added to the reference (the rotation superimposed to the reference rotation, the displacement added to the reference position); an exu.HT, a 4x4 matrix or its 16 values; None: not given; it raises if given together with initialDisplacement or initialRotationMatrix
@@ -685,8 +717,8 @@ def MainSystemCreateRigidBody(mbs,
                 raise ValueError('MainSystem.CreateRigidBody(...): in case of 2D rigid body, initialVelocity must not have a Z-component')
             if (abs(initialAngularVelocity[0]) + abs(initialAngularVelocity[1])) > 1e-14:
                 raise ValueError('MainSystem.CreateRigidBody(...): in case of 2D rigid body, initialAngularVelocity must only have a Z-component')
-            if cMath.norm(inertia.com) > 1e-14:
-                raise ValueError('MainSystem.CreateRigidBody(...): in case of 2D rigid body, the center of mass in inertia must be [0,0,0] (will be fixed in future)')
+            if abs(inertia.com[2]) > 1e-14:
+                raise ValueError('MainSystem.CreateRigidBody(...): in case of 2D rigid body, the center of mass in inertia must lie in the plane of motion, its z-component 0')
 
 
         referenceRot = cMath.atan2(A[1,0],A[0,0])
@@ -712,8 +744,9 @@ def MainSystemCreateRigidBody(mbs,
                              visualization = eii.VNodeRigidBody2D(show = show, drawSize = drawSize, color = color)
                              )
         nodeNumber = mbs.AddNode(nodeItem)
+        #the inertia about the reference point, as centerOfMass of ObjectRigidBody2D expects it (#3816)
         bodyNumber = mbs.AddObject(eii.ObjectRigidBody2D(name=name, mass=inertia.mass, inertia=inertia.GetInertia6D()[2],
-                                                       #centerOfMass=inertia.com,
+                                                       centerOfMass=[inertia.com[0], inertia.com[1]],
                                                        nodeNumber=nodeNumber,
                                                        visualization=eii.VObjectRigidBody(show = show,
                                                                                           graphicsDataUserFunction=graphicsDataUserFunction,
@@ -1376,7 +1409,7 @@ def MainSystemCreateLinearSpringDamper(mbs,
 def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None], 
                                   position=[], axis=[], useGlobalFrame=True, 
                                   show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
-    """Create revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
+    """Create revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed; for 3D bodies - between planar (2D) bodies a ValueError names ObjectJointRevolute2D and CreateGenericJoint
 
     Args:
         mbs: the MainSystem where joint and markers shall be created
@@ -1436,6 +1469,7 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
 
     #similar to RevoluteJoint!
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame)
+    CheckJointNotPlanar(where, mbs, itemNumbers, 'ObjectJointRevoluteZ', 'ObjectJointRevolute2D with two MarkerBodyPosition, or mbs.CreateGenericJoint(..., constrainedAxes=[1,1,0,0,0,0])')
         
     if useGlobalFrame:
         vAxis = copy.copy(axis)
@@ -1594,7 +1628,7 @@ def MainSystemCreateHelicalJoint(mbs, name='', itemNumbers=[None, None],
 def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None], 
                                   position=[], axis=[], useGlobalFrame=True, 
                                   show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
-    """Create prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
+    """Create prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed; for 3D bodies - between planar (2D) bodies a ValueError names ObjectJointPrismatic2D and CreateGenericJoint
 
     Args:
         mbs: the MainSystem where joint and markers shall be created
@@ -1654,6 +1688,7 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
             RaiseTypeError(where=where, argumentName='color', received = color, expectedType = ExpectedType.Vector, dim=4)
 
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame)
+    CheckJointNotPlanar(where, mbs, itemNumbers, 'ObjectJointPrismaticX', 'ObjectJointPrismatic2D, or mbs.CreateGenericJoint(..., constrainedAxes=[0,1,0,0,0,1]) with x the sliding axis')
         
     if useGlobalFrame:
         vAxis = copy.copy(axis)
@@ -1755,6 +1790,8 @@ def MainSystemCreateSphericalJoint(mbs, name='', itemNumbers=[None, None],
 
     #similar to RevoluteJoint!
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame, requireRotMat=False)
+    if constrainedAxes[2]:
+        CheckJointNotPlanar(where, mbs, itemNumbers, 'ObjectJointSpherical with constrainedAxes[2]=1', 'constrainedAxes=[1,1,0], ObjectJointRevolute2D with two MarkerBodyPosition, or mbs.CreateGenericJoint(..., constrainedAxes=[1,1,0,0,0,0])')
         
     #compute joint position and axis in bodyNumber0 / 1 coordinates:
     pJ0 = _MatVec3(A0.T, np.array(pJoint) - p0)

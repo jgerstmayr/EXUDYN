@@ -1,0 +1,15 @@
+{
+  "number": 3821,
+  "title": "ComputeLinearizedSystem: the constraints described and a warning when they are left out",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The first sentence of the docstring said that the constraints are not considered, while the flags returnConstraintJacobian, returnConstraintNullspace and projectIntoConstraintNullspace include them. The docstring now describes the matrices with their shapes, that the reduced coordinates are meaningful only with the nullspace N, and that without computeAtStaticEquilibrium the stiffness of the reaction forces is missing; a system with constraints gives the warning solver.constraintsIgnored when none of the flags is set.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ComputeLinearizedSystem describes how constraints are included, and warns when a system with constraints is linearized without them.",
+  "resolvedInVersion": "1.14.50"
+}

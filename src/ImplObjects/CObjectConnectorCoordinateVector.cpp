@@ -47,6 +47,33 @@ static void AddQuadraticTermVelocityLevel(const Matrix& Y, const MarkerData& mar
 	EXUmath::MultMatrixVectorAdd(Y, derivative, algebraicEquations);
 }
 
+//! the Jacobian by the coordinates of the markers from dc/d(q_m0, q_m1), the derivative by the values of the markers:
+//! each part times the Jacobian of its marker, the identity for MarkerNodeCoordinates and MarkerObjectODE2Coordinates,
+//! not for MarkerSuperElementInterface (#3815)
+static void JacobianFromMarkerValues(const ResizableMatrix& derivative, const MarkerDataStructure& markerData, ResizableMatrix& jacobian)
+{
+	const Index nAE = derivative.NumberOfRows();
+	jacobian.SetNumberOfRowsAndColumns(nAE, markerData.GetMarkerData(0).jacobian.NumberOfColumns() + markerData.GetMarkerData(1).jacobian.NumberOfColumns());
+	jacobian.SetAll(0.);
+	Index valueOffset = 0;
+	Index columnOffset = 0;
+	for (Index k = 0; k < 2; k++)
+	{
+		const ResizableMatrix& markerJacobian = markerData.GetMarkerData(k).jacobian;
+		for (Index i = 0; i < nAE; i++)
+		{
+			for (Index c = 0; c < markerJacobian.NumberOfColumns(); c++)
+			{
+				Real value = 0.;
+				for (Index j = 0; j < markerJacobian.NumberOfRows(); j++) { value += derivative(i, valueOffset + j) * markerJacobian(j, c); }
+				jacobian(i, columnOffset + c) = value;
+			}
+		}
+		valueOffset += markerJacobian.NumberOfRows();
+		columnOffset += markerJacobian.NumberOfColumns();
+	}
+}
+
 //! Computational function: compute algebraic equations and write residual into "algebraicEquations"
 void CObjectConnectorCoordinateVector::ComputeAlgebraicEquations(Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel) const
 {
@@ -226,6 +253,7 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 			ResizableVector q_t[2] = { markerData.GetMarkerData(0).vectorValue_t, markerData.GetMarkerData(1).vectorValue_t };
 			const bool velocityLevel = parameters.velocityLevel;
 			Vector cPlus, cMinus;
+			ResizableMatrix derivative(nAE, (velocityLevel ? q_t[0] : q[0]).NumberOfItems() + (velocityLevel ? q_t[1] : q[1]).NumberOfItems());
 			Index column = 0;
 			for (Index k = 0; k < 2; k++)
 			{
@@ -241,9 +269,10 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 					values[j] = value;
 					CHECKandTHROW(cPlus.NumberOfItems() == nAE && cMinus.NumberOfItems() == nAE, "CObjectConnectorCoordinateVector::ComputeJacobianAE: "
 						"the constraintUserFunction returned " + EXUstd::ToString(cPlus.NumberOfItems()) + " equations, but nAE=" + EXUstd::ToString(nAE), ExudynValueError);
-					for (Index i = 0; i < nAE; i++) { (*usedJac)(i, column) = (cPlus[i] - cMinus[i]) / (2. * h); }
+					for (Index i = 0; i < nAE; i++) { derivative(i, column) = (cPlus[i] - cMinus[i]) / (2. * h); }
 				}
 			}
+			JacobianFromMarkerValues(derivative, markerData, *usedJac);
 		}
 		else
 		{
@@ -252,25 +281,29 @@ void CObjectConnectorCoordinateVector::ComputeJacobianAE(ResizableMatrix& jacobi
 				markerData.GetMarkerData(0).vectorValue, markerData.GetMarkerData(1).vectorValue,
 				markerData.GetMarkerData(0).vectorValue_t, markerData.GetMarkerData(1).vectorValue_t, parameters.velocityLevel);
 
-			if (MC.UseDenseMatrix()) { usedJac->CopyFrom(MC.GetInternalDenseMatrix()); }
-			else //sparse triplets into the dense Jacobian of the connector
+			//the derivative by the values of the markers, q_m0 and q_m1 (their velocities at velocity level)
+			const Index nValues = markerData.GetMarkerData(0).jacobian.NumberOfRows() + markerData.GetMarkerData(1).jacobian.NumberOfRows();
+			ResizableMatrix derivative;
+			if (MC.UseDenseMatrix()) { derivative.CopyFrom(MC.GetInternalDenseMatrix()); }
+			else //sparse triplets into the dense matrix
 			{
-				usedJac->SetNumberOfRowsAndColumns(nAE, sizeOfCoordinates);
-				usedJac->SetAll(0.);
+				derivative.SetNumberOfRowsAndColumns(nAE, nValues);
+				derivative.SetAll(0.);
 				for (const EXUmath::Triplet& item : MC.GetInternalSparseTripletMatrix().GetTriplets())
 				{
-					CHECKandTHROW(item.row() >= 0 && item.row() < nAE && item.col() >= 0 && item.col() < sizeOfCoordinates,
+					CHECKandTHROW(item.row() >= 0 && item.row() < nAE && item.col() >= 0 && item.col() < nValues,
 						"CObjectConnectorCoordinateVector::ComputeJacobianAE: a triplet of the jacobianUserFunction is outside of its matrix", ExudynValueError);
-					(*usedJac)(item.row(), item.col()) += item.value();
+					derivative(item.row(), item.col()) += item.value();
 				}
 			}
 
-			CHECKandTHROW(usedJac->NumberOfRows() == nAE, 
-				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of rows returned=" + 
-				EXUstd::ToString(usedJac->NumberOfRows()) + " but expected nAE=" + EXUstd::ToString(nAE), ExudynValueError);
-			CHECKandTHROW(usedJac->NumberOfColumns() == sizeOfCoordinates, 
-				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of columns returned=" + 
-				EXUstd::ToString(usedJac->NumberOfColumns()) + " but expected the number of coordinates=" + EXUstd::ToString(sizeOfCoordinates), ExudynValueError);
+			CHECKandTHROW(derivative.NumberOfRows() == nAE,
+				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of rows returned=" +
+				EXUstd::ToString(derivative.NumberOfRows()) + " but expected nAE=" + EXUstd::ToString(nAE), ExudynValueError);
+			CHECKandTHROW(derivative.NumberOfColumns() == nValues,
+				"CObjectConnectorCoordinateVector::ComputeJacobianAE with jacobianUserFunction: number of columns returned=" +
+				EXUstd::ToString(derivative.NumberOfColumns()) + " but expected the number of values of both markers, len(q0)+len(q1)=" + EXUstd::ToString(nValues), ExudynValueError);
+			JacobianFromMarkerValues(derivative, markerData, *usedJac);
 		}
 
 	}

@@ -7941,11 +7941,16 @@ definitions.append(ItemDefinition(
     #### Connector forces
 
     <!-- -->
-    The unit vector in force direction reads (raises SysError if $L=0$),
+    The unit vector in force direction reads
 
     $$
                         \vv_{f} = \frac{1}{L} \Delta\! \LU{0}{\pv}
                         $$
+
+    For coincident points, $L=0$, the direction is that of the relative velocity, $\vv_{f} = \Delta\! \LU{0}{\vv} /
+    |\Delta\! \LU{0}{\vv}|$, or $\vv_{f} = \Null$ if it vanishes too: then no force acts, and the output `Force`
+    $= f_{SD}\, \vv_{f}$ is zero, while `ForceLocal` gives the scalar $f_{SD}$, also of a `springForceUserFunction`.
+    For points that may coincide, `ObjectConnectorCartesianSpringDamper` has a force in every direction.
 
     If `activeConnector = True`, the scalar spring force is computed as
 
@@ -11995,7 +12000,9 @@ def ObjectConnectorCoordinate_offsetUserFunction(mbs: MainSystem, t: Real, itemN
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
     The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    In order to be on the safe side, provide both  `offsetUserFunction` and  `offsetUserFunction_t`.
+    With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
+    accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
+    derivative by the time from `offsetUserFunction` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -12017,7 +12024,7 @@ def ObjectConnectorCoordinate_offsetUserFunction_t(mbs: MainSystem, t: Real, ite
 
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-    or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.
+    or for index2 time integration.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -12266,7 +12273,8 @@ def ObjectConnectorCoordinateVector_constraintUserFunction(mbs: MainSystem, t: R
     the velocity level (`velocityLevel=True`) constraint equations.
     Note that for Index 2 solvers, the `constraintUserFunction` may be called with `velocityLevel=True` but `jacobianUserFunction`
     is called with `velocityLevel=False`.
-    To define the number of algebraic equations, set `scalingMarker0` as a `numpy.zeros((nAE,1))` array with `nAE` being the number algebraic equations.
+    To define the number of algebraic equations `nAE`, set `scalingMarker0` as a `numpy.zeros((nAE,1))` array: with a
+    `constraintUserFunction` only the number of rows of the scaling matrices is used, not their columns.
     The returned vector of `constraintUserFunction` must have size `nAE`.
     
     Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs, which can be used to retrieve additional data from the object through
@@ -12286,10 +12294,12 @@ def ObjectConnectorCoordinateVector_constraintUserFunction(mbs: MainSystem, t: R
 def ObjectConnectorCoordinateVector_jacobianUserFunction(mbs: MainSystem, t: Real,
                                                          itemNumber: Index, q: Vector,
                                                          q_t: Vector, velocityLevel: Bool) -> MatrixContainer:
-    r"""A user function, which computes the jacobian of the algebraic equations w.r.t. the ODE2 coordiantes (ODE2\_t velocity coordinates if `velocityLevel=True`).
+    r"""A user function, which computes the jacobian of the algebraic equations by the marker coordinates `q` (by the velocities `q_t` if `velocityLevel=True`).
 
     The jacobian needs to exactly represent the derivative of the constraintUserFunction.
-    The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` columns.
+    The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` $= n_{q_{m0}}+n_{q_{m1}}$ columns; the
+    connector multiplies its parts by the Jacobians of the markers, which are the identity for `MarkerNodeCoordinates`
+    and `MarkerObjectODE2Coordinates`, and map the amplitudes of a `MarkerSuperElementInterface` to the coordinates of the body.
 
     Args:
         mbs: provides MainSystem mbs to which object belongs to
@@ -12337,7 +12347,7 @@ definitions.append(ItemDefinition(
     | marker m1 coordinate vector | $\qv_{m1} \in \Rcal^{n_{q_{m1}}}$ | coordinate vector provided by marker $m1$; depending on the marker, the coordinates may or may not include reference coordinates |
     | marker m0 velocity coordinate vector | $\dot \qv_{m0} \in \Rcal^{n_{q_{m0}}}$ | velocity coordinate vector provided by marker $m0$ |
     | marker m1 velocity coordinate vector | $\dot \qv_{m1} \in \Rcal^{n_{q_{m1}}}$ | velocity coordinate vector provided by marker $m1$ |
-    | number of algebraic equations | $n_{ae}$ | number of algebraic equations must be same as number of rows in $\Xm_{m0}$ and $\Xm_{m1}$ |
+    | number of algebraic equations | $n_{ae}$ | the largest number of rows of $\Xm_{m0}$, $\Ym_{m0}$, $\Xm_{m1}$ and $\Ym_{m1}$, see the remarks |
     | difference of coordinates | $\Delta \qv = \qv_{m1} - \qv_{m0}$ | Displacement between marker m0 to marker m1 coordinates |
     | difference of velocity coordinates | $\Delta \vv= \dot \qv_{m1} - \dot \qv_{m0}$ |  |
 
@@ -12350,7 +12360,7 @@ definitions.append(ItemDefinition(
 
     The number of columns in $\Xm_{m0}$ (or $\Ym_{m0}$) must agree with the length of the coordinate vector
     $\qv_{m0}$ and the number of columns in $\Xm_{m1}$ (or $\Ym_{m1}$) must agree with the length of the coordinate vector
-    $\qv_{m1}$, if these matrices are not empty matrices. 
+    $\qv_{m1}$, if these matrices are not empty matrices; with a `constraintUserFunction` the columns are not used.
     If one marker $k$ is a ground marker (node/object), the length of $\qv_{m,k}$ is zero and also the according matrices
     $\Xm_{m,k}$, $\Ym_{m,k}$  have zero size and will not be considered in the computation of the constraint equations.
 
@@ -12394,7 +12404,8 @@ definitions.append(ItemDefinition(
                               - \vv_\mathrm{off} = 0 ,
                         $$
 
-    and its Jacobian is the one by the velocities, $\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})$ for marker m1.
+    and its Jacobian is the one by the velocities, $\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})$ for marker m1 and
+    $-\Xm_{m0} - 2 \Ym_{m0} \mathrm{diag}(\dot \qv_{m0})$ for marker m0.
 
     Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag `parameters.velocityLevel = True` (or both).
     However, the `constraintUserFunction` has to be chosen accordingly by the user, either as position or as velocity level.
@@ -12409,7 +12420,8 @@ definitions.append(ItemDefinition(
 
     The `jacobianUserFunction` is optional: without it, the Jacobian of the `constraintUserFunction` is computed by
     central differences, by the coordinates or, with `velocityLevel = True`, by the velocities, with two calls of the
-    user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`.
+    user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`. Both are derivatives by
+    the marker coordinates $\qv_{m0}$, $\qv_{m1}$, which the connector multiplies by the Jacobians of the markers.
     <!--
     without $\Km$ and $\Dm$ (these matrices are added internally),
     \be \label{eq_ObjectGenericODE2_Jac}
@@ -19243,7 +19255,9 @@ def ObjectJointGeneric_offsetUserFunction(mbs: MainSystem, t: Real, itemNumber: 
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
     The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    In order to be on the safe side, provide both  `offsetUserFunction` and  `offsetUserFunction_t`.
+    With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
+    accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
+    derivative by the time from `offsetUserFunction` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -19266,7 +19280,7 @@ def ObjectJointGeneric_offsetUserFunction_t(mbs: MainSystem, t: Real, itemNumber
 
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-    or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.
+    or for index2 time integration.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -19586,7 +19600,7 @@ definitions.append(ItemDefinition(
     addProtectedC=r"""    static constexpr Index nConstraints = 5;
 """,
     cParentClass=ParentClassCObjectConstraint,
-    overallDescription=r"""A revolute joint in 3D; constrains the position of two rigid body markers and the rotation about two axes, while the joint $z$-rotation axis (defined in local coordinates of marker 0 / joint J0 coordinates) can freely rotate. The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use `mbs.CreateRevoluteJoint(...)` for two rigid bodies (or ground).""",
+    overallDescription=r"""A revolute joint in 3D; constrains the position of two rigid body markers and the rotation about two axes, while the joint $z$-rotation axis (defined in local coordinates of marker 0 / joint J0 coordinates) can freely rotate. The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use `mbs.CreateRevoluteJoint(...)` for two rigid bodies (or ground). The joint is designed for 3D bodies; between planar bodies its out-of-plane constraints are redundant - use ObjectJointRevolute2D or ObjectJointGeneric with constrainedAxes.""",
     classType=ClassTypeObject,
     createFunctions=['CreateRevoluteJoint'],
     examples=['Examples/notebooks/tutorialRigidBodyCreate.py', 'Examples/notebooks/tutorialRigidBody.py'],
@@ -19798,7 +19812,7 @@ definitions.append(ItemDefinition(
     addProtectedC=r"""    static constexpr Index nConstraints = 5;
 """,
     cParentClass=ParentClassCObjectConstraint,
-    overallDescription=r"""A prismatic joint in 3D; constrains the relative rotation of two rigid body markers and relative motion w.r.t. the joint $y$ and $z$ axes, allowing a relative motion along the joint $x$ axis (defined in local coordinates of marker 0 / joint J0 coordinates). The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use `mbs.CreatePrismaticJoint(...)` for two rigid bodies (or ground).""",
+    overallDescription=r"""A prismatic joint in 3D; constrains the relative rotation of two rigid body markers and relative motion w.r.t. the joint $y$ and $z$ axes, allowing a relative motion along the joint $x$ axis (defined in local coordinates of marker 0 / joint J0 coordinates). The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use `mbs.CreatePrismaticJoint(...)` for two rigid bodies (or ground). The joint is designed for 3D bodies; between planar bodies its out-of-plane constraints are redundant - use ObjectJointPrismatic2D or ObjectJointGeneric with constrainedAxes.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a body that may only slide along the x-axis of the joint frame, here turned to the global y-axis
     inertia = InertiaCuboid(density=1000, sideLengths=[0.1,0.1,0.1])

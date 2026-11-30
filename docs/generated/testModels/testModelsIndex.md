@@ -103,6 +103,7 @@ coordinateSpringDamperExtVelocityOffsetTest
 CoordinateSpringDamperTest
 coordinateVectorConstraint
 coordinateVectorConstraintGenericODE2
+coordinateVectorInterfaceMarkerTest
 coordinateVectorNumericalJacobianTest
 coSimulationTest
 createFFRFReducedOrderObjectTest
@@ -244,6 +245,7 @@ markerSuperElementCoordinatesTest
 markerSuperElementCurveTest
 markerSuperElementRigidBeamTest
 markerSuperElementRigidSolidTest
+masslessBodiesTest
 massPointNodesTest
 materialItemsTest
 materialSolidUserHistoryTest
@@ -300,6 +302,7 @@ restartFileTest
 resultsMonitorTest
 revoluteJointPrismaticJointTest
 rightAngleFrame
+rigidBody2DcenterOfMassTest
 rigidBody2Dtest
 rigidBodyAsUserFunctionTest
 rigidBodyCOMtest
@@ -374,6 +377,7 @@ sphereTrianglePlaneTest
 sphereTriangleTest2
 sphericalJointTest
 SpringDamperMesh
+springDamperUserForceOutputTest
 springDamperUserFunctionTest
 springDamperVelocityOffsetTest
 standardMaterialsTest

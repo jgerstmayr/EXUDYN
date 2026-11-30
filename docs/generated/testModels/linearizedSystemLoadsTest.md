@@ -18,10 +18,12 @@ You can view and download this file on Github: [linearizedSystemLoadsTest.py](ht
 #               ComputeODE2Eigenvalues gives the eigenvalues of scipy.linalg.eig with a warning, dense and sparse
 #               (#3788);
 #           (c) ObjectBeamGeometricallyExact2D with crossSectionInertia=0 has no mass on its rotations:
-#               ComputeODE2Eigenvalues and the explicit solver raise errors that name the node (#3790);
+#               ComputeODE2Eigenvalues and the explicit solver raise errors that name the node (#3790), also with the
+#               constraints projected into their nullspace (#3820);
 #           (d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring: at the
 #               initial state the gravity gives no stiffness, at the static equilibrium (computeAtStaticEquilibrium)
-#               the reaction force adds omega^2 = g/L (#3800).
+#               the reaction force adds omega^2 = g/L (#3800); ComputeLinearizedSystem warns that M, K, D leave out
+#               the constraint, and returns its Jacobian C_q^T and the null space N on request (#3821).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-28
@@ -87,7 +89,7 @@ exu.Print('(b) the eigenvalues with the coupling:', eigenvaluesDense, eigenvalue
 
 #(c) crossSectionInertia = 0: the errors name the node
 messages = []
-for case in ['eigenvalues', 'explicit', 'sparse']:
+for case in ['eigenvalues', 'explicit', 'sparse', 'projected']:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nodes = [mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.5*i, 0, 0])) for i in range(3)]
@@ -102,6 +104,8 @@ for case in ['eigenvalues', 'explicit', 'sparse']:
     try:
         if case == 'eigenvalues':
             mbs.ComputeODE2Eigenvalues(constrainedCoordinates=[0, 1, 2], ignoreAlgebraicEquations=True)
+        elif case == 'projected': #the constraints of node 0 in the nullspace projection
+            mbs.ComputeODE2Eigenvalues()
         elif case == 'sparse':
             mbs.ComputeODE2Eigenvalues(constrainedCoordinates=[0, 1, 2], ignoreAlgebraicEquations=True, useSparseSolver=True,
                                        numberOfEigenvalues=2)
@@ -118,6 +122,7 @@ for case in ['eigenvalues', 'explicit', 'sparse']:
 errors += not ('no mass' in messages[0] and 'node 1' in messages[0])
 errors += not ('has no mass' in messages[1] and 'of node' in messages[1])
 errors += not ('no mass' in messages[2] and 'node 1' in messages[2])
+errors += not ('no mass' in messages[3] and 'node 1' in messages[3] and 'constraints leave free' in messages[3])
 exu.Print('(c) crossSectionInertia = 0:', messages)
 
 #(d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring k_s: at the initial
@@ -136,7 +141,12 @@ settings = exu.SimulationSettings()
 settings.staticSolver.verboseMode = 0
 eigenvaluesInitial = mbs.ComputeODE2Eigenvalues(settings)[0]
 eigenvaluesEquilibrium = mbs.ComputeODE2Eigenvalues(settings, computeAtStaticEquilibrium=True)[0]
+warnedConstraints = exu.diagnostics.warnings.counts.get('solver.constraintsIgnored', 0)
 [Mequilibrium, Kequilibrium, Dequilibrium] = mbs.ComputeLinearizedSystem(settings, computeAtStaticEquilibrium=True)
+errors += exu.diagnostics.warnings.counts.get('solver.constraintsIgnored', 0) != warnedConstraints + 1
+[_, _, _, CT, N] = mbs.ComputeLinearizedSystem(settings, returnConstraintJacobian=True, returnConstraintNullspace=True)
+errors += exu.diagnostics.warnings.counts.get('solver.constraintsIgnored', 0) != warnedConstraints + 1 #no warning with the flags
+errors += CT.shape != (3, 1) or N.shape != (2, 3) or np.abs(N @ CT).max() > 1e-14
 errors += np.abs(eigenvaluesInitial - springLateral/massPendulum).max() > 1e-8
 errors += np.abs(eigenvaluesEquilibrium - (springLateral/massPendulum + g/lengthPendulum)).max() > 1e-6*g/lengthPendulum
 errors += abs(Kequilibrium[0, 0] - (springLateral + massPendulum*g/lengthPendulum)) > 1e-6*massPendulum*g/lengthPendulum

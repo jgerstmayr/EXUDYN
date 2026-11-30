@@ -1,0 +1,11 @@
+{
+  "number": 3822,
+  "title": "The static equilibrium of a hanging pendulum without lateral stiffness fails, so computeAtStaticEquilibrium fails for it",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "A mass point hanging on a distance constraint under gravity, at its equilibrium, cannot be solved by SolveStatic: the first Jacobian has no stiffness across the pendulum (singular), also with stabilizerODE2term, load steps, constraintReactionDerivative and the least-squares multipliers as start values. ComputeLinearizedSystem and ComputeODE2Eigenvalues with computeAtStaticEquilibrium=True therefore fail for such a mechanism; with a weak lateral spring they work (linearizedSystemLoadsTest). To find: why the derivative of the reaction forces does not enter the first Jacobian, or a static solve that starts with the multipliers of the initial state.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30"
+}

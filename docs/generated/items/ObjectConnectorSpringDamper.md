@@ -90,11 +90,16 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 ### Connector forces
 
-The unit vector in force direction reads (raises SysError if $L=0$),
+The unit vector in force direction reads
 
 $$
 \vv_{f} = \frac{1}{L} \Delta\! \LU{0}{\pv}
 $$
+
+For coincident points, $L=0$, the direction is that of the relative velocity, $\vv_{f} = \Delta\! \LU{0}{\vv} /
+|\Delta\! \LU{0}{\vv}|$, or $\vv_{f} = \Null$ if it vanishes too: then no force acts, and the output `Force`
+$= f_{SD}\, \vv_{f}$ is zero, while `ForceLocal` gives the scalar $f_{SD}$, also of a `springForceUserFunction`.
+For points that may coincide, `ObjectConnectorCartesianSpringDamper` has a force in every direction.
 
 If `activeConnector = True`, the scalar spring force is computed as
 

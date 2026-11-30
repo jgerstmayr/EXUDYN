@@ -111,6 +111,16 @@ public:
 	//! velocity equations at both levels (#2234, #565)
 	Real ConstraintResidual(CSystem& computationalSystem, bool velocityLevel, Vector& residual, Index& index);
 
+	//! the residual of the constraints at velocity level for the check of the initial velocities, and its largest absolute
+	//! value with the equation in index: for a position-level constraint dg/dt = C_q v + g_t, with C_q v from its velocity
+	//! level and g_t by differences in time of its residual, so that a time-dependent offset needs no derivative such as
+	//! offsetUserFunction_t; the velocity-level constraints and the equations that are no constraints by their velocity
+	//! level (#3814)
+	Real ConstraintVelocityResidual(CSystem& computationalSystem, Real timeStep, Vector& residual, Index& index);
+
+	//! the step in time of the differences of the initial accelerations and velocities: 1e-3 of the simulated time, at most 1e-3
+	Real InitialDifferenceTimeStep(const SimulationSettings& simulationSettings) const;
+
 	//! the drift of the position-level constraints, every constraintDriftCheckPeriod steps: the largest value in the output,
 	//! a warning once above 0.001 constraintDriftTolerance, an exception above constraintDriftTolerance (#565)
 	void CheckConstraintDrift(CSystem& computationalSystem, const SimulationSettings& simulationSettings);

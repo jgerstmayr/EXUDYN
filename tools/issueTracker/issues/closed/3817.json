@@ -1,0 +1,15 @@
+{
+  "number": 3817,
+  "title": "CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint refuse two planar items and name the planar alternatives",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "The joints of 3D bodies created between planar bodies (ObjectRigidBody2D, MassPoint2D, the 2D nodes) or a planar body and the ground have redundant out-of-plane constraints, and the Jacobian became singular with a solver error. The Create functions now raise a ValueError that names ObjectJointRevolute2D, ObjectJointPrismatic2D and CreateGenericJoint with constrainedAxes; CreateSphericalJoint only with a constrained z-axis. The item descriptions of ObjectJointRevoluteZ and ObjectJointPrismaticX say that they are for 3D bodies.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CreateRevoluteJoint, CreatePrismaticJoint and CreateSphericalJoint (with a constrained z-axis) between planar bodies raise a ValueError that names ObjectJointRevolute2D, ObjectJointPrismatic2D and CreateGenericJoint.",
+  "resolvedInVersion": "1.14.46"
+}

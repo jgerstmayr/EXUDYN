@@ -8,7 +8,10 @@
 #           (1) a tangential initial velocity fulfills the constraint; (2) a radial component violates it, and the
 #           constraint force of the first step jumps; (3) with projectInitialVelocities the radial component is
 #           removed and the solution is that of (1); (4) a wrong initial distance violates the position level, which
-#           the solver does not correct; (5) checkInitialConstraints = False: no check, no warning, no count.
+#           the solver does not correct; (5) checkInitialConstraints = False: no check, no warning, no count;
+#           (6) a coordinate constraint with a time-dependent offsetUserFunction and no offsetUserFunction_t: the time
+#           derivative of the offset is part of the velocity check (#3814) - a consistent initial velocity gives
+#           no warning, an inconsistent one the residual of the offset velocity, and projectInitialVelocities sets it.
 #           Run directly, the SolutionViewer shows the pendulum (2) with the radial initial velocity.
 #
 # Author:   Johannes Gerstmayr
@@ -100,6 +103,41 @@ exu.Print('(4) wrong distance: residual', position['residualPosition'])
 unchecked = Pendulum([0.5, vTangential, 0], check=False)
 checks += [unchecked['residualPosition'] == -1, unchecked['residualVelocity'] == -1,
            exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter0 + 3]
+
+#(6) a mass on a coordinate constraint moved by the offset v t, without offsetUserFunction_t
+vOffset = 2.
+def OffsetDriven(initialVelocity, project=False, withDerivative=False):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    nMass = mbs.AddNode(Node1D(referenceCoordinates=[0], initialCoordinates=[0], initialVelocities=[initialVelocity]))
+    mbs.AddObject(Mass1D(nodeNumber=nMass, mass=mass))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    derivative = {'offsetUserFunction_t': lambda mbs, t, itemNumber, lOffset: vOffset} if withDerivative else {}
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=0))],
+                                       offsetUserFunction=lambda mbs, t, itemNumber, lOffset: vOffset*t, **derivative))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 100
+    simulationSettings.timeIntegration.endTime = 0.1
+    simulationSettings.timeIntegration.verboseMode = 0
+    simulationSettings.solution.file.write = False
+    simulationSettings.timeIntegration.generalizedAlpha.projectInitialVelocities = project
+    mbs.SolveDynamic(simulationSettings, storeSolver=True)
+    output = mbs.sys['dynamicSolver'].output
+    return (output.initialConstraintsResidualVelocity, output.initialVelocitiesProjected,
+            mbs.GetNodeOutput(nMass, OVT.Coordinates_t))
+
+counter6 = exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)
+(residualConsistent, _, velocityConsistent) = OffsetDriven(vOffset)
+(residualDerivative, _, _) = OffsetDriven(vOffset, withDerivative=True)
+(residualAtRest, _, _) = OffsetDriven(0.)
+(residualProjected, projectedOffset, velocityProjected) = OffsetDriven(0., project=True)
+checks += [residualConsistent < 1e-10, residualDerivative < 1e-10, abs(residualAtRest - vOffset) < 1e-10,
+           projectedOffset, residualProjected < 1e-10, abs(velocityConsistent - vOffset) < 1e-10,
+           abs(velocityProjected - vOffset) < 1e-10,
+           exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0) == counter6 + 2] #at rest and projected, as in (2), (3)
+exu.Print('(6) offset v t without its derivative: residuals', residualConsistent, residualDerivative, residualAtRest,
+          ', projected', projectedOffset, residualProjected, ', final velocities', velocityConsistent, velocityProjected)
 
 exu.Print('checks:', checks)
 u = sum(checks) - len(checks) + consistent['position'][0] + projected['position'][0] + radial['position'][0]

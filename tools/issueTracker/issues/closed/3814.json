@@ -1,0 +1,16 @@
+{
+  "number": 3814,
+  "title": "The check of the initial velocities and projectInitialVelocities left out the time derivative of an offsetUserFunction without offsetUserFunction_t",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "A position-level constraint whose offset depends on the time (offsetUserFunction of ObjectConnectorCoordinate or ObjectJointGeneric) had no time term at velocity level without offsetUserFunction_t. The check of the initial conditions of the implicit solvers evaluated that velocity level: it warned for consistent initial velocities, missed inconsistent ones, and projectInitialVelocities set a consistent velocity to zero. Fixed: for a position-level constraint the velocity residual is C_q v from its velocity level plus g_t by central differences in time of its residual, as for the initial accelerations; the descriptions of the offset user functions and the solver page say when offsetUserFunction_t is needed (velocityLevel=True, index 2 solvers).",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The check of the initial velocities of the implicit solvers takes the time derivative of a position-level constraint from its residual: a time-dependent offsetUserFunction without offsetUserFunction_t no longer gives a false warning, an inconsistent velocity is reported, and projectInitialVelocities moves the velocity to the offset velocity.",
+  "resolvedInVersion": "1.14.43"
+}

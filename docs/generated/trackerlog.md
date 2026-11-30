@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.42.dev1
-- last change = 2026-11-30
-- Number of issues = 3813
-- Number of resolved issues = 3795 (42 in current version)
+- Exudyn version = 1.14.51.dev1
+- last change = 2026-12-01
+- Number of issues = 3824
+- Number of resolved issues = 3804 (51 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: SW` MacOS fast module (#3813)
+  - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
+  - date raised: 2026-12-01
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run (#3808)
   - description: In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.
   - **remarks:** 2026-11-29: 20 runs alone under the fast module: 18 different values within 0.005355233268058994 to ...059224 (2.3e-16), all passing; the sparse eigensolver (useSparseSolver=True) starts from a random vector. The failure was not reproduced.
@@ -12677,3 +12680,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The static equilibrium of a hanging pendulum without lateral stiffness fails, so computeAtStaticEquilibrium fails for it (#3822)
+  - description: A mass point hanging on a distance constraint under gravity, at its equilibrium, cannot be solved by SolveStatic: the first Jacobian has no stiffness across the pendulum (singular), also with stabilizerODE2term, load steps, constraintReactionDerivative and the least-squares multipliers as start values. ComputeLinearizedSystem and ComputeODE2Eigenvalues with computeAtStaticEquilibrium=True therefore fail for such a mechanism; with a weak lateral spring they work (linearizedSystemLoadsTest). To find: why the derivative of the reaction forces does not enter the first Jacobian, or a static solve that starts with the multipliers of the initial state.
+  - date raised: 2026-12-01

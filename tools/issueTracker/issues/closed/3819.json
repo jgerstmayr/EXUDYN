@@ -1,0 +1,15 @@
+{
+  "number": 3819,
+  "title": "The message of SensorSuperElement swapped the mesh node and the object; SensorObject on a superelement body names SensorBody and SensorSuperElement",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "SensorSuperElement with an output variable its mesh node does not have named the object number as the mesh node and the other way round. SensorObject on a body that is a superelement, such as ObjectGenericODE2, said only to use SensorBody; it now names the object and its type, SensorBody for the quantities of the object and SensorSuperElement with meshNodeNumber for those of its mesh nodes.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SensorSuperElement names the mesh node and the object of an unavailable output variable correctly; SensorObject on a superelement names SensorBody and SensorSuperElement.",
+  "resolvedInVersion": "1.14.48"
+}

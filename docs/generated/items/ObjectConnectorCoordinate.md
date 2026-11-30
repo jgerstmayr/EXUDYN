@@ -119,7 +119,9 @@ A user function, which computes scalar offset for the coordinate constraint, e.g
 It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
 either zero or compatible initial offset-velocity.
 The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-In order to be on the safe side, provide both  `offsetUserFunction` and  `offsetUserFunction_t`.
+With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
+accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
+derivative by the time from `offsetUserFunction` itself, by differences.
 
 Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -138,7 +140,7 @@ The user function gets time and the offset parameter as an input and returns the
 A user function, which computes scalar offset **velocity** for the coordinate constraint.
 It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
 The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.
+or for index2 time integration.
 
 Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.

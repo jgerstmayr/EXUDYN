@@ -84,6 +84,24 @@ const STDstring CSolverBase::GetErrorString() const
 }
 
 
+STDstring ODE2CoordinateOfNode(const CSystemData& systemData, Index coordinate)
+{
+	const ResizableArray<CNode*>& nodes = systemData.GetCNodes();
+	for (Index i = 0; i < nodes.NumberOfItems(); i++)
+	{
+		Index n = nodes[i]->GetNumberOfODE2Coordinates();
+		if (n == 0) { continue; }
+		Index start = nodes[i]->GetGlobalODE2CoordinateIndex();
+		if (coordinate >= start && coordinate < start + n)
+		{
+			return "the ODE2 coordinate " + EXUstd::ToString(coordinate) + " (coordinate " + EXUstd::ToString(coordinate - start)
+				+ " of node " + EXUstd::ToString(i) + ")";
+		}
+	}
+	return "";
+}
+
+
 //! initialize all data,it,conv; set/compute initial conditions (solver-specific!); initialize output files
 bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {

@@ -35,6 +35,11 @@
 #include "Utilities/Parallel.h" //ExuThreading::WorkersAcquired (#3437)
 
 class CSystem;
+class CSystemData;
+
+//! "the ODE2 coordinate 5 (coordinate 2 of node 1)" for a singular row of a mass matrix or a system Jacobian
+//! (#3790, #3820); an empty string if no node has the coordinate
+STDstring ODE2CoordinateOfNode(const CSystemData& systemData, Index coordinate);
 
 //! general solver for different computation tasks: static, dynamic/explicit, dynamic/implicit
 class CSolverBase

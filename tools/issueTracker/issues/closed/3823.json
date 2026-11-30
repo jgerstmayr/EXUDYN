@@ -1,0 +1,15 @@
+{
+  "number": 3823,
+  "title": "The error of a load that jumps, and the state that PreStepUserFunction sees, documented",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "A load that jumps (a piecewise constant control) gives an error of order h with every integrator, also on a step time: generalized-alpha and the trapezoidal rule carry the acceleration of the previous step, which holds the load before the jump, so the velocity is off by h/2 times the jump over the mass (RK44 h/6). PreStepUserFunction gets the time of the end of the step but sees the state of its start, for every solver. The solver page and the description of SetPreStepUserFunction say so, with the remedies.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The solver page documents the error of a load that jumps and that PreStepUserFunction sees the state of the start of the step.",
+  "resolvedInVersion": "1.14.51"
+}

@@ -1,0 +1,15 @@
+{
+  "number": 3818,
+  "title": "The force of ObjectConnectorSpringDamper at coincident points documented, the outputs of the spring-dampers with a user function tested, and the available output variables in the sensor messages",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "A report said that SensorObject with Force of a spring-damper with springForceUserFunction returned 0. The outputs use the same function as the force law, the user function included, in all spring-dampers - tested against the user function of the state and against mass times acceleration. Force of ObjectConnectorSpringDamper is the scalar force times the direction; at coincident points at rest there is no direction, Force is zero and no force acts, while ForceLocal gives the scalar; the page wrongly said that L=0 raises an error. The messages of a sensor with an output variable its item does not have now list the available ones.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The outputs of the spring-dampers with a user function are tested; Force of ObjectConnectorSpringDamper at coincident points at rest is zero, as documented now; the messages of sensors with an unavailable output variable list the available ones.",
+  "resolvedInVersion": "1.14.47"
+}

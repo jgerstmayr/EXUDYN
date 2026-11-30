@@ -480,7 +480,7 @@ def ComputeLinearizedSystem(mbs,
                             useSparseMatrices = False,
                             computeAtStaticEquilibrium = False,
                             ) -> list:
-    r"""compute linearized system of equations for ODE2 part of mbs, not considering the effects of algebraic constraints; for computation of eigenvalues and advanced computation with constrained systems, see ComputeODE2Eigenvalues; the current implementation is also able to project into the constrained space, however, this currently does not generally work with non-holonomic systems; the linearization is done at the initial state of the mbs, where the loads are not applied: with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads with a user function, the couplings they add - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. a controller -, while constant loads such as gravity give no stiffness; with computeAtStaticEquilibrium=True, the static equilibrium of the loads is computed first (SolveStatic) and the linearization is done there, with the Jacobian of all loads and the derivative of the reaction forces of the constraints; the initial state of mbs is not changed
+    r"""compute the linearized equations M ddq + D dq_t + K dq = 0 of the ODE2 part of mbs; the constraints are included on request: returnConstraintJacobian gives C = C_q^T (nODE2 x nAE), returnConstraintNullspace the basis N (nDOF x nODE2) of the motions the constraints allow, q = N^T z, and projectIntoConstraintNullspace the reduced matrices N M N^T, N K N^T, N D N^T - the reduced coordinates z are not unique (any orthonormal basis of the null space), so they are meaningful only together with N; without these flags a system with constraints gives a warning; position-level constraints only, for velocity-level (nonholonomic) constraints see ComputeLinearizedMotion; for the eigenvalues see ComputeODE2Eigenvalues; the linearization is done at the initial state of the mbs, where the loads are not applied: with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads with a user function, the couplings they add - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. a controller -, while constant loads such as gravity give no stiffness; with computeAtStaticEquilibrium=True, the static equilibrium of the loads is computed first (SolveStatic) and the linearization is done there, with the Jacobian of all loads and the derivative of the reaction forces of the constraints - at the initial state the reaction forces are those of the initial state, usually 0, so K lacks the stiffness of the reaction forces (e.g. of a pendulum); the initial state of mbs is not changed
 
     Args:
         mbs: the MainSystem containing the assembled system
@@ -552,6 +552,10 @@ def ComputeLinearizedSystem(mbs,
     nAE = staticSolver.GetAEsize()
     if nODE1 != 0:
         exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeLinearizedSystem: not implemented for ODE1 coordinates; results may be wrong')
+    if nAE != 0 and not (projectIntoConstraintNullspace or returnConstraintJacobian or returnConstraintNullspace): #(#3821)
+        exudyn.diagnostics.Warn('solver.constraintsIgnored', 'ComputeLinearizedSystem: the system has ' + str(nAE) + ' algebraic equations, '
+                                'which M, K, D do not contain; returnConstraintJacobian, returnConstraintNullspace or '
+                                'projectIntoConstraintNullspace include them')
 
     staticSolver.ComputeMassMatrix(mbs)
     Mode2 = staticSolver.GetSystemMassMatrix(sparse=useSparseMatrices)[0:nODE2,0:nODE2]
@@ -650,12 +654,23 @@ def _RealIfReal(values, vectors):
     return values, vectors
 
 
-def _MassMatrixError(mbs, M, indices, functionName, error):
+def _MassMatrixError(mbs, M, indices, functionName, error, projection=None):
     """the error of a mass matrix that is not positive definite, with the coordinates without mass; indices maps the rows
-    of M to the ODE2 coordinates, None for a mass matrix projected into the nullspace of the constraints"""
+    of M to the ODE2 coordinates, None for a mass matrix projected into the nullspace of the constraints, for which
+    projection = (the ODE2 mass matrix, the nullspace) gives the coordinates without mass that the nullspace moves"""
     if indices is None:
-        return exudyn.ModelError(functionName + ': the mass matrix projected into the nullspace of the constraints is not '
-                                 'positive definite (' + str(error) + ')')
+        text = functionName + ': the mass matrix projected into the nullspace of the constraints is not positive definite (' + str(error) + ')'
+        if projection is not None: #(#3820)
+            (Mfull, nullspace) = projection
+            moved = np.abs(nullspace).max(axis=0) > 1e-12 if nullspace.shape[0] else np.zeros(Mfull.shape[0], dtype=bool)
+            diagonal = np.asarray(Mfull.diagonal()).ravel()
+            zero = [c for c in range(len(diagonal)) if not diagonal[c] > 0. and moved[c]]
+            if zero:
+                (zero, nodes) = _CoordinatesWithoutMass(mbs, Mfull[np.ix_(zero, zero)], zero)
+                text += ('; no mass on the ODE2 coordinates ' + str(zero[:20]) + (' ...' if len(zero) > 20 else '')
+                         + ', of ' + ', '.join(nodes[:10]) + ', which the constraints leave free - e.g. a body with mass 0 '
+                         'or a beam with crossSectionInertia=0; constrain them or give them mass')
+        return exudyn.ModelError(text)
     (zero, nodes) = _CoordinatesWithoutMass(mbs, M, indices)
     text = functionName + ': the mass matrix is not positive definite (' + str(error) + ')'
     if zero:
@@ -666,10 +681,11 @@ def _MassMatrixError(mbs, M, indices, functionName, error):
 
 
 #the eigenvalues of a non-symmetric stiffness (#3788); a mass matrix without mass on some coordinates (#3790)
-def _GeneralizedEigenvalues(mbs, K, M, functionName, indices):
+def _GeneralizedEigenvalues(mbs, K, M, functionName, indices, projection=None):
     """[eigenvalues, eigenvectors] of K v = lambda M v, dense: eigh for a symmetric K, eig with a warning otherwise; a mass
     matrix that is not positive definite raises an error that names the coordinates without mass; indices maps the
-    rows of M to the ODE2 coordinates, None for matrices projected into the nullspace of the constraints"""
+    rows of M to the ODE2 coordinates, None for matrices projected into the nullspace of the constraints, then with
+    projection as in _MassMatrixError"""
     from scipy.linalg import eigh, eig, LinAlgError                         # noqa: PLC0415
     try:
         if _IsSymmetric(K):
@@ -677,9 +693,9 @@ def _GeneralizedEigenvalues(mbs, K, M, functionName, indices):
         _WarnNonsymmetricStiffness(functionName, 'scipy.linalg.eig')
         [values, vectors] = eig(K, M)
     except LinAlgError as error:
-        raise _MassMatrixError(mbs, M, indices, functionName, error) from None
+        raise _MassMatrixError(mbs, M, indices, functionName, error, projection) from None
     if not np.isfinite(values).all():
-        raise _MassMatrixError(mbs, M, indices, functionName, 'singular')
+        raise _MassMatrixError(mbs, M, indices, functionName, 'singular', projection)
     return list(_RealIfReal(values, vectors))
 
 
@@ -933,7 +949,8 @@ def ComputeODE2Eigenvalues(mbs,
             Amod = -np.dot(np.linalg.inv(A),B)
             [eigenValuesUnsorted, eigenVectorsReduced] = eig(Amod)
         else:
-            [eigenValuesUnsorted, eigenVectorsReduced] = _GeneralizedEigenvalues(mbs, Knullspace, Mnullspace, 'ComputeODE2Eigenvalues', None)
+            [eigenValuesUnsorted, eigenVectorsReduced] = _GeneralizedEigenvalues(mbs, Knullspace, Mnullspace, 'ComputeODE2Eigenvalues', None,
+                                                                                 projection=(Mode2, nullspace))
             
         if useAbsoluteValues:
             sortIndices = np.argsort(abs(eigenValuesUnsorted)) #get resorting index

@@ -1,0 +1,15 @@
+{
+  "number": 3816,
+  "title": "mbs.CreateRigidBody(create2D=True) accepts a center of mass in the plane of motion",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "CreateRigidBody with create2D=True raised a ValueError for any center of mass of the inertia away from the reference point, although ObjectRigidBody2D has centerOfMass. The center of mass is now passed with the inertia about the reference point; only a z-component is refused. Checked against the 3D body with a generic joint.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "mbs.CreateRigidBody(create2D=True) accepts a center of mass in the plane of motion.",
+  "resolvedInVersion": "1.14.45"
+}

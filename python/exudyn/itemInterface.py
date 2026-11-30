@@ -1667,7 +1667,9 @@ class ObjectConnectorCoordinateOffsetUserFunction(Protocol):
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
     The ``offsetUserFunction`` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    In order to be on the safe side, provide both  ``offsetUserFunction`` and  ``offsetUserFunction_t``.
+    With ``velocityLevel = True`` and for the index 2 solvers ``offsetUserFunction_t`` is needed in addition; the initial
+    accelerations, the check of the initial velocities and ``projectInitialVelocities`` of the implicit solvers take the
+    derivative by the time from ``offsetUserFunction`` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -1693,7 +1695,7 @@ class ObjectConnectorCoordinateOffsetUserFunction_t(Protocol):
     
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The ``offsetUserFunction_t`` is used instead of ``offsetUserFunction`` in case of ``velocityLevel = True``,
-    or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.
+    or for index2 time integration.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -1721,7 +1723,8 @@ class ObjectConnectorCoordinateVectorConstraintUserFunction(Protocol):
     the velocity level (``velocityLevel=True``) constraint equations.
     Note that for Index 2 solvers, the ``constraintUserFunction`` may be called with ``velocityLevel=True`` but ``jacobianUserFunction``
     is called with ``velocityLevel=False``.
-    To define the number of algebraic equations, set ``scalingMarker0`` as a ``numpy.zeros((nAE,1))`` array with ``nAE`` being the number algebraic equations.
+    To define the number of algebraic equations ``nAE``, set ``scalingMarker0`` as a ``numpy.zeros((nAE,1))`` array: with a
+    ``constraintUserFunction`` only the number of rows of the scaling matrices is used, not their columns.
     The returned vector of ``constraintUserFunction`` must have size ``nAE``.
     
     Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs, which can be used to retrieve additional data from the object through
@@ -1746,10 +1749,12 @@ class ObjectConnectorCoordinateVectorConstraintUserFunction(Protocol):
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, q: np.ndarray, q_t: np.ndarray, velocityLevel: bool) -> np.ndarray: ...
 
 class ObjectConnectorCoordinateVectorJacobianUserFunction(Protocol):
-    """A user function, which computes the jacobian of the algebraic equations w.r.t. the ODE2 coordiantes (ODE2_t velocity coordinates if ``velocityLevel=True``).
+    """A user function, which computes the jacobian of the algebraic equations by the marker coordinates ``q`` (by the velocities ``q_t`` if ``velocityLevel=True``).
     
     The jacobian needs to exactly represent the derivative of the constraintUserFunction.
-    The returned matrix of ``jacobianUserFunction`` must have ``nAE`` rows and ``len(q)`` columns.
+    The returned matrix of ``jacobianUserFunction`` must have ``nAE`` rows and ``len(q)`` :math:`= n_{q_{m0}}+n_{q_{m1}}` columns; the
+    connector multiplies its parts by the Jacobians of the markers, which are the identity for ``MarkerNodeCoordinates``
+    and ``MarkerObjectODE2Coordinates``, and map the amplitudes of a ``MarkerSuperElementInterface`` to the coordinates of the body.
     
     Args:
         mbs (exudyn.MainSystem): provides MainSystem mbs to which object belongs to
@@ -2192,7 +2197,9 @@ class ObjectJointGenericOffsetUserFunction(Protocol):
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
     The ``offsetUserFunction`` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    In order to be on the safe side, provide both  ``offsetUserFunction`` and  ``offsetUserFunction_t``.
+    With ``velocityLevel = True`` and for the index 2 solvers ``offsetUserFunction_t`` is needed in addition; the initial
+    accelerations, the check of the initial velocities and ``projectInitialVelocities`` of the implicit solvers take the
+    derivative by the time from ``offsetUserFunction`` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -2219,7 +2226,7 @@ class ObjectJointGenericOffsetUserFunction_t(Protocol):
     
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The ``offsetUserFunction_t`` is used instead of ``offsetUserFunction`` in case of ``velocityLevel = True``,
-    or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.
+    or for index2 time integration.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -10528,7 +10535,7 @@ class VObjectJointRevoluteZ:
 class ObjectJointRevoluteZ:
     """A revolute joint in 3D; constrains the position of two rigid body markers and the rotation about two axes, while the joint :math:`z`-rotation axis (defined in local coordinates of marker 0 / joint J0 coordinates) can freely rotate.
     
-    The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use ``mbs.CreateRevoluteJoint(...)`` for two rigid bodies (or ground).
+    The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use ``mbs.CreateRevoluteJoint(...)`` for two rigid bodies (or ground). The joint is designed for 3D bodies; between planar bodies its out-of-plane constraints are redundant - use ObjectJointRevolute2D or ObjectJointGeneric with constrainedAxes.
     
     Args:
         name: constraints's unique name
@@ -10607,7 +10614,7 @@ class VObjectJointPrismaticX:
 class ObjectJointPrismaticX:
     """A prismatic joint in 3D; constrains the relative rotation of two rigid body markers and relative motion w.r.t.
     
-    the joint :math:`y` and :math:`z` axes, allowing a relative motion along the joint :math:`x` axis (defined in local coordinates of marker 0 / joint J0 coordinates). The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use ``mbs.CreatePrismaticJoint(...)`` for two rigid bodies (or ground).
+    the joint :math:`y` and :math:`z` axes, allowing a relative motion along the joint :math:`x` axis (defined in local coordinates of marker 0 / joint J0 coordinates). The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. For easier definition of the joint, use ``mbs.CreatePrismaticJoint(...)`` for two rigid bodies (or ground). The joint is designed for 3D bodies; between planar bodies its out-of-plane constraints are redundant - use ObjectJointPrismatic2D or ObjectJointGeneric with constrainedAxes.
     
     Args:
         name: constraints's unique name

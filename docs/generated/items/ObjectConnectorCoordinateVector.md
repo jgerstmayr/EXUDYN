@@ -65,7 +65,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | marker m1 coordinate vector | $\qv_{m1} \in \Rcal^{n_{q_{m1}}}$ | coordinate vector provided by marker $m1$; depending on the marker, the coordinates may or may not include reference coordinates |
 | marker m0 velocity coordinate vector | $\dot \qv_{m0} \in \Rcal^{n_{q_{m0}}}$ | velocity coordinate vector provided by marker $m0$ |
 | marker m1 velocity coordinate vector | $\dot \qv_{m1} \in \Rcal^{n_{q_{m1}}}$ | velocity coordinate vector provided by marker $m1$ |
-| number of algebraic equations | $n_{ae}$ | number of algebraic equations must be same as number of rows in $\Xm_{m0}$ and $\Xm_{m1}$ |
+| number of algebraic equations | $n_{ae}$ | the largest number of rows of $\Xm_{m0}$, $\Ym_{m0}$, $\Xm_{m1}$ and $\Ym_{m1}$, see the remarks |
 | difference of coordinates | $\Delta \qv = \qv_{m1} - \qv_{m0}$ | Displacement between marker m0 to marker m1 coordinates |
 | difference of velocity coordinates | $\Delta \vv= \dot \qv_{m1} - \dot \qv_{m0}$ |  |
 
@@ -76,7 +76,7 @@ The number of rows of the latter matrices must either be zero or the maximum of 
 
 The number of columns in $\Xm_{m0}$ (or $\Ym_{m0}$) must agree with the length of the coordinate vector
 $\qv_{m0}$ and the number of columns in $\Xm_{m1}$ (or $\Ym_{m1}$) must agree with the length of the coordinate vector
-$\qv_{m1}$, if these matrices are not empty matrices.
+$\qv_{m1}$, if these matrices are not empty matrices; with a `constraintUserFunction` the columns are not used.
 If one marker $k$ is a ground marker (node/object), the length of $\qv_{m,k}$ is zero and also the according matrices
 $\Xm_{m,k}$, $\Ym_{m,k}$  have zero size and will not be considered in the computation of the constraint equations.
 
@@ -114,7 +114,8 @@ $$
 - \vv_\mathrm{off} = 0 ,
 $$
 
-and its Jacobian is the one by the velocities, $\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})$ for marker m1.
+and its Jacobian is the one by the velocities, $\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})$ for marker m1 and
+$-\Xm_{m0} - 2 \Ym_{m0} \mathrm{diag}(\dot \qv_{m0})$ for marker m0.
 
 Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag `parameters.velocityLevel = True` (or both).
 However, the `constraintUserFunction` has to be chosen accordingly by the user, either as position or as velocity level.
@@ -129,7 +130,8 @@ $$
 
 The `jacobianUserFunction` is optional: without it, the Jacobian of the `constraintUserFunction` is computed by
 central differences, by the coordinates or, with `velocityLevel = True`, by the velocities, with two calls of the
-user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`.
+user function per coordinate; a `jacobianUserFunction` needs the `constraintUserFunction`. Both are derivatives by
+the marker coordinates $\qv_{m0}$, $\qv_{m1}$, which the connector multiplies by the Jacobians of the markers.
 
 **Userfunction**: `constraintUserFunction(mbs, t, itemNumber, q, q_t, velocityLevel)`
 A user function, which computes algebraic equations for the connector based on the marker coordinates stored in `q` and `q_t`.
@@ -137,7 +139,8 @@ Depending on `velocityLevel`, the user function needs to compute either the posi
 the velocity level (`velocityLevel=True`) constraint equations.
 Note that for Index 2 solvers, the `constraintUserFunction` may be called with `velocityLevel=True` but `jacobianUserFunction`
 is called with `velocityLevel=False`.
-To define the number of algebraic equations, set `scalingMarker0` as a `numpy.zeros((nAE,1))` array with `nAE` being the number algebraic equations.
+To define the number of algebraic equations `nAE`, set `scalingMarker0` as a `numpy.zeros((nAE,1))` array: with a
+`constraintUserFunction` only the number of rows of the scaling matrices is used, not their columns.
 The returned vector of `constraintUserFunction` must have size `nAE`.
 
 Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs, which can be used to retrieve additional data from the object through
@@ -156,9 +159,11 @@ Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 **Userfunction**: `jacobianUserFunction(mbs, t, itemNumber, q, q_t, velocityLevel)`
-A user function, which computes the jacobian of the algebraic equations w.r.t. the ODE2 coordiantes (ODE2_t velocity coordinates if `velocityLevel=True`).
+A user function, which computes the jacobian of the algebraic equations by the marker coordinates `q` (by the velocities `q_t` if `velocityLevel=True`).
 The jacobian needs to exactly represent the derivative of the constraintUserFunction.
-The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` columns.
+The returned matrix of `jacobianUserFunction` must have `nAE` rows and `len(q)` $= n_{q_{m0}}+n_{q_{m1}}$ columns; the
+connector multiplies its parts by the Jacobians of the markers, which are the identity for `MarkerNodeCoordinates`
+and `MarkerObjectODE2Coordinates`, and map the amplitudes of a `MarkerSuperElementInterface` to the coordinates of the body.
 
 | arguments / return | type or size | description |
 |---|---|---|
@@ -197,4 +202,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nB, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), [`coordinateConstraintForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py) (TM), [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`coordinateVectorNumericalJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorNumericalJacobianTest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorInterfaceMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorInterfaceMarkerTest.py) (TM), [`markerNodeCoordinateReferenceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py) (TM), [`coordinateConstraintForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py) (TM), [`coordinateVectorConstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py) (TM), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM), [`coordinateVectorNumericalJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorNumericalJacobianTest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)

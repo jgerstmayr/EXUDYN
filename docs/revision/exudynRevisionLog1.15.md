@@ -630,3 +630,104 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
 - The sort by real part, then imaginary part, rounds the real parts to $10^{-8}$ of the largest eigenvalue: the two
   of a complex pair differ in the last digits, which swapped a pair against the reference at 7 m/s.
 - #1776 (the linearization with the bicycle of Agundez et al. 2024) resolved with it; RG13.12 closed.
+
+<a id="rg4-60"></a>
+### RG4.60 — The initial velocity check of a time-dependent offset (2026-12-01, #3814)
+
+The user reports U1 to U12 on 1.14 were evaluated in tmp/userReportsEvaluation.md (untracked); the accepted fixes are
+RG4.60 to RG4.69.
+
+- `CheckInitialConstraints` evaluated the velocity level of every constraint; for `ObjectConnectorCoordinate` and
+  `ObjectJointGeneric` without `offsetUserFunction_t` it has no time term. A consistent initial velocity gave the
+  warning with the residual $v$, an inconsistent one none, and `projectInitialVelocities` set a consistent velocity to
+  zero (a model with the offset $v t$).
+- `ConstraintVelocityResidual`: for a position-level constraint $C_q v$ is its velocity level minus the same at zero
+  velocities (the time term of the object, $\dot u_{off}$ or nothing), and $g_t$ is the central difference of fourth
+  order of its residual in time, with the step of the initial accelerations (`InitialDifferenceTimeStep`, shared).
+  A constraint that does not depend on the time gives the same residual at every time, so $g_t = 0$ exactly and the
+  residuals of the existing tests stay at round-off. Velocity-level constraints and the equations that are no
+  constraints keep their velocity level. A first version differenced along the motion as well; its round-off of
+  $10^{-12}$ was above the exact zero of the distance constraint of the test, and was dropped.
+- The offset user functions and the solver page say that `offsetUserFunction_t` is needed for `velocityLevel=True`
+  and the index 2 solvers only. initialConstraintsCheckTest (6): consistent, with the derivative, at rest, projected.
+
+<a id="rg4-61"></a>
+### RG4.61 — The user Jacobians of ObjectConnectorCoordinateVector (2026-12-01, #3815)
+
+- Both user paths (the `jacobianUserFunction` and the central differences of the `constraintUserFunction`) give the
+  derivative by the marker values, which `JacobianFromMarkerValues` multiplies by the Jacobians of the markers, as the
+  scaling-matrix path does. The `jacobianUserFunction` must return $n_{ae} \times$ `len(q)`; before, it had to have
+  the columns of the system coordinates, and the differences filled only `len(q)` of them.
+- The page: one rule for $n_{ae}$; the columns of the scaling matrices unused with a `constraintUserFunction`; the
+  velocity-level Jacobian of marker m0.
+- coordinateVectorInterfaceMarkerTest: the amplitudes of a MarkerSuperElementInterface held at zero by the scaling
+  matrix, with the Jacobian, by differences: the same tip position.
+
+<a id="rg4-62"></a>
+### RG4.62 — CreateRigidBody(create2D=True) with a center of mass (2026-12-01, #3816)
+
+- `centerOfMass=[com[0], com[1]]` and the inertia about the reference point to ObjectRigidBody2D; a z-component is
+  refused. rigidBody2DcenterOfMassTest: the pendulum against the 3D body to $10^{-5}$.
+
+<a id="rg4-63"></a>
+### RG4.63 — The joints of 3D bodies between planar items (2026-12-01, #3817)
+
+- `CheckJointNotPlanar` after `JointPreCheckCalcBodyMarkers` in CreateRevoluteJoint, CreatePrismaticJoint and
+  CreateSphericalJoint (with `constrainedAxes[2] = 1`): an item is planar if its object type ends with 2D or all its
+  nodes are 2D nodes, a marker by its body or node; both planar, or planar and ground, raise the ValueError. The
+  helical joint is left out (its own `constrainedAxes`), the generic joint is the alternative. The descriptions of
+  ObjectJointRevoluteZ and ObjectJointPrismaticX say that they are for 3D bodies.
+
+<a id="rg4-64"></a>
+### RG4.64 — The outputs of the spring-dampers with a user function (2026-12-01, #3818)
+
+- Checked as asked, whether Force and ForceLocal are mixed up with a user function: in all spring-dampers the output
+  is computed by the same function as the force law. ObjectConnectorSpringDamper has Force $= f_{SD}\,\vv_f$ (vector)
+  and ForceLocal $= f_{SD}$ (scalar); CoordinateSpringDamper calls its scalar Force, RigidBodySpringDamper and
+  TorsionalSpringDamper have only the local outputs. The report is explained by coincident points at rest, where
+  $\vv_f = \Null$: Force is zero and no force acts, ForceLocal is the user value. The page said that $L = 0$ raises an
+  error; corrected.
+- springDamperUserForceOutputTest (a): four spring-dampers with a nonlinear user law of displacement and velocity: the
+  output equals the law of the state to $10^{-10}$ and minus mass times acceleration to $10^{-6}$; (b) coincident
+  points.
+- `AvailableOutputVariables`: the five "is not available" messages of the sensors list the output variables of the
+  item.
+
+<a id="rg4-65"></a>
+### RG4.65 — The messages of SensorSuperElement and SensorObject (2026-12-01, #3819)
+
+- SensorSuperElement: mesh node and object were swapped in the message. SensorObject on a body names the object and
+  its type, SensorBody, and for a superelement SensorSuperElement. springDamperUserForceOutputTest (c).
+
+<a id="rg4-66"></a>
+### RG4.66 — Bodies without mass (2026-12-01, #3820)
+
+- Tested as asked: a massless point between two springs runs with generalized-alpha (the point stays halfway; the
+  initial accelerations are singular and set to zero); a massless link between two revolute joints is the pendulum of
+  a mass point on a distance constraint to $10^{-10}$; RK44 stops with the coordinate and its node, with
+  `computeMassMatrixInversePerBody` with "mass may not be 0" of the body; constraints stop the explicit solvers
+  anyway. masslessBodiesTest.
+- `ODE2CoordinateOfNode` (CSolverBase), shared by the explicit error and the warning `solver.singularInitialJacobian`,
+  which names the coordinate when the singular equation is an ODE2 one. ComputeODE2Eigenvalues with the nullspace
+  projection names the coordinates without mass that the nullspace moves (linearizedSystemLoadsTest (c)).
+- performanceErrors.md, section *Bodies without mass*.
+
+<a id="rg4-67"></a>
+### RG4.67 — ComputeLinearizedSystem and the constraints (2026-12-01, #3821)
+
+- The docstring: the three flags with the shapes of $\mathbf{C}_q^T$ and $\mathbf{N}$, the reduced coordinates only
+  with $\mathbf{N}$, the missing stiffness of the reaction forces at the initial state. The warning
+  `solver.constraintsIgnored` without the flags. A dictionary return, as ComputeLinearizedMotion, was left out: the
+  annotation check needs one return type, and the list of three or five stays for the existing scripts.
+- The side finding, the static equilibrium of a hanging pendulum, is RG4.68 (#3822), open: the least-squares
+  multipliers as start values of SolveStatic did not remove the singular first Jacobian.
+
+<a id="rg4-69"></a>
+### RG4.69 — A load that jumps, and the state in PreStepUserFunction (2026-12-01, #3823)
+
+- U6 measured (a mass, a load that switches on a step time): generalized-alpha ($\rho_\infty$ 0.8 and 1) and
+  TrapezoidalIndex2 have the velocity error $\frac h 2 \Delta f/m$, order 1, RK44 $\frac h 6 \Delta f/m$; a smooth load
+  keeps the orders 2 and 4. The residual is evaluated only at $t_{n+1}$; the error comes from the acceleration of the
+  previous step in the update. A recomputation of the accelerations after a jump would make it exact; not proposed.
+- U12: the time of PreStepUserFunction is the end of the step, the state that of its start, for every solver (as
+  intended). solver.md and the description of SetPreStepUserFunction.

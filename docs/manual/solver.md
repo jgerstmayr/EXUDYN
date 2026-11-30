@@ -996,8 +996,8 @@ terms by the time are zero.
 
 The initial positions $\qv_0$ and velocities $\dot \qv_0$ shall fulfill the constraints: $\gv(\qv_0) = \Null$ for
 position-level constraints, and the velocity-level form $\gv_v(\qv_0, \dot \qv_0) = \Null$ - the time derivative
-$\frac{\partial \gv}{\partial \qv} \dot \qv_0$ of a position-level constraint, or the equation of a velocity-level
-constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
+$\frac{\partial \gv}{\partial \qv} \dot \qv_0 + \frac{\partial \gv}{\partial t}$ of a position-level constraint, or
+the equation of a velocity-level constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
 integration enforce them by a jump: the constraint forces become large and oscillate, and the Newton method may need
 smaller steps. A typical cause is an initial velocity given to one body of a mechanism but not to the bodies connected
 to it, or a constraint that prescribes a velocity different from the initial one.
@@ -1013,8 +1013,12 @@ exceeds the tolerance, naming the item:
 The residuals are in the output of the solver, `initialConstraintsResidualPosition` and
 `initialConstraintsResidualVelocity` (-1 if not computed), see `mbs.sys['dynamicSolver'].output` after
 `mbs.SolveDynamic(..., storeSolver=True)`; `exudyn.diagnostics.solver.counts['initialConstraintsViolations']` counts the
-time integrations that started from inconsistent initial conditions, see {ref}`sec-solver-diagnostics`. If a constraint does not provide its velocity-level
-equations, the check says so and the simulation continues.
+time integrations that started from inconsistent initial conditions, see {ref}`sec-solver-diagnostics`. For a
+position-level constraint, $\frac{\partial \gv}{\partial \qv} \dot \qv_0$ comes from its velocity-level equations and
+$\frac{\partial \gv}{\partial t}$ from its residual, by central differences in time as for the initial accelerations:
+a time-dependent offset, such as `offsetUserFunction` of a coordinate constraint or a generic joint, needs no
+derivative given by the user. A velocity-level constraint is
+evaluated by its velocity equation; if it cannot be evaluated, the check says so and the simulation continues.
 
 With
 
@@ -1152,7 +1156,20 @@ constant during the step:
   size, `TrapezoidalGGL`, `Radau3` and `Radau5` converge with an order below 1, `LobattoIIIA4` with order 2.
 
 Generalized-alpha and `TrapezoidalIndex2` evaluate the system at the end of the step, the time passed to
-`PreStepUserFunction`; a load or a target set there keeps their order 2. `PreNewtonResidualUserFunction` is called
+`PreStepUserFunction`; a load or a target set there keeps their order 2. The state that `PreStepUserFunction` sees -
+the coordinates, the velocities, the sensors and the outputs of the items - is the state at the start of the step, the
+end of the previous one, while its argument $t$ and `mbs.systemData.GetTime()` are already the end of the step: a
+controller that measures the state there acts with a delay of one step, for every solver.
+
+A load that jumps, e.g. a piecewise constant control, gives an error of order $h$ with every integrator, also if the
+jump lies on a step time. Generalized-alpha and the trapezoidal rule carry the acceleration of the previous step into
+the update, $\dot \qv_{n+1} = \dot \qv_n + h \left[ (1 - \gamma) \ddot \qv_n + \gamma \ddot \qv_{n+1} \right]$ for
+the trapezoidal rule, and $\ddot \qv_n$ still holds the load before the jump: the velocity is off by about
+$\frac h 2 \Delta \fv / m$ for a jump $\Delta \fv$ of the load on a mass $m$, also if the load is set in
+`PreStepUserFunction`; the explicit Runge-Kutta solver `RK44` is off by $\frac h 6 \Delta \fv / m$. Remedies are a
+ramp of the load over a few steps, smaller steps near the jump, or two simulations split at the jump, the second with
+`timeIntegration.generalizedAlpha.computeInitialAccelerations = True`, which computes the accelerations of the new
+load. `PreNewtonResidualUserFunction` is called
 by the implicit Runge-Kutta solvers before each residual of all stages, with the time of the end of the step.
 
 `mbs.SetPreStageUserFunction(function)`, `function(mbs, t)`, is called with the time of each stage before the system

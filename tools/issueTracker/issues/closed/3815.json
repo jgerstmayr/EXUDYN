@@ -1,0 +1,15 @@
+{
+  "number": 3815,
+  "title": "ObjectConnectorCoordinateVector: the Jacobian of the user functions was not multiplied by the Jacobians of the markers, and its shapes were documented in two ways",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "With a constraintUserFunction, the jacobianUserFunction had to have as many columns as the system coordinates of the markers, and the central differences filled only the columns of the marker values: wrong for markers whose Jacobian is not the identity (MarkerSuperElementInterface, whose values are field amplitudes). Both are now derivatives by the marker values q_m0, q_m1 (nAE rows, len(q) columns), multiplied by the Jacobians of the markers, as the scaling matrices are. The page states one rule for nAE (the largest number of rows of the scaling matrices), that the columns are not used with a constraintUserFunction, and the velocity-level Jacobian of both markers.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The jacobianUserFunction and the central differences of ObjectConnectorCoordinateVector are derivatives by the marker values, multiplied by the Jacobians of the markers, correct also for MarkerSuperElementInterface; the shapes are documented once.",
+  "resolvedInVersion": "1.14.44"
+}

@@ -137,6 +137,72 @@ Real CSolverImplicitSecondOrderTimeInt::ConstraintResidual(CSystem& computationa
 	return MaxAbsAndIndex(residual, index);
 }
 
+Real CSolverImplicitSecondOrderTimeInt::InitialDifferenceTimeStep(const SimulationSettings& simulationSettings) const
+{
+	const Real timeStep = 1e-3 * EXUstd::Minimum(1., simulationSettings.timeIntegration.endTime - simulationSettings.timeIntegration.startTime);
+	return timeStep > 0. ? timeStep : 1e-3;
+}
+
+Real CSolverImplicitSecondOrderTimeInt::ConstraintVelocityResidual(CSystem& computationalSystem, Real timeStep, Vector& residual, Index& index)
+{
+	CSystemData& systemData = computationalSystem.GetSystemData();
+	computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, residual, true);
+
+	//the rows of the position-level constraints: their velocity level C_q v, without its own time term, plus g_t
+	std::vector<bool> positionRows(data.nAE, true);
+	for (Index j : systemData.objectsWithAlgebraicEquations)
+	{
+		const CObject& object = *(systemData.GetCObjects()[j]);
+		const bool isConstraint = ((Index)object.GetType() & (Index)CObjectType::Constraint) != 0;
+		const ArrayIndex& ltgAE = systemData.GetLocalToGlobalAE()[j];
+		for (Index k = 0; k < ltgAE.NumberOfItems(); k++)
+		{
+			if (!isConstraint || ((const CObjectConstraint&)object).UsesVelocityLevel() ||
+				!((const CObjectConstraint&)object).IsConstraintEquation(k))
+			{
+				positionRows[ltgAE[k]] = false;
+			}
+		}
+	}
+
+	//the time term of the velocity level of the objects, at zero velocities: an offsetUserFunction_t, or nothing
+	Vector& velocities = systemData.GetCData().currentState.ODE2Coords_t;
+	const Vector velocities0(velocities);
+	Vector timeTermOfObjects(data.nAE);
+	velocities.SetAll(0.);
+	try { computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, timeTermOfObjects, true); }
+	catch (...) { velocities.CopyFrom(velocities0); throw; }
+	velocities.CopyFrom(velocities0);
+
+	//g_t by central differences of fourth order of the position-level residual in time; zero for a constraint that does
+	//not depend on the time, whose residuals are the same at every time
+	Real& t = systemData.GetCData().currentState.time;
+	const Real t0 = t;
+	const Real points[4] = { -2., -1., 1., 2. };
+	const Real first[4] = { 1. / 12., -8. / 12., 8. / 12., -1. / 12. };
+	Vector g0(data.nAE), g(data.nAE), gTime(data.nAE);
+	gTime.SetAll(0.);
+	try
+	{
+		computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, g0, false);
+		for (Index l = 0; l < 4; l++)
+		{
+			t = t0 + points[l] * timeStep;
+			computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, g, false);
+			g -= g0;
+			gTime.MultAdd(first[l] / timeStep, g);
+		}
+	}
+	catch (...) { t = t0; throw; }
+	t = t0;
+
+	for (Index i = 0; i < data.nAE; i++)
+	{
+		if (positionRows[i]) { residual[i] += gTime[i] - timeTermOfObjects[i]; }
+	}
+	return MaxAbsAndIndex(residual, index);
+}
+
 void CSolverImplicitSecondOrderTimeInt::CheckConstraintDrift(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	const GeneralizedAlphaSettings& alpha = simulationSettings.timeIntegration.generalizedAlpha;
@@ -282,7 +348,7 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 	catch (const std::exception& error) { failure = STDstring("positions: ") + error.what(); }
 	try
 	{
-		output.initialConstraintsResidualVelocity = ConstraintResidual(computationalSystem, true, residualVelocity, indexVelocity);
+		output.initialConstraintsResidualVelocity = ConstraintVelocityResidual(computationalSystem, InitialDifferenceTimeStep(simulationSettings), residualVelocity, indexVelocity);
 	}
 	catch (const std::exception& error) { failure += STDstring(failure.empty() ? "" : "; ") + "velocities: " + error.what(); }
 	if (!failure.empty() && alpha.checkInitialConstraints)
@@ -331,8 +397,7 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 
 			try
 			{
-				computationalSystem.ComputeAlgebraicEquations(data.tempCompDataArray, residualVelocity, true);
-				output.initialConstraintsResidualVelocity = MaxAbsAndIndex(residualVelocity, indexVelocity);
+				output.initialConstraintsResidualVelocity = ConstraintVelocityResidual(computationalSystem, InitialDifferenceTimeStep(simulationSettings), residualVelocity, indexVelocity);
 				velocityViolated = output.initialConstraintsResidualVelocity > limitVelocity;
 				projection = "\nthe initial velocities have been projected onto the constraints (projectInitialVelocities): residual "
 					+ EXUstd::ToString(residualBefore) + " before, " + EXUstd::ToString(output.initialConstraintsResidualVelocity) + " after";
@@ -438,11 +503,9 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 
 		{
 			Vector& vInitial = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_t; //=initialState! for consistency here, only currentState is used
-			//the step in time of the differences, 1e-3 of the simulated time, at most 1e-3
-			const Real timeStep = 1e-3 * EXUstd::Minimum(1., simulationSettings.timeIntegration.endTime - simulationSettings.timeIntegration.startTime);
 			Vector constraintTerms(data.nAE);
 			computationalSystem.ComputeConstraintVelocityTerm(data.tempCompDataArray, newton.numericalDifferentiation, vInitial,
-				timeStep > 0. ? timeStep : 1e-3, constraintTerms);
+				InitialDifferenceTimeStep(simulationSettings), constraintTerms);
 			aeRHS -= constraintTerms;
 
 			//an equation that is no constraint, the equation of the sliding coordinate of a joint, holds the multipliers
@@ -480,6 +543,13 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 			if (factorizeOutput < data.systemJacobian->NumberOfRows())
 			{
 				s += "; the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(factorizeOutput);
+				STDstring coordinate = (factorizeOutput < data.nODE2) ? ODE2CoordinateOfNode(computationalSystem.GetSystemData(), factorizeOutput) : "";
+				if (!coordinate.empty()) //a massless coordinate that no constraint fixes (#3820)
+				{
+					s += ", " + coordinate + ": a coordinate without mass that no constraint fixes, e.g. of a body with mass 0 or a "
+						"rotation of a beam with crossSectionInertia=0, or a redundant constraint on it; held by a stiffness, the "
+						"time integration can still run";
+				}
 			}
 			s += "; the initial accelerations are set to zero";
 			PyWarning("solver.singularInitialJacobian", s);

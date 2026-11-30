@@ -1,0 +1,15 @@
+{
+  "number": 3820,
+  "title": "Bodies without mass documented, and the coordinates without mass named in the warning of the initial accelerations and in the projected eigenvalue problem",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Mass and inertia 0 are allowed (the default). Implicit and static solvers run if every coordinate without mass is fixed by constraints or held by a stiffness (a massless link between two joints, a massless point between springs); explicit solvers need an invertible mass matrix, with computeMassMatrixInversePerBody the body refuses mass 0; ComputeODE2Eigenvalues needs a positive definite mass matrix. A section in performanceErrors.md says so; the warning solver.singularInitialJacobian names the ODE2 coordinate and its node, and ComputeODE2Eigenvalues with constraints names the coordinates without mass that the constraints leave free.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Bodies without mass are documented for the implicit, static and explicit solvers; the warning of singular initial accelerations and the eigenvalues with constraints name the coordinates without mass.",
+  "resolvedInVersion": "1.14.49"
+}

@@ -40,21 +40,11 @@
 //! the node of the ODE2 coordinate of a singular row of the mass matrix, for the error of the explicit solvers (#3790)
 static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Index coordinate)
 {
-	const ResizableArray<CNode*>& nodes = systemData.GetCNodes();
-	for (Index i = 0; i < nodes.NumberOfItems(); i++)
-	{
-		Index n = nodes[i]->GetNumberOfODE2Coordinates();
-		if (n == 0) { continue; }
-		Index start = nodes[i]->GetGlobalODE2CoordinateIndex();
-		if (coordinate >= start && coordinate < start + n)
-		{
-			return "the ODE2 coordinate " + EXUstd::ToString(coordinate) + " (coordinate " + EXUstd::ToString(coordinate - start)
-				+ " of node " + EXUstd::ToString(i) + ") has no mass, e.g. a rotation of a beam with crossSectionInertia=0 or a "
-				"node without a body; the explicit solvers need a mass matrix that can be inverted - give it mass, constrain it "
-				"or use an implicit solver\n";
-		}
-	}
-	return "the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(coordinate) + "\n";
+	STDstring text = ODE2CoordinateOfNode(systemData, coordinate);
+	if (text.empty()) { return "the solver returned the causing system equation number (coordinate number) = " + EXUstd::ToString(coordinate) + "\n"; }
+	return text + " has no mass, e.g. a body with mass 0, a rotation of a beam with crossSectionInertia=0 or a "
+		"node without a body; the explicit solvers need a mass matrix that can be inverted - give it mass, constrain it "
+		"or use an implicit solver\n";
 }
 
 //! initialize things at the very beginning of initialize
