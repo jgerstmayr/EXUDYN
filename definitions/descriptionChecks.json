@@ -537,14 +537,14 @@
    "fingerprint": "b7ac6a8cf1f5"
   },
   "SensorBody": {
-   "checked": "2026-10-17",
+   "checked": "2026-11-30",
    "by": "Claude-JG",
-   "fingerprint": "05e5572c5f78"
+   "fingerprint": "4cc01e368182"
   },
   "SensorKinematicTree": {
-   "checked": "2026-10-06",
+   "checked": "2026-11-30",
    "by": "Claude-JG",
-   "fingerprint": "4f764f2d6136"
+   "fingerprint": "2842d8bdfa8f"
   },
   "SensorLoad": {
    "checked": "2026-10-06",
@@ -552,19 +552,19 @@
    "fingerprint": "ab7e15d3385b"
   },
   "SensorMarker": {
-   "checked": "2026-10-06",
+   "checked": "2026-11-30",
    "by": "Claude-JG",
-   "fingerprint": "10895f35d18b"
+   "fingerprint": "41dfac40f221"
   },
   "SensorNode": {
-   "checked": "2026-10-06",
+   "checked": "2026-11-30",
    "by": "Claude-JG",
-   "fingerprint": "b2ec5f58c58c"
+   "fingerprint": "df41c329ef87"
   },
   "SensorObject": {
-   "checked": "2026-11-06",
+   "checked": "2026-11-30",
    "by": "Claude-JG",
-   "fingerprint": "dfe38cb51daa"
+   "fingerprint": "f9249f3d0d15"
   },
   "SensorSuperElement": {
    "checked": "2026-10-06",

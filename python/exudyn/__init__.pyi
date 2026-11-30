@@ -4520,6 +4520,14 @@ class MainSystem:
         """Get sensors's internally stored data as matrix (all time points stored); rows are containing time and sensor values as obtained by sensor (e.g., time, and x, y, and z value of position)."""
         ...
     @overload
+    def SetSensorContinuousReference(self, sensorNumber: SensorIndex, values: ArrayLike) -> None: 
+        """Set the values from which a sensor with continuousRotation=True continues its next value, e.g. [0,0,4*pi] for a joint that starts after two turns about z; the values stay at the start of the next simulation and are replaced by its first write.
+        
+        Examples:
+            mbs.SetSensorContinuousReference(sensorNumber, [0,0,4*pi])
+        """
+        ...
+    @overload
     def GetSensorParameter(self, sensorNumber: SensorIndex, parameterName: str) -> Any: 
         """Get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual."""
         ...

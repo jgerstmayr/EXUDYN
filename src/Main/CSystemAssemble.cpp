@@ -664,6 +664,14 @@ bool CSystem::CheckSystemIntegrity(const MainSystem& mainSystem)
             PyError(STDstring("Sensor ") + EXUstd::ToString(itemIndex) + STDstring(" contains inconsistent data:\n") + errorString, PyErrorType::modelError);
             systemIsInteger = false;
         }
+        else if (item->GetCSensor()->GetContinuousRotationFlag() &&
+            item->GetCSensor()->GetOutputVariableType() != OutputVariableType::Rotation) //(#3810)
+        {
+            PyError(STDstring("Sensor ") + EXUstd::ToString(itemIndex) + ": continuousRotation=True needs outputVariableType=" +
+                "exu.OutputVariableType.Rotation, not " + GetOutputVariableTypeString(item->GetCSensor()->GetOutputVariableType()),
+                PyErrorType::modelError);
+            systemIsInteger = false;
+        }
         itemIndex++;
     }
 

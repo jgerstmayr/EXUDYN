@@ -58,6 +58,7 @@ py::object MainSensor::GetSensorValues(const CSystemData& cSystemData, Configura
 
 	Vector value;
 	GetCSensor()->GetSensorValues(cSystemData, value, configuration);
+	if (GetCSensor()->GetContinuousRotationFlag()) { GetCSensor()->ContinueRotation(value, false); } //from the last write (#3810)
 
 	//check if it is scalar or a vector-valued:
 	if (value.NumberOfItems() == 1) { return py::float_(value[0]); }

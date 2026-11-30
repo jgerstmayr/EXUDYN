@@ -12,7 +12,8 @@
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute 
 # it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
-# Notes: formulation is still under development
+# Notes:    the kinematics of four-wheeled mecanum platforms (o- and x-configuration); the wheels turn about the
+#           platform y-axis
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -304,7 +305,11 @@ class MobileKinematics:
     """calculate 4 wheel velocities for a mecanum wheel driven platform with given platform velocities
 
     Note:
-        still under development; wheel axis is mounted at y-axis; positive angVel rotates CCW in x/y plane viewed from top; for coordinate system, see Python class definition
+        the wheels W1..W4 are at (+ly,+lx), (+ly,-lx), (-ly,+lx), (-ly,-lx) and turn about the platform y-axis, a
+        positive wheel velocity drives in +x; o-configuration (wheeltype=0): w = (vx -+ vy -+ (lx+ly)*omega)/R;
+        x-configuration (wheeltype=1): the rotation acts only through ly-lx, none for a square platform; a positive
+        omega rotates CCW in the x/y plane viewed from top; the same convention as MobileRobot2MBS; for the coordinate
+        system, see the Python class definition
     """
 # platform setup:
 # ^Y
@@ -323,13 +328,16 @@ class MobileKinematics:
 
         Args:
             R: wheel radius
-            lx: wheel track width
-            ly: wheel base
-            wheeltype: 1=x-config (bad), 0=o-config (good)
+            lx: half the wheel track (distance of the wheels from the x-axis)
+            ly: half the wheel base (distance of the wheels from the y-axis)
+            flagAdjusted: experimental kinematics adjusted to the center of mass at (lcx, lcy); it ignores wheeltype
+            lcx: x-coordinate of the center of mass, for flagAdjusted
+            lcy: y-coordinate of the center of mass, for flagAdjusted
+            wheeltype: 0=o-configuration, 1=x-configuration
         """
         if wheeltype ==0: cc = 1
         elif wheeltype == 1: cc = -1
-        else: exu.Print('wheeltype {} not implemented (yet)!'.format(wheeltype))
+        else: raise ValueError('MobileKinematics: wheeltype must be 0 (o-configuration) or 1 (x-configuration), not {}'.format(wheeltype))
         
         if not(flagAdjusted): 
             self.Jacobian = 1/R * np.array([[1, -cc, -lx - cc*ly], 

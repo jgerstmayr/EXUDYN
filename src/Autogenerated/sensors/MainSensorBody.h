@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-11-30  07:28:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,6 +114,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorBody->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorBody->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorBody->GetParameters().storeInternal, "SensorBody.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "continuousRotation")) { EPyUtils::FromPython(d["continuousRotation"], cSensorBody->GetParameters().continuousRotation, "SensorBody.continuousRotation"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorBody->GetShow(), "SensorBody.Vshow"); }
     }
@@ -129,6 +130,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorBody->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorBody->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorBody->GetParameters().storeInternal;
+        d["continuousRotation"] = (bool)cSensorBody->GetParameters().continuousRotation;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorBody->GetShow();
         return d;
@@ -144,6 +146,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { return py::cast((std::string)cSensorBody->GetParameters().fileName); } //! AUTO: get parameter
         else if (parameterName.compare("outputVariableType") == 0) { return py::cast((OutputVariableType)cSensorBody->GetParameters().outputVariableType); } //! AUTO: get parameter
         else if (parameterName.compare("storeInternal") == 0) { return py::cast((bool)cSensorBody->GetParameters().storeInternal); } //! AUTO: get parameter
+        else if (parameterName.compare("continuousRotation") == 0) { return py::cast((bool)cSensorBody->GetParameters().continuousRotation); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationSensorBody->GetShow()); } //! AUTO: get parameter
         else {PyError(STDstring("SensorBody::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
         return py::object();
@@ -160,6 +163,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { EPyUtils::FromPython(value, cSensorBody->GetParameters().fileName); } //! AUTO: set parameter
         else if (parameterName.compare("outputVariableType") == 0) { cSensorBody->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
         else if (parameterName.compare("storeInternal") == 0) { EPyUtils::FromPython(value, cSensorBody->GetParameters().storeInternal, "SensorBody.storeInternal"); } //! AUTO: set parameter
+        else if (parameterName.compare("continuousRotation") == 0) { EPyUtils::FromPython(value, cSensorBody->GetParameters().continuousRotation, "SensorBody.continuousRotation"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationSensorBody->GetShow(), "SensorBody.Vshow"); } //! AUTO: set parameter
         else {PyError(STDstring("SensorBody::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
     }

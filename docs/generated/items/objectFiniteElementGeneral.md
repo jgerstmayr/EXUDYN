@@ -17,7 +17,7 @@ only its own.
 | `ObjectANCFCable2D` | 2 `NodePoint2DSlope1` | ANCF, Bernoulli-Euler | axial, bending |
 | `ObjectALEANCFCable2D` | 2 `NodePoint2DSlope1` + `NodeGenericODE2` | the same, with axially moving mass | axial, bending |
 | `ObjectANCFCable` | 2 `NodePointSlope1` | ANCF, Bernoulli-Euler, 3D | axial, bending; no torsion |
-| `ObjectANCFBeam` | 2 `NodePointSlope23` | ANCF, shear deformable (under development) | axial, shear, torsion, bending, cross section |
+| `ObjectANCFBeam` | 2 or 3 `NodePointSlope23` | ANCF, shear deformable, 3D | axial, shear, torsion, bending, cross section |
 | `ObjectBeamGeometricallyExact2D` | 2 or 3 `NodeRigidBody2D` | geometrically exact (Simo-Reissner) | axial, shear, bending |
 | `ObjectBeamGeometricallyExact` | 2 rigid body nodes | geometrically exact, 3D | |
 | `ObjectANCFThinPlate` | 4 `NodePointSlope12` | ANCF, Kirchhoff plate | in-plane, bending |

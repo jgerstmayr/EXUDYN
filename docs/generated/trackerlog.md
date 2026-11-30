@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.35.dev1
-- last change = 2026-11-29
-- Number of issues = 3810
-- Number of resolved issues = 3788 (35 in current version)
+- Exudyn version = 1.14.38.dev1
+- last change = 2026-11-30
+- Number of issues = 3812
+- Number of resolved issues = 3791 (38 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,16 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeLinearizedMotion: the eigenvalues of a steady motion with nonholonomic constraints (#3811)
+  - description: A function mbs.ComputeLinearizedMotion that linearizes a system about the steady motion of its initial state: the accelerations and reaction forces from the index 1 system, with the residual of the steady motion reported; the stiffness with the reaction forces; both derivatives (by the coordinates and by the velocities) of every constraint row; the descriptor pencil reduced by the cyclic coordinates and the neighbouring steady motions; a dense generalized eigenvalue solve. ComputeLinearizedSystem and ComputeODE2Eigenvalues eliminate the constraints with the null space of their Jacobian by the velocities also for the positions and have no reaction-force stiffness without the static equilibrium, so they cannot linearize the benchmark bicycle; bicycleLinearizationTest does it in the test model.
+  - date raised: 2026-11-30
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run (#3808)
   - description: In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.
   - **remarks:** 2026-11-29: 20 runs alone under the fast module: 18 different values within 0.005355233268058994 to ...059224 (2.3e-16), all passing; the sparse eigensolver (useSparseSolver=True) starts from a random vector. The failure was not reproduced.
-  - date raised: 2026-11-29
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Linearization about a steady motion, also with nonholonomic constraints: the eigenvalues of a bicycle over its forward speed (#3807)
-  - description: ComputeLinearizedSystem and ComputeODE2Eigenvalues linearize at a state with zero velocities (the initial state or a static equilibrium). A steady motion - a bicycle rolling straight at a constant speed, a rotor at a constant spin - is not an equilibrium: the velocities are not zero, the coordinates that grow with time (the position, the wheel angles) are cyclic, and the nonholonomic constraints of the rolling contacts depend on the velocities. The linearization takes the state with its velocities (set by the initial values), the Jacobians of the residual with respect to the coordinates and the velocities, and the Jacobians of the velocity-level constraints; the cyclic coordinates, which no force depends on, are left out of the state, and the constraints are eliminated by their null space. Checked with the benchmark bicycle of Meijaard et al. 2007 (weave and capsize eigenvalues over the forward speed).
-  - date raised: 2026-11-29
-- `DOCU` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The remarks under construction and under development in the documentation: removed where the feature is complete and tested, tests added where they are missing (#3805)
-  - description: About 25 remarks in docstrings, item definitions, module headers and examples say that a function, item or module is under construction or under development; several are out of date (ObjectANCFThinPlate, VelocityVerlet, CreateSymbolicUserFunction, ObjectKinematicTree, ObjectBeamGeometricallyExact), others name a real limitation without saying which. Each remark is either removed, because the feature is complete and covered by a test model, or replaced by what the limitation is, with a test model where one is missing (ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll with an inclined disc axis, ObjectANCFBeam in shear and torsion, processing.Minimize, robotics.mobile.MobileKinematics, the manipulability measures of robotics.special). GetDictionary and SetDictionary of MainSystem and SystemContainer say what they copy (the system data, not the state).
-  - **remarks:** 2026-11-29: done in part - remarks removed or rewritten, roboticsManipulabilityTest and rollingContactComparisonTest added; open: ObjectANCFBeam shear/torsion, processing.Minimize and GeneticOptimization, MobileKinematics; rosInterface with RG11.15.
   - date raised: 2026-11-29
 - `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Render window: a double click with the left mouse button selects an item, a single click only activates the window (#3804)
   - description: A single left click without a move selected the item under the mouse and showed its information, also the click that only activates the render window, e.g. when coming back from the solution viewer or another window. Now a double click (two clicks within 0.4 s and 5 pixels) selects and highlights the item, as visualizationSettings.interactive.advanced.selectionLeftMouse enables it; a single click only activates the window. The right mouse click still opens the item dictionary. The help of the render window (key H), the mouse bindings, GUI.md, the descriptions of the selection settings and of SC.renderer.GetItemSelection and ZoomToItem say so.

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-11-30  07:28:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -113,6 +113,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorMarker->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorMarker->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "continuousRotation")) { EPyUtils::FromPython(d["continuousRotation"], cSensorMarker->GetParameters().continuousRotation, "SensorMarker.continuousRotation"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); }
     }
@@ -127,6 +128,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorMarker->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorMarker->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorMarker->GetParameters().storeInternal;
+        d["continuousRotation"] = (bool)cSensorMarker->GetParameters().continuousRotation;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorMarker->GetShow();
         return d;
@@ -141,6 +143,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { return py::cast((std::string)cSensorMarker->GetParameters().fileName); } //! AUTO: get parameter
         else if (parameterName.compare("outputVariableType") == 0) { return py::cast((OutputVariableType)cSensorMarker->GetParameters().outputVariableType); } //! AUTO: get parameter
         else if (parameterName.compare("storeInternal") == 0) { return py::cast((bool)cSensorMarker->GetParameters().storeInternal); } //! AUTO: get parameter
+        else if (parameterName.compare("continuousRotation") == 0) { return py::cast((bool)cSensorMarker->GetParameters().continuousRotation); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationSensorMarker->GetShow()); } //! AUTO: get parameter
         else {PyError(STDstring("SensorMarker::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
         return py::object();
@@ -156,6 +159,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().fileName); } //! AUTO: set parameter
         else if (parameterName.compare("outputVariableType") == 0) { cSensorMarker->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
         else if (parameterName.compare("storeInternal") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); } //! AUTO: set parameter
+        else if (parameterName.compare("continuousRotation") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().continuousRotation, "SensorMarker.continuousRotation"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); } //! AUTO: set parameter
         else {PyError(STDstring("SensorMarker::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
     }

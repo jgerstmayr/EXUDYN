@@ -265,6 +265,9 @@ void CSolverBase::InitializeSolverOutput(CSystem& computationalSystem, const Sim
                 file.sensorFileList.push_back(nullptr);
             }
 
+            //a continuous rotation starts again from its wrapped value, as the rows; with sensors.append it continues (#3810)
+            if (!solution.sensors.append && !restart.active) { item->ResetContinuousReference(); }
+
             //process for internal storage:
             if (item->GetStoreInternalFlag())
             {
@@ -2504,13 +2507,24 @@ void CSolverBase::WriteSensorsToFile(const CSystem& computationalSystem, const S
 		for (auto item : computationalSystem.GetSystemData().GetCSensors())
 		{
 			bool sensorValuesCalled = false;
+			if (item->GetContinuousRotationFlag()) //the values continue those of the last write (#3810)
+			{
+				item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current);
+				if (!item->ContinueRotation(output.sensorValuesTemp, true))
+				{
+					PyWarning("sensor.continuousRotation", "sensor " + EXUstd::ToString(cnt) + " with continuousRotation: a component of "
+						"Rotation changed by more than 0.9*pi since the last write at t=" + EXUstd::ToString(t) +
+						"; the number of turns may be wrong; reduce solution.sensors.writePeriod");
+				}
+				sensorValuesCalled = true;
+			}
 			if ((Index)file.sensorFileList.size() > cnt && file.sensorFileList[cnt] != nullptr)
 			{
 				std::ofstream* sFile = file.sensorFileList[cnt];
 
 				(*sFile) << t;
-				
-				item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current);
+
+				if (!sensorValuesCalled) { item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current); }
 
 				for (auto value : output.sensorValuesTemp)
 				{

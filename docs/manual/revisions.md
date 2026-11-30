@@ -77,6 +77,23 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A double click selects an item in the render window** (#3804): a double click with the left mouse button shows
   the information of the item under the mouse and highlights it; a single click only activates the window, which it
   did not before when coming back from another window, e.g. the solution viewer.
+- **`processing.Minimize` with `enforceBounds`** clamps the parameters also in the stored `parameterList` and in the
+  returned optimum, which could lie outside the bounds, and no longer changes the parameters of scipy in place
+  (#3805); the iterations of a model whose parameters reach a bound change. `GeneticOptimization` with
+  `useDispyWebMonitor=False` opens no web monitor.
+- **`robotics.mobile.MobileKinematics(R, lx, ly)`** takes half the wheel track and half the wheel base, as its
+  formulas always did; its docstring said the full distances, and `ROSMobileManipulator.py` turned the platform twice
+  as fast as commanded (#3805).
+
+### What is new to use
+
+- **Sensors that measure a rotation over several turns** (#3810): `SensorNode`, `SensorObject`, `SensorBody`,
+  `SensorKinematicTree` and `SensorMarker` with `outputVariableType=exu.OutputVariableType.Rotation` and
+  `continuousRotation=True` continue each component from the value of their last write instead of wrapping it at
+  $\pm\pi$; `mbs.SetSensorContinuousReference` sets the value to continue from, e.g. for a second simulation. The
+  item must turn less than $\pi$ between two writes. `MarkerBodiesRelativeRotationCoordinate` with a data node
+  continues the angle of a joint at every step, and an `ObjectConnectorCoordinate` on it drives the joint over
+  several turns ([sensorContinuousRotationTest.py](../../python/TestModels/sensorContinuousRotationTest.py)).
 
 ### Errors that say more
 
@@ -98,6 +115,9 @@ The development versions after 1.14.6, which lead to 1.15.
   without a message, RBE3 a singular factorization.
 - `robotics.special.StiffnessManipulability` with a **singular joint stiffness matrix** returns the Cartesian
   stiffness matrix of `singularWeight`, as documented, instead of failing with a `NameError` (#3805).
+- `processing.Minimize` with `storeFunctionValues=False` and `showProgress=True` shows its progress instead of
+  failing, `GeneticOptimization` with `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a
+  `wheeltype` other than 0 and 1 raise a `ValueError` (#3805).
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

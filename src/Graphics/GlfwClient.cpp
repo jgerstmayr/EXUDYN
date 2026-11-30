@@ -1329,6 +1329,10 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 {
 	RenderState* state = renderViews.State(viewID);
 
+	//the highlight of an earlier selection ends first: the item is picked as after the highlight period (#3804)
+	stateMachine.highlightIndex = EXUstd::InvalidIndex;
+	stateMachine.highlightTimeout = 0.;
+
 	//if (verboseRenderer) { std::cout << "Mouse select" << std::flush; }
 	float zDepth;
 	MouseSelectOpenGL(viewID,

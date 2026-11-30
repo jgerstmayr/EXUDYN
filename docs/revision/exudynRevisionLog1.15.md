@@ -520,3 +520,83 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   robotics.mobile.MobileKinematics; rosInterface.py with RG11.15. Not part of the step: the notes on GeneralContact in
   introductionAdvanced.md and theoryContact.md, which are not in its lists.
 
+<a id="rg6-39-b"></a>
+### RG6.39 (in part) — The highlight ended before a double click picks (2026-11-30, #3804)
+
+- GUI check R5 of the maintainer: a double click on a second item during the 2 s highlight of the first shows nothing,
+  no new message and no new highlight; after the highlight it works.
+- Read again: the detection of the double click (reset after a selection), MouseSelectOpenGL, the drawing in GL_SELECT
+  mode (the names of triangles, edges, spheres, lines and texts are loaded alike with and without the highlight), the
+  icon bar, the controls and the scopes - none depends on the highlight; the status message is drawn every frame.
+- MouseSelect now ends the highlight of the earlier selection before it picks, so that it picks in the state after the
+  highlight period. A redraw before the picking was left out: the raytracer polls the events within Render, and a
+  double click there would wait for the lock of Render.
+- Not checked here (no windows): GUI check R5 by the maintainer.
+
+<a id="rg1-9-2-b"></a>
+### RG1.9.2 — The remaining tests of the remarks under development (2026-11-30, #3805)
+
+- ANCFBeamShearTorsionTest (52 checks, 0.3 s): the linear element is too stiff in bending by the factor
+  $1-1/(4n^2)$ of the bending part, its shear part is exact and there is no shear locking down to
+  $EI/(GA L^2) = 10^{-6}$; the quadratic element is exact for a tip force with one element. At a shear deflection of
+  half the length both agree with ObjectBeamGeometricallyExact (Richardson-extrapolated) to $2\cdot 10^{-4}$ (16 linear)
+  and $7\cdot 10^{-6}$ (4 quadratic). In torsion the axis stays straight and the slopes rotate rigidly, but the element
+  is too stiff, as the interpolated slopes shorten inside the element: about $\varphi_e^2/3$ for the linear element
+  ($\varphi_e$ the twist per element), converging with $h^2$ and $h^4$. The description says this instead of "under
+  development"; "no reference strains" was out of date (ANCFBeamReferenceStrainsTest), the table of the finite elements
+  names 2 or 3 nodes.
+- processingOptimizationTest (28 checks, 0.4 s): Minimize with Nelder-Mead and L-BFGS-B, GeneticOptimization seeded,
+  and both identifying stiffness and damping of a mass-spring-damper. Found and fixed: Minimize with enforceBounds
+  clamped only the parameters of the objective, in place in the array of scipy, and returned an optimum outside the
+  bounds (a = 1.311 for the range (0, 1)), whose value disagreed with the last stored one; storeFunctionValues=False with
+  showProgress failed with an UnboundLocalError; GeneticOptimization with numberOfGenerations=0 failed, and opened the
+  web monitor of dispy also for useDispyWebMonitor=False. The docstrings name the arguments of scipy that are not passed
+  (jac, hess, constraints, args; verbose had no effect) and that the objective of Minimize returns a scalar. The default
+  distanceFactor=0.1 keeps the survivors apart in all generations, which limits the accuracy for a single minimum to
+  1e-2 with 20 individuals and 10 generations.
+- roboticsMobileKinematicsTest (21 checks, 0.5 s): the Jacobian against the closed form of the rollers for the o- and
+  the x-configuration to 1e-15, the pseudo inverse, the sign of the rotation, and a platform of MobileRobot2MBS driven
+  with the wheel speeds, which follows forward, lateral and rotational commands to 2e-8 (a circle to 9e-3, the slip of
+  the regularized friction). lx and ly are half the track and the base; the docstring said the full distances, and
+  ROSMobileManipulator.py passed them, so it turned twice as fast as commanded (corrected). An invalid wheeltype raises
+  a ValueError. Not changed: the layout of arrays of several velocities is ambiguous for 3 rows; flagAdjusted is
+  documented as experimental.
+- The three tests were written by subagents with the instructions of the step and checked here (runs, the suite).
+
+<a id="rg13-12-1"></a>
+### RG13.12.1 — The benchmark bicycle linearized about its steady motion (2026-11-30, #3807)
+
+- bicycleLinearizationTest (25 checks, 0.8 s): 4 rigid bodies with RotationRxyz nodes (the wheel spin the last
+  angle, so that the coordinate velocities of the steady motion are constant and the accelerations zero; Euler
+  parameters would give accelerations and a further constraint), 3 revolute joints and 2 ObjectJointRollingDisc.
+- The linearization at the initial state by central differences of ComputeODE2RHS and ComputeAlgebraicEquations, with
+  the reaction forces $\boldsymbol{\lambda}_0$ by least squares (residual $10^{-12}$: the motion is steady), the stiffness
+  including $\partial(\mathbf{C}^T\boldsymbol{\lambda}_0)/\partial\mathbf{q}$ - for the bicycle all of the gravity stiffness - and
+  both derivatives of the velocity-level rolling constraints. The descriptor pencil is reduced first by the cyclic
+  coordinates (6: the three translations, the two wheel spins and the pitch, free because the normal contact of the
+  rolling disc is on velocity level; 7 at $v=0$, the heading), then by the neighbouring steady motions (speed and
+  heading), which leaves exactly 4 finite eigenvalues.
+- The eigenvalues agree with those of the matrices of Meijaard et al. 2007 to $7\cdot 10^{-11}$ relative from 0 to
+  7 m/s; weave speed 4.292382536 and capsize speed 6.024262015 m/s, both to $10^{-10}$. Two simulations of 2 and 3 s:
+  the weave grows at 3 m/s and decays at 5 m/s. TrapezoidalIndex2 stops at 3 m/s with a constraint drift.
+- ComputeLinearizedSystem and ComputeODE2Eigenvalues give zeros and $\pm 0.98i$ at 5 m/s: they take the constraint
+  Jacobian by the velocities of the rolling disc as the Jacobian for the positions and project the positions into its
+  null space, and have no reaction-force stiffness except at a static equilibrium, which the bicycle has not. A library
+  function is proposed as RG13.12.2 (#3811).
+- The test model was written by a subagent with the instructions of the step and checked here.
+
+<a id="rg9-22"></a>
+### RG9.22 — Sensors of the output Rotation continued beyond plus-minus pi (2026-11-30, #3810)
+
+- The options of tmp/ObjectJointGenericExt.md: the maintainer chose B, the sensor that continues; A
+  (ObjectJointGenericExt with modes per axis) is left for a model that needs it.
+- CSensor holds the reference (the values of the last write); WriteSensorsToFile computes the values once, continues
+  each component by the multiple of $2\pi$ closest to the reference and stores it; GetSensorValues continues without
+  storing. The reference is reset at the start of a simulation as the stored rows, unless solution.sensors.append is
+  set or SetSensorContinuousReference set it. Assemble refuses the flag with another output than Rotation.
+- The memory is a member, not the last stored row, so that a sensor that writes only to a file continues as well; the
+  function sets the reference and not a row, as there is no row before the first simulation.
+- Checked on the way: MarkerBodiesRelativeRotationCoordinate with a data node already continues the angle of one axis
+  in its post-Newton step, at every step; an ObjectConnectorCoordinate on it with an offset user function drives a
+  joint over several turns (a servo-constraint), its force the torque $J a$ to $10^{-4}$. sensorContinuousRotationTest
+  (13 checks, 0.4 s) shows both, a second simulation with and without the reference, and the refused output.

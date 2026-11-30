@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-09-28  00:34:30 (last modified)
+* @date         2026-11-30  07:28:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,6 +32,7 @@ public: // AUTO:
     std::string fileName;                         //!< AUTO: directory and file name for sensor file output; empty: no file is written; a relative name is placed in `exudyn.config.outputDirectory` if that is set; the directory is created if it does not exist
     OutputVariableType outputVariableType;        //!< AUTO: OutputVariableType for sensor
     bool storeInternal;                           //!< AUTO: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available
+    bool continuousRotation;                      //!< AUTO: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond \f$\pm\pi\f$, shifted by the multiple of \f$2\pi\f$ closest to it; the item must turn less than \f$\pi\f$ between two writes (`solution.sensors.writePeriod`), more than \f$0.9\pi\f$ gives a warning. A simulation starts again from the wrapped value, unless `solution.sensors.append` is set or `mbs.SetSensorContinuousReference` gave the value to continue from
     //! AUTO: default constructor with parameter initialization
     CSensorObjectParameters()
     {
@@ -40,6 +41,7 @@ public: // AUTO:
         fileName = "";
         outputVariableType = OutputVariableType::_None;
         storeInternal = false;
+        continuousRotation = false;
     };
 };
 
@@ -106,6 +108,12 @@ public: // AUTO:
     virtual bool GetStoreInternalFlag() const override
     {
         return parameters.storeInternal;
+    }
+
+    //! AUTO:  get continuousRotation flag
+    virtual bool GetContinuousRotationFlag() const override
+    {
+        return parameters.continuousRotation;
     }
 
     //! AUTO:  get file name

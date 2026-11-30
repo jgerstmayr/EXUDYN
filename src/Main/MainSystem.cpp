@@ -2687,6 +2687,26 @@ py::array_t<Real> MainSystem::PyGetSensorStoredData(const py::object& itemIndex)
 
 
 
+//! the values from which a sensor with continuousRotation continues its next value (#3810)
+void MainSystem::PySetSensorContinuousReference(const py::object& itemIndex, const std::vector<Real>& values)
+{
+	Index itemNumber = EPyUtils::ItemIndexFromPython<SensorIndex>(itemIndex);
+	if (!EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainSensors().NumberOfItems()))
+	{
+		PyError(STDstring("MainSystem::SetSensorContinuousReference: access to invalid sensor number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
+		return;
+	}
+	CSensor* sensor = mainSystemData.GetMainSensors().GetItem(itemNumber)->GetCSensor();
+	if (!sensor->GetContinuousRotationFlag())
+	{
+		PyError(STDstring("MainSystem::SetSensorContinuousReference: sensor ") + EXUstd::ToString(itemNumber) + " has continuousRotation=False", PyErrorType::valueError);
+		return;
+	}
+	Vector reference((Index)values.size());
+	for (Index i = 0; i < (Index)values.size(); i++) { reference[i] = values[i]; }
+	sensor->SetContinuousReference(reference);
+}
+
 //! Get (read) parameter 'parameterName' of 'sensorNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
 py::object MainSystem::PyGetSensorParameter(const py::object& itemIndex, const STDstring& parameterName) const
 {

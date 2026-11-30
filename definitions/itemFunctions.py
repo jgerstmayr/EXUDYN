@@ -1100,6 +1100,11 @@ loadFunctions = [
 #the declarations for sensors
 #**************************************************************************************************
 sensorFunctions = [
+    ItemFunctionLib(classType='Sensor', pythonName='GetContinuousRotationFlag',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        description='get continuousRotation flag'),
+
     ItemFunctionLib(classType='Sensor', pythonName='GetFileName',
         type=TSTDstring, destination=DestComp,
         cFlags=CFConst,

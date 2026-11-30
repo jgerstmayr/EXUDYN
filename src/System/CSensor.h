@@ -44,7 +44,9 @@ class CSensor
 protected: 
 	ResizableMatrix internalStorage; //!< resizable matrix for internal storage of sensor values; automatically resized by solver
 	SensorStorageLock internalStorageLock; //!< taken while the internal storage is changed or read from another thread (#3237)
-public: 
+	Vector continuousReference;			//!< the values of the last write of a sensor with continuousRotation; empty: none
+	bool continuousReferenceSetByUser = false; //!< true if continuousReference was set by SetContinuousReference and not yet used
+public:
 	virtual ~CSensor() {} //added for correct deletion of derived classes
 
 	//! clone object; specifically for copying instances of derived class, for automatic memory management e.g. in ObjectContainer
@@ -170,6 +172,35 @@ public:
 		CHECKandTHROWstring("Invalid call to CSensor::GetStoreInternalFlag");
 		return false;
 	}
+
+	//! get flag continuousRotation: the components of the output are continued beyond +-pi
+	virtual bool GetContinuousRotationFlag() const { return false; }
+
+	//! continue values from the reference: each component shifted by the multiple of 2*pi closest to the reference
+	//! component; update: the values become the reference; returns false if a component moved by more than 0.9*pi
+	//! since the reference, for which the continuation is ambiguous
+	bool ContinueRotation(Vector& values, bool update)
+	{
+		bool unique = true;
+		if (continuousReference.NumberOfItems() == values.NumberOfItems())
+		{
+			for (Index i = 0; i < values.NumberOfItems(); i++)
+			{
+				Real reference = continuousReference[i];
+				values[i] += 2.*EXUstd::pi*std::round((reference - values[i]) / (2.*EXUstd::pi));
+				if (std::fabs(values[i] - reference) > 0.9*EXUstd::pi) { unique = false; }
+			}
+		}
+		if (update) { continuousReference = values; continuousReferenceSetByUser = false; }
+		return unique;
+	}
+	//! the reference of ContinueRotation; empty if there is none
+	const Vector& GetContinuousReference() const { return continuousReference; }
+	//! set the reference of ContinueRotation, e.g. a joint that starts after two turns; it stays at the start of a simulation
+	void SetContinuousReference(const Vector& reference) { continuousReference = reference; continuousReferenceSetByUser = true; }
+	//! at the start of a simulation that does not append to the sensor data: the reference of the last simulation is
+	//! removed, the one set by SetContinuousReference stays
+	void ResetContinuousReference() { if (!continuousReferenceSetByUser) { continuousReference.SetNumberOfItems(0); } }
 
 	//! read access to internal storage
 	virtual const ResizableMatrix& GetInternalStorage() const { return internalStorage; }

@@ -295,7 +295,7 @@ def ProcessParameterList(parameterFunction, parameterList, useMultiProcessing, c
         # import dispy's httpd module, create http server for this cluster
         # monitor allows to monitor and manage clusters with a web browser; it works with common web browsers, including in iOS and Android devices.
         http_server = None
-        if 'useDispyWebMonitor' in kwargs: #showProgress: #True:
+        if kwargs.get('useDispyWebMonitor', False):
             if showProgress:
                 exudyn.Print('open http monitor')
             import dispy.httpd
@@ -578,7 +578,12 @@ def GeneticOptimization(objectiveFunction, parameters,
                values=[7,8,9 ,3,4,5, 6,7,8] (depends on solution of problem ..., can also contain tuples, etc.)
 
     Note:
-        This function is still under development and shows an experimental state!
+        A genetic algorithm without derivatives: an initial random population in the ranges of `parameters`, then in each
+        generation the `elitistRatio` best individuals (kept at `distanceFactor` relative distance) produce children by
+        mutation in a range reduced by `rangeReductionFactor` and by crossover. The parameters are real numbers within
+        their ranges; for a list or array returned by the objective, its norm is minimized. The result is random unless
+        `randomizerInitialization` is given, which seeds the global generator of numpy. The accuracy is limited by
+        `populationSize` and `numberOfGenerations`; for a single minimum set `distanceFactor=0`.
 
     Example:
         GeneticOptimization(objectiveFunction = fOpt, parameters={'mass':(1,10), 'stiffness':(1000,10000)})
@@ -652,6 +657,8 @@ def GeneticOptimization(objectiveFunction, parameters,
 
     #+++++++++++++++++++++++++++++++++++++++++++++++
     #check that there are surviving individuals at all (otherwise hangs...)
+    if numberOfGenerations < 1:
+        raise ValueError('GeneticOptimization: numberOfGenerations must be at least 1, not '+str(numberOfGenerations))
     if survivingIndividuals < 1:
         elitistRatio = 1/populationSize
         survivingIndividuals = 1
@@ -662,7 +669,7 @@ def GeneticOptimization(objectiveFunction, parameters,
         exudyn.diagnostics.Warn('processing.optimizationParameters', 'GeneticOptimization: distanceFactor >= 1, setting distanceFactor = 0.5')
 
     if distanceFactorGenerations < 0:
-        distanceFactorGenerations = numberOfGenerations+1 #will be never active
+        distanceFactorGenerations = numberOfGenerations+1 #active in all generations
 
     dim = 0
     ranges = []                 #list containing the ranges of each dimension
@@ -903,26 +910,28 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
     """Compute minimum of given objectiveFunction. This function is based on scipy.optimize.minimize() and it provides the same interface as GeneticOptimization(). Note that in special cases, you should copy this function and adapt to your needs.
 
     Args:
-        objectiveFunction: function, which takes the form parameterFunction(parameterDict) and which returns a value or list (or numpy array) which reflects the size of the objective to be minimized
+        objectiveFunction: function, which takes the form parameterFunction(parameterDict) and which returns a scalar value which reflects the size of the objective to be minimized
         parameters: given as a dictionary, consist of name and tuple containing the search range for this parameter (begin, end), e.g. 'mass':(10,50)
         storeFunctionValues: if True, objectiveFunction values are computed (additional costs!) and stored in every iteration into valueList
         initialGuess: initial guess. Array of real elements of size (n,), where 'n' is the number of independent variables. If not provided by the user, initialGuess is computed from bounds provided in parameterDict.
         method: solver that should be used, e.g. 'Nelder-Mead', 'Powell', 'CG' etc. A list of available solvers can be found in the documentation of scipy.optimize.minimize().
         tol: tolerance for termination. When tol is specified, the selected minimization algorithm sets some relevant solver-specific tolerance(s) equal to tol (but this is usually not the tolerance for loss or parameters1). For detailed control, use solver-specific options using the 'options' variable.
         options: dictionary of solver options. Can be used to set absolute and relative error tolerances. Detailed information can be found in the documentation of scipy.optimize.minimize().
-        enforceBounds: if True, ensures that only parameters within the bounds specified in ParameterDict are used for minimization; this may help to avoid, e.g., negative values, but may lead to non-convergence
-        verbose: prints solver information into console, e.g. number of iterations 'nit', number of funcion evaluations 'nfev', status etc.
+        enforceBounds: if True and useScipyBounds is False, the parameters are clamped to the bounds specified in ParameterDict, in the objective function, in the stored lists and in the returned optimum; this may help to avoid, e.g., negative values, but may lead to non-convergence
+        debugMode: if True, the result of scipy.optimize.minimize() is printed
         showProgress: if True, shows for every iteration objective function value, current iteration number, time needed for current iteration, maximum number of iterations and loss (current value of objective function)
         addComputationIndex: if True, key 'computationIndex' is added for consistency reasons with GeneticOptimizaiton to every parameterDict in the call to parameterFunction(); however, the value is always 0, because no multi threading is used in Minimize(...)
         resultsFile: if provided, the results are stored columnwise into the given file and written after every generation; use 'python -m exudyn monitor <file>' to track results in realtime
-        useScipyBounds: if True, use scipy.optimize.minimize() option 'bounds' to apply bounds on variable specified in ParameterDict. Note, this option is only used by some specific methods of scipy.optimize.minimize()! method='Nelder-Mead' ignores this option for example! if False, option 'enforceBounds' will be set to False!
-        args: extra arguments passed to the objective function and its derivatives (fun, jac and hess functions).
+        useScipyBounds: if True, use scipy.optimize.minimize() option 'bounds' to apply bounds on variable specified in ParameterDict. Note, this option is only used by some specific methods of scipy.optimize.minimize()! method='Nelder-Mead' ignores this option for example! if True, option 'enforceBounds' is not used
 
     Returns:
         returns [optimumParameter, optimumValue, parameterList, valueList], containing the optimum parameter set 'optimumParameter', optimum value 'optimumValue', the whole list of parameters parameterList with according objective values 'valueList'
 
     Note:
-        This function is still under development and shows an experimental state! There are currently unused arguments of scipy.optimize.minimize(): Detailed information can be found in the documentation of scipy.optimize.minimize().
+        Calls scipy.optimize.minimize() (requires scipy) with `method`, `tol` and `options`; other arguments of scipy,
+        such as `jac`, `hess`, `constraints` and `args`, are not passed, and unknown keyword arguments are ignored. Bounds
+        act through `useScipyBounds` only for the methods of scipy that support them; otherwise `enforceBounds` clamps
+        the parameters. Runs serially; `computationIndex` is always 0.
     """
     from scipy import optimize #for minimize
     # from functools import partial #add extra args to function
@@ -976,6 +985,15 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
 
 
     # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    # the parameters clamped to the bounds, if enforceBounds is used
+    def Clamped(parameterValues):
+        parameterValues = list(parameterValues)
+        if not useScipyBounds and enforceBounds:
+            for i in range(nParameters):
+                parameterValues[i] = min(max(parameterValues[i], min(bounds[i])), max(bounds[i]))
+        return parameterValues
+
+    # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # map initialGuess list --> dict 
     def ParameterListToParameterDict(initialGuess, *args):
         paraDict = {}
@@ -1011,6 +1029,8 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
     # callback: needed to get parameters after each iteration for file writing and post processing
     def StoreParameterFunctionValues(parametersAtIteration, convergence=0, lastTime=False):
         #global timePrintLast
+        parametersAtIteration = Clamped(parametersAtIteration)
+        valuesAtIteration = None
         for i in range(nParameters):
             parameterValueLst[i].append(parametersAtIteration[i])
         
@@ -1042,8 +1062,8 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
                 timePrintLast[0] = currentTime
                 exudyn.Print('iteration ' + str(itCtr[0]) + ' / ' + str(maxiter), end='')
                 exudyn.Print(', time = '+str(round(timeSpent,2)), 's / ',end='')
-                exudyn.Print(str(round(timeToGo,2)) + 's',end='')
-                exudyn.Print(', loss:', ("{:.0"+str(3)+"g}").format(valuesAtIteration))
+                loss = '' if valuesAtIteration is None else ', loss: ' + ("{:.0"+str(3)+"g}").format(valuesAtIteration)
+                exudyn.Print(str(round(timeToGo,2)) + 's' + loss)
             
 
 
@@ -1051,19 +1071,8 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
     # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # local parameterFunction used for minimization
     def ParameterFunctionMinimize(parametersAtIteration):
-    
-        if not useScipyBounds: # if useScipyBounds=True, use scipy option 'bounds', else apply manual enforcement of bounds. 
-            if enforceBounds: # enforce bounds by mapping initial guess to allowed parameter range
-                for i in range(nParameters):
-                    pVal = parametersAtIteration[i]
-                    lowerBound = min(bounds[i])
-                    upperBound = max(bounds[i])
-                    if pVal < lowerBound:
-                        parametersAtIteration[i] = lowerBound
-                    if pVal > upperBound:
-                        parametersAtIteration[i] = upperBound
-
-        return objectiveFunction(ParameterListToParameterDict(parametersAtIteration))
+        #if useScipyBounds=True, scipy applies the bounds, else they are enforced by clamping
+        return objectiveFunction(ParameterListToParameterDict(Clamped(parametersAtIteration)))
     
     
     # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1092,7 +1101,7 @@ def Minimize(objectiveFunction, parameters, initialGuess=[], method='Nelder-Mead
 
     # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # optimization results; generate same data for return as in GeneticOptimization()
-    optimizedParameter = optimizeResult['x']
+    optimizedParameter = Clamped(optimizeResult['x'])
     optimumValue = optimizeResult['fun']
     parameterList = {}
     optimumParameter = {}

@@ -2,8 +2,9 @@
 
 A design note, proposed 2026-11-29: what Exudyn could offer for the analysis of nonlinear dynamics - bifurcation
 diagrams, the continuation of equilibria and periodic solutions with their stability, and a numerical measure of
-chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion (the bicycle) is
-a step of its own, RG13.12.1 (#3807); this note builds on it but does not need it.
+chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is done in
+bicycleLinearizationTest (RG13.12.1, #3807), as a library function proposed in RG13.12.2 (#3811); this note builds on
+it but does not need it.
 
 ## 1. What exists
 

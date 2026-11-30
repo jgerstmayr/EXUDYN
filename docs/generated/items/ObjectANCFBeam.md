@@ -6,7 +6,7 @@
 (sec-item-objectancfbeam)=
 # ObjectANCFBeam
 
-A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!
+A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$.
 
 ## Interface
 
@@ -78,8 +78,8 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 (description-objectancfbeam)=
 ## Detailed description
 
-**This element is under development**, as its class description says: what follows is what the
-implementation computes, not a finished formulation.
+The element is tested against the Timoshenko beam in bending and shear, against $T L/GJ$ in torsion, and against
+`ObjectBeamGeometricallyExact` at large shear deformation.
 
 ### Nodes and coordinates
 
@@ -169,8 +169,11 @@ rotation Jacobian times a torque is computed by automatic differentiation.
 
 ### Limitations
 
-The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
-of the axis jumps at the nodes between elements. Under development and not fully tested.
+The linear element is too stiff in bending: under a tip force, the bending part of its tip deflection is
+$F L^3/(3 EI)\,(1 - 1/(4n^2))$ for $n$ elements, while its shear part is exact; the quadratic element is exact for
+this case. Both elements are too stiff in torsion, as the slopes interpolated between the nodes shorten inside an
+element: the linear one by about $\varphi_e^2/3$ for a twist $\varphi_e$ per element, the quadratic one converges
+with the fourth power of the element length. The tangent of the axis jumps at the nodes between elements.
 
 (miniexample-objectancfbeam)=
 ## Mini example
@@ -202,4 +205,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(n1, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamJacobianTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`beamDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py) (TM), [`beamSectionOutputDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionOutputDrawingTest.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamEigTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamEigTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamJacobianTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py) (TM), [`ANCFBeamShearTorsionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamShearTorsionTest.py) (TM), [`ANCFBeamTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamTest.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), [`beamDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py) (TM), [`beamSectionOutputDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionOutputDrawingTest.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), ...

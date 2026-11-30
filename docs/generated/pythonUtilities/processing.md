@@ -123,7 +123,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParame
   - `useDispyWebMonitor`: if given in **kwargs, a web browser is startet in case of cluster computation to manage the cluster during computation
   - `useMPI`: if given in **kwargs and set True, and if Python package mpi4py is installed, mpi parallelization is used
 - **output**: returns [optimumParameter, optimumValue, parameterList, valueList], containing the optimum parameter set 'optimumParameter', optimum value 'optimumValue', the whole list of parameters parameterList with according objective values 'valueList' values=[7,8,9 ,3,4,5, 6,7,8] (depends on solution of problem ..., can also contain tuples, etc.)
-- **notes**: This function is still under development and shows an experimental state!
+- **notes**: A genetic algorithm without derivatives: an initial random population in the ranges of `parameters`, then in each generation the `elitistRatio` best individuals (kept at `distanceFactor` relative distance) produce children by mutation in a range reduced by `rangeReductionFactor` and by crossover. The parameters are real numbers within their ranges; for a list or array returned by the objective, its norm is minimized. The result is random unless `randomizerInitialization` is given, which seeds the global generator of numpy. The accuracy is limited by `populationSize` and `numberOfGenerations`; for a single minimum set `distanceFactor=0`.
 
 *example*:
 
@@ -133,42 +133,41 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParame
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/resultsMonitorTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/resultsMonitorTest.py) (TM)
 
 
 (sec-processing-minimize)=
 ## Function: Minimize
 
-[`Minimize(objectiveFunction, parameters, initialGuess = [], method = 'Nelder-Mead', tol = 1e-4, options = {}, enforceBounds = True, debugMode = False, showProgress = True, addComputationIndex = False, storeFunctionValues = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L900)
+[`Minimize(objectiveFunction, parameters, initialGuess = [], method = 'Nelder-Mead', tol = 1e-4, options = {}, enforceBounds = True, debugMode = False, showProgress = True, addComputationIndex = False, storeFunctionValues = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L907)
 
 - **function description**: Compute minimum of given objectiveFunction. This function is based on scipy.optimize.minimize() and it provides the same interface as GeneticOptimization(). Note that in special cases, you should copy this function and adapt to your needs.
 - **input**:
-  - `objectiveFunction`: function, which takes the form parameterFunction(parameterDict) and which returns a value or list (or numpy array) which reflects the size of the objective to be minimized
+  - `objectiveFunction`: function, which takes the form parameterFunction(parameterDict) and which returns a scalar value which reflects the size of the objective to be minimized
   - `parameters`: given as a dictionary, consist of name and tuple containing the search range for this parameter (begin, end), e.g. 'mass':(10,50)
   - `storeFunctionValues`: if True, objectiveFunction values are computed (additional costs!) and stored in every iteration into valueList
   - `initialGuess`: initial guess. Array of real elements of size (n,), where 'n' is the number of independent variables. If not provided by the user, initialGuess is computed from bounds provided in parameterDict.
   - `method`: solver that should be used, e.g. 'Nelder-Mead', 'Powell', 'CG' etc. A list of available solvers can be found in the documentation of scipy.optimize.minimize().
   - `tol`: tolerance for termination. When tol is specified, the selected minimization algorithm sets some relevant solver-specific tolerance(s) equal to tol (but this is usually not the tolerance for loss or parameters1). For detailed control, use solver-specific options using the 'options' variable.
   - `options`: dictionary of solver options. Can be used to set absolute and relative error tolerances. Detailed information can be found in the documentation of scipy.optimize.minimize().
-  - `enforceBounds`: if True, ensures that only parameters within the bounds specified in ParameterDict are used for minimization; this may help to avoid, e.g., negative values, but may lead to non-convergence
-  - `verbose`: prints solver information into console, e.g. number of iterations 'nit', number of funcion evaluations 'nfev', status etc.
+  - `enforceBounds`: if True and useScipyBounds is False, the parameters are clamped to the bounds specified in ParameterDict, in the objective function, in the stored lists and in the returned optimum; this may help to avoid, e.g., negative values, but may lead to non-convergence
+  - `debugMode`: if True, the result of scipy.optimize.minimize() is printed
   - `showProgress`: if True, shows for every iteration objective function value, current iteration number, time needed for current iteration, maximum number of iterations and loss (current value of objective function)
   - `addComputationIndex`: if True, key 'computationIndex' is added for consistency reasons with GeneticOptimizaiton to every parameterDict in the call to parameterFunction(); however, the value is always 0, because no multi threading is used in Minimize(...)
   - `resultsFile`: if provided, the results are stored columnwise into the given file and written after every generation; use 'python -m exudyn monitor <file>' to track results in realtime
-  - `useScipyBounds`: if True, use scipy.optimize.minimize() option 'bounds' to apply bounds on variable specified in ParameterDict. Note, this option is only used by some specific methods of scipy.optimize.minimize()! method='Nelder-Mead' ignores this option for example! if False, option 'enforceBounds' will be set to False!
-  - `args`: extra arguments passed to the objective function and its derivatives (fun, jac and hess functions).
+  - `useScipyBounds`: if True, use scipy.optimize.minimize() option 'bounds' to apply bounds on variable specified in ParameterDict. Note, this option is only used by some specific methods of scipy.optimize.minimize()! method='Nelder-Mead' ignores this option for example! if True, option 'enforceBounds' is not used
 - **output**: returns [optimumParameter, optimumValue, parameterList, valueList], containing the optimum parameter set 'optimumParameter', optimum value 'optimumValue', the whole list of parameters parameterList with according objective values 'valueList'
 - **author**: Stefan Holzinger, Johannes Gerstmayr
-- **notes**: This function is still under development and shows an experimental state! There are currently unused arguments of scipy.optimize.minimize(): Detailed information can be found in the documentation of scipy.optimize.minimize().
+- **notes**: Calls scipy.optimize.minimize() (requires scipy) with `method`, `tol` and `options`; other arguments of scipy, such as `jac`, `hess`, `constraints` and `args`, are not passed, and unknown keyword arguments are ignored. Bounds act through `useScipyBounds` only for the methods of scipy that support them; otherwise `enforceBounds` clamps the parameters. Runs serially; `computationIndex` is always 0.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM)
 
 
 (sec-processing-computesensitivities)=
 ## Function: ComputeSensitivities
 
-[`ComputeSensitivities(parameterFunction, parameters, scaledByReference = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = dict(), **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1108)
+[`ComputeSensitivities(parameterFunction, parameters, scaledByReference = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = dict(), **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1117)
 
 - **function description**: Perform a sensitivity analysis by successively calling the function parameterFunction(parameterList[i]) with a one at a time variation of parameters in the defined increments. e.g., parameterList[0] =['mass':13, 'stiffness':12000] to be computed and returns a value or a list of values which is then stored for each parameter
 - **input**:
@@ -200,7 +199,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 (sec-processing-plotoptimizationresults2d)=
 ## Function: PlotOptimizationResults2D
 
-[`PlotOptimizationResults2D(parameterList, valueList, xLogScale = False, yLogScale = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1241)
+[`PlotOptimizationResults2D(parameterList, valueList, xLogScale = False, yLogScale = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1250)
 
 - **function description**: visualize results of optimization for every parameter (2D plots)
 - **input**:
@@ -211,13 +210,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 - **output**: return [figList, axList] containing the corresponding handles; creates a figure for every parameter in parameterList
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM)
 
 
 (sec-processing-plotsensitivityresults)=
 ## Function: PlotSensitivityResults
 
-[`PlotSensitivityResults(valRef, valuesSorted, sensitivity, fVar = None, strYAxis = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1300)
+[`PlotSensitivityResults(valRef, valuesSorted, sensitivity, fVar = None, strYAxis = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1309)
 
 - **function description**: visualize results of Sensitivityanalyis for every parameter (2D plots)
 - **input**:

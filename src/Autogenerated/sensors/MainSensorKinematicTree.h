@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-11-30  07:28:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -115,6 +115,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorKinematicTree->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorKinematicTree->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorKinematicTree->GetParameters().storeInternal, "SensorKinematicTree.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "continuousRotation")) { EPyUtils::FromPython(d["continuousRotation"], cSensorKinematicTree->GetParameters().continuousRotation, "SensorKinematicTree.continuousRotation"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorKinematicTree->GetShow(), "SensorKinematicTree.Vshow"); }
     }
@@ -131,6 +132,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorKinematicTree->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorKinematicTree->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorKinematicTree->GetParameters().storeInternal;
+        d["continuousRotation"] = (bool)cSensorKinematicTree->GetParameters().continuousRotation;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorKinematicTree->GetShow();
         return d;
@@ -147,6 +149,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { return py::cast((std::string)cSensorKinematicTree->GetParameters().fileName); } //! AUTO: get parameter
         else if (parameterName.compare("outputVariableType") == 0) { return py::cast((OutputVariableType)cSensorKinematicTree->GetParameters().outputVariableType); } //! AUTO: get parameter
         else if (parameterName.compare("storeInternal") == 0) { return py::cast((bool)cSensorKinematicTree->GetParameters().storeInternal); } //! AUTO: get parameter
+        else if (parameterName.compare("continuousRotation") == 0) { return py::cast((bool)cSensorKinematicTree->GetParameters().continuousRotation); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationSensorKinematicTree->GetShow()); } //! AUTO: get parameter
         else {PyError(STDstring("SensorKinematicTree::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
         return py::object();
@@ -164,6 +167,7 @@ public: // AUTO:
         else if (parameterName.compare("fileName") == 0) { EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().fileName); } //! AUTO: set parameter
         else if (parameterName.compare("outputVariableType") == 0) { cSensorKinematicTree->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
         else if (parameterName.compare("storeInternal") == 0) { EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().storeInternal, "SensorKinematicTree.storeInternal"); } //! AUTO: set parameter
+        else if (parameterName.compare("continuousRotation") == 0) { EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().continuousRotation, "SensorKinematicTree.continuousRotation"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationSensorKinematicTree->GetShow(), "SensorKinematicTree.Vshow"); } //! AUTO: set parameter
         else {PyError(STDstring("SensorKinematicTree::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
     }

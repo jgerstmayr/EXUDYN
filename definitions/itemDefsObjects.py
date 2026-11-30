@@ -6077,7 +6077,7 @@ definitions.append(ItemDefinition(
     mutable ConstSizeMatrix<maxODE2coordinates*maxODE2coordinates> precomputedMassMatrix; //!< if massMatrixComputed=true, this contains the (constant) mass matrix for faster computation (should be in protected area, but needs nODE2perNode)
 """,
     cParentClass=ParentClassCObjectBody,
-    overallDescription=r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$. NOTE: Requires further development and tests!""",
+    overallDescription=r"""A 3D beam finite element based on the absolute nodal coordinate formulation, using two nodes (linear) or three nodes (quadratic). The localPosition $x$ of the beam ranges from $-L/2$ (at node 0) to $L/2$ (at the last node); the middle node of the quadratic element is at $x = 0$. The axial coordinate is $x$ (first coordinate) and the cross section is spanned by local $y$/$z$ axes; assuming dimensions $w_y$ and $w_z$ in cross section, the local position range is $\in [[-L/2,L/2],\, [-wy/2,wy/2],\, [-wz/2,wz/2] ]$.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a cantilever of four 3D ANCF beam elements with cross-section deformation, loaded at the tip
     L = 1; nElements = 4; F = -0.1
@@ -6103,8 +6103,8 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(n1, exu.OutputVariableType.Displacement)[2]*1000
     """,
     miniExamplePerformanceTest={'numberOfSteps': 2900},
-    detailedDescription=r"""    **This element is under development**, as its class description says: what follows is what the
-    implementation computes, not a finished formulation.
+    detailedDescription=r"""    The element is tested against the Timoshenko beam in bending and shear, against $T L/GJ$ in torsion, and against
+    `ObjectBeamGeometricallyExact` at large shear deformation.
 
     #### Nodes and coordinates
 
@@ -6194,8 +6194,11 @@ definitions.append(ItemDefinition(
 
     #### Limitations
 
-    The linear element needs many elements for bending, the quadratic one fewer; no reference strains; the tangent
-    of the axis jumps at the nodes between elements. Under development and not fully tested.
+    The linear element is too stiff in bending: under a tip force, the bending part of its tip deflection is
+    $F L^3/(3 EI)\,(1 - 1/(4n^2))$ for $n$ elements, while its shear part is exact; the quadratic element is exact for
+    this case. Both elements are too stiff in torsion, as the slopes interpolated between the nodes shorten inside an
+    element: the linear one by about $\varphi_e^2/3$ for a twist $\varphi_e$ per element, the quadratic one converges
+    with the fourth power of the element length. The tangent of the axis jumps at the nodes between elements.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     objectType=ObjectTypeFiniteElement,

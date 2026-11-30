@@ -222,7 +222,7 @@ def SimulationMobileRobot(funcStatMachine,myROSInterface, p0=[0,0], theta0=0, fl
     Ly = mobileRobot['wheelBase']
     R = mobileRobot['wheelRadius']
     #initialize mobile platform kinematics 
-    platformKinematics = mobile.MobileKinematics(R,Lx,Ly,wheeltype=0)
+    platformKinematics = mobile.MobileKinematics(R, 0.5*Lx, 0.5*Ly, wheeltype=0) #half the track and the base
 
     def UFoffset(mbs,t,itemIndex,offsetUserFunctionParameters):
         return offsetUserFunctionParameters

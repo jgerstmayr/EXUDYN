@@ -2,11 +2,15 @@
   "number": 3807,
   "title": "Linearization about a steady motion, also with nonholonomic constraints: the eigenvalues of a bicycle over its forward speed",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "ComputeLinearizedSystem and ComputeODE2Eigenvalues linearize at a state with zero velocities (the initial state or a static equilibrium). A steady motion - a bicycle rolling straight at a constant speed, a rotor at a constant spin - is not an equilibrium: the velocities are not zero, the coordinates that grow with time (the position, the wheel angles) are cyclic, and the nonholonomic constraints of the rolling contacts depend on the velocities. The linearization takes the state with its velocities (set by the initial values), the Jacobians of the residual with respect to the coordinates and the velocities, and the Jacobians of the velocity-level constraints; the cyclic coordinates, which no force depends on, are left out of the state, and the constraints are eliminated by their null space. Checked with the benchmark bicycle of Meijaard et al. 2007 (weave and capsize eigenvalues over the forward speed).",
   "dateRaised": "2026-11-29",
-  "deadline": "2027-05-28"
+  "deadline": "2027-05-28",
+  "dateResolved": "2026-11-30 07:49",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "bicycleLinearizationTest linearizes the benchmark bicycle about its upright straight run, with the reaction-force stiffness, both derivatives of the rolling constraints and the cyclic coordinates and neighbouring steady motions left out; its eigenvalues, weave and capsize speeds agree with Meijaard et al. 2007 to 1e-10.",
+  "resolvedInVersion": "1.14.37"
 }

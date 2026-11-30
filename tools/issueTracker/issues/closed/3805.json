@@ -2,12 +2,15 @@
   "number": 3805,
   "title": "The remarks under construction and under development in the documentation: removed where the feature is complete and tested, tests added where they are missing",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "About 25 remarks in docstrings, item definitions, module headers and examples say that a function, item or module is under construction or under development; several are out of date (ObjectANCFThinPlate, VelocityVerlet, CreateSymbolicUserFunction, ObjectKinematicTree, ObjectBeamGeometricallyExact), others name a real limitation without saying which. Each remark is either removed, because the feature is complete and covered by a test model, or replaced by what the limitation is, with a test model where one is missing (ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll with an inclined disc axis, ObjectANCFBeam in shear and torsion, processing.Minimize, robotics.mobile.MobileKinematics, the manipulability measures of robotics.special). GetDictionary and SetDictionary of MainSystem and SystemContainer say what they copy (the system data, not the state).",
   "dateRaised": "2026-11-29",
   "deadline": "2027-05-28",
-  "workingRemarks": "2026-11-29: done in part - remarks removed or rewritten, roboticsManipulabilityTest and rollingContactComparisonTest added; open: ObjectANCFBeam shear/torsion, processing.Minimize and GeneticOptimization, MobileKinematics; rosInterface with RG11.15."
+  "dateResolved": "2026-11-30 07:49",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The remarks under construction and under development removed where the feature is complete and tested, or replaced by its limitation: test models of the manipulability measures of robotics.special, the rolling contacts ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll, ObjectANCFBeam in shear and torsion, processing.Minimize and GeneticOptimization, and robotics.mobile.MobileKinematics; fixed on the way: StiffnessManipulability with a singular joint stiffness, Minimize with enforceBounds returned an optimum outside the bounds and failed with storeFunctionValues=False and showProgress, GeneticOptimization opened the web monitor of dispy also for useDispyWebMonitor=False, MobileKinematics takes half the track and the base as its formulas always did (ROSMobileManipulator.py passed the full ones).",
+  "resolvedInVersion": "1.14.36"
 }

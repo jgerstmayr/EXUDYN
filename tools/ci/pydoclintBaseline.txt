@@ -48,7 +48,6 @@ python/exudyn/FEM/CMS.py
     DOC202: Method `_CMSMixin.ComputeEigenmodes` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_CMSMixin.ComputeEigenModesWithBoundaryNodes` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_CMSMixin.ComputeHurtyCraigBamptonModes` has a return section in docstring, but there are no return statements or annotations
-    DOC202: Method `_CMSMixin.ComputePostProcessingModes` has a return section in docstring, but there are no return statements or annotations
 --------------------
 python/exudyn/FEM/FEMcore.py
     DOC202: Method `FEMinterface.SaveToFile` has a return section in docstring, but there are no return statements or annotations
@@ -255,7 +254,7 @@ python/exudyn/processing.py
     DOC102: Function `GeneticOptimization`: Docstring contains more arguments than in function signature.
     DOC103: Function `GeneticOptimization`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [initialPopulationSize: , numberOfThreads: , randomizerInitialization: , resultsFile: , useDispyWebMonitor: , useMPI: ].
     DOC102: Function `Minimize`: Docstring contains more arguments than in function signature.
-    DOC103: Function `Minimize`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [debugMode: ]. Arguments in the docstring but not in the function signature: [args: , resultsFile: , useScipyBounds: , verbose: ].
+    DOC103: Function `Minimize`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [resultsFile: , useScipyBounds: ].
     DOC102: Function `ComputeSensitivities`: Docstring contains more arguments than in function signature.
     DOC103: Function `ComputeSensitivities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [numberOfThreads: , resultsFile: , useMPI: ].
 --------------------
@@ -301,8 +300,6 @@ python/exudyn/rigidBodyUtilities.py
 python/exudyn/robotics/mobile.py
     DOC101: Function `MobileRobot2MBS`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `MobileRobot2MBS`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [flagGraphicsRollers: ].
-    DOC101: Method `MobileKinematics.__init__`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `MobileKinematics.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [flagAdjusted: , lcx: , lcy: ].
     DOC102: Method `MobileKinematics.GetWheelVelocities`: Docstring contains more arguments than in function signature.
     DOC103: Method `MobileKinematics.GetWheelVelocities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [omega: , vx: , vy: ].
     DOC101: Function `Generatrix2Polynomial`: Docstring contains fewer arguments than in function signature.

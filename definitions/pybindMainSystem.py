@@ -886,7 +886,15 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorStoredData', cName='PyG
                                 returnType='ArrayLike',
                                 )
 
-pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorParameter', cName='PyGetSensorParameter', 
+pb.DefPyFunctionAccess(cClass=classStr, pyName='SetSensorContinuousReference', cName='PySetSensorContinuousReference',
+                                description="set the values from which a sensor with continuousRotation=True continues its next value, e.g. [0,0,4*pi] for a joint that starts after two turns about z; the values stay at the start of the next simulation and are replaced by its first write",
+                                argList=['sensorNumber', 'values'],
+                                argTypes=['SensorIndex','ArrayLike'],
+                                example = "mbs.SetSensorContinuousReference(sensorNumber, [0,0,4*pi])",
+                                returnType='None',
+                                )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorParameter', cName='PyGetSensorParameter',
                                 description="get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual",
                                 argList=['sensorNumber', 'parameterName'],
                                 argTypes=['SensorIndex','str'],

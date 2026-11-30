@@ -15,6 +15,7 @@ ANCFBeam3NodeTest
 ANCFBeamGeometricallyExactComparisonTest
 ANCFBeamJacobianTest
 ANCFBeamReferenceStrainsTest
+ANCFBeamShearTorsionTest
 ANCFBeamTest
 ANCFbeltDrive
 ANCFCable2DBendingTest
@@ -45,6 +46,7 @@ beamSectionFromMaterialTest
 beamSectionGeneratorsTest
 beamSectionOutputDrawingTest
 beamSectionTubeTest
+bicycleLinearizationTest
 binarySolutionFileTest
 bricardMechanism
 capsulePrimitiveContactTest
@@ -280,6 +282,7 @@ pickleCopyMbs
 plotSensorTest
 postNewtonStepContactTest
 preStageUserFunctionTest
+processingOptimizationTest
 pythonUserFunctionArgumentsTest
 raytracerBackFaceTest
 raytracerDuringSolveTest
@@ -311,6 +314,7 @@ robotFloatingBaseTest
 robotFrictionEndStopsTest
 robotFromURDFdataTest
 roboticsManipulabilityTest
+roboticsMobileKinematicsTest
 robotInverseDynamicsTest
 robotModelsTest
 robotNavigationTest
@@ -329,6 +333,7 @@ rotationMarkerDeprecationTest
 scissorPrismaticRevolute2D
 scopeTest
 screwGraphicsTest
+sensorContinuousRotationTest
 sensorUserFunctionItemsTest
 sensorUserFunctionTest
 serialRobotTest

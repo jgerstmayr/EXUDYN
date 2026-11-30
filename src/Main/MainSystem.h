@@ -381,6 +381,8 @@ public:
 	py::object PyGetSensorValues(const py::object& itemIndex, ConfigurationType configuration = ConfigurationType::Current);
 	//! get sensor's values
 	py::array_t<Real> PyGetSensorStoredData(const py::object& itemIndex);
+	//! the values from which a sensor with continuousRotation continues its next value (#3810)
+	void PySetSensorContinuousReference(const py::object& itemIndex, const std::vector<Real>& values);
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
 	virtual py::object PyGetSensorParameter(const py::object& itemIndex, const STDstring& parameterName) const;
