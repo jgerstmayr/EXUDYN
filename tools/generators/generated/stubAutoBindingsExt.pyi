@@ -37,6 +37,7 @@ from exudyn.solver import SolveStatic as _SolveStatic
 from exudyn.solver import SolveDynamic as _SolveDynamic
 from exudyn.solver import ComputeLinearizedSystem as _ComputeLinearizedSystem
 from exudyn.solver import ComputeODE2Eigenvalues as _ComputeODE2Eigenvalues
+from exudyn.solver import ComputeLinearizedMotion as _ComputeLinearizedMotion
 from exudyn.solver import ComputeSystemDegreeOfFreedom as _ComputeSystemDegreeOfFreedom
 from exudyn.systemUtilities import ComputeConstraintResiduals as _ComputeConstraintResiduals
 from exudyn.systemUtilities import DrawSystemGraph as _DrawSystemGraph
@@ -81,6 +82,7 @@ class MainSystem:
     SolveDynamic = _SolveDynamic
     ComputeLinearizedSystem = _ComputeLinearizedSystem
     ComputeODE2Eigenvalues = _ComputeODE2Eigenvalues
+    ComputeLinearizedMotion = _ComputeLinearizedMotion
     ComputeSystemDegreeOfFreedom = _ComputeSystemDegreeOfFreedom
     ComputeConstraintResiduals = _ComputeConstraintResiduals
     DrawSystemGraph = _DrawSystemGraph

@@ -600,3 +600,33 @@ that states it now (`docs/dev/`, the manual), with a dated note here.
   in its post-Newton step, at every step; an ObjectConnectorCoordinate on it with an offset user function drives a
   joint over several turns (a servo-constraint), its force the torque $J a$ to $10^{-4}$. sensorContinuousRotationTest
   (13 checks, 0.4 s) shows both, a second simulation with and without the reference, and the refused output.
+
+<a id="rg6-39-c"></a>
+### RG6.39 — closed (2026-11-30, #3804)
+
+- GUI check R5 by the maintainer: a second item is selected at once; the selection depends on the speed of the
+  graphics update and needs the mouse at rest between the two clicks (5 pixels), which is accepted.
+
+<a id="rg6-40"></a>
+### RG6.40 — A single click selects on request (2026-11-30, #3812)
+
+- `interactive.advanced.selectionDoubleClick` (default True); False selects with every single click without moving the
+  mouse, as before #3804. The descriptions that said "double click" name the left mouse button and the flag; GUI.md,
+  GUI check R5b.
+
+<a id="rg13-12-2"></a>
+### RG13.12.2 — mbs.ComputeLinearizedMotion (2026-11-30, #3811, #1776)
+
+- The algorithm of bicycleLinearizationTest moved into solver.py as a MainSystem extension, with the options
+  leaveOutCyclicCoordinates, leaveOutSteadyMotions, tolerance and differentiationStep, returning the eigenvalues and a
+  dictionary of the matrices and residuals, as ComputeODE2Eigenvalues returns values and vectors; warnings
+  `solver.notSteadyMotion` for a state with accelerations or violated constraints; a ValueError for ODE1
+  coordinates; systems without constraints work (a mass on a spring and damper moving along its free direction:
+  $\pm 2i$, $-0.1 \pm 1.9975i$, and two zeros without leaving out).
+- The infinite eigenvalues of the constraints: from the homogeneous eigenvalues $(\alpha, \beta)$; the central
+  differences leave three of them at $|\lambda| \approx 7.7\cdot 10^5$ for the bicycle at 5 m/s instead of infinity,
+  so an eigenvalue above $\|A\|/(\sqrt{tol}\,\|E\|)$ ($4.6\cdot 10^4$ there) counts as infinite, in place of the fixed
+  $10^4$ of the test model.
+- The sort by real part, then imaginary part, rounds the real parts to $10^{-8}$ of the largest eigenvalue: the two
+  of a complex pair differ in the last digits, which swapped a pair against the reference at 7 m/s.
+- #1776 (the linearization with the bicycle of Agundez et al. 2024) resolved with it; RG13.12 closed.

@@ -1,0 +1,15 @@
+{
+  "number": 3812,
+  "title": "interactive.advanced.selectionDoubleClick: selection by a single or a double click of the left mouse button",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "A flag visualizationSettings.interactive.advanced.selectionDoubleClick (default True): True, a double click with the left mouse button selects an item and a single click only activates the window; False, a single click selects, for users who check many items one after the other.",
+  "dateRaised": "2026-11-30",
+  "deadline": "2027-05-29",
+  "dateResolved": "2026-11-30 14:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "visualizationSettings.interactive.advanced.selectionDoubleClick = False selects an item with a single click of the left mouse button instead of a double click.",
+  "resolvedInVersion": "1.14.42"
+}

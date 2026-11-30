@@ -23,7 +23,7 @@ __all__ = [
     'solverCheckMemoryAllocations', 'solverCheckMemoryAllocationsThreshold', 'SolverErrorMessage',
     'SolveStatic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
     'RestoreSimulationSettings', 'UseSparseLinearSolver', 'ComputeLinearizedSystem',
-    'ComputeODE2Eigenvalues', 'ComputeSystemDegreeOfFreedom',
+    'ComputeODE2Eigenvalues', 'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom',
     'CheckSolverInfoStatistics',
     ]
 
@@ -963,10 +963,150 @@ def ComputeODE2Eigenvalues(mbs,
     else:
         return [eigenValues, eigenVectors]
 
-    
 
 @extends(exudyn.MainSystem)
-def ComputeSystemDegreeOfFreedom(mbs, 
+def ComputeLinearizedMotion(mbs,
+                            simulationSettings = None,
+                            leaveOutCyclicCoordinates = True,
+                            leaveOutSteadyMotions = True,
+                            tolerance = 1e-8,
+                            differentiationStep = 1e-6,
+                            autoAssemble = True,
+                            ) -> list:
+    r"""compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed
+
+    Args:
+        mbs: the MainSystem containing the system; the motion is its initial state (initial coordinates and velocities)
+        simulationSettings: the settings for the evaluation of the residuals (no solve is done)
+        leaveOutCyclicCoordinates: if True, the cyclic coordinates are left out - the position directions without stiffness K s + C^T mu = 0 that fulfill the constraints, e.g. the translation of a vehicle and the rotation of its wheels; they would give zero eigenvalues
+        leaveOutSteadyMotions: if True, the neighbouring steady motions are left out - the zero eigenvalues of the reduced system, e.g. a slightly different speed or heading; otherwise their zero eigenvalues are returned
+        tolerance: relative tolerance of the singular values that decide the cyclic coordinates; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
+        differentiationStep: the step of the central differences, absolute, in the units of the coordinates and velocities
+        autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
+
+    Returns:
+        :[ArrayLike, dict]: [eigenvalues, data]: the eigenvalues, a complex numpy array sorted by real part, then by imaginary part, and a dictionary data of the mass matrix 'M', stiffness 'K', damping 'D', the transposed constraint Jacobian 'CT', the derivatives 'Gq', 'Gv' of the constraints by the coordinates and the velocities, the reaction forces 'lambda0', the largest residuals 'steadyResidual' (of F - C^T lambda0) and 'constraintResidual', and the cyclic directions 'cyclicDirections' (orthonormal columns)
+
+    Note:
+        the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed are computed in the test model bicycleLinearizationTest; the cyclic coordinates of a holonomic system are those of a mechanism without stiffness; with leaveOutCyclicCoordinates=False they remain as zero eigenvalues
+
+    Example:
+        import exudyn as exu
+        from exudyn.utilities import *
+        import numpy as np
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        #a mass on a spring, moving with constant velocity along x: the x-direction is cyclic
+        b0 = mbs.CreateMassPoint(referencePosition=[0,0,0], initialVelocity=[2,0,0], mass=2)
+        mbs.CreateCartesianSpringDamper(itemNumbers=[mbs.CreateGround(), b0], stiffness=[0,8,8], damping=[0,0,0.4])
+        mbs.Assemble()
+        [values, data] = mbs.ComputeLinearizedMotion()
+        exu.Print('eigenvalues:', values) #+-2i in y, -0.1+-1.997i in z
+    """
+    import scipy.linalg                                                         # noqa: PLC0415
+    if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
+    if not mbs.systemIsConsistent and autoAssemble:
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeLinearizedMotion: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        mbs.Assemble()
+
+    store = DeactivateWritingOfSolvers(simulationSettings)
+    solver = exudyn.MainSolverStatic() #only to evaluate the residuals; nothing is solved
+    solver.InitializeSolver(mbs, simulationSettings)
+    (n, m) = (solver.GetODE2size(), solver.GetAEsize())
+    if solver.GetODE1size() != 0:
+        solver.FinalizeSolver(mbs, simulationSettings)
+        RestoreSimulationSettings(simulationSettings, store)
+        raise ValueError('ComputeLinearizedMotion: not implemented for ODE1 coordinates')
+    current = exudyn.ConfigurationType.Current
+    q0 = np.array(mbs.systemData.GetODE2Coordinates(exudyn.ConfigurationType.Initial))
+    v0 = np.array(mbs.systemData.GetODE2Coordinates_t(exudyn.ConfigurationType.Initial))
+
+    def SetState(q, v):
+        mbs.systemData.SetODE2Coordinates(q, configuration=current)
+        mbs.systemData.SetODE2Coordinates_t(v, configuration=current)
+    def F(q, v): #the ODE2 right hand side
+        SetState(q, v)
+        solver.ComputeODE2RHS(mbs)
+        return np.array(solver.GetSystemResidual()[:n])
+    def G(q, v): #the constraints, each at its own level
+        SetState(q, v)
+        solver.ComputeAlgebraicEquations(mbs)
+        return np.array(solver.GetSystemResidual()[n:])
+    def CT(q, v):
+        SetState(q, v)
+        solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
+        solver.ComputeJacobianAE(mbs, 1., 0., 0.)
+        return np.array(solver.GetSystemJacobian())[:n, n:]
+    def Derivative(function, ofVelocity):
+        columns = []
+        for i in range(n):
+            d = np.zeros(n)
+            d[i] = differentiationStep
+            if ofVelocity: columns += [(function(q0, v0 + d) - function(q0, v0 - d))/(2*differentiationStep)]
+            else:          columns += [(function(q0 + d, v0) - function(q0 - d, v0))/(2*differentiationStep)]
+        return np.array(columns).T.reshape((-1, n))
+
+    try:
+        SetState(q0, v0)
+        solver.ComputeMassMatrix(mbs)
+        M = np.array(solver.GetSystemMassMatrix())[:n, :n]
+        (F0, G0) = (F(q0, v0), G(q0, v0))
+        CT0 = CT(q0, v0) if m else np.zeros((n, 0))
+        lambda0 = np.linalg.lstsq(CT0, F0, rcond=None)[0] if m else np.zeros(0)
+        data = {'M': M, 'CT': CT0, 'lambda0': lambda0,
+                'steadyResidual': np.max(np.abs(F0 - CT0 @ lambda0), initial=0.),
+                'constraintResidual': np.max(np.abs(G0), initial=0.),
+                'K': -Derivative(F, False) + (Derivative(lambda q, v: CT(q, v) @ lambda0, False) if m else 0.),
+                'D': -Derivative(F, True),
+                'Gq': Derivative(G, False), 'Gv': Derivative(G, True)}
+    finally:
+        SetState(q0, v0)
+        solver.FinalizeSolver(mbs, simulationSettings)
+        RestoreSimulationSettings(simulationSettings, store)
+
+    level = 1e-6*max(1., np.max(np.abs(F0), initial=0.))
+    if data['steadyResidual'] > level:
+        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion, '
+                                'its accelerations do not vanish (largest residual ' + str(data['steadyResidual']) + '); the '
+                                'eigenvalues are those of a linearization about a state, not about a motion')
+    if data['constraintResidual'] > level:
+        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state does not fulfill the '
+                                'constraints (largest residual ' + str(data['constraintResidual']) + ')')
+
+    (K, D, Gq, Gv) = (data['K'], data['D'], data['Gq'], data['Gv'])
+    #1. the cyclic coordinates: the position directions s without stiffness, K s + C^T mu = 0 and Gq s = 0
+    S = np.zeros((n, 0))
+    if leaveOutCyclicCoordinates:
+        B = np.block([[K, CT0], [Gq, np.zeros((m, m))]])
+        (U, sv, Vh) = np.linalg.svd(B)
+        S = scipy.linalg.orth(Vh[(sv > tolerance*sv[0]).sum():].T[:n]) if sv[0] > 0 else np.eye(n)
+    data['cyclicDirections'] = S
+    T = scipy.linalg.null_space(S.T) if S.shape[1] else np.eye(n) #the other coordinates dq = T y; y' = T^T dv
+    nr = T.shape[1]
+    #the descriptor system in (y, dv, dlambda): E x' = A x
+    E = scipy.linalg.block_diag(np.eye(nr), M, np.zeros((m, m)))
+    A = np.block([[np.zeros((nr, nr)), T.T, np.zeros((nr, m))], [-K @ T, -D, -CT0], [Gq @ T, Gv, np.zeros((m, m))]])
+    #2. the neighbouring steady motions: the null space of A, the zero eigenvalues; the other eigenvectors fulfill
+    #Y0^T E x = 0 with the left null space Y0, and the pencil is restricted to them
+    (W, Q) = (np.eye(A.shape[0]), np.eye(A.shape[0]))
+    if leaveOutSteadyMotions:
+        (U, sv, Vh) = np.linalg.svd(A)
+        k = (sv < 1e-4*tolerance*sv[0]).sum()
+        if k:
+            Y0 = U[:, len(sv)-k:]
+            Q = scipy.linalg.null_space(Y0.T @ E)
+            W = scipy.linalg.null_space(Y0.T)
+    [alpha, beta] = scipy.linalg.eigvals(W.T @ A @ Q, W.T @ E @ Q, homogeneous_eigvals=True)
+    largest = np.linalg.norm(A, 2)/(np.sqrt(tolerance)*np.linalg.norm(E, 2))
+    finite = np.abs(beta)*largest > np.abs(alpha)
+    values = alpha[finite]/beta[finite]
+    scale = max(np.max(np.abs(values), initial=0.), 1e-300) #the real parts of a complex pair differ in the last digits
+    values = values[np.lexsort((values.imag, np.round(values.real/scale, 8)))]
+    return [values, data]
+
+
+@extends(exudyn.MainSystem)
+def ComputeSystemDegreeOfFreedom(mbs,
                 simulationSettings = None,
                 threshold = 1e-12, verbose=False, useSVD=False,
                 autoAssemble = True,

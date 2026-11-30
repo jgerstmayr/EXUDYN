@@ -1338,12 +1338,14 @@ class VSettingsInteractiveAdvanced:
     """rotation increment per 1 pixel mouse movement in degree."""
     pauseWithSpacebar: bool
     """True: during simulation, space bar can be pressed to pause simulation."""
+    selectionDoubleClick: bool
+    """True: a double click with the left mouse button selects an item, and a single click only activates the window, e.g. when coming back from the solution viewer; False: a single click selects, which is quicker for checking many items one after the other."""
     selectionHighlights: bool
-    """True: the item selected by a double click with the left mouse button is highlighted (default: red)."""
+    """True: the item selected with the left mouse button is highlighted (default: red)."""
     selectionLeftMouse: bool
-    """True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window."""
+    """True: a click with the left mouse button on an item selects it and shows its basic information; a double click or a single click, see selectionDoubleClick."""
     selectionLeftMouseItemTypes: int
-    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button."""
+    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected with the left mouse button."""
     selectionRightMouse: bool
     """True: enable right mouse click on items to show dictionary (read only!)."""
     selectionRightMouseGraphicsData: bool

@@ -987,11 +987,13 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 			visSettings->interactive.advanced.selectionLeftMouse &&
 			!GetSettingsView(viewID, *visSettings).window.showMouseCoordinates) //but not done if mouse coordinates shown
 		{
-			//a double click selects; a single click only activates the window, e.g. when coming back from the solution viewer
+			//a double click selects; a single click only activates the window, e.g. when coming back from the solution viewer;
+			//with selectionDoubleClick=False a single click selects
 			double now = EXUstd::GetTimeInSeconds();
-			if (stateMachine.lastLeftClickTime >= 0. && now - stateMachine.lastLeftClickTime < 0.4 &&
+			if (!visSettings->interactive.advanced.selectionDoubleClick ||
+				(stateMachine.lastLeftClickTime >= 0. && now - stateMachine.lastLeftClickTime < 0.4 &&
 				std::fabs(stateMachine.mousePositionX - stateMachine.lastLeftClickX) < 5. &&
-				std::fabs(stateMachine.mousePositionY - stateMachine.lastLeftClickY) < 5.)
+				std::fabs(stateMachine.mousePositionY - stateMachine.lastLeftClickY) < 5.))
 			{
 				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
 				stateMachine.selectionMouseCoordinates = state->mouseCoordinates;

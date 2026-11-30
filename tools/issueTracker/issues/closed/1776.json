@@ -1,0 +1,15 @@
+{
+  "number": 1776,
+  "title": "ComputeLinearizedSystem",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "consider paper of Agundez, Vallejo, Freire, Mikkola in International Journal of Mechanical Sciences, Vol 268, 2024 for computation of linearized system and eigenmodes. Test case with bicycle",
+  "dateRaised": "2024-02-07",
+  "deadline": "2024-08-05",
+  "dateResolved": "2026-11-30 14:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The linearization of constrained systems checked with the bicycle of the paper: mbs.ComputeLinearizedMotion computes the eigenvalues of a steady motion, also with constraints on velocity level, and agrees with the benchmark bicycle of Meijaard et al. 2007 to 1e-10.",
+  "resolvedInVersion": "1.14.39"
+}

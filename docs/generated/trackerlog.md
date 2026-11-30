@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.38.dev1
+- Exudyn version = 1.14.42.dev1
 - last change = 2026-11-30
-- Number of issues = 3812
-- Number of resolved issues = 3791 (38 in current version)
+- Number of issues = 3813
+- Number of resolved issues = 3795 (42 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,16 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeLinearizedMotion: the eigenvalues of a steady motion with nonholonomic constraints (#3811)
-  - description: A function mbs.ComputeLinearizedMotion that linearizes a system about the steady motion of its initial state: the accelerations and reaction forces from the index 1 system, with the residual of the steady motion reported; the stiffness with the reaction forces; both derivatives (by the coordinates and by the velocities) of every constraint row; the descriptor pencil reduced by the cyclic coordinates and the neighbouring steady motions; a dense generalized eigenvalue solve. ComputeLinearizedSystem and ComputeODE2Eigenvalues eliminate the constraints with the null space of their Jacobian by the velocities also for the positions and have no reaction-force stiffness without the static equilibrium, so they cannot linearize the benchmark bicycle; bicycleLinearizationTest does it in the test model.
-  - date raised: 2026-11-30
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run (#3808)
   - description: In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.
   - **remarks:** 2026-11-29: 20 runs alone under the fast module: 18 different values within 0.005355233268058994 to ...059224 (2.3e-16), all passing; the sparse eigensolver (useSparseSolver=True) starts from a random vector. The failure was not reproduced.
-  - date raised: 2026-11-29
-- `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Render window: a double click with the left mouse button selects an item, a single click only activates the window (#3804)
-  - description: A single left click without a move selected the item under the mouse and showed its information, also the click that only activates the render window, e.g. when coming back from the solution viewer or another window. Now a double click (two clicks within 0.4 s and 5 pixels) selects and highlights the item, as visualizationSettings.interactive.advanced.selectionLeftMouse enables it; a single click only activates the window. The right mouse click still opens the item dictionary. The help of the render window (key H), the mouse bindings, GUI.md, the descriptions of the selection settings and of SC.renderer.GetItemSelection and ZoomToItem say so.
-  - **remarks:** 2026-11-29: GUI check R5 (maintainer): works; a second item can be selected only after the highlight period has ended - to be fixed.
   - date raised: 2026-11-29
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
@@ -12681,10 +12674,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: consider functionality of a kinematic solver; this could be based on a quasi-static solver which utilizes the velocity constraint level and computes unknown velocities for a given configuration; first attempt could be based on finite differences for prescribed incremental motion and resulting incremental coordinates; only possible for systems with DOF=0; alternatively, we could compute velocity coordinates only from the constrained system, which however would only work if all coordinates are constrained
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2024-04-19
-- `CHECK` `MEDIUM EFF` ComputeLinearizedSystem (#1776)
-  - description: consider paper of Agundez, Vallejo, Freire, Mikkola in International Journal of Mechanical Sciences, Vol 268, 2024 for computation of linearized system and eigenmodes. Test case with bicycle
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-02-07
 
 ## Known bugs
 

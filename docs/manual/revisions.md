@@ -94,6 +94,11 @@ The development versions after 1.14.6, which lead to 1.15.
   item must turn less than $\pi$ between two writes. `MarkerBodiesRelativeRotationCoordinate` with a data node
   continues the angle of a joint at every step, and an `ObjectConnectorCoordinate` on it drives the joint over
   several turns ([sensorContinuousRotationTest.py](../../python/TestModels/sensorContinuousRotationTest.py)).
+- **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
+  initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
+  out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
+  ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)).
+- **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
 
 ### Errors that say more
 

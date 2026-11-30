@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 39 | 1.14.38 |
+| 1.14 | Parker | 43 | 1.14.42 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.42** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` interactive.advanced.selectionDoubleClick: selection by a single or a double click of the left mouse button (#3812)
+  - description: A flag visualizationSettings.interactive.advanced.selectionDoubleClick (default True): True, a double click with the left mouse button selects an item and a single click only activates the window; False, a single click selects, for users who check many items one after the other.
+  - **notes:** visualizationSettings.interactive.advanced.selectionDoubleClick = False selects an item with a single click of the left mouse button instead of a double click.
+  - date resolved: **2026-11-30 14:34**, date raised: 2026-11-30
+- **1.14.41** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeLinearizedMotion: the eigenvalues of a steady motion with nonholonomic constraints (#3811)
+  - description: A function mbs.ComputeLinearizedMotion that linearizes a system about the steady motion of its initial state: the accelerations and reaction forces from the index 1 system, with the residual of the steady motion reported; the stiffness with the reaction forces; both derivatives (by the coordinates and by the velocities) of every constraint row; the descriptor pencil reduced by the cyclic coordinates and the neighbouring steady motions; a dense generalized eigenvalue solve. ComputeLinearizedSystem and ComputeODE2Eigenvalues eliminate the constraints with the null space of their Jacobian by the velocities also for the positions and have no reaction-force stiffness without the static equilibrium, so they cannot linearize the benchmark bicycle; bicycleLinearizationTest does it in the test model.
+  - **notes:** mbs.ComputeLinearizedMotion: the eigenvalues of the equations linearized about a steady motion, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level; the cyclic coordinates and the neighbouring steady motions are left out.
+  - date resolved: **2026-11-30 14:34**, date raised: 2026-11-30
+- **1.14.40** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Render window: a double click with the left mouse button selects an item, a single click only activates the window (#3804)
+  - description: A single left click without a move selected the item under the mouse and showed its information, also the click that only activates the render window, e.g. when coming back from the solution viewer or another window. Now a double click (two clicks within 0.4 s and 5 pixels) selects and highlights the item, as visualizationSettings.interactive.advanced.selectionLeftMouse enables it; a single click only activates the window. The right mouse click still opens the item dictionary. The help of the render window (key H), the mouse bindings, GUI.md, the descriptions of the selection settings and of SC.renderer.GetItemSelection and ZoomToItem say so.
+  - **notes:** A double click with the left mouse button selects an item in the render window; a single click only activates the window, e.g. when coming back from the solution viewer.
+  - date resolved: **2026-11-30 14:34**, date raised: 2026-11-29
+- **1.14.39** `CHECK` `MEDIUM EFF` `resolved by: Claude-JG` ComputeLinearizedSystem (#1776)
+  - description: consider paper of Agundez, Vallejo, Freire, Mikkola in International Journal of Mechanical Sciences, Vol 268, 2024 for computation of linearized system and eigenmodes. Test case with bicycle
+  - **notes:** The linearization of constrained systems checked with the bicycle of the paper: mbs.ComputeLinearizedMotion computes the eigenvalues of a steady motion, also with constraints on velocity level, and agrees with the benchmark bicycle of Meijaard et al. 2007 to 1e-10.
+  - date resolved: **2026-11-30 14:34**, date raised: 2024-02-07
 - **1.14.38** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Sensors of the output Rotation continue it beyond +-pi (#3810)
   - description: A sensor with continuousRotation=True shifts each component of its output Rotation by the multiple of 2 pi closest to the value of its last write, so that a joint or a body that turns several times is measured continuously; the reference is reset at the start of a simulation unless sensors.append is set, and mbs.SetSensorContinuousReference sets it, e.g. for a joint that starts after two turns. The joint must turn less than pi between two writes of the sensor; a larger change is reported as a warning. Decision of the maintainer 2026-11-30 (option B of the continuous joint angle).
   - **notes:** SensorNode, SensorObject, SensorBody, SensorKinematicTree and SensorMarker with outputVariableType Rotation and continuousRotation=True continue each component beyond +-pi from the value of their last write; mbs.SetSensorContinuousReference sets the value to continue from; the item must turn less than pi between two writes, a larger change gives a warning.

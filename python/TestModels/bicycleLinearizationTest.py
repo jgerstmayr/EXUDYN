@@ -1,21 +1,22 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Linearization about a steady motion with nonholonomic constraints: the Whipple bicycle of the benchmark
-#           of Meijaard, Papadopoulos, Ruina and Schwab 2007 (the IFToMM uncontrolled bicycle), four rigid bodies,
-#           three revolute joints and two ObjectJointRollingDisc, set to the upright straight-ahead run at speed v by
-#           its initial velocities. The linearized equations about that motion follow from central differences of
-#           the residuals the solver evaluates at the initial state: M, K = -dF/dq + d(C^T lambda0)/dq with the
-#           reaction forces lambda0 of the steady motion, D = -dF/dv (gyroscopic terms), and the constraints
-#           Gq dq + Gv dv = 0, the rolling constraints on velocity level. The descriptor system in (dq, dv, dlambda)
-#           is reduced in two stages: the cyclic coordinates are left out (the position directions without
-#           stiffness: the translations, the wheel rotations, the pitch left free by the contact on velocity level,
-#           at v=0 also the heading), then the neighbouring steady motions (speed and heading), the null space of
-#           the reduced pencil. The four eigenvalues left are compared with those of the benchmark matrices
-#           M qdd + v C1 qd + (g K0 + v^2 K2) q = 0, q = [roll, steer], at seven speeds, and the weave and capsize
-#           speeds are found by root finding. A short simulation shows the weave growing at 3 m/s and decaying at
-#           5 m/s. The result is the number of checks that pass plus the sum of the real parts of the eigenvalues
-#           and the two speeds.
+# Details:  mbs.ComputeLinearizedMotion, the linearization about a steady motion with nonholonomic constraints:
+#           the Whipple bicycle of the benchmark of Meijaard, Papadopoulos, Ruina and Schwab 2007 (the IFToMM
+#           uncontrolled bicycle), four rigid bodies, three revolute joints and two ObjectJointRollingDisc, set to the
+#           upright straight-ahead run at speed v by its initial velocities. ComputeLinearizedMotion takes the
+#           linearized equations about that motion from central differences of the residuals the solver evaluates at
+#           the initial state: M, K = -dF/dq + d(C^T lambda0)/dq with the reaction forces lambda0 of the steady motion,
+#           D = -dF/dv (gyroscopic terms), and the constraints Gq dq + Gv dv = 0, the rolling constraints on velocity
+#           level. The descriptor system in (dq, dv, dlambda) is reduced in two stages: the cyclic coordinates are
+#           left out (the position directions without stiffness: the translations, the wheel rotations, the pitch
+#           left free by the contact on velocity level, at v=0 also the heading), then the neighbouring steady motions
+#           (speed and heading), the null space of the reduced pencil. The four eigenvalues left are compared with
+#           those of the benchmark matrices M qdd + v C1 qd + (g K0 + v^2 K2) q = 0, q = [roll, steer], at seven
+#           speeds, and the weave and capsize speeds are found by root finding. A short simulation shows the weave
+#           growing at 3 m/s and decaying at 5 m/s. First, a mass on a spring and damper moving along its free
+#           direction, with and without leaving out. The result is the number of checks that pass plus the sum of
+#           the real parts of the eigenvalues and the two speeds.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-30
@@ -29,7 +30,6 @@ from exudyn.utilities import *
 import exudyn.graphics as graphics
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
-import scipy.linalg
 from scipy.optimize import brentq
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -81,93 +81,13 @@ def CreateBicycle(mbs, v, rollRate=0.):
                                              visualization=VObjectJointRollingDisc(discWidth=0.02)))
     return bodies
 
-#%%++++++++++++++++++++++++++++++++++++++++++++++++
-def LinearizeAboutInitialMotion(mbs, eps=1e-6):
-    """the linearized equations about the motion given by the initial state, with central differences of the
-    residuals of the solver: the ODE2 right hand side F(q,v), the constraints g(q,v) - at position or velocity level,
-    as each item defines them - and the constraint Jacobian C^T; the reaction forces lambda0 of the motion by least
-    squares from F = C^T lambda0, which assumes no accelerations in the coordinates (checked by the residual)"""
-    simulationSettings = exu.SimulationSettings()
-    simulationSettings.staticSolver.verboseMode = 0
-    solver = exu.MainSolverStatic() #only to evaluate the residuals; nothing is solved
-    solver.InitializeSolver(mbs, simulationSettings)
-    (n, m) = (solver.GetODE2size(), solver.GetAEsize())
-    current = exu.ConfigurationType.Current
-    q0 = np.array(mbs.systemData.GetODE2Coordinates(current))
-    v0 = np.array(mbs.systemData.GetODE2Coordinates_t(current))
-
-    def SetState(q, v):
-        mbs.systemData.SetODE2Coordinates(q, configuration=current)
-        mbs.systemData.SetODE2Coordinates_t(v, configuration=current)
-    def F(q, v):
-        SetState(q, v)
-        solver.ComputeODE2RHS(mbs)
-        return np.array(solver.GetSystemResidual()[:n])
-    def G(q, v):
-        SetState(q, v)
-        solver.ComputeAlgebraicEquations(mbs)
-        return np.array(solver.GetSystemResidual()[n:])
-    def CT(q, v):
-        SetState(q, v)
-        solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
-        solver.ComputeJacobianAE(mbs, 1., 0., 0.)
-        return np.array(solver.GetSystemJacobian())[:n, n:]
-    def Derivative(function, ofVelocity):
-        columns = []
-        for i in range(n):
-            d = np.zeros(n)
-            d[i] = eps
-            if ofVelocity: columns += [(function(q0, v0 + d) - function(q0, v0 - d))/(2*eps)]
-            else:          columns += [(function(q0 + d, v0) - function(q0 - d, v0))/(2*eps)]
-        return np.array(columns).T
-
-    SetState(q0, v0)
-    solver.ComputeMassMatrix(mbs)
-    M = np.array(solver.GetSystemMassMatrix())[:n, :n]
-    (F0, CT0, G0) = (F(q0, v0), CT(q0, v0), G(q0, v0))
-    lambda0 = np.linalg.lstsq(CT0, F0, rcond=None)[0]
-    lin = {'M': M, 'CT': CT0, 'lambda0': lambda0,
-           'steadyResidual': np.max(np.abs(F0 - CT0 @ lambda0)), 'constraintResidual': np.max(np.abs(G0)),
-           'K': -Derivative(F, False) + Derivative(lambda q, v: CT(q, v) @ lambda0, False),
-           'D': -Derivative(F, True),
-           'Gq': Derivative(G, False), 'Gv': Derivative(G, True)}
-    SetState(q0, v0)
-    solver.FinalizeSolver(mbs, simulationSettings)
-    return lin
-
-def SteadyMotionEigenvalues(lin, tolerance=1e-8):
-    """the eigenvalues of the motion, without the cyclic coordinates and the neighbouring steady motions:
-    M dv' + K dq + D dv + C^T dlambda = 0, dq' = dv, Gq dq + Gv dv = 0 as the pencil (A, E) in (dq, dv, dlambda);
-    returns [eigenvalues, cyclic directions S]"""
-    (M, K, D, CT, Gq, Gv) = (lin['M'], lin['K'], lin['D'], lin['CT'], lin['Gq'], lin['Gv'])
-    (n, m) = CT.shape
-    #1. the cyclic coordinates: the position directions s without stiffness, K s + C^T mu = 0 and Gq s = 0
-    B = np.block([[K, CT], [Gq, np.zeros((m, m))]])
-    (U, sv, Vh) = np.linalg.svd(B)
-    S = scipy.linalg.orth(Vh[(sv > tolerance*sv[0]).sum():].T[:n])
-    T = scipy.linalg.null_space(S.T)                   #the other coordinates dq = T y; y' = T^T dv
-    nr = T.shape[1]
-    E = scipy.linalg.block_diag(np.eye(nr), M, np.zeros((m, m)))
-    A = np.block([[np.zeros((nr, nr)), T.T, np.zeros((nr, m))], [-K @ T, -D, -CT], [Gq @ T, Gv, np.zeros((m, m))]])
-    #2. the neighbouring steady motions: the null space X0 of A (and Y0 of A^T), the zero eigenvalues; the other
-    #eigenvectors fulfill Y0^T E x = 0, the pencil is restricted to them
-    (U, sv, Vh) = np.linalg.svd(A)
-    k = (sv < 1e-4*tolerance*sv[0]).sum()
-    Y0 = U[:, len(sv)-k:]
-    Q = scipy.linalg.null_space(Y0.T @ E)
-    W = scipy.linalg.null_space(Y0.T)
-    values = scipy.linalg.eigvals(W.T @ A @ Q, W.T @ E @ Q)
-    values = values[np.isfinite(values) & (np.abs(values) < 1e4)] #the infinite ones of the constraints left out
-    return [values[np.argsort(values.real + 1e-3*values.imag)], S]
-
 def BicycleEigenvalues(v):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     CreateBicycle(mbs, v)
     mbs.Assemble()
-    lin = LinearizeAboutInitialMotion(mbs)
-    [values, S] = SteadyMotionEigenvalues(lin)
-    return [values, S, lin]
+    [values, lin] = mbs.ComputeLinearizedMotion()
+    return [values, lin['cyclicDirections'], lin]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 #the reference: the benchmark matrices of Meijaard et al. 2007, q = [roll, steer]
@@ -178,11 +98,26 @@ K2 = np.array([[0, 76.59734589573222], [0, 2.65431523794604]])
 def ReferenceEigenvalues(v):
     A = np.block([[np.zeros((2, 2)), np.eye(2)], [-np.linalg.solve(M0, 9.81*K0 + v**2*K2), -np.linalg.solve(M0, v*C1)]])
     values = np.linalg.eigvals(A)
-    return values[np.argsort(values.real + 1e-3*values.imag)]
+    return values[np.lexsort((values.imag, np.round(values.real/np.max(np.abs(values)), 8)))]
 (weaveSpeedReference, capsizeSpeedReference) = (4.29238253634111, 6.02426201538837) #Meijaard 2007, Table 2
 
 checks = []
 u = 0.
+#%%++++++++++++++++++++++++++++++++++++++++++++++++
+#a mass on a spring and damper, moving with constant velocity along x, the free direction
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+b0 = mbs.CreateMassPoint(referencePosition=[0, 0, 0], initialVelocity=[2, 0, 0], mass=2)
+mbs.CreateCartesianSpringDamper(itemNumbers=[mbs.CreateGround(), b0], stiffness=[0, 8, 8], damping=[0, 0, 0.4])
+mbs.Assemble()
+expected = np.array([-0.1-cMath.sqrt(3.99)*1j, -0.1+cMath.sqrt(3.99)*1j, -2j, 2j]) #y: +-2i; z: -d/(2m) +- i sqrt(k/m-(d/(2m))^2)
+values = mbs.ComputeLinearizedMotion()[0]
+valuesAll = mbs.ComputeLinearizedMotion(leaveOutCyclicCoordinates=False, leaveOutSteadyMotions=False)[0]
+exu.Print('mass on a spring: eigenvalues', np.round(values, 10), ', without leaving out', np.round(valuesAll, 10))
+checks += [len(values) == 4 and np.max(np.abs(values - expected)) < 1e-8,
+           len(valuesAll) == 6 and np.sum(np.abs(valuesAll) < 1e-6) == 2] #the cyclic x and its velocity: two zeros
+u += np.sum(values.real)
+
 for v in [0., 2., 4., 4.5, 5., 6., 7.]:
     [values, S, lin] = BicycleEigenvalues(v)
     reference = ReferenceEigenvalues(v)

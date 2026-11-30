@@ -2,14 +2,15 @@
 
 A design note, proposed 2026-11-29: what Exudyn could offer for the analysis of nonlinear dynamics - bifurcation
 diagrams, the continuation of equilibria and periodic solutions with their stability, and a numerical measure of
-chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is done in
-bicycleLinearizationTest (RG13.12.1, #3807), as a library function proposed in RG13.12.2 (#3811); this note builds on
-it but does not need it.
+chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is
+`mbs.ComputeLinearizedMotion` (#3811); this note builds on it but does not need it.
 
 ## 1. What exists
 
 - `mbs.ComputeLinearizedSystem`, `mbs.ComputeODE2Eigenvalues`: $M$, $K$, $D$ at the initial state or at a static
   equilibrium, the eigenvalues with constraints eliminated by the null space (python/exudyn/solver.py).
+- `mbs.ComputeLinearizedMotion`: the eigenvalues about a steady motion, also with constraints on velocity level,
+  without the cyclic coordinates and the neighbouring steady motions (python/exudyn/solver.py).
 - `SolveStatic` with load steps: equilibria as the load grows, which stops at a limit point (snap-through).
 - `exudyn.processing.ParameterVariation`, also with multiprocessing: a function of a parameter set, evaluated over a
   grid.

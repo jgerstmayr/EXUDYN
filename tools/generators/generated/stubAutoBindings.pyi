@@ -1327,7 +1327,7 @@ class Renderer:
         ...
     @overload
     def ZoomToItem(self, itemIndex: NodeIndex | ObjectIndex | MarkerIndex | LoadIndex | SensorIndex, mbsNumber: int=0, viewID: int=0) -> bool: 
-        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected by a double click with the left mouse button.
+        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button.
         
         Examples:
             SC.renderer.ZoomToItem(oBody)
@@ -1417,7 +1417,7 @@ class Renderer:
         ...
     @overload
     def GetItemSelection(self, resetSelection: bool=True, viewID: int=0) -> [int,int,int,float]: 
-        """Get selected item in render state; option to reset selected item afterwards; item is selected in render window by a double click with the left mouse button; returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected."""
+        """Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected."""
         ...
     @overload
     def ResetState(self) -> None: 

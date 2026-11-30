@@ -78,15 +78,15 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The double click that selects at once** (RG6.39, #3804): GUI check R5 again - the highlight of the earlier
-   selection now ends before the item is picked; if a second item is still not selected during the highlight, the cause
-   is elsewhere, in the detection of the double click.
-2. **ComputeLinearizedMotion as a library function** (RG13.12.2, #3811): the decision whether the linearization of
-   bicycleLinearizationTest becomes a function of the solver, with a manual section.
-3. **ObjectJointGenericExt** (tmp/ObjectJointGenericExt.md, option A, not in the plan): only if a model needs a
-   driven axis or the continuous angle inside the model beyond what the relative rotation marker gives.
-4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+1. **The output RotationVector, continued by the sensors** (RG9.23): the decisions of
+   [continuousRotation.md](../dev/design/continuousRotation.md), section 5 - the name, the memory of the continuation,
+   the form of SetSensorStoredData; then the implementation, which replaces the sensor parameter continuousRotation.
+2. **The serial robot whose axes turn several times** (RG9.24): the example after RG9.23, as specified in section 3
+   of the same note.
+3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
+4. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+   driven axes in one joint or the actuator outputs.
 5. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
    equation of the solid (RG15.2).
@@ -111,8 +111,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
-- **RG6** Graphics and rendering
-  - RG6.39 A double click with the left mouse button selects an item in the render window, a single click only activates it
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -126,6 +124,8 @@ when there is more time; RG14 is done by someone else.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
+  - RG9.23 The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified, waits for the maintainer
+  - RG9.24 An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -133,7 +133,6 @@ when there is more time; RG14 is done by someone else.
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
-  - RG13.12 ComputeLinearizedSystem evaluated with the bicycle of Agundez et al. 2024 (1 open sub-step)
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
@@ -168,12 +167,12 @@ when there is more time; RG14 is done by someone else.
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 1 | Structural core improvements |
+| RG9 | OPEN | 3 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 7 | Advanced solvers |
+| RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -369,7 +368,7 @@ Its closed sub-steps are in revision2026c step RG5.10.
 
 #2746 (triage 2026-11-26): the measured performance step of revision2026c step RG11.7, with the numerical differentiation of the Jacobians; also what dv/dq of the superelement markers needs (#3215).
 
-## **OPEN_RG6** Graphics and rendering
+## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -398,13 +397,19 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 2026-11-29: the manual GUI check of I3, I5, I6 done by the maintainer: they work.
 
-### **OPEN_RG6.39** A double click with the left mouse button selects an item in the render window, a single click only activates it
+### **CLOSED_RG6.39** A double click with the left mouse button selects an item in the render window, a single click only activates it
 
 #3804, maintainer 2026-11-29: the click that activates the window, e.g. coming back from the solution viewer, selected an item.
 
 2026-11-29: GUI check R5 (maintainer): works, but after a double click a second item can be selected only after the highlight period (2 s) has ended; it should be accepted at once. Not found by reading the code - neither the double-click detection (reset after a selection) nor the selection rendering depends on the highlight; the maintainer is asked what the second double click shows.
 
 2026-11-30 (maintainer: the second double click during the highlight shows nothing): the reading of the code finds no dependence of the double click or of the picking on the highlight; MouseSelect now ends the highlight of the earlier selection before it picks, so that it picks in the state after the highlight period, where it worked. The cause itself is not identified; GUI check R5 by the maintainer again, see [log](exudynRevisionLog1.15.md#rg6-39-b).
+
+2026-11-30, GUI check R5 by the maintainer: it works - the selection depends on the speed of the graphics update and needs the mouse at rest between the two clicks, which is fine; done. [log](exudynRevisionLog1.15.md#rg6-39-c)
+
+### **CLOSED_RG6.40** interactive.advanced.selectionDoubleClick switches the selection with the left mouse button between a double and a single click
+
+#3812, maintainer 2026-11-30: the double click may be annoying for users who check many items; a flag in interactive.advanced lets them select with a single click. 2026-11-30: done, default True (double click); GUI check R5b. [log](exudynRevisionLog1.15.md#rg6-40)
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -486,6 +491,16 @@ special objects (#2202).
 
 2026-11-30: done - SensorNode, SensorObject, SensorBody, SensorKinematicTree and SensorMarker; the memory is a member of CSensor (storeInternal not required), MainSystem.GetSensorValues continues from the last write without changing it; sensorContinuousRotationTest also shows the existing way for one axis: MarkerBodiesRelativeRotationCoordinate with a data node continues the angle at every step, and an ObjectConnectorCoordinate on it is a servo-constraint over several turns, see [log](exudynRevisionLog1.15.md#rg9-22).
 
+Maintainer 2026-11-30: not in the desired form - no new parameter of the sensors, but a new output variable RotationVector that the sensors continue, and a set function of the stored sensor data; replaced by RG9.23, which removes continuousRotation and SetSensorContinuousReference (never released).
+
+### **OPEN_RG9.23** The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified, waits for the maintainer
+
+Maintainer 2026-11-30: RotationVector in the enum right after HomogeneousTransformationLocal; no new sensor parameter; the set function of the stored data appends for an index out of range, -1 is the last row as for lists; RotationVector or RotationVectorLocal to be decided; the theory of the Tait-Bryan angles and the output variable types state the range of Rotation (Rxyz) and that RotationVector gives rotations of any size, with its limitations. The specification of the interfaces and the open decisions: [continuousRotation.md](../dev/design/continuousRotation.md), sections 2 and 5. The issue is raised with the decision.
+
+### **OPEN_RG9.24** An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
+
+Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with two axes (as the first and the last) doing more than 720 degrees; the trajectories by user functions; the control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate or, as alternative, by ObjectConnectorTorsionalSpringDamper; the joint angles measured by RotationVector sensors - so that a user sees how the approaches combine. Specification: [continuousRotation.md](../dev/design/continuousRotation.md), section 3.
+
 ## **OPEN_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
@@ -545,9 +560,11 @@ Formerly revision2026c step RG20.3.2.
 
 Design section 3.3.
 
-### **OPEN_RG13.12** ComputeLinearizedSystem evaluated with the bicycle of Agundez et al. 2024
+### **CLOSED_RG13.12** ComputeLinearizedSystem evaluated with the bicycle of Agundez et al. 2024
 
 #1776 (triage 2026-11-26): an evaluation for the advanced solvers.
+
+2026-11-30: done with RG13.12.1 and RG13.12.2 - the bicycle of the paper as the test case; ComputeLinearizedSystem keeps its projection for holonomic systems at rest, ComputeLinearizedMotion linearizes about a steady motion with nonholonomic constraints.
 
 #### **CLOSED_RG13.12.1** Linearization about a steady motion with nonholonomic constraints: the eigenvalues of the benchmark bicycle over its speed
 
@@ -555,9 +572,11 @@ Design section 3.3.
 
 2026-11-30: done in a test model - bicycleLinearizationTest linearizes the benchmark bicycle (RotationRxyz nodes, so that the steady motion has constant coordinate velocities) about its upright straight run, with the reaction-force stiffness, both derivatives of the velocity-level constraints, the cyclic coordinates and the neighbouring steady motions left out; the four eigenvalues agree with Meijaard et al. 2007 to 1e-10 relative from 0 to 7 m/s, the weave speed 4.2924 and the capsize speed 6.0243 m/s to 1e-10, and two simulations show the weave unstable at 3 m/s and stable at 5 m/s. ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot do it: they eliminate the constraints with the null space of the Jacobian by the velocities also for the positions and have no reaction-force stiffness without the static equilibrium; see [log](exudynRevisionLog1.15.md#rg13-12-1).
 
-#### **OPEN_RG13.12.2** mbs.ComputeLinearizedMotion: the eigenvalues of a steady motion with nonholonomic constraints as a library function - proposed
+#### **CLOSED_RG13.12.2** mbs.ComputeLinearizedMotion: the eigenvalues of a steady motion with nonholonomic constraints as a library function
 
 #3811. Proposed 2026-11-30, waits for the maintainer: a library function mbs.ComputeLinearizedMotion(simulationSettings, leaveOutCyclicCoordinates=True, leaveOutSteadyMotions=True, tolerance, returnMatrices) in solver.py, the algorithm of bicycleLinearizationTest: the accelerations and reaction forces of the initial state from the index 1 system, with the residual of the steady motion reported; the stiffness with the reaction forces and the inertia forces; both derivatives of every constraint row; the descriptor pencil reduced by the cyclic coordinates and the neighbouring steady motions; about 150 lines of Python and a section in the manual.
+
+Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section in solver.md; bicycleLinearizationTest uses it, with a mass on a spring for the options. [log](exudynRevisionLog1.15.md#rg13-12-2)
 
 ### **OPEN_RG13.13** A kinematic solver for constrained systems, evaluated
 

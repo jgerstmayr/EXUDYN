@@ -12,6 +12,8 @@ The user has a couple of basic solvers available in Exudyn , see {numref}`fig-av
 - `mbs.SolveDynamic(...)`: time integration of equations of motion, by one of the solvers of {ref}`sec-solver-overview`
 - `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations at the initial state, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the loads, and returns mass, stiffness, damping matrices
 - `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues
+- `mbs.ComputeLinearizedMotion(...)`: computes the eigenvalues of the equations linearized about a steady motion, e.g. a
+  vehicle at constant speed, also with constraints on velocity level, see {ref}`sec-solver-linearizedmotion`
 
 (fig-available-solvers)=
 ```{figure} /docs/figures/solversAvailableSolvers.*
@@ -1363,6 +1365,47 @@ Which solver to take, from the study above:
   coordinates (constraint forces) have to be accurate at small steps as well. They suit convergence studies and cases where
   the influence of the numerical errors of the dynamic solver is to be reduced. See the warning on the algebraic
   coordinates in {ref}`sec-solver-convergence`.
+
+(sec-solver-linearizedmotion)=
+## Linearization about a steady motion
+
+`mbs.ComputeLinearizedSystem` and `mbs.ComputeODE2Eigenvalues` linearize about a state at rest, a static equilibrium
+or the initial state. A vehicle, a bicycle or a rolling disc at constant speed is in a **steady motion**: its
+coordinates change, but its coordinate velocities are constant, and its stability follows from the equations
+linearized about that motion. `mbs.ComputeLinearizedMotion(...)` computes their eigenvalues for the motion given by the
+initial state, also with constraints on velocity level (nonholonomic, e.g. `ObjectJointRollingDisc`). The rotations
+are given by Tait-Bryan angles (`NodeType.RotationRxyz`) or rotation vectors, whose velocities are constant in a
+steady rotation; Euler parameters are not.
+
+With the right-hand side $\fv(\qv, \dot \qv)$ of the ODE2 equations, the constraints $\gv(\qv, \dot \qv)=\Null$ at the
+level of each constraint and the reaction forces $\tlambda_0$ of the motion, by least squares from
+$\fv = \Cm\tp \tlambda_0$ with the transposed constraint Jacobian $\Cm\tp$, the variations $\Delta\qv$, $\Delta\dot\qv$,
+$\Delta\tlambda$ fulfill
+```{math}
+  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv + \Cm\tp \Delta \tlambda = \Null, \quad
+  \Gm_q \Delta \qv + \Gm_v \Delta \dot \qv = \Null,
+```
+with
+```{math}
+  \Km = -\frac{\partial \fv}{\partial \qv} + \frac{\partial (\Cm\tp \tlambda_0)}{\partial \qv}, \quad
+  \Dm = -\frac{\partial \fv}{\partial \dot \qv}, \quad
+  \Gm_q = \frac{\partial \gv}{\partial \qv}, \quad \Gm_v = \frac{\partial \gv}{\partial \dot \qv},
+```
+all by central differences of the residuals the solver evaluates. $\Km$ contains the stiffness of the reaction forces,
+$\Dm$ the gyroscopic terms. The descriptor system in $(\Delta\qv, \Delta\dot\qv, \Delta\tlambda)$ is reduced in two
+stages:
+
+- **the cyclic coordinates** are left out: the position directions $\sv$ without stiffness,
+  $\Km \sv + \Cm\tp \tmu = \Null$, that fulfill $\Gm_q \sv = \Null$ - e.g. the translation of the vehicle, the rotation
+  of its wheels, and at rest also its heading;
+- **the neighbouring steady motions** are left out: the zero eigenvalues of the reduced system, e.g. a slightly
+  different speed or heading.
+
+The eigenvalues left decide the stability of the motion; the infinite eigenvalues of the constraints are left out. A
+warning is given if the initial state is not a steady motion (its accelerations do not vanish) or does not fulfill the
+constraints. The matrices are dense, which suits small systems. The test model `bicycleLinearizationTest.py` computes
+the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed and agrees with the benchmark to
+$10^{-10}$.
 
 ## Optimization and parameter variation
 

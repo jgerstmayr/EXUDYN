@@ -193,6 +193,7 @@ from exudyn.solver import SolveStatic as _SolveStatic
 from exudyn.solver import SolveDynamic as _SolveDynamic
 from exudyn.solver import ComputeLinearizedSystem as _ComputeLinearizedSystem
 from exudyn.solver import ComputeODE2Eigenvalues as _ComputeODE2Eigenvalues
+from exudyn.solver import ComputeLinearizedMotion as _ComputeLinearizedMotion
 from exudyn.solver import ComputeSystemDegreeOfFreedom as _ComputeSystemDegreeOfFreedom
 from exudyn.systemUtilities import ComputeConstraintResiduals as _ComputeConstraintResiduals
 from exudyn.systemUtilities import DrawSystemGraph as _DrawSystemGraph
@@ -2691,12 +2692,14 @@ class VSettingsInteractiveAdvanced:
     """rotation increment per 1 pixel mouse movement in degree."""
     pauseWithSpacebar: bool
     """True: during simulation, space bar can be pressed to pause simulation."""
+    selectionDoubleClick: bool
+    """True: a double click with the left mouse button selects an item, and a single click only activates the window, e.g. when coming back from the solution viewer; False: a single click selects, which is quicker for checking many items one after the other."""
     selectionHighlights: bool
-    """True: the item selected by a double click with the left mouse button is highlighted (default: red)."""
+    """True: the item selected with the left mouse button is highlighted (default: red)."""
     selectionLeftMouse: bool
-    """True: a double click with the left mouse button on an item selects it and shows its basic information; a single click only activates the window."""
+    """True: a click with the left mouse button on an item selects it and shows its basic information; a double click or a single click, see selectionDoubleClick."""
     selectionLeftMouseItemTypes: int
-    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected by a double click with the left mouse button."""
+    """binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected with the left mouse button."""
     selectionRightMouse: bool
     """True: enable right mouse click on items to show dictionary (read only!)."""
     selectionRightMouseGraphicsData: bool
@@ -4662,6 +4665,7 @@ class MainSystem:
     SolveDynamic = _SolveDynamic
     ComputeLinearizedSystem = _ComputeLinearizedSystem
     ComputeODE2Eigenvalues = _ComputeODE2Eigenvalues
+    ComputeLinearizedMotion = _ComputeLinearizedMotion
     ComputeSystemDegreeOfFreedom = _ComputeSystemDegreeOfFreedom
     ComputeConstraintResiduals = _ComputeConstraintResiduals
     DrawSystemGraph = _DrawSystemGraph
@@ -4724,7 +4728,7 @@ class Renderer:
         ...
     @overload
     def ZoomToItem(self, itemIndex: NodeIndex | ObjectIndex | MarkerIndex | LoadIndex | SensorIndex, mbsNumber: int=0, viewID: int=0) -> bool: 
-        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected by a double click with the left mouse button.
+        """Center the view on the graphics of one item and zoom such that it fills the window, as ZoomAll does for the scene; itemIndex is the NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex the Add functions return, mbsNumber the number of its system in the SystemContainer; with an active renderer this happens at its next update and the function returns True, else now, and it returns False if the item draws nothing; in the render window, CTRL+A zooms to the item selected with the left mouse button.
         
         Examples:
             SC.renderer.ZoomToItem(oBody)
@@ -4814,7 +4818,7 @@ class Renderer:
         ...
     @overload
     def GetItemSelection(self, resetSelection: bool=True, viewID: int=0) -> [int,int,int,float]: 
-        """Get selected item in render state; option to reset selected item afterwards; item is selected in render window by a double click with the left mouse button; returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected."""
+        """Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected."""
         ...
     @overload
     def ResetState(self) -> None: 
