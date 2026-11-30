@@ -1,8 +1,9 @@
 # Continuous rotations: the output RotationVector, the sensors, ObjectJointGenericExt
 
 A design note, 2026-11-30, for revision1.15 steps RG9.23 (the output and the sensors), RG9.24 (the example of a serial
-robot) and option A below (ObjectJointGenericExt, not in the plan). Sections 2 and 3 are the specification the
-maintainer decides on; the open decisions are collected in section 5. It replaces the first form of RG9.22 (#3810:
+robot) and option A below (ObjectJointGenericExt, not in the plan). Sections 2 and 3 are the specification with the
+decisions of 2026-11-30 (section 5), ready to start; section 6 collects the alternatives the maintainer still weighs
+before the start, because the specification has dependencies that can surprise a user. It replaces the first form of RG9.22 (#3810:
 the sensor parameter `continuousRotation` for the output `Rotation`), which is not what the maintainer wants.
 
 ## 1. The problem
@@ -40,8 +41,10 @@ were never in a release. The continuation is a property of the new output variab
 
 ### 2.1 The output variable
 
-`exu.OutputVariableType.RotationVector`, listed right after `HomogeneousTransformationLocal` (bit 40; the bits 36
-to 39 stay with `UserType0` to `UserType3`), 3 components:
+`exu.OutputVariableType.RotationVector`, listed right after `HomogeneousTransformationLocal`, at bit 36, 3 components.
+`UserType0` to `UserType3` move to the bits 37 to 40 and stay the last bits of the enum, so that their number can
+change later without moving another type. Their integer values change; the sensor files and the Python code use the
+names (`special.userTypes`), and `Pybind_manual_classes.cpp` reads the value of `UserType0`, not a number:
 
 | item | value |
 |---|---|
@@ -76,17 +79,24 @@ Every sensor with `outputVariableType=RotationVector` continues its value from i
   `sensor.continuousRotation` (once per sensor and simulation): the item turned too fast for the write period
   (`solution.sensors.writePeriod`), whose rows are then ambiguous.
 
-**The previous value** is the last row of the internal storage (`storeInternal=True`), else a member of the sensor
-that holds its last write. At the start of a simulation the sensor starts from the principal value - unless
+**The previous value** is the last row of the internal storage: a sensor with `RotationVector` requires
+`storeInternal=True`, an error at Assemble that names the sensor and the flag otherwise (the sensor may write a file
+as well). At the start of a simulation the sensor starts from the principal value - unless
 `solution.sensors.append` (or a restart) is set, or a row was set by `SetSensorStoredData` since the last simulation
 (2.3): then it continues from that row. `mbs.GetSensorValues` continues from the previous value without changing it.
 
 **Limitations**, written in the description of the output variable:
 
 - the item must turn less than $\pi$ between two writes of the sensor;
-- about a fixed axis $\boldsymbol{\theta}_c$ is the angle times the axis, the multi-turn joint angle; for a general
-  3D motion it is continuous, but its length is not a sum of turns about the body axes, and two motions that end in
-  the same orientation can end with different $\boldsymbol{\theta}_c$;
+- the axis may change: the candidates lie on the current axis $\mathbf{n}$, and the one closest to
+  $\boldsymbol{\theta}_{prev}$ is taken whatever the axis was before. What holds only for a fixed axis is the
+  meaning: then $|\boldsymbol{\theta}_c|$ is the angle turned in total, the multi-turn joint angle. For a changing
+  axis the value stays continuous, but its length is not a sum of turns, it depends on the path (two motions that end
+  in the same orientation can end with different $\boldsymbol{\theta}_c$), and it grows sensitive with the turns:
+  with $\boldsymbol{\theta}_c = (\varphi + 2\pi k)\mathbf{n}$, a change $\delta$ of the direction of the axis
+  moves $\boldsymbol{\theta}_c$ by about $(\varphi + 2\pi k)\,\delta$, so after $k$ turns a small wobble of the
+  axis gives a large change and, beyond $0.9\pi$ per write, the warning. For a revolute joint the axis is fixed up to
+  the constraint error; for a free tumbling body the value is of little use after the first turn;
 - the value depends on the write times (a different `solution.sensors.writePeriod` may give another branch for a fast
   tumbling body); the angle inside the model (a spring, a constraint) comes from the markers of section 1, not from
   a sensor.
@@ -100,7 +110,7 @@ that holds its last write. At the start of a simulation the sensor starts from t
   index out of range at the end, `index >= r`, or `-1` with no rows, **appends** the row; an index below `-r` is an
   error;
 - the length of `row` must match the stored rows (if there are any) and the size of the output of the sensor;
-- it needs `storeInternal=True` (an error that names it otherwise);
+- it needs `storeInternal=True` (an error that names it otherwise), as `RotationVector` does;
 - for any output variable - it edits stored data; for `RotationVector` the last row is also the value the sensor
   continues from, so `mbs.SetSensorStoredData(s, -1, [0, 0, 0, 4*pi])` before a simulation lets a joint start at
   two turns, and a second simulation continues the first with `solution.sensors.append=True` or by setting the last
@@ -124,10 +134,12 @@ append of a second simulation, the warning of a too long write period, the list 
 
 ## 3. RG9.24 - an example: a serial robot whose axes turn several times
 
-`python/Examples/robotics/serialRobotMultiTurn.py` (a name to be confirmed): a six-axis serial robot (a model of
-`exudyn.robotics.models`) as rigid bodies and joints (`Robot.CreateRedundantCoordinateMBS`), where axis 1 and axis 6
-turn more than $720°$ (e.g. three and five turns, with a smooth profile) and the other axes make a small motion. It
-shows how the three ways combine:
+`python/Examples/robotics/serialRobotUR5MultiTurn.py`, built like `serialRobotTSD.py` (the Puma560 in redundant
+coordinates by `Robot.CreateRedundantCoordinateMBS`, a `Trajectory` of `ProfileConstantAcceleration`,
+`Robot.SetControl` and `PreStepControl` with the static compensation of gravity, `Robot.AddSensors`), but with the UR5
+as in the other UR5 examples (`LinkDict2Robot(ManipulatorUR5(), initialConfiguration='model')`, as in
+`pathPlanningUR5.py`). Axis 1 and axis 6 turn more than $720°$ (three and five turns), the other axes make a small
+motion. It shows how the three ways combine:
 
 - **the trajectories** by user functions of time (angle and velocity per axis), set in a pre-step user function;
 - **the control, variant 1**: an `ObjectConnectorCoordinateSpringDamper` (P and D) between a ground coordinate and
@@ -162,14 +174,49 @@ the continued rotation vector of 2.2. Further, each optional: the prescribed val
 axes, the number of turns as an output. About the size of `ObjectJointGeneric` plus
 `ObjectConnectorCoordinateSpringDamperExt`; a Create function adds the data node.
 
-## 5. Open decisions
+## 5. Decisions (2026-11-30)
 
-1. The name: `RotationVector` (recommended, 2.1: the same components in both frames) or `RotationVectorLocal`.
-2. The memory of the continuation: the last stored row with `storeInternal`, else a member (recommended, 2.2), or
-   `storeInternal` required for `RotationVector` sensors.
-3. `SetSensorStoredData(sensorNumber, index, row)` with the time in the row (recommended, as `GetSensorStoredData`)
-   or `(sensorNumber, values, time, index=-1)`; and whether it should also work without `storeInternal` for
-   `index=-1`, setting only the value to continue from.
-4. Whether `Rotation` of a sensor should warn when $|\varphi_y|$ comes close to $90°$ (not proposed: the
-   documentation names the range).
-5. The example: the robot model, the number of turns, the name.
+1. The name is `RotationVector` (2.1).
+2. The continuation reads the last stored row; `storeInternal=True` is required for a sensor with `RotationVector`
+   (2.2).
+3. `SetSensorStoredData(sensorNumber, index, row)` with the time in the row, as `GetSensorStoredData` returns it;
+   it needs `storeInternal=True` (2.3).
+4. `Rotation` gives no warning near $\varphi_y = \pm 90°$; the documentation names the range (2.4).
+5. The example uses the UR5 and is built like `serialRobotTSD.py` (3).
+6. `RotationVector` follows `HomogeneousTransformationLocal`; `UserType0` to `UserType3` stay the last bits (2.1).
+
+## 6. Before the start: the dependencies, and the alternatives
+
+The specification of section 2 makes the value of `RotationVector` depend on more than the state of the system:
+
+- (a) the same name gives the principal value in `mbs.Get...Output` and the continued value in a sensor;
+- (b) the continued value depends on the write times of the sensor (`solution.sensors.writePeriod`, and which steps
+  are write times) and on the stored rows (an `append`, a `SetSensorStoredData`, the reset at the start);
+- (c) for a changing axis it depends on the path and grows sensitive with the number of turns (2.2).
+
+(c) belongs to the rotation vector itself: no method maps the paths in SO(3) continuously to multi-turn angles about
+a varying axis; it is documented, not removed. (a) and (b) are choices, with these options:
+
+- **A1 - `RotationVector` only in sensors** (the option of the maintainer): `mbs.Get...Output` refuses it, with an
+  error that points to a sensor with `storeInternal`. Then the name always means the continued value, and (a)
+  disappears. Costs: an output variable that the item pages list but the Get functions refuse - the pages need a
+  remark, generated from one flag of the output variable, not per item; a user function cannot ask an item for it
+  (a `SensorUserFunction` can read the sensor).
+- **A2 - continued at every step, stored at the write times**: the sensor updates its previous value at the end of
+  every time step (where `MarkerBodiesRelativeRotationCoordinate` updates its data node), not only when it writes.
+  The value then depends on the step size instead of the write period, as every other result of the simulation, and
+  the limit "less than $\pi$ between two writes" becomes "between two steps", which a sensible step size never
+  reaches. The previous value is then a member of the sensor, kept at the end of a simulation, so the continuation
+  no longer needs `storeInternal` (only `SetSensorStoredData` does); `append` and a restart continue from the member.
+  Costs: one logarithm of a $3\times 3$ matrix per step and sensor, and a sensor with state (reset at the start,
+  carried by a restart, untouched by the iterations of the static solver).
+- **A3 - the continuation in the model, not in the sensors**: a data node per measured frame, updated in the
+  post-Newton step as the marker of section 1 does, with `RotationVector` an output of that item (a small object
+  between two markers, or one marker). The sensor reads it and has no memory; the Get functions return the same
+  value as the sensor; the value is saved and restored with the other coordinates (a restart, the initial
+  coordinates, a solution file). Costs: the user adds an item, as for the marker of section 1; for one frame this is
+  close to option A of section 4.
+
+A1 and A2 combine (only in sensors, continued at every step) and remove (a) and (b) with the smallest change of
+section 2. A3 is the most general - the value is part of the state - and the most work to use. Recommended: A1 with
+A2; A3 only if the value is needed inside the model, where section 1 already has the markers.

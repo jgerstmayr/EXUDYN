@@ -124,7 +124,7 @@ when there is more time; RG14 is done by someone else.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
-  - RG9.23 The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified, waits for the maintainer
+  - RG9.23 The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified and decided, the start waits for the maintainer (alternatives, section 6)
   - RG9.24 An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
@@ -493,13 +493,17 @@ special objects (#2202).
 
 Maintainer 2026-11-30: not in the desired form - no new parameter of the sensors, but a new output variable RotationVector that the sensors continue, and a set function of the stored sensor data; replaced by RG9.23, which removes continuousRotation and SetSensorContinuousReference (never released).
 
-### **OPEN_RG9.23** The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified, waits for the maintainer
+### **OPEN_RG9.23** The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified and decided, the start waits for the maintainer (alternatives, section 6)
 
 Maintainer 2026-11-30: RotationVector in the enum right after HomogeneousTransformationLocal; no new sensor parameter; the set function of the stored data appends for an index out of range, -1 is the last row as for lists; RotationVector or RotationVectorLocal to be decided; the theory of the Tait-Bryan angles and the output variable types state the range of Rotation (Rxyz) and that RotationVector gives rotations of any size, with its limitations. The specification of the interfaces and the open decisions: [continuousRotation.md](../dev/design/continuousRotation.md), sections 2 and 5. The issue is raised with the decision.
+
+Maintainer 2026-11-30 (second): the name RotationVector; storeInternal required, the continuation from the last stored row; SetSensorStoredData with the time in the row and only with storeInternal; no warning of Rotation near 90 degrees; UserType0 to UserType3 stay the last bits of the enum. The start waits: the maintainer weighs a more general solution, for example RotationVector only in sensors with storeInternal, not in mbs.GetObjectOutput; the dependencies and the alternatives A1 to A3 are in section 6.
 
 ### **OPEN_RG9.24** An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 
 Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with two axes (as the first and the last) doing more than 720 degrees; the trajectories by user functions; the control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate or, as alternative, by ObjectConnectorTorsionalSpringDamper; the joint angles measured by RotationVector sensors - so that a user sees how the approaches combine. Specification: [continuousRotation.md](../dev/design/continuousRotation.md), section 3.
+
+Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built like serialRobotTSD.
 
 ## **OPEN_RG11** Misc
 
@@ -635,7 +639,7 @@ Moved from revision2026c step RG22.3.2: the laws of the groups when the temperat
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
-FEMredesign.md section 13: the C++ postprocessing modes and the surface (6.1, 6.2); the vectorized node selection and weights (1); the sparse RBE3, one factorization, a repeatable eigsh, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell diagram (3); CreateFFRFReducedOrderObject and the data of the FEMinterface (4); the deprecation of KirchhoffMaterial (5); the NGsolve-free examples (7). Sub-steps after the decision.
+FEMredesign.md section 14: the C++ postprocessing modes and the surface (6.1, 6.2); the vectorized node selection and weights (1); the sparse RBE3, one factorization, a repeatable eigsh, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell diagram (3); CreateFFRFReducedOrderObject and the data of the FEMinterface (4); the deprecation of KirchhoffMaterial (5); the NGsolve-free examples (7); the free-interface bases (inertia relief, Herting, Rubin) and the mean-axis frame from user remarks of 2026-11-30, no step or issue before the decision (13). Sub-steps after the decision.
 
 ### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 
