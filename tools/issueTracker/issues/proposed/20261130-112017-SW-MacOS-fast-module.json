@@ -1,0 +1,11 @@
+{
+  "title": "MacOS fast module",
+  "description": "Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "priority": "LOW",
+  "file": "",
+  "line": "",
+  "author": "SW",
+  "dateProposed": "2026-11-30"
+}
