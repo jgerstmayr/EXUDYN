@@ -167,7 +167,7 @@ checks += [len(dataBody4) > len(dataBody3), np.max(np.abs(dataBody4[:,3] - Phi(d
 
 #(e) a write period too long: the joint turns about 3 rad between two writes
 warningsBefore = exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0)
-simulationSettings.solution.sensors.writePeriod = 0.11 #the joint turns about pi between two writes; a turn of more than about 1.1 pi aliases unnoticed
+simulationSettings.solution.sensors.writePeriod = 0.11 #the joint turns about pi between two writes; the warning fires for pi/2 to 3 pi/2
 Continue(tEnd + 1.5, tEnd + 2)
 simulationSettings.solution.sensors.writePeriod = 0.01
 checks += [exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0) > warningsBefore]

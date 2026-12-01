@@ -43,9 +43,10 @@ along the same axis $\mathbf{n}$, $k$ an integer, closest to it. The sensor need
 an error of `mbs.Assemble()` otherwise; the `mbs.Get...Output` functions do not give it, and
 `mbs.GetSensorValues` continues from the last row without storing.
 
-- The item must turn less than half a turn between two writes (`solution.sensors.writePeriod`): a
-change of more than $0.9\pi$ gives the warning `sensor.continuousRotation`, a rotation of more than
-about $1.1\pi$ is taken for the shorter one the other way round, unnoticed.
+- The item must turn less than half a turn between two writes (`solution.sensors.writePeriod`), better
+less than a quarter turn: a change of more than $\pi/2$ gives the warning `sensor.continuousRotation`,
+which therefore fires for rotations of $\pi/2$ to $3\pi/2$ per write; a rotation of more than $\pi$ is
+taken for the shorter one the other way round.
 - A simulation starts from the principal value, $|\boldsymbol{\theta}| \le \pi$, unless
 `solution.sensors.append` is set, or the last row was set by `mbs.SetSensorStoredData` before the start:
 `mbs.SetSensorStoredData(sensor, -1, [0, 0, 0, 4*pi])` lets a joint about $z$ start after two turns.

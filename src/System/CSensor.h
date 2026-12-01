@@ -180,7 +180,7 @@ public:
 	//! RotationVector (#3824): the principal rotation vector in values is continued from the previous value of the
 	//! sensor - the last stored row, or before the first write of a simulation the row set by SetStoredDataRow - to the
 	//! candidate (|theta| + 2 pi k) n, k an integer, closest to it; returns false if the continued value is more than
-	//! 0.9*pi away from the previous one, for which the number of turns is ambiguous
+	//! 0.5*pi away from the previous one: the write period is too long, the number of turns may be wrong
 	bool ContinueRotationVector(Vector& values) const;
 
 	//! set row index of the stored data, a row [time, values...]; index as for a Python list, an index at or beyond

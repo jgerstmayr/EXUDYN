@@ -119,7 +119,7 @@ bool CSensor::ContinueRotationVector(Vector& values) const
 	Real k = std::round((n * previous - phi) / (2. * EXUstd::pi)); //the candidate (phi + 2 pi k) n closest to the previous value
 	Vector3D continued = (phi + 2. * EXUstd::pi * k) * n;
 	values.CopyFrom(continued);
-	return (continued - previous).GetL2Norm() <= 0.9 * EXUstd::pi;
+	return (continued - previous).GetL2Norm() <= 0.5 * EXUstd::pi; //a warning for a rotation of 0.5 pi to 1.5 pi per write, so that a too long write period is seen (#3824)
 }
 
 void CSensor::SetStoredDataRow(Index index, const Vector& row)

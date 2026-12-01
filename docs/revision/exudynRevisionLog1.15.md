@@ -797,3 +797,9 @@ RG4.60 to RG4.69.
   the static compensation only, the tracking error was 0.2 to 0.5 rad at these accelerations.
 - serialRobotMultiTurnTest: the same in 1.2 s, the sensor equals the joint coordinate, tracking below 0.02 rad, A
   equals B, Rotation wraps. Raytraced images at the start and the end looked at.
+- Maintainer 2026-12-01, small adjustments: the other axes move by up to 25 degrees; markers in the figures, with
+  labels that name the sensor and the item each value comes from; the joint coordinate markers of robot B are named
+  in the script (jointCoordinateMarkerList) and measured by SensorMarker, which was missing; the meshes of the URDF
+  (CommonData_git ur5Data.h5) if found, as in pathPlanningUR5.py. The warning of RotationVector fires for a change of
+  more than $\pi/2$ per write instead of $0.9\pi$, so for rotations of $\pi/2$ to $3\pi/2$ per write, often enough
+  that a too long write period is seen.

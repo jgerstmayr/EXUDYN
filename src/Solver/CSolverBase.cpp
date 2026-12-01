@@ -2538,7 +2538,7 @@ void CSolverBase::WriteSensorsToFile(const CSystem& computationalSystem, const S
 				if (!item->ContinueRotationVector(output.sensorValuesTemp))
 				{
 					PyWarning("sensor.continuousRotation", "sensor " + EXUstd::ToString(cnt) + " with RotationVector: the rotation "
-						"changed by more than 0.9*pi since the last write, at t=" + EXUstd::ToString(t) +
+						"changed by more than pi/2 since the last write, at t=" + EXUstd::ToString(t) +
 						"; the number of turns may be wrong; reduce solution.sensors.writePeriod");
 				}
 				sensorValuesCalled = true;

@@ -236,9 +236,10 @@ the torsional spring-damper with a data node for the control, the sensor for mea
   `StrainPlasticLocal`, `Temperature` and `HistoryLocal`, so the user types were not the last bits before; the bits
   37 to 39 are free.
 - The warning: the continued value is the candidate closest to the previous one, so it is never more than $\pi$
-  away for a fixed axis; the warning (more than $0.9\pi$) fires only for a rotation between about $0.9\pi$ and
-  $1.1\pi$ per write, and a larger one is taken for the shorter one the other way round, unnoticed. The
-  documentation says so; the test uses a write period that gives about 3 rad per write.
+  away for a fixed axis; a threshold of $0.9\pi$ would fire only for rotations between $0.9\pi$ and $1.1\pi$ per
+  write. The maintainer chose $\pi/2$ (2026-12-01): it fires for $\pi/2$ to $3\pi/2$ per write, often enough that a
+  user with a too long write period sees it; a rotation of more than $\pi$ is still aliased. The test uses a write
+  period that gives about 3 rad per write.
 - The continuation from a row set by `SetSensorStoredData` before a simulation: the solver keeps that row as the
   start (`CSensor::StartContinuation`) before it clears the stored rows; a flag records that a row was set since the
   last start.
