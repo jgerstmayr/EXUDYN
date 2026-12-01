@@ -202,6 +202,11 @@ public:
 	//! perform Newton method for given solver method
 	virtual bool Newton(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
 
+	//! the start values of the Lagrange multipliers (algebraic coordinates) of a Newton iteration: zero, except in the
+	//! static solver with constraintReactionDerivative, where the Jacobian depends on them: those of the start of the
+	//! step, so that a mechanism keeps the stiffness of its reaction forces from one load step to the next (#3822)
+	void StartLagrangeMultipliers(CSystem& computationalSystem);
+
 	//! compute residual for Newton method (e.g. static or time step); store result vector in systemResidual and return scalar residual
 	//! +++++ TO BE IMPLEMENTED IN DERIVED CLASS +++++
 	virtual Real ComputeNewtonResidual(CSystem& computationalSystem, const SimulationSettings& simulationSettings) { CHECKandTHROWstring("CSolverBase::illegal call to ComputeNewtonResidual"); return 0; }

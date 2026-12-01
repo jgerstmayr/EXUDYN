@@ -187,6 +187,15 @@ of the reaction forces $\Cm_{\qv}\tp\tlambda$ by $\qv$ and $\dot\qv$ is added wi
 forces of each constraint by its own coordinates, serially; it is off by default, as it seldom saves iterations and
 costs one evaluation of the constraint Jacobian per coordinate.
 
+A **mechanism** - a pendulum, a linkage without springs - has no stiffness across its motion except that of the
+reaction forces, so its static Jacobian is singular without this derivative, and also with it while the Lagrange
+multipliers are 0. With `constraintReactionDerivative`, the static solver therefore starts the Newton iteration of a
+load step with the multipliers of the end of the previous one (or of the initial state), not with 0: load steps with
+`staticSolver.stabilizerODE2term`, whose mass-proportional term carries the first steps and vanishes at the full load,
+reach the equilibrium of a mechanism. `computeAtStaticEquilibrium` of the linearization (below) sets this derivative
+and starts with the multipliers that balance the forces of the initial state best, by least squares, so that a
+mechanism that starts close to its equilibrium needs no load steps.
+
 For rigid bodies on Euler parameters, the Jacobians of the connectors and joints contain the derivative along the
 Euler parameters on which the unnormalized rotation matrix depends, as the predictor of a time step leaves the unit
 sphere of the parameters.
@@ -355,7 +364,9 @@ and the round-off criterion is not applied.
 solver and for the implicit time integration, with the settings `newton` of `staticSolver` or `timeIntegration`:
 
 1. **Start.** The coordinates of the step are predicted from the start of the step (the accelerations of the start of
-   the step for the dynamic solvers), the Lagrange multipliers are set to 0, and the residual $r_0$ is computed. If
+   the step for the dynamic solvers), the Lagrange multipliers are set to 0 - in the static solver with
+   `constraintReactionDerivative` they keep the values of the start of the step, see below -, and the residual $r_0$
+   is computed. If
    $r_0 \leq$ `absoluteTolerance`, it is set to $2\,$`absoluteTolerance`, so that at least one iteration is made.
 2. **Jacobian.** If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
    the iteration: with `adaptiveStep` the step is reduced, otherwise the solver stops with an error that names the
@@ -376,8 +387,8 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    - in every iteration after `maxModifiedNewtonIterations` (8) iterations of the step;
    - when the contraction $r_k / r_{k-1}$ exceeds `modifiedNewtonContractivity` (0.5) from the third iteration on,
      or the solution diverged (5.). If the contraction exceeds 2 or the solution diverged, the step is also
-     **restarted**: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers 0
-     and the residual $r_0$. When this happens again after a restart, the rest of the step uses full Newton.
+     **restarted**: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers
+     as in 1. and the residual $r_0$. When this happens again after a restart, the rest of the step uses full Newton.
 
    After `maxModifiedNewtonIterations` + `maxModifiedNewtonRestartIterations` (8 + 7) iterations, or
    `maxModifiedNewtonIterations` with `modifiedNewtonJacUpdatePerStep`, the step continues with full Newton, a

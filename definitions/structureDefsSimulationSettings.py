@@ -435,7 +435,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='constraintReactionDerivative',
             defaultValue=False,
-            description=r'True: the derivative of the reaction forces $\Cm_{\qv}\tp \tlambda$ of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint'),
+            description=r'True: the derivative of the reaction forces $\Cm_{\qv}\tp \tlambda$ of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint; in the static solver, a load step then starts with the Lagrange multipliers of the previous one, so that a mechanism (e.g. a pendulum) keeps the stiffness of its reaction forces'),
         StructureParameter(type=Tbool, cFlags=SFNoPybind,
             pythonName='dummyBool',
             defaultValue=False,

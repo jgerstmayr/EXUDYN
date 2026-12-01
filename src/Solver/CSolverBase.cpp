@@ -1513,6 +1513,13 @@ TimerStructureRegistrator TSRfinalizeMatrix("finalize matrix", TSfinalizeMatrix,
 Index TSfactorize;
 TimerStructureRegistrator TSRfactorize("factorize", TSfactorize, globalTimers, true);
 
+void CSolverBase::StartLagrangeMultipliers(CSystem& computationalSystem)
+{
+	CData& cData = computationalSystem.GetSystemData().GetCData();
+	if (IsStaticSolver() && newton.numericalDifferentiation.constraintReactionDerivative) { cData.currentState.AECoords = cData.startOfStepState.AECoords; }
+	else { cData.currentState.AECoords.SetAll(0.); }
+}
+
 //! perform Newton method for given solver method
 bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
@@ -1556,7 +1563,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 	Real initialResidual;
 
 	
-	solutionAE.SetAll(0.);		//use zero Lagrange multipliers as start guess for Newton iterations step ==> does not work for algebraic variables such as in sliding joint
+	StartLagrangeMultipliers(computationalSystem);
 	STOPTIMER(timer.overhead);
 
 	//compute initial residual:
@@ -1879,7 +1886,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 							//of the step, not those of the rejected iteration (#3300)
 							if (!IsStaticSolver()) { solutionODE1_t = computationalSystem.GetSystemData().GetCData().startOfStepState.ODE1Coords_t; }
 						}
-						solutionAE.SetAll(0.); //use zero Lagrange multipliers as start guess for Newton iterations step ==> does not work for algebraic variables such as in sliding joint
+						StartLagrangeMultipliers(computationalSystem);
 
 						//++++++++++++++++++++++++++++++++++++++++++++++++++++++
 						//compute residual (for beginning of step, which means that delta_acc=0, lambda=0):

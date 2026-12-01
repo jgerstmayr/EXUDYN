@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 52 | 1.14.51 |
+| 1.14 | Parker | 53 | 1.14.52 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.52** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The static equilibrium of a hanging pendulum without lateral stiffness fails, so computeAtStaticEquilibrium fails for it (#3822)
+  - description: A mass point hanging on a distance constraint under gravity, at its equilibrium, cannot be solved by SolveStatic: the first Jacobian has no stiffness across the pendulum (singular), also with stabilizerODE2term, load steps, constraintReactionDerivative and the least-squares multipliers as start values. ComputeLinearizedSystem and ComputeODE2Eigenvalues with computeAtStaticEquilibrium=True therefore fail for such a mechanism; with a weak lateral spring they work (linearizedSystemLoadsTest). To find: why the derivative of the reaction forces does not enter the first Jacobian, or a static solve that starts with the multipliers of the initial state.
+  - **notes:** The static solver with constraintReactionDerivative starts each load step with the Lagrange multipliers of the previous one instead of 0, so that a mechanism such as a pendulum keeps the stiffness of its reaction forces; computeAtStaticEquilibrium of ComputeLinearizedSystem and ComputeODE2Eigenvalues starts with the least-squares reaction forces of the initial state and finds the equilibrium of a mechanism without other stiffness
+  - date resolved: **2026-12-01 09:28**, date raised: 2026-12-01
 - **1.14.51** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The error of a load that jumps, and the state that PreStepUserFunction sees, documented (#3823)
   - description: A load that jumps (a piecewise constant control) gives an error of order h with every integrator, also on a step time: generalized-alpha and the trapezoidal rule carry the acceleration of the previous step, which holds the load before the jump, so the velocity is off by h/2 times the jump over the mass (RK44 h/6). PreStepUserFunction gets the time of the end of the step but sees the state of its start, for every solver. The solver page and the description of SetPreStepUserFunction say so, with the remedies.
   - **notes:** The solver page documents the error of a load that jumps and that PreStepUserFunction sees the state of the start of the step.

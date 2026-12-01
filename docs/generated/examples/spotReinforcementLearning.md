@@ -709,7 +709,7 @@ if __name__ == '__main__': #this is only executed when file is direct called in 
             #%%
             from exudyn.interactive import SolutionViewer
             env.SC.visualizationSettings.general.autoFitScene = False
-            solution = LoadSolutionFile(solutionFile)
+            solution = LoadSolutionFile('solution/'+solutionFile)
             
             SolutionViewer(env.mbs, solution, timeout=0.005, rowIncrement=2) #loads solution file via name stored in mbs
 ```

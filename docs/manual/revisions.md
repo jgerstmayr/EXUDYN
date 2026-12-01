@@ -38,7 +38,10 @@ The development versions after 1.14.6, which lead to 1.15.
   of their markers and of `mbs.systemData.AddODE2LoadDependencies` - a controller in a load user function. With the new
   argument `computeAtStaticEquilibrium=True` both compute the static equilibrium of the loads first and linearize
   there, with the stiffness of all loads and of the reaction forces of the constraints - a pendulum under gravity gets
-  its frequency; the initial state of the system is not changed.
+  its frequency, also without any other stiffness across it (#3822); the initial state of the system is not changed.
+- **The static solver with `constraintReactionDerivative`** starts each load step with the Lagrange multipliers of the
+  previous one instead of 0 (#3822), so that a mechanism keeps the stiffness of its reaction forces; without the
+  setting nothing changes.
 - **`ComputeODE2Eigenvalues` with a stiffness matrix that is not symmetric** (#3788) solves the general eigenvalue
   problem (`scipy.linalg.eig`, `scipy.sparse.linalg.eigs`) with the warning `solver.nonsymmetricStiffness`, instead of
   `eigh`, which read one triangle of the matrix; the eigenvalues may be complex.

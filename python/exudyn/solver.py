@@ -448,6 +448,29 @@ def _LoadsJacobian(simulationSettings, velocities):
     return base if _allLoadsInLinearization else base + 2
 
 
+def _InitialReactionForces(mbs, simulationSettings):
+    """the Lagrange multipliers that balance the ODE2 forces of the initial state best, F = C_q^T lambda by least
+    squares; a multiplier whose column of C_q^T is zero (e.g. an algebraic variable) keeps its initial value"""
+    lambda0 = np.array(mbs.systemData.GetAECoordinates(exudyn.ConfigurationType.Initial))
+    store = DeactivateWritingOfSolvers(simulationSettings)
+    solver = exudyn.MainSolverStatic() #only to evaluate the forces; nothing is solved
+    try:
+        solver.InitializeSolver(mbs, simulationSettings)
+        n = solver.GetODE2size()
+        solver.ComputeODE2RHS(mbs)
+        F = np.array(solver.GetSystemResidual()[:n])
+        solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
+        solver.ComputeJacobianAE(mbs, 1., 0., 0.)
+        CT = np.array(solver.GetSystemJacobian())[:n, n+solver.GetODE1size():]
+    finally:
+        solver.FinalizeSolver(mbs, simulationSettings)
+        RestoreSimulationSettings(simulationSettings, store)
+    acting = np.any(CT != 0., axis=0)
+    if acting.any():
+        lambda0[acting] = np.linalg.lstsq(CT[:, acting], F, rcond=None)[0]
+    return lambda0
+
+
 def _AtStaticEquilibrium(mbs, simulationSettings, Linearize):
     """Linearize(simulationSettings) at the static equilibrium: SolveStatic, its solution as the initial state,
     the Jacobian of all loads and the derivative of the reaction forces of the constraints; the initial state of mbs
@@ -460,6 +483,8 @@ def _AtStaticEquilibrium(mbs, simulationSettings, Linearize):
     reactionDerivativeStored = numericalDifferentiation.constraintReactionDerivative
     try:
         numericalDifferentiation.constraintReactionDerivative = True #also in the static solve: a mechanism gets its stiffness from the reaction forces
+        if len(initialState[3]) != 0: #the static solve starts with the reaction forces of the initial state, so that a mechanism has this stiffness already in its first Jacobian
+            mbs.systemData.SetAECoordinates(_InitialReactionForces(mbs, simulationSettings), configuration=exudyn.ConfigurationType.Initial)
         SolveStatic(mbs, simulationSettings, updateInitialValues=True, storeSolver=False)
         _allLoadsInLinearization = True
         return Linearize(simulationSettings)

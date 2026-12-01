@@ -722,6 +722,26 @@ RG4.60 to RG4.69.
 - The side finding, the static equilibrium of a hanging pendulum, is RG4.68 (#3822), open: the least-squares
   multipliers as start values of SolveStatic did not remove the singular first Jacobian.
 
+<a id="rg4-68"></a>
+### RG4.68 — The static equilibrium of a mechanism (2026-12-01, #3822)
+
+- The cause: `CSolverBase::Newton` set the Lagrange multipliers to 0 at the start of every step and at a restart, for
+  every solver. A mechanism (a mass point on a distance constraint, no other stiffness across it) has its lateral
+  stiffness $\lambda/L$ only from the derivative of the reaction forces, so the static Jacobian was singular in every
+  load step: with `stabilizerODE2term` and 10 load steps, steps 1 to 9 converged and the last, where the stabilizer
+  is 0, failed although $\lambda$ was 17.7 at the end of step 9. The least-squares start of the multipliers of RG4.67
+  was overwritten by the same reset.
+- `StartLagrangeMultipliers`: the static solver with `constraintReactionDerivative` starts with the multipliers of the
+  start of the step; otherwise 0, as before. Kept for all static solves, it changed 8 test models at $10^{-14}$ to
+  $10^{-7}$ and made generateBeamElementsAlongLineTest fail (a static solve of beams with constraints); without the
+  derivative the Jacobian does not depend on the multipliers, so the reset stays there.
+- `_AtStaticEquilibrium` (ComputeLinearizedSystem, ComputeODE2Eigenvalues) starts with the multipliers that balance the
+  forces of the initial state by least squares (`_InitialReactionForces`; a column of $\mathbf{C}_q^T$ that is zero
+  keeps its value). The pendulum without a spring: $\omega^2 = g/L$, linearizedSystemLoadsTest (e), also SolveStatic
+  with 4 load steps and the stabilizer. The example is tmp/hangingPendulumStatic.py (untracked).
+- solver.md (the Newton start and restart, a paragraph on mechanisms), the description of
+  `constraintReactionDerivative`, revisions.md.
+
 <a id="rg4-69"></a>
 ### RG4.69 — A load that jumps, and the state in PreStepUserFunction (2026-12-01, #3823)
 

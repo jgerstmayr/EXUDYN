@@ -23,7 +23,8 @@ You can view and download this file on Github: [linearizedSystemLoadsTest.py](ht
 #           (d) a mass point hanging on a distance constraint under gravity, held laterally by a weak spring: at the
 #               initial state the gravity gives no stiffness, at the static equilibrium (computeAtStaticEquilibrium)
 #               the reaction force adds omega^2 = g/L (#3800); ComputeLinearizedSystem warns that M, K, D leave out
-#               the constraint, and returns its Jacobian C_q^T and the null space N on request (#3821).
+#               the constraint, and returns its Jacobian C_q^T and the null space N on request (#3821);
+#           (e) the same pendulum without the spring, a mechanism: the static equilibrium is found and gives g/L (#3822).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-28
@@ -153,6 +154,28 @@ errors += abs(Kequilibrium[0, 0] - (springLateral + massPendulum*g/lengthPendulu
 errors += np.abs(mbs.systemData.GetODE2Coordinates(exu.ConfigurationType.Initial)).max() != 0 #the initial state restored
 exu.Print('(d) the pendulum: eigenvalues at the initial state', eigenvaluesInitial, ', at the static equilibrium',
           eigenvaluesEquilibrium, ', k_s/m + g/L =', springLateral/massPendulum + g/lengthPendulum)
+
+#(e) the same pendulum without the lateral spring, a mechanism: the static solve starts with the reaction force of the
+#initial state, so that its first Jacobian has the stiffness of the pendulum (#3822); a SolveStatic with load steps
+#keeps the multipliers of the last step with constraintReactionDerivative
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oGround = mbs.CreateGround()
+oPoint = mbs.CreateMassPoint(referencePosition=[0, -lengthPendulum, 0], mass=massPendulum, gravity=[0, -g, 0])
+mbs.CreateDistanceConstraint(itemNumbers=[oGround, oPoint], localPosition0=[0, 0, 0], localPosition1=[0, 0, 0])
+mbs.Assemble()
+eigenvaluesMechanism = mbs.ComputeODE2Eigenvalues(settings, computeAtStaticEquilibrium=True)[0]
+errors += np.abs(eigenvaluesMechanism - g/lengthPendulum).max() > 1e-6*g/lengthPendulum
+errors += np.abs(mbs.systemData.GetAECoordinates(exu.ConfigurationType.Initial)).max() != 0 #the initial state restored
+settingsSteps = exu.SimulationSettings()
+settingsSteps.staticSolver.verboseMode = 0
+settingsSteps.staticSolver.numberOfLoadSteps = 4
+settingsSteps.staticSolver.stabilizerODE2term = 1
+settingsSteps.staticSolver.newton.numericalDifferentiation.constraintReactionDerivative = True
+mbs.SolveStatic(settingsSteps)
+errors += abs(mbs.systemData.GetAECoordinates()[0] - massPendulum*g) > 1e-8*massPendulum*g
+exu.Print('(e) the pendulum as a mechanism: eigenvalues at the static equilibrium', eigenvaluesMechanism, ', g/L =',
+          g/lengthPendulum)
 
 exu.Print('linearizedSystemLoadsTest: errors =', errors)
 exu.sys['testResult'] = 10*errors + eigenvaluesDense.sum()/(k/mass) #3 without errors

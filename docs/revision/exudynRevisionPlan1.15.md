@@ -78,23 +78,21 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The static equilibrium of a hanging pendulum** (RG4.68, #3822): found with the user reports; why the first
-   Jacobian of SolveStatic is singular at the equilibrium of a mechanism without lateral stiffness.
-2. **The output RotationVector, continued by the sensors** (RG9.23): decided
+1. **The output RotationVector, continued by the sensors** (RG9.23): decided
    ([continuousRotation.md](../dev/design/continuousRotation.md), section 5); the start waits for the maintainer, who
    weighs the alternatives of section 6 (RotationVector only in sensors, continued at every step).
-3. **The serial robot whose axes turn several times** (RG9.24): the UR5 example after RG9.23, section 3 of the same
+2. **The serial robot whose axes turn several times** (RG9.24): the UR5 example after RG9.23, section 3 of the same
    note.
-4. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-5. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-6. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+5. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-7. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+6. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
    equation of the solid (RG15.2).
-8. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -111,8 +109,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
-- **RG4** Implementation problems and bugs
-  - RG4.68 The static equilibrium of a hanging pendulum without lateral stiffness
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -171,7 +167,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
-| RG4 | OPEN | 1 | Implementation problems and bugs |
+| RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -283,7 +279,7 @@ What the test suite, the examples and pytest do not cover.
 
 #3795. 2026-11-29: the models fixed by exudev scripts --fix, test_modelsUseCurrentNames.py, two false findings of the checker fixed. [log](exudynRevisionLog1.15.md#rg2-15)
 
-## **OPEN_RG4** Implementation problems and bugs
+## **CLOSED_RG4** Implementation problems and bugs
 
 Real, reproducible problems that need a plan rather than a fix. Put off by a decision of the maintainer, not planned:
 `NodeGenericAE` as the owner of Lagrange multipliers (#2736, a case re-opens it).
@@ -370,9 +366,11 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3821, user report U2, accepted 2026-12-01. 2026-12-01: done; linearizedSystemLoadsTest (d). [log](exudynRevisionLog1.15.md#rg4-67)
 
-### **OPEN_RG4.68** The static equilibrium of a hanging pendulum without lateral stiffness
+### **CLOSED_RG4.68** The static equilibrium of a mechanism: a hanging pendulum without lateral stiffness
 
 #3822, found with user report U2 (2026-12-01): SolveStatic fails at the equilibrium of a pendulum, so computeAtStaticEquilibrium fails for it; the least-squares multipliers as start values do not help. To find before a fix.
+
+2026-12-01: done - the Newton iteration set the Lagrange multipliers to 0 at every step; the static solver with constraintReactionDerivative now starts with those of the start of the step, and computeAtStaticEquilibrium with the least-squares multipliers of the initial state, see [log](exudynRevisionLog1.15.md#rg4-68).
 
 ### **CLOSED_RG4.69** The error of a load that jumps, and the state seen by PreStepUserFunction, documented
 
