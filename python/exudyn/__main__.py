@@ -103,7 +103,7 @@ def _CommandInfo(argumentList):
         description='version, location and environment of this Exudyn installation.')
     parser.add_argument('--showPaths', action='store_true',
                         help='print the paths as they are; without it, the home directory is shown '
-                             'as %USERPROFILE% (Windows) or ~, because this output goes into bug '
+                             'as %%USERPROFILE%% (Windows) or ~, because this output goes into bug '
                              'reports')
     arguments = parser.parse_args(argumentList)
 
