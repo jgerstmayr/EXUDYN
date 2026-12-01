@@ -14,10 +14,18 @@
 *				  latitudes theta0, theta1 in [-pi/2, pi/2], the orientation; r = c + R0 [a cos(theta) cos(phi),
 *				  b cos(theta) sin(phi), c sin(theta)], phi along u, theta along v; a sphere for a = b = c;
 *				  type 4, Bezier: the degrees p, q in u and v (1 to 5), the (p+1)(q+1) control points P_ij, 3 values
-*				  each, in the order i (along u) and then j (along v), the index i (q+1) + j
+*				  each, in the order i (along u) and then j (along v), the index i (q+1) + j;
+*				  type 5, Gregory triangle: the corners p0, p1, p2 (3 each, counterclockwise about the normal) and the
+*				  unit normals n0, n1, n2 of the surface there (3 each); a quartic triangle whose 3 interior points
+*				  are blended rationally (Walton, Meek 1996): the edges are the cubic curves of the corners and normals
+*				  of the edge, the cross-boundary tangents k(t) b(t) + h(t) c'(t) with b(t) from the normals of the
+*				  edge only, so that two triangles with the same corners and normals at an edge are G1 there; the
+*				  triangle is the collapsed square xi = u (1 - v), eta = v along its edges 0-1 and 0-2, whose edge
+*				  v = 1 is the corner 2; with the normal of the face at all corners it is the flat triangle
 *				- the normal of the plane and of a Bezier patch is r_u x r_v normalized, so the order of u and v
-*				  decides its side; of a cylinder and an ellipsoid it is the normalized gradient of the implicit
-*				  surface times the orientation, also at the poles, where r_u vanishes
+*				  decides its side; of a Gregory triangle r_xi x r_eta normalized, also at the collapsed corner; of a
+*				  cylinder and an ellipsoid it is the normalized gradient of the implicit surface times the
+*				  orientation, also at the poles, where r_u vanishes
 *				- a patch is evaluated at any (u, v), also outside [0, 1]^2, where its map continues; the closest
 *				  point is bounded to the patch
 *
@@ -35,7 +43,7 @@
 
 namespace EGeometry {
 
-	enum class SurfacePatchType { Plane = 1, Cylinder = 2, Ellipsoid = 3, Bezier = 4 };
+	enum class SurfacePatchType { Plane = 1, Cylinder = 2, Ellipsoid = 3, Bezier = 4, GregoryTriangle = 5 };
 
 	//! the surface at one point (u, v) of a patch
 	class SurfacePoint
@@ -128,6 +136,146 @@ namespace EGeometry {
 		return iterations >= 0 ? iterations + maxIterations : -1;
 	}
 
+	//! a value with its first and second derivatives by two variables (x, y), for the rational weights of the Gregory
+	//! triangle
+	struct Jet2
+	{
+		Real f = 0., x = 0., y = 0., xx = 0., xy = 0., yy = 0.;
+		Jet2() {}
+		Jet2(Real value, Real dx = 0., Real dy = 0.) : f(value), x(dx), y(dy) {}
+		Jet2 operator+(const Jet2& b) const
+		{
+			Jet2 c; c.f = f + b.f; c.x = x + b.x; c.y = y + b.y; c.xx = xx + b.xx; c.xy = xy + b.xy; c.yy = yy + b.yy; return c;
+		}
+		Jet2 operator*(Real s) const
+		{
+			Jet2 c; c.f = s * f; c.x = s * x; c.y = s * y; c.xx = s * xx; c.xy = s * xy; c.yy = s * yy; return c;
+		}
+		Jet2 operator*(const Jet2& b) const
+		{
+			Jet2 c;
+			c.f = f * b.f; c.x = x * b.f + f * b.x; c.y = y * b.f + f * b.y;
+			c.xx = xx * b.f + 2. * x * b.x + f * b.xx;
+			c.xy = xy * b.f + x * b.y + y * b.x + f * b.xy;
+			c.yy = yy * b.f + 2. * y * b.y + f * b.yy;
+			return c;
+		}
+		//! 1/f, for f != 0
+		Jet2 Inverse() const
+		{
+			Jet2 c;
+			const Real i1 = 1. / f, i2 = i1 * i1, i3 = i2 * i1;
+			c.f = i1; c.x = -x * i2; c.y = -y * i2;
+			c.xx = 2. * x * x * i3 - xx * i2; c.xy = 2. * x * y * i3 - xy * i2; c.yy = 2. * y * y * i3 - yy * i2;
+			return c;
+		}
+	};
+
+	//! the Gregory triangle: the 18 control points - the corners 0, 1, 2, the 3 inner points of the quartic edges 0-1,
+	//! 1-2, 2-0 (from the start of each), the two candidates of each of the 3 interior points (2,1,1), (1,2,1),
+	//! (1,1,2) of the quartic (indices by the corners), one from each edge next to it: of the edge 0-1 (2,1,1) and
+	//! (1,2,1), of 1-2 (1,2,1) and (1,1,2), of 2-0 (1,1,2) and (2,1,1); the patch is sum_k W_k(xi, eta) C_k, linear
+	//! in the control points
+	namespace GregoryTriangle {
+		const Index numberOfControlPoints = 18;
+
+		//! the weights W_k of the control points and their first and second derivatives by the natural coordinates
+		//! (xi, eta), the volume coordinates L = (1 - xi - eta, xi, eta): the Bernstein polynomials of degree 4, an
+		//! interior point blended from its two candidates by L_Y/(L_X + L_Y) and L_X/(L_X + L_Y), with L_X zero on the
+		//! edge of the first and L_Y on that of the second, so that each edge sees only its own candidate
+		inline void Weights(Real xi, Real eta, Jet2 W[numberOfControlPoints])
+		{
+			const Jet2 L[3] = { Jet2(1. - xi - eta, -1., -1.), Jet2(xi, 1., 0.), Jet2(eta, 0., 1.) };
+			auto Bernstein = [&](Index i, Index j, Index k)
+			{
+				static const Real factorial[5] = { 1., 1., 2., 6., 24. };
+				Jet2 b(24. / (factorial[i] * factorial[j] * factorial[k]));
+				const Index powers[3] = { i, j, k };
+				for (Index m = 0; m < 3; m++) { for (Index p = 0; p < powers[m]; p++) { b = b * L[m]; } }
+				return b;
+			};
+			static const Index regular[12][3] = { {4,0,0}, {0,4,0}, {0,0,4}, {3,1,0}, {2,2,0}, {1,3,0},
+				{0,3,1}, {0,2,2}, {0,1,3}, {1,0,3}, {2,0,2}, {3,0,1} };
+			for (Index k = 0; k < 12; k++) { W[k] = Bernstein(regular[k][0], regular[k][1], regular[k][2]); }
+			//the interior point, its candidates a (of the edge where L_X = 0) and b (where L_Y = 0)
+			static const Index interior[3][7] = { {2,1,1, 12,17, 2,1}, {1,2,1, 13,14, 2,0}, {1,1,2, 15,16, 0,1} };
+			for (Index m = 0; m < 3; m++)
+			{
+				const Index* d = interior[m];
+				const Jet2 B = Bernstein(d[0], d[1], d[2]);
+				const Jet2 sum = L[d[5]] + L[d[6]];
+				if (fabs(sum.f) > 1e-14)
+				{
+					const Jet2 s = L[d[6]] * sum.Inverse();
+					W[d[3]] = B * s;
+					W[d[4]] = B * (Jet2(1.) + s * (-1.));
+				}
+				else //at the corner where both vanish, as B does
+				{
+					W[d[3]] = B * 0.5;
+					W[d[4]] = B * 0.5;
+				}
+			}
+		}
+
+		//! the control points of the triangle of the corners P and the unit normals N there: the edge a-b the cubic
+		//! c1 = Pa + (Pb - Pa - ((Pb - Pa).Na) Na)/3 in the tangent plane of a, elevated to degree 4; the derivative into
+		//! the triangle along the edge D(t) = 4 sum_j d_j B_j^3(t), d_j = f_j - (e_j + e_j+1)/2 with the boundary e and
+		//! the next row f, is k(t) b(t) + h(t) c'(t) with b linear between the unit vectors Na x c'(0) and Nb x c'(1),
+		//! k and h linear from the ends, which the other edges fix; the middle d_1, d_2 give the two candidates of the edge
+		inline void ControlPoints(const Vector3D P[3], const Vector3D N[3], Vector3D C[numberOfControlPoints])
+		{
+			Vector3D boundary[3][5]; //the quartic edges 0-1, 1-2, 2-0
+			for (Index e = 0; e < 3; e++)
+			{
+				const Index a = e, b = (e + 1) % 3;
+				const Vector3D d = P[b] - P[a];
+				const Vector3D c[4] = { P[a], P[a] + (1. / 3.) * (d - (d * N[a]) * N[a]), P[b] - (1. / 3.) * (d - (d * N[b]) * N[b]), P[b] };
+				boundary[e][0] = c[0];
+				boundary[e][1] = 0.25 * (c[0] + 3. * c[1]);
+				boundary[e][2] = 0.5 * (c[1] + c[2]);
+				boundary[e][3] = 0.25 * (3. * c[2] + c[3]);
+				boundary[e][4] = c[3];
+				C[e] = P[e];
+				for (Index j = 0; j < 3; j++) { C[3 + 3 * e + j] = boundary[e][1 + j]; }
+			}
+			for (Index e = 0; e < 3; e++)
+			{
+				const Index a = e, b = (e + 1) % 3;
+				const Vector3D* E = boundary[e];
+				const Vector3D f0 = boundary[(e + 2) % 3][3], f3 = boundary[(e + 1) % 3][1]; //next to the corners a and b
+				const Vector3D d0 = f0 - 0.5 * (E[0] + E[1]), d3 = f3 - 0.5 * (E[3] + E[4]);
+				//c'(t) of the cubic, quadratic: 3 (c1 - c0), 3 (c2 - c1), 3 (c3 - c2) with c1 - c0 = 4/3 (E1 - E0) ...
+				const Vector3D cubic1 = (4. / 3.) * E[1] - (1. / 3.) * E[0], cubic2 = (4. / 3.) * E[3] - (1. / 3.) * E[4];
+				const Vector3D C0 = 3. * (cubic1 - E[0]), C1 = 3. * (cubic2 - cubic1), C2 = 3. * (E[4] - cubic2);
+				Vector3D b0 = N[a].CrossProduct(C0), b1 = N[b].CrossProduct(C2);
+				b0 *= 1. / b0.GetL2Norm();
+				b1 *= 1. / b1.GetL2Norm();
+				const Real k0 = 4. * (d0 * b0), h0 = 4. * (d0 * C0) / C0.GetL2NormSquared();
+				const Real k1 = 4. * (d3 * b1), h1 = 4. * (d3 * C2) / C2.GetL2NormSquared();
+				const Vector3D Q0 = k0 * b0, Q1 = (0.5 * k0) * b1 + (0.5 * k1) * b0, Q2 = k1 * b1; //k(t) b(t), quadratic
+				const Vector3D q1 = (1. / 3.) * (Q0 + 2. * Q1), q2 = (1. / 3.) * (2. * Q1 + Q2); //elevated to degree 3
+				const Vector3D r1 = (1. / 3.) * (2. * h0 * C1 + h1 * C0), r2 = (1. / 3.) * (h0 * C2 + 2. * h1 * C1); //h(t) c'(t)
+				C[12 + 2 * e] = 0.25 * (q1 + r1) + 0.5 * (E[1] + E[2]);
+				C[13 + 2 * e] = 0.25 * (q2 + r2) + 0.5 * (E[2] + E[3]);
+			}
+		}
+
+		//! the position and its derivatives by the natural coordinates of the control points C at (xi, eta)
+		inline void Evaluate(const Vector3D C[numberOfControlPoints], Real xi, Real eta, Vector3D& r, Vector3D& r_xi, Vector3D& r_eta,
+			Vector3D& r_xixi, Vector3D& r_xieta, Vector3D& r_etaeta)
+		{
+			Jet2 W[numberOfControlPoints];
+			Weights(xi, eta, W);
+			r = Vector3D(0.); r_xi = r; r_eta = r; r_xixi = r; r_xieta = r; r_etaeta = r;
+			for (Index k = 0; k < numberOfControlPoints; k++)
+			{
+				r += W[k].f * C[k]; r_xi += W[k].x * C[k]; r_eta += W[k].y * C[k];
+				r_xixi += W[k].xx * C[k]; r_xieta += W[k].xy * C[k]; r_etaeta += W[k].yy * C[k];
+			}
+		}
+	} //namespace GregoryTriangle
+
 	//! one patch of a surface
 	class SurfacePatch
 	{
@@ -141,7 +289,7 @@ namespace EGeometry {
 		Real range[4] = { 0., 0., 0., 0. };	//!< phi0, phi1 and z0, z1 (cylinder) or theta0, theta1 (ellipsoid)
 		Real orientation = 1.;		//!< cylinder, ellipsoid: +1 the normal outward, -1 inward
 		Index degreeU = 1, degreeV = 1;	//!< Bezier: the degrees p, q
-		Vector3D controlPoints[(maxDegree + 1) * (maxDegree + 1)];	//!< Bezier: P_ij at i (degreeV+1) + j
+		Vector3D controlPoints[(maxDegree + 1) * (maxDegree + 1)];	//!< Bezier: P_ij at i (degreeV+1) + j; Gregory triangle: its 18 control points
 	};
 
 	class Surface
@@ -161,13 +309,13 @@ namespace EGeometry {
 				const STDstring row = "patch " + EXUstd::ToString(i) + ": ";
 				SurfacePatch patch;
 				Index type = (Index)data(i, 0);
-				if ((Real)type != data(i, 0) || type < 1 || type > 4)
+				if ((Real)type != data(i, 0) || type < 1 || type > 5)
 				{
-					return row + "the type (column 0) must be 1 (plane), 2 (cylinder), 3 (ellipsoid) or 4 (Bezier), not " + EXUstd::ToString(data(i, 0));
+					return row + "the type (column 0) must be 1 (plane), 2 (cylinder), 3 (ellipsoid), 4 (Bezier) or 5 (Gregory triangle), not " + EXUstd::ToString(data(i, 0));
 				}
 				patch.type = (SurfacePatchType)type;
 				Index needed = 10;
-				if (type == 2) { needed = 19; }
+				if (type == 2 || type == 5) { needed = 19; }
 				else if (type == 3) { needed = 21; }
 				else if (type == 4)
 				{
@@ -227,6 +375,33 @@ namespace EGeometry {
 						}
 					}
 					if (patch.orientation != 1. && patch.orientation != -1.) { return row + "the orientation (last column) must be 1 or -1"; }
+				}
+				else if (type == 5)
+				{
+					Vector3D P[3], N[3];
+					for (Index k = 0; k < 3; k++) { P[k] = Vector(1 + 3 * k); N[k] = Vector(10 + 3 * k); }
+					Vector3D faceNormal = (P[1] - P[0]).CrossProduct(P[2] - P[0]);
+					if (!(faceNormal.GetL2Norm() > 0.)) { return row + "the corners p0, p1, p2 must not lie on a line"; }
+					faceNormal *= 1. / faceNormal.GetL2Norm();
+					for (Index k = 0; k < 3; k++)
+					{
+						Real length = N[k].GetL2Norm();
+						if (!(length > 0.)) { return row + "the normals must not be zero"; }
+						N[k] *= 1. / length;
+						if (!(N[k] * faceNormal > 0.))
+						{
+							return row + "the normal n" + EXUstd::ToString(k) + " must point to the side of (p1 - p0) x (p2 - p0), the corners counterclockwise about the normals";
+						}
+						for (Index other = 1; other <= 2; other++)
+						{
+							Vector3D edge = P[(k + other) % 3] - P[k];
+							if (!(N[k].CrossProduct(edge).GetL2Norm() > 1e-10 * edge.GetL2Norm()))
+							{
+								return row + "the normal n" + EXUstd::ToString(k) + " must not be parallel to an edge";
+							}
+						}
+					}
+					GregoryTriangle::ControlPoints(P, N, patch.controlPoints);
 				}
 				else //Bezier
 				{
@@ -308,6 +483,32 @@ namespace EGeometry {
 					}
 				}
 				return NormalOfTangents(point);
+			}
+			if (patch.type == SurfacePatchType::GregoryTriangle)
+			{
+				//the natural derivatives, mapped by xi = u (1 - v), eta = v; the normal from r_xi x r_eta
+				Vector3D r_xi, r_eta, r_xixi, r_xieta, r_etaeta;
+				const Real xi_u = 1. - v, xi_v = -u;
+				GregoryTriangle::Evaluate(patch.controlPoints, u * (1. - v), v, point.position, r_xi, r_eta, r_xixi, r_xieta, r_etaeta);
+				point.r_u = xi_u * r_xi;
+				point.r_v = xi_v * r_xi + r_eta;
+				point.r_uu = (xi_u * xi_u) * r_xixi;
+				point.r_uv = (xi_u * xi_v) * r_xixi + xi_u * r_xieta - r_xi;
+				point.r_vv = (xi_v * xi_v) * r_xixi + (2. * xi_v) * r_xieta + r_etaeta;
+				const Vector3D a = r_xi.CrossProduct(r_eta);
+				const Real length = a.GetL2Norm();
+				if (!(length > 1e-14 * (r_xi.GetL2NormSquared() + r_eta.GetL2NormSquared())))
+				{
+					point.normal = zero; point.normal_u = zero; point.normal_v = zero;
+					return false;
+				}
+				point.normal = (1. / length) * a;
+				auto Change = [&](const Vector3D& w) { return (1. / length) * (w - (point.normal * w) * point.normal); };
+				const Vector3D n_xi = Change(r_xixi.CrossProduct(r_eta) + r_xi.CrossProduct(r_xieta));
+				const Vector3D n_eta = Change(r_xieta.CrossProduct(r_eta) + r_xi.CrossProduct(r_etaeta));
+				point.normal_u = xi_u * n_xi;
+				point.normal_v = xi_v * n_xi + n_eta;
+				return true;
 			}
 			//cylinder and ellipsoid: q in the local frame, the gradient G of the implicit surface for the normal
 			const Real phi0 = patch.range[0], dPhi = patch.range[1] - patch.range[0];
@@ -403,7 +604,7 @@ namespace EGeometry {
 		}
 
 		//! an axis-aligned box that contains the patch on [0, 1]^2: the box of the corners of a plane, of the control
-		//! points of a Bezier patch (their convex hull contains it), of the eight corners of the local box of a cylinder
+		//! points of a Bezier patch or a Gregory triangle (their convex hull contains it), of the eight corners of the local box of a cylinder
 		//! or ellipsoid patch, which contains its angular ranges exactly
 		void BoundingBox(Index patchIndex, Vector3D& pMin, Vector3D& pMax) const
 		{
@@ -416,6 +617,10 @@ namespace EGeometry {
 			else if (patch.type == SurfacePatchType::Bezier)
 			{
 				for (Index k = 0; k < (patch.degreeU + 1) * (patch.degreeV + 1); k++) { points.push_back(patch.controlPoints[k]); }
+			}
+			else if (patch.type == SurfacePatchType::GregoryTriangle)
+			{
+				for (Index k = 0; k < GregoryTriangle::numberOfControlPoints; k++) { points.push_back(patch.controlPoints[k]); }
 			}
 			else
 			{

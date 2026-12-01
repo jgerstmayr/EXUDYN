@@ -3,7 +3,7 @@
 #
 # Details:  The constructors of surfaces in 3D for the surface markers: the matrix of the patches that
 #           exudyn.cUtilities.Surface and the surface markers take, one row per patch - planes, parts of cylinders, of
-#           ellipsoids and spheres, exact, and Bezier patches.
+#           ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles over a triangle mesh.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-26
@@ -18,12 +18,14 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 #public API of this module; kept complete by tools/checkAll.py
 __all__ = [
     'SurfaceMatrix', 'PlanePatch', 'CylinderPatch', 'EllipsoidPatch', 'SpherePatch', 'BezierPatch',
+    'GregoryTrianglePatch', 'TriangleMeshNormals', 'SmoothTriangleMesh',
     ]
 
 _planeType = 1
 _cylinderType = 2
 _ellipsoidType = 3
 _bezierType = 4
+_gregoryTriangleType = 5
 
 
 def _Vector(v, name):
@@ -162,3 +164,75 @@ def BezierPatch(controlPoints):
     if points.ndim != 3 or points.shape[2] != 3 or not (2 <= points.shape[0] <= 6 and 2 <= points.shape[1] <= 6):
         raise ValueError('BezierPatch: controlPoints must have the shape (p+1, q+1, 3) with the degrees p, q from 1 to 5; received ' + str(points.shape))
     return np.concatenate([[_bezierType, points.shape[0] - 1, points.shape[1] - 1], points.flatten()])
+
+
+def GregoryTrianglePatch(points, normals):
+    """
+    the row of a Gregory triangle, a smooth triangle through three points with the given normals of the surface there
+    (Walton, Meek 1996): its edges are cubic curves in the tangent planes of their end points, and two triangles with
+    the same points and normals at an edge are tangent plane continuous (G1) there; with the normal of the face at all
+    points it is the flat triangle. The triangle is the collapsed square of (u, v), xi = u (1 - v), eta = v along the
+    edges 0-1 and 0-2, whose edge v = 1 is the point 2
+    Args:
+        points: the corners p0, p1, p2, counterclockwise about the normal
+        normals: the normals n0, n1, n2 of the surface at the corners, on the side of (p1 - p0) x (p2 - p0); normalized
+    Returns:
+        the row of the patch, for SurfaceMatrix
+    """
+    p = np.array(points, dtype=float)
+    n = np.array(normals, dtype=float)
+    if p.shape != (3, 3) or n.shape != (3, 3):
+        raise ValueError('GregoryTrianglePatch: points and normals must be 3 points of 3 coordinates each')
+    face = np.cross(p[1] - p[0], p[2] - p[0])
+    if not cMath.norm(face) > 0:
+        raise ValueError('GregoryTrianglePatch: the points must not lie on a line')
+    for k in range(3):
+        if not cMath.norm(n[k]) > 0 or not (n[k] @ face) > 0:
+            raise ValueError('GregoryTrianglePatch: the normal ' + str(k) + ' must point to the side of (p1 - p0) x (p2 - p0)')
+        n[k] = n[k]/cMath.norm(n[k])
+    return np.concatenate([[_gregoryTriangleType], p.flatten(), n.flatten()])
+
+
+def TriangleMeshNormals(points, triangles):
+    """
+    the normals at the points of a triangle mesh: the mean of the normals of the triangles at each point, weighted by
+    their areas, normalized
+    Args:
+        points: the points of the mesh, an array of shape (n, 3)
+        triangles: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
+    Returns:
+        the unit normals, an array of shape (n, 3); a point of no triangle gets the normal 0
+    """
+    p = np.array(points, dtype=float).reshape((-1, 3))
+    t = np.array(triangles, dtype=int).reshape((-1, 3))
+    normals = np.zeros_like(p)
+    for (i0, i1, i2) in t:
+        face = np.cross(p[i1] - p[i0], p[i2] - p[i0]) #twice the area times the unit normal
+        normals[[i0, i1, i2]] += face
+    for i in range(len(p)):
+        length = cMath.norm(normals[i])
+        if length > 0:
+            normals[i] /= length
+    return normals
+
+
+def SmoothTriangleMesh(points, triangles, normals=None):
+    """
+    the patches of a smooth surface over a triangle mesh, one GregoryTrianglePatch per triangle with the normals at the
+    points: the surface passes through the points, has the normals there and is tangent plane continuous (G1) across
+    the edges; for MarkerRigidSurface, e.g. a meshed gear, cam or wheel; the triangles at a point must share it, as
+    the normals are taken per point
+    Args:
+        points: the points of the mesh, an array of shape (n, 3)
+        triangles: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
+        normals: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the area-weighted mean
+            of the normals of the triangles; give the exact normals of a known surface where it has them
+    Returns:
+        the matrix of the patches, row i the triangle i
+    """
+    p = np.array(points, dtype=float).reshape((-1, 3))
+    t = np.array(triangles, dtype=int).reshape((-1, 3))
+    n = TriangleMeshNormals(p, t) if normals is None else np.array(normals, dtype=float).reshape((-1, 3))
+    if len(n) != len(p):
+        raise ValueError('SmoothTriangleMesh: normals must have one normal per point')
+    return SurfaceMatrix([GregoryTrianglePatch(p[tri], n[tri]) for tri in t])

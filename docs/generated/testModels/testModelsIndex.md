@@ -354,6 +354,7 @@ sliderCrankFloatingTest
 slidingJoint2DReactionTest
 SlidingJoint2DTest
 slidingJointReactionTest
+smoothTriangleMeshTest
 solidFEMInterfaceWeightsTest
 solidFEMMassStiffnessTest
 solidFEMPlasticityTest

@@ -858,3 +858,29 @@ RG4.60 to RG4.69.
 - The curve-curve contact asked for by the maintainer is `ObjectContactCurveCurve`, built in revision2026c group RG23;
   surfaceMarkers.md says now in section 1 and 4.1 that it is the model of the options A, B and C of the curve-surface
   contact, and why B alone suffices against a surface.
+
+<a id="rg17-7-1"></a>
+### RG17.7.1 — The Gregory triangle on rigid surfaces: patch type 5, surfaces.SmoothTriangleMesh (2026-12-01, #3831)
+
+- Maintainer 2026-12-01: Gregory triangles, as recommended (surfaceMarkers.md section 3.3).
+- Patch type 5 of `EGeometry::Surface`, `[5, p0, p1, p2, n0, n1, n2]`: `GregoryTriangle::ControlPoints` builds the 18
+  control points at Initialize (3 corners, 3 x 3 inner points of the quartic edges, 3 x 2 candidates of the interior
+  points), `GregoryTriangle::Weights` gives the Bernstein weights of degree 4 and the rational blends with their
+  first and second derivatives by `Jet2`; the evaluation maps the natural derivatives by $\xi = u(1 - v)$, $\eta = v$
+  and takes the normal of $\mathbf{r}_{,\xi} \times \mathbf{r}_{,\eta}$, defined at the collapsed corner. Initialize refuses
+  corners on a line, zero normals, a normal on the other side of the face and a normal along an edge.
+- The construction (internals/surfaces.md section 2): the cubic edge in the tangent planes of its ends, the
+  cross-boundary derivative $k\,\mathbf{b} + h\,\mathbf{c}'$ with $\mathbf{b}$ from the normals of the edge, $k$ and $h$ from the
+  ends; it needs no data of the neighbouring triangles - each triangle from its own corners and normals - and is G1
+  for any sign of $\mathbf{b}$, so no orientation of the edges is needed. The face normal at all corners gives the flat
+  triangle, which the test uses as the faceted comparison.
+- `surfaces.GregoryTrianglePatch`, `TriangleMeshNormals` (area-weighted), `SmoothTriangleMesh`.
+- smoothTriangleMeshTest: an icosahedron subdivided once (points of 5 and 6 triangles): at 7 points of each of the
+  120 edges the two triangles agree to $3 \cdot 10^{-16}$ in position and $3 \cdot 10^{-15}$ in the normal, the normals
+  at the points are the given ones, the derivatives to the second order and those of the normal agree with central
+  differences to $2 \cdot 10^{-10}$, the largest distance to the sphere is $4.3 \cdot 10^{-3}$ against $6.2 \cdot
+  10^{-2}$ of the flat triangles. A ball in a bore of 24 x 2 triangles against the exact `CylinderPatch` (stiffness
+  $10^4$, so that the geometric error of $5 \cdot 10^{-5}$ m of the smooth triangles is small against the penetration):
+  the contact force differs by 0.057 m g on the smooth triangles and by 4.3 m g on the flat ones, which jump at every
+  edge (a plot looked at: the flat force has a spike at each of the three edges crossed). Raytraced images at the
+  start and the end of the smooth and the flat bore looked at.

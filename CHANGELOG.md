@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 58 | 1.14.57 |
+| 1.14 | Parker | 59 | 1.14.58 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.58** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Gregory triangles: a smooth surface over a triangle mesh for MarkerRigidSurface (#3831)
+  - description: A rigid body of a triangle mesh has flat faces whose normal jumps at the edges, so a ball sliding across them is kicked at every edge. Patch type 5 of EGeometry::Surface, the Gregory triangle of three corners and their normals (quartic, the interior points blended rationally, Walton and Meek 1996), tangent plane continuous with the triangles of the same corners and normals at its edges; surfaces.GregoryTrianglePatch, surfaces.SmoothTriangleMesh(points, triangles, normals=None) with the area-weighted vertex normals surfaces.TriangleMeshNormals.
+  - **notes:** surfaces.SmoothTriangleMesh(points, triangles, normals=None) gives one Gregory triangle per triangle of a mesh, for MarkerRigidSurface: through the points with the normals there (by default the area-weighted mean of the face normals, surfaces.TriangleMeshNormals), with cubic edges in the tangent planes of their end points, tangent plane continuous across all edges; a ball on a meshed body no longer feels the edges of the faces. A single triangle is surfaces.GregoryTrianglePatch, patch type 5 of exudyn.cUtilities.Surface; with the face normal at all corners it is the flat triangle.
+  - date resolved: **2026-12-01 15:38**, date raised: 2026-12-01
 - **1.14.57** `CHANGE` `raised by: Claude-JG` `resolved by: Claude-JG` General markers for curves, surfaces and volumes instead of the Cable2D markers (#2980)
   - description: revision2026c step RG9.7 (docs/dev/design/pythonUserItems.md 5.3): MarkerBodyCable2DShape and MarkerBodyCable2DCoordinates serve ObjectANCFCable2D only; a marker that gives the shape of a body, positions at varying local coordinates and their Jacobians, so that contact and sliding joints work on beams, plates, shells and general flexible surfaces.
   - **notes:** The shape of a body at varying local coordinates, with the Jacobians, is given by the curve markers (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve) and the surface markers (MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface) on rigid bodies, beams, plates and meshes. A point at fixed local coordinates inside a mesh is MarkerSuperElementPosition with the nodes and shape function values that the new FEMinterface.GetEmbeddedPoint(point) returns; a volume marker is not needed.

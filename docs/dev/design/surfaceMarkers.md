@@ -14,7 +14,8 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 | the surface `EGeometry::Surface`: plane, cylinder, ellipsoid, Bezier patches | built, exact analytic patches | a smooth triangle patch for meshes (section 3) |
 | `MarkerRigidSurface` (patches on any rigid marker) | built | - |
 | `MarkerPlateSurface` (`ObjectANCFThinPlate`, C1 across the elements) | built | - |
-| `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles | the smooth patches over the nodes (RG17.7) |
+| the Gregory triangle (patch type 5, `surfaces.SmoothTriangleMesh`) on `MarkerRigidSurface` | built (RG17.7.1), G1 across the edges | - |
+| `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles | the smooth patches over the nodes (RG17.7.2) |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
 | a curve against a curve: `ObjectContactCurveCurve` (two tubes) | built (revision2026c group RG23), point and line contact blended by the crossing angle, friction, numerical Jacobian | an analytic Jacobian (curveMarkers.md, section 6) |
 | a curve or a surface against a surface | not built | RG17.8, section 4 |
@@ -122,6 +123,13 @@ The vertex normals are the second choice; they make the patch depend on the neig
 4. **Boxes**: the convex hull of the control points, as for the Bezier patches.
 5. **The test**: a ball sliding over a curved mesh (a cylinder of triangles) on the faces and on the smooth patches,
    against the same ball on the analytic cylinder patch: the force on the smooth patches without the peaks at the edges.
+
+The construction in step 1 needs no edge data of the neighbours: the cubic edge and the vector $\mathbf{b}(t)$ of the
+cross-boundary derivative depend only on the two corners and normals of the edge, so a triangle is built from its
+own three corners and normals, and the neighbours enter only through the vertex normals
+(docs/dev/internals/surfaces.md, section 2). For the meshes (step 3) the Jacobian of a patch is
+$\sum_k W_k\,\partial\mathbf{C}_k/\partial\mathbf{q}$, with $\mathbf{C}_k$ functions of the 3 corners and the 3 normals, the
+normals N1 of the 1-ring nodes.
 
 ### 3.3 Recommendation
 
@@ -239,8 +247,8 @@ $10^{-12}$ and the bending line of a block at points between the nodes to 1.5 pe
 ## 7. Proposed order
 
 1. RG17.9: `FEMinterface.GetEmbeddedPoint` and #2980 closed (done).
-2. RG17.7 in two parts: the Gregory triangle on rigid surfaces (`SmoothTriangleMesh`, patch type 5), then
-   `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder.
+2. RG17.7 in two parts: the Gregory triangle on rigid surfaces (`SmoothTriangleMesh`, patch type 5; done, RG17.7.1),
+   then `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder (RG17.7.2).
 3. RG17.8: `ObjectContactCurveSurface` with points along the curve (4.1 B), then `ObjectContactSurfaceSurface` node to
    surface (4.2 A).
 4. On request of a model: friction and opening of the interface layer (5.1), the analytic Jacobian of the sphere

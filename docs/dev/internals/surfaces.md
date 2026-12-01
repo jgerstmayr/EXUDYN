@@ -12,7 +12,7 @@ patch a state of its user, switched only after a converged step.
 |---|---|
 | `src/Linalg/GeometrySurface.h` | `EGeometry::Surface`: the patches, their evaluation, the boxes, `ClosestPointOnPatch`, `FindClosestPoint` |
 | `src/Pymodules/PySurface.h` | `exudyn.cUtilities.Surface`, bound in `definitions/pybindCUtilities.py` |
-| `python/exudyn/surfaces.py` | the patch matrix: `PlanePatch`, `CylinderPatch`, `EllipsoidPatch`, `SpherePatch`, `BezierPatch`, `SurfaceMatrix` |
+| `python/exudyn/surfaces.py` | the patch matrix: `PlanePatch`, `CylinderPatch`, `EllipsoidPatch`, `SpherePatch`, `BezierPatch`, `GregoryTrianglePatch`, `SmoothTriangleMesh`, `TriangleMeshNormals`, `SurfaceMatrix` |
 | `src/Main/MarkerData.h` | `SurfaceMarkerData`, what a surface marker returns |
 | `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch` |
 | `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches |
@@ -30,14 +30,31 @@ $(u, v) \in [0, 1]^2$ to a point:
 | 2 cylinder part | $\mathbf{c} + \mathbf{R}_0[\rho\cos\varphi, \rho\sin\varphi, z]^{\mathrm{T}}$, $\varphi$ along $u$, $z$ along $v$ | center, $\mathbf{R}_0$ (axis $\mathbf{R}_0\mathbf{e}_z$), radius, $\varphi_0, \varphi_1$, $z_0, z_1$, orientation $\pm 1$ | the normalized gradient of the implicit surface times the orientation |
 | 3 ellipsoid part | $\mathbf{c} + \mathbf{R}_0[a\cos\theta\cos\varphi, b\cos\theta\sin\varphi, c\sin\theta]^{\mathrm{T}}$ | center, $\mathbf{R}_0$, semi-axes, longitudes, latitudes in $[-\pi/2, \pi/2]$, orientation | as the cylinder, also at the poles |
 | 4 Bezier | $\sum_{i,j} B_i^p(u) B_j^q(v)\,\mathbf{P}_{ij}$, $p, q \le 5$ | the degrees, the control points in the order $i(q+1) + j$ | as the plane |
+| 5 Gregory triangle | $\sum_k W_k(\xi, \eta)\,\mathbf{C}_k$, 18 control points, $\xi = u(1 - v)$, $\eta = v$ | the corners $\mathbf{p}_0, \mathbf{p}_1, \mathbf{p}_2$ and the unit normals there | $\mathbf{r}_{,\xi} \times \mathbf{r}_{,\eta}$ normalized, also at the corner $v = 1$ |
+
+**The Gregory triangle** (`GregoryTriangle::ControlPoints`, `Weights`): the quartic triangle in the volume coordinates
+$L = (1 - \xi - \eta, \xi, \eta)$. The edge $a$-$b$ is the cubic $\mathbf{c}_1 = \mathbf{p}_a + \frac{1}{3}(\mathbf{d} -
+(\mathbf{d}\cdot\mathbf{n}_a)\mathbf{n}_a)$, $\mathbf{d} = \mathbf{p}_b - \mathbf{p}_a$, in the tangent plane of $a$, elevated to
+degree 4. The derivative into the triangle along the edge, $\mathbf{D}(t) = 4\sum_j \mathbf{d}_j B_j^3(t)$ with $\mathbf{d}_j =
+\mathbf{f}_j - \frac{1}{2}(\mathbf{e}_j + \mathbf{e}_{j+1})$ for the boundary $\mathbf{e}$ and the next row $\mathbf{f}$, is set to
+$k(t)\,\mathbf{b}(t) + h(t)\,\mathbf{c}'(t)$: $\mathbf{b}$ linear between the unit vectors $\mathbf{n}_a \times \mathbf{c}'(0)$ and
+$\mathbf{n}_b \times \mathbf{c}'(1)$, $k$ and $h$ linear, from $\mathbf{d}_0$ and $\mathbf{d}_3$, which the neighbouring edges fix and
+which lie in the tangent planes of the corners. The middle $\mathbf{d}_1$, $\mathbf{d}_2$ give the two inner points of the row.
+As $\mathbf{b}(t)$ and $\mathbf{c}(t)$ depend only on the corners and normals of the edge, the two triangles at an edge have
+both derivatives in the plane of $\mathbf{b}$ and $\mathbf{c}'$: G1, for any sign of $\mathbf{b}$. Each of the three interior
+points $(2,1,1)$, $(1,2,1)$, $(1,1,2)$ is in the rows of two edges and has a value from each, blended by
+$L_Y/(L_X + L_Y)$ and $L_X/(L_X + L_Y)$, $L_X$ zero on the edge of the first: on an edge the Bernstein polynomial of the
+point vanishes with its derivative along the edge, and only the value of that edge enters the derivative across it.
+The weights $W_k$ and their first and second derivatives come from `Jet2`, a value with its derivatives by two
+variables; the patch is linear in its control points.
 
 `Evaluate(patch, u, v, SurfacePoint&)` gives the position, $\mathbf{r}_{,u}$, $\mathbf{r}_{,v}$, the three second
 derivatives, the unit normal and its derivatives by $u$ and $v$, at any $(u, v)$, also outside $[0, 1]^2$; false where
 $\mathbf{r}_{,u} \times \mathbf{r}_{,v} = \mathbf{0}$ on a plane or Bezier patch. The analytic patches are exact: a ball in a bore
 sees a circle.
 
-**Boxes** (`BoundingBox`): the corners of a plane, the control points of a Bezier patch (their convex hull contains
-it), the eight corners of the local box of a cylinder or ellipsoid patch from its angular ranges (`CosineRange`,
+**Boxes** (`BoundingBox`): the corners of a plane, the control points of a Bezier patch or a Gregory triangle (their
+convex hull contains it, the weights are positive and sum to 1 on the triangle), the eight corners of the local box of a cylinder or ellipsoid patch from its angular ranges (`CosineRange`,
 `ProductRange`), turned by $\mathbf{R}_0$.
 
 **The closest point on a patch** (`ClosestPointOnPatch`, a template on the evaluation, shared with the deformable
@@ -130,4 +147,5 @@ A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnost
 (a ball on a plane, on an incline of three patches, in a bore, on a sphere, hitting a free plate),
 `contactSphereDeformableSurfaceTest.py` (a ball on a plate and on a solid block against the same bodies under a point
 load, sliding across the elements of a plate and the triangles of a block, hitting a free reduced body; a softer plate
-and a heavier ball across a patch switch, #3757).
+and a heavier ball across a patch switch, #3757), `smoothTriangleMeshTest.py` (the Gregory triangles of a sphere G1 across
+all edges, a ball in a bore of triangles against the exact bore and the flat triangles).

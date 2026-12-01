@@ -117,6 +117,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
 - **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
   linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.
+- **Smooth surfaces over a triangle mesh** (#3831): `surfaces.SmoothTriangleMesh(points, triangles, normals=None)`
+  gives a Gregory triangle per triangle, through the points with the normals there and tangent plane continuous across
+  the edges, for `MarkerRigidSurface`: a ball on a meshed body no longer feels the edges of the faces, see
+  {ref}`sec-theory-surfaces`. One triangle: `surfaces.GregoryTrianglePatch`, patch type 5 of
+  `exudyn.cUtilities.Surface`.
 - **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

@@ -1,0 +1,17 @@
+{
+  "number": 3831,
+  "title": "Gregory triangles: a smooth surface over a triangle mesh for MarkerRigidSurface",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A rigid body of a triangle mesh has flat faces whose normal jumps at the edges, so a ball sliding across them is kicked at every edge. Patch type 5 of EGeometry::Surface, the Gregory triangle of three corners and their normals (quartic, the interior points blended rationally, Walton and Meek 1996), tangent plane continuous with the triangles of the same corners and normals at its edges; surfaces.GregoryTrianglePatch, surfaces.SmoothTriangleMesh(points, triangles, normals=None) with the area-weighted vertex normals surfaces.TriangleMeshNormals.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 15:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Linalg/GeometrySurface.h",
+  "releaseNotes": "surfaces.SmoothTriangleMesh(points, triangles, normals=None) gives one Gregory triangle per triangle of a mesh, for MarkerRigidSurface: through the points with the normals there (by default the area-weighted mean of the face normals, surfaces.TriangleMeshNormals), with cubic edges in the tangent planes of their end points, tangent plane continuous across all edges; a ball on a meshed body no longer feels the edges of the faces. A single triangle is surfaces.GregoryTrianglePatch, patch type 5 of exudyn.cUtilities.Surface; with the face normal at all corners it is the flat triangle.",
+  "resolvedInVersion": "1.14.58"
+}

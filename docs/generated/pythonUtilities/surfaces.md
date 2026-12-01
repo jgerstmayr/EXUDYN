@@ -5,7 +5,7 @@
 
 The constructors of surfaces in 3D for the surface markers: the matrix of the patches that
 exudyn.cUtilities.Surface and the surface markers take, one row per patch - planes, parts of cylinders, of
-ellipsoids and spheres, exact, and Bezier patches.
+ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles over a triangle mesh.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-11-26
@@ -13,7 +13,7 @@ ellipsoids and spheres, exact, and Bezier patches.
 (sec-surfaces-surfacematrix)=
 ## Function: SurfaceMatrix
 
-[`SurfaceMatrix(patches)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L50)
+[`SurfaceMatrix(patches)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L52)
 
 - **function description**: the matrix of a surface from its patches, one row per patch as PlanePatch, CylinderPatch, ... return them, padded with zeros to the longest row; the surface markers and exudyn.cUtilities.Surface take it
 - **input**:
@@ -21,13 +21,13 @@ ellipsoids and spheres, exact, and Bezier patches.
 - **output**: the numpy array with one row per patch
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
 
 
 (sec-surfaces-planepatch)=
 ## Function: PlanePatch
 
-[`PlanePatch(corner, edgeU, edgeV)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L70)
+[`PlanePatch(corner, edgeU, edgeV)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L72)
 
 - **function description**: the row of a plane patch, the parallelogram r = corner + u edgeU + v edgeV; its normal is edgeU x edgeV normalized
 - **input**:
@@ -43,7 +43,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 (sec-surfaces-cylinderpatch)=
 ## Function: CylinderPatch
 
-[`CylinderPatch(center, radius, heightRange, angleRange = [0, 2*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L87)
+[`CylinderPatch(center, radius, heightRange, angleRange = [0, 2*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L89)
 
 - **function description**: the row of a part of a cylinder, exact: r = center + rotationMatrix [radius cos(phi), radius sin(phi), z], phi from angleRange[0] to angleRange[1] along u, z from heightRange[0] to heightRange[1] along v; the axis is the third column of rotationMatrix
 - **input**:
@@ -56,13 +56,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
 
 
 (sec-surfaces-ellipsoidpatch)=
 ## Function: EllipsoidPatch
 
-[`EllipsoidPatch(center, semiAxes, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L110)
+[`EllipsoidPatch(center, semiAxes, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L112)
 
 - **function description**: the row of a part of an ellipsoid, exact: r = center + rotationMatrix [a cos(theta) cos(phi), b cos(theta) sin(phi), c sin(theta)], the longitude phi along u, the latitude theta along v; at the poles theta = +-pi/2 the normal is defined, but r does not depend on u, so a contact is better kept away from them by rotationMatrix
 - **input**:
@@ -81,7 +81,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`surfacesTes
 (sec-surfaces-spherepatch)=
 ## Function: SpherePatch
 
-[`SpherePatch(center, radius, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L136)
+[`SpherePatch(center, radius, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L138)
 
 - **function description**: the row of a part of a sphere, the EllipsoidPatch of equal semi-axes
 - **input**:
@@ -100,7 +100,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 (sec-surfaces-bezierpatch)=
 ## Function: BezierPatch
 
-[`BezierPatch(controlPoints)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L152)
+[`BezierPatch(controlPoints)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L154)
 
 - **function description**: the row of a tensor-product Bezier patch, r = sum_ij B_i^p(u) B_j^q(v) P_ij, of degrees p and q from 1 to 5; its normal is r_u x r_v normalized
 - **input**:
@@ -109,3 +109,49 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+
+
+(sec-surfaces-gregorytrianglepatch)=
+## Function: GregoryTrianglePatch
+
+[`GregoryTrianglePatch(points, normals)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L169)
+
+- **function description**: the row of a Gregory triangle, a smooth triangle through three points with the given normals of the surface there (Walton, Meek 1996): its edges are cubic curves in the tangent planes of their end points, and two triangles with the same points and normals at an edge are tangent plane continuous (G1) there; with the normal of the face at all points it is the flat triangle. The triangle is the collapsed square of (u, v), xi = u (1 - v), eta = v along the edges 0-1 and 0-2, whose edge v = 1 is the point 2
+- **input**:
+  - `points`: the corners p0, p1, p2, counterclockwise about the normal
+  - `normals`: the normals n0, n1, n2 of the surface at the corners, on the side of (p1 - p0) x (p2 - p0); normalized
+- **output**: the row of the patch, for SurfaceMatrix
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM)
+
+
+(sec-surfaces-trianglemeshnormals)=
+## Function: TriangleMeshNormals
+
+[`TriangleMeshNormals(points, triangles)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L196)
+
+- **function description**: the normals at the points of a triangle mesh: the mean of the normals of the triangles at each point, weighted by their areas, normalized
+- **input**:
+  - `points`: the points of the mesh, an array of shape (n, 3)
+  - `triangles`: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
+- **output**: the unit normals, an array of shape (n, 3); a point of no triangle gets the normal 0
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM)
+
+
+(sec-surfaces-smoothtrianglemesh)=
+## Function: SmoothTriangleMesh
+
+[`SmoothTriangleMesh(points, triangles, normals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L219)
+
+- **function description**: the patches of a smooth surface over a triangle mesh, one GregoryTrianglePatch per triangle with the normals at the points: the surface passes through the points, has the normals there and is tangent plane continuous (G1) across the edges; for MarkerRigidSurface, e.g. a meshed gear, cam or wheel; the triangles at a point must share it, as the normals are taken per point
+- **input**:
+  - `points`: the points of the mesh, an array of shape (n, 3)
+  - `triangles`: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
+  - `normals`: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the area-weighted mean of the normals of the triangles; give the exact normals of a known surface where it has them
+- **output**: the matrix of the patches, row i the triangle i
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM)

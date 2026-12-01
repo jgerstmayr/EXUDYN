@@ -22,7 +22,7 @@ block, and hitting a free reduced body.
 
 A surface is a set of patches, each a map of $(u, v) \in [0, 1]^2$ to a point $\rv(u, v)$. It is stored as a matrix
 with one row per patch, which the functions of `exudyn.surfaces` ([](#sec-module-surfaces)) write and the markers and
-`exudyn.cUtilities.Surface` ([](#sec-cutilities-surface)) take. There are four kinds of patches:
+`exudyn.cUtilities.Surface` ([](#sec-cutilities-surface)) take. There are five kinds of patches:
 
 | patch | the map | constructor |
 |---|---|---|
@@ -30,11 +30,27 @@ with one row per patch, which the functions of `exudyn.surfaces` ([](#sec-module
 | part of a cylinder | $\rv = \cv + \Rot_0 [\rho \cos\varphi,\, \rho \sin\varphi,\, z]\tp$, $\varphi$ along $u$, $z$ along $v$ | `CylinderPatch(center, radius, heightRange, angleRange, rotationMatrix, inward)` |
 | part of an ellipsoid | $\rv = \cv + \Rot_0 [a \cos\theta \cos\varphi,\, b \cos\theta \sin\varphi,\, c \sin\theta]\tp$, the longitude $\varphi$ along $u$, the latitude $\theta$ along $v$ | `EllipsoidPatch(center, semiAxes, longitudeRange, latitudeRange, rotationMatrix, inward)`, `SpherePatch(...)` |
 | Bezier patch of the degrees $p$, $q \le 5$ | $\rv = \sum_{i,j} B_i^p(u)\, B_j^q(v)\, \mathbf{P}_{ij}$ | `BezierPatch(controlPoints)` |
+| Gregory triangle | a smooth triangle through three points with given normals there, on the collapsed square (see below) | `GregoryTrianglePatch(points, normals)`, `SmoothTriangleMesh(points, triangles, normals)` |
 
 The cylinder, the sphere and the ellipsoid are exact: a ball in a bore sees a circle, not a polygon. A patch is
 evaluated with its derivatives $\rv_{,u}$, $\rv_{,v}$, $\rv_{,uu}$, $\rv_{,uv}$, $\rv_{,vv}$, its unit normal $\nv$ and the
 derivatives of the normal, which the contact Jacobians need; also outside $[0, 1]^2$, where its map continues.
 Neighbouring patches need not share their edges: the surface is the set of its patches, as a contact sees it.
+
+## Smooth surfaces over a triangle mesh
+
+A rigid body given by a triangle mesh - a gear, a cam, a wheel, a scanned part - has flat faces, whose normal jumps at
+the edges: a ball rolling or sliding across them is kicked at every edge. `surfaces.SmoothTriangleMesh(points,
+triangles, normals=None)` replaces every triangle by a Gregory triangle (Walton, Meek 1996): a quartic triangle whose
+three interior points are blended rationally from two values each. It passes through the corners with the normals
+given there - by default the area-weighted mean of the normals of the triangles at a point, or the exact normals of a
+known surface -, its edges are cubic curves in the tangent planes of their end points, and its derivative across an
+edge is built from the corners and normals of that edge only. So two triangles that share an edge have the same
+tangent plane along all of it: the surface is tangent plane continuous (G1) everywhere, also at points with any
+number of triangles. With the normal of the face at all three corners, a Gregory triangle is the flat triangle. In a
+bore of 24 x 2 triangles, the contact force on a ball follows that of the exact cylinder within 6 percent of its weight,
+on the flat triangles it jumps by 4 times the weight at each edge
+([smoothTriangleMeshTest.py](../../python/TestModels/smoothTriangleMeshTest.py)).
 
 ## Deformable surfaces
 
@@ -61,7 +77,8 @@ curved one enlarged by a tenth of its size.
 ## The normal and the side of the surface
 
 The normal of a plane and of a Bezier patch is $\rv_{,u} \times \rv_{,v}$ normalized, so the order of the edges, or of
-the control points along $u$ and $v$, decides its side. The normal of a cylinder and of an ellipsoid is that of the
+the control points along $u$ and $v$, decides its side; a Gregory triangle has the side of the normals at its corners,
+which must point to the side of $(\pv_1 - \pv_0) \times (\pv_2 - \pv_0)$, the corners counterclockwise about them. The normal of a cylinder and of an ellipsoid is that of the
 exact surface, the normalized gradient of $(x/a)^2 + (y/b)^2 + (z/c)^2$, pointing outward, or inward with
 `inward=True` - for a ball in a bore or in a spherical cup. It is defined also at the poles $\theta = \pm\pi/2$ of an
 ellipsoid, where $\rv_{,u}$ vanishes; the closest point converges more slowly there, so a contact is better placed
