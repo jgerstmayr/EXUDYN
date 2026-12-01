@@ -16531,6 +16531,516 @@ definitions.append(ItemDefinition(
         ],
     ))
 
+#++++++++++++++++   ObjectContactCurveSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectContactCurveSurface',
+    drawing=r'The tube along the curve with `contact.show.cylinders` (the curve and the surface markers draw the curve and the surface themselves); with `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
+    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    addIncludesC=r"""#include <unordered_map>
+""",
+    addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
+    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
+    static constexpr Index dataIndexPatch = 0; //!< the active patch of the surface
+    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
+    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
+    static constexpr Index dataIndexGap = 3; //!< the gap
+    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
+    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    mutable ArrayIndex curveCoordinates; //!< the global ODE2 coordinates of the curve, the columns of marker m0; built at the first evaluation after Assemble
+    mutable std::vector<std::vector<Index>> segmentColumns; //!< per segment the columns of its coordinates in curveCoordinates
+    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface, the columns of marker m1 after those of the curve
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per active patch the columns of its coordinates in surfaceCoordinates
+    mutable std::vector<Index> activePatches; //!< per point the patch of the forces: from the data node at CheckPreAssembleConsistency, -1 found at Assemble, switched in PostNewtonStep
+""",
+    addPublicC=r"""    //! the global ODE2 coordinates of the curve and, per segment, the columns of its coordinates among them, built once
+    //! after Assemble
+    void CurveColumns() const;
+    //! the number of segments of the curve marker m0
+    Index NumberOfCurveSegments() const;
+    //! the number of contact points, the Gauss points of all segments
+    Index NumberOfPoints() const { return gaussPointsPerSegment * NumberOfCurveSegments(); }
+    //! the active patches of the points from the initial values of the data node, before Assemble
+    void SetInitialPatches(const Vector& initialData) const;
+    //! the curve data at point i (with the Jacobians if computeJacobian) and its length weight
+    void CurvePoint(Index i, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& weight) const;
+    //! the contact of the point r of the axis, moving with the velocity v and the angular velocity omega of the frame of
+    //! the curve, against the surface: the closest point on patch from (uPatch, vPatch) (over all patches if patch < 0),
+    //! the surface there (with the Jacobians if computeJacobian), the gap, the normal from the axis to the surface, the
+    //! contact point, the relative velocity and the force per length on marker 0; data index of the point i;
+    //! contactFromData: the contact and the friction regime from the data node; false if the closest point did not converge
+    bool PointContact(const Vector3D& r, const Vector3D& v, const Vector3D& omega, Index i, const LinkedDataVector& data,
+        bool contactFromData, bool computeJacobian, ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch,
+        SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+""",
+    author=r'Gerstmayr Johannes',
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty contact between a tube, a curve marker (marker 0) with a radius, and a surface marker (marker 1): a rope over a sheave, a cable on a drum, a shaft in a bore. The tube touches the surface along its length, so the contact is a line load, integrated by 4 Gauss points per segment of the curve, each against the closest point of the surface with its own active patch; contact law and friction per point as for ObjectContactCurveTriangle.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a flexible beam of 4 elements dropped onto a plane patch of the ground, its normal along +z
+    import exudyn.surfaces as surfaces
+    from exudyn.beams import GenerateBeamElementsAlongLine
+    rT, rhoA = 0.02, 1.5
+    section = exu.BeamSection()
+    section.stiffnessMatrix = np.diag([2e5, 8e4, 8e4, 15, 20, 20]) #EA, GA_y, GA_z, GJ, EI_y, EI_z
+    section.dampingMatrix = 1e-3*section.stiffnessMatrix
+    section.massPerLength = rhoA
+    section.inertia = rhoA*rT**2/4*np.diag([2, 1, 1])
+    beam = GenerateBeamElementsAlongLine(mbs, [0,0,0.03], [1,0,0.03], 4, gravity=[0,0,-9.81],
+                                         beamTemplate=ObjectBeamGeometricallyExact(sectionData=section))
+    mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beam['elements']))
+    patches = surfaces.SurfaceMatrix([surfaces.PlanePatch(corner=[-1,-1,0], edgeU=[3,0,0], edgeV=[0,2,0])])
+    mPlane = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), patches=patches))
+    nPoints = 4*4 #4 Gauss points in each of the 4 segments
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*nPoints, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*nPoints))
+    mbs.AddObject(ObjectContactCurveSurface(markerNumbers=[mCurve, mPlane], nodeNumber=nData, curveRadius=rT,
+                                            contactStiffness=1e5, contactDamping=1e3))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 500
+    simulationSettings.timeIntegration.endTime = 0.5
+    simulationSettings.timeIntegration.newton.relativeTolerance = 1e-6
+    mbs.SolveDynamic(simulationSettings)
+
+    #at rest on the plane: the axis at the radius minus the penetration of the weight per length, rhoA*g/k
+    exu.sys['testResult'] = mbs.GetNodeOutput(beam['nodes'][2], exu.OutputVariableType.Position)[2] #0.01985
+    """,
+    detailedDescription=r"""    How the curves are built: [](#sec-theory-curves); the patches of the surfaces and their closest point:
+    [](#sec-theory-surfaces).
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | curve of marker m0 | $\rv(s)$ | the axis of the tube, of radius $r_T$, at the curve parameter $s$ |
+    | surface of marker m1 | $\rv_S(u, v)$ | the surface at the parameters $(u, v)$ of a patch, with its unit normal $\nv_S(u, v)$ |
+    | Gauss points | $s_{kg}$, $w_{kg}$ | the 4 points of the Gauss rule of segment $k$, $[s_k, s_{k+1}]$, and their weights, which sum to $s_{k+1} - s_k$ |
+    | closest point | $(u^*, v^*)$ | the parameters of the point of the active patch of a Gauss point closest to the axis there |
+    | data coordinates | $\xv$ | 6 per Gauss point, of point $g$ of segment $k$ from index $6 (4 k + g)$: the active patch, the parameters $u^*$, $v^*$, the gap, the norm of the tangential velocity and the impact velocity of the last post Newton step |
+
+    #### Contact of a point
+
+    Each Gauss point $\rv(s_{kg})$ of the axis is a sphere of the radius $r_T$ against the surface, as in
+    ObjectContactSphereSurface ([](#sec-item-objectcontactspheresurface)): the closest point of its active patch by a
+    Newton iteration in $(u, v)$, from the parameters of the data node and bounded to the patch, and with the distance
+    vector $\dv = \rv(s_{kg}) - \rv_S(u^*, v^*)$ the gap
+
+    $$
+    g = \dv \cdot \nv_S - r_T
+    $$
+
+    inside the patch, so that the surface acts on the side of its normal, and $g = |\dv| - r_T$ at an edge or a corner
+    of the patch, a rounded edge. The normal from the tube towards the surface is $\nv = -\nv_S$ inside the patch,
+    $\nv = -\dv / |\dv|$ at an edge; the contact point is $\rv(s_{kg}) + (r_T + g/2)\, \nv$. The relative velocity is
+    that of the contact point on the surface, with the rotation of the surface, relative to that on the tube, with the
+    rotation of the frame of the curve at $s_{kg}$.
+
+    Each point has its own active patch. During the Newton iteration of a step, the closest point of a point is that
+    of its active patch; after the step it is found again over the patches whose boxes are closer than that point, and
+    the patch that gives a closer point becomes the active one. An active patch -1 in the data node is found over all
+    patches at Assemble, with the reference configurations of the curve and the surface. On a surface whose coordinates
+    depend on the patch (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item
+    has the coordinates of the active patches of all points, which it takes again after a switch. An iteration that does
+    not converge is recorded in `exudyn.diagnostics.localIterations`.
+
+    #### Connector forces
+
+    The force of a point per length of the curve is that of `ObjectContactSphereSurface` for the gap, the normal and the
+    relative velocity - `contactStiffness` $k_c$ is then a stiffness per length [SI:N/m^2] and `contactDamping` a damping
+    per length -, with the regularized dry friction $\mu_d$. It is integrated along the curve: the point contributes the
+    force $\fv_{kg}\, w_{kg}\, |\rv'(s_{kg})|$ at the curve point $s_{kg}$, by the position Jacobian of the curve there,
+    with the friction its torque about the axis by the rotation Jacobian of the frame; the surface gets the negative force
+    at the closest point, by the position Jacobian of the surface there, and its torque about that point by the rotation
+    Jacobian of the surface. The Gauss points stay at their curve parameters, so the line load follows the material
+    points of a beam. The data coordinates decide on contact and on the friction regime during the Newton iterations
+    (active set); after each step, a change of the contact of a point gives the error $k_c |g| w_{kg} |\rv'|$ of the
+    discontinuous iteration, a switch of its patch in contact the change of its distance times the same factor. The
+    Jacobian takes the derivatives of the force of each point by its curve point and by its velocity, at fixed curve
+    parameters and by central differences, through the Jacobians of the curve at the point and of the surface at the
+    closest point; it omits the change of these Jacobians and of the closest point with the coordinates of the surface.
+
+    A penetration deeper than the radius pushes the point through the surface: choose $k_c$ so that the load of the
+    tube penetrates it by a small part of $r_T$.
+    """,
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeContact,
+    outputVariables=[
+        ItemOutputVariable(OVDistance, r'the smallest gap $g$ of the Gauss points (< 0: penetration), from the current configuration, also with activeConnector = False'),
+        ItemOutputVariable(OVPosition, 'the contact point of the Gauss point of the smallest gap'),
+        ItemOutputVariable(OVForce, 'the sum of the contact forces on marker 0, the curve; the surface gets its negative'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"""connector's unique name"""),
+        ItemParameter(type=TArrayIndex(ItemMarker, size=2), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$list of markers: a curve marker (marker 0), the axis of the tube, and a surface marker (marker 1)"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_d$node number of a NodeGenericData with 6 data coordinates per Gauss point, 24 per segment of the curve (a MarkerBeamCurve has a segment between two neighbouring nodes of its open chain): the active patch (-1: the patch of the closest point over all patches, found at Assemble), the parameters (u, v) of the closest point, initially 0.5, the gap, initially positive, the norm of the tangential velocity and the impact velocity of each point'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='curveRadius',
+            defaultValue=0.,
+            description=r'$r_T$radius of the tube about the curve [SI:m]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='dynamicFriction',
+            defaultValue=0.,
+            description=r"""$\mu_d$dynamic friction coefficient, see StribeckFunction in exudyn.physics, [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionProportionalZone',
+            defaultValue=0.001,
+            description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactStiffness',
+            defaultValue=0.,
+            description=r"""$k_c$normal contact stiffness per length of the curve [SI:N/m^2] (units in case that $n_\mathrm{exp}=1$)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactDamping',
+            defaultValue=0.,
+            description=r'$d_c$linear normal contact damping per length of the curve [SI:N/(m^2 s)]; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='contactStiffnessExponent',
+            defaultValue=1.,
+            description=r'$n_\mathrm{exp}$exponent in normal contact model [SI:1]'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r"""$e_\mathrm{res}$coefficient of restitution [SI:1] of the impact models of impactModel; the coefficient must be > 0"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r"""$\dot\delta_\mathrm{-,min}$minimal impact velocity for coefficient of restitution [SI:1]; a lower bound of the impact velocity of the viscous impact force"""),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, per Gauss point with its impact velocity; the integers 0, 1, 2 are accepted as well'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='GetMarkerODE2Coordinates',
+            args='Index localMarker, ArrayIndex& ltgListODE2',
+            description=r'the coordinates of the surface marker m1: those of the active patches of all points; it finds the active patches -1 at Assemble'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return nDataPerPoint * NumberOfPoints();'),
+        ItemFunction(type=Tvoid, destination=DestComp,
+            pythonName='PreAssemble', implementation='curveCoordinates.SetNumberOfItems(0); segmentColumns.clear();',
+            description=r'Assemble builds the columns of the curve coordinates again'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='HasPreCompute', implementation='return true;',
+            description=r'the columns of the curve coordinates are built by PreCompute, before the parallel loops'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='PreCompute', implementation='CurveColumns();',
+            description=r'builds the columns of the curve coordinates once after Assemble; inside a parallel loop they are only read'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeLocalJacobianODE2',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2',
+            description=r'the Jacobian of the forces of the points in contact by the coordinates and the velocities of the curve and the surface, by the derivatives of each force by its curve point and its velocity'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('PostDiscontinuousIterationStep'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ContactCurveSurface";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
+            pythonName='pointsPerSegment',
+            defaultValue=8,
+            description=r'the number of cylinders per segment of the drawn tube'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the tube; if R==-1, the colors of contact.color are used'),
+        ],
+    ))
+
+#++++++++++++++++   ObjectContactSurfaceSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectContactSurfaceSurface',
+    drawing=r'With `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; the surface markers draw the surfaces themselves.',
+    drawingSettings=['contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'general.cylinderTiling'],
+    addIncludesC=r"""#include <unordered_map>
+""",
+    addProtectedC=r"""    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
+    static constexpr Index dataIndexPatch = 0; //!< the active patch of surface 1
+    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
+    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
+    static constexpr Index dataIndexGap = 3; //!< the gap
+    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
+    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    mutable std::vector<Index> pointPatches0; //!< the patches of surface 0 that carry points: patches0, or all
+    mutable ArrayIndex coordinates0; //!< the global ODE2 coordinates of the patches of surface 0 with points, the first columns of the item
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns0; //!< per patch of surface 0 the columns of its coordinates in coordinates0
+    mutable ArrayIndex coordinates1; //!< the global ODE2 coordinates of the active patches of surface 1, the columns after coordinates0
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns1; //!< per active patch of surface 1 the columns of its coordinates in coordinates1
+    mutable std::vector<Index> activePatches; //!< per point the patch of surface 1 of the forces: from the data node at CheckPreAssembleConsistency, -1 found at Assemble, switched in PostNewtonStep
+""",
+    addPublicC=r"""    //! the patches of surface 0 that carry points: patches0, or all patches if it is empty
+    const std::vector<Index>& PointPatches0() const;
+    //! the number of Gauss points of a patch of surface 0
+    Index PointsPerPatch() const { return parameters.pointsPerPatch * parameters.pointsPerPatch; }
+    //! the number of contact points
+    Index NumberOfPoints() const { return PointsPerPatch() * (Index)PointPatches0().size(); }
+    //! the active patches of the points from the initial values of the data node, before Assemble
+    void SetInitialPatches(const Vector& initialData) const;
+    //! the patch of surface 0 of point i, its surface data there (with the Jacobians if computeJacobian) and its area weight
+    Index SurfacePoint0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface0, Real& weight) const;
+    //! the contact of point i of surface 0 (surface0 from SurfacePoint0) against surface 1: the closest point on patch
+    //! from (uPatch, vPatch) (over all patches if patch < 0), the surface 1 there (with the Jacobians if computeJacobian),
+    //! the gap, the normal from surface 0 to surface 1, the contact point, the relative velocity and the force per area
+    //! on surface 0; contactFromData: the contact and the friction regime from the data node; returns false if the
+    //! point does not face surface 1 (the normals in the same direction), then without force
+    bool PointContact(const SurfaceMarkerData& surface0, Index i, const LinkedDataVector& data, bool contactFromData, bool computeJacobian,
+        ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch, SurfaceMarkerData& surface1, Real& gap,
+        Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+""",
+    author=r'Gerstmayr Johannes',
+    cParentClass=ParentClassCObjectConnector,
+    overallDescription=r'A penalty contact between two surface markers: the Gauss points of the patches of surface 0 (marker 0; all patches or a list) each against the closest point of surface 1 (marker 1), with its own active patch, node to surface in one direction; the contact pressure integrated over surface 0. A body resting, rolling or sliding on a surface; a symmetric contact is a second item with the markers swapped. Contact law and friction per point as for ObjectContactSphereSurface.',
+    classType=ClassTypeObject,
+    miniExample=r"""    #a rigid cube, given by its bottom face, dropped onto a plane patch of the ground
+    import exudyn.surfaces as surfaces
+    a, m = 0.2, 2.
+    cube = mbs.CreateRigidBody(referencePosition=[0,0,0.5*a+0.01], inertia=InertiaCuboid(m/a**3, [a,a,a]), gravity=[0,0,-9.81],
+                               graphicsDataList=[graphics.Brick(size=[a,a,a], color=graphics.color.red)])
+    bottom = surfaces.SurfaceMatrix([surfaces.PlanePatch(corner=[-0.5*a,-0.5*a,-0.5*a], edgeU=[0,a,0], edgeV=[a,0,0])]) #normal -z
+    mBottom = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=cube)), patches=bottom))
+    ground = surfaces.SurfaceMatrix([surfaces.PlanePatch(corner=[-1,-1,0], edgeU=[2,0,0], edgeV=[0,2,0])]) #normal +z
+    mGround = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), patches=ground))
+    nPoints = 3*3 #pointsPerPatch**2 points on the one patch of surface 0
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*nPoints, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*nPoints))
+    mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mBottom, mGround], nodeNumber=nData, pointsPerPatch=3,
+                                              contactStiffness=1e8, contactDamping=4e5))
+
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 500
+    simulationSettings.timeIntegration.endTime = 0.5
+    mbs.SolveDynamic(simulationSettings)
+
+    #at rest: the bottom penetrates by the pressure m*g/a**2 over the stiffness per area
+    exu.sys['testResult'] = mbs.GetObjectOutputBody(cube, exu.OutputVariableType.Position)[2] #0.1 - m*g/(k*a**2) = 0.0999951
+    """,
+    detailedDescription=r"""    The patches of the surfaces and their closest point: [](#sec-theory-surfaces).
+
+    #### Definition of quantities
+
+    | intermediate variables | symbol | description |
+    |---|---|---|
+    | surface of marker m0 | $\rv_0(u, v)$ | the surface at the parameters $(u, v)$ of a patch, with its unit normal $\nv_0$ |
+    | surface of marker m1 | $\rv_1(u, v)$ | the surface at the parameters $(u, v)$ of a patch, with its unit normal $\nv_1$ |
+    | Gauss points | $(u_a, v_b)$, $w_a w_b$ | the `pointsPerPatch` $\times$ `pointsPerPatch` points of the Gauss rule on $[0, 1]^2$ of each patch of surface 0 that carries points, and their weights, which sum to 1 |
+    | closest point | $(u^*, v^*)$ | the parameters of the point of the active patch of surface 1 closest to a Gauss point |
+    | data coordinates | $\xv$ | 6 per Gauss point, of point $a\, n_p + b$ of the $j$-th patch with points from index $6 (j\, n_p^2 + a\, n_p + b)$, $n_p$ = `pointsPerPatch`: the active patch of surface 1, the parameters $u^*$, $v^*$, the gap, the norm of the tangential velocity and the impact velocity of the last post Newton step |
+
+    #### Contact of a point
+
+    A Gauss point $\xv = \rv_0(u_a, v_b)$ of surface 0 is a point, a sphere of radius 0, against surface 1, as in
+    ObjectContactSphereSurface ([](#sec-item-objectcontactspheresurface)): the closest point of its active patch of
+    surface 1 by a Newton iteration in $(u, v)$, and with $\dv = \xv - \rv_1(u^*, v^*)$ the gap
+
+    $$
+    g = \dv \cdot \nv_1
+    $$
+
+    inside the patch, so that surface 1 acts on the side of its normal; at an edge of a patch $g = |\dv|$, so that a
+    point beyond the edges has no contact. The normal from surface 0 towards surface 1 is $\nv = -\nv_1$ inside the
+    patch, the contact point $\xv + (g/2)\, \nv$. A point takes part only where it faces surface 1, $\nv_0 \cdot \nv_1 <
+    0$: the normals of both surfaces point out of their bodies, and a point on the far side of a body has no contact.
+    The relative velocity is that of the contact point on surface 1 relative to that on surface 0, both with the
+    rotations of the surfaces. The active patches of surface 1 are found and switched as in ObjectContactCurveSurface
+    ([](#sec-item-objectcontactcurvesurface)), per point.
+
+    #### Connector forces
+
+    The force of a point per area of surface 0 is that of `ObjectContactSphereSurface` for the gap, the normal and the
+    relative velocity - `contactStiffness` $k_c$ is then a stiffness per area [SI:N/m^3] and `contactDamping` a damping
+    per area -, with the regularized dry friction $\mu_d$. It is integrated over the patches: the point contributes the
+    force $\fv_{ab}\, w_a w_b\, |\rv_{0,u} \times \rv_{0,v}|$, by the position Jacobian of surface 0 at the point and,
+    with its torque about the point, by its rotation Jacobian; surface 1 gets the negative force at the closest point.
+    The points stay at their parameters on surface 0, so the pressure follows its material points. The item has the
+    coordinates of the patches of surface 0 with points and of the active patches of surface 1. The data coordinates
+    decide on contact and on the friction regime during the Newton iterations (active set); the errors of the
+    discontinuous iteration and the Jacobian are those of ObjectContactCurveSurface, with the area weights and the
+    point of surface 0 in place of the curve point.
+
+    The contact acts in one direction: the points of surface 0 do not penetrate surface 1, but an edge or a corner of
+    surface 1 may enter surface 0 between its points. The points of a patch should be finer than the features of
+    surface 1 they meet, and `patches0` should name the patches that can touch surface 1, which also saves the work of
+    the others.
+    """,
+    mainParentClass=MainParentClassMainObjectConnector,
+    objectType=ObjectTypeContact,
+    outputVariables=[
+        ItemOutputVariable(OVDistance, r'the smallest gap $g$ of the points facing surface 1 (< 0: penetration), from the current configuration, also with activeConnector = False; 0 without such a point'),
+        ItemOutputVariable(OVPosition, 'the contact point of the point of the smallest gap'),
+        ItemOutputVariable(OVForce, 'the sum of the contact forces on marker 0, surface 0; surface 1 gets its negative'),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"""connector's unique name"""),
+        ItemParameter(type=TArrayIndex(ItemMarker, size=2), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m0,m1]\tp$list of markers: two surface markers, surface 0 (marker 0) carries the contact points, surface 1 (marker 1) the closest points"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_d$node number of a NodeGenericData with 6 data coordinates per point, pointsPerPatch$^2$ points per patch of surface 0 that carries points: the active patch of surface 1 (-1: the patch of the closest point over all patches, found at Assemble), the parameters (u, v) of the closest point, initially 0.5, the gap, initially positive, the norm of the tangential velocity and the impact velocity of each point'),
+        ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
+            pythonName='patches0',
+            defaultValue='ArrayIndex()',
+            description=r'the patches of surface 0 that carry points, those that can touch surface 1; empty: all patches'),
+        ItemParameter(type=TIndex(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='pointsPerPatch',
+            defaultValue=3,
+            description=r'$n_p$the number of Gauss points of a patch of surface 0 along u and along v, 1 to 5; $n_p^2$ points per patch'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='dynamicFriction',
+            defaultValue=0.,
+            description=r"""$\mu_d$dynamic friction coefficient, see StribeckFunction in exudyn.physics, [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionProportionalZone',
+            defaultValue=0.001,
+            description=r"""$v_{reg}$limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactStiffness',
+            defaultValue=0.,
+            description=r"""$k_c$normal contact stiffness per area of surface 0 [SI:N/m^3] (units in case that $n_\mathrm{exp}=1$)"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='contactDamping',
+            defaultValue=0.,
+            description=r'$d_c$linear normal contact damping per area of surface 0 [SI:N/(m^3 s)]; see [](#sec-contact-damping) for the negative contact force it gives at the end of a contact'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='contactStiffnessExponent',
+            defaultValue=1.,
+            description=r'$n_\mathrm{exp}$exponent in normal contact model [SI:1]'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r"""$e_\mathrm{res}$coefficient of restitution [SI:1] of the impact models of impactModel; the coefficient must be > 0"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r"""$\dot\delta_\mathrm{-,min}$minimal impact velocity for coefficient of restitution [SI:1]; a lower bound of the impact velocity of the viscous impact force"""),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, per point with its impact velocity; the integers 0, 1, 2 are accepted as well'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='activeConnector',
+            defaultValue=True,
+            description=r'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='GetMarkerODE2Coordinates',
+            args='Index localMarker, ArrayIndex& ltgListODE2',
+            description=r'the coordinates of surface 0, those of its patches with points, and of surface 1, those of the active patches of all points; it finds the active patches -1 at Assemble'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags=CFConst,
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetMarkerNumbers',
+            cFlags='',
+            implementation='return parameters.markerNumbers;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
+        return parameters.nodeNumber;"""),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber=nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetDataVariablesSize',
+            implementation='return nDataPerPoint * NumberOfPoints();'),
+        ItemFunction(type=Tvoid, destination=DestComp,
+            pythonName='PreAssemble', implementation='pointPatches0.clear();',
+            description=r'Assemble takes the patches of surface 0 again'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeLocalJacobianODE2',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2',
+            description=r'the Jacobian of the forces of the points in contact by the coordinates and the velocities of both surfaces, by the derivatives of each force by the position and the velocity of its point'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return true;'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunctionDef('PostDiscontinuousIterationStep'),
+        ItemFunctionDef('IsPenaltyConnector',
+            implementation='return true;'),
+        ItemFunctionDef('GetOutputVariableConnector'),
+        ItemRequestedTypes('Marker', [],
+            description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
+        ItemRequestedTypes('Node', ['GenericData']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Connector);',
+            description=r'return object type (for node treatment in computation)'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ContactSurfaceSurface";',
+            description=r"Get type name of object (without keyword 'Object'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('IsActive',
+            implementation='return parameters.activeConnector;'),
+        ItemFunctionDef('UpdateGraphics'),
+        ItemFunctionDef('IsConnector',
+            implementation='return true;'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color, not used: the item draws only the contact forces'),
+        ],
+    ))
+
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def ObjectContactCurveCurve_contactForceUserFunction(mbs: MainSystem, t: Real, itemNumber: Index,
                                                 gap: Real, gap_t: Real, normal: Vector3D,

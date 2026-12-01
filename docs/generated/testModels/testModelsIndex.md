@@ -75,6 +75,7 @@ contactCurveCirclesModelsTest
 contactCurveCurveFrictionTest
 contactCurveCurveTest
 contactCurveExample
+contactCurveSurfaceTest
 contactCurveTriangleTest
 contactCylinderCylinderRollingTest
 contactCylinderTriangleRollingTest
@@ -91,6 +92,7 @@ contactSphereSurfaceTest
 contactSphereTorusMomentumTest
 contactSphereTorusRollingTest
 contactSphereTriangleRollingTest
+contactSurfaceSurfaceTest
 contactUserFunctionTest
 contourColorInterpolationTest
 ConvexContactTest

@@ -109,4 +109,4 @@ exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM)

@@ -364,6 +364,8 @@ def TestExamplesReferenceSolution():
         'femEmbeddedPointTest.py':1.597473020666507, #new 2026-12-01: FEMinterface.GetEmbeddedPoint, points inside a Tet4 and a Tet10 mesh as MarkerSuperElementPosition, the bending line of a block (#2980)
         'smoothTriangleMeshTest.py':13.4068, #new 2026-12-01: surfaces.SmoothTriangleMesh, Gregory triangles G1 across the edges of a sphere mesh, a ball in a bore of smooth and of flat triangles against the exact bore (#3831)
         'smoothMeshSurfaceTest.py':9.7386, #new 2026-12-01: MarkerSuperElementSurface patchType=1, the smooth triangles over a bent block of Tet4, G1, the Jacobians, a ball in the bore against the exact bore and the faces (#3832)
+        'contactCurveSurfaceTest.py':0.10902867, #new 2026-12-01: ObjectContactCurveSurface, a beam on a plane patch as on the quad of ObjectContactCurveTriangle, a rope over a drum, exact and as a smooth triangle mesh (#3833)
+        'contactSurfaceSurfaceTest.py':0.16989, #new 2026-12-01: ObjectContactSurfaceSurface, a cube at rest on a plane, sliding with friction on a plane and on the faces of a linear solid block (#3834)
         'coordinateVectorInterfaceMarkerTest.py':1.150496061452247, #new 2026-12-01: ObjectConnectorCoordinateVector on MarkerSuperElementInterface, the scaling matrix, the jacobianUserFunction and the differences agree (#3815)
         'rigidBody2DcenterOfMassTest.py':-0.7627449037533292, #new 2026-12-01: CreateRigidBody(create2D=True) with a center of mass against the 3D body (#3816), the joints of 3D bodies refused between planar items (#3817)
         'springDamperUserForceOutputTest.py':7.677524792751855, #new 2026-12-01: the outputs of the spring-dampers with a user function, coincident points (#3818), the messages of the sensors (#3819)
@@ -814,6 +816,8 @@ def MiniExamplesReferenceSolution():
         'ObjectContactSphereCurve.py':0.1499018999999999, #new 2026-11-23 (#3658)
         'ObjectContactSphereSurface.py':0.0999018999999999, #new 2026-11-26 (#3746)
         'ObjectContactCurveTriangle.py':0.019852081369420734, #new 2026-11-24 (#3699)
+        'ObjectContactCurveSurface.py':0.019852081369420734, #new 2026-12-01 (#3833)
+        'ObjectContactSurfaceSurface.py':0.099995095, #new 2026-12-01 (#3834)
         'ObjectContactCurveCurve.py':0.03987672390427313, #new 2026-11-23 (#3662)
         'ObjectContactCircleCurve.py':0.21997534478085465, #new 2026-11-24 (#3674)
         'MarkerSuperElementCurve.py':1.2000000000000002,

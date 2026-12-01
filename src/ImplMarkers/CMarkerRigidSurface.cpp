@@ -49,12 +49,15 @@ void CMarkerRigidSurface::ComputeSurfaceData(const CSystemData& cSystemData, Ind
 {
 	CHECKandTHROW(patch >= 0 && patch < surface.NumberOfPatches(), "CMarkerRigidSurface::ComputeSurfaceData: invalid patch");
 	const CMarker& marker = *cSystemData.GetCMarkers()[parameters.markerNumber];
-	Vector3D p, velocity, omega;
+	Vector3D p, velocity(0.), omega(0.);
 	Matrix3D A;
 	marker.GetPosition(cSystemData, p, configuration);
 	marker.GetRotationMatrix(cSystemData, A, configuration);
-	marker.GetVelocity(cSystemData, velocity, configuration);
-	marker.GetAngularVelocity(cSystemData, omega, configuration);
+	if (configuration != ConfigurationType::Reference) //the reference configuration has no velocities
+	{
+		marker.GetVelocity(cSystemData, velocity, configuration);
+		marker.GetAngularVelocity(cSystemData, omega, configuration);
+	}
 
 	EGeometry::SurfacePoint point;
 	surfaceData.normalValid = surface.Evaluate(patch, u, v, point);

@@ -1,7 +1,8 @@
 # Markers for 3D surfaces: the evaluation and how the open steps are done
 
 A design note for the open steps of revision1.15 group RG17 (RG17.7 smooth surfaces over a mesh, RG17.8 the contacts
-of curves and surfaces with surfaces, RG17.9 the general shape markers), evaluated 2026-12-01. What is built and how it
+of curves and surfaces with surfaces, RG17.9 the general shape markers, RG17.11 the patch of a contact point during the
+Newton iteration), evaluated 2026-12-01. What is built and how it
 works is in [docs/dev/internals/surfaces.md](../internals/surfaces.md) (the surface, the three surface markers,
 `ObjectContactSphereSurface`) and [docs/dev/internals/interfaceElements.md](../internals/interfaceElements.md)
 (`MarkerSuperElementInterface`, `ObjectJointInterface`, `ObjectConnectorInterfaceSpringDamper`); this note says for
@@ -18,7 +19,7 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 | `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles; `patchType` 1 the Gregory triangles over the corners, G1 (RG17.7.2) | - |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
 | a curve against a curve: `ObjectContactCurveCurve` (two tubes) | built (revision2026c group RG23), point and line contact blended by the crossing angle, friction, numerical Jacobian | an analytic Jacobian (curveMarkers.md, section 6) |
-| a curve or a surface against a surface | not built | RG17.8, section 4 |
+| a curve or a surface against a surface: `ObjectContactCurveSurface`, `ObjectContactSurfaceSurface` | built (RG17.8), Gauss points against the surface, each with its active patch | the patch switched only after a step (section 4.5, RG17.11) |
 | a point sliding on a surface (a joint) | not built, no step | option in section 4.3 |
 | `MarkerSuperElementInterface` | on `ObjectFFRFreducedOrder`, `ObjectSolidFEM` and, since #3827, `ObjectGenericODE2` | `ObjectFFRF` (section 5.2) |
 | `ObjectConnectorInterfaceSpringDamper` | built, smooth traction laws | a state per point for friction and opening (section 5.1) |
@@ -170,6 +171,16 @@ active patches, rebuilt in `PostNewtonStep` when a point changes its patch. The 
 `ComputeCurveData` at its $s$ and on the surface by `ComputeSurfaceData` at its $(u, v)$; the Jacobian numerical first.
 The closest-point code of `ObjectContactSphereSurface` is moved into a function shared by both items.
 
+Done (RG17.8.1, #3833): B as described. 4 Gauss points per segment, 6 data values per point as the sphere; the
+coordinates of the surface given by the connector itself through `CObjectConnector::GetMarkerODE2Coordinates`, the
+union of the active patches; the shared code in `src/ImplObjects/SurfaceContact.h` (closest point, gap, switch, state
+after a step), which `ObjectContactSphereSurface` and `ObjectContactCurveTriangle` use too. The Jacobian not numerical:
+the derivatives of the force of each point by its position and velocity, through the Jacobians of both markers
+(internals/surfaces.md, section 6), as fast as the numerical one of the few coordinates of a rigid drum and without
+its cost on a beam of many. contactCurveSurfaceTest: a beam on a plane patch rests at the same heights as on the quad
+of `ObjectContactCurveTriangle` (to round-off), a rope over a drum on a revolute joint carries its weight, and over the
+drum as a smooth triangle mesh (24 x 2 quads) it lies as over the exact one to $10^{-5}$ m.
+
 ### 4.2 ObjectContactSurfaceSurface: a surface against a surface
 
 | option | what | remark |
@@ -182,6 +193,14 @@ How (A): the same per-point code as 4.1 with the points on surface 0 from `Compu
 LTG lists all coordinates of surface 0 plus the active patches of surface 1; the data node per point as in 4.1. A
 parameter `patches0` limits the patches of surface 0 that carry points (the contact zone).
 
+Done (RG17.8.2, #3834): A, with `pointsPerPatch` (1 to 5, default 3) Gauss points along u and v, the force per area
+by $w_a w_b |\mathbf{r}_{0,u} \times \mathbf{r}_{0,v}|$, and a point only where it faces surface 1 ($\mathbf{n}_0 \cdot
+\mathbf{n}_1 < 0$), so that a closed body can give all its faces. B is a second item with the markers swapped, so no
+flag. contactSurfaceSurfaceTest: a cube of six plane patches at rest on a plane at the penetration $mg/(k a^2)$ to
+$10^{-9}$ with only the 9 points of its bottom in contact, sliding with friction $v_0^2/(2\mu g)$, and over the faces of
+a linear solid block (the points switch 12 patches, the coordinates with them) 1.6 percent farther, by the compliance
+and the vibration of the block.
+
 ### 4.3 A point sliding on a surface (option, no step)
 
 `ObjectJointSurface`: a position marker on a surface marker, $\mathbf{p} - \mathbf{r}(u, v) = \mathbf{0}$ with $(u, v)$ as algebraic
@@ -193,6 +212,42 @@ state switched after the step. A ball joint on a cam, a pin in a slotted surface
 4.1 B first: it is the per-point contact of the sphere item repeated along a curve, it covers the line contacts, and
 4.2 A is the same code with the points on a surface. Then 4.2 A, with B as a flag. The point-on-surface joint and the
 mortar contact are left to a model or to the contact module.
+
+### 4.5 The patch of a contact point during the Newton iteration (RG17.11, #3835)
+
+The surface contacts keep the patch of each point fixed during the Newton iteration of a step and switch it after the
+step; the discontinuous iteration repeats the step only if the error of the switch, the contact stiffness times the
+decrease of the distance, exceeds its tolerance. On a G1 surface the distance to the edge of the old patch exceeds the
+distance to the neighbouring patch only quadratically in the overshoot beyond the edge, so the error stays small and
+the step is accepted with the force of the rounded edge: smoothMeshSurfaceTest with 500 steps has force peaks of up to
+0.8 N at the edges (m g = 9.81 N). A second cost of the same design: the search over all patches in reach after every
+step, for every point - in contactCurveSurfaceTest the rope over the drum of 96 Gregory triangles spends 90 percent
+of its time there.
+
+| option | what | remark |
+|---|---|---|
+| A continue across the edge | the neighbour across each edge of a patch, built once per surface marker; when the closest point stops at an edge with the gradient pointing outward, the iteration continues on the neighbour, from its point closest to the edge point | the force during the iteration is that of the true closest point, C1 on a G1 surface, so Newton converges and the peaks vanish; a deformable surface gives a point the coordinates of its patch and of the edge neighbours, so that the lists stay fixed during the iteration |
+| B a smaller step at a switch | `recommendedStepSize` to the time the point reaches the edge, as for a gap | costs steps at every edge, many for a line or an area contact |
+| C a tighter error | the change of the force instead of the stiffness times the distance | repeats steps, does not remove the cause |
+
+How (A):
+
+- the neighbours: a marker function `SurfacePatchNeighbours(patch, neighbours[4])` for the four edges $u = 0, 1$,
+  $v = 0, 1$ (-1: none, and none for the collapsed edge $v = 1$ of a triangle). For `MarkerRigidSurface` from the patch
+  matrix by comparing the edge curves at three points (one pass at Initialize; a SmoothTriangleMesh knows them from
+  its triangles); for `MarkerSuperElementSurface` from the shared mesh nodes of the faces; for `MarkerPlateSurface`
+  from the elements;
+- `SurfaceClosestPoint` (SurfaceContact.h) walks: at most two steps onto a neighbour per evaluation, each from the
+  closest point of the neighbour to the edge point; the patch of the point is then a local of the evaluation, and the
+  active patch of the item follows it in `PostNewtonStep` as today;
+- on a deformable surface `BuildSurfaceColumns` adds the coordinates of the edge neighbours of each active patch, so a
+  walk inside the 1-ring of patches needs no new lists; a walk beyond it is caught after the step as today;
+- the search after the step over all patches is then needed only where a point is not in contact and may approach
+  another part of the surface: a point in contact, or one whose closest point is inside its patch and nearer than the
+  focal distance of the surface, keeps its patch by the walk. Measured on the rope over the meshed drum.
+
+Recommendation: A. Tests: smoothMeshSurfaceTest's ball with 500 steps without the peaks (below the 0.06 m g of the
+fine steps), contactCurveSurfaceTest's rope over the meshed drum at the time of the exact drum.
 
 ## 5. Open points of the built items
 
@@ -250,6 +305,7 @@ $10^{-12}$ and the bending line of a block at points between the nodes to 1.5 pe
 2. RG17.7 in two parts: the Gregory triangle on rigid surfaces (`SmoothTriangleMesh`, patch type 5; done, RG17.7.1),
    then `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder (done, RG17.7.2).
 3. RG17.8: `ObjectContactCurveSurface` with points along the curve (4.1 B), then `ObjectContactSurfaceSurface` node to
-   surface (4.2 A).
-4. On request of a model: friction and opening of the interface layer (5.1), the analytic Jacobian of the sphere
+   surface (4.2 A) (done).
+4. RG17.11: the closest point continues across the edges during the Newton iteration (4.5).
+5. On request of a model: friction and opening of the interface layer (5.1), the analytic Jacobian of the sphere
    contact (5.3), `ObjectFFRF` interfaces (5.2), the point-on-surface joint (4.3).

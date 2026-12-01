@@ -913,3 +913,57 @@ RG4.60 to RG4.69.
   the closest point stays on the edge of the active patch until the switch after the step - the error of the switch
   after the step, quadratic in the overshoot, not of the surface. Raytraced images at the start and the end looked
   at.
+
+<a id="rg17-8-1"></a>
+### RG17.8.1 — ObjectContactCurveSurface: the Gauss points along the curve against a surface marker (2026-12-01, #3833)
+
+- Design note surfaceMarkers.md section 4.1 B, as recommended: 4 Gauss points per segment of the curve, each a sphere
+  of the tube radius against the surface with its own active patch, 6 data values per point (patch, $u$, $v$, gap,
+  $v_t$, $v_{imp}$); the law of the primitive contacts per length. A data node of the wrong size is refused when the
+  lists of the coordinates are built (the curve markers build their curves after `CheckPreAssembleConsistency`).
+- The coordinates of a deformable surface: the union of the active patches of all points. The patch of one point
+  (`GetSurfacePatch`) cannot express it, so `CObjectConnector::GetMarkerODE2Coordinates(localMarker, ltg)` lets a
+  connector give the coordinates of a marker itself, taken before those of the segment and the patch in
+  `AssembleLTGLists`; `BuildSurfaceColumns` makes the union and the columns per patch, again after a switch
+  (`UpdateLTGLists`).
+- `src/ImplObjects/SurfaceContact.h`: the closest point and its gap, the switch of the patch after a step, the columns
+  of curves and surfaces, the state of a point after a step, the Jacobian of a point - moved out of
+  `ObjectContactSphereSurface` and `ObjectContactCurveTriangle`, which use them now with the same results (their
+  tests unchanged to the digits of the references).
+- The Jacobian: first numerical, but over the coordinates of a beam of many elements each column evaluates all points;
+  then the derivatives $\mathbf{K}_x$, $\mathbf{K}_v$ of the force of each point by its position and velocity by central
+  differences with the closest point found again, through the Jacobians of both markers, `AddContactPointJacobian`
+  with two sides (one for `ObjectContactCurveTriangle`, which had this for its fixed face). On the rope over the
+  exact drum (a rigid body on a revolute joint) Newton takes the same 4.85 iterations per step as with the numerical
+  Jacobian, in half the time.
+- `MarkerRigidSurface.ComputeSurfaceData` in the reference configuration no longer asks for velocities, which a rigid
+  body has not there (the active patches -1 are found with the reference configuration).
+- `FindClosestPoint` of the rigid surfaces and the search of the deformable ones take the patches by their box
+  distance and stop at the first box beyond the best point found: the same point (a box contains its patch), fewer
+  iterations. Measured on the rope over the drum of 96 Gregory triangles: no gain - the time is in the search after
+  every step for every point, each a Newton iteration on a few rational patches (90 percent of 6 s, against 0.4 s on
+  the exact drum); that goes into RG17.11 (surfaceMarkers.md section 4.5).
+- contactCurveSurfaceTest: (1) a beam of 8 elements on a plane patch rests at exactly the heights of the same beam
+  on the quad of `ObjectContactCurveTriangle` (difference 0.0); (2) a rope of 16 elements (EI 0.05) draped over a drum
+  of radius 0.1 on a revolute joint, friction 0.2, the middle node held in $y$, dampers at the nodes: the force
+  carries the weight to 0.35 percent after 1 s (the ends still swing a little), the drum does not turn; (3) the same
+  rope over the drum as `SmoothTriangleMesh` of 24 x 2 quads lies as over the exact one to $1.0 \cdot 10^{-5}$ m and
+  with the same force to $10^{-6}$; (4) the data node of the wrong size refused at Assemble. 2.7 s. Raytraced images
+  at the start and the end looked at: the rope drapes over the top of the drum and its ends bend down as cantilevers.
+
+<a id="rg17-8-2"></a>
+### RG17.8.2 — ObjectContactSurfaceSurface: the Gauss points of the patches of surface 0 against surface 1 (2026-12-01, #3834)
+
+- surfaceMarkers.md section 4.2 A: `pointsPerPatch` (1 to 5, default 3) Gauss points along $u$ and $v$ on each patch
+  of `patches0` (empty: all), each a point against surface 1 with the code of RG17.8.1, the force per area by $w_a w_b
+  |\mathbf{r}_{0,u} 	imes \mathbf{r}_{0,v}|$. A point takes part only where it faces surface 1, $\mathbf{n}_0 \cdot
+  \mathbf{n}_1 < 0$, so a closed body can give all its faces: of the cube of six patches only the 9 points of the bottom
+  touch the plane. Option B (two passes) is a second item with the markers swapped, so no flag. The coordinates: those
+  of the patches with points of surface 0 and the union of the active patches of surface 1, both through
+  `GetMarkerODE2Coordinates`.
+- contactSurfaceSurfaceTest: (1) the cube on a plane at rest at the penetration $m g/(k a^2)$ to $10^{-9}$, the force
+  $m g$; (2) sliding with $\mu = 0.3$ from 1 m/s, it stops after $v_0^2/(2 \mu g)$ to $2.5 \cdot 10^{-5}$ relative;
+  (3) the same slide over the top faces of a linear Tet4 block (`ObjectGenericODE2`, bottom on springs), the points
+  pass through 12 patches with their coordinates, the slide 1.6 percent longer by the compliance and the vibration of
+  the block (E $10^9$); with 10 x 4 cells it took 5 s, almost all in the 461 Jacobians of the system of the block, so 6 x
+  2 cells; (4) `patches0` out of range refused. 1.5 s. Raytraced images at the start and the end looked at.

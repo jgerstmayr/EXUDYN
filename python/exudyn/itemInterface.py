@@ -129,11 +129,12 @@ __all__ = [
     'ObjectContactSphereTriangle', 'VObjectContactSphereCylinder', 'ObjectContactSphereCylinder',
     'VObjectContactSphereCurve', 'ObjectContactSphereCurve', 'VObjectContactSphereSurface',
     'ObjectContactSphereSurface', 'VObjectContactCircleCurve', 'ObjectContactCircleCurve',
-    'VObjectContactCurveTriangle', 'ObjectContactCurveTriangle', 'VObjectContactCurveCurve',
-    'ObjectContactCurveCurve', 'VObjectContactCylinderCylinder', 'ObjectContactCylinderCylinder',
-    'VObjectContactConeCone', 'ObjectContactConeCone', 'VObjectContactConeTriangle',
-    'ObjectContactConeTriangle', 'VObjectContactConvexConvex', 'ObjectContactConvexConvex',
-    'VObjectContactPrimitiveConvex', 'ObjectContactPrimitiveConvex',
+    'VObjectContactCurveTriangle', 'ObjectContactCurveTriangle', 'VObjectContactCurveSurface',
+    'ObjectContactCurveSurface', 'VObjectContactSurfaceSurface', 'ObjectContactSurfaceSurface',
+    'VObjectContactCurveCurve', 'ObjectContactCurveCurve', 'VObjectContactCylinderCylinder',
+    'ObjectContactCylinderCylinder', 'VObjectContactConeCone', 'ObjectContactConeCone',
+    'VObjectContactConeTriangle', 'ObjectContactConeTriangle', 'VObjectContactConvexConvex',
+    'ObjectContactConvexConvex', 'VObjectContactPrimitiveConvex', 'ObjectContactPrimitiveConvex',
     'VObjectContactCylinderTriangle', 'ObjectContactCylinderTriangle', 'VObjectJournalBearing',
     'ObjectJournalBearing', 'VObjectContactCurveCircles', 'ObjectContactCurveCircles',
     'CamFollowerContactPlanar', 'VCamFollowerContactPlanar', 'VObjectJointGeneric',
@@ -9224,6 +9225,213 @@ class ObjectContactCurveTriangle:
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectContactCurveSurface:
+    """Visualization data for ObjectContactCurveSurface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
+
+        color: RGBA color of the tube; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.pointsPerSegment = pointsPerSegment
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'pointsPerSegment', self.pointsPerSegment
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectContactCurveSurface:
+    r"""A penalty contact between a tube, a curve marker (marker 0) with a radius, and a surface marker (marker 1): a rope over a sheave, a cable on a drum, a shaft in a bore.
+    
+    The tube touches the surface along its length, so the contact is a line load, integrated by 4 Gauss points per segment of the curve, each against the closest point of the surface with its own active patch; contact law and friction per point as for ObjectContactCurveTriangle.
+    
+    Args:
+        name: connector's unique name; type: str
+
+        markerNumbers: list of markers: a curve marker (marker 0), the axis of the tube, and a surface marker (marker 1); type: ArrayMarkerIndex
+
+        nodeNumber: node number of a NodeGenericData with 6 data coordinates per Gauss point, 24 per segment of the curve (a MarkerBeamCurve has a segment between two neighbouring nodes of its open chain): the active patch (-1: the patch of the closest point over all patches, found at Assemble), the parameters (u, v) of the closest point, initially 0.5, the gap, initially positive, the norm of the tangential velocity and the impact velocity of each point; type: NodeIndex
+
+        curveRadius: radius of the tube about the curve [SI:m]; type: float
+
+        dynamicFriction: dynamic friction coefficient, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
+
+        frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        contactStiffness: normal contact stiffness per length of the curve [SI:N/m^2] (units in case that :math:`n_\mathrm{exp}=1`); type: float
+
+        contactDamping: linear normal contact damping per length of the curve [SI:N/(m^2 s)]; see sec-contact-damping for the negative contact force it gives at the end of a contact; type: float
+
+        contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
+
+        restitutionCoefficient: coefficient of restitution [SI:1] of the impact models of impactModel; the coefficient must be > 0; type: float
+
+        minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; a lower bound of the impact velocity of the viscous impact force; type: float
+
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, per Gauss point with its impact velocity; the integers 0, 1, 2 are accepted as well
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        visualization: visualization data, see VObjectContactCurveSurface
+
+    Notes:
+        Object has/provides the following types: ``Connector``
+
+        Requested Marker type: ``_None``
+
+        Requested Node type: ``GenericData``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.nodeNumber = nodeNumber
+        self.curveRadius = curveRadius
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
+        self.contactStiffness = contactStiffness
+        self.contactDamping = contactDamping
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
+        self.impactModel = impactModel
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectContactCurveSurface)
+
+    def __iter__(self):
+        yield 'objectType', 'ContactCurveSurface'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'nodeNumber', self.nodeNumber
+        yield 'curveRadius', self.curveRadius
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'contactStiffness', self.contactStiffness
+        yield 'contactDamping', self.contactDamping
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
+        yield 'impactModel', self.impactModel
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'VpointsPerSegment', dict(self.visualization)["pointsPerSegment"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
+class VObjectContactSurfaceSurface:
+    """Visualization data for ObjectContactSurfaceSurface.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        color: RGBA color, not used: the item draws only the contact forces; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectContactSurfaceSurface:
+    r"""A penalty contact between two surface markers: the Gauss points of the patches of surface 0 (marker 0; all patches or a list) each against the closest point of surface 1 (marker 1), with its own active patch, node to surface in one direction; the contact pressure integrated over surface 0.
+    
+    A body resting, rolling or sliding on a surface; a symmetric contact is a second item with the markers swapped. Contact law and friction per point as for ObjectContactSphereSurface.
+    
+    Args:
+        name: connector's unique name; type: str
+
+        markerNumbers: list of markers: two surface markers, surface 0 (marker 0) carries the contact points, surface 1 (marker 1) the closest points; type: ArrayMarkerIndex
+
+        nodeNumber: node number of a NodeGenericData with 6 data coordinates per point, pointsPerPatch:math:`^2` points per patch of surface 0 that carries points: the active patch of surface 1 (-1: the patch of the closest point over all patches, found at Assemble), the parameters (u, v) of the closest point, initially 0.5, the gap, initially positive, the norm of the tangential velocity and the impact velocity of each point; type: NodeIndex
+
+        patches0: the patches of surface 0 that carry points, those that can touch surface 1; empty: all patches; type: array_like
+
+        pointsPerPatch: the number of Gauss points of a patch of surface 0 along u and along v, 1 to 5; :math:`n_p^2` points per patch
+
+        dynamicFriction: dynamic friction coefficient, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
+
+        frictionProportionalZone: limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), sec-module-physics; type: float
+
+        contactStiffness: normal contact stiffness per area of surface 0 [SI:N/m^3] (units in case that :math:`n_\mathrm{exp}=1`); type: float
+
+        contactDamping: linear normal contact damping per area of surface 0 [SI:N/(m^3 s)]; see sec-contact-damping for the negative contact force it gives at the end of a contact; type: float
+
+        contactStiffnessExponent: exponent in normal contact model [SI:1]; type: float
+
+        restitutionCoefficient: coefficient of restitution [SI:1] of the impact models of impactModel; the coefficient must be > 0; type: float
+
+        minimumImpactVelocity: minimal impact velocity for coefficient of restitution [SI:1]; a lower bound of the impact velocity of the viscous impact force; type: float
+
+        impactModel: the impact model, see ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, per point with its impact velocity; the integers 0, 1, 2 are accepted as well
+
+        activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
+
+        visualization: visualization data, see VObjectContactSurfaceSurface
+
+    Notes:
+        Object has/provides the following types: ``Connector``
+
+        Requested Marker type: ``_None``
+
+        Requested Node type: ``GenericData``
+
+    """
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), patches0 = [], pointsPerPatch = 3, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
+        self.name = name
+        self.markerNumbers = copy.copy(markerNumbers)
+        self.nodeNumber = nodeNumber
+        self.patches0 = copy.copy(patches0)
+        self.pointsPerPatch = pointsPerPatch
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
+        self.contactStiffness = contactStiffness
+        self.contactDamping = contactDamping
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
+        self.impactModel = impactModel
+        self.activeConnector = activeConnector
+        self.visualization = _ItemVisualization(visualization, VObjectContactSurfaceSurface)
+
+    def __iter__(self):
+        yield 'objectType', 'ContactSurfaceSurface'
+        yield 'name', self.name
+        yield 'markerNumbers', self.markerNumbers
+        yield 'nodeNumber', self.nodeNumber
+        yield 'patches0', self.patches0
+        yield 'pointsPerPatch', self.pointsPerPatch
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'contactStiffness', self.contactStiffness
+        yield 'contactDamping', self.contactDamping
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
+        yield 'impactModel', self.impactModel
+        yield 'activeConnector', self.activeConnector
+        yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):

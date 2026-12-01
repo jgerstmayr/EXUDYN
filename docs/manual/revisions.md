@@ -124,6 +124,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.cUtilities.Surface`. On a deformable mesh: `MarkerSuperElementSurface(patchType=1)`, the smooth triangles
   over the faces with the normals at the mesh nodes from the current positions (#3832). The normals of
   `surfaces.TriangleMeshNormals` are weighted by the angles of the triangles at a point.
+- **Line and area contacts with surfaces** (#3833, #3834): `ObjectContactCurveSurface` puts a tube along a curve marker
+  against a surface marker - a rope over a sheave, a cable on a drum, a beam on a meshed floor -, and
+  `ObjectContactSurfaceSurface` the points of the patches of one surface marker against another - a body resting or
+  sliding on a surface, also on the faces of a solid. Both integrate the contact by Gauss points, each with its own
+  patch of the surface, with the law and the friction of the primitive contacts, see {ref}`sec-theory-surfaces`
+  ([contactCurveSurfaceTest.py](../../python/TestModels/contactCurveSurfaceTest.py),
+  [contactSurfaceSurfaceTest.py](../../python/TestModels/contactSurfaceSurfaceTest.py)). The search of the closest
+  patch over a surface stops at the boxes beyond the closest point found.
 - **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

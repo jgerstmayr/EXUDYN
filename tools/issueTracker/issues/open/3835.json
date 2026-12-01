@@ -1,0 +1,12 @@
+{
+  "number": 3835,
+  "title": "The closest point of the surface contacts continues across an edge onto the neighbouring patch during the Newton iteration",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The surface contacts keep the patch of a contact point fixed during the Newton iteration and switch it after the step. A point that crosses an edge within a step stays on the edge of its patch until then, and its distance to the edge deviates from the distance to the neighbouring patch quadratically in the overshoot: force spikes at the edges of smooth surfaces when the steps are large. The closest point continues onto the patch across the edge (the neighbours of the edges, built once per surface marker) during the iteration; on a deformable surface the coordinates of a contact include those of the neighbours of its active patch.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "file": "src/ImplObjects/CObjectContactSphereSurface.cpp"
+}

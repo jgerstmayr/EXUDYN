@@ -825,6 +825,28 @@ bool MainObjectContactCurveTriangleIsRegistered = ClassFactoryItemsSystemData<Ma
 		return object;
 	});
 
+bool MainObjectContactCurveSurfaceIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactCurveSurface", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectContactCurveSurface();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectContactCurveSurface(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectContactCurveSurface* vObject = new VisualizationObjectContactCurveSurface();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
+bool MainObjectContactSurfaceSurfaceIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactSurfaceSurface", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectContactSurfaceSurface();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectContactSurfaceSurface(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectContactSurfaceSurface* vObject = new VisualizationObjectContactSurfaceSurface();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectContactCurveCurveIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ContactCurveCurve", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectContactCurveCurve();

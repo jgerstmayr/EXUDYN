@@ -1,0 +1,16 @@
+{
+  "number": 3833,
+  "title": "ObjectContactCurveSurface: a tube along a curve marker against a surface marker, a line contact by Gauss points along the curve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A rope over a sheave, a cable on a drum or a shaft in a bore touch a surface along a line. ObjectContactCurveSurface integrates the contact of a tube about a curve marker with a surface marker by 4 Gauss points per segment of the curve, each the closest point of the surface to the axis with its own active patch, the patch switched after a step; the law of the primitive contacts per length. The coordinates of a deformable surface are those of the active patches of all points, given by the connector to the lists of coordinates. The closest point and the switch of the patch are shared with ObjectContactSphereSurface.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactCurveSurface.cpp",
+  "releaseNotes": "ObjectContactCurveSurface: a tube along a curve marker against a surface marker - a rope over a sheave, a cable on a drum, a beam on a meshed floor. The contact is a line load of 4 Gauss points per segment of the curve, each against the closest point of the surface with its own active patch, switched after a step, with the law and the friction of the primitive contacts per length. On a deformable surface the item has the coordinates of the active patches of all points. Its Jacobian comes from the derivatives of the force of each point by its position and velocity. The search for the closest patch over a surface skips the patches whose boxes are beyond the closest point found.",
+  "resolvedInVersion": "1.14.60"
+}

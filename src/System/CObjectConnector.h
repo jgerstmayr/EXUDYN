@@ -240,6 +240,11 @@ public:
 	//! the patch, which then selects its coordinates; invalid: all
 	virtual Index GetSurfacePatch(Index localMarker) const { return EXUstd::InvalidIndex; }
 
+	//! appends the ODE2 coordinates of the marker localMarker that the connector chooses itself - the patches of a
+	//! surface that several contact points use - and returns true; false: those of GetCurveSegment, GetSurfacePatch or
+	//! all of the marker
+	virtual bool GetMarkerODE2Coordinates(Index localMarker, ArrayIndex& ltgListODE2) const { return false; }
+
 };
 
 

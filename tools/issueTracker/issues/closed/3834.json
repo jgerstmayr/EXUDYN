@@ -1,0 +1,16 @@
+{
+  "number": 3834,
+  "title": "ObjectContactSurfaceSurface: the Gauss points of the patches of one surface marker against another surface marker",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A body resting or sliding on a surface, both given as surface markers: ObjectContactSurfaceSurface integrates the contact pressure over the patches of surface 0 (all, or a list) by Gauss points, each against the closest point of surface 1 with its own active patch, node to surface in one direction; the law of the primitive contacts per area. A symmetric contact is a second item with the markers swapped.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactSurfaceSurface.cpp",
+  "releaseNotes": "ObjectContactSurfaceSurface: the Gauss points of the patches of one surface marker (all, or patches0) against another surface marker, node to surface in one direction - a body resting, rolling or sliding on a surface, also on the faces of a solid. pointsPerPatch x pointsPerPatch points per patch, each with its own active patch of the other surface, the law and the friction of the primitive contacts per area; a point takes part only where it faces the other surface, so a closed body can give all its faces. A symmetric contact is a second item with the markers swapped.",
+  "resolvedInVersion": "1.14.61"
+}

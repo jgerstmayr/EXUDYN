@@ -39,6 +39,7 @@
 #define GEOMETRYSURFACE__H
 
 #include <vector>
+#include <algorithm>
 #include "Linalg/BasicLinalg.h"
 
 namespace EGeometry {
@@ -697,11 +698,19 @@ namespace EGeometry {
 		{
 			Real best = -1.;
 			patchIndex = -1;
+			std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
 			for (Index i = 0; i < NumberOfPatches(); i++)
 			{
 				Vector3D pMin, pMax;
 				BoundingBox(i, pMin, pMax);
-				if (BoxDistance(x, pMin, pMax) > searchDistance) { continue; }
+				const Real boxDistance = BoxDistance(x, pMin, pMax);
+				if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
+			}
+			std::sort(candidates.begin(), candidates.end());
+			for (const std::pair<Real, Index>& candidate : candidates)
+			{
+				if (best >= 0. && candidate.first > best) { break; } //the box, and the patch in it, is farther than the best point
+				const Index i = candidate.second;
 				Real ui = 0.5, vi = 0.5;
 				ClosestPoint(x, i, ui, vi, tolerance, maxIterations);
 				Real distance = (Position(i, ui, vi) - x).GetL2Norm();

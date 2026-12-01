@@ -140,11 +140,19 @@ namespace DeformableSurface {
 
 		Real best = -1.;
 		bool converged = true;
+		std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
 		for (Index i = 0; i < numberOfPatches; i++)
 		{
 			Vector3D pMin, pMax;
 			Box(i, pMin, pMax);
-			if (EGeometry::Surface::BoxDistance(x, pMin, pMax) > searchDistance) { continue; }
+			const Real boxDistance = EGeometry::Surface::BoxDistance(x, pMin, pMax);
+			if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
+		}
+		std::sort(candidates.begin(), candidates.end());
+		for (const std::pair<Real, Index>& candidate : candidates)
+		{
+			if (best >= 0. && candidate.first > best) { break; } //the box, and the patch in it, is farther than the best point
+			const Index i = candidate.second;
 			Real ui = 0.5, vi = 0.5;
 			bool ok = OnPatch(i, ui, vi) >= 0;
 			EGeometry::SurfacePoint point;

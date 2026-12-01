@@ -1,7 +1,8 @@
 # The surface markers inside
 
 How a surface is held in C++ (`EGeometry::Surface`), how the three surface markers put it on rigid and deformable
-bodies, and how `ObjectContactSphereSurface` finds its closest point and switches its patch after a step. What a user
+bodies, how `ObjectContactSphereSurface` finds its closest point and switches its patch after a step, and how the
+line and the area contacts repeat it per point. What a user
 does is in the manual, [Surfaces in space](../../manual/theorySurfaces.md). The surface markers follow the pattern of
 the curve markers ([curves.md](curves.md)): a marker without a state that gives the geometry with its Jacobians, the
 patch a state of its user, switched only after a converged step.
@@ -17,7 +18,9 @@ patch a state of its user, switched only after a converged step.
 | `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch` |
 | `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches |
 | `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerPlateSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
+| `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point and its gap, the switch of the patch, the coordinates of several patches, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
+| `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker |
 
 ## 2. The surface
 
@@ -139,7 +142,33 @@ over all patches with the reference positions, `PatchOfCoordinates`, which also 
 
 A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnostics.localIterations`.
 
-## 6. Decisions
+## 6. ObjectContactCurveSurface and ObjectContactSurfaceSurface
+
+Each Gauss point is the sphere of section 5 (of the tube radius, or 0 for the points of a surface) with the functions of
+`SurfaceContact.h`: `SurfaceClosestPoint`, `SurfaceGap`, `SwitchSurfacePatch` after the step and
+`UpdateContactPointState` for the gap, the friction regime and the impact velocity of the point (shared with
+`ObjectContactCurveTriangle`). The data node has 6 values per point, as that of the sphere; the active patches are the
+member `activePatches`, taken from the initial values of the data node in `CheckPreAssembleConsistency` and, where they
+are -1, found over all patches with the reference configuration when the lists of the coordinates are built.
+
+- **The coordinates.** `CObjectConnector::GetMarkerODE2Coordinates(localMarker, ltg)` lets a connector give the
+  coordinates of a marker itself; the system takes them before those of `GetCurveSegment` and `GetSurfacePatch`.
+  `BuildSurfaceColumns` makes the union of the coordinates of the active patches (on a surface whose coordinates do not
+  depend on the patch all of them) and per patch the columns among them; the curve has all its coordinates
+  (`BuildCurveColumns`), the first surface of `ObjectContactSurfaceSurface` those of its patches with points. A switch
+  of a patch of a deformable surface gives `UpdateLTGLists`, and the union is built again.
+- **The forces**: per point in contact (gap of the data node < 0), the force per length or per area times the weight,
+  by the Jacobians of the curve or of the first surface at the point and of the second surface at the closest point,
+  each into the columns of its patch or segment.
+- **The Jacobian** (`ComputeLocalJacobianODE2`): $\mathbf{K}_x$, $\mathbf{K}_v$, the derivatives of the force of a point by
+  its position and velocity, by central differences with the closest point found again (`ContactForceDerivatives`);
+  `AddContactPointJacobian` adds $-s_a \mathbf{V}_a^{\mathrm{T}} \sum_b s_b (\mathbf{K}_x \mathbf{P}_b + \mathbf{K}_v
+  \mathbf{V}_b)$ over the two sides $a, b$ with the signs $s = \pm 1$, $\mathbf{P}$ the position Jacobian of the point
+  of a side and $\mathbf{V}$ that of the velocity of the contact point with the lever of the rotation; without the
+  change of the Jacobians and of the closest point with the coordinates. `ObjectContactCurveTriangle` uses it with one
+  side.
+
+## 7. Decisions
 
 | decision | reason |
 |---|---|
@@ -149,7 +178,7 @@ A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnost
 | the deformable patches are the shapes of the elements | compatible with the elements; the smooth patches over mesh nodes are a further type |
 | the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerPlateSurface`, `MarkerSuperElementSurface`) | as the curve markers |
 
-## 7. Tests
+## 8. Tests
 
 `surfacesTest.py` (the patches, their derivatives and normals, boxes, the closest point), `contactSphereSurfaceTest.py`
 (a ball on a plane, on an incline of three patches, in a bore, on a sphere, hitting a free plate),
@@ -158,4 +187,7 @@ load, sliding across the elements of a plate and the triangles of a block, hitti
 and a heavier ball across a patch switch, #3757), `smoothTriangleMeshTest.py` (the Gregory triangles of a sphere G1 across
 all edges, a ball in a bore of triangles against the exact bore and the flat triangles), `smoothMeshSurfaceTest.py`
 (`patchType` 1 on a bent block of Tet4: G1 across the edges also deformed, the Jacobians against central differences in
-the coordinates, a ball in the bore against the exact bore and the faces).
+the coordinates, a ball in the bore against the exact bore and the faces), `contactCurveSurfaceTest.py` (a beam on a
+plane patch as on the quad of `ObjectContactCurveTriangle`, a rope over a drum on a revolute joint and over the drum as
+a smooth triangle mesh), `contactSurfaceSurfaceTest.py` (a cube at rest on a plane, sliding on a plane and on the faces
+of a linear solid block, switching their patches and the coordinates).

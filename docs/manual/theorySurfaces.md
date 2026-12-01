@@ -12,11 +12,15 @@ described on their pages:
 | [](#sec-item-markerplatesurface) | the surface of elements of `ObjectANCFThinPlate`, its midsurface or a face, which deforms with the plate |
 | [](#sec-item-markersuperelementsurface) | triangles on the mesh nodes of a superelement - the faces of the tetrahedra of `ObjectSolidFEM`, of `ObjectFFRFreducedOrder` |
 | [](#sec-item-objectcontactspheresurface) | a penalty contact of a sphere with a surface marker, with friction |
+| [](#sec-item-objectcontactcurvesurface) | a tube along a curve marker against a surface marker, a line contact by points along the curve: a rope over a sheave, a cable on a drum |
+| [](#sec-item-objectcontactsurfacesurface) | the points of the patches of one surface marker against another surface marker: a body resting or sliding on a surface |
 
 The test model `contactSphereSurfaceTest.py` has a ball on a plane, on an incline of three patches, in a bore and on a
 sphere, and a ball hitting a free plate; `contactSphereDeformableSurfaceTest.py` a ball on a plate and on a solid
 block, compared with the same bodies under a point load, sliding across the elements of a plate and the triangles of a
-block, and hitting a free reduced body.
+block, and hitting a free reduced body; `contactCurveSurfaceTest.py` a beam on a plane and a rope over a drum, exact
+and as a smooth triangle mesh; `contactSurfaceSurfaceTest.py` a cube at rest and sliding on a plane and on the faces of
+a solid block.
 
 ## Patches
 
@@ -105,6 +109,17 @@ are closer than the point found, and a patch with a closer point becomes the act
 curves ([](#sec-theory-curves)), the switch happens after a step, never inside the Newton iteration. At the edge of a
 patch the contact is with the edge, a rounded edge, until the neighbouring patch gives the closer point.
 
+The line and the area contacts are many such points. `ObjectContactCurveSurface` places 4 Gauss points on each segment
+of the curve, `ObjectContactSurfaceSurface` `pointsPerPatch` $\times$ `pointsPerPatch` points on each patch of its first
+surface (all patches, or those of `patches0`). Each point is a sphere - of the tube radius on the curve, of radius 0
+on the surface - against the second surface, with its own active patch, $(u, v)$, gap and friction state in the data
+node, 6 values per point; the forces are per length of the curve or per area of the surface, weighted by the Gauss
+rule. The points stay at their parameters on the curve or on the first surface, so the load follows their material
+points. On a surface whose coordinates depend on the patch, the contact has the coordinates of the active patches of
+all points. A contact of two surfaces acts in one direction: the points of the first do not penetrate the second, but
+an edge of the second can enter the first between its points; a second item with the markers swapped makes it
+symmetric.
+
 ## Limits
 
 - The deformable surfaces are the shapes of the elements: the normal of the triangles of a mesh jumps at their edges,
@@ -112,4 +127,8 @@ patch the contact is with the edge, a rounded edge, until the neighbouring patch
 - The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
   the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
   first step gives.
-- The Jacobian of the contact is computed numerically.
+- The patch of a contact point is switched after a step: a point that crosses an edge within a step is held by the
+  edge until then, which gives small force peaks at the edges of smooth surfaces with large steps.
+- The Jacobian of the sphere contact is computed numerically; that of the line and the area contacts from the
+  derivatives of the force of each point by its position and velocity, without the change of the Jacobians of the
+  markers.

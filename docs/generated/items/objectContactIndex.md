@@ -20,6 +20,8 @@ ObjectContactSphereCurve
 ObjectContactSphereSurface
 ObjectContactCircleCurve
 ObjectContactCurveTriangle
+ObjectContactCurveSurface
+ObjectContactSurfaceSurface
 ObjectContactCurveCurve
 ObjectContactCylinderCylinder
 ObjectContactConeCone

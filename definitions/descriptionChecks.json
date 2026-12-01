@@ -356,10 +356,15 @@
    "by": "Claude-JG",
    "fingerprint": "89478d430204"
   },
-  "ObjectContactCurveTriangle": {
-   "checked": "2026-11-24",
+  "ObjectContactCurveSurface": {
+   "checked": "2026-12-01",
    "by": "Claude-JG",
-   "fingerprint": "7ac7ff633188"
+   "fingerprint": "24f99c12f9d2"
+  },
+  "ObjectContactCurveTriangle": {
+   "checked": "2026-12-01",
+   "by": "Claude-JG",
+   "fingerprint": "1dec1006731e"
   },
   "ObjectContactCylinderCylinder": {
    "checked": "2026-11-18",
@@ -400,6 +405,11 @@
    "checked": "2026-11-18",
    "by": "Claude-JG",
    "fingerprint": "395ef68b7b01"
+  },
+  "ObjectContactSurfaceSurface": {
+   "checked": "2026-12-01",
+   "by": "Claude-JG",
+   "fingerprint": "5dcda4084175"
   },
   "ObjectFFRF": {
    "checked": "2026-11-25",
