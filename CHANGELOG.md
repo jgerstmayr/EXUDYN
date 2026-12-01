@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 55 | 1.14.54 |
+| 1.14 | Parker | 56 | 1.14.55 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.55** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementInterface on ObjectGenericODE2 (#3827)
+  - description: The interface marker takes ObjectGenericODE2 as ObjectSolidFEM: the mesh nodes are nodes of the body, the amplitudes are the weighted projections of the displacements relative to the best-fit rigid motion (rotationMode BestFit), their Jacobian in the columns of the mesh nodes. Before, Assemble refused the body although the computation works. ObjectFFRF stays refused: its mesh nodes are in the frame, whose Jacobian the marker does not compute. A test joins two linear ObjectGenericODE2 blocks by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper against the one block.
+  - **notes:** MarkerSuperElementInterface accepts ObjectGenericODE2 with rotationMode BestFit, as ObjectSolidFEM: the amplitudes are the weighted projections of the displacements of its nodes relative to the best-fit rigid motion of the interface, so linear FE bodies are joined by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper; test model interfaceGenericODE2Test.py.
+  - date resolved: **2026-12-01 11:46**, date raised: 2026-12-01
 - **1.14.54** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An example of two UR5 robots whose first and last axes turn several times: control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate and by ObjectConnectorTorsionalSpringDamper, measured by RotationVector sensors (#3825)
   - description: serialRobotUR5MultiTurn.py, built like serialRobotTSD.py with the UR5 of the other UR5 examples, two robots side by side, one for each control route; trajectories by Trajectory and PreStepUserFunction; the joint angles of the RotationVector sensors against the trajectory and the joint coordinate of the marker, and Rotation for comparison. A test model with a shorter run.
   - **notes:** The example serialRobotUR5MultiTurn.py: two UR5 robots whose first axis turns three times and whose last axis five times, one controlled by torsional spring-dampers with data nodes, the other by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate, measured by RotationVector sensors; test model serialRobotMultiTurnTest.py.

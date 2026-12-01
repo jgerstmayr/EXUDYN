@@ -199,6 +199,7 @@ initialAccelerationsTest
 initialConstraintsCheckTest
 inspectTest
 interfaceElementsTorsionTest
+interfaceGenericODE2Test
 interfaceJointFFRFTest
 interfaceLayerTest
 interfaceNodesOnLineTest

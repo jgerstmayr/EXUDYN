@@ -803,3 +803,22 @@ RG4.60 to RG4.69.
   (CommonData_git ur5Data.h5) if found, as in pathPlanningUR5.py. The warning of RotationVector fires for a change of
   more than $\pi/2$ per write instead of $0.9\pi$, so for rotations of $\pi/2$ to $3\pi/2$ per write, often enough
   that a too long write period is seen.
+
+<a id="rg17-10"></a>
+### RG17.10 — The evaluation of the open surface steps, and MarkerSuperElementInterface on ObjectGenericODE2 (2026-12-01, #3827)
+
+- surfaceMarkers.md rewritten as the evaluation of RG17: what is built and missing (section 1), the four layers a new
+  piece plugs into - the patch evaluation and `ClosestPointOnPatch`, the five surface functions of a marker and
+  `DeformableSurface::NaturalPoint`, the user with its data node, `activePatch`, `GetSurfacePatch` and
+  `PostNewtonStep`, Python and documentation (section 2) -, then per open step the options, how it is done and a
+  recommendation: the smooth mesh surfaces (Nagata, PN, Gregory, Loop; the vertex normals; recommended Gregory, rigid
+  first), the curve-surface and surface-surface contacts (recommended points along the curve, node to surface), the
+  open points of the built items, the volume markers (recommended none, a helper for embedded points, #2980 closed),
+  and the proposed order.
+- `MarkerSuperElementInterface` accepts `ObjectGenericODE2` with `rotationMode` BestFit: the code for bodies whose mesh
+  nodes are nodes worked already, only Assemble refused it. interfaceGenericODE2Test: a Tet10 block, clamped, end loads,
+  as one linear `ObjectGenericODE2` and as two joined at the cut by `ObjectJointInterface` and by a stiff layer: the
+  deflection and the elongation within 0.4 percent; the amplitudes equal the projection of the nodal displacements
+  relative to the best-fit motion to $10^{-18}$ - a projection of the displacements alone differs by the second-order
+  part of the rotation of the cut, of the size of the amplitudes. `ObjectFFRF` stays refused: its Jacobian would need
+  the frame rotation (section 5.2).

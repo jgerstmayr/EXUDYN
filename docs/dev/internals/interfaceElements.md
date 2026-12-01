@@ -72,7 +72,7 @@ marker plus `Marker::Coordinates`; the amplitudes $\mathbf{a}$ are `vectorValue`
   w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\boldsymbol{\Psi}^{(i)}$ ($k \times n_{modes}$, `fieldModes`) from `interfaceFields` and the
   mode basis.
 - **The amplitudes**: on `ObjectFFRFreducedOrder` $\mathbf{a} = \mathbf{A}\mathbf{q}_m$, the Jacobian $[\mathbf{0} \,|\, \mathbf{A}]$ in the
-  columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (`ObjectSolidFEM`),
+  columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (`ObjectSolidFEM`, `ObjectGenericODE2`),
   the displacements relative to the best-fit rigid motion $\mathbf{R}$ of the interface (`rotationMode` BestFit),
   $a_j = \sum_i w_i\boldsymbol{\Phi}_j^{(i)}\cdot(\mathbf{R}^{\mathrm{T}}(\mathbf{x}_i - \bar{\mathbf{x}}) - (\mathbf{X}_i - \bar{\mathbf{X}}))$,
   the Jacobian $w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\mathbf{R}^{\mathrm{T}}$ in the columns of the mesh node, without the derivatives of
@@ -142,7 +142,9 @@ moments are those of the area, while the node weights follow the mesh.
 ## 8. Tests
 
 `interfaceElementsTorsionTest.py` (the C profile cut into two reduced bodies: RBE2, RBE3, FlexibleIE and PolynomialIE
-against the one body), `interfaceSpringDamperFFRFTest.py` (the joined C profile statically, against `ObjectSolidFEM`
+against the one body), `interfaceGenericODE2Test.py` (two linear `ObjectGenericODE2` blocks joined by the joint and by
+the layer against one block, the amplitudes against the projection relative to the best-fit motion),
+`interfaceSpringDamperFFRFTest.py` (the joined C profile statically, against `ObjectSolidFEM`
 at 0.3 rad, after a moment step; a reduced half joined to a solid half), `interfaceJointFFRFTest.py` (the joint against
 the stiff spring-damper, its multipliers, a rigid body on a reduced end, the stresses of the joined profile),
 `interfaceLayerTest.py` (two rigid bodies joined by a layer of four points against the resultant formulas; a bilinear

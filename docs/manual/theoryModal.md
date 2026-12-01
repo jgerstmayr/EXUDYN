@@ -404,7 +404,11 @@ mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mB]))
 On `ObjectSolidFEM`, which has no frame, `MarkerSuperElementInterface` with `rotationMode` BestFit gives the amplitudes
 of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper or the joint joins a reduced body to the
 geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
-`ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad.
+`ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad. The same holds
+for `ObjectGenericODE2`, e.g. a linear FE body of `FEMinterface.CreateLinearFEMObjectGenericODE2`, whose mesh nodes are
+its nodes: two blocks joined at a cut bend and stretch as one block to 0.4 percent
+([interfaceGenericODE2Test.py](../../python/TestModels/interfaceGenericODE2Test.py)). `ObjectFFRF` is not supported, as
+its mesh nodes move with its frame.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

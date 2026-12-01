@@ -2390,7 +2390,7 @@ items = {
     'outputVariables': [],
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
-      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached'},
+      'bodyNumber': {'type': 'ObjectIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached'},
       'meshNodeNumbers': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface"},
       'weightingFactors': {'type': 'Vector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the weights of the mesh nodes, with the sum 1, e.g. interface['weights']"},
       'interfaceFields': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "the :math:`k` fields of the interface as columns, :math:`3 n_m` rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes"},
@@ -2398,7 +2398,7 @@ items = {
       'interfaceAxes': {'type': 'Matrix3D', 'size': '9', 'range': '', 'default': 'IIDiagMatrix(rowsColumns=3,value=1)', 'mustBeGiven': False, 'description': "the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes']"},
       'interfaceLength': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': "the length of the interface, the unit of :math:`u` and :math:`v`, e.g. interface['length']; 0: no coordinates :math:`(u, v)`, the marker cannot be evaluated between its nodes"},
       'localHT': {'type': 'HomogeneousTransformation', 'size': '', 'range': '', 'default': 'None', 'mustBeGiven': False, 'description': 'the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid'},
-      'rotationMode': {'type': 'MarkerRotationMode', 'size': '', 'range': '', 'default': 'exudyn.MarkerRotationMode.Alternative', 'mustBeGiven': False, 'description': 'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM'},
+      'rotationMode': {'type': 'MarkerRotationMode', 'size': '', 'range': '', 'default': 'exudyn.MarkerRotationMode.Alternative', 'mustBeGiven': False, 'description': 'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

@@ -101,6 +101,7 @@ exclude_patterns = ['rotorAnsys.rst',
                     'docs/revision/*',   #the revision plans and logs: a working record
                     'docs/dev/design/*', #the design notes: planning, not the state of the implementation (#3082)
                     'CLAUDE.md',         #the instructions for Claude Code sessions
+                    'tools/issueTracker/issues/*', #the issue store; its README says what the proposed folder holds
                     'CLAUDE.local.md',   #a developer's own additions to it, untracked (#3604)
                     '.github/*',         #issue and pull request templates: GitHub reads them,
                                          #Sphinx must not

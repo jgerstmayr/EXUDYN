@@ -986,15 +986,17 @@ bool MainMarkerSuperElementInterface::CheckPreAssembleConsistency(const MainSyst
 	Index bodyNumber = parameters.bodyNumber;
 	const MainObject* mainObject = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber];
 	STDstring typeName = mainObject->GetTypeName();
-	if (typeName != "FFRFreducedOrder" && typeName != "SolidFEM")
+	//the amplitudes come from the modal coordinates (FFRFreducedOrder) or from the mesh nodes, which are nodes of the body
+	//(SolidFEM, GenericODE2); ObjectFFRF has nodes in its frame, whose Jacobian the marker does not compute (#3827)
+	if (typeName != "FFRFreducedOrder" && typeName != "SolidFEM" && typeName != "GenericODE2")
 	{
-		errorString = "MarkerSuperElementInterface: bodyNumber must be an ObjectFFRFreducedOrder or an ObjectSolidFEM, but object " + EXUstd::ToString(bodyNumber)
-			+ " is an Object" + typeName;
+		errorString = "MarkerSuperElementInterface: bodyNumber must be an ObjectFFRFreducedOrder, an ObjectSolidFEM or an ObjectGenericODE2, but object "
+			+ EXUstd::ToString(bodyNumber) + " is an Object" + typeName;
 		return false;
 	}
-	if (typeName == "SolidFEM" && parameters.rotationMode != MarkerRotationMode::BestFit)
+	if (typeName != "FFRFreducedOrder" && parameters.rotationMode != MarkerRotationMode::BestFit)
 	{
-		errorString = "MarkerSuperElementInterface: on ObjectSolidFEM, rotationMode must be BestFit, as the body has no frame";
+		errorString = "MarkerSuperElementInterface: on Object" + typeName + ", rotationMode must be BestFit, as the body has no frame";
 		return false;
 	}
 	Index n = parameters.meshNodeNumbers.NumberOfItems();

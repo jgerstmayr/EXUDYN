@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  08:44:12 (last modified)
+* @date         2026-12-01  11:29:39 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,7 +32,7 @@ Index NumberOfInterfaceFields(const CSystemData& cSystemData, Index markerNumber
 class CMarkerSuperElementInterfaceParameters // AUTO:
 {
 public: // AUTO:
-    Index bodyNumber;                             //!< AUTO: the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached
+    Index bodyNumber;                             //!< AUTO: the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached
     ArrayIndex meshNodeNumbers;                   //!< AUTO: the \f$n_m\f$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface
     Vector weightingFactors;                      //!< AUTO: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']
     Matrix interfaceFields;                       //!< AUTO: the \f$k\f$ fields of the interface as columns, \f$3 n_m\f$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes
@@ -40,7 +40,7 @@ public: // AUTO:
     Matrix3D interfaceAxes;                       //!< AUTO: the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes']
     Real interfaceLength;                         //!< AUTO: must be >= 0; the length of the interface, the unit of \f$u\f$ and \f$v\f$, e.g. interface['length']; 0: no coordinates \f$(u, v)\f$, the marker cannot be evaluated between its nodes
     HomogeneousTransformation localHT;            //!< AUTO: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid
-    MarkerRotationMode rotationMode;              //!< AUTO: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM
+    MarkerRotationMode rotationMode;              //!< AUTO: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2
     //! AUTO: default constructor with parameter initialization
     CMarkerSuperElementInterfaceParameters()
     {
@@ -59,7 +59,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementInterface
-* @brief        An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+* @brief        An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

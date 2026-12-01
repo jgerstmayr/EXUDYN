@@ -32,9 +32,9 @@ cannot move to the curve markers, which have no ALE velocity.
 ## 5. What remains of the general shape markers (#2980)
 
 The curves are served on rigid bodies, beams and superelements, the surfaces on rigid bodies, plates and meshes
-(`surfaceMarkers.md` for what is open there); the 2D cable markers are kept. Open: whether volume markers - a point at
-varying local coordinates inside a body, with its Jacobians - are needed, or the issue is closed with the curves and
-surfaces.
+(`surfaceMarkers.md` for what is open there); the 2D cable markers are kept. Whether volume markers - a point at
+varying local coordinates inside a body, with its Jacobians - are needed: `surfaceMarkers.md`, section 6, recommends
+none, a helper for points at fixed local coordinates, and the issue closed with the curves and surfaces.
 
 ## 6. Possible, not planned
 

@@ -360,6 +360,7 @@ def TestExamplesReferenceSolution():
         'bicycleLinearizationTest.py':-53.80941279423469, #2026-11-30: mbs.ComputeLinearizedMotion, the benchmark bicycle linearized about its steady motion against the eigenvalues of Meijaard et al. 2007 (#3807, #3811)
         'sensorContinuousRotationTest.py':104.49857869220419, #2026-12-01: RotationVector sensors over several turns, SetSensorStoredData, MarkerBodiesRelativeRotationCoordinate and a servo-constraint (#3824)
         'serialRobotMultiTurnTest.py':27.850683892215496, #new 2026-12-01: two UR5 with axes turning several times, controlled by torsional and by coordinate spring-dampers, RotationVector sensors (#3825)
+        'interfaceGenericODE2Test.py':3.0128936795319117, #new 2026-12-01: MarkerSuperElementInterface on ObjectGenericODE2, two linear blocks joined by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper against one (#3827)
         'coordinateVectorInterfaceMarkerTest.py':1.150496061452247, #new 2026-12-01: ObjectConnectorCoordinateVector on MarkerSuperElementInterface, the scaling matrix, the jacobianUserFunction and the differences agree (#3815)
         'rigidBody2DcenterOfMassTest.py':-0.7627449037533292, #new 2026-12-01: CreateRigidBody(create2D=True) with a center of mass against the 3D body (#3816), the joints of 3D bodies refused between planar items (#3817)
         'springDamperUserForceOutputTest.py':7.677524792751855, #new 2026-12-01: the outputs of the spring-dampers with a user function, coincident points (#3818), the messages of the sensors (#3819)

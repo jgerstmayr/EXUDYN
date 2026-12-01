@@ -115,6 +115,8 @@ The development versions after 1.14.6, which lead to 1.15.
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
   ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)).
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
+- **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
+  linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.
 - **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
   `ObjectRigidBody2D.centerOfMass` (#3816).
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,

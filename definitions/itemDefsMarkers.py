@@ -1701,7 +1701,7 @@ definitions.append(ItemDefinition(
         '//! the number of fields of a marker: those of a MarkerSuperElementInterface, 0 for any other marker, whose vectorValue\n'
         '//! in the MarkerData may hold the values of another marker; for the connectors on interfaces\n'
         'Index NumberOfInterfaceFields(const CSystemData& cSystemData, Index markerNumber);\n',
-    overallDescription=r'An interface of a mesh on ObjectFFRFreducedOrder or ObjectSolidFEM: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.',
+    overallDescription=r'An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.',
     classType=ClassTypeMarker,
     miniExample=r"""    from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
     #a block of tetrahedra reduced with a flexible interface element at each end
@@ -1734,7 +1734,8 @@ definitions.append(ItemDefinition(
     motion of the interface. On ObjectFFRFreducedOrder, $\LU{b}{\uv^{(i)}} = \tPsi^{(i)} \qv_m$ with the modal
     coordinates $\qv_m$, so that $\av = \Am \qv_m$ with a constant matrix $\Am$, computed at Assemble; their Jacobian
     by the coordinates of the body has $\Am$ in the columns of the modal coordinates and zeros in those of the rigid
-    body node. On ObjectSolidFEM, which has no frame, the displacements are those relative to the best-fit rigid motion
+    body node. On ObjectSolidFEM and ObjectGenericODE2, which have no frame and whose mesh nodes are their nodes, the
+    displacements are those relative to the best-fit rigid motion
     of the interface, $\uv^{(i)} = \Rot\tp (\xv^{(i)} - \bar\xv) - (\mathbf{X}^{(i)} - \bar{\mathbf{X}})$, with the rotation $\Rot$ of
     `rotationMode` BestFit (required there) and the weighted means $\bar\xv$, $\bar{\mathbf{X}}$ of the current and the reference
     positions; the Jacobian is $w_i \tPhi_j^{(i)T} \Rot\tp$ in the columns of the mesh nodes, without the derivative of
@@ -1768,7 +1769,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemObject), destination=DestComp+DestParam,
             pythonName='bodyNumber',
             defaultValue=DVInvalidIndex,
-            description=r'$n_b$the ObjectFFRFreducedOrder or ObjectSolidFEM to which the marker is attached'),
+            description=r'$n_b$the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached'),
         ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
             pythonName='meshNodeNumbers',
             defaultValue='ArrayIndex()',
@@ -1800,7 +1801,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='rotationMode',
             defaultValue='MarkerRotationMode::Alternative',
-            description=r'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM'),
+            description=r'how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2'),
         ItemParameter(type=TCMarkerSuperElementRigid, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='rigidMarker',
             defaultValue='CMarkerSuperElementRigid()',

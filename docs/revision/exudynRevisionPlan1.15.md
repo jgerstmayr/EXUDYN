@@ -78,16 +78,22 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+1. **The general shape markers closed** (RG17.9): a helper FEMinterface.GetEmbeddedPoint for a point inside a mesh,
+   #2980 closed with the curves and surfaces ([surfaceMarkers.md](../dev/design/surfaceMarkers.md), section 6).
+2. **Smooth surfaces over a mesh** (RG17.7): Gregory triangles, first as a patch of rigid surfaces, then on the faces
+   of MarkerSuperElementSurface (section 3, after the maintainer's choice of the options).
+3. **The contacts of curves and surfaces with surfaces** (RG17.8): ObjectContactCurveSurface with points along the
+   curve, then ObjectContactSurfaceSurface node to surface (section 4).
+4. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+5. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-3. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+6. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-4. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
-   the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
+7. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+   the user items of four objects (RG12.77), the ROS examples (RG11.15), the heat
    equation of the solid (RG15.2).
-5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+8. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -726,17 +732,21 @@ From revision2026c group RG23, revision2026c group RG24 and revision2026c step R
 
 Formerly revision2026c step RG24.7.
 
-docs/dev/design/surfaceMarkers.md section 4.3.
+docs/dev/design/surfaceMarkers.md section 3.
 
 Maintainer 2026-11-26: not before 1.14; moved to group 17 (Surfaces and curves) of the plan 1.15 with revision2026c step RG1.8.
+
+2026-12-01: the options (Nagata, PN, Gregory, Loop; the vertex normals) and the steps in surfaceMarkers.md section 3; recommended: Gregory triangles, first on rigid surfaces, then on meshes.
 
 ### **OPEN_RG17.8** The curve-surface and the surface-surface contact, single items
 
 Formerly revision2026c step RG24.8.
 
-docs/dev/design/surfaceMarkers.md section 4.4.
+docs/dev/design/surfaceMarkers.md section 4.
 
 Maintainer 2026-11-26: not before 1.14; moved to group 17 (Surfaces and curves) of the plan 1.15 with revision2026c step RG1.8.
+
+2026-12-01: the options and the steps in surfaceMarkers.md section 4; recommended: ObjectContactCurveSurface with points along the curve, then ObjectContactSurfaceSurface node to surface.
 
 ### **OPEN_RG17.9** What remains of the general shape markers: volume markers, or #2980 closed with the curves and surfaces
 
@@ -749,6 +759,14 @@ body, positions at varying local coordinates and their Jacobians (docs/dev/inter
 2026-11-21: continued in revision2026c group RG23 (curves, docs/dev/design/curveMarkers.md) and revision2026c group RG24 (surfaces, surfaceMarkers.md); the evaluation of revision2026c group RG23 decides what remains of it.
 
 2026-11-23 (revision2026c step RG23.8): for curves, MarkerRigidCurve, MarkerBeamCurve and MarkerSuperElementCurve give what was asked - positions at a varying curve parameter with their Jacobians - on rigid bodies, ANCF cables and superelements; what remains: the 2D cable markers (revision2026c step RG23.11), ObjectANCFBeam and the geometrically exact beams (revision2026c step RG23.5.3, revision2026c step RG23.12), surfaces and volumes (revision2026c group RG24).
+
+2026-12-01: surfaceMarkers.md section 6 recommends no volume marker: a point inside a mesh is MarkerSuperElementPosition with the shape function values as weights, given by a helper FEMinterface.GetEmbeddedPoint; #2980 closed with it.
+
+### **CLOSED_RG17.10** MarkerSuperElementInterface on ObjectGenericODE2, and the evaluation of the open surface steps
+
+#3827, maintainer 2026-12-01: start RG17 with the evaluation; surfaceMarkers.md revised to show how each open step is done (the interfaces of the geometry, the markers and the users), with options and recommendations; MarkerSuperElementInterface made to work at least on ObjectGenericODE2.
+
+2026-12-01: done - the evaluation and the proposed order in [surfaceMarkers.md](../dev/design/surfaceMarkers.md), sections 1 and 7; ObjectGenericODE2 accepted with rotationMode BestFit (interfaceGenericODE2Test), ObjectFFRF stays refused (section 5.2), see [log](exudynRevisionLog1.15.md#rg17-10).
 
 ## **OPEN_RG18** MultiContact: the future contact module
 

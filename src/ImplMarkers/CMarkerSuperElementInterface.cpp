@@ -1,6 +1,7 @@
 /** ***********************************************************************************************
 * @brief        implementation of MarkerSuperElementInterface: the pose of a MarkerSuperElementRigid on the mesh nodes
-*               of an interface plus the amplitudes of the interface fields, on ObjectFFRFreducedOrder
+*               of an interface plus the amplitudes of the interface fields, on ObjectFFRFreducedOrder, ObjectSolidFEM
+*               and ObjectGenericODE2
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-25 (created)
@@ -52,7 +53,8 @@ Index NumberOfInterfaceFields(const CSystemData& cSystemData, Index markerNumber
 	return marker ? marker->GetParameters().interfaceFields.NumberOfColumns() : 0;
 }
 
-//! true on ObjectFFRFreducedOrder: the amplitudes from the modal coordinates; else from the mesh nodes (ObjectSolidFEM)
+//! true on ObjectFFRFreducedOrder: the amplitudes from the modal coordinates; else from the mesh nodes, which are nodes of
+//! the body (ObjectSolidFEM, ObjectGenericODE2)
 static bool IsReducedOrder(const CSystemData& cSystemData, Index bodyNumber)
 {
 	Index referenceFrameNode;

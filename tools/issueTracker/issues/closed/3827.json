@@ -1,0 +1,15 @@
+{
+  "number": 3827,
+  "title": "MarkerSuperElementInterface on ObjectGenericODE2",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The interface marker takes ObjectGenericODE2 as ObjectSolidFEM: the mesh nodes are nodes of the body, the amplitudes are the weighted projections of the displacements relative to the best-fit rigid motion (rotationMode BestFit), their Jacobian in the columns of the mesh nodes. Before, Assemble refused the body although the computation works. ObjectFFRF stays refused: its mesh nodes are in the frame, whose Jacobian the marker does not compute. A test joins two linear ObjectGenericODE2 blocks by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper against the one block.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 11:46",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerSuperElementInterface accepts ObjectGenericODE2 with rotationMode BestFit, as ObjectSolidFEM: the amplitudes are the weighted projections of the displacements of its nodes relative to the best-fit rigid motion of the interface, so linear FE bodies are joined by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper; test model interfaceGenericODE2Test.py.",
+  "resolvedInVersion": "1.14.55"
+}
