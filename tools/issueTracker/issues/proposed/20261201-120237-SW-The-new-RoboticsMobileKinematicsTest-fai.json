@@ -1,0 +1,11 @@
+{
+  "title": "The new RoboticsMobileKinematicsTest fails on macOS",
+  "description": "The test result is 21.793494323119205 and does not met the reference 21.799211501806262",
+  "type": "TESTING",
+  "effort": "LOW",
+  "priority": "",
+  "file": "",
+  "line": "",
+  "author": "SW",
+  "dateProposed": "2026-12-01"
+}
