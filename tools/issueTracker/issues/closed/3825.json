@@ -1,0 +1,15 @@
+{
+  "number": 3825,
+  "title": "An example of two UR5 robots whose first and last axes turn several times: control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate and by ObjectConnectorTorsionalSpringDamper, measured by RotationVector sensors",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "serialRobotUR5MultiTurn.py, built like serialRobotTSD.py with the UR5 of the other UR5 examples, two robots side by side, one for each control route; trajectories by Trajectory and PreStepUserFunction; the joint angles of the RotationVector sensors against the trajectory and the joint coordinate of the marker, and Rotation for comparison. A test model with a shorter run.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 09:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The example serialRobotUR5MultiTurn.py: two UR5 robots whose first axis turns three times and whose last axis five times, one controlled by torsional spring-dampers with data nodes, the other by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate, measured by RotationVector sensors; test model serialRobotMultiTurnTest.py.",
+  "resolvedInVersion": "1.14.54"
+}

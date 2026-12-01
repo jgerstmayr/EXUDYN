@@ -10,13 +10,20 @@ You can view and download this file on Github: [sensorContinuousRotationTest.py]
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The rotation of a joint over several turns: a disc on a revolute joint, accelerated by a torque, turns
-#           about 5 times; SensorBody and SensorObject with continuousRotation=True measure its angle beyond +-pi,
-#           against the closed form phi = omega0*t + alpha*t^2/2 and against a MarkerBodiesRelativeRotationCoordinate
-#           with a data node, which continues the angle at every step. A second disc is driven over several turns
-#           by an ObjectConnectorCoordinate on such a marker (a servo-constraint), its torque J*a. A second
-#           simulation continues the first: the sensor starts from the wrapped value, unless
-#           SetSensorContinuousReference gives the value to continue from.
+# Details:  The rotation of bodies and joints over several turns, measured by sensors with the output RotationVector:
+#           (a) a disc on a revolute joint, accelerated by a torque, turns about 5 times; SensorBody, SensorObject on
+#               the joint, SensorMarker and SensorNode measure its angle beyond +-pi, against the closed form
+#               phi = omega0*t + alpha*t^2/2 and against a MarkerBodiesRelativeRotationCoordinate with a data node,
+#               which continues the angle at every step;
+#           (b) three free bodies spinning about x, y and z: RotationVector follows the angle about each axis, while
+#               the Tait-Bryan angles of Rotation wrap, about y already at 90 degrees;
+#           (c) a second disc driven over several turns by an ObjectConnectorCoordinate on such a marker (a
+#               servo-constraint), its torque J*a;
+#           (d) a second simulation starts from the principal value, from a row set by SetSensorStoredData, or
+#               continues the stored rows with solution.sensors.append;
+#           (e) a write period too long for the rotation gives the warning sensor.continuousRotation; the index of
+#               SetSensorStoredData counts as for a Python list; RotationVector needs storeInternal and is refused by
+#               the Get...Output functions.
 #           The result is the number of checks that pass plus the final angles.
 #
 # Author:   Johannes Gerstmayr
@@ -32,6 +39,7 @@ import exudyn.graphics as graphics
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
+OVT = exu.OutputVariableType
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -47,20 +55,43 @@ omega0 = 10.     #initial angular velocity of the free disc
 alpha = 5.       #its angular acceleration
 torque = alpha*Jz
 aServo = 8.      #angular acceleration prescribed for the driven disc
+omegaFree = 7.   #angular velocity of the free bodies of (b)
 
-def Disc(x, color, omega=0):
+def Disc(position, color, angularVelocity=[0,0,0], inertiaDisc=inertia):
     graphicsDisc = [graphics.Cylinder(pAxis=[0,0,-0.025], vAxis=[0,0,0.05], radius=radius, color=color, nTiles=32),
                     graphics.Brick(centerPoint=[0.6*radius,0,0.03], size=[0.8*radius,0.04,0.01], color=graphics.color.grey)]
-    return mbs.CreateRigidBody(inertia=inertia, referencePosition=[x,0,0], initialAngularVelocity=[0,0,omega],
-                               graphicsDataList=graphicsDisc)
+    return mbs.CreateRigidBody(inertia=inertiaDisc, referencePosition=position, initialAngularVelocity=angularVelocity,
+                               graphicsDataList=graphicsDisc, returnDict=True)
 
-#the free disc, accelerated by a torque about its joint axis
-bFree = Disc(0, graphics.color.orange, omega0)
+#(a) the free disc, accelerated by a torque about its joint axis
+dFree = Disc([0,0,0], graphics.color.orange, [0,0,omega0])
+bFree = dFree['bodyNumber']
 jFree = mbs.CreateRevoluteJoint(itemNumbers=[oGround, bFree], position=[0,0,0], axis=[0,0,1])
 mbs.CreateTorque(itemNumber=bFree, loadVector=[0,0,torque])
 
-#the driven disc: the relative rotation marker continues its angle in a data node; the coordinate constraint prescribes it
-bDriven = Disc(0.6, graphics.color.dodgerblue)
+#the angle of the free disc in a data node, continued at every step
+nDataFree = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=1, initialCoordinates=[0]))
+mbs.AddMarker(MarkerBodiesRelativeRotationCoordinate(bodyNumbers=[oGround, bFree], axis0=[0,0,1], nodeNumber=nDataFree))
+mRigidFree = mbs.AddMarker(MarkerNodeRigid(nodeNumber=dFree['nodeNumber']))
+
+sBody = mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=OVT.RotationVector, storeInternal=True))
+sBodyWrapped = mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=OVT.Rotation, storeInternal=True))
+sJoint = mbs.AddSensor(SensorObject(objectNumber=jFree, outputVariableType=OVT.RotationVector, storeInternal=True))
+sMarker = mbs.AddSensor(SensorMarker(markerNumber=mRigidFree, outputVariableType=OVT.RotationVector, storeInternal=True))
+sNode = mbs.AddSensor(SensorNode(nodeNumber=dFree['nodeNumber'], outputVariableType=OVT.RotationVector, storeInternal=True))
+sDataFree = mbs.AddSensor(SensorNode(nodeNumber=nDataFree, outputVariableType=OVT.Coordinates, storeInternal=True))
+
+#(b) three free bodies spinning about x, y and z, about principal axes; no joint
+inertiaCube = InertiaCuboid(density=1000, sideLengths=[0.2,0.3,0.4])
+sSpin = []
+sSpinWrapped = []
+for (i, axis) in enumerate(np.eye(3)):
+    d = Disc([1.5, 0.6*i, 0], graphics.color.lightgreen, omegaFree*axis, inertiaCube)
+    sSpin += [mbs.AddSensor(SensorBody(bodyNumber=d['bodyNumber'], outputVariableType=OVT.RotationVector, storeInternal=True))]
+    sSpinWrapped += [mbs.AddSensor(SensorBody(bodyNumber=d['bodyNumber'], outputVariableType=OVT.Rotation, storeInternal=True))]
+
+#(c) the driven disc: the relative rotation marker continues its angle in a data node; the coordinate constraint prescribes it
+bDriven = Disc([0.6,0,0], graphics.color.dodgerblue)['bodyNumber']
 jDriven = mbs.CreateRevoluteJoint(itemNumbers=[oGround, bDriven], position=[0.6,0,0], axis=[0,0,1])
 nDataDriven = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=1, initialCoordinates=[0]))
 mRelDriven = mbs.AddMarker(MarkerBodiesRelativeRotationCoordinate(bodyNumbers=[oGround, bDriven], axis0=[0,0,1],
@@ -68,23 +99,8 @@ mRelDriven = mbs.AddMarker(MarkerBodiesRelativeRotationCoordinate(bodyNumbers=[o
 oServo = mbs.AddObject(ObjectConnectorCoordinate(markerNumbers=[mGroundCoordinate, mRelDriven],
                        offsetUserFunction=lambda mbs, t, itemNumber, offset: 0.5*aServo*t**2,
                        offsetUserFunction_t=lambda mbs, t, itemNumber, offset: aServo*t))
-
-#the angle of the free disc in a data node, continued at every step
-nDataFree = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=1, initialCoordinates=[0]))
-mbs.AddMarker(MarkerBodiesRelativeRotationCoordinate(bodyNumbers=[oGround, bFree], axis0=[0,0,1], nodeNumber=nDataFree))
-
-sBody = mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=exu.OutputVariableType.Rotation,
-                                 continuousRotation=True, storeInternal=True))
-sBodyWrapped = mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=exu.OutputVariableType.Rotation,
-                                        storeInternal=True))
-sJoint = mbs.AddSensor(SensorObject(objectNumber=jFree, outputVariableType=exu.OutputVariableType.Rotation,
-                                    continuousRotation=True, storeInternal=True))
-sDataFree = mbs.AddSensor(SensorNode(nodeNumber=nDataFree, outputVariableType=exu.OutputVariableType.Coordinates,
-                                     storeInternal=True))
-sDriven = mbs.AddSensor(SensorBody(bodyNumber=bDriven, outputVariableType=exu.OutputVariableType.Rotation,
-                                   continuousRotation=True, storeInternal=True))
-sServo = mbs.AddSensor(SensorObject(objectNumber=oServo, outputVariableType=exu.OutputVariableType.Force,
-                                    storeInternal=True))
+sDriven = mbs.AddSensor(SensorObject(objectNumber=jDriven, outputVariableType=OVT.RotationVector, storeInternal=True))
+sServo = mbs.AddSensor(SensorObject(objectNumber=oServo, outputVariableType=OVT.Force, storeInternal=True))
 mbs.Assemble()
 
 tEnd = 2
@@ -100,49 +116,90 @@ def Phi(t): return omega0*t + 0.5*alpha*t**2
 checks = []
 dataBody = mbs.GetSensorStoredData(sBody)
 dataWrapped = mbs.GetSensorStoredData(sBodyWrapped)
-dataJoint = mbs.GetSensorStoredData(sJoint)
 dataFree = mbs.GetSensorStoredData(sDataFree)
 times = dataBody[:,0]
 errorBody = np.max(np.abs(dataBody[:,3] - Phi(times)))
-exu.Print('free disc: angle at the end', dataBody[-1,3], ', closed form', Phi(tEnd), ', largest error', errorBody)
-checks += [errorBody < 1e-4*Phi(tEnd), Phi(tEnd) > 8*np.pi]           #several turns, measured continuously; the error of the time integration
-checks += [np.max(np.abs(dataWrapped[:,3])) <= np.pi]                  #without the flag: wrapped
-checks += [np.max(np.abs(dataJoint[:,3] - dataBody[:,3])) < 1e-8]      #the joint measures the same
-checks += [np.max(np.abs(dataFree[:,1] - dataBody[:,3])) < 1e-8]       #the marker with its data node as well
-checks += [np.max(np.abs(dataBody[:,1:3])) < 1e-8]                     #no rotation about x and y
-checks += [abs(mbs.GetSensorValues(sBody)[2] - dataBody[-1,3]) < 1e-12] #GetSensorValues continues from the last write
+exu.Print('(a) free disc: angle at the end', dataBody[-1,3], ', closed form', Phi(tEnd), ', largest error', errorBody)
+checks += [errorBody < 1e-4*Phi(tEnd), Phi(tEnd) > 8*np.pi]          #several turns, measured continuously; the error of the time integration
+checks += [np.max(np.abs(dataWrapped[:,3])) <= np.pi]                 #Rotation wraps
+for s in [sJoint, sMarker, sNode]:                                    #the joint, the marker and the node measure the same
+    checks += [np.max(np.abs(mbs.GetSensorStoredData(s)[:,1:] - dataBody[:,1:])) < 1e-8]
+checks += [np.max(np.abs(dataFree[:,1] - dataBody[:,3])) < 1e-8]      #the marker with its data node as well
+checks += [np.max(np.abs(dataBody[:,1:3])) < 1e-8]                    #no rotation about x and y
+checks += [abs(mbs.GetSensorValues(sBody)[2] - dataBody[-1,3]) < 1e-12] #GetSensorValues continues from the last row
+checks += [len(mbs.GetSensorStoredData(sBody)) == len(times)]         #and stores nothing
 
-#the driven disc: over several turns, the torque that drives it
+#(b) the free bodies: the angle about each axis, while Rotation wraps
+for i in range(3):
+    dataSpin = mbs.GetSensorStoredData(sSpin[i])
+    dataSpinWrapped = mbs.GetSensorStoredData(sSpinWrapped[i])
+    checks += [np.max(np.abs(dataSpin[:,1+i] - omegaFree*dataSpin[:,0])) < 1e-5*omegaFree*tEnd] #the error of the time integration
+    checks += [np.max(np.abs(np.delete(dataSpin[:,1:], i, axis=1))) < 1e-8]
+    checks += [np.max(np.abs(dataSpinWrapped[:,1+i])) <= (0.5 if i == 1 else 1)*np.pi + 1e-12]
+exu.Print('(b) free bodies: angles at the end', [mbs.GetSensorStoredData(s)[-1,1+i] for (i, s) in enumerate(sSpin)],
+          ', omega*t =', omegaFree*tEnd)
+
+#(c) the driven disc: over several turns, the torque that drives it
 dataDriven = mbs.GetSensorStoredData(sDriven)
 dataServo = mbs.GetSensorStoredData(sServo)
 errorDriven = np.max(np.abs(dataDriven[:,3] - 0.5*aServo*dataDriven[:,0]**2))
-exu.Print('driven disc: angle at the end', dataDriven[-1,3], ', largest error', errorDriven, ', torque', dataServo[-1,1], 'J*a =', Jz*aServo)
+exu.Print('(c) driven disc: angle at the end', dataDriven[-1,3], ', largest error', errorDriven, ', torque', dataServo[-1,1], 'J*a =', Jz*aServo)
 checks += [errorDriven < 1e-8, dataDriven[-1,3] > 4*np.pi]
 checks += [abs(abs(dataServo[-1,1]) - Jz*aServo) < 1e-4*Jz*aServo]
 
-#a second simulation continues the first: the sensor starts from the wrapped value, unless its reference is set
-mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(), configuration=exu.ConfigurationType.Initial)
-simulationSettings.timeIntegration.startTime = tEnd
-simulationSettings.timeIntegration.endTime = tEnd + 0.5
-simulationSettings.timeIntegration.numberOfSteps = 500
-simulationSettings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #the drift of the velocity constraint at the end of the first
-mbs.SolveDynamic(simulationSettings)
-dataJoint2 = mbs.GetSensorStoredData(sJoint)
-checks += [abs(dataJoint2[0,3] - Phi(tEnd)) > np.pi and abs(dataJoint2[0,3]) <= np.pi] #from the wrapped value
+#(d) a second simulation: from the principal value; from a row set by SetSensorStoredData; with sensors.append
+def Continue(t0, t1):
+    mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(), configuration=exu.ConfigurationType.Initial)
+    simulationSettings.timeIntegration.startTime = t0
+    simulationSettings.timeIntegration.endTime = t1
+    simulationSettings.timeIntegration.numberOfSteps = 500
+    simulationSettings.timeIntegration.generalizedAlpha.checkInitialConstraints = False #the drift of the velocity constraint at the end of the first
+    mbs.SolveDynamic(simulationSettings)
 
-mbs.systemData.SetSystemState(mbs.systemData.GetSystemState(), configuration=exu.ConfigurationType.Initial)
-mbs.SetSensorContinuousReference(sBody, [0, 0, mbs.GetNodeOutput(nDataFree, exu.OutputVariableType.Coordinates)])
-simulationSettings.timeIntegration.startTime = tEnd + 0.5
-simulationSettings.timeIntegration.endTime = tEnd + 1
-mbs.SolveDynamic(simulationSettings)
+Continue(tEnd, tEnd + 0.5)
+dataJoint2 = mbs.GetSensorStoredData(sJoint)
+checks += [abs(dataJoint2[0,3] - Phi(tEnd)) > np.pi and abs(dataJoint2[0,3]) <= np.pi] #from the principal value
+
+mbs.SetSensorStoredData(sBody, -1, [tEnd + 0.5, 0, 0, mbs.GetNodeOutput(nDataFree, OVT.Coordinates)])
+Continue(tEnd + 0.5, tEnd + 1)
 dataBody3 = mbs.GetSensorStoredData(sBody)
 errorBody3 = np.max(np.abs(dataBody3[:,3] - Phi(dataBody3[:,0])))
-exu.Print('continued with SetSensorContinuousReference: angle at the end', dataBody3[-1,3], ', closed form',
+exu.Print('(d) continued from SetSensorStoredData: angle at the end', dataBody3[-1,3], ', closed form',
           Phi(tEnd+1), ', largest error', errorBody3)
-checks += [errorBody3 < 1e-4*Phi(tEnd+1)]
+checks += [errorBody3 < 1e-4*Phi(tEnd+1), dataBody3[0,0] == tEnd + 0.5]
 
-#the flag needs the output Rotation
-mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=exu.OutputVariableType.Position, continuousRotation=True))
+simulationSettings.solution.sensors.append = True
+Continue(tEnd + 1, tEnd + 1.5)
+simulationSettings.solution.sensors.append = False
+dataBody4 = mbs.GetSensorStoredData(sBody)
+checks += [len(dataBody4) > len(dataBody3), np.max(np.abs(dataBody4[:,3] - Phi(dataBody4[:,0]))) < 1e-4*Phi(tEnd+1.5)]
+
+#(e) a write period too long: the joint turns about 3 rad between two writes
+warningsBefore = exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0)
+simulationSettings.solution.sensors.writePeriod = 0.11 #the joint turns about pi between two writes; a turn of more than about 1.1 pi aliases unnoticed
+Continue(tEnd + 1.5, tEnd + 2)
+simulationSettings.solution.sensors.writePeriod = 0.01
+checks += [exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0) > warningsBefore]
+
+#the index of SetSensorStoredData as for a list: replace row 0 and the last row, append beyond the end
+nRows = len(mbs.GetSensorStoredData(sSpin[0]))
+mbs.SetSensorStoredData(sSpin[0], 0, [0, 1, 2, 3])
+mbs.SetSensorStoredData(sSpin[0], -1, [9, 4, 5, 6])
+mbs.SetSensorStoredData(sSpin[0], nRows + 5, [10, 7, 8, 9])
+data = mbs.GetSensorStoredData(sSpin[0])
+checks += [len(data) == nRows + 1, list(data[0]) == [0, 1, 2, 3], list(data[-2]) == [9, 4, 5, 6], list(data[-1]) == [10, 7, 8, 9]]
+for (index, row) in [(-nRows - 2, [0, 0, 0, 0]), (0, [0, 0, 0])]: #out of range; wrong length
+    try:
+        mbs.SetSensorStoredData(sSpin[0], index, row)
+        checks += [False]
+    except (IndexError, ValueError):
+        checks += [True]
+try: #only for the Get...Output functions of a sensor
+    mbs.GetObjectOutputBody(bFree, OVT.RotationVector)
+    checks += [False]
+except ValueError:
+    checks += [True]
+mbs.AddSensor(SensorBody(bodyNumber=bFree, outputVariableType=OVT.RotationVector)) #needs storeInternal
 try:
     mbs.Assemble()
     checks += [False]
@@ -157,5 +214,5 @@ exu.sys['testResult'] = u
 if not testIsActive:
     mbs.SolutionViewer()
     import exudyn.plot
-    mbs.PlotSensor([sBody, sBodyWrapped, sDriven], components=[2,2,2], labels=['continuous', 'wrapped', 'driven'])
+    mbs.PlotSensor([sBody, sBodyWrapped, sDriven], components=[2,2,2], labels=['RotationVector', 'Rotation', 'driven'])
 ```

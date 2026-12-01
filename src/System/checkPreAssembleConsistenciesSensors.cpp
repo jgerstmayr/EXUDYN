@@ -54,15 +54,24 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 //! "; available: Position, Velocity, ..." - the output variables of the item, for the message of a type it has not (#3818)
-static STDstring AvailableOutputVariables(OutputVariableType types)
+//! for a sensor, also RotationVector if the item has rotationSource (#3824)
+static STDstring AvailableOutputVariables(OutputVariableType types, OutputVariableType rotationSource = OutputVariableType::RotationMatrix)
 {
 	STDstring list;
 	for (Index64 bit = 1; bit <= (Index64)OutputVariableType::UserType3; bit <<= 1)
 	{
-		if (!((Index64)types & bit)) { continue; }
+		bool available = ((Index64)types & bit) || (bit == (Index64)OutputVariableType::RotationVector && ((Index64)types & (Index64)rotationSource));
+		if (!available) { continue; }
 		list += (list.empty() ? "" : ", ") + STDstring(GetOutputVariableTypeString((OutputVariableType)bit));
 	}
 	return list.empty() ? STDstring("; it has no output variables") : "; available: " + list;
+}
+
+//! the output variable the item must provide for the one a sensor requests: RotationVector is computed by the sensor
+//! from the RotationMatrix of the item, or from HomogeneousTransformationLocal of a connector (#3824)
+static OutputVariableType ItemOutputVariable(OutputVariableType requested, OutputVariableType rotationSource = OutputVariableType::RotationMatrix)
+{
+	return requested == OutputVariableType::RotationVector ? rotationSource : requested;
 }
 
 bool MainSensorNode::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
@@ -71,7 +80,7 @@ bool MainSensorNode::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 
 	Index n = GetCSensor()->GetNodeNumber();
 
-	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainNode(n).GetCNode()->GetOutputVariableTypes(), cSensor->GetOutputVariableType()))
+	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainNode(n).GetCNode()->GetOutputVariableTypes(), ItemOutputVariable(cSensor->GetOutputVariableType())))
 	{
 		errorString = STDstring("SensorNode: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) +
 			"' is not available in node with node number " + EXUstd::ToString(n)
@@ -99,12 +108,14 @@ bool MainSensorObject::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 		}
 		return false;
 	}
-	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(), 
-		GetCSensor()->GetOutputVariableType()))
+	OutputVariableType rotationSource = EXUstd::IsOfType(cObject.GetType(), CObjectType::Connector) ?
+		OutputVariableType::HomogeneousTransformationLocal : OutputVariableType::RotationMatrix; //a joint: the relative rotation
+	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(),
+		ItemOutputVariable(GetCSensor()->GetOutputVariableType(), rotationSource)))
 	{
 		errorString = STDstring("SensorObject: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) +
 			"' is not available in object with object number " + EXUstd::ToString(n)
-			+ AvailableOutputVariables(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes());
+			+ AvailableOutputVariables(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(), rotationSource);
 		return false;
 	}
 
@@ -122,7 +133,7 @@ bool MainSensorBody::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 		return false;
 	}
 	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(),
-		GetCSensor()->GetOutputVariableType()))
+		ItemOutputVariable(GetCSensor()->GetOutputVariableType())))
 	{
 		errorString = STDstring("SensorBody: OutputVariableType '") + GetOutputVariableTypeString(GetCSensor()->GetOutputVariableType()) + 
 			"' is not available in object with object number " + EXUstd::ToString(n)
@@ -187,7 +198,7 @@ bool MainSensorKinematicTree::CheckPreAssembleConsistency(const MainSystem& main
 
 	//meshnodenumber not available/used in KinematicTree
 	if (!EXUstd::IsOfTypeAndNotNone(cObjectKinematicTree->GetOutputVariableTypesSuperElement(0),
-		cSensor->GetOutputVariableType()))
+		ItemOutputVariable(cSensor->GetOutputVariableType())))
 	{
 		errorString = STDstring("SensorKinematicTree: OutputVariableType '") + GetOutputVariableTypeString(GetCSensor()->GetOutputVariableType()) +
 			"' is not available";
@@ -209,7 +220,7 @@ bool MainSensorMarker::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 	//if (!((EXUstd::IsOfType(cMarker.GetType(), Marker::Position) && (cSensor->GetOutputVariableType() == OutputVariableType::Position || cSensor->GetOutputVariableType() == OutputVariableType::Velocity)) ||
 	//	(EXUstd::IsOfType(cMarker.GetType(), Marker::Orientation) && (cSensor->GetOutputVariableType() == OutputVariableType::Rotation || cSensor->GetOutputVariableType() == OutputVariableType::AngularVelocityLocal)) ||
 	//	(EXUstd::IsOfType(cMarker.GetType(), Marker::Coordinate) && (cSensor->GetOutputVariableType() == OutputVariableType::Coordinates || cSensor->GetOutputVariableType() == OutputVariableType::Coordinates_t))))
-	if (!(EXUstd::IsOfTypeAndNotNone(cMarker.GetOutputVariableTypes(), cSensor->GetOutputVariableType()) ))
+	if (!(EXUstd::IsOfTypeAndNotNone(cMarker.GetOutputVariableTypes(), ItemOutputVariable(cSensor->GetOutputVariableType())) ))
 	{
 		errorString = STDstring("SensorMarker: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) + 
 			"' is not available in marker with marker number " + EXUstd::ToString(n)

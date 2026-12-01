@@ -280,6 +280,39 @@ definitions.append(ItemKindDefinition(
     is the torque vector at any state of the joint. The one exception is `ObjectJointRollingDisc`,
     whose `ForceLocal` is the force on the disc, marker 1, as for `ObjectConnectorRollingDiscPenalty`:
     the ground is always marker 0 there, and the wheel load is what is read.
+
+    (sec-joint-rotations)=
+    ## The rotation of a joint over several turns
+
+    The output `Rotation` of a joint is computed from the relative rotation of its frames alone, so it is
+    wrapped: a joint that turns further than $\pm\pi$ about one axis jumps by $2\pi$ (and the Tait-Bryan
+    angles of `ObjectJointGeneric` are singular at $\pm 90°$ about $y$). Three items follow a joint over
+    any number of turns:
+
+    | route | item | for |
+    |---|---|---|
+    | the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` with `nodeNumber` of a `NodeGenericData` | control and drive: a coordinate connector on it |
+    | the spring-damper | `ObjectConnectorTorsionalSpringDamper` with `nodeNumber` of a `NodeGenericData` | control: a PD controller about the $z$-axis of its joint frames |
+    | the sensor | a sensor with `RotationVector` and `storeInternal = True` | measuring only |
+
+    - **The joint coordinate**: the marker gives the angle about `axis0` between two bodies as a coordinate,
+      continued at the end of every step in the data node. On it, `ObjectConnectorCoordinateSpringDamper`
+      between a ground coordinate and the marker is a PD controller, with its `offset` and `velocityOffset`
+      set to the desired angle and angular velocity in a pre-step user function, and
+      `ObjectConnectorCoordinate` with `offsetUserFunction` (and `offsetUserFunction_t`) drives the joint as a
+      servo-constraint; `LoadCoordinate` applies a torque about the axis, and a coordinate sensor
+      (`SensorMarker` with `Coordinates`, or `SensorNode` of the data node) measures the angle. The
+      continuation needs less than half a turn per step.
+    - **The spring-damper**: its `Rotation` output and its torque use the angle continued in its data node;
+      `offset` and `velocityOffset` are the control inputs, `torque` a constant drive.
+      `Robot.CreateRedundantCoordinateMBS` uses it for the PD control of the revolute joints, and adds the
+      marker of the joint coordinate for every joint (`jointCoordinateMarkerList`).
+    - **The sensor**: `RotationVector`, see the general sensor page, measures the rotation of a joint, a
+      body or a node without adding an item to the model; it continues at the writes of the sensor, not at
+      every step, and is not available inside the model.
+
+    The example `serialRobotUR5MultiTurn.py` shows the three together: two UR5 robots whose first and last
+    axes turn several times, one controlled by the joint coordinates, the other by the spring-dampers.
     """,
     ))
 
@@ -690,7 +723,30 @@ definitions.append(ItemKindDefinition(
     - does neither if `solution.sensors.active = False`.
 
     `solution.sensors.append` appends to an existing file, or to the stored data, so that
-    several simulations continue one record.
+    several simulations continue one record. `mbs.SetSensorStoredData(sensor, index, row)` sets a row
+    `[time, value0, ...]` of the stored data, or appends it with an index beyond the end.
+
+    ## Rotations over several turns
+
+    `outputVariableType = exu.OutputVariableType.RotationVector` measures a rotation of any size, by
+    sensors only: the rotation vector $\boldsymbol{\theta}$ of the rotation matrix of the node, body point,
+    marker or kinematic tree link - for `SensorObject` on a joint, of the rotation of its frame $J1$ relative
+    to $J0$ - is continued from the last stored row to the vector $(|\boldsymbol{\theta}| + 2\pi k)\,\mathbf{n}$
+    along the same axis $\mathbf{n}$, $k$ an integer, closest to it. The sensor needs `storeInternal = True`,
+    an error of `mbs.Assemble()` otherwise; the `mbs.Get...Output` functions do not give it, and
+    `mbs.GetSensorValues` continues from the last row without storing.
+
+    - The item must turn less than half a turn between two writes (`solution.sensors.writePeriod`): a
+      change of more than $0.9\pi$ gives the warning `sensor.continuousRotation`, a rotation of more than
+      about $1.1\pi$ is taken for the shorter one the other way round, unnoticed.
+    - A simulation starts from the principal value, $|\boldsymbol{\theta}| \le \pi$, unless
+      `solution.sensors.append` is set, or the last row was set by `mbs.SetSensorStoredData` before the start:
+      `mbs.SetSensorStoredData(sensor, -1, [0, 0, 0, 4*pi])` lets a joint about $z$ start after two turns.
+    - For a fixed axis, as of a revolute joint, the length is the angle turned in total. For an axis that
+      changes the value stays continuous, but depends on the path and on the write times, and grows
+      sensitive to the direction of the axis with each turn.
+
+    How the rotation of a joint is measured, driven and controlled: {ref}`sec-joint-rotations`.
 
     ## Reading a value at any time
 

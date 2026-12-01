@@ -78,21 +78,16 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The output RotationVector, continued by the sensors** (RG9.23): decided
-   ([continuousRotation.md](../dev/design/continuousRotation.md), section 5); the start waits for the maintainer, who
-   weighs the alternatives of section 6 (RotationVector only in sensors, continued at every step).
-2. **The serial robot whose axes turn several times** (RG9.24): the UR5 example after RG9.23, section 3 of the same
-   note.
-3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+1. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-5. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+3. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-6. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+4. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
    the user items of four objects (RG12.77), the ROS examples (RG11.15), the general shape markers (RG17.9), the heat
    equation of the solid (RG15.2).
-7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+5. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -126,8 +121,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
-  - RG9.23 The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified and decided, the start waits for the maintainer (alternatives, section 6)
-  - RG9.24 An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -171,7 +164,7 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 3 | Structural core improvements |
+| RG9 | OPEN | 1 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -539,17 +532,23 @@ special objects (#2202).
 
 Maintainer 2026-11-30: not in the desired form - no new parameter of the sensors, but a new output variable RotationVector that the sensors continue, and a set function of the stored sensor data; replaced by RG9.23, which removes continuousRotation and SetSensorContinuousReference (never released).
 
-### **OPEN_RG9.23** The output variable RotationVector, continued by the sensors beyond pi, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors - specified and decided, the start waits for the maintainer (alternatives, section 6)
+### **CLOSED_RG9.23** The output variable RotationVector, only in sensors with storeInternal, continued beyond pi from the last stored row, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors
 
 Maintainer 2026-11-30: RotationVector in the enum right after HomogeneousTransformationLocal; no new sensor parameter; the set function of the stored data appends for an index out of range, -1 is the last row as for lists; RotationVector or RotationVectorLocal to be decided; the theory of the Tait-Bryan angles and the output variable types state the range of Rotation (Rxyz) and that RotationVector gives rotations of any size, with its limitations. The specification of the interfaces and the open decisions: [continuousRotation.md](../dev/design/continuousRotation.md), sections 2 and 5. The issue is raised with the decision.
 
 Maintainer 2026-11-30 (second): the name RotationVector; storeInternal required, the continuation from the last stored row; SetSensorStoredData with the time in the row and only with storeInternal; no warning of Rotation near 90 degrees; UserType0 to UserType3 stay the last bits of the enum. The start waits: the maintainer weighs a more general solution, for example RotationVector only in sensors with storeInternal, not in mbs.GetObjectOutput; the dependencies and the alternatives A1 to A3 are in section 6.
 
-### **OPEN_RG9.24** An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
+Maintainer 2026-12-01: option A1 (RotationVector only in sensors), the others abandoned if A1 works; the general joint page explains how to measure joint rotations, with links from the joints: MarkerBodiesRelativeRotationCoordinate and TorsionalSpringDamper for the control, the sensor for the rest.
+
+2026-12-01: done (#3824) - A1 works; the user types are at the bits 43 to 46, the warning catches only rotations of about pi per write, see [log](exudynRevisionLog1.15.md#rg9-23).
+
+### **CLOSED_RG9.24** An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 
 Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with two axes (as the first and the last) doing more than 720 degrees; the trajectories by user functions; the control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate or, as alternative, by ObjectConnectorTorsionalSpringDamper; the joint angles measured by RotationVector sensors - so that a user sees how the approaches combine. Specification: [continuousRotation.md](../dev/design/continuousRotation.md), section 3.
 
 Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built like serialRobotTSD.
+
+2026-12-01: done (#3825) - serialRobotUR5MultiTurn.py with two robots, one per control route, and serialRobotMultiTurnTest, see [log](exudynRevisionLog1.15.md#rg9-24).
 
 ## **OPEN_RG11** Misc
 

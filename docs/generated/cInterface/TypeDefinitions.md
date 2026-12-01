@@ -42,7 +42,7 @@ The class **OutputVariableType** has the following **functions and structures**:
 - **`Acceleration`**: measure (translational) acceleration of node or object
 - **`AccelerationLocal`**: measure (translational) acceleration of node or object in local coordinates
 - **`RotationMatrix`**: measure rotation matrix of rigid body node or object
-- **`Rotation`**: measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint
+- **`Rotation`**: measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint; the Tait-Bryan angles (xyz) of a 3D rotation are unique for a rotation about x or z up to plus/minus 180 degrees and about y up to plus/minus 90 degrees, where they are singular; for larger rotations see RotationVector
 - **`AngularVelocity`**: measure angular velocity of node or object
 - **`AngularVelocityLocal`**: measure local (body-fixed) angular velocity of node or object
 - **`AngularAcceleration`**: measure angular acceleration of node or object
@@ -72,6 +72,7 @@ The class **OutputVariableType** has the following **functions and structures**:
 - **`PotentialEnergy`**: measure potential (=elastic) energy of a body or connector, position independent
 - **`HomogeneousTransformation`**: measure the homogeneous transformation of a node, body point or marker: its rotation matrix A and position p as the 4x4 matrix [A p; 0 1]; the Get...Output functions return it as exu.HT, a sensor stores its 16 components row by row; every item with Position and RotationMatrix provides it
 - **`HomogeneousTransformationLocal`**: measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation
+- **`RotationVector`**: measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get...Output does not provide it
 - **`UserType0`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 - **`UserType1`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 - **`UserType2`**: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value

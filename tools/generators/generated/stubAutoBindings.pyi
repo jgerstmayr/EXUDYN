@@ -1165,11 +1165,11 @@ class MainSystem:
         """Get sensors's internally stored data as matrix (all time points stored); rows are containing time and sensor values as obtained by sensor (e.g., time, and x, y, and z value of position)."""
         ...
     @overload
-    def SetSensorContinuousReference(self, sensorNumber: SensorIndex, values: ArrayLike) -> None: 
-        """Set the values from which a sensor with continuousRotation=True continues its next value, e.g. [0,0,4*pi] for a joint that starts after two turns about z; the values stay at the start of the next simulation and are replaced by its first write.
+    def SetSensorStoredData(self, sensorNumber: SensorIndex, index: int, row: ArrayLike) -> None: 
+        """Set a row of the internally stored data of a sensor with storeInternal=True, the counterpart of GetSensorStoredData; row is [time, value0, value1, ...] as GetSensorStoredData returns it and has the length of the stored rows; index counts as for a Python list, -1 is the last row, an index at or beyond the end (or -1 without rows) appends the row; for a sensor with RotationVector, the last row is the value it continues from, also at the start of the next simulation, e.g. a joint that starts after two turns.
         
         Examples:
-            mbs.SetSensorContinuousReference(sensorNumber, [0,0,4*pi])
+            mbs.SetSensorStoredData(sensorNumber, -1, [0, 0, 0, 4*pi])
         """
         ...
     @overload

@@ -151,6 +151,7 @@ serialRobotInverseKinematics
 serialRobotKinematicTree
 serialRobotKinematicTreeDigging
 serialRobotTSD
+serialRobotUR5MultiTurn
 serialRobotURDF
 shapeOptimization
 simple4linkPendulumBing

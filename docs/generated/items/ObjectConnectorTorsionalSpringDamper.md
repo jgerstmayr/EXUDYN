@@ -76,6 +76,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 (description-objectconnectortorsionalspringdamper)=
 ## Detailed description
 
+With a data node, the spring-damper follows its joint over any number of turns, as a PD controller of a joint;
+the routes to measure and to control the rotation of a joint: {ref}`sec-joint-rotations`.
+
 ### Definition of quantities
 
 | input parameter | symbol | description |

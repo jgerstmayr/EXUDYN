@@ -39,13 +39,17 @@ public:
 	SensorStorageLock& operator=(const SensorStorageLock&) { return *this; }
 };
 
+//! the output variable RotationVector, computed by the sensors only (#3824): the principal rotation vector, |theta| <= pi,
+//! of a rotation matrix (9 values, row by row) or of the rotation of a homogeneous transformation (16 values)
+void SensorRotationVector(const Vector& rotation, Vector& value);
+
 class CSensor
 {
 protected: 
 	ResizableMatrix internalStorage; //!< resizable matrix for internal storage of sensor values; automatically resized by solver
 	SensorStorageLock internalStorageLock; //!< taken while the internal storage is changed or read from another thread (#3237)
-	Vector continuousReference;			//!< the values of the last write of a sensor with continuousRotation; empty: none
-	bool continuousReferenceSetByUser = false; //!< true if continuousReference was set by SetContinuousReference and not yet used
+	Vector continuationStart;			//!< RotationVector: the values from which the first write of a simulation continues, the last row set by SetStoredDataRow before the start; empty: none (#3824)
+	bool storedDataSetByUser = false;	//!< a row was set by SetStoredDataRow since the start of the last simulation
 public:
 	virtual ~CSensor() {} //added for correct deletion of derived classes
 
@@ -173,34 +177,19 @@ public:
 		return false;
 	}
 
-	//! get flag continuousRotation: the components of the output are continued beyond +-pi
-	virtual bool GetContinuousRotationFlag() const { return false; }
+	//! RotationVector (#3824): the principal rotation vector in values is continued from the previous value of the
+	//! sensor - the last stored row, or before the first write of a simulation the row set by SetStoredDataRow - to the
+	//! candidate (|theta| + 2 pi k) n, k an integer, closest to it; returns false if the continued value is more than
+	//! 0.9*pi away from the previous one, for which the number of turns is ambiguous
+	bool ContinueRotationVector(Vector& values) const;
 
-	//! continue values from the reference: each component shifted by the multiple of 2*pi closest to the reference
-	//! component; update: the values become the reference; returns false if a component moved by more than 0.9*pi
-	//! since the reference, for which the continuation is ambiguous
-	bool ContinueRotation(Vector& values, bool update)
-	{
-		bool unique = true;
-		if (continuousReference.NumberOfItems() == values.NumberOfItems())
-		{
-			for (Index i = 0; i < values.NumberOfItems(); i++)
-			{
-				Real reference = continuousReference[i];
-				values[i] += 2.*EXUstd::pi*std::round((reference - values[i]) / (2.*EXUstd::pi));
-				if (std::fabs(values[i] - reference) > 0.9*EXUstd::pi) { unique = false; }
-			}
-		}
-		if (update) { continuousReference = values; continuousReferenceSetByUser = false; }
-		return unique;
-	}
-	//! the reference of ContinueRotation; empty if there is none
-	const Vector& GetContinuousReference() const { return continuousReference; }
-	//! set the reference of ContinueRotation, e.g. a joint that starts after two turns; it stays at the start of a simulation
-	void SetContinuousReference(const Vector& reference) { continuousReference = reference; continuousReferenceSetByUser = true; }
-	//! at the start of a simulation that does not append to the sensor data: the reference of the last simulation is
-	//! removed, the one set by SetContinuousReference stays
-	void ResetContinuousReference() { if (!continuousReferenceSetByUser) { continuousReference.SetNumberOfItems(0); } }
+	//! set row index of the stored data, a row [time, values...]; index as for a Python list, an index at or beyond
+	//! the end appends the row; the row is the value a RotationVector continues from (MainSystem.SetSensorStoredData)
+	void SetStoredDataRow(Index index, const Vector& row);
+
+	//! at the start of a simulation that does not append to the stored data: the last row set by SetStoredDataRow
+	//! becomes the value from which RotationVector continues, the rows of the last simulation are removed by the solver
+	void StartContinuation();
 
 	//! read access to internal storage
 	virtual const ResizableMatrix& GetInternalStorage() const { return internalStorage; }

@@ -136,6 +136,14 @@ inline void OutputVariableHomogeneousTransformation(const TGet& get, TVector& va
 	value[12] = 0.; value[13] = 0.; value[14] = 0.; value[15] = 1.;
 }
 
+//! the end of the message of a Get...Output function that cannot give variableType: RotationVector is computed by
+//! sensors only, which continue it from their stored rows (#3824)
+inline STDstring OutputVariableOnlyInSensors(OutputVariableType variableType)
+{
+	return variableType == OutputVariableType::RotationVector ? STDstring("; RotationVector is computed only by a sensor "
+		"with storeInternal=True, which continues it beyond pi from its last stored row") : STDstring();
+}
+
 //yet unused
 //enum class OutputVariableUnit {
 //    NoUnit = 0, //OutputVariable has no unit (e.g. strain)

@@ -77,7 +77,7 @@ py::object MainObject::GetOutputVariableConnector(OutputVariableType variableTyp
 	else
 	{
 		//PyError(STDstring("Invalid OutputVariableType in MainObject::Object") + GetTypeName() + ": '" + GetOutputVariableTypeString(variableType) + "'");
-		PyError(STDstring("Object") + GetTypeName() + " has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'", PyErrorType::valueError);
+		PyError(STDstring("Object") + GetTypeName() + " has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'" + OutputVariableOnlyInSensors(variableType), PyErrorType::valueError);
 		return py::int_(EXUstd::InvalidIndex);
 		//return py::object();
 	}
@@ -106,7 +106,7 @@ py::object MainObject::GetOutputVariableBody(OutputVariableType variableType, co
 		}
 		else
 		{
-			PyError(STDstring("Object") + GetTypeName() + " (a body) has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'", PyErrorType::valueError);
+			PyError(STDstring("Object") + GetTypeName() + " (a body) has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'" + OutputVariableOnlyInSensors(variableType), PyErrorType::valueError);
 			//PyError(STDstring("Invalid OutputVariableType in MainObjectBody::GetOutputVariableBody: '") + GetOutputVariableTypeString(variableType) + "'");
 			return py::int_(EXUstd::InvalidIndex);
 			//return py::object();
@@ -138,7 +138,7 @@ py::object MainObject::GetOutputVariableSuperElement(OutputVariableType variable
 		}
 		else
 		{
-			PyError(STDstring("Object") + GetTypeName() + " has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'", PyErrorType::valueError);
+			PyError(STDstring("Object") + GetTypeName() + " has no OutputVariableType '" + GetOutputVariableTypeString(variableType) + "'" + OutputVariableOnlyInSensors(variableType), PyErrorType::valueError);
 			//PyError(STDstring("Invalid OutputVariableType in MainObjectBody::GetOutputVariableBody: '") + GetOutputVariableTypeString(variableType) + "'");
 			return py::int_(EXUstd::InvalidIndex);
 			//return py::object();

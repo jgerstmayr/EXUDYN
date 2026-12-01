@@ -2687,24 +2687,29 @@ py::array_t<Real> MainSystem::PyGetSensorStoredData(const py::object& itemIndex)
 
 
 
-//! the values from which a sensor with continuousRotation continues its next value (#3810)
-void MainSystem::PySetSensorContinuousReference(const py::object& itemIndex, const std::vector<Real>& values)
+//! set or append a row [time, values...] of the stored data of a sensor; the counterpart of GetSensorStoredData (#3824)
+void MainSystem::PySetSensorStoredData(const py::object& itemIndex, Index index, const std::vector<Real>& row)
 {
 	Index itemNumber = EPyUtils::ItemIndexFromPython<SensorIndex>(itemIndex);
 	if (!EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainSensors().NumberOfItems()))
 	{
-		PyError(STDstring("MainSystem::SetSensorContinuousReference: access to invalid sensor number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
+		PyError(STDstring("MainSystem::SetSensorStoredData: access to invalid sensor number ") + EXUstd::ToString(itemNumber), PyErrorType::indexError);
 		return;
 	}
 	CSensor* sensor = mainSystemData.GetMainSensors().GetItem(itemNumber)->GetCSensor();
-	if (!sensor->GetContinuousRotationFlag())
+	if (!sensor->GetStoreInternalFlag())
 	{
-		PyError(STDstring("MainSystem::SetSensorContinuousReference: sensor ") + EXUstd::ToString(itemNumber) + " has continuousRotation=False", PyErrorType::valueError);
+		PyError(STDstring("MainSystem::SetSensorStoredData: sensor ") + EXUstd::ToString(itemNumber) + " has storeInternal=False", PyErrorType::valueError);
 		return;
 	}
-	Vector reference((Index)values.size());
-	for (Index i = 0; i < (Index)values.size(); i++) { reference[i] = values[i]; }
-	sensor->SetContinuousReference(reference);
+	if (row.size() < 2)
+	{
+		PyError(STDstring("MainSystem::SetSensorStoredData: the row must contain the time and the values of the sensor, [t, v0, ...]"), PyErrorType::valueError);
+		return;
+	}
+	Vector rowVector((Index)row.size());
+	for (Index i = 0; i < (Index)row.size(); i++) { rowVector[i] = row[i]; }
+	sensor->SetStoredDataRow(index, rowVector);
 }
 
 //! Get (read) parameter 'parameterName' of 'sensorNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary

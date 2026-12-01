@@ -2,8 +2,8 @@
 
 A design note, 2026-11-30, for revision1.15 steps RG9.23 (the output and the sensors), RG9.24 (the example of a serial
 robot) and option A below (ObjectJointGenericExt, not in the plan). Sections 2 and 3 are the specification with the
-decisions of 2026-11-30 (section 5), ready to start; section 6 collects the alternatives the maintainer still weighs
-before the start, because the specification has dependencies that can surprise a user. It replaces the first form of RG9.22 (#3810:
+decisions of 2026-11-30 (section 5); section 6 the alternatives, of which A1 was chosen and implemented on 2026-12-01
+(#3824, #3825), A2 and A3 abandoned; section 7 what the implementation found. It replaces the first form of RG9.22 (#3810:
 the sensor parameter `continuousRotation` for the output `Rotation`), which is not what the maintainer wants.
 
 ## 1. The problem
@@ -220,3 +220,29 @@ a varying axis; it is documented, not removed. (a) and (b) are choices, with the
 A1 and A2 combine (only in sensors, continued at every step) and remove (a) and (b) with the smallest change of
 section 2. A3 is the most general - the value is part of the state - and the most work to use. Recommended: A1 with
 A2; A3 only if the value is needed inside the model, where section 1 already has the markers.
+
+**Decision (2026-12-01)**: A1 alone - `RotationVector` only in sensors, continued at the writes from the last stored
+row; A2 and A3 are abandoned, as A1 works. The general page of the joints describes the three routes (the marker and
+the torsional spring-damper with a data node for the control, the sensor for measuring).
+
+## 7. The implementation (2026-12-01)
+
+- The sensors compute the principal value themselves, from `RotationMatrix` of the item or `HomogeneousTransformationLocal`
+  of a connector (`SensorRotationVector` in CSensor.cpp, `EXUlie::LogSO3Vector`); no item lists
+  `RotationVector`. The Assemble check of a sensor asks the item for that source; the "not available" messages list
+  `RotationVector` where the source exists; the Get...Output errors say that only sensors give it.
+  `SensorSuperElement` does not provide it.
+- `UserType0` to `UserType3` are at the bits 43 to 46, not 37 to 40: the bits 40 to 42 were taken by
+  `StrainPlasticLocal`, `Temperature` and `HistoryLocal`, so the user types were not the last bits before; the bits
+  37 to 39 are free.
+- The warning: the continued value is the candidate closest to the previous one, so it is never more than $\pi$
+  away for a fixed axis; the warning (more than $0.9\pi$) fires only for a rotation between about $0.9\pi$ and
+  $1.1\pi$ per write, and a larger one is taken for the shorter one the other way round, unnoticed. The
+  documentation says so; the test uses a write period that gives about 3 rad per write.
+- The continuation from a row set by `SetSensorStoredData` before a simulation: the solver keeps that row as the
+  start (`CSensor::StartContinuation`) before it clears the stored rows; a flag records that a row was set since the
+  last start.
+- The example `serialRobotUR5MultiTurn.py` uses the feed-forward of the inverse dynamics for both robots (robot B by a
+  `LoadCoordinate` on the joint coordinate), and removes the PD control of the UR5 model from robot B, which would
+  otherwise add torsional spring-dampers (the model has `Pcontrol` and `Dcontrol`); each robot needs a base marker at
+  its base frame. Both robots follow the trajectory alike, to $5 \cdot 10^{-4}$ rad.

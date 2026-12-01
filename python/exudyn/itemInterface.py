@@ -13180,7 +13180,7 @@ class VSensorNode:
         return str(dict(self))
 
 class SensorNode:
-    r"""A sensor attached to a node, which measures one of the output variables of the node.
+    """A sensor attached to a node, which measures one of the output variables of the node.
     
     Args:
         name: sensor's unique name; type: str
@@ -13195,19 +13195,16 @@ class SensorNode:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        continuousRotation: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond :math:`\pm\pi`, shifted by the multiple of :math:`2\pi` closest to it; the item must turn less than :math:`\pi` between two writes (``solution.sensors.writePeriod``), more than :math:`0.9\pi` gives a warning. A simulation starts again from the wrapped value, unless ``solution.sensors.append`` is set or ``mbs.SetSensorContinuousReference`` gave the value to continue from; type: bool
-
         visualization: visualization data, see VSensorNode
 
     """
-    def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, continuousRotation = False, visualization = None):
+    def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
         self.nodeNumber = nodeNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
-        self.continuousRotation = continuousRotation
         self.visualization = _ItemVisualization(visualization, VSensorNode)
 
     def __iter__(self):
@@ -13218,7 +13215,6 @@ class SensorNode:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
-        yield 'continuousRotation', self.continuousRotation
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -13241,7 +13237,7 @@ class VSensorObject:
         return str(dict(self))
 
 class SensorObject:
-    r"""A sensor attached to an object other than a body - a connector, a constraint, a joint - which measures one of the output variables of the object; a body is measured at a point, with SensorBody.
+    """A sensor attached to an object other than a body - a connector, a constraint, a joint - which measures one of the output variables of the object; a body is measured at a point, with SensorBody.
     
     Args:
         name: sensor's unique name; type: str
@@ -13256,19 +13252,16 @@ class SensorObject:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        continuousRotation: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond :math:`\pm\pi`, shifted by the multiple of :math:`2\pi` closest to it; the item must turn less than :math:`\pi` between two writes (``solution.sensors.writePeriod``), more than :math:`0.9\pi` gives a warning. A simulation starts again from the wrapped value, unless ``solution.sensors.append`` is set or ``mbs.SetSensorContinuousReference`` gave the value to continue from; type: bool
-
         visualization: visualization data, see VSensorObject
 
     """
-    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, continuousRotation = False, visualization = None):
+    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
         self.objectNumber = objectNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
-        self.continuousRotation = continuousRotation
         self.visualization = _ItemVisualization(visualization, VSensorObject)
 
     def __iter__(self):
@@ -13279,7 +13272,6 @@ class SensorObject:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
-        yield 'continuousRotation', self.continuousRotation
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -13319,12 +13311,10 @@ class SensorBody:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        continuousRotation: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond :math:`\pm\pi`, shifted by the multiple of :math:`2\pi` closest to it; the item must turn less than :math:`\pi` between two writes (``solution.sensors.writePeriod``), more than :math:`0.9\pi` gives a warning. A simulation starts again from the wrapped value, unless ``solution.sensors.append`` is set or ``mbs.SetSensorContinuousReference`` gave the value to continue from; type: bool
-
         visualization: visualization data, see VSensorBody
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, continuousRotation = False, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.localPosition = np.array(localPosition)
@@ -13332,7 +13322,6 @@ class SensorBody:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
-        self.continuousRotation = continuousRotation
         self.visualization = _ItemVisualization(visualization, VSensorBody)
 
     def __iter__(self):
@@ -13344,7 +13333,6 @@ class SensorBody:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
-        yield 'continuousRotation', self.continuousRotation
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -13447,12 +13435,10 @@ class SensorKinematicTree:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        continuousRotation: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond :math:`\pm\pi`, shifted by the multiple of :math:`2\pi` closest to it; the item must turn less than :math:`\pi` between two writes (``solution.sensors.writePeriod``), more than :math:`0.9\pi` gives a warning. A simulation starts again from the wrapped value, unless ``solution.sensors.append`` is set or ``mbs.SetSensorContinuousReference`` gave the value to continue from; type: bool
-
         visualization: visualization data, see VSensorKinematicTree
 
     """
-    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, continuousRotation = False, visualization = None):
+    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
         self.objectNumber = objectNumber
         self.linkNumber = linkNumber
@@ -13461,7 +13447,6 @@ class SensorKinematicTree:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
-        self.continuousRotation = continuousRotation
         self.visualization = _ItemVisualization(visualization, VSensorKinematicTree)
 
     def __iter__(self):
@@ -13474,7 +13459,6 @@ class SensorKinematicTree:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
-        yield 'continuousRotation', self.continuousRotation
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -13497,7 +13481,7 @@ class VSensorMarker:
         return str(dict(self))
 
 class SensorMarker:
-    r"""A sensor attached to a marker, which measures what the marker provides, in the current configuration.
+    """A sensor attached to a marker, which measures what the marker provides, in the current configuration.
     
     Args:
         name: sensor's unique name; type: str
@@ -13512,19 +13496,16 @@ class SensorMarker:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        continuousRotation: true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond :math:`\pm\pi`, shifted by the multiple of :math:`2\pi` closest to it; the item must turn less than :math:`\pi` between two writes (``solution.sensors.writePeriod``), more than :math:`0.9\pi` gives a warning. A simulation starts again from the wrapped value, unless ``solution.sensors.append`` is set or ``mbs.SetSensorContinuousReference`` gave the value to continue from; type: bool
-
         visualization: visualization data, see VSensorMarker
 
     """
-    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, continuousRotation = False, visualization = None):
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
         self.markerNumber = markerNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
-        self.continuousRotation = continuousRotation
         self.visualization = _ItemVisualization(visualization, VSensorMarker)
 
     def __iter__(self):
@@ -13535,7 +13516,6 @@ class SensorMarker:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
-        yield 'continuousRotation', self.continuousRotation
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):

@@ -29,7 +29,7 @@ enum class OutputVariableType : Index64 {
     Acceleration                   = 1ull << 6, //!< measure (translational) acceleration of node or object
     AccelerationLocal              = 1ull << 7, //!< measure (translational) acceleration of node or object in local coordinates
     RotationMatrix                 = 1ull << 8, //!< measure rotation matrix of rigid body node or object
-    Rotation                       = 1ull << 13, //!< measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint
+    Rotation                       = 1ull << 13, //!< measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint; the Tait-Bryan angles (xyz) of a 3D rotation are unique for a rotation about x or z up to plus/minus 180 degrees and about y up to plus/minus 90 degrees, where they are singular; for larger rotations see RotationVector
     AngularVelocity                = 1ull << 9, //!< measure angular velocity of node or object
     AngularVelocityLocal           = 1ull << 10, //!< measure local (body-fixed) angular velocity of node or object
     AngularAcceleration            = 1ull << 11, //!< measure angular acceleration of node or object
@@ -59,10 +59,11 @@ enum class OutputVariableType : Index64 {
     PotentialEnergy                = 1ull << 33, //!< measure potential (=elastic) energy of a body or connector, position independent
     HomogeneousTransformation      = 1ull << 34, //!< measure the homogeneous transformation of a node, body point or marker: its rotation matrix A and position p as the 4x4 matrix [A p; 0 1]; the Get...Output functions return it as exu.HT, a sensor stores its 16 components row by row; every item with Position and RotationMatrix provides it
     HomogeneousTransformationLocal = 1ull << 35, //!< measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation
-    UserType0                      = 1ull << 36, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-    UserType1                      = 1ull << 37, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-    UserType2                      = 1ull << 38, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
-    UserType3                      = 1ull << 39, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+    RotationVector                 = 1ull << 36, //!< measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get...Output does not provide it
+    UserType0                      = 1ull << 43, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+    UserType1                      = 1ull << 44, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+    UserType2                      = 1ull << 45, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
+    UserType3                      = 1ull << 46, //!< a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value
 };
 
 //! return whether given OutputVariableType can be evaluated for reference configuration
@@ -82,7 +83,8 @@ inline bool IsOutputVariableTypeForReferenceConfiguration(OutputVariableType var
         (Index64)OutputVariableType::Director3 +
         (Index64)OutputVariableType::ConstraintEquation +
         (Index64)OutputVariableType::HomogeneousTransformation +
-        (Index64)OutputVariableType::HomogeneousTransformationLocal;
+        (Index64)OutputVariableType::HomogeneousTransformationLocal +
+        (Index64)OutputVariableType::RotationVector;
 
     if (EXUstd::IsOfTypeAndNotNone(refTypes, (Index64)var)) { return true; }
     return false;
@@ -133,6 +135,7 @@ inline const char* GetOutputVariableTypeString(OutputVariableType var)
     case OutputVariableType::PotentialEnergy: return "PotentialEnergy";
     case OutputVariableType::HomogeneousTransformation: return "HomogeneousTransformation";
     case OutputVariableType::HomogeneousTransformationLocal: return "HomogeneousTransformationLocal";
+    case OutputVariableType::RotationVector: return "RotationVector";
     case OutputVariableType::UserType0: return UserTypes::Name(UserTypes::OutputVariable, 0);
     case OutputVariableType::UserType1: return UserTypes::Name(UserTypes::OutputVariable, 1);
     case OutputVariableType::UserType2: return UserTypes::Name(UserTypes::OutputVariable, 2);

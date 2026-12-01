@@ -13,7 +13,9 @@
 #
 # bit:  the position in the 64 bit mask. ALLOCATED ONCE AND NEVER REUSED, so a value written
 #       to a file by an older version keeps its meaning. Add a new variable with the next free
-#       bit; the emitter refuses duplicates and anything >= 64.
+#       bit; the emitter refuses duplicates and anything >= 64. The exception: UserType0 to
+#       UserType3 take the last four bits and move up for a new variable (files and Python use
+#       their names); the bits 37 to 39 are free.
 # Author:   Johannes Gerstmayr
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -61,7 +63,7 @@ outputVariableTypes = [
                    'measure rotation matrix of rigid body node or object',
                    referenceConfiguration=True),
     OutputVariable('Rotation', 13,
-                   'measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint',
+                   'measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint; the Tait-Bryan angles (xyz) of a 3D rotation are unique for a rotation about x or z up to plus/minus 180 degrees and about y up to plus/minus 90 degrees, where they are singular; for larger rotations see RotationVector',
                    referenceConfiguration=True),
     OutputVariable('AngularVelocity', 9,
                    'measure angular velocity of node or object'),
@@ -129,7 +131,10 @@ outputVariableTypes = [
     OutputVariable('HomogeneousTransformationLocal', 35,
                    'measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation',
                    referenceConfiguration=True),
-    ] + [OutputVariable('UserType' + str(i), 36 + i, 'a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value', userType=i) for i in range(4)]
+    OutputVariable('RotationVector', 36,
+                   'measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get...Output does not provide it',
+                   referenceConfiguration=True),
+    ] + [OutputVariable('UserType' + str(i), 43 + i, 'a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value', userType=i) for i in range(4)]
 
 #bits allocated to variables that were considered and are not implemented. They are listed so
 #that the numbers are never handed out again; the emitter writes them as a comment.

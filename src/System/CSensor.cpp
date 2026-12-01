@@ -58,7 +58,10 @@ py::object MainSensor::GetSensorValues(const CSystemData& cSystemData, Configura
 
 	Vector value;
 	GetCSensor()->GetSensorValues(cSystemData, value, configuration);
-	if (GetCSensor()->GetContinuousRotationFlag()) { GetCSensor()->ContinueRotation(value, false); } //from the last write (#3810)
+	if (GetCSensor()->GetOutputVariableType() == OutputVariableType::RotationVector)
+	{
+		GetCSensor()->ContinueRotationVector(value); //from the last stored row, which stays (#3824)
+	}
 
 	//check if it is scalar or a vector-valued:
 	if (value.NumberOfItems() == 1) { return py::float_(value[0]); }
@@ -75,10 +78,104 @@ py::array_t<Real> MainSensor::GetInternalStorage()
 }
 
 
+void SensorRotationVector(const Vector& rotation, Vector& value)
+{
+	CHECKandTHROW(rotation.NumberOfItems() == 9 || rotation.NumberOfItems() == 16,
+		"OutputVariableType::RotationVector: the item gives no 3x3 rotation matrix", ExudynValueError);
+	Index columns = rotation.NumberOfItems() == 9 ? 3 : 4; //a homogeneous transformation, 4x4
+	Matrix3D A;
+	for (Index i = 0; i < 3; i++)
+	{
+		for (Index j = 0; j < 3; j++) { A(i, j) = rotation[columns * i + j]; }
+	}
+	value.CopyFrom(EXUlie::LogSO3Vector(A));
+}
+
+bool CSensor::ContinueRotationVector(Vector& values) const
+{
+	Vector3D previous;
+	bool hasPrevious = false;
+	LockInternalStorage();
+	const ResizableMatrix& storage = internalStorage;
+	if (storage.NumberOfRows() != 0 && storage.NumberOfColumns() == 4)
+	{
+		for (Index i = 0; i < 3; i++) { previous[i] = storage(storage.NumberOfRows() - 1, i + 1); }
+		hasPrevious = true;
+	}
+	ReleaseInternalStorage();
+	if (!hasPrevious && continuationStart.NumberOfItems() == 3)
+	{
+		previous.CopyFrom(continuationStart);
+		hasPrevious = true;
+	}
+	if (!hasPrevious || values.NumberOfItems() != 3) { return true; }
+
+	Vector3D theta(values);
+	Real phi = theta.GetL2Norm();
+	Vector3D n;
+	if (phi > 1e-12) { n = (1. / phi) * theta; }
+	else if (previous.GetL2Norm() > 1e-12) { n = (1. / previous.GetL2Norm()) * previous; } //at a full turn the axis of the previous value
+	else { return true; }
+	Real k = std::round((n * previous - phi) / (2. * EXUstd::pi)); //the candidate (phi + 2 pi k) n closest to the previous value
+	Vector3D continued = (phi + 2. * EXUstd::pi * k) * n;
+	values.CopyFrom(continued);
+	return (continued - previous).GetL2Norm() <= 0.9 * EXUstd::pi;
+}
+
+void CSensor::SetStoredDataRow(Index index, const Vector& row)
+{
+	LockInternalStorage();
+	ResizableMatrix& storage = internalStorage;
+	Index rows = storage.NumberOfRows();
+	if (rows != 0 && row.NumberOfItems() != storage.NumberOfColumns())
+	{
+		ReleaseInternalStorage();
+		PyError("SetSensorStoredData: the row has " + EXUstd::ToString(row.NumberOfItems()) + " values, the stored rows have " +
+			EXUstd::ToString(storage.NumberOfColumns()) + " (the time and the values of the sensor)", PyErrorType::valueError);
+		return;
+	}
+	if (index < -rows)
+	{
+		ReleaseInternalStorage();
+		PyError("SetSensorStoredData: index " + EXUstd::ToString(index) + " is out of range for " + EXUstd::ToString(rows) +
+			" rows; an index at or beyond the end appends the row", PyErrorType::indexError);
+		return;
+	}
+	if (index < 0) { index += rows; }
+	if (index < 0 || index >= rows) { storage.AppendRow(row); } //-1 of no rows, or beyond the end: append
+	else
+	{
+		for (Index j = 0; j < row.NumberOfItems(); j++) { storage(index, j) = row[j]; }
+	}
+	storedDataSetByUser = true;
+	ReleaseInternalStorage();
+}
+
+void CSensor::StartContinuation()
+{
+	continuationStart.SetNumberOfItems(0);
+	LockInternalStorage();
+	const ResizableMatrix& storage = internalStorage;
+	if (storedDataSetByUser && storage.NumberOfRows() != 0)
+	{
+		continuationStart.SetNumberOfItems(storage.NumberOfColumns() - 1);
+		for (Index j = 1; j < storage.NumberOfColumns(); j++) { continuationStart[j - 1] = storage(storage.NumberOfRows() - 1, j); }
+	}
+	ReleaseInternalStorage();
+	storedDataSetByUser = false;
+}
+
 //! main function to generate sensor output values
 void CSensorNode::GetSensorValues(const CSystemData& cSystemData, Vector& values, ConfigurationType configuration) const
 {
 	const CNode& cNode = cSystemData.GetCNode(parameters.nodeNumber);
+	if (parameters.outputVariableType == OutputVariableType::RotationVector)
+	{
+		Vector rotation;
+		cNode.GetOutputVariable(OutputVariableType::RotationMatrix, configuration, rotation);
+		SensorRotationVector(rotation, values);
+		return;
+	}
 	if (parameters.outputVariableType == OutputVariableType::HomogeneousTransformation)
 	{
 		OutputVariableHomogeneousTransformation([&cNode, configuration](OutputVariableType type, Vector& v) { cNode.GetOutputVariable(type, configuration, v); }, values);
@@ -103,6 +200,12 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 			OutputVariableHomogeneousTransformation([this, cObject, configuration](OutputVariableType type, Vector& v)
 				{ cObject->GetOutputVariable(type, v, configuration); }, values);
 		}
+		else if (parameters.outputVariableType == OutputVariableType::RotationVector)
+		{
+			Vector rotation;
+			cObject->GetOutputVariable(OutputVariableType::RotationMatrix, rotation, configuration);
+			SensorRotationVector(rotation, values);
+		}
 		else { cObject->GetOutputVariable(parameters.outputVariableType, values, configuration); }
 	}
 	else
@@ -114,7 +217,13 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 		const bool computeJacobian = false; //not needed for OutputVariables
 		cSystemData.ComputeMarkerDataStructure(cConnector, computeJacobian, markerDataStructure);
 
-		GetConnectorOutputVariable(*cConnector, parameters.outputVariableType, markerDataStructure, values); //#2870
+		if (parameters.outputVariableType == OutputVariableType::RotationVector) //the relative rotation of the joint frames (#3824)
+		{
+			Vector frame;
+			GetConnectorOutputVariable(*cConnector, OutputVariableType::HomogeneousTransformationLocal, markerDataStructure, frame);
+			SensorRotationVector(frame, values);
+		}
+		else { GetConnectorOutputVariable(*cConnector, parameters.outputVariableType, markerDataStructure, values); } //#2870
 
 	}
 }
@@ -123,6 +232,13 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 void CSensorBody::GetSensorValues(const CSystemData& cSystemData, Vector& values, ConfigurationType configuration) const
 {
 	const CObjectBody& cObject = cSystemData.GetCObjectBody(parameters.bodyNumber);
+	if (parameters.outputVariableType == OutputVariableType::RotationVector)
+	{
+		Vector rotation;
+		cObject.GetOutputVariableBody(OutputVariableType::RotationMatrix, parameters.localPosition, configuration, rotation);
+		SensorRotationVector(rotation, values);
+		return;
+	}
 	if (parameters.outputVariableType == OutputVariableType::HomogeneousTransformation)
 	{
 		OutputVariableHomogeneousTransformation([this, &cObject, configuration](OutputVariableType type, Vector& v)
@@ -166,7 +282,14 @@ void CSensorMarker::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 	const CMarker& cMarker = cSystemData.GetCMarker(parameters.markerNumber);
 
 	//standard, more general
-	bool success = cMarker.GetOutputVariable(cSystemData, parameters.outputVariableType, configuration, values);
+	bool success;
+	if (parameters.outputVariableType == OutputVariableType::RotationVector)
+	{
+		Vector rotation;
+		success = cMarker.GetOutputVariable(cSystemData, OutputVariableType::RotationMatrix, configuration, rotation);
+		if (success) { SensorRotationVector(rotation, values); }
+	}
+	else { success = cMarker.GetOutputVariable(cSystemData, parameters.outputVariableType, configuration, values); }
 	if (!success)
 	{
 		SysError("SensorMarker: Error with GetSensorValues; possible reasons: marker values for OutputVariableType::Coordinates / Coordinates_t are only available at current configuration or velocity level not available!");

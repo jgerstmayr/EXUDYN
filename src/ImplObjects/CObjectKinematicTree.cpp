@@ -1263,6 +1263,14 @@ Vector3D CObjectKinematicTree::GetMeshNodeVelocity(Index meshNodeNumber, Configu
 void CSensorKinematicTree::GetSensorValues(const CSystemData& cSystemData, Vector& values, ConfigurationType configuration) const
 {
 	const CObjectKinematicTree* cObject = (const CObjectKinematicTree*)(cSystemData.GetCObjects()[parameters.objectNumber]);
+	if (parameters.outputVariableType == OutputVariableType::RotationVector) //(#3824)
+	{
+		Vector rotation;
+		cObject->GetOutputVariableKinematicTree(OutputVariableType::RotationMatrix, parameters.localPosition,
+			parameters.linkNumber, configuration, rotation);
+		SensorRotationVector(rotation, values);
+		return;
+	}
 	cObject->GetOutputVariableKinematicTree(parameters.outputVariableType, parameters.localPosition,
 		parameters.linkNumber, configuration, values);
 }

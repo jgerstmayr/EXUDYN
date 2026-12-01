@@ -96,16 +96,20 @@ The development versions after 1.14.6, which lead to 1.15.
   constraint from its residual (#3814): a coordinate constraint or a generic joint with a time-dependent
   `offsetUserFunction` and without `offsetUserFunction_t` no longer warns for consistent initial velocities, warns for
   inconsistent ones, and `projectInitialVelocities` moves the velocities to the offset velocity instead of to zero.
+- **The values of `OutputVariableType.UserType0` to `UserType3`** are the bits 43 to 46 (#3824), the last ones of
+  the enum, after the new `RotationVector`; their names and the names a script gives them are unchanged.
 
 ### What is new to use
 
-- **Sensors that measure a rotation over several turns** (#3810): `SensorNode`, `SensorObject`, `SensorBody`,
-  `SensorKinematicTree` and `SensorMarker` with `outputVariableType=exu.OutputVariableType.Rotation` and
-  `continuousRotation=True` continue each component from the value of their last write instead of wrapping it at
-  $\pm\pi$; `mbs.SetSensorContinuousReference` sets the value to continue from, e.g. for a second simulation. The
-  item must turn less than $\pi$ between two writes. `MarkerBodiesRelativeRotationCoordinate` with a data node
-  continues the angle of a joint at every step, and an `ObjectConnectorCoordinate` on it drives the joint over
-  several turns ([sensorContinuousRotationTest.py](../../python/TestModels/sensorContinuousRotationTest.py)).
+- **Sensors that measure a rotation over several turns** (#3824): the output variable
+  `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
+  relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,
+  continued from the last stored row, so that a joint or a body is followed over several turns; it needs
+  `storeInternal=True`, and the item must turn less than half a turn between two writes. `mbs.SetSensorStoredData`
+  sets or appends a row of the stored data, e.g. the start of a joint after two turns. How to measure, drive and
+  control the rotation of a joint over several turns, with `MarkerBodiesRelativeRotationCoordinate` and
+  `ObjectConnectorTorsionalSpringDamper` with a data node: {ref}`sec-joint-rotations`
+  ([sensorContinuousRotationTest.py](../../python/TestModels/sensorContinuousRotationTest.py)).
 - **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
   initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`

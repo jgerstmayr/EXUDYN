@@ -44,6 +44,9 @@ Drawn as [all markers](#sec-drawing-markers).
 (description-markerbodiesrelativerotationcoordinate)=
 ## Detailed description
 
+With a data node, the marker gives the joint coordinate over any number of turns, for the control and the
+drive of a joint; the routes to measure and to control the rotation of a joint: {ref}`sec-joint-rotations`.
+
 The marker consists of two bodies, body $b_0$ and body $b_1$ with respective global marker positions $\LU{0}{\pv}_{m0}$ and $\LU{0}{\pv}_{m1}$,
 depending on local positions $\LU{m_0}{\pv}_0$ and $\LU{m_1}{\pv}_1$,
 and marker orientations $\LU{0,m_0}{\Rot}_{m0} = \LU{0,b_0}{\Rot}_{b0} \LU{b_0,m_0}{\Rot}$ and

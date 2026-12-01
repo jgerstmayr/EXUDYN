@@ -283,8 +283,8 @@ void CSolverBase::InitializeSolverOutput(CSystem& computationalSystem, const Sim
                 file.sensorFileList.push_back(nullptr);
             }
 
-            //a continuous rotation starts again from its wrapped value, as the rows; with sensors.append it continues (#3810)
-            if (!solution.sensors.append && !restart.active) { item->ResetContinuousReference(); }
+            //RotationVector starts again from its principal value, or from the row set by SetSensorStoredData (#3824)
+            if (!solution.sensors.append && !restart.active) { item->StartContinuation(); }
 
             //process for internal storage:
             if (item->GetStoreInternalFlag())
@@ -2532,13 +2532,13 @@ void CSolverBase::WriteSensorsToFile(const CSystem& computationalSystem, const S
 		for (auto item : computationalSystem.GetSystemData().GetCSensors())
 		{
 			bool sensorValuesCalled = false;
-			if (item->GetContinuousRotationFlag()) //the values continue those of the last write (#3810)
+			if (item->GetOutputVariableType() == OutputVariableType::RotationVector) //continued from the last stored row (#3824)
 			{
 				item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current);
-				if (!item->ContinueRotation(output.sensorValuesTemp, true))
+				if (!item->ContinueRotationVector(output.sensorValuesTemp))
 				{
-					PyWarning("sensor.continuousRotation", "sensor " + EXUstd::ToString(cnt) + " with continuousRotation: a component of "
-						"Rotation changed by more than 0.9*pi since the last write at t=" + EXUstd::ToString(t) +
+					PyWarning("sensor.continuousRotation", "sensor " + EXUstd::ToString(cnt) + " with RotationVector: the rotation "
+						"changed by more than 0.9*pi since the last write, at t=" + EXUstd::ToString(t) +
 						"; the number of turns may be wrong; reduce solution.sensors.writePeriod");
 				}
 				sensorValuesCalled = true;

@@ -339,6 +339,7 @@ screwGraphicsTest
 sensorContinuousRotationTest
 sensorUserFunctionItemsTest
 sensorUserFunctionTest
+serialRobotMultiTurnTest
 serialRobotTest
 settingsNameErrorTest
 shellMeshSlopesScalingTest

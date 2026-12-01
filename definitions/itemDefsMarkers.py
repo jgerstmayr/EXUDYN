@@ -1000,7 +1000,10 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetObjectOutput(oHold, exu.OutputVariableType.Force) #2
     """,
     miniExamplePerformanceTest={'numberOfSteps': 349140},
-    detailedDescription=r"""    The marker consists of two bodies, body $b_0$ and body $b_1$ with respective global marker positions $\LU{0}{\pv}_{m0}$ and $\LU{0}{\pv}_{m1}$,
+    detailedDescription=r"""    With a data node, the marker gives the joint coordinate over any number of turns, for the control and the
+    drive of a joint; the routes to measure and to control the rotation of a joint: {ref}`sec-joint-rotations`.
+
+    The marker consists of two bodies, body $b_0$ and body $b_1$ with respective global marker positions $\LU{0}{\pv}_{m0}$ and $\LU{0}{\pv}_{m1}$,
     depending on local positions $\LU{m_0}{\pv}_0$ and $\LU{m_1}{\pv}_1$, 
     and marker orientations $\LU{0,m_0}{\Rot}_{m0} = \LU{0,b_0}{\Rot}_{b0} \LU{b_0,m_0}{\Rot}$ and
     $\LU{0,m_1}{\Rot}_{m1} = \LU{0,b_1}{\Rot}_{b1} \LU{b_1,m_1}{\Rot}$, the orientations of the bodies turned by

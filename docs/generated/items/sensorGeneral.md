@@ -30,7 +30,30 @@ returns as an array, one row per time;
 - does neither if `solution.sensors.active = False`.
 
 `solution.sensors.append` appends to an existing file, or to the stored data, so that
-several simulations continue one record.
+several simulations continue one record. `mbs.SetSensorStoredData(sensor, index, row)` sets a row
+`[time, value0, ...]` of the stored data, or appends it with an index beyond the end.
+
+## Rotations over several turns
+
+`outputVariableType = exu.OutputVariableType.RotationVector` measures a rotation of any size, by
+sensors only: the rotation vector $\boldsymbol{\theta}$ of the rotation matrix of the node, body point,
+marker or kinematic tree link - for `SensorObject` on a joint, of the rotation of its frame $J1$ relative
+to $J0$ - is continued from the last stored row to the vector $(|\boldsymbol{\theta}| + 2\pi k)\,\mathbf{n}$
+along the same axis $\mathbf{n}$, $k$ an integer, closest to it. The sensor needs `storeInternal = True`,
+an error of `mbs.Assemble()` otherwise; the `mbs.Get...Output` functions do not give it, and
+`mbs.GetSensorValues` continues from the last row without storing.
+
+- The item must turn less than half a turn between two writes (`solution.sensors.writePeriod`): a
+change of more than $0.9\pi$ gives the warning `sensor.continuousRotation`, a rotation of more than
+about $1.1\pi$ is taken for the shorter one the other way round, unnoticed.
+- A simulation starts from the principal value, $|\boldsymbol{\theta}| \le \pi$, unless
+`solution.sensors.append` is set, or the last row was set by `mbs.SetSensorStoredData` before the start:
+`mbs.SetSensorStoredData(sensor, -1, [0, 0, 0, 4*pi])` lets a joint about $z$ start after two turns.
+- For a fixed axis, as of a revolute joint, the length is the angle turned in total. For an axis that
+changes the value stays continuous, but depends on the path and on the write times, and grows
+sensitive to the direction of the axis with each turn.
+
+How the rotation of a joint is measured, driven and controlled: {ref}`sec-joint-rotations`.
 
 ## Reading a value at any time
 

@@ -1,0 +1,15 @@
+{
+  "number": 3824,
+  "title": "The output variable RotationVector, only in sensors with storeInternal, continued beyond pi from the last stored row, and mbs.SetSensorStoredData",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A sensor (SensorNode, SensorObject, SensorBody, SensorKinematicTree, SensorMarker) with outputVariableType RotationVector gives the rotation vector of the rotation matrix of its item, or of the relative rotation of the joint frames of a connector, continued from the last stored row: the candidate (|theta|+2 pi k) n closest to it, so that a joint or a body is measured over several turns. It needs storeInternal=True; mbs.Get...Output refuses it. mbs.SetSensorStoredData(sensor, index, row) sets or appends a row of the stored data, e.g. the start of a joint after two turns. It replaces the sensor parameter continuousRotation and mbs.SetSensorContinuousReference, which were never released. The general section of the joints says how to measure joint rotations: MarkerBodiesRelativeRotationCoordinate and ObjectConnectorTorsionalSpringDamper with a data node for the control, the sensor for the rest.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 09:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The output variable RotationVector of the sensors SensorNode, SensorObject (a joint: the rotation of J1 relative to J0), SensorBody, SensorKinematicTree and SensorMarker gives the rotation vector continued from the last stored row, so that a joint or a body is measured over several turns; it needs storeInternal=True and is not given by the Get...Output functions. mbs.SetSensorStoredData sets or appends a row of the stored data, e.g. the start of a joint after two turns. UserType0 to UserType3 of OutputVariableType are now the bits 43 to 46. The general page of the joints explains the routes to measure, drive and control a joint over several turns.",
+  "resolvedInVersion": "1.14.53"
+}

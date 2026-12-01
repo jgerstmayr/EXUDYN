@@ -81,6 +81,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 (description-objectjointgeneric)=
 ## Detailed description
 
+The rotation of the joint over several turns - to measure it, to drive or to control it - is shown in
+{ref}`sec-joint-rotations`.
+
 (sec-objectjointgeneric-definitionofquantities)=
 ### Definition of quantities
 

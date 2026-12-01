@@ -9539,7 +9539,10 @@ definitions.append(ItemDefinition(
     overallDescription=r"""An torsional spring-damper element acting on relative rotations around Z-axis of local joint0 coordinate system. It connects to orientation-based markers; if other rotation axis than the local joint0 Z axis shall be used, the joint rotationMarker0 / rotationMarker1 may be used. The joint perfectly extends a RevoluteJoint with a spring-damper, which can also be used to represent feedback control in an elegant and efficient way, by chosing appropriate user functions. It also allows to measure continuous / infinite rotations by making use of a NodeGeneric which compensates $\pm \pi$ jumps in the measured rotation (`OutputVariableType.Rotation`).""",
     classType=ClassTypeObject,
     createFunctions=['CreateTorsionalSpringDamper'],
-    detailedDescription=r"""    #### Definition of quantities
+    detailedDescription=r"""    With a data node, the spring-damper follows its joint over any number of turns, as a PD controller of a joint;
+    the routes to measure and to control the rotation of a joint: {ref}`sec-joint-rotations`.
+
+    #### Definition of quantities
 
     | input parameter | symbol | description |
     |---|---|---|
@@ -19330,7 +19333,10 @@ definitions.append(ItemDefinition(
     miniExamplePerformanceTest={'numberOfSteps': 343660},
     createFunctions=['CreateGenericJoint'],
     examples=['Examples/notebooks/tutorialRigidBody.py', 'Examples/fourBarMechanism3D.py', 'TestModels/genericJointUserFunctionTest.py'],
-    detailedDescription=r"""    (sec-objectjointgeneric-definitionofquantities)=
+    detailedDescription=r"""    The rotation of the joint over several turns - to measure it, to drive or to control it - is shown in
+    {ref}`sec-joint-rotations`.
+
+    (sec-objectjointgeneric-definitionofquantities)=
     #### Definition of quantities
 
     | intermediate variables | symbol | description |
@@ -19604,7 +19610,10 @@ definitions.append(ItemDefinition(
     classType=ClassTypeObject,
     createFunctions=['CreateRevoluteJoint'],
     examples=['Examples/notebooks/tutorialRigidBodyCreate.py', 'Examples/notebooks/tutorialRigidBody.py'],
-    detailedDescription=r"""    (sec-objectjointrevolutez-definitionofquantities)=
+    detailedDescription=r"""    The rotation of the joint over several turns - to measure it, to drive or to control it - is shown in
+    {ref}`sec-joint-rotations`.
+
+    (sec-objectjointrevolutez-definitionofquantities)=
     #### Definition of quantities
 
 
@@ -20020,7 +20029,10 @@ definitions.append(ItemDefinition(
     overallDescription=r"""A helical (screw) joint in 3D: the frame of marker 1 moves on a screw motion about the $z$-axis of marker 0, a rotation by the angle $\varphi$ together with the translation $h\varphi$ along the axis, with the pitch $h$ per radian. The joint coordinate system is the frame of the markers; a rotation of it is given to the markers as their localHT. Each of the five constraints can be switched off by `constrainedAxes`; with the pitch zero it is the revolute joint. For easier definition of the joint, use `mbs.CreateHelicalJoint(...)` for two rigid bodies (or ground).""",
     classType=ClassTypeObject,
     createFunctions=['CreateHelicalJoint'],
-    detailedDescription=r"""    (sec-objectjointhelicalz-definitionofquantities)=
+    detailedDescription=r"""    The rotation of the joint over several turns - to measure it, to drive or to control it - is shown in
+    {ref}`sec-joint-rotations`.
+
+    (sec-objectjointhelicalz-definitionofquantities)=
     #### Definition of quantities
 
     | intermediate variables | symbol | description |

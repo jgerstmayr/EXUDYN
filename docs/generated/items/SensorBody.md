@@ -21,7 +21,6 @@ The parameters of the item; in a dictionary, its type is 'Body':
 | **fileName** | String |  | '' | directory and file name for sensor file output; empty: no file is written; a relative name is placed in `exudyn.config.outputDirectory` if that is set; the directory is created if it does not exist |
 | **outputVariableType** | OutputVariableType |  | OutputVariableType::_None | OutputVariableType for sensor |
 | **storeInternal** | Bool |  | False | true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available |
-| **continuousRotation** | Bool |  | False | true: with outputVariableType Rotation, each component continues the value of the last write of the sensor beyond $\pm\pi$, shifted by the multiple of $2\pi$ closest to it; the item must turn less than $\pi$ between two writes (`solution.sensors.writePeriod`), more than $0.9\pi$ gives a warning. A simulation starts again from the wrapped value, unless `solution.sensors.append` is set or `mbs.SetSensorContinuousReference` gave the value to continue from |
 | **visualization** | VSensorBody |  |  | parameters for visualization of item |
 
 ## Visualization parameters

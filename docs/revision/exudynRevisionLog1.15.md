@@ -751,3 +751,49 @@ RG4.60 to RG4.69.
   previous step in the update. A recomputation of the accelerations after a jump would make it exact; not proposed.
 - U12: the time of PreStepUserFunction is the end of the step, the state that of its start, for every solver (as
   intended). solver.md and the description of SetPreStepUserFunction.
+
+<a id="rg9-23"></a>
+### RG9.23 — The output RotationVector, only in sensors (2026-12-01, #3824)
+
+- The maintainer chose A1 of [continuousRotation.md](../dev/design/continuousRotation.md), section 6: `RotationVector`
+  only in sensors with `storeInternal`, continued at the writes from the last stored row; A2 and A3 abandoned. The
+  sensor parameter `continuousRotation`, `GetContinuousRotationFlag`, `SetSensorContinuousReference` and their checks
+  of RG9.22 are removed (never released).
+- `RotationVector` at bit 36. `UserType0` to `UserType3` moved to the bits 43 to 46: the bits 40 to 42 were already
+  taken (`StrainPlasticLocal`, `Temperature`, `HistoryLocal`), so the user types were not the last bits as the note
+  assumed; 37 to 39 are free. `AvailableOutputVariables` looped up to `UserType3` and missed the bits 40 to 42; with
+  the user types last it lists them.
+- `SensorRotationVector` (CSensor.cpp) gives the principal value from `RotationMatrix` (SensorNode, SensorObject of a
+  non-body object, SensorBody, SensorMarker, SensorKinematicTree) or from `HomogeneousTransformationLocal` (SensorObject
+  of a connector); `CSensor::ContinueRotationVector` takes the candidate $(|\theta| + 2\pi k)\mathbf{n}$ closest to the
+  last stored row, or to the row set by `SetSensorStoredData` before the start (`StartContinuation`, called where the
+  solver clears the rows). Assemble: `RotationVector` without `storeInternal` is an error; the availability checks ask
+  for the source; the Get...Output errors say that only sensors give it.
+- `mbs.SetSensorStoredData(sensor, index, row)`: list semantics, append at or beyond the end, an IndexError below
+  $-r$, a ValueError for the length or without `storeInternal`.
+- The warning fires only for a change between about $0.9\pi$ and $1.1\pi$ per write; a larger rotation is aliased
+  unnoticed - documented, and the test uses about 3 rad per write.
+- Documentation: the description of `RotationVector` and the ranges of `Rotation`; theoryRotations.md (rotation vector,
+  Tait-Bryan angles); the general sensor page (*Rotations over several turns*, `SetSensorStoredData`); the general
+  joint page, new section `sec-joint-rotations` with the three routes (marker, torsional spring-damper, sensor),
+  linked from ObjectJointRevoluteZ, ObjectJointGeneric, ObjectJointHelicalZ, ObjectConnectorTorsionalSpringDamper and
+  MarkerBodiesRelativeRotationCoordinate; revisions.md.
+- sensorContinuousRotationTest rewritten (36 checks): the disc by SensorBody, SensorObject on the joint, SensorMarker,
+  SensorNode and the marker with its data node; free bodies spinning about x, y and z against `Rotation`, which wraps
+  about y at 90 degrees; the servo-driven disc; a second simulation from the principal value, from
+  `SetSensorStoredData` and with `append`; the warning; the index; the refusals.
+
+<a id="rg9-24"></a>
+### RG9.24 — Two UR5 robots whose axes turn several times (2026-12-01, #3825)
+
+- `serialRobotUR5MultiTurn.py`: axis 1 three turns, axis 6 five turns, and back; robot A controlled by the torsional
+  spring-dampers of `CreateRedundantCoordinateMBS` (`Robot.SetControl`), robot B by `ObjectConnectorCoordinateSpringDamper`
+  on `jointCoordinateMarkerList` with a `LoadCoordinate` for the feed-forward; both with the inverse dynamics as
+  feed-forward follow the trajectory alike to $5 \cdot 10^{-4}$ rad; `RotationVector` of the joints equals the joint
+  coordinates of the markers; the plots against the trajectory and `Rotation`.
+- Found: the UR5 model has `Pcontrol`/`Dcontrol`, so `CreateRedundantCoordinateMBS` adds torsional spring-dampers to
+  robot B as well (it followed with 1/11 of the angle of axis 1 until they were removed); a base marker at the origin
+  for a robot with a base offset gives a violated first joint, so each robot gets a marker at its base frame. With
+  the static compensation only, the tracking error was 0.2 to 0.5 rad at these accelerations.
+- serialRobotMultiTurnTest: the same in 1.2 s, the sensor equals the joint coordinate, tracking below 0.02 rad, A
+  equals B, Rotation wraps. Raytraced images at the start and the end looked at.
