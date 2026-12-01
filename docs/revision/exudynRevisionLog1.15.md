@@ -822,3 +822,20 @@ RG4.60 to RG4.69.
   relative to the best-fit motion to $10^{-18}$ - a projection of the displacements alone differs by the second-order
   part of the rotation of the cut, of the size of the amplitudes. `ObjectFFRF` stays refused: its Jacobian would need
   the frame rotation (section 5.2).
+
+<a id="rg11-16"></a>
+### RG11.16 — graphics.Brick with roundness: edges as quarter cylinders, corners as sphere octants (2026-12-01, #3830)
+
+- `graphics.Brick(roundness>0)` is the inner box of the half sizes $\mathbf{b} = \frac{1}{2}\mathbf{s} - r$, offset by
+  $r = \frac{1}{2}\,\mathrm{roundness}\,\min(\mathbf{s})$: 6 flat faces (one quadratic element each), 12 quarter
+  cylinders (nTiles elements around, one along) and 8 sphere octants (the triangular grid of nTiles subdivisions). Every
+  node is $\mathbf{c} + \mathbf{f}\circ\mathbf{b} + r\,\mathbf{d}/|\mathbf{d}|$ with $f_i \in \{-1, 0, 1\}$ and an integer
+  direction $\mathbf{d}$ of the grid of 2 nTiles subdivisions per quarter circle; the key $(\mathbf{f}, \mathbf{d})$ merges the
+  nodes of the three parts exactly, so the surface is closed. The angles of the cylinder nodes are those of the
+  octant boundary ($\arctan(m/(N-m))$), not uniform, so the nodes fit without cracks also for an odd nTiles. A side
+  of length 0 of the inner box (roundness 1 on the shortest side) has $f = 0$ and drops the patches that would be
+  flat there: a cube becomes a sphere, a flat brick a disc with a round rim.
+- Checked: the points lie at $r$ from the inner box to $10^{-15}$, the normals are the outward directions, the
+  triangles consistent and one closed component for nTiles 1 to 8 and roundness $10^{-4}$ to 1
+  (orientTrianglesTest); the raytraced row roundness 0, 0.1, 0.3, 0.6, 1 looked at: smooth, no dark faces. The
+  graphics reference of BrickRound re-recorded (48 flat triangles to 6-node triangles).

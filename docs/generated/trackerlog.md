@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.55.dev1
+- Exudyn version = 1.14.56.dev1
 - last change = 2026-12-01
-- Number of issues = 3828
-- Number of resolved issues = 3808 (55 in current version)
+- Number of issues = 3831
+- Number of resolved issues = 3809 (56 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `FIX` `HIGH EFF` `raised by: SW` macOS: Spyder hangs (beachball) for seconds after the renderer is closed – Python stays the active app (#3829)
+  - description: After the render window is closed (Q, Escape, close button or ), clicking into Spyder \*\*sometimes\*\* shows the beachball for several seconds; Spyder does not respond until then. The problem is intermittent: some runs are clean, others hang, with the same script. This is not purely an Exudyn bug: it appears with any native window that a Python process opens and closes again (a plain GLFW window shows it too). But it hits the typical Exudyn workflow directly – simulate, edit the model in Spyder, simulate again – where the hand-off between the render window and the editor happens many times a day. On macOS this hand-off has to be smooth, so Exudyn has to give the activation back properly when the renderer is closed.
+
+\#\#\# Cause
+Since newer macOS versions, switching between apps is \*\*cooperative\*\*: the active app has to give up the activation before another app becomes active. Older macOS versions switched without asking the active app, which is why this did not show before. (proposed 2026-12-01 by SW)
+  - date raised: 2026-12-01
+- `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
+  - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
+  - date raised: 2026-12-01
 - `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: SW` MacOS fast module (#3813)
   - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
   - date raised: 2026-12-01

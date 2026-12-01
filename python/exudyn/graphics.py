@@ -713,24 +713,29 @@ def BrickXYZ(xMin, yMin, zMin, xMax, yMax, zMax, color=[0.,0.,0.,1.], addNormals
 
 
 @_ReturnsRows
-def Brick(centerPoint=[0,0,0], size=[0.1,0.1,0.1], color=[0.,0.,0.,1.], addNormals=False, addEdges=False, 
-          edgeColor=color.black, addFaces=True, roundness=0, nTiles=12): 
-    """generate graphics data for orthogonal 3D box with center point and size; using roundness=1, it draws an ellipsoid inside the box and in case 0 < roundness < 1, it draws a body blended between box and ellipsoid
+def Brick(centerPoint=[0,0,0], size=[0.1,0.1,0.1], color=[0.,0.,0.,1.], addNormals=False, addEdges=False,
+          edgeColor=color.black, addFaces=True, roundness=0, nTiles=3):
+    """generate graphics data for orthogonal 3D box with center point and size; with roundness > 0, all edges and
+    corners are rounded with the radius r = 0.5*roundness*min(size): the edges are quarter cylinders, the corners sphere
+    octants and the faces flat, of 6-node (curved) triangles with outward normals; roundness=1 gives a sphere for a cube
 
     Args:
         centerPoint: center of box as 3D list or np.array
         size: size as 3D list or np.array
         color: list of 4 RGBA values
-        addNormals: add face normals to triangle information
-        addEdges: if True, edges are added in TriangleList of GraphicsData
+        addNormals: add face normals to triangle information; the rounded brick always has normals
+        addEdges: if True, edges are added in TriangleList of GraphicsData; not drawn if roundness > 0
         edgeColor: optional color for edges
         addFaces: if False, no faces are added (only edges)
-        roundness: if > 0, it draws an ellipsoid, using nTiles for drawing; edges are not available if roundness > 0
-        nTiles: only apply if roundness > 0; discretization of whole ellipsoid; should be multiple of 4 to avoid artifacts
+        roundness: in the range 0 to 1 (clamped, with a warning): 0 is the box with sharp edges, 1 the largest rounding radius, half of the shortest side
+        nTiles: only used if roundness > 0: the number of curved tiles along the quarter circle of each rounded edge, at least 1
 
     Returns:
         graphicsData dictionary, to be used in visualization of EXUDYN objects; if addEdges=True, it returns a list of two dictionaries
     """
+    if roundness < 0 or roundness > 1:
+        exudyn.diagnostics.Warn('graphics.roundness', 'graphics.Brick: roundness must be in the range 0 to 1: clamped')
+        roundness = min(max(roundness, 0.), 1.)
     if roundness == 0:
         xMin = centerPoint[0] - 0.5*size[0]
         yMin = centerPoint[1] - 0.5*size[1]
@@ -738,94 +743,86 @@ def Brick(centerPoint=[0,0,0], size=[0.1,0.1,0.1], color=[0.,0.,0.,1.], addNorma
         xMax = centerPoint[0] + 0.5*size[0]
         yMax = centerPoint[1] + 0.5*size[1]
         zMax = centerPoint[2] + 0.5*size[2]
-    
-        gBox = BrickXYZ.__wrapped__(xMin, yMin, zMin, xMax, yMax, zMax, color, 
+
+        gBox = BrickXYZ.__wrapped__(xMin, yMin, zMin, xMax, yMax, zMax, color,
                          addNormals=addNormals, addEdges=addEdges, edgeColor=edgeColor, addFaces=addFaces)
-        # if addEdges:
-        #     gBox['edgeColor'] = np.array(edgeColor)
-        #     gBox['edges'] = np.array([0,1, 1,2, 2,3, 3,0,  0,4, 1,5, 2,6, 3,7,  4,5, 5,6, 6,7, 7,4])
         return gBox
-    else: #blending of box and ellipsoid
-        if nTiles < 8: 
-            exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Brick: nTiles < 8: setting nTiles=8')
-            nTiles = 8 #less does not work well
+    if nTiles < 1:
+        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Brick: nTiles < 1: setting nTiles=1')
+        nTiles = 1
+    return _RoundedBrickTriangles6(centerPoint, size, 0.5*roundness*min(size), int(nTiles), color, addFaces)
 
-        point = np.array(centerPoint)
-        
-        nTiles2 = int(nTiles/2+1)
-        sx, sy, sz = np.array(size) / 2.0  # half-sizes
-        u = np.linspace(0, 2 * np.pi, nTiles, endpoint=False)
-        v = np.linspace(0, np.pi, nTiles2)
-    
-        uu, vv = np.meshgrid(u, v)
-        uu = uu.flatten()
-        vv = vv.flatten()
-    
-        #sphere points (unit sphere)
-        ux = cMath.cos(uu)
-        uy = cMath.sin(uu)
-        vx = cMath.sin(vv)
-        vz = cMath.cos(vv)
-        xSphere = np.zeros_like(uu)
-        ySphere = np.zeros_like(uu)
-        zSphere = np.zeros_like(uu)
 
-        #make a smooth transition from cuboid to ellipsoid, corners rounded first
-        pot = (1+max(min(1,roundness),0)) #1=rectangle, 2=sphere
-        fact = 1/(abs(cos(pi/4))**pot + abs(sin(pi/4))**pot)
-        addedRN = min(roundness,0.2) #added rounding at corner
-        if roundness > 0.2:
-            addedRN = cMath.sqrt(roundness) * cMath.sqrt(0.2)
-        factMax = 1/(abs(cos(pi/4)) + abs(sin(pi/4)))
-        for i in range(len(xSphere)):
-            phiu = uu[i]
-            phiv = vv[i]
+def _RoundedBrickTriangles6(centerPoint, size, r, nTiles, color, addFaces=True):
+    """the box of size about centerPoint with all edges rounded by the radius r, of 6-node triangles: the flat faces, the
+    quarter cylinders of the edges with nTiles elements around and the sphere octants of the corners on the triangular grid
+    of nTiles subdivisions, the nodes of the three parts shared. A node is the point c + f*b + r*d/|d| with the half sizes
+    b of the inner box, f in {-1,0,1} per axis and the integer direction d of a grid of 2*nTiles subdivisions per quarter
+    circle, the normal d/|d|; a side of the inner box of length 0 (roundness 1 on that side) has f = 0 and drops the
+    patches that would be flat there"""
+    c = np.array(centerPoint, dtype=float)
+    b = 0.5*np.array(size, dtype=float) - r
+    flat = [bool(b[a] > 1e-12*max(size)) for a in range(3)] #the inner box has this side
+    N = 2*nTiles
+    nodes = {} #key (f, d) -> index
+    points = []
+    normals = []
+    def Node(f, d):
+        f = tuple(int(f[a]) if flat[a] else 0 for a in range(3))
+        d = tuple(int(x) for x in d)
+        key = f + d
+        if key not in nodes:
+            normal = np.array(d, dtype=float)/cMath.norm(d)
+            nodes[key] = len(points)
+            points.append(c + np.array(f)*b + r*normal)
+            normals.append(normal)
+        return nodes[key]
 
-            rxy = 1./( fact*(abs(cos(phiu+pi/4))**pot + abs(sin(phiu+pi/4))**pot))
-            rxz = 1./( fact*(abs(cos(phiv+pi/4))**pot + abs(sin(phiv+pi/4))**pot))
-            
-            maxr = 1/( factMax*(abs(cos(addedRN*pi/4)) + abs(sin(addedRN*pi/4))))
+    triangles6 = []
+    def Add(t): #corners counterclockwise about the outward normal
+        (p0, p1, p2) = (points[t[0]], points[t[1]], points[t[2]])
+        if np.cross(p1 - p0, p2 - p0) @ (normals[t[0]] + normals[t[1]] + normals[t[2]]) < 0:
+            t = [t[1], t[0], t[2], t[3], t[5], t[4]]
+        triangles6.append(t)
+    def AddQuad(q): #q: 3 x 3 grid of node indices, q[i][j], two 6-node triangles
+        Add([q[0][0], q[2][0], q[2][2], q[1][0], q[2][1], q[1][1]])
+        Add([q[0][0], q[2][2], q[0][2], q[1][1], q[1][2], q[0][1]])
+    def Unit(a, value):
+        e = [0, 0, 0]
+        e[a] = value
+        return e
 
-            rxy = min(rxy,maxr)
-            rxz = min(rxz,maxr)
-            
-            xSphere[i] = vx[i] * rxz * ux[i]*rxy
-            ySphere[i] = vx[i] * rxz * uy[i]*rxy
-            zSphere[i] = vz[i] * rxz
+    for a in range(3):
+        (ap, aq) = ((a+1) % 3, (a+2) % 3)
+        for s in [-1, 1]:
+            if flat[ap] and flat[aq]: #the face of normal s*e_a
+                AddQuad([[Node(np.add(Unit(a, s), np.add(Unit(ap, i-1), Unit(aq, j-1))), Unit(a, s*N)) for j in range(3)]
+                         for i in range(3)])
+        if flat[a]: #the 4 edges along e_a, quarter cylinders
+            for sp in [-1, 1]:
+                for sq in [-1, 1]:
+                    def NodeEdge(i, m): #i: 0,1,2 along e_a; m: 0..N around
+                        return Node(np.add(Unit(a, i-1), np.add(Unit(ap, sp), Unit(aq, sq))),
+                                    np.add(Unit(ap, sp*(N-m)), Unit(aq, sq*m)))
+                    for m in range(0, N, 2):
+                        AddQuad([[NodeEdge(i, m+j) for j in range(3)] for i in range(3)])
 
-        spherePoints = np.stack([xSphere, ySphere, zSphere], axis=1)
-    
-        #stretch to ellipsoid
-        ellipsoidPoints = point + spherePoints * [sx, sy, sz]
-        #normals (analytical from ellipsoid)
-        normalsSphere = spherePoints / np.linalg.norm(spherePoints, axis=1, keepdims=True)
-        normals = normalsSphere
-        vertices = ellipsoidPoints
+    for sx in [-1, 1]: #the 8 corners, sphere octants on the triangular grid
+        for sy in [-1, 1]:
+            for sz in [-1, 1]:
+                def NodeCorner(i, j): #fine grid i+j+k = N
+                    return Node([sx, sy, sz], [sx*i, sy*j, sz*(N-i-j)])
+                for ie in range(nTiles):
+                    for je in range(nTiles-ie):
+                        (i, j) = (2*ie, 2*je)
+                        Add([NodeCorner(i, j), NodeCorner(i+2, j), NodeCorner(i, j+2),
+                             NodeCorner(i+1, j), NodeCorner(i+1, j+1), NodeCorner(i, j+1)])
+                        if ie+je <= nTiles-2:
+                            Add([NodeCorner(i+2, j), NodeCorner(i+2, j+2), NodeCorner(i, j+2),
+                                 NodeCorner(i+2, j+1), NodeCorner(i+1, j+2), NodeCorner(i+1, j+1)])
 
-        # Triangle indices
-        triangles = []
-        for i in range(nTiles2 - 1):
-            for j in range(nTiles):
-                i0 = i * nTiles + j
-                i1 = i * nTiles + (j + 1) % nTiles
-                i2 = (i + 1) * nTiles + j
-                i3 = (i + 1) * nTiles + (j + 1) % nTiles
-                if i!=nTiles2-2:
-                    triangles.append([i0, i2, i3])
-                if i!=0:
-                    triangles.append([i0, i3, i1])
-    
-        colors = list(color) * len(vertices)
-        data = {'type':'TriangleList', 'colors':np.array(colors), 
-                'points':vertices.flatten(),
-                'normals':np.array(normals).flatten(), 
-                'triangles':np.array(triangles).flatten()}
-
-        #to improve normals:
-        # data = graphics.AddEdgesAndSmoothenNormals(data, addEdges=False, 
-        #                                             edgeAngle=2*pi
-        #                                             )
-        return data
+    return {'type':'TriangleList', 'colors':np.array(list(color)*len(points)), 'points':np.array(points).flatten(),
+            'normals':np.array(normals).flatten(), 'triangles6':np.array(triangles6 if addFaces else [], dtype=int).flatten()}
 
 
 def _QuadraticPatch(PointAndNormal, nu, nv, closedU, closedV, offset=0):

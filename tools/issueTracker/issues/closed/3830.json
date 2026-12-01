@@ -1,0 +1,17 @@
+{
+  "number": 3830,
+  "title": "graphics.Brick with roundness: a box with rounded edges and corners, smooth from the brick to the round shape",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "graphics.Brick(roundness>0) blended the box with an ellipsoid, without a smooth transition from the brick at roundness 0. The rounded brick has the rounding radius r = 0.5*roundness*(shortest edge length), roundness clamped to 0..1 with a warning: its edges are quarter cylinders of radius r, its corners sphere octants, its faces flat, all of 6-node curved triangles with the normals outwards; nTiles (default 3, minimum 1) is the number of tiles along each rounded edge. roundness 1 gives a sphere for a cube.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 15:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/graphics.py",
+  "releaseNotes": "graphics.Brick with roundness > 0 rounds all edges and corners with the radius 0.5*roundness*(shortest side): quarter cylinders along the edges, sphere octants at the corners, flat faces, of 6-node curved triangles with outward normals; roundness is clamped to 0..1 with a warning, 1 gives a sphere for a cube; nTiles (default 3, minimum 1) counts the tiles along each rounded edge. Rounded bricks look different than before.",
+  "resolvedInVersion": "1.14.56"
+}

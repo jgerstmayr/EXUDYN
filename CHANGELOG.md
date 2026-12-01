@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 56 | 1.14.55 |
+| 1.14 | Parker | 57 | 1.14.56 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.56** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` graphics.Brick with roundness: a box with rounded edges and corners, smooth from the brick to the round shape (#3830)
+  - description: graphics.Brick(roundness\>0) blended the box with an ellipsoid, without a smooth transition from the brick at roundness 0. The rounded brick has the rounding radius r = 0.5\*roundness\*(shortest edge length), roundness clamped to 0..1 with a warning: its edges are quarter cylinders of radius r, its corners sphere octants, its faces flat, all of 6-node curved triangles with the normals outwards; nTiles (default 3, minimum 1) is the number of tiles along each rounded edge. roundness 1 gives a sphere for a cube.
+  - **notes:** graphics.Brick with roundness \> 0 rounds all edges and corners with the radius 0.5\*roundness\*(shortest side): quarter cylinders along the edges, sphere octants at the corners, flat faces, of 6-node curved triangles with outward normals; roundness is clamped to 0..1 with a warning, 1 gives a sphere for a cube; nTiles (default 3, minimum 1) counts the tiles along each rounded edge. Rounded bricks look different than before.
+  - date resolved: **2026-12-01 15:02**, date raised: 2026-12-01
 - **1.14.55** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementInterface on ObjectGenericODE2 (#3827)
   - description: The interface marker takes ObjectGenericODE2 as ObjectSolidFEM: the mesh nodes are nodes of the body, the amplitudes are the weighted projections of the displacements relative to the best-fit rigid motion (rotationMode BestFit), their Jacobian in the columns of the mesh nodes. Before, Assemble refused the body although the computation works. ObjectFFRF stays refused: its mesh nodes are in the frame, whose Jacobian the marker does not compute. A test joins two linear ObjectGenericODE2 blocks by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper against the one block.
   - **notes:** MarkerSuperElementInterface accepts ObjectGenericODE2 with rotationMode BestFit, as ObjectSolidFEM: the amplitudes are the weighted projections of the displacements of its nodes relative to the best-fit rigid motion of the interface, so linear FE bodies are joined by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper; test model interfaceGenericODE2Test.py.

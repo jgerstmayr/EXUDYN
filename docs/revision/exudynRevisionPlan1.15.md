@@ -569,6 +569,12 @@ of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809).
 
 Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 of the plan 1.15 with revision2026c step RG1.8.
 
+### **CLOSED_RG11.16** graphics.Brick with roundness: edges as quarter cylinders, corners as sphere octants
+
+#3830. Maintainer 2026-12-01: the old roundness blended the box with an ellipsoid, without a smooth transition from the brick. roundness 0..1, clamped with a warning; the rounding radius r = 0.5*roundness*(shortest edge length) on all edges, the edges cylinders of radius r, the corners spheres; 6-node curved triangles with the normals outwards, checked with the raytracer; nTiles (default 3, minimum 1) the tiles per edge. It changes the drawing only and was rarely used: no deprecation.
+
+2026-12-01: done; the rounded brick of flat faces, quarter cylinders and sphere octants with shared nodes, checked closed and outward, raytraced.
+
 ## **OPEN_RG12** Symbolic
 
 `exudyn.symbolic` and its user functions (maintainer 2026-10-12): the interface of the symbolic user functions was the

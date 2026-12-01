@@ -117,6 +117,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
 - **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
   linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.
+- **`graphics.Brick` with `roundness`** (#3830) rounds all edges and corners with the radius
+  0.5 `roundness` times the shortest side: quarter cylinders along the edges and sphere octants at
+  the corners, of curved triangles; `roundness` in 0 to 1 (clamped, with a warning) goes smoothly from the box to a
+  sphere for a cube. `nTiles` counts the tiles along each rounded edge, default 3; the blend of box and ellipsoid
+  before had no smooth transition from the box, and a rounded brick looks different.
 - **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
   `ObjectRigidBody2D.centerOfMass` (#3816).
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,

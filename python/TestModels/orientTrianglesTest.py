@@ -105,6 +105,18 @@ for name, g in [('Cylinder', graphics.Cylinder(radius=0.1, nTiles=12)), ('Torus'
     report = graphics.CheckTriangleOrientation(graphics.Triangles6ToTriangles(graphics.SpheresToTriangleList(g)))
     Check(report['consistent'] and report['inconsistentEdges'] == 0, name + ': ' + str(report))
 
+#the rounded brick: closed, outward, its points at the rounding radius from the inner box; roundness 1 on a cube: a sphere
+for (size, roundness, nTiles) in [([0.4, 0.2, 0.1], 0.3, 3), ([0.4, 0.2, 0.1], 1, 2), ([0.5, 0.5, 0.5], 1, 3), ([1, 2, 3], 1e-4, 1)]:
+    g = graphics.Brick(centerPoint=[1, 2, 3], size=size, roundness=roundness, nTiles=nTiles)
+    report = graphics.CheckTriangleOrientation(graphics.Triangles6ToTriangles(g))
+    Check(report['consistent'] and report['closedComponents'] == 1, 'rounded brick ' + str(size) + ': ' + str(report))
+    r = 0.5*roundness*min(size)
+    inner = 0.5*np.array(size) - r
+    points = np.asarray(g['points']).reshape((-1, 3)) - [1, 2, 3]
+    radial = points - np.clip(points, -inner, inner)
+    Check(np.max(np.abs(np.linalg.norm(radial, axis=1) - r)) < 1e-12, 'rounded brick: a point not on the surface')
+    Check(np.max(np.abs(radial/r - np.asarray(g['normals']).reshape((-1, 3)))) < 1e-8, 'rounded brick: a normal not outward')
+
 u += testError
 exu.Print('solution of orientTrianglesTest=', u)
 
