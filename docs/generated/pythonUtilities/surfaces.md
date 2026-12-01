@@ -21,7 +21,7 @@ ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles 
 - **output**: the numpy array with one row per patch
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
 
 
 (sec-surfaces-planepatch)=
@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
 
 
 (sec-surfaces-ellipsoidpatch)=
@@ -131,7 +131,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 
 [`TriangleMeshNormals(points, triangles)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L196)
 
-- **function description**: the normals at the points of a triangle mesh: the mean of the normals of the triangles at each point, weighted by their areas, normalized
+- **function description**: the normals at the points of a triangle mesh: the mean of the unit normals of the triangles at each point, weighted by their angles at the point (Thuermer, Wuethrich 1998), normalized; it does not depend on how a planar polygon is split into triangles, so the triangles of a regular grid on a cylinder give the normals of the cylinder
 - **input**:
   - `points`: the points of the mesh, an array of shape (n, 3)
   - `triangles`: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
@@ -144,13 +144,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 (sec-surfaces-smoothtrianglemesh)=
 ## Function: SmoothTriangleMesh
 
-[`SmoothTriangleMesh(points, triangles, normals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L219)
+[`SmoothTriangleMesh(points, triangles, normals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L225)
 
 - **function description**: the patches of a smooth surface over a triangle mesh, one GregoryTrianglePatch per triangle with the normals at the points: the surface passes through the points, has the normals there and is tangent plane continuous (G1) across the edges; for MarkerRigidSurface, e.g. a meshed gear, cam or wheel; the triangles at a point must share it, as the normals are taken per point
 - **input**:
   - `points`: the points of the mesh, an array of shape (n, 3)
   - `triangles`: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
-  - `normals`: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the area-weighted mean of the normals of the triangles; give the exact normals of a known surface where it has them
+  - `normals`: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the angle-weighted mean of the normals of the triangles; give the exact normals of a known surface where it has them
 - **output**: the matrix of the patches, row i the triangle i
 
 

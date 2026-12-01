@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-01  15:42:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainMarkerSuperElementSurface
-* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -104,6 +104,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "bodyNumber")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumber"], cMarkerSuperElementSurface->GetParameters().bodyNumber); }
         if (EPyUtils::DictItemExists(d, "faces")) { EPyUtils::FromPython(d["faces"], cMarkerSuperElementSurface->GetParameters().faces); }
+        if (EPyUtils::DictItemExists(d, "patchType")) { EPyUtils::FromPython(d["patchType"], cMarkerSuperElementSurface->GetParameters().patchType, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.patchType"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerSuperElementSurface->GetShow(), "MarkerSuperElementSurface.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VpointsPerPatch")) { EPyUtils::FromPython(d["VpointsPerPatch"], visualizationMarkerSuperElementSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerSuperElementSurface.VpointsPerPatch"); }
@@ -118,6 +119,7 @@ public: // AUTO:
         d["markerType"] = (std::string)GetTypeName();
         d["bodyNumber"] = (ObjectIndex)cMarkerSuperElementSurface->GetParameters().bodyNumber;
         d["faces"] = EPyUtils::ToPython(cMarkerSuperElementSurface->GetParameters().faces);
+        d["patchType"] = (Index)cMarkerSuperElementSurface->GetParameters().patchType;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationMarkerSuperElementSurface->GetShow();
         d["VpointsPerPatch"] = (Index)visualizationMarkerSuperElementSurface->GetPointsPerPatch();
@@ -131,6 +133,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
         else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerSuperElementSurface->GetParameters().bodyNumber); } //! AUTO: get parameter
         else if (parameterName.compare("faces") == 0) { return EPyUtils::ToPython(cMarkerSuperElementSurface->GetParameters().faces); } //! AUTO: get parameter
+        else if (parameterName.compare("patchType") == 0) { return py::cast((Index)cMarkerSuperElementSurface->GetParameters().patchType); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementSurface->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VpointsPerPatch") == 0) { return py::cast((Index)visualizationMarkerSuperElementSurface->GetPointsPerPatch()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerSuperElementSurface->GetColor())); } //! AUTO: get parameter
@@ -145,6 +148,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementSurface->GetParameters().bodyNumber); } //! AUTO: set parameter
         else if (parameterName.compare("faces") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().faces); } //! AUTO: set parameter
+        else if (parameterName.compare("patchType") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().patchType, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.patchType"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetShow(), "MarkerSuperElementSurface.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VpointsPerPatch") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerSuperElementSurface.VpointsPerPatch"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetColor(), "MarkerSuperElementSurface.Vcolor"); } //! AUTO: set parameter

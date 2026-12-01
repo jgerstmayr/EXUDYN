@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 59 | 1.14.58 |
+| 1.14 | Parker | 60 | 1.14.59 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.59** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerSuperElementSurface with patchType=1: smooth Gregory triangles over the faces of a deformable mesh (#3832)
+  - description: The faces of MarkerSuperElementSurface are C0 across their edges, so a sphere sliding over a curved mesh is kicked at every edge. patchType=1 makes each face the Gregory triangle of its corners with the angle-weighted normals of the faces at each mesh node, from the current positions, tangent plane continuous across the edges; a patch depends on the mesh nodes of its 1-ring, whose coordinates it has; the velocity and the Jacobians by central differences of the control points. surfaces.TriangleMeshNormals is angle-weighted too, independent of how a planar polygon is split into triangles.
+  - **notes:** MarkerSuperElementSurface(patchType=1) makes each face the Gregory triangle of its corners, with the normals at the mesh nodes from the current positions (the unit normals of the faces at a node weighted by their angles there), tangent plane continuous across the edges: a sphere sliding or rolling over a curved mesh no longer feels its edges. A patch has the coordinates of the mesh nodes of the faces at its corners; its velocity and Jacobians are computed by central differences of the control points. surfaces.TriangleMeshNormals weights by the angles, so that the normals do not depend on how a planar polygon is split into triangles.
+  - date resolved: **2026-12-01 16:07**, date raised: 2026-12-01
 - **1.14.58** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Gregory triangles: a smooth surface over a triangle mesh for MarkerRigidSurface (#3831)
   - description: A rigid body of a triangle mesh has flat faces whose normal jumps at the edges, so a ball sliding across them is kicked at every edge. Patch type 5 of EGeometry::Surface, the Gregory triangle of three corners and their normals (quartic, the interior points blended rationally, Walton and Meek 1996), tangent plane continuous with the triangles of the same corners and normals at its edges; surfaces.GregoryTrianglePatch, surfaces.SmoothTriangleMesh(points, triangles, normals=None) with the area-weighted vertex normals surfaces.TriangleMeshNormals.
   - **notes:** surfaces.SmoothTriangleMesh(points, triangles, normals=None) gives one Gregory triangle per triangle of a mesh, for MarkerRigidSurface: through the points with the normals there (by default the area-weighted mean of the face normals, surfaces.TriangleMeshNormals), with cubic edges in the tangent planes of their end points, tangent plane continuous across all edges; a ball on a meshed body no longer feels the edges of the faces. A single triangle is surfaces.GregoryTrianglePatch, patch type 5 of exudyn.cUtilities.Surface; with the face normal at all corners it is the flat triangle.

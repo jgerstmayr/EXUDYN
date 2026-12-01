@@ -43,14 +43,16 @@ A rigid body given by a triangle mesh - a gear, a cam, a wheel, a scanned part -
 the edges: a ball rolling or sliding across them is kicked at every edge. `surfaces.SmoothTriangleMesh(points,
 triangles, normals=None)` replaces every triangle by a Gregory triangle (Walton, Meek 1996): a quartic triangle whose
 three interior points are blended rationally from two values each. It passes through the corners with the normals
-given there - by default the area-weighted mean of the normals of the triangles at a point, or the exact normals of a
-known surface -, its edges are cubic curves in the tangent planes of their end points, and its derivative across an
+given there - by default the mean of the normals of the triangles at a point weighted by their angles there, which
+does not depend on how a planar polygon is split into triangles, or the exact normals of a known surface -, its edges are cubic curves in the tangent planes of their end points, and its derivative across an
 edge is built from the corners and normals of that edge only. So two triangles that share an edge have the same
 tangent plane along all of it: the surface is tangent plane continuous (G1) everywhere, also at points with any
 number of triangles. With the normal of the face at all three corners, a Gregory triangle is the flat triangle. In a
 bore of 24 x 2 triangles, the contact force on a ball follows that of the exact cylinder within 6 percent of its weight,
 on the flat triangles it jumps by 4 times the weight at each edge
-([smoothTriangleMeshTest.py](../../python/TestModels/smoothTriangleMeshTest.py)).
+([smoothTriangleMeshTest.py](../../python/TestModels/smoothTriangleMeshTest.py)). The same smooth triangles over the
+faces of a deformable mesh are `MarkerSuperElementSurface` with `patchType=1`
+([smoothMeshSurfaceTest.py](../../python/TestModels/smoothMeshSurfaceTest.py)).
 
 ## Deformable surfaces
 
@@ -60,6 +62,7 @@ On a deformable body a patch is the shape of an element, which moves with the co
 |---|---|---|
 | `MarkerPlateSurface` | an element of `ObjectANCFThinPlate`, its local coordinates $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface, or the surface parallel to it at `offset` along the normal - a face of the plate | continuous with the tangent |
 | `MarkerSuperElementSurface` | a triangle of 3 mesh nodes (flat) or 6 (curved, with the mid nodes), as the faces of Tet4 and Tet10 meshes | continuous, with a kink of the normal |
+| `MarkerSuperElementSurface`, `patchType=1` | the Gregory triangle over the corners of a face, with the normals of the faces at a mesh node averaged by their angles, from the current positions | tangent plane continuous |
 
 A triangle is the square $(u, v) \in [0, 1]^2$ collapsed to the triangle by $\xi = u (1 - v)$, $\eta = v$ along its
 edges 0-1 and 0-2, so that all patches are rectangles for the contacts; the edge $v = 1$ is its corner 2, where the

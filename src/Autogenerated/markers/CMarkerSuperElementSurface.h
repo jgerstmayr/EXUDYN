@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-01  15:47:41 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,18 +32,20 @@ class CMarkerSuperElementSurfaceParameters // AUTO:
 public: // AUTO:
     Index bodyNumber;                             //!< AUTO: the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2
     MatrixI faces;                                //!< AUTO: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them
+    Index patchType;                              //!< AUTO: must be >= 0; 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below)
     //! AUTO: default constructor with parameter initialization
     CMarkerSuperElementSurfaceParameters()
     {
         bodyNumber = EXUstd::InvalidIndex;
         faces = MatrixI();
+        patchType = 0;
     };
 };
 
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementSurface
-* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -72,6 +74,12 @@ public: // AUTO:
     mutable std::vector<SuperElementMarkerInterface> meshNodeInterfaces;    //!< per mesh node of the faces the interface of the node alone, as MarkerSuperElementPosition, after Assemble
     mutable ArrayIndex meshNodeIndex;    //!< per mesh node of the superelement the index in meshNodeInterfaces, -1 if not on a face
     mutable bool coordinatesDependOnPatch = false;    //!< a face has its own coordinates
+    mutable std::vector<ArrayIndex> faceRing;    //!< patchType 1: per face the mesh nodes it depends on, its corners first, then the other nodes of the faces at its corners
+    mutable std::vector<ArrayIndex> faceRingTriangles;    //!< patchType 1: per face, per face at one of its corners, [corner 0..2, the 3 corners of that face as indices into faceRing]
+    //! the mesh nodes of the faces a patch depends on: its own (3 or 6), or its 1-ring for smooth triangles
+    const ArrayIndex& PatchMeshNodes(Index patch) const;
+    //! patchType 1: the control points of the Gregory triangle of a patch from the positions of the mesh nodes of faceRing[patch]
+    void SmoothControlPoints(Index patch, const Vector3D* x, Vector3D* controlPoints) const;
     //! the number of nodes per face, 3 or 6
     Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
 

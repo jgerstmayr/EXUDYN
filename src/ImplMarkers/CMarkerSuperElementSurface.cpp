@@ -2,11 +2,14 @@
 * @brief        implementation of MarkerSuperElementSurface: triangles on the mesh nodes of a superelement
 * @details      Details:
 *               - each face is a patch, flat (3 mesh nodes) or curved (6 mesh nodes), the square (u, v) collapsed to
-*                 the triangle (DeformableSurface.h, internals/surfaces.md section 4)
+*                 the triangle (DeformableSurface.h, internals/surfaces.md section 4); with patchType 1 the Gregory
+*                 triangle of its corners (GeometrySurface.h) with the angle-weighted normals of the faces at each
+*                 corner, from the mesh nodes of the faces at its corners (the 1-ring), the derivatives of the control
+*                 points by these positions by central differences
 *               - the positions and velocities of the mesh nodes are those of the superelement; the Jacobian of a mesh
 *                 node is that of MarkerSuperElementPosition on it
-*               - the coordinates of a face are those of the frame and of its mesh nodes where the mesh nodes are nodes,
-*                 else all coordinates of the superelement
+*               - the coordinates of a face are those of the frame and of the mesh nodes it depends on where the mesh
+*                 nodes are nodes, else all coordinates of the superelement
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-26
@@ -69,21 +72,196 @@ static void TriangleShapeFunctions2(Index nodes, Real* N_xixi, Real* N_xieta, Re
 	}
 }
 
-//! the mesh nodes of the faces, each once, with an index per mesh node, and the coordinates of each face: those of the
-//! frame and of its mesh nodes where the mesh nodes are nodes, else all coordinates of the superelement
+//! the mesh nodes each face depends on - its own, or for smooth triangles its corners and the nodes of the faces at
+//! them, with these faces -, and the coordinates of each face: those of the frame and of these mesh nodes where the
+//! mesh nodes are nodes, else all coordinates of the superelement
 void CMarkerSuperElementSurface::AssembleCoordinates(const CSystemData& cSystemData)
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
 	const Index nFaces = parameters.faces.NumberOfRows();
+	const bool smooth = parameters.patchType == 1;
 	faceCoordinates.assign(nFaces, SuperElementMarkerInterface());
+	faceRing.assign(nFaces, ArrayIndex());
+	faceRingTriangles.assign(nFaces, ArrayIndex());
 	meshNodeInterfaces.clear(); //computed in PostAssemble, after the superelement has its modes
 	coordinatesDependOnPatch = false;
+	std::vector<std::vector<Index>> facesOfNode; //smooth: per mesh node the faces at it
+	if (smooth)
+	{
+		facesOfNode.resize(cObject.GetNumberOfMeshNodes());
+		for (Index i = 0; i < nFaces; i++) { for (Index k = 0; k < 3; k++) { facesOfNode[parameters.faces(i, k)].push_back(i); } }
+	}
 	for (Index i = 0; i < nFaces; i++)
 	{
-		ArrayIndex meshNodes;
-		for (Index k = 0; k < NodesPerFace(); k++) { meshNodes.Append(parameters.faces(i, k)); }
-		cObject.InitializeMarkerCoordinates(meshNodes, faceCoordinates[i]);
+		ArrayIndex& ring = faceRing[i];
+		for (Index k = 0; k < (smooth ? 3 : NodesPerFace()); k++) { ring.Append(parameters.faces(i, k)); }
+		if (smooth)
+		{
+			for (Index k = 0; k < 3; k++)
+			{
+				for (Index f : facesOfNode[parameters.faces(i, k)])
+				{
+					faceRingTriangles[i].Append(k);
+					for (Index m = 0; m < 3; m++)
+					{
+						Index node = parameters.faces(f, m);
+						Index local = ring.GetIndexOfItem(node);
+						if (local == EXUstd::InvalidIndex) { local = ring.NumberOfItems(); ring.Append(node); }
+						faceRingTriangles[i].Append(local);
+					}
+				}
+			}
+		}
+		cObject.InitializeMarkerCoordinates(ring, faceCoordinates[i]);
 		if (faceCoordinates[i].HasCoordinateSubset()) { coordinatesDependOnPatch = true; }
+	}
+}
+
+const ArrayIndex& CMarkerSuperElementSurface::PatchMeshNodes(Index patch) const
+{
+	return faceRing[patch];
+}
+
+//! the corners and the normals at them, the mean of the unit normals of the faces at a corner weighted by their angles
+//! there (Thuermer, Wuethrich 1998: independent of how a planar polygon is split into triangles; the face itself if
+//! they cancel), then the control points of the Gregory triangle
+void CMarkerSuperElementSurface::SmoothControlPoints(Index patch, const Vector3D* x, Vector3D* controlPoints) const
+{
+	const ArrayIndex& triangles = faceRingTriangles[patch];
+	const Vector3D P[3] = { x[0], x[1], x[2] };
+	Vector3D N[3] = { Vector3D(0.), Vector3D(0.), Vector3D(0.) };
+	for (Index t = 0; t < triangles.NumberOfItems(); t += 4)
+	{
+		const Index corner = triangles[t]; //the local index of the corner in faceRing is the corner itself
+		Index j = 0;
+		while (j < 2 && triangles[t + 1 + j] != corner) { j++; }
+		const Vector3D& a = x[corner];
+		const Vector3D e1 = x[triangles[t + 1 + (j + 1) % 3]] - a, e2 = x[triangles[t + 1 + (j + 2) % 3]] - a;
+		const Vector3D cross = e1.CrossProduct(e2);
+		const Real length = cross.GetL2Norm();
+		if (length > 0.) { N[corner] += (EM::Atan2(length, e1 * e2) / length) * cross; }
+	}
+	const Vector3D face = (P[1] - P[0]).CrossProduct(P[2] - P[0]);
+	for (Index k = 0; k < 3; k++)
+	{
+		const Real length = N[k].GetL2Norm();
+		N[k] = (length > 0.) ? (1. / length) * N[k] : (1. / face.GetL2Norm()) * face;
+	}
+	EGeometry::GregoryTriangle::ControlPoints(P, N, controlPoints);
+}
+
+//! the Jacobian of the position of the mesh node local of the patch (an index into faceRing), in the columns of the
+//! coordinates of the patch, as MarkerSuperElementPosition on that node
+static void MeshNodeJacobian(const CMarkerSuperElementSurface& marker, const CObjectSuperElement& cObject, Index patch, Index local, Matrix& nodeJacobian)
+{
+	static thread_local SuperElementMarkerInterface nodeInterface;
+	static thread_local ArrayIndex single(1);
+	static thread_local Vector weight({ 1. });
+	const SuperElementMarkerInterface& face = marker.faceCoordinates[patch];
+	const Index meshNode = marker.faceRing[patch][local];
+	single[0] = meshNode;
+	const SuperElementMarkerInterface* markerInterface = &marker.meshNodeInterfaces[marker.meshNodeIndex[meshNode]];
+	if (face.HasCoordinateSubset()) //the node alone with the columns of the face
+	{
+		nodeInterface = *markerInterface;
+		nodeInterface.globalODE2Coordinates = face.globalODE2Coordinates;
+		nodeInterface.coordinatesMeshNodes = single;
+		nodeInterface.meshNodeColumns.SetNumberOfItems(1);
+		nodeInterface.meshNodeColumns[0] = face.meshNodeColumns[local];
+		markerInterface = &nodeInterface;
+	}
+	cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::TranslationalVelocity_qt + (Index)AccessFunctionType::SuperElement),
+		*markerInterface, single, weight, Vector3D(0.), EXUmath::unitMatrix3D, nodeJacobian);
+}
+
+//! the surface data of a smooth triangle (patchType 1): the Gregory triangle of the positions of the mesh nodes of its
+//! 1-ring; the velocity and the Jacobians by central differences of the control points in these positions, with the
+//! step 1e-6 of the size of the face
+static void SmoothSurfaceData(const CMarkerSuperElementSurface& marker, const CObjectSuperElement& cObject, Index patch, Real u, Real v,
+	bool computeJacobian, SurfaceMarkerData& surfaceData, ConfigurationType configuration)
+{
+	namespace Gregory = EGeometry::GregoryTriangle;
+	const Index nControl = Gregory::numberOfControlPoints;
+	const ArrayIndex& ring = marker.faceRing[patch];
+	const Index n = ring.NumberOfItems();
+	static thread_local std::vector<Vector3D> x, perturbed;
+	x.resize(n);
+	for (Index i = 0; i < n; i++) { x[i] = cObject.GetMeshNodePosition(ring[i], configuration); }
+	const Real size = EXUstd::Maximum((x[1] - x[0]).GetL2Norm(), EXUstd::Maximum((x[2] - x[1]).GetL2Norm(), (x[0] - x[2]).GetL2Norm()));
+	const Real h = 1e-6 * size;
+
+	Real xi, eta;
+	DeformableSurface::TriangleNatural(u, v, xi, eta);
+	EGeometry::Jet2 W[nControl];
+	Gregory::Weights(xi, eta, W);
+	Vector3D C[nControl], Cplus[nControl], Cminus[nControl];
+	marker.SmoothControlPoints(patch, x.data(), C);
+
+	DeformableSurface::NaturalPoint p;
+	p.r = p.r_xi = p.r_eta = p.r_xixi = p.r_xieta = p.r_etaeta = Vector3D(0.);
+	p.v = p.v_xi = p.v_eta = Vector3D(0.);
+	for (Index k = 0; k < nControl; k++)
+	{
+		p.r += W[k].f * C[k]; p.r_xi += W[k].x * C[k]; p.r_eta += W[k].y * C[k];
+		p.r_xixi += W[k].xx * C[k]; p.r_xieta += W[k].xy * C[k]; p.r_etaeta += W[k].yy * C[k];
+	}
+	//the change of the patch with the step s in the directions d of the mesh nodes: the derivative of r, r_xi, r_eta
+	auto Change = [&](const std::vector<Vector3D>& d, Real s, Vector3D& dr, Vector3D& dr_xi, Vector3D& dr_eta)
+	{
+		perturbed.resize(n);
+		for (Index i = 0; i < n; i++) { perturbed[i] = x[i] + s * d[i]; }
+		marker.SmoothControlPoints(patch, perturbed.data(), Cplus);
+		for (Index i = 0; i < n; i++) { perturbed[i] = x[i] - s * d[i]; }
+		marker.SmoothControlPoints(patch, perturbed.data(), Cminus);
+		dr = dr_xi = dr_eta = Vector3D(0.);
+		for (Index k = 0; k < nControl; k++)
+		{
+			Vector3D dC = (0.5 / s) * (Cplus[k] - Cminus[k]);
+			dr += W[k].f * dC; dr_xi += W[k].x * dC; dr_eta += W[k].y * dC;
+		}
+	};
+	const bool withVelocity = configuration != ConfigurationType::Reference;
+	if (withVelocity)
+	{
+		static thread_local std::vector<Vector3D> velocities;
+		velocities.resize(n);
+		Real largest = 0.;
+		for (Index i = 0; i < n; i++)
+		{
+			velocities[i] = cObject.GetMeshNodeVelocity(ring[i], configuration);
+			largest = EXUstd::Maximum(largest, velocities[i].GetL2Norm());
+		}
+		if (largest > 0.) { Change(velocities, h / largest, p.v, p.v_xi, p.v_eta); }
+	}
+	DeformableSurface::SurfaceData(p, DeformableSurface::TriangleMap(u, v), 0., withVelocity, surfaceData);
+
+	if (computeJacobian)
+	{
+		const SuperElementMarkerInterface& face = marker.faceCoordinates[patch];
+		const Index columns = face.HasCoordinateSubset() ? face.globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
+		static thread_local ResizableMatrix J[3];
+		for (Index j = 0; j < 3; j++) { J[j].SetNumberOfRowsAndColumns(3, columns); J[j].SetAll(0.); }
+		static thread_local Matrix nodeJacobian;
+		static thread_local std::vector<Vector3D> direction;
+		direction.assign(n, Vector3D(0.));
+		for (Index i = 0; i < n; i++)
+		{
+			MeshNodeJacobian(marker, cObject, patch, i, nodeJacobian);
+			for (Index d = 0; d < 3; d++)
+			{
+				direction[i][d] = 1.;
+				Vector3D g[3];
+				Change(direction, h, g[0], g[1], g[2]);
+				direction[i][d] = 0.;
+				for (Index c = 0; c < columns; c++)
+				{
+					const Real value = nodeJacobian(d, c);
+					if (value == 0.) { continue; }
+					for (Index j = 0; j < 3; j++) { for (Index r = 0; r < 3; r++) { J[j](r, c) += g[j][r] * value; } }
+				}
+			}
+		}
+		DeformableSurface::SurfaceJacobians(p, 0., J[0], J[1], J[2], surfaceData);
 	}
 }
 
@@ -146,6 +324,18 @@ void CMarkerSuperElementSurface::ComputeSurfaceData(const CSystemData& cSystemDa
 {
 	CHECKandTHROW(patch >= 0 && patch < parameters.faces.NumberOfRows(), "MarkerSuperElementSurface: invalid patch");
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
+	if (computeJacobian)
+	{
+		CHECKandTHROW(configuration == ConfigurationType::Current, "CMarkerSuperElementSurface::ComputeSurfaceData: the Jacobians only for the current configuration");
+		CHECKandTHROW((Index)faceCoordinates.size() == parameters.faces.NumberOfRows() && meshNodeIndex.NumberOfItems() == cObject.GetNumberOfMeshNodes(),
+			"CMarkerSuperElementSurface::ComputeSurfaceData: call mbs.Assemble() first");
+	}
+	if (parameters.patchType == 1)
+	{
+		CHECKandTHROW((Index)faceRing.size() == parameters.faces.NumberOfRows(), "CMarkerSuperElementSurface::ComputeSurfaceData: call mbs.Assemble() first");
+		SmoothSurfaceData(*this, cObject, patch, u, v, computeJacobian, surfaceData, configuration);
+		return;
+	}
 	const Index nodes = NodesPerFace();
 	Real xi, eta;
 	DeformableSurface::TriangleNatural(u, v, xi, eta);
@@ -173,34 +363,14 @@ void CMarkerSuperElementSurface::ComputeSurfaceData(const CSystemData& cSystemDa
 
 	if (computeJacobian)
 	{
-		CHECKandTHROW(configuration == ConfigurationType::Current, "CMarkerSuperElementSurface::ComputeSurfaceData: the Jacobians only for the current configuration");
-		CHECKandTHROW((Index)faceCoordinates.size() == parameters.faces.NumberOfRows() && meshNodeIndex.NumberOfItems() == cObject.GetNumberOfMeshNodes(),
-			"CMarkerSuperElementSurface::ComputeSurfaceData: call mbs.Assemble() first");
 		const SuperElementMarkerInterface& face = faceCoordinates[patch];
-		const bool subset = face.HasCoordinateSubset();
-		const Index columns = subset ? face.globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
+		const Index columns = face.HasCoordinateSubset() ? face.globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
 		static thread_local ResizableMatrix J[3];
 		for (Index j = 0; j < 3; j++) { J[j].SetNumberOfRowsAndColumns(3, columns); J[j].SetAll(0.); }
 		static thread_local Matrix nodeJacobian;
-		static thread_local SuperElementMarkerInterface nodeInterface;
-		static thread_local ArrayIndex single(1);
-		static thread_local Vector weight({ 1. });
 		for (Index k = 0; k < nodes; k++)
 		{
-			Index meshNode = parameters.faces(patch, k);
-			single[0] = meshNode;
-			const SuperElementMarkerInterface* markerInterface = &meshNodeInterfaces[meshNodeIndex[meshNode]];
-			if (subset) //the node alone with the columns of the face
-			{
-				nodeInterface = *markerInterface;
-				nodeInterface.globalODE2Coordinates = face.globalODE2Coordinates;
-				nodeInterface.coordinatesMeshNodes = single;
-				nodeInterface.meshNodeColumns.SetNumberOfItems(1);
-				nodeInterface.meshNodeColumns[0] = face.meshNodeColumns[k];
-				markerInterface = &nodeInterface;
-			}
-			cObject.GetAccessFunctionSuperElement((AccessFunctionType)((Index)AccessFunctionType::TranslationalVelocity_qt + (Index)AccessFunctionType::SuperElement),
-				*markerInterface, single, weight, Vector3D(0.), EXUmath::unitMatrix3D, nodeJacobian);
+			MeshNodeJacobian(*this, cObject, patch, k, nodeJacobian);
 			for (Index i = 0; i < 3; i++)
 			{
 				for (Index c = 0; c < columns; c++)
@@ -217,7 +387,8 @@ void CMarkerSuperElementSurface::ComputeSurfaceData(const CSystemData& cSystemDa
 	}
 }
 
-//! the closest point by the triangles; the box of a triangle from its mesh nodes, enlarged for the curved ones
+//! the closest point by the triangles; the box of a triangle from its mesh nodes, enlarged for the curved ones, of a
+//! smooth triangle from its control points
 bool CMarkerSuperElementSurface::ClosestSurfacePoint(const CSystemData& cSystemData, const Vector3D& x, Index& patch, Real& u, Real& v,
 	bool allPatches, Real searchDistance, ConfigurationType configuration) const
 {
@@ -230,6 +401,17 @@ bool CMarkerSuperElementSurface::ClosestSurfacePoint(const CSystemData& cSystemD
 	};
 	auto Box = [&](Index i, Vector3D& pMin, Vector3D& pMax)
 	{
+		if (parameters.patchType == 1)
+		{
+			const ArrayIndex& ring = faceRing[i];
+			static thread_local std::vector<Vector3D> x;
+			x.resize(ring.NumberOfItems());
+			for (Index k = 0; k < ring.NumberOfItems(); k++) { x[k] = cObject.GetMeshNodePosition(ring[k], configuration); }
+			Vector3D controlPoints[EGeometry::GregoryTriangle::numberOfControlPoints];
+			SmoothControlPoints(i, x.data(), controlPoints);
+			DeformableSurface::BoxOfPoints(controlPoints, EGeometry::GregoryTriangle::numberOfControlPoints, 0., 0., pMin, pMax);
+			return;
+		}
 		Vector3D points[6];
 		for (Index k = 0; k < NodesPerFace(); k++) { points[k] = cObject.GetMeshNodePosition(parameters.faces(i, k), configuration); }
 		DeformableSurface::BoxOfPoints(points, NodesPerFace(), NodesPerFace() == 3 ? 0. : 0.1, 0., pMin, pMax);

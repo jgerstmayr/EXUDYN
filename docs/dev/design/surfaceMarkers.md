@@ -15,7 +15,7 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 | `MarkerRigidSurface` (patches on any rigid marker) | built | - |
 | `MarkerPlateSurface` (`ObjectANCFThinPlate`, C1 across the elements) | built | - |
 | the Gregory triangle (patch type 5, `surfaces.SmoothTriangleMesh`) on `MarkerRigidSurface` | built (RG17.7.1), G1 across the edges | - |
-| `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles | the smooth patches over the nodes (RG17.7.2) |
+| `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles; `patchType` 1 the Gregory triangles over the corners, G1 (RG17.7.2) | - |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
 | a curve against a curve: `ObjectContactCurveCurve` (two tubes) | built (revision2026c group RG23), point and line contact blended by the crossing angle, friction, numerical Jacobian | an analytic Jacobian (curveMarkers.md, section 6) |
 | a curve or a surface against a surface | not built | RG17.8, section 4 |
@@ -97,7 +97,7 @@ The vertex normals are the second choice; they make the patch depend on the neig
 
 | normals | what | patch coordinates |
 |---|---|---|
-| N1 area-weighted mean of the current face normals at a vertex | follows the deformation; nonlinear in the node positions | the nodes of the 1-ring of each vertex of the face |
+| N1 the mean of the current face normals at a vertex, weighted by the angles (area weights tilt the normal where the triangles of a grid are split unevenly) | follows the deformation; nonlinear in the node positions | the nodes of the 1-ring of each vertex of the face |
 | N2 reference normals turned by the rotation of the 1-ring (polar decomposition) | follows large rotations, not the bending of the 1-ring | the same, more work |
 | N3 reference normals turned by the rotation of the body frame | exact for `ObjectFFRFreducedOrder` with small deformations; the rigid case | the frame only |
 
@@ -248,7 +248,7 @@ $10^{-12}$ and the bending line of a block at points between the nodes to 1.5 pe
 
 1. RG17.9: `FEMinterface.GetEmbeddedPoint` and #2980 closed (done).
 2. RG17.7 in two parts: the Gregory triangle on rigid surfaces (`SmoothTriangleMesh`, patch type 5; done, RG17.7.1),
-   then `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder (RG17.7.2).
+   then `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder (done, RG17.7.2).
 3. RG17.8: `ObjectContactCurveSurface` with points along the curve (4.1 B), then `ObjectContactSurfaceSurface` node to
    surface (4.2 A).
 4. On request of a model: friction and opening of the interface layer (5.1), the analytic Jacobian of the sphere

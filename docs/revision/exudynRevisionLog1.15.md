@@ -884,3 +884,32 @@ RG4.60 to RG4.69.
   the contact force differs by 0.057 m g on the smooth triangles and by 4.3 m g on the flat ones, which jump at every
   edge (a plot looked at: the flat force has a spike at each of the three edges crossed). Raytraced images at the
   start and the end of the smooth and the flat bore looked at.
+
+<a id="rg17-7-2"></a>
+### RG17.7.2 — The Gregory triangles on MarkerSuperElementSurface: patchType, the vertex normals N1 of the 1-ring (2026-12-01, #3832)
+
+- `MarkerSuperElementSurface.patchType` (0 the faces, 1 smooth): at AssembleCoordinates per face its 1-ring
+  `faceRing` (corners first, then the other mesh nodes of the faces at the corners) and `faceRingTriangles`, the
+  coordinates of a face from its 1-ring (`InitializeMarkerCoordinates`). `SmoothControlPoints` from the current
+  positions of the 1-ring: the normals at the corners, then `GregoryTriangle::ControlPoints`. The natural point from
+  the weights of the patch; the velocity as the change of the control points along the velocities of the 1-ring,
+  the Jacobians per node and direction, both by central differences with the step $10^{-6}$ of the face size; the
+  Jacobian of a mesh node (`MeshNodeJacobian`, shared with the faces now) as before. Boxes from the control points.
+  The mid nodes of 6-node faces are not used.
+- The normals at a node: area-weighted first. On the block mesh bent to a bore (12 x 2 cells, each quad split into
+  two triangles by a diagonal), the quads are planar, but a node touches both triangles of some quads and one of the
+  others, so the area weights tilt its normal by up to 0.058 rad from the radius; the force on a ball in the bore was
+  1.3 m g off the exact one, with bumps at every edge (looked at in a plot). Angle weights (Thuermer, Wuethrich 1998)
+  sum to the angle of each planar quad, whatever its split: the normals are radial and the force is 0.006 m g off,
+  against 1.7 m g on the faces. `surfaces.TriangleMeshNormals` takes the angle weights as well; on the icosphere and
+  the regular bore of smoothTriangleMeshTest nothing changes (symmetric).
+- smoothMeshSurfaceTest: a half ring of Tet4 (R 0.5, 0.7 rad to each side), a linear `ObjectGenericODE2` held at its
+  outer face by springs; G1 at the edges to $10^{-14}$ also after a random deformation of 1 mm per coordinate; the
+  position and the rotation Jacobian against central differences in the 30 coordinates of a patch to $2 \cdot
+  10^{-10}$ and $10^{-8}$, the velocity equals $\mathbf{J}\dot{\mathbf{q}}$ to $10^{-8}$; the ball in the bore against the exact
+  `CylinderPatch` and the faces. With $E = 2 \cdot 10^{11}$ and springs of $10^9$ N/m the solver took 20 s (Newton at
+  the round-off of the residual); $E = 2 \cdot 10^{10}$ and $10^7$ N/m, still rigid against the contact, 2 s. With
+  fewer steps (500) the smooth force has spikes of up to 0.8 N at the edges: the ball crosses an edge within a step,
+  the closest point stays on the edge of the active patch until the switch after the step - the error of the switch
+  after the step, quadratic in the overshoot, not of the surface. Raytraced images at the start and the end looked
+  at.

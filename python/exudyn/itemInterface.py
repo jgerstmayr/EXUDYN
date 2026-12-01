@@ -12687,9 +12687,9 @@ class VMarkerSuperElementSurface:
         return str(dict(self))
 
 class MarkerSuperElementSurface:
-    """A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body.
+    """A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body.
     
-    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
     
     Args:
         name: marker's unique name; type: str
@@ -12698,13 +12698,16 @@ class MarkerSuperElementSurface:
 
         faces: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them; type: array_like
 
+        patchType: 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below); type: int
+
         visualization: visualization data, see VMarkerSuperElementSurface
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], patchType = 0, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.faces = np.array(faces)
+        self.patchType = patchType
         self.visualization = _ItemVisualization(visualization, VMarkerSuperElementSurface)
 
     def __iter__(self):
@@ -12712,6 +12715,7 @@ class MarkerSuperElementSurface:
         yield 'name', self.name
         yield 'bodyNumber', self.bodyNumber
         yield 'faces', self.faces
+        yield 'patchType', self.patchType
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]

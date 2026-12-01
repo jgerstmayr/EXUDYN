@@ -121,7 +121,9 @@ The development versions after 1.14.6, which lead to 1.15.
   gives a Gregory triangle per triangle, through the points with the normals there and tangent plane continuous across
   the edges, for `MarkerRigidSurface`: a ball on a meshed body no longer feels the edges of the faces, see
   {ref}`sec-theory-surfaces`. One triangle: `surfaces.GregoryTrianglePatch`, patch type 5 of
-  `exudyn.cUtilities.Surface`.
+  `exudyn.cUtilities.Surface`. On a deformable mesh: `MarkerSuperElementSurface(patchType=1)`, the smooth triangles
+  over the faces with the normals at the mesh nodes from the current positions (#3832). The normals of
+  `surfaces.TriangleMeshNormals` are weighted by the angles of the triangles at a point.
 - **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

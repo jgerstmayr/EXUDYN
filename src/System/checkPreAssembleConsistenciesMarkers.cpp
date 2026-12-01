@@ -717,6 +717,11 @@ bool MainMarkerSuperElementSurface::CheckPreAssembleConsistency(const MainSystem
 			}
 		}
 	}
+	if (parameters.patchType > 1)
+	{
+		errorString = "MarkerSuperElementSurface: patchType must be 0 (the triangles of the mesh nodes) or 1 (smooth triangles), not " + EXUstd::ToString(parameters.patchType);
+		return false;
+	}
 	return true;
 }
 

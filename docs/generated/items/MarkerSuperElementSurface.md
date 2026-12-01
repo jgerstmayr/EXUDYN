@@ -6,7 +6,7 @@
 (sec-item-markersuperelementsurface)=
 # MarkerSuperElementSurface
 
-A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes of the triangle where the mesh nodes are nodes (ObjectSolidFEM), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 
 ## Parameters
 
@@ -17,6 +17,7 @@ The parameters of the item; in a dictionary, its type is 'SuperElementSurface':
 | **name** | String |  | '' | marker's unique name |
 | **bodyNumber** | ObjectIndex |  | invalid (-1) | the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2 |
 | **faces** | NumpyMatrixI |  | [] | one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them |
+| **patchType** | UInt |  | 0 | 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below) |
 | **visualization** | VMarkerSuperElementSurface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -54,18 +55,35 @@ $\eta = v$: the edge $v = 1$ is corner 2, where $u$ has no influence. The unit n
 $\av = \rv_{,\xi} \times \rv_{,\eta}$, also at corner 2; the derivatives by $u$ and $v$ follow from those by
 $\xi$ and $\eta$. The triangles are continuous across their edges, with a kink of the normal.
 
+### Smooth triangles
+
+With `patchType` = 1, each triangle is the Gregory triangle over its three corners (the patch of
+`surfaces.GregoryTrianglePatch`, [](#sec-theory-surfaces)), with the normals $\nv_i$ at the corner mesh nodes,
+the mean of the unit normals $\nv_f$ of the faces at a node weighted by their angles $\alpha_f$ there,
+
+$$
+\nv_i = \frac{\av_i}{|\av_i|} , \quad \av_i = \sum_{f \ni i} \alpha_f\, \nv_f ,
+$$
+
+from the current positions of the mesh nodes, over the faces of `faces` at the node - independent of how a planar
+polygon of the mesh is split into triangles. The surface passes through the
+corner nodes with these normals and is tangent plane continuous across all edges, so that a sphere sliding or
+rolling over a curved mesh feels no edges; the mid nodes of 6-node faces are not used. A patch depends on the mesh
+nodes of all faces at its corners, the 1-ring, whose coordinates it has; the derivatives of its control points by
+the positions of these nodes, for the Jacobians and the velocity, are computed by central differences.
+
 ### Velocities and Jacobians
 
 | quantity | as computed |
 |---|---|
-| velocity at fixed $(u, v)$ | $\sum_k N_k \vv_k$, with the velocities of the mesh nodes |
+| velocity at fixed $(u, v)$ | $\sum_k N_k \vv_k$, with the velocities of the mesh nodes; on smooth triangles the change of the patch with the velocities of the mesh nodes of the 1-ring |
 | angular velocity | $\nv \times \dot\nv$, the rotation of the normal |
-| position Jacobian | $\sum_k N_k \Jm_k$, with the Jacobians $\Jm_k$ of the mesh nodes as in MarkerSuperElementPosition |
+| position Jacobian | $\sum_k N_k \Jm_k$, with the Jacobians $\Jm_k$ of the mesh nodes as in MarkerSuperElementPosition; on smooth triangles $\sum_n (\partial \rv / \partial \pv_n) \Jm_n$ over the mesh nodes of the 1-ring |
 | rotation Jacobian | $\tilde\nv\, \Jm_n$, with $\Jm_n = \partial \nv / \partial \qv$ |
 
 A force at the point $\rv + \delta \nv$ - the contact point of a contact - acts by the position and the rotation
 Jacobian as for a rigid surface. The coordinates of a patch are those of the reference frame and of the mesh nodes
-of its triangle where the mesh nodes are nodes, as on ObjectSolidFEM: a user takes the coordinates of its patch and
+of its triangle (of its 1-ring on smooth triangles) where the mesh nodes are nodes, as on ObjectSolidFEM: a user takes the coordinates of its patch and
 updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body. The
 triangles are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
 
@@ -91,4 +109,4 @@ exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM)

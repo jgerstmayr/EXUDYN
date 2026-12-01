@@ -84,7 +84,7 @@ user those of its active patch where `SurfaceCoordinatesDependOnPatch()`. `mbs.G
 |---|---|---|---|
 | `MarkerRigidSurface` | `EGeometry::Surface` of `patches` in the frame of a rigid marker `markerNumber` (checked at Assemble: rigid, no curve or surface marker) | those of the carrier marker | no |
 | `MarkerPlateSurface` | the elements `bodyNumbers` of `ObjectANCFThinPlate`, $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface or the surface at `offset` along the normal | the four nodes of the element | yes |
-| `MarkerSuperElementSurface` | the triangles `faces` of 3 (flat) or 6 (curved) mesh nodes of a superelement - `ObjectSolidFEM`, `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` | the frame and the mesh nodes of the triangle where the mesh nodes are nodes, else all coordinates of the body | where the mesh nodes are nodes |
+| `MarkerSuperElementSurface` | the triangles `faces` of 3 (flat) or 6 (curved) mesh nodes of a superelement - `ObjectSolidFEM`, `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2`; with `patchType` 1 the Gregory triangles of their corners | the frame and the mesh nodes of the triangle (of its 1-ring for `patchType` 1) where the mesh nodes are nodes, else all coordinates of the body | where the mesh nodes are nodes |
 
 **`MarkerRigidSurface`** evaluates the patch in the frame of the carrier and moves it, as `MarkerRigidCurve`; the
 closest point is computed in that frame, the point transformed into it first.
@@ -106,7 +106,15 @@ rotation Jacobian $\tilde{\mathbf{n}}\mathbf{J}_n$, so that a force at $\mathbf{
   1-2, 2-0) on the mesh node positions and velocities of the superelement; the Jacobian of a mesh node is that of
   `MarkerSuperElementPosition` on it, through a `SuperElementMarkerInterface` per mesh node made in `PostAssemble`
   ([superElements.md](superElements.md), section 4); the box of a triangle from its mesh nodes, a curved one enlarged by
-  a tenth of its diagonal.
+  a tenth of its diagonal. With `patchType` 1 (smooth): `AssembleCoordinates` gives each face its 1-ring, `faceRing`
+  (its corners first, then the other mesh nodes of the faces at its corners), and `faceRingTriangles` (per face at a
+  corner the corner and the three corners of that face in `faceRing`); `SmoothControlPoints` takes the normal at a
+  corner as the mean of the unit normals of the faces at it weighted by their angles there (Thuermer, Wuethrich 1998),
+  which does not depend on how a planar polygon of the mesh is split into triangles, as area weights do, then the
+  control points of the Gregory triangle (section 2). The velocity of the patch is the change of the control points with the
+  velocities of the 1-ring, and the Jacobians $\sum_n (\partial\mathbf{r}/\partial\mathbf{p}_n)\,\mathbf{J}_n$ over its nodes,
+  both by central differences of the control points with the step $10^{-6}$ of the size of the face; the box from the
+  control points.
 
 ## 5. ObjectContactSphereSurface
 
@@ -148,4 +156,6 @@ A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnost
 `contactSphereDeformableSurfaceTest.py` (a ball on a plate and on a solid block against the same bodies under a point
 load, sliding across the elements of a plate and the triangles of a block, hitting a free reduced body; a softer plate
 and a heavier ball across a patch switch, #3757), `smoothTriangleMeshTest.py` (the Gregory triangles of a sphere G1 across
-all edges, a ball in a bore of triangles against the exact bore and the flat triangles).
+all edges, a ball in a bore of triangles against the exact bore and the flat triangles), `smoothMeshSurfaceTest.py`
+(`patchType` 1 on a bent block of Tet4: G1 across the edges also deformed, the Jacobians against central differences in
+the coordinates, a ball in the bore against the exact bore and the faces).

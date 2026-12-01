@@ -1,0 +1,17 @@
+{
+  "number": 3832,
+  "title": "MarkerSuperElementSurface with patchType=1: smooth Gregory triangles over the faces of a deformable mesh",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The faces of MarkerSuperElementSurface are C0 across their edges, so a sphere sliding over a curved mesh is kicked at every edge. patchType=1 makes each face the Gregory triangle of its corners with the angle-weighted normals of the faces at each mesh node, from the current positions, tangent plane continuous across the edges; a patch depends on the mesh nodes of its 1-ring, whose coordinates it has; the velocity and the Jacobians by central differences of the control points. surfaces.TriangleMeshNormals is angle-weighted too, independent of how a planar polygon is split into triangles.",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-01 16:07",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerSuperElementSurface.cpp",
+  "releaseNotes": "MarkerSuperElementSurface(patchType=1) makes each face the Gregory triangle of its corners, with the normals at the mesh nodes from the current positions (the unit normals of the faces at a node weighted by their angles there), tangent plane continuous across the edges: a sphere sliding or rolling over a curved mesh no longer feels its edges. A patch has the coordinates of the mesh nodes of the faces at its corners; its velocity and Jacobians are computed by central differences of the control points. surfaces.TriangleMeshNormals weights by the angles, so that the normals do not depend on how a planar polygon is split into triangles.",
+  "resolvedInVersion": "1.14.59"
+}

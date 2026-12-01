@@ -195,8 +195,9 @@ def GregoryTrianglePatch(points, normals):
 
 def TriangleMeshNormals(points, triangles):
     """
-    the normals at the points of a triangle mesh: the mean of the normals of the triangles at each point, weighted by
-    their areas, normalized
+    the normals at the points of a triangle mesh: the mean of the unit normals of the triangles at each point, weighted
+    by their angles at the point (Thuermer, Wuethrich 1998), normalized; it does not depend on how a planar polygon is
+    split into triangles, so the triangles of a regular grid on a cylinder give the normals of the cylinder
     Args:
         points: the points of the mesh, an array of shape (n, 3)
         triangles: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
@@ -206,9 +207,14 @@ def TriangleMeshNormals(points, triangles):
     p = np.array(points, dtype=float).reshape((-1, 3))
     t = np.array(triangles, dtype=int).reshape((-1, 3))
     normals = np.zeros_like(p)
-    for (i0, i1, i2) in t:
-        face = np.cross(p[i1] - p[i0], p[i2] - p[i0]) #twice the area times the unit normal
-        normals[[i0, i1, i2]] += face
+    for triangle in t:
+        for k in range(3):
+            (a, b, c) = (triangle[k], triangle[(k + 1) % 3], triangle[(k + 2) % 3])
+            (e1, e2) = (p[b] - p[a], p[c] - p[a])
+            cross = np.cross(e1, e2)
+            length = cMath.norm(cross)
+            if length > 0:
+                normals[a] += cMath.atan2(length, e1 @ e2)/length*cross
     for i in range(len(p)):
         length = cMath.norm(normals[i])
         if length > 0:
@@ -225,7 +231,7 @@ def SmoothTriangleMesh(points, triangles, normals=None):
     Args:
         points: the points of the mesh, an array of shape (n, 3)
         triangles: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal
-        normals: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the area-weighted mean
+        normals: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the angle-weighted mean
             of the normals of the triangles; give the exact normals of a known surface where it has them
     Returns:
         the matrix of the patches, row i the triangle i
