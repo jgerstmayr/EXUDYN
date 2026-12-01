@@ -16,11 +16,12 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 | `MarkerPlateSurface` (`ObjectANCFThinPlate`, C1 across the elements) | built | - |
 | `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles | the smooth patches over the nodes (RG17.7) |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
+| a curve against a curve: `ObjectContactCurveCurve` (two tubes) | built (revision2026c group RG23), point and line contact blended by the crossing angle, friction, numerical Jacobian | an analytic Jacobian (curveMarkers.md, section 6) |
 | a curve or a surface against a surface | not built | RG17.8, section 4 |
 | a point sliding on a surface (a joint) | not built, no step | option in section 4.3 |
 | `MarkerSuperElementInterface` | on `ObjectFFRFreducedOrder`, `ObjectSolidFEM` and, since #3827, `ObjectGenericODE2` | `ObjectFFRF` (section 5.2) |
 | `ObjectConnectorInterfaceSpringDamper` | built, smooth traction laws | a state per point for friction and opening (section 5.1) |
-| volume markers (RG17.9, #2980) | not built | likely not needed, section 6 |
+| volume markers (RG17.9, #2980) | not needed: a point inside a mesh is `MarkerSuperElementPosition` with the weights of `FEMinterface.GetEmbeddedPoint` | - |
 
 The surfaces are complete for rigid bodies, plates and the faces of meshes, and the single sphere contact proves the
 pattern (stateless marker, the patch a state of the user, switched after a converged step). The gaps are the smoothness
@@ -144,7 +145,15 @@ contact is the exception.
 |---|---|---|---|
 | A one closest pair | Newton in $(s, u, v)$ on the gradient of $\frac{1}{2}|\mathbf{c}(s) - \mathbf{r}(u, v)|^2$ | segment, $s$, patch, $u$, $v$, gap, $v_t$, $v_{imp}$ | singular where the tube lies on the surface (any $s$ fits) |
 | B points along the curve | `numberOfIntegrationPoints` Gauss points per curve segment at fixed $s$, each a sphere of the tube radius against the surface: the closest point as in `ObjectContactSphereSurface` | per point: patch, $u$, $v$, gap, $v_t$, $v_{imp}$ | the line load of `ObjectContactCurveTriangle` (#3699) on a surface marker; regular for line and point contacts alike |
-| C A and B blended by the angle | as `ObjectContactCurveCurve` (Meier, Wall, Popp 2017) | both | two code paths |
+| C A and B blended by the angle | as the built `ObjectContactCurveCurve` does for two tubes | both | two code paths |
+
+The curve-curve contact is the model for all three: `ObjectContactCurveCurve` (internals/curves.md, section 7) has
+the point contact at the closest points of the two curves (A, a local Newton iteration in $(s_0, s_1)$), the line
+contact by `numberOfIntegrationPoints` points of a window on curve 0, each projected on curve 1 (B), and blends them
+linearly between `lineContactAngle` and `pointContactAngle` of the crossing angle (C; Meier, Wall, Popp, CMAME 315,
+2017), because A is singular for parallel tubes and B misses a crossing. Against a surface the line contact is the
+regular case and a crossing is a point of B, so B alone suffices; the points cover the whole curve instead of a
+window, as a curve on a surface touches along its length, not in one zone.
 
 How (B): the points of all segments of the curve (as `ObjectContactCurveTriangle`, which maps the columns of each
 segment into all coordinates of the curve, `CurveColumns`), each with its active patch in the data node; the LTG lists
@@ -222,11 +231,14 @@ surfaces (rigid, plates, mesh faces) give exactly that. What remains is a point 
 | A nothing new | a point at fixed local coordinates inside a mesh is `MarkerSuperElementPosition` with the nodes of its element and the shape function values as weights; a helper `FEMinterface.GetEmbeddedPoint(point)` that returns them (the element containing the point, its natural coordinates by Newton, the shape functions) |
 | B a volume marker | a point at varying natural coordinates of a volume element with its Jacobians, as the surface markers - no model asks for a point moving through a volume |
 
-Recommendation: A, and #2980 closed with RG17.9; the helper is small and serves sensors, loads and joints inside meshes.
+Done (RG17.9): A. `FEMinterface.GetEmbeddedPoint(point, elementSet=None)` searches the tetrahedra (Tet4, Tet10) whose
+boxes contain the point, solves for the natural coordinates (linear, then Newton for Tet10), takes the element the
+point is deepest in and returns its nodes and the shape functions there; femEmbeddedPointTest checks the geometry to
+$10^{-12}$ and the bending line of a block at points between the nodes to 1.5 percent. #2980 closed with it.
 
 ## 7. Proposed order
 
-1. RG17.9: `FEMinterface.GetEmbeddedPoint` and #2980 closed (small).
+1. RG17.9: `FEMinterface.GetEmbeddedPoint` and #2980 closed (done).
 2. RG17.7 in two parts: the Gregory triangle on rigid surfaces (`SmoothTriangleMesh`, patch type 5), then
    `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder.
 3. RG17.8: `ObjectContactCurveSurface` with points along the curve (4.1 B), then `ObjectContactSurfaceSurface` node to

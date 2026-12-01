@@ -33,8 +33,9 @@ cannot move to the curve markers, which have no ALE velocity.
 
 The curves are served on rigid bodies, beams and superelements, the surfaces on rigid bodies, plates and meshes
 (`surfaceMarkers.md` for what is open there); the 2D cable markers are kept. Whether volume markers - a point at
-varying local coordinates inside a body, with its Jacobians - are needed: `surfaceMarkers.md`, section 6, recommends
-none, a helper for points at fixed local coordinates, and the issue closed with the curves and surfaces.
+varying local coordinates inside a body, with its Jacobians - are needed: none (`surfaceMarkers.md`, section 6); a
+point at fixed local coordinates inside a mesh is `MarkerSuperElementPosition` with the weights of
+`FEMinterface.GetEmbeddedPoint`, and the issue is closed.
 
 ## 6. Possible, not planned
 

@@ -492,3 +492,65 @@ class _MeshMixin:
                 faces.append([int(e), face])
         faces.sort()
         return np.array(faces, dtype=int).reshape(-1, 2)
+
+    def GetEmbeddedPoint(self, point, elementSet=None, tolerance=1e-8):
+        """the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it
+        and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition,
+        a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a
+        joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and
+        some are negative for Tet10
+
+        Args:
+            point: the point, a 3D list or numpy array, in the coordinates of the mesh
+            elementSet: as in GetSolidElements, to search only the elements of that set
+            tolerance: a point outside an element by less than tolerance in its volume coordinates counts as inside;
+                of several elements, e.g. for a point on a face, the one the point is deepest in
+
+        Returns:
+            a dict with 'nodes' (the mesh node numbers of the element), 'weights' (the shape functions at the point, in
+            the order of 'nodes'), 'element' (the row of GetSolidElements(elementSet)) and 'naturalCoordinates' (xi, eta,
+            zeta of the element, the volume coordinates 1-xi-eta-zeta, xi, eta, zeta)
+
+        Example:
+            .. code-block:: python
+
+                embedded = fem.GetEmbeddedPoint([0.3, 0.02, 0.01])
+                marker = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBody, meshNodeNumbers=embedded['nodes'],
+                                                                  weightingFactors=embedded['weights']))
+        """
+        from .CMS import _Tet10ShapeDerivatives #the quadratic shape functions, in the node order of C3D10
+        elements = self.GetSolidElements(elementSet)
+        nodes = np.array(self.nodes['Position'], dtype=float)
+        point = np.array(point, dtype=float)
+        corners = nodes[elements[:, 0:4]] #(e, 4, 3)
+        size = np.max(np.max(corners, axis=1) - np.min(corners, axis=1))
+        candidates = np.nonzero(np.all(np.min(corners, axis=1) <= point + tolerance*size, axis=1)
+                                & np.all(np.max(corners, axis=1) >= point - tolerance*size, axis=1))[0]
+        quadratic = (elements.shape[1] == 10)
+        best = None
+        for e in candidates:
+            X = nodes[elements[e]]
+            A = np.array([X[1] - X[0], X[2] - X[0], X[3] - X[0]]).T
+            xi = np.linalg.solve(A, point - X[0]) #exact for Tet4 and for Tet10 with straight edges
+            if quadratic: #Newton on the curved element
+                for _ in range(20):
+                    residual = self._Tet10Shape(xi) @ X - point
+                    if cMath.norm(residual) <= 1e-14*size:
+                        break
+                    xi -= np.linalg.solve(X.T @ _Tet10ShapeDerivatives(xi), residual)
+            depth = min(1. - np.sum(xi), xi[0], xi[1], xi[2]) #the smallest volume coordinate
+            if depth >= -tolerance and (best is None or depth > best[0]):
+                best = (depth, e, xi.copy())
+        if best is None:
+            raise ValueError('FEMinterface.GetEmbeddedPoint: the point ' + str(list(point)) + ' is in no element of the mesh')
+        (depth, e, xi) = best
+        weights = self._Tet10Shape(xi) if quadratic else np.array([1. - np.sum(xi), xi[0], xi[1], xi[2]])
+        return {'nodes': [int(n) for n in elements[e]], 'weights': [float(w) for w in weights], 'element': int(e),
+                'naturalCoordinates': [float(x) for x in xi]}
+
+    @staticmethod
+    def _Tet10Shape(xi):
+        """the ten quadratic shape functions at the natural coordinates xi, in the node order of Abaqus C3D10"""
+        L = np.array([1. - xi[0] - xi[1] - xi[2], xi[0], xi[1], xi[2]])
+        return np.array([L[i]*(2.*L[i] - 1.) for i in range(4)]
+                        + [4.*L[i]*L[j] for (i, j) in [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]])

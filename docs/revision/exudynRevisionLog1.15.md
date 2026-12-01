@@ -839,3 +839,22 @@ RG4.60 to RG4.69.
   triangles consistent and one closed component for nTiles 1 to 8 and roundness $10^{-4}$ to 1
   (orientTrianglesTest); the raytraced row roundness 0, 0.1, 0.3, 0.6, 1 looked at: smooth, no dark faces. The
   graphics reference of BrickRound re-recorded (48 flat triangles to 6-node triangles).
+
+<a id="rg17-9"></a>
+### RG17.9 — What remains of the general shape markers: #2980 closed with FEMinterface.GetEmbeddedPoint (2026-12-01, #2980)
+
+- The curves (rigid, beams, superelements) and the surfaces (rigid, plates, mesh faces) give the positions at varying
+  local coordinates with their Jacobians that #2980 asked for; a volume marker (a point moving through a volume) is
+  asked by no model (surfaceMarkers.md, section 6, maintainer 2026-12-01: as recommended).
+- `FEMinterface.GetEmbeddedPoint(point, elementSet=None, tolerance=1e-8)` in FEM/mesh.py: the candidates by the boxes
+  of the corner nodes, the natural coordinates of the straight element by one linear solve, for Tet10 Newton on the
+  quadratic map (`_Tet10ShapeDerivatives` of CMS.py, the shape functions `_Tet10Shape` in the C3D10 order); of several
+  elements (a point on a face) the one with the largest smallest volume coordinate; a point outside raises
+  ValueError. It returns nodes, weights, element and natural coordinates.
+- femEmbeddedPointTest: 20 random points in a Tet4 and in a Tet10 block, the weighted nodes equal the point to
+  $10^{-12}$ and the weights sum to 1; a point at a node has the weight 1 there; a clamped linear
+  `ObjectGenericODE2` block (10 x 2 x 2 Tet10) under an end load: the deflection of four points between the nodes over
+  the end deflection is the cantilever bending line $x^2(3L - x)/(2L^3)$ to 1.5 percent (shear and the coarse mesh).
+- The curve-curve contact asked for by the maintainer is `ObjectContactCurveCurve`, built in revision2026c group RG23;
+  surfaceMarkers.md says now in section 1 and 4.1 that it is the model of the options A, B and C of the curve-surface
+  contact, and why B alone suffices against a surface.

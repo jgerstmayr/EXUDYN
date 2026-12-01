@@ -117,6 +117,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
 - **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
   linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.
+- **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
+  mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
+  sensor, a load or a joint at a point inside a flexible body.
 - **`graphics.Brick` with `roundness`** (#3830) rounds all edges and corners with the radius
   0.5 `roundness` times the shortest side: quarter cylinders along the edges and sphere octants at
   the corners, of curved triangles; `roundness` in 0 to 1 (clamped, with a warning) goes smoothly from the box to a

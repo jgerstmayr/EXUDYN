@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 57 | 1.14.56 |
+| 1.14 | Parker | 58 | 1.14.57 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.57** `CHANGE` `raised by: Claude-JG` `resolved by: Claude-JG` General markers for curves, surfaces and volumes instead of the Cable2D markers (#2980)
+  - description: revision2026c step RG9.7 (docs/dev/design/pythonUserItems.md 5.3): MarkerBodyCable2DShape and MarkerBodyCable2DCoordinates serve ObjectANCFCable2D only; a marker that gives the shape of a body, positions at varying local coordinates and their Jacobians, so that contact and sliding joints work on beams, plates, shells and general flexible surfaces.
+  - **notes:** The shape of a body at varying local coordinates, with the Jacobians, is given by the curve markers (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve) and the surface markers (MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface) on rigid bodies, beams, plates and meshes. A point at fixed local coordinates inside a mesh is MarkerSuperElementPosition with the nodes and shape function values that the new FEMinterface.GetEmbeddedPoint(point) returns; a volume marker is not needed.
+  - date resolved: **2026-12-01 15:17**, date raised: 2026-10-12
 - **1.14.56** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` graphics.Brick with roundness: a box with rounded edges and corners, smooth from the brick to the round shape (#3830)
   - description: graphics.Brick(roundness\>0) blended the box with an ellipsoid, without a smooth transition from the brick at roundness 0. The rounded brick has the rounding radius r = 0.5\*roundness\*(shortest edge length), roundness clamped to 0..1 with a warning: its edges are quarter cylinders of radius r, its corners sphere octants, its faces flat, all of 6-node curved triangles with the normals outwards; nTiles (default 3, minimum 1) is the number of tiles along each rounded edge. roundness 1 gives a sphere for a cube.
   - **notes:** graphics.Brick with roundness \> 0 rounds all edges and corners with the radius 0.5\*roundness\*(shortest side): quarter cylinders along the edges, sphere octants at the corners, flat faces, of 6-node curved triangles with outward normals; roundness is clamped to 0..1 with a warning, 1 gives a sphere for a cube; nTiles (default 3, minimum 1) counts the tiles along each rounded edge. Rounded bricks look different than before.

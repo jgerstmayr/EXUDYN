@@ -140,6 +140,7 @@ explicitRollingDiscTest
 explicitSolversPostNewton2Test
 explicitSolversPostNewtonTest
 explicitStepSizeControlTest
+femEmbeddedPointTest
 FEMmaterialArgumentsTest
 femVolumeToSurfaceTest
 fileHeaderThreadsTest

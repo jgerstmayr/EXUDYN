@@ -1,0 +1,14 @@
+{
+  "number": 2980,
+  "title": "General markers for curves, surfaces and volumes instead of the Cable2D markers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "description": "revision2026c step RG9.7 (docs/dev/design/pythonUserItems.md 5.3): MarkerBodyCable2DShape and MarkerBodyCable2DCoordinates serve ObjectANCFCable2D only; a marker that gives the shape of a body, positions at varying local coordinates and their Jacobians, so that contact and sliding joints work on beams, plates, shells and general flexible surfaces.",
+  "dateRaised": "2026-10-12",
+  "deadline": "2027-04-10",
+  "dateResolved": "2026-12-01 15:17",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The shape of a body at varying local coordinates, with the Jacobians, is given by the curve markers (MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve) and the surface markers (MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface) on rigid bodies, beams, plates and meshes. A point at fixed local coordinates inside a mesh is MarkerSuperElementPosition with the nodes and shape function values that the new FEMinterface.GetEmbeddedPoint(point) returns; a volume marker is not needed.",
+  "resolvedInVersion": "1.14.57"
+}

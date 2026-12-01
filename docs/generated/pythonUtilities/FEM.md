@@ -782,6 +782,29 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 - **output**: a numpy array of int with 2 columns, one row [element, face] per face; empty (0 x 2) if no face is found
 
 
+(sec-fem-feminterface-getembeddedpoint)=
+### Class function: GetEmbeddedPoint
+
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L496)
+
+- **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
+- **input**:
+  - `point`: the point, a 3D list or numpy array, in the coordinates of the mesh
+  - `elementSet`: as in GetSolidElements, to search only the elements of that set
+  - `tolerance`: a point outside an element by less than tolerance in its volume coordinates counts as inside; of several elements, e.g. for a point on a face, the one the point is deepest in
+- **output**: a dict with 'nodes' (the mesh node numbers of the element), 'weights' (the shape functions at the point, in the order of 'nodes'), 'element' (the row of GetSolidElements(elementSet)) and 'naturalCoordinates' (xi, eta, zeta of the element, the volume coordinates 1-xi-eta-zeta, xi, eta, zeta)
+
+*example*:
+
+```python
+  .. code-block:: python
+      embedded = fem.GetEmbeddedPoint([0.3, 0.02, 0.01])
+      marker = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBody, meshNodeNumbers=embedded['nodes'],
+                                                        weightingFactors=embedded['weights']))
+```
+
+
+
 (sec-fem-feminterface-importfromabaqusinputfile)=
 ### Class function: ImportFromAbaqusInputFile
 

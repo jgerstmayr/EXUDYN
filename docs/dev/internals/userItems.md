@@ -112,7 +112,7 @@ layout is not an item parameter: it belongs to the kind of user element, not to 
 | an analytic Jacobian | numerical only | an optional jacobianUserFunction, or from the recording |
 | algebraic equations, data coordinates, ODE1 | not in ObjectUserBody; ObjectGenericDAE gives ODE2, ODE1 and algebraic equations by its user functions, also symbolic ones, and data coordinates with NodeGenericData and its postNewtonStepUserFunction | - |
 | drawing with contour colors and tiling | no | the C++ of the item colors the mapped points by its output variables |
-| cable markers, GeneralContact on cables | refused: they name the C++ classes | the shape markers MarkerBeamCurve, MarkerSuperElementCurve and MarkerPlateSurface give curves and surfaces on beams, superelements and plates; one on the access functions of a user body is open (#2980) |
+| cable markers, GeneralContact on cables | refused: they name the C++ classes | the shape markers MarkerBeamCurve, MarkerSuperElementCurve and MarkerPlateSurface give curves and surfaces on beams, superelements and plates; a shape marker on the access functions of a user body is not built |
 | node types | NodeUser is always Position and Orientation | the type from the given user functions, the user types |
 
 ## 6. The cost
