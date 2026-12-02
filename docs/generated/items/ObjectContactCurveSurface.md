@@ -162,4 +162,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(beam['nodes'][2], exu.OutputVariableTy
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM)

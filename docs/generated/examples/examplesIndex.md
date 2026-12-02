@@ -42,6 +42,8 @@ CMSexampleCourse
 ComputeSensitivitiesExample
 contactCurvePolynomial
 contactCurveWithLongCurve
+contactFlexibleHalfPipe
+contactFlexiblePlate
 contactPrimitivesShowcase
 coordinateSpringDamper
 craneReevingSystem
