@@ -228,30 +228,38 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 	}
 }
 
-//! the body types whose Force (and Torque) SensorBody computes from the items acting on the body (#1989)
-enum class BodyForceKind { none, massPoint, massPoint2D, mass1D, rigidBody, rigidBody2D };
+//! the body types whose Force (and Torque) SensorBody computes from the items acting on the body (#1989); ffrf: the
+//! FFRF bodies, whose node 0 is the reference frame; superElement: the other superelements (ObjectGenericODE2, ...),
+//! only ForceCoordinates
+enum class BodyForceKind { none, massPoint, massPoint2D, mass1D, rigidBody, rigidBody2D, ffrf, superElement };
 static BodyForceKind GetBodyForceKind(const MainSystem& mainSystem, Index bodyNumber)
 {
-	const STDstring type = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber]->GetTypeName();
+	const MainObject* object = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber];
+	const STDstring type = object->GetTypeName();
 	if (type == "MassPoint") { return BodyForceKind::massPoint; }
 	if (type == "MassPoint2D") { return BodyForceKind::massPoint2D; }
 	if (type == "Mass1D") { return BodyForceKind::mass1D; }
 	if (type == "RigidBody") { return BodyForceKind::rigidBody; }
 	if (type == "RigidBody2D") { return BodyForceKind::rigidBody2D; }
+	if (type == "FFRF" || type == "FFRFreducedOrder") { return BodyForceKind::ffrf; }
+	if (EXUstd::IsOfType(object->GetCObject()->GetType(), CObjectType::SuperElement)) { return BodyForceKind::superElement; }
 	return BodyForceKind::none;
 }
 
-//! true if SensorBody computes this output variable from the items acting on the body: Force of a mass point,
-//! Force, Torque, ForceLocal and TorqueLocal of a rigid body
+//! true if SensorBody computes this output variable from the items acting on the body: ForceCoordinates of all these
+//! bodies, Force of a mass point, Force, Torque, ForceLocal and TorqueLocal of a rigid body and of the reference frame
+//! of an FFRF body
 bool SensorBodyComputesForce(const MainSystem& mainSystem, Index bodyNumber, OutputVariableType outputVariableType)
 {
 	const BodyForceKind kind = GetBodyForceKind(mainSystem, bodyNumber);
-	if (kind == BodyForceKind::rigidBody || kind == BodyForceKind::rigidBody2D)
+	if (kind == BodyForceKind::none) { return false; }
+	if (outputVariableType == OutputVariableType::ForceCoordinates) { return true; }
+	if (kind == BodyForceKind::rigidBody || kind == BodyForceKind::rigidBody2D || kind == BodyForceKind::ffrf)
 	{
 		return outputVariableType == OutputVariableType::Force || outputVariableType == OutputVariableType::Torque ||
 			outputVariableType == OutputVariableType::ForceLocal || outputVariableType == OutputVariableType::TorqueLocal;
 	}
-	return kind != BodyForceKind::none && outputVariableType == OutputVariableType::Force;
+	return kind != BodyForceKind::superElement && outputVariableType == OutputVariableType::Force;
 }
 
 //! the force and the torque about the reference point of a body, global, from its generalized forces (#1989); the
@@ -277,6 +285,7 @@ static void BodyForceAndTorque(const CObjectBody& cObject, BodyForceKind kind, I
 		torque[2] = generalizedForce[2];
 		break;
 	case BodyForceKind::rigidBody:
+	case BodyForceKind::ffrf: //the generalized forces on the coordinates of the reference frame, node 0, come first
 	{
 		for (Index i = 0; i < 3; i++) { force[i] = generalizedForce[i]; }
 		const CNodeRigidBody* node = (const CNodeRigidBody*)cObject.GetCNode(0);
@@ -317,15 +326,19 @@ void CSensorBody::GetSensorValues(const CSystemData& cSystemData, Vector& values
 		//the force (and torque) on the body from the items acting on its coordinates, at the current state (#1989)
 		Vector generalizedForce;
 		mainSystem.GetCSystem().ComputeBodyGeneralizedForce(parameters.bodyNumber, parameters.forceSources, generalizedForce);
+		if (parameters.outputVariableType == OutputVariableType::ForceCoordinates) { values.CopyFrom(generalizedForce); return; }
+		const BodyForceKind kind = GetBodyForceKind(mainSystem, parameters.bodyNumber);
 		Vector3D force, torque;
-		BodyForceAndTorque(cObject, GetBodyForceKind(mainSystem, parameters.bodyNumber), parameters.bodyNumber, generalizedForce, force, torque);
+		BodyForceAndTorque(cObject, kind, parameters.bodyNumber, generalizedForce, force, torque);
 		switch (parameters.outputVariableType)
 		{
 		case OutputVariableType::Torque: values.CopyFrom(torque); break;
 		case OutputVariableType::ForceLocal:
 		case OutputVariableType::TorqueLocal:
 		{
-			const Matrix3D rotation = cObject.GetRotationMatrix(Vector3D(0.), ConfigurationType::Current);
+			//the frame of the body, of an FFRF body its reference frame
+			const Matrix3D rotation = (kind == BodyForceKind::ffrf) ? ((const CNodeODE2*)cObject.GetCNode(0))->GetRotationMatrix(ConfigurationType::Current) :
+				cObject.GetRotationMatrix(Vector3D(0.), ConfigurationType::Current);
 			values.CopyFrom(rotation.GetTransposed() * (parameters.outputVariableType == OutputVariableType::ForceLocal ? force : torque));
 			break;
 		}

@@ -12687,11 +12687,11 @@ definitions.append(ItemDefinition(
 
 
     $$
-                        \LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot |f_n| \cdot \LU{J1}{\ev_t} \right) \, ,
+                        \LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot \max(f_n, 0) \cdot \LU{J1}{\ev_t} \right) \, ,
                         $$
 
-    with the magnitude of the normal force, also of the force that pulls at the end of a contact, where the damping
-    exceeds the spring; the primitive contacts take the pressing force only, see [](#sec-contact-cylinder-disc).
+    with the pressing normal force only: at the end of a contact the damping may exceed the spring and pull, and the
+    friction of that force would hold the disc as if the ground were sticky, see [](#sec-contact-cylinder-disc).
 
     with the regularization function, see Geradin and Cardona [CITE:GeradinCardona2001] (Sec. 7.9.3), if `useLinearProportionalZone=False`,
 
@@ -12797,7 +12797,7 @@ definitions.append(ItemDefinition(
     in which $\LU{0}{\dot \wv}_3$ follows from the rotation of the axis $\LU{0}{\wv}_1$ and of the plane normal;
     this holds for any orientation of the axis to the plane. The part in the plane,
     $\vv_{r} = \LU{0}{\vv}_{trail} - (\LU{0}{\vv}_{trail}\tp \LU{0}{\vv_{PN}}) \LU{0}{\vv_{PN}}$, gives the force
-    $-\mu_r |f_n| \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
+    $-\mu_r \max(f_n, 0)\, \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
     $\LU{0}{\pv}_{C} - r \cdot \LU{0}{\wv}_3$, the center of the disc relative to $m0$. The output variable
     `Velocity` is $\LU{0}{\vv}_{trail}$.
 
@@ -12967,7 +12967,7 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
 """,
     author=r'Manzl Peter',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.',
+    overallDescription=r'A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping, of the pressing normal force only. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.',
     classType=ClassTypeObject,
     detailedDescription=r"""    #### Definition of quantities
 

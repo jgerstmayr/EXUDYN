@@ -6,7 +6,7 @@
 (sec-item-objectcontactconvexroll)=
 # ObjectContactConvexRoll
 
-A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
+A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping, of the pressing normal force only. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
 
 Author: Manzl Peter
 

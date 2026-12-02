@@ -95,6 +95,8 @@ class OutputVariableType(Enum):
     """measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation"""
     RotationVector = int
     """measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get...Output does not provide it"""
+    ForceCoordinates = int
+    """measure the generalized forces on the coordinates of a body by SensorBody: the forces of the connectors, constraints, loads and GeneralContacts acting on its coordinates, a vector of the size of its coordinates, in their order; for mass points, rigid bodies, FFRF bodies and superelements"""
     UserType0 = int
     """a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value"""
     UserType1 = int

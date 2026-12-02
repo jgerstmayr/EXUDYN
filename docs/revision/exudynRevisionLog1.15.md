@@ -1239,3 +1239,83 @@ RG4.60 to RG4.69.
   global values, the torque of gravity 0; (b) a 2D bar on a revolute joint: $m \mathbf{a}$ and $J \alpha$; (c) a cube on
   four spheres of a GeneralContact at rest: the contact force the weight to $10^{-8}$, its torque 0, all forces
   $2 \cdot 10^{-7}$; (d) two rigid bodies on one node refused. Images of the tumbling bar looked at.
+
+<a id="rg4-73-done"></a>
+### RG4.73 — The friction of the pressing force in the disc and the convex roll; leggedRobot.py (2026-12-02, #3846, #3850)
+
+- Maintainer 2026-12-02: the disc and the convex roll take the friction of the pressing force only, as all contacts.
+  ObjectConnectorRollingDiscPenalty: `ComputeSlipForce` with $\max(f_n, 0)$ instead of $|f_n|$, also the rolling
+  viscous force; ObjectContactConvexRoll: $\max(-F_N, 0)$ (its $F_N$ is negative when pressing). The reason in
+  revisions.md, the item texts and theoryContact.md: the friction of the pulling damping force held a body leaving the
+  ground as if the ground were sticky. Test references: ConvexContactTest $1.8 \cdot 10^{-6}$ relative,
+  roboticsMobileKinematicsTest $-3.9 \cdot 10^{-3}$ relative; the other rolling disc tests unchanged (no pulling force).
+  The 11 user-function examples of the primitive contacts took the friction of the signed $f_N$; now of
+  $\max(f_N, 0)$, as the built-in law.
+- With the change both robots of leggedRobot.py move alike (the slide at the take-off 0.82 m for both) and fall.
+  Parameter study (scripts legStudy*.py, about 1500 runs, 2-3 s each, 14 processes): (1) the motion - knee angle 20-40
+  degrees, the stretch 0.1-0.3 s, the lean of the body -10 to 15 degrees, the hip following 0.3-0.7 of the knee, the
+  steps in the air, the PD stiffness 100-300: every variant whose foot leaves the ground falls after it; with a knee
+  angle of 20 degrees (no lift-off) and the body leaning back 5 degrees both robots move forward and stay upright to
+  about 3.6 s (rolling on the foot), and all variants fall between 3.3 and 5.4 s; (2) a balance feedback of the pitch
+  angles and rates of leg and body on the desired knee and hip angles, a grid and two random searches (1000 runs, PD
+  stiffness up to 3000): none keeps a robot upright for 5 s. A robot on a round foot without an ankle is an inverted
+  pendulum; the internal torques cannot change its angular momentum about the contact point, only shift the center of
+  mass, which needs a model-based controller (LQR of the linearized robot), not a tuned feedback.
+- leggedRobot.py: knee 20 degrees, lean -5 degrees, PD stiffness 300, end 3 s: both robots move forward on their foot
+  and are upright at the end (body at 0.99 m); the header says that they topple about 0.6 s later and that the cylinder
+  is the recommended contact. Images at 0, 2.2 and 3 s looked at.
+- Open as RG4.73.1: a balance control by LQR, then a hop.
+
+<a id="rg5-20-2"></a>
+### RG5.20.2 — The explicit solvers stop at coordinates that are not finite (2026-12-02, #3849)
+
+- CSolverExplicitTimeInt::Newton (the step): after an accepted step, the ODE2 coordinates and velocities and the ODE1
+  coordinates are tested with `EXUstd::IsFinite`; not finite: `conv.newtonSolutionDiverged`, the step fails, and
+  `ReduceStepSize` returns false for it, so that the solver stops with a SolverError instead of reducing forever. Cost:
+  one pass over the coordinates per step. DOPRI5 at minStepSize with a nan error: the accepted nan step is caught the
+  same way.
+- With a nan load from t = 0.05 (nanCheck): GeneralizedAlpha, TrapezoidalIndex2, DOPRI5 and ExplicitEuler stop with a
+  SolverError (before: DOPRI5 and ExplicitEuler returned success). The message is that of the step reduction ("solution
+  diverged").
+
+<a id="rg9-20-3"></a>
+### RG9.20.3 — The generalized force of FFRF bodies and superelements (2026-12-02, #1989)
+
+- The output variable `ForceCoordinates` (bit 37): the generalized force vector of `ComputeBodyGeneralizedForce`, for
+  all body kinds of the force sensor and every superelement (CObjectType::SuperElement: ObjectGenericODE2, ...).
+  ObjectFFRF and ObjectFFRFreducedOrder: Force, Torque, ForceLocal, TorqueLocal of the reference frame (node 0) as for a
+  rigid body - the moment about the reference point follows from the generalized forces on the rotation parameters
+  with $\mathbf{G}$, as $\mathbf{Q}_\theta = \mathbf{G}_{local}^{\mathrm{T}} ((\bar{\mathbf{x}} + \bar{\mathbf{u}})
+  \times \mathbf{A}^{\mathrm{T}}\mathbf{f})$; the local values in the frame of the node.
+- sensorBodyForceFFRFTest: (a) a CMS beam (netgenTestMesh, 4 modes) clamped under gravity, static: the clamp the weight
+  392.4 N exactly, all forces and torques 0, the torque of gravity that of the weight at the center of mass to 1e-2
+  (deformation); (b) the free beam with a force on its tip node: Force the load, Torque its moment, the modal part of
+  ForceCoordinates the mode shapes of the node times the load, to round-off; (c) ObjectGenericODE2 block, a force on a
+  node: ForceCoordinates the load on its three coordinates, 0 elsewhere; (d) a mass point on a node of the block
+  refused. Image of the bent beam looked at.
+
+### RG5.9.14 — the deep nested dissection on the performance models (2026-12-02, #3632)
+
+- Measured by a sub-agent (venvP312, 8 threads, default COLAMD against ND depth 12, fact / solve / total in s):
+
+| model | n | fact. / solves | total | fact | solve |
+|---|---|---|---|---|---|
+| perfSolidFEM Tet4 | 3234 | 2 / 80 | 0.198 -> 0.195 | 0.066 -> 0.073 | 0.029 -> 0.020 |
+| perfSolidFEM Tet10 | 3234 | 2 / 81 | 0.343 -> 0.463 | 0.044 -> 0.146 | 0.038 -> 0.102 |
+| Tet4 | 15246 | 2 / 81 | 2.17 -> 1.12 | 0.97 -> 0.53 | 0.82 -> 0.27 |
+| Tet4 | 47616 | 2 / 41 | 10.7 -> 5.3 | 8.07 -> 3.87 | 1.94 -> 0.73 |
+| Tet10 | 15246 | 2 / 81 | 2.21 -> 3.07 | 1.03 -> 2.13 | 0.89 -> 0.66 |
+| perf3DRigidBodies | 5200 | 52 / 4364 | 1.01 -> 0.80 | 0.31 -> 0.23 | 0.296 -> 0.168 |
+| mass-spring chain, rigid | 30000 | 2 / 66 | 0.088 -> 0.079 | 0.011 -> 0.012 | 0.018 -> 0.007 |
+| beam, 1000 elements | 8014 | 198 / 495 | 1.85 -> 2.31 | 1.33 -> 1.82 | 0.050 -> 0.035 |
+| ANCF cable, 1500 elements | 9009 | 430 / 1150 | 4.17 -> 11.3 | 2.21 -> 9.35 | 0.114 -> 0.120 |
+
+- 1 thread: ND better only for Tet4 (15246: fact 1.05 -> 0.50, solve 0.87 -> 0.61). Depths 8-14 alike. Results agree to
+  $10^{-10}$ (FEM, beam, chains); perf3DRigidBodies and ANCF $10^{-7}$ to $3 \cdot 10^{-5}$, the spread of the default
+  between 1 and 8 threads.
+- Chains of 30000: the ND ordering 0.04-0.1 s in the factorization of computeInitialAccelerations, which is outside
+  every solver timer, also timer.total; ND pays after 200-500 solves per ordering. ANCF: with the pivot threshold 1e-3
+  nearly every ND factorization falls back to the serial solve (4.4 times slower), with 1e-6 as fast as COLAMD.
+- Recommendation: no automatic switch by size; at most a trial ND factorization above 5000-10000 unknowns, 4 threads
+  and about 30 solves per factorization, kept when the saved substitution outweighs it. Found: the untimed initial
+  factorization; the sub-timers of models with a mass matrix exceed timer.total (massMatrix counted twice?).

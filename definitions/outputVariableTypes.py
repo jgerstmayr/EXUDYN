@@ -15,7 +15,7 @@
 #       to a file by an older version keeps its meaning. Add a new variable with the next free
 #       bit; the emitter refuses duplicates and anything >= 64. The exception: UserType0 to
 #       UserType3 take the last four bits and move up for a new variable (files and Python use
-#       their names); the bits 37 to 39 are free.
+#       their names); the bits 38 and 39 are free.
 # Author:   Johannes Gerstmayr
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -134,6 +134,8 @@ outputVariableTypes = [
     OutputVariable('RotationVector', 36,
                    'measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get...Output does not provide it',
                    referenceConfiguration=True),
+    OutputVariable('ForceCoordinates', 37,
+                   'measure the generalized forces on the coordinates of a body by SensorBody: the forces of the connectors, constraints, loads and GeneralContacts acting on its coordinates, a vector of the size of its coordinates, in their order; for mass points, rigid bodies, FFRF bodies and superelements'),
     ] + [OutputVariable('UserType' + str(i), 43 + i, 'a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value', userType=i) for i in range(4)]
 
 #bits allocated to variables that were considered and are not implemented. They are listed so

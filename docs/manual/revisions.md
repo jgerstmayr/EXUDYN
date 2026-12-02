@@ -42,7 +42,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **No friction of a pulling contact force** (#3847): the contacts of spheres, cylinders, cones, triangles,
   polytopes, curves and surfaces take the friction of the pressing normal force only; at the end of a contact the
   linear damping pulls, and its friction acted along the sliding and accelerated it - a foot leaving the ground was
-  thrown up. Models with friction and contact damping give slightly different results.
+  thrown up. Models with friction and contact damping give slightly different results. `ObjectConnectorRollingDiscPenalty`
+  (also its `rollingViscousFriction`) and `ObjectContactConvexRoll` took the friction of the magnitude of the normal
+  force and take that of the pressing force now as well (#3850): the friction of the pulling force held a body leaving
+  the ground as if the ground were sticky - the hop of `leggedRobot.py` relied on it.
 - **Examples moved** (#3843): eleven larger examples are in `python/Examples/demos` (`contactPrimitivesShowcase`,
   `curveMarkersDemo`, the three `flexBodyDemo...`, `rollerCoaster`, `rollerCoasterFlexible`, `craneReevingSystem`,
   `involuteGearGraphics`, `ballBearningModel`, `pistonEngine`) and `leggedRobot.py` in `python/Examples/robotics`; the
@@ -134,8 +137,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`
   acting on its coordinates, selected by `forceSources`; of a rigid body also `Torque` about its reference point, and
-  `ForceLocal`, `TorqueLocal` in its frame; computed only when the sensor is evaluated. FFRF bodies and kinematic
-  trees follow.
+  `ForceLocal`, `TorqueLocal` in its frame, the same for the reference frame of `ObjectFFRF` and
+  `ObjectFFRFreducedOrder`; the new output variable `ForceCoordinates` is the vector of the generalized forces on all
+  coordinates of these bodies and of every superelement; computed only when the sensor is evaluated. Kinematic trees
+  follow.
 - **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
   --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
@@ -194,6 +199,10 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### Errors that say more
 
+- **The explicit solvers stop at coordinates that are not finite** (#3849): a step that gives nan or infinite
+  coordinates or velocities - a nan of a load or a user function, a step beyond the stability limit at the minimum step
+  size of DOPRI5 - stops `SolveDynamic` with a `SolverError`, as the implicit solvers do; before, the fixed-step solvers
+  continued with nan and returned success.
 - A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and the
   setting meant (#3787): for a former name under its new group, as `simulationSettings.solution.writeSolutionToFile`,
   the current name `simulationSettings.solution.file.write`; for a name of another group that group; otherwise the

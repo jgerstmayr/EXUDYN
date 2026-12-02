@@ -1,0 +1,16 @@
+{
+  "number": 3850,
+  "title": "ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll take the friction of the pressing normal force only",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Both take the friction (and the disc its rolling viscous friction) of the magnitude of the normal force, also of the force that pulls at the end of a contact, where the linear damping exceeds the spring. That friction holds a body leaving the ground as if the ground were sticky: the hop of leggedRobot.py relied on it (#3846), while the primitive contacts take the pressing force only since #3847. Decided by the maintainer 2026-12-02: the pressing force only, max(f_n, 0), as for all other contacts; results with friction and contact damping change.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "dateResolved": "2026-12-02 23:46",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectConnectorRollingDiscPenalty.cpp",
+  "releaseNotes": "ObjectConnectorRollingDiscPenalty (also its rollingViscousFriction) and ObjectContactConvexRoll take the friction of the pressing normal force only, as all other contacts: the friction of the force that the contact damping pulls with at the end of a contact held a body leaving the ground as if the ground were sticky.",
+  "resolvedInVersion": "1.14.75"
+}

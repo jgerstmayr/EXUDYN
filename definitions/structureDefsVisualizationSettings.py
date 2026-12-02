@@ -1102,7 +1102,7 @@ definitions.append(StructureDefinition(
             description=r'if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body'),
         StructureParameter(type=Tfloat(minimum=0),
             pythonName='surfaceNormalsLength',
-            defaultValue=0.,
+            defaultValue=0.1,
             description=r'length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch'),
         ],
     ))

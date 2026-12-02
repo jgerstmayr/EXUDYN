@@ -208,7 +208,7 @@ void CObjectContactConvexRoll::ComputeContactForces(const MarkerDataStructure& m
 		}
 		Real dFric = ExuPhysics::StribeckFunction(vDiff.GetL2Norm(), parameters.dynamicFriction, parameters.staticFrictionOffset,
 			parameters.viscousFriction, parameters.exponentialDecayStatic, parameters.frictionProportionalZone);  // Friction coefficients
-		fContact = dFric * fabs(FNormal) * rt;
+		fContact = dFric * EXUstd::Maximum(-FNormal, 0.) * rt; //the friction of the pressing normal force (FNormal < 0) only (#3850)
 		fContact[2] += FNormal;
 		mContact = (Rotm * pContactLocal).CrossProduct(fContact);
 		// pout << std::endl << "friction coeff dFric " << dFric << "\t vector rt = "<< rt << std::endl;

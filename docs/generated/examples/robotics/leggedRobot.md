@@ -10,15 +10,16 @@ You can view and download this file on Github: [leggedRobot.py](https://github.c
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  two legged robots of a foot, a leg, a femoral and a body, standing and hopping on their foot, side by side:
-#           the foot of the first one a rolling disc in contact with the ground (ObjectConnectorRollingDiscPenalty), the
-#           foot of the second one a cylinder of the width of the foot on the plane of the ground
-#           (ObjectContactCylinderTriangle); their knee and hip joints follow desired angles by a PD control of
-#           torsional spring-dampers, whose offsets the PreStepUserFunction sets; the sensors of the feet show the
-#           differences of the two contact laws: when the leg stretches for the hop, the contact damping pulls the foot
-#           to the ground for a moment, the disc takes the friction of this pulling force and holds the foot, the
-#           cylinder takes the friction of the pressing force only, its foot swings back and the robot falls; see the
-#           section on the cylinder and the rolling disc in the theory of contact
+# Details:  two legged robots of a foot, a leg, a femoral and a body, side by side, bending and stretching their leg
+#           and moving forward on their round foot: the foot of the first one a rolling disc in contact with the ground
+#           (ObjectConnectorRollingDiscPenalty), the foot of the second one a cylinder of the width of the foot on the
+#           plane of the ground (ObjectContactCylinderTriangle); their knee and hip joints follow desired angles by a PD
+#           control of torsional spring-dampers, whose offsets the PreStepUserFunction sets; the sensors of the feet
+#           show the differences of the two contact laws; the cylinder, with the impact models and the bristle friction
+#           of the primitive contacts, is the recommended one. The friction of both is that of the pressing normal force
+#           only, see the section on the cylinder and the rolling disc in the theory of contact. A robot on a round foot
+#           without an ankle is an inverted pendulum: the control of the desired angles does not balance it, it topples
+#           about 0.6 s after the end of this simulation, and a hop that lifts the foot off the ground makes it fall
 #
 # Author:   Johannes Gerstmayr
 # Date:     2021-05-19
@@ -73,14 +74,14 @@ markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 #the PD control of the joints and the desired angles, the same for both robots
-pControl = 50*2
+pControl = 300
 dControl = 5
 t0Leg = 1.5
 t1Leg = 0.5+t0Leg
 t0Leg2 = 2
 t1Leg2 = 0.15+t0Leg2
 
-ang = 30
+ang = 20 #the bending of the knee; from about 30 the foot leaves the ground, and the robot falls
 phiEnd = 2*ang*pi/180
 phiEnd2 = -2*ang*pi/180
 
@@ -105,11 +106,11 @@ def PhiLeg(t):
 def PhiLeg_t(t):
     return sum(SmoothStepDerivative(t, t0, t1, 0, phi) for (t0, t1, phi) in legSteps)
 
-pControlFemoral = 50*2
+pControlFemoral = 300
 dControlFemoral = 5
 t0Femoral = 0
 t1Femoral = 0.5+t0Femoral
-phiEndFemoral = 9.5*pi/180
+phiEndFemoral = -5*pi/180 #the lean of the body at the start: backwards, so that the robot moves forward
 
 def PhiFemoral(t):
     return (SmoothStep(t, t0Femoral, t1Femoral, 0, phiEndFemoral) + SmoothStep(t, 1.5, 2, 0, -2*phiEndFemoral) - 0.5*PhiLeg(t))
@@ -204,7 +205,7 @@ mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 
-tEnd = 2.8
+tEnd = 3
 h=0.0002  #use small step size to detext contact switching
 
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)

@@ -75,7 +75,9 @@ Vector2D CObjectConnectorRollingDiscPenalty::ComputeSlipForce(const CObjectConne
 		//tangential contact force vector:
 		Matrix2D frictionMatrix(2, 2, { parameters.dryFriction[0] + parameters.viscousFriction[0]*slipVelocity,0,0,
 			parameters.dryFriction[1] + parameters.viscousFriction[1] * slipVelocity });
-		slipForce = -(phi * fabs(contactForce) * dataSlipDirection); //negative sign, as slip force acts against slip velocity
+		//the friction of the pressing normal force only: the damping pulls at the end of a contact, and the friction of that
+		//force held the disc to the ground as if it were sticky (#3850)
+		slipForce = -(phi * EXUstd::Maximum(contactForce, 0.) * dataSlipDirection); //negative sign, as slip force acts against slip velocity
 		if (parameters.dryFrictionAngle == 0)
 		{
 			slipForce = frictionMatrix * slipForce;
@@ -167,7 +169,7 @@ void CObjectConnectorRollingDiscPenalty::ComputeConnectorForceRigid(FlatArray<co
 		//against the velocity of the trail in the plane, at the center of the disc (#926)
 		Vector3D vTrail = RollingDiscTrailVelocity(markerData, parameters.discAxis, parameters.discRadius, parameters.planeNormal, pC, w2);
 		vTrail -= (vTrail*n0)*n0;
-		Vector3D fRolling = parameters.rollingViscousFriction*fabs(fContact[2])*vTrail;
+		Vector3D fRolling = parameters.rollingViscousFriction*EXUstd::Maximum(fContact[2], 0.)*vTrail; //of the pressing force (#3850)
 		fPos += fRolling;
 		fRotGround += (pC - parameters.discRadius*w3).CrossProduct(fRolling); //acts at p1 - p0 relative to marker 0
 	}

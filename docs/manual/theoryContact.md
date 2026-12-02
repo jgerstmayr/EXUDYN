@@ -693,18 +693,15 @@ a round foot on the ground, with parameters of the same names, but with differen
 |---|---|---|
 | contact points | one: the lowest point of a disc without width | the two ends of the contact line of the cylinder of length $L$ lying on its side, each with $k_c$ and $d_c$ - so $2 k_c$ and $2 d_c$ together; one at the rim when its axis is tilted further than the penetration allows |
 | a tilt of the axis against the ground | no resistance | the two points hold it |
-| friction force | $\mu\, \phi\, \vert f_n \vert$, also of the pulling force at the end of a contact | $\mu_d \max(f_N, 0)$, none of a pulling force |
+| friction force | $\mu\, \phi\, \max(f_n, 0)$ | $\mu_d \max(f_N, 0)$ |
 | regularization | $\phi = (2 - v/v_\mu)\, v/v_\mu$ below $v_\mu$, linear with `useLinearProportionalZone`; above it the direction of the last post Newton step | linear below $v_{reg}$; the current direction |
 | anisotropy | $\mu_x$, $\mu_y$ lateral and longitudinal, `dryFrictionAngle` | none |
-| `rollingViscousFriction` $\mu_r$ | a force $-\mu_r \vert f_n \vert\, \vv_{trail}$ at the center, against the motion of the contact point along the ground - also of a disc sliding without rolling | a torque $-\mu_r r^2 f_N\, \omega_\rho$ against the rolling about the axis - none for sliding |
+| `rollingViscousFriction` $\mu_r$ | a force $-\mu_r \max(f_n, 0)\, \vv_{trail}$ at the center, against the motion of the contact point along the ground - also of a disc sliding without rolling | a torque $-\mu_r r^2 f_N\, \omega_\rho$ against the rolling about the axis - none for sliding |
 
-The largest difference in a motion is the friction of the pulling force. Where a body leaves the ground quickly -
-a foot pushing off -, the damping pulls it to the ground for a moment with a force that can exceed its weight, and
-the disc takes the friction of that force: the ground holds the foot against sliding as if it were sticky, while the
-foot of the cylinder slides or swings freely as soon as it no longer presses. `leggedRobot.py` in
-`python/Examples/robotics` shows both feet side by side: with the disc the robot hops, with the cylinder its foot swings
-back at the take-off and the robot falls; with a tenth of the damping, both fall. `ObjectContactConvexRoll` takes the
-friction of $\vert f_n \vert$ as the disc.
+Both, as all contacts, take the friction of the pressing normal force only. Where a body leaves the ground quickly -
+a foot pushing off -, the linear damping pulls it to the ground for a moment with a force that can exceed its weight;
+the friction of that force would hold the foot against sliding as if the ground were sticky. `leggedRobot.py` in
+`python/Examples/robotics` shows both feet side by side, with their sensors.
 
 ### The data node and the active set
 

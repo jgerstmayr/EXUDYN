@@ -27,6 +27,7 @@ import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the slides
 
+showSurfaceMarkers = True
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -64,7 +65,7 @@ def Cube(mbs, position, velocity, mSurface1, numberOfPoints=None, **parameters):
     oCube = mbs.CreateRigidBody(referencePosition=position, initialVelocity=velocity, inertia=InertiaCuboid(m/a**3, [a, a, a]),
                                 gravity=[0, 0, -g], graphicsDataList=[graphics.Brick(size=[a]*3, color=graphics.color.orange, roundness=0.05)])
     mFaces = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCube)), patches=CubeFaces(),
-                                              visualization=VMarkerRigidSurface(show=False)))
+                                              visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
     n = 6*nP**2 if numberOfPoints is None else numberOfPoints
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*n, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*n))
     oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mFaces, mSurface1], nodeNumber=nData, **law, **parameters))
@@ -74,7 +75,7 @@ def Ground(mbs):
     oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.0005], size=2)])
     return mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
                                             patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-1, -1, 0], [2, 0, 0], [0, 2, 0])]),
-                                            visualization=VMarkerRigidSurface(show=False)))
+                                            visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the cube dropped onto the plane
@@ -124,7 +125,7 @@ for i in np.nonzero(np.abs(positions[:, 2] + 0.1) < 1e-12)[0]: #the bottom held 
     mNode = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBlock, meshNodeNumbers=[int(i)], weightingFactors=[1]))
     mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, mNode], offset=positions[i], stiffness=[1e8]*3, damping=[1e4]*3,
                                         visualization=VCartesianSpringDamper(show=False)))
-mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oBlock, faces=top, visualization=VMarkerSuperElementSurface(show=False)))
+mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oBlock, faces=top, visualization=VMarkerSuperElementSurface(show=showSurfaceMarkers)))
 (oCube, oContact, nData) = Cube(mbs, [x0, 0, 0.5*a - penetration], [v0, 0, 0], mTop, dynamicFriction=mu, frictionProportionalZone=1e-3)
 patchesUsed = set()
 def PreStepUserFunction(mbs, t):
@@ -139,6 +140,7 @@ exu.Print('(3) the cube sliding on the FEM block stops after', slideBlock, ', th
 Check(abs(slideBlock - slide) < 2e-2*slide, 'the sliding distance on the FEM block as on the plane: ' + str(slideBlock - slide))
 Check(cMath.norm(force - np.array([0, 0, m*g])) < 1e-3*m*g, 'the force on the cube on the FEM block: ' + str(force))
 Check(len(patchesUsed - {-1}) > nP**2, 'the points switch their patches: ' + str(len(patchesUsed)))
+SCblock, mbsBlock = SC, mbs
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(5) a plate of thickness hP as surface 0, its mid-surface with the normal upwards, away from the plane: two-sided it
@@ -153,7 +155,7 @@ for twoSided in [True, False]:
     mMid = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPlate)), twoSided=twoSided,
                                             thickness=hP if twoSided else 0.,
                                             patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-0.5*a, -0.5*a, 0], [a, 0, 0], [0, a, 0])]),
-                                            visualization=VMarkerRigidSurface(show=False)))
+                                            visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*nP**2, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*nP**2))
     oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mMid, Ground(mbs)], nodeNumber=nData, **law))
     mbs.Assemble()
@@ -179,11 +181,12 @@ try:
 except Exception as e:
     Check('patches0' in str(e), 'the error names patches0: ' + str(e)[:300])
 
-if not testIsActive: #the cube sliding on the plane
-    SCview.visualizationSettings.contact.showContactForces = True
-    SCview.visualizationSettings.contact.contactForcesFactor = 0.02
-    SCview.visualizationSettings.openGL.light0.shadow = 0.3
-    mbsView.SolutionViewer()
+if not testIsActive:
+    for (SCshow, mbsShow) in [(SCview, mbsView), (SCblock, mbsBlock)]: #the cube sliding on the plane, on the FEM block
+        SCshow.visualizationSettings.contact.showContactForces = True
+        SCshow.visualizationSettings.contact.contactForcesFactor = 0.02
+        SCshow.visualizationSettings.openGL.light0.shadow = 0.3
+        mbsShow.SolutionViewer()
     SCplate.visualizationSettings.openGL.light0.shadow = 0.3
     mbsPlate.SolutionViewer() #the two-sided plate falling onto the plane
 

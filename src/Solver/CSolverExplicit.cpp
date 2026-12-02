@@ -575,6 +575,20 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 	}
 
 
+	//a step with coordinates or velocities that are not finite stops the solver, with a fixed step and at the minimum
+	//step size: a nan of a load or of a user function, a step beyond the stability limit (#3849)
+	if (!stepRejected && !conv.linearSolverFailed)
+	{
+		bool finite = true;
+		for (Index i = 0; i < solutionODE2.NumberOfItems() && finite; i++) { finite = EXUstd::IsFinite(solutionODE2[i]) && EXUstd::IsFinite(solutionODE2_t[i]); }
+		for (Index i = 0; i < solutionODE1.NumberOfItems() && finite; i++) { finite = EXUstd::IsFinite(solutionODE1[i]); }
+		if (!finite)
+		{
+			conv.newtonSolutionDiverged = true;
+			if (IsVerboseCheck(1)) { VerboseWrite(1, "  Explicit step: coordinates not finite (nan or infinity) at t = " + EXUstd::ToString(it.currentTime) + "; stop solver\n"); }
+		}
+	}
+
 	if (!conv.linearSolverFailed)
 	{
 		if (IsVerbose(3))
@@ -595,7 +609,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		}
 	}
 
-	return !(conv.linearSolverFailed) && !stepRejected; //return success (true) or fail (false)
+	return !(conv.linearSolverFailed) && !stepRejected && !conv.newtonSolutionDiverged; //return success (true) or fail (false)
 
 }
 
@@ -607,6 +621,7 @@ bool CSolverExplicitTimeInt::ReduceStepSize(CSystem& computationalSystem, const 
 	//it.currentTime is the only important value to be updated in order to reset the step time:
 	it.currentTime = computationalSystem.GetSystemData().GetCData().currentState.time;
 	nextStepSize = -1; //the step is repeated with the reduced size (#2109)
+	if (conv.newtonSolutionDiverged) { return false; } //coordinates not finite: a smaller step does not help (#3849)
 
 	if (!conv.discontinuousIterationSuccessful) //additionally reduce step size
 	{

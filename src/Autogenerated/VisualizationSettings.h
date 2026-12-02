@@ -1422,7 +1422,7 @@ public: // AUTO:
     showSearchTree = false;
     showSearchTreeCells = false;
     showSurfaceNormals = false;
-    surfaceNormalsLength = 0.f;
+    surfaceNormalsLength = 0.1f;
     tilingCurves = 8;
     tilingSpheres = 4;
   };

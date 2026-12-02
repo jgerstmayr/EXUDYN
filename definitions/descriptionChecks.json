@@ -302,9 +302,9 @@
    "fingerprint": "fd5bb4ecc957"
   },
   "ObjectConnectorRollingDiscPenalty": {
-   "checked": "2026-11-13",
+   "checked": "2026-12-02",
    "by": "Claude-JG",
-   "fingerprint": "be226d8817eb"
+   "fingerprint": "9a780c07f828"
   },
   "ObjectConnectorSpringDamper": {
    "checked": "2026-11-08",
@@ -337,9 +337,9 @@
    "fingerprint": "e6584d3b3809"
   },
   "ObjectContactConvexRoll": {
-   "checked": "2026-11-25",
+   "checked": "2026-12-02",
    "by": "Claude-JG",
-   "fingerprint": "ce9c0ab4d9c8"
+   "fingerprint": "d577d412543b"
   },
   "ObjectContactCoordinate": {
    "checked": "2026-11-08",
@@ -549,7 +549,7 @@
   "SensorBody": {
    "checked": "2026-12-02",
    "by": "Claude-JG",
-   "fingerprint": "6208919b14f7"
+   "fingerprint": "6c6996248745"
   },
   "SensorKinematicTree": {
    "checked": "2026-12-01",

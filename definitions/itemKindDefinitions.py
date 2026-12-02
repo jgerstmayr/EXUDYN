@@ -401,8 +401,8 @@ definitions.append(ItemKindDefinition(
     The linear contact damping $d_c$ adds a force proportional to the velocity of the penetration. While the shapes
     separate, this force pulls, and shortly before the end of a contact the contact force may become negative: the
     shapes stick to each other for a moment; this pulling force has no friction - the friction is that of the pressing
-    normal force only, except in `ObjectConnectorRollingDiscPenalty` and `ObjectContactConvexRoll`, which take the
-    friction of its magnitude, see [](#sec-contact-cylinder-disc). The contact nevertheless stays active as long as the shapes penetrate - it
+    normal force only, as a friction of the pulling force would hold the shapes as if they were sticky. The contact
+    nevertheless stays active as long as the shapes penetrate - it
     switches by the gap, not by the sign of its force -, so that it behaves as the linear spring-damper between the two
     bodies, with the same dissipation, and does not jump at the change of sign. A contact law without such a pulling
     force is based on the coefficient of restitution: the impact models `ContactImpactModel.HuntCrossley` and

@@ -7889,7 +7889,7 @@ class VObjectContactConvexRoll:
 class ObjectContactConvexRoll:
     r"""A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global :math:`x`-:math:`y` plane.
     
-    The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
+    The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping, of the pressing normal force only. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
     
     Args:
         name: constraints's unique name
@@ -13547,7 +13547,7 @@ class SensorBody:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
-        forceSources: the items whose forces the outputs Force and Torque of a mass point or rigid body sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them
+        forceSources: the items whose forces the outputs Force, Torque and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them
 
         visualization: visualization data, see VSensorBody
 

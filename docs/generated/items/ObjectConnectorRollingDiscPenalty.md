@@ -172,11 +172,11 @@ $$
 is used for the computation of tangential forces,
 
 $$
-\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot |f_n| \cdot \LU{J1}{\ev_t} \right) \, ,
+\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot \max(f_n, 0) \cdot \LU{J1}{\ev_t} \right) \, ,
 $$
 
-with the magnitude of the normal force, also of the force that pulls at the end of a contact, where the damping
-exceeds the spring; the primitive contacts take the pressing force only, see [](#sec-contact-cylinder-disc).
+with the pressing normal force only: at the end of a contact the damping may exceed the spring and pull, and the
+friction of that force would hold the disc as if the ground were sticky, see [](#sec-contact-cylinder-disc).
 
 with the regularization function, see Geradin and Cardona [GeradinCardona2001] (Sec. 7.9.3), if `useLinearProportionalZone=False`,
 
@@ -270,7 +270,7 @@ $$
 in which $\LU{0}{\dot \wv}_3$ follows from the rotation of the axis $\LU{0}{\wv}_1$ and of the plane normal;
 this holds for any orientation of the axis to the plane. The part in the plane,
 $\vv_{r} = \LU{0}{\vv}_{trail} - (\LU{0}{\vv}_{trail}\tp \LU{0}{\vv_{PN}}) \LU{0}{\vv_{PN}}$, gives the force
-$-\mu_r |f_n| \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
+$-\mu_r \max(f_n, 0)\, \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
 $\LU{0}{\pv}_{C} - r \cdot \LU{0}{\wv}_3$, the center of the disc relative to $m0$. The output variable
 `Velocity` is $\LU{0}{\vv}_{trail}$.
 

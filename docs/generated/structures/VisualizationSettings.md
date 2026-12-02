@@ -471,7 +471,7 @@ VSettingsContact has the following items:
 | `showSearchTree` | bool | False | show outer box of search tree for all GeneralContacts |
 | `showSearchTreeCells` | bool | False | show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells! |
 | `showSurfaceNormals` | bool | False | if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body |
-| `surfaceNormalsLength` | UFloat | 0. | length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch |
+| `surfaceNormalsLength` | UFloat | 0.1 | length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch |
 | `tilingCurves` | PInt | 8 | tiling for nonlinear/polynomial curves; higher values give smoother curves |
 | `tilingSpheres` | PInt | 4 | tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates |
 

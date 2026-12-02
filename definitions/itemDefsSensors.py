@@ -254,7 +254,7 @@ definitions.append(ItemDefinition(
     lists them under **Output variables** - e.g. `Position`, `Velocity`, `Displacement`,
     `AngularVelocity`; for a flexible body also strains or forces along its axis.
 
-    #### The force on a mass point or a rigid body
+    #### The force on a mass point, a rigid body, an FFRF body or a superelement
 
     For `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` and `ObjectRigidBody2D`, `Force` is
     the force that acts on the body, computed when the sensor is evaluated, at the current state, from the items acting
@@ -274,6 +274,13 @@ definitions.append(ItemDefinition(
     and leaves out the normalization of Euler parameters; Tait-Bryan or Euler angles at their singular orientation
     raise an error. `localPosition` is not used. A node shared with another body or object with equations of its own is
     refused, as the force between them cannot be separated.
+
+    Of an `ObjectFFRF` or `ObjectFFRFreducedOrder`, `Force`, `Torque`, `ForceLocal` and `TorqueLocal` are those of its
+    reference frame, as of a rigid body: the sum of the forces on the body and their moment about the reference point,
+    the local values in the reference frame; the elastic, damping and inertia forces of the body are not part of them.
+    `ForceCoordinates`, for all these bodies and for every superelement (`ObjectGenericODE2`, ...), is the vector of
+    the generalized forces on the coordinates of the body, in their order - for an FFRF body the coordinates of the
+    reference frame and then the flexible ones.
     """,
     mainParentClass=MainParentClassMainSensor,
     visuParentClass=VisuParentClassVisualizationSensor,
@@ -309,7 +316,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='forceSources',
             defaultValue=15,
-            description=r'the items whose forces the outputs Force and Torque of a mass point or rigid body sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them'),
+            description=r'the items whose forces the outputs Force, Torque and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them'),
         ItemFunctionDef('GetObjectNumber',
             implementation='return parameters.bodyNumber;'),
         ItemFunctionDef('SetObjectNumber',
