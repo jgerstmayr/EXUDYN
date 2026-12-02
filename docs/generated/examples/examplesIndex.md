@@ -2,11 +2,13 @@
 (sec-examples-index)=
 # Examples
 
-This section includes all Examples for Exudyn. They can also be found and downloaded at the [Examples folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples).
+This section includes the examples of Exudyn, those of the subfolders on the pages below. They can also be found and downloaded at the [Examples folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples).
 
 ```{toctree}
 :maxdepth: 2
 
+robotics/roboticsIndex
+FurtherExamples/FurtherExamplesIndex
 3SpringsDistance
 addPrismaticJoint
 addRevoluteJoint
@@ -63,12 +65,10 @@ graphicsCurvedShapes
 graphicsDataExample
 gyroStability
 homogeneousTransformationInterpolation
-humanRobotInteraction
 HydraulicActuator2Arms
 HydraulicActuatorStaticInitialization
 HydraulicsUserFunction
 interactiveTutorial
-InverseKinematicsNumericalExample
 involuteGearGraphics
 kinematicTreeAndMBS
 kinematicTreePendulum
@@ -78,8 +78,6 @@ lugreFrictionODE1
 lugreFrictionTest
 massSpringFrictionInteractive
 minimizeExample
-mobileMecanumWheelRobotWithLidar
-mobileRobotsNavigation
 mouseInteractionExample
 mpi4pyExample
 multiMbsTest
@@ -116,7 +114,6 @@ particlesSilo
 particlesTest
 particlesTest3D
 particlesTest3D2
-pathPlanningUR5
 pendulum
 pendulum2Dconstraint
 pendulumGeomExactBeam2D
@@ -127,10 +124,8 @@ performanceMultiThreadingNG
 pistonEngine
 plotSensorExamples
 pymeshlabFileImport
-quadrupedsFloatingBase
 reevingSystem
 reevingSystemOpen
-reinforcementLearningRobot
 rendererNOGLFWexample
 renderWindowControls
 rigid3Dexample
@@ -144,17 +139,7 @@ rollerBearningModel
 rollerCoaster
 rollerCoasterFlexible
 ROSMassPoint
-ROSMobileManipulator
-ROSTurtle
 scopeExample
-serialRobotFlexible
-serialRobotInteractiveLimits
-serialRobotInverseKinematics
-serialRobotKinematicTree
-serialRobotKinematicTreeDigging
-serialRobotTSD
-serialRobotUR5MultiTurn
-serialRobotURDF
 shapeOptimization
 simple4linkPendulumBing
 simulateInteractively
@@ -168,15 +153,12 @@ solutionViewerMultipleSimulations
 solutionViewerPreStepUserFunction
 solutionViewerTest
 solverFunctionsTestEigenvalues
-spotReinforcementLearning
 SpringDamperMasspointSystem
 SpringDamperMassUserFunction
 springDamperUserFunctionNumbaJIT
 springMassFriction
 springsDeactivateConnectors
 SpringWithConstraints
-staubliTX2blending
-staubliTX2trajectories
 stiffFlyballGovernor2
 stiffFlyballGovernorKT
 stlFileImport

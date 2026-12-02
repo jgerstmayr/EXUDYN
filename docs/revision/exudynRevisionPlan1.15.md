@@ -78,18 +78,21 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The cleanup review of group 17** (surfaces and curves; docs/dev/CODING_STYLE.md, *Working principles*): all its
-   steps are closed; the review closes the group.
-2. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+1. **The contact problems found by the examples and demos of 2026-12-02**: the sphere-patch bowl (RG17.13), the
+   box over the edge of a polytope (RG4.70), the sphere on a soft solid (RG17.14), the two-sided surfaces (RG17.12);
+   each with a reproducer, and needed before the demos (RG11.18) go into python/Examples/demos.
+2. **The cleanup review of group 17** (surfaces and curves; docs/dev/CODING_STYLE.md, *Working principles*): after
+   its open steps of item 1; the review closes the group.
+3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-4. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
+5. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-5. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
-   the user items of four objects (RG12.77), the ROS examples (RG11.15), the heat
+6. **Smaller open steps**: the force sensor of bodies (RG9.20), the parallel substitution chosen by itself (RG5.9.14),
+   the faster Jacobian of the thin plate (RG5.19), the user items of four objects (RG12.77), the ROS examples (RG11.15), the heat
    equation of the solid (RG15.2).
-6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
+7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -108,7 +111,6 @@ when there is more time; RG14 is done by someone else.
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG4** Implementation problems and bugs
   - RG4.70 ObjectContactConvexConvex: a box sliding over the edge of a polytope, with a continuous force and without the step reduction
-  - RG4.71 Robot.SetControl: the control starts at the trajectory, also when the initial coordinates are set only at the node
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -129,7 +131,6 @@ when there is more time; RG14 is done by someone else.
   - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (5 open sub-steps)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
-  - RG11.17 The examples in the documentation: a sub-page for each subfolder of python/Examples
   - RG11.18 Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
@@ -168,12 +169,12 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 5 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 6 | Structural core improvements |
-| RG11 | OPEN | 3 | Misc |
+| RG11 | OPEN | 2 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
@@ -381,9 +382,9 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3839. Found 2026-12-02 by the demos of 1.14 (tipper with crates): with 1.14.64 the reproducer finishes, but from the edge on with steps down to 2.5e-7 s at the round-off floor (134000 steps, 85 s for 2 s); spheres at the corners slide over the edge smoothly.
 
-### **OPEN_RG4.71** Robot.SetControl: the control starts at the trajectory, also when the initial coordinates are set only at the node
+### **CLOSED_RG4.71** Robot.SetControl: the control starts at the trajectory, also when the initial coordinates are set only at the node
 
-#3842. Found 2026-12-02 by the demos of 1.14: the tool of a UR5 moves 41.9 mm in the first 0.02 s, as the initial accelerations are computed with the PD control towards robot.q0, before the first PreStepControl.
+#3842. 2026-12-02: SetControl and the Create functions set the control at time 0 in the model, whichever comes last, so the initial accelerations see it; the UR5 of the reproducer 0.00 mm instead of 41.9 mm; robotInverseDynamicsTest holds a start set at the node; seven robot tests changed slightly. [log](exudynRevisionLog1.15.md#rg4-71)
 
 ## **OPEN_RG5** Performance
 
@@ -646,9 +647,9 @@ Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 
 
 2026-12-01: done; the rounded brick of flat faces, quarter cylinders and sphere octants with shared nodes, checked closed and outward, raytraced.
 
-### **OPEN_RG11.17** The examples in the documentation: a sub-page for each subfolder of python/Examples
+### **CLOSED_RG11.17** The examples in the documentation: a sub-page for each subfolder of python/Examples
 
-#3838. Robotics and FurtherExamples as sub-pages of the Examples page, the pages of their examples in a folder of their own; a new subfolder (demos) by one line of the generator.
+#3838. 2026-12-02: exampleSubfolders of examplesDocsEmitter.py: robotics (21) and FurtherExamples (6, before not documented) as sub-pages of the Examples, their pages in folders of their own, the labels unchanged; the emitter removes its stale pages. [log](exudynRevisionLog1.15.md#rg11-17)
 
 ### **OPEN_RG11.18** Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
 

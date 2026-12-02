@@ -956,7 +956,7 @@ RG4.60 to RG4.69.
 
 - surfaceMarkers.md section 4.2 A: `pointsPerPatch` (1 to 5, default 3) Gauss points along $u$ and $v$ on each patch
   of `patches0` (empty: all), each a point against surface 1 with the code of RG17.8.1, the force per area by $w_a w_b
-  |\mathbf{r}_{0,u} 	imes \mathbf{r}_{0,v}|$. A point takes part only where it faces surface 1, $\mathbf{n}_0 \cdot
+  |\mathbf{r}_{0,u} \times \mathbf{r}_{0,v}|$. A point takes part only where it faces surface 1, $\mathbf{n}_0 \cdot
   \mathbf{n}_1 < 0$, so a closed body can give all its faces: of the cube of six patches only the 9 points of the bottom
   touch the plane. Option B (two passes) is a second item with the markers swapped, so no flag. The coordinates: those
   of the patches with points of surface 0 and the union of the active patches of surface 1, both through
@@ -998,3 +998,32 @@ RG4.60 to RG4.69.
 - surfaceNeighboursTest: the neighbours of a cube of six planes (24 edges), of the drum mesh (240 of 384, the ends and
   the collapsed edges free), of the faces of a Tet4 block (all three edges) and of a plate of 2 x 2 elements (8), each
   mutual across an edge with the same middle point. No simulation, so no images.
+
+<a id="rg11-17"></a>
+### RG11.17 — The examples in the documentation: a sub-page for each subfolder of python/Examples (2026-12-02, #3838)
+
+- `examplesDocsEmitter.py`: `exampleSubfolders` lists the subfolders of python/Examples with a page of their own,
+  robotics (21 examples, before in the flat list of the Examples) and FurtherExamples (6, before not in the
+  documentation); their pages go to docs/generated/examples/robotics/ and .../FurtherExamples/, their index pages
+  `roboticsIndex` and `FurtherExamplesIndex` come first in the toctree of the Examples. The labels stay
+  `examples-name`, so nothing that cites a page changes; the GitHub links are the same. A demos folder (RG11.18) is one
+  line of `exampleSubfolders`.
+- The emitter removes the generated pages of its folders that it did not write (first line its banner), so a moved or
+  deleted example leaves no page behind; this removed the 21 robotics pages of the flat folder.
+- The strict html build passes.
+
+<a id="rg4-71"></a>
+### RG4.71 — Robot.SetControl: the control starts at the trajectory (2026-12-02, #3842)
+
+- Found by the demos of 1.14 (repro4 of tmp/ExudynDemos): a UR5 whose start is set only by `SetNodeParameter(nodeGeneric,
+  'initialCoordinates', q0)` moved its tool by 41.9 mm in 0.02 s. Cause: the PD control of the model aims at `robot.q0`
+  until the first `PreStepControl`, and the solver computes the initial accelerations before it; calling
+  `PreStepControl(mbs, 0)` before the solve removes the jump completely.
+- `Robot._StartControl`: `SetControl` and both `Create...` functions call `PreStepControl(mbs, 0)` when both a model
+  and a control exist, whichever comes last; `modelData` keeps the `mbs`. The reproducer: 0.00 mm in both variants.
+  staubliTX2trajectories.py set its start the same way and is covered.
+- robotInverseDynamicsTest: the TX2-90L with its start only at the node holds it ($3 \cdot 10^{-19}$), a check more.
+  The results of the controlled robots change slightly in the first steps, now with the compensation at $t = 0$:
+  robotInverseDynamicsTest, robotModelsTest, robotFrictionEndStopsTest, serialRobotMultiTurnTest (robot B of its own
+  control starts with it as well), movingGroundRobotTest, robotUserKinematicTreeTest, serialRobotTest, relative changes
+  of $10^{-11}$ to $3 \cdot 10^{-5}$ (the static tracking error of robotInverseDynamicsTest 0.00353 instead of 0.00366).

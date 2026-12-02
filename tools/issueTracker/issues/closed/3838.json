@@ -2,12 +2,16 @@
   "number": 3838,
   "title": "The examples in the documentation: sub-pages for robotics and FurtherExamples",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "The Examples section of the HTML documentation lists the examples of python/Examples and those of python/Examples/robotics in one flat list, and those of python/Examples/FurtherExamples not at all. Each subfolder of python/Examples gets its own sub-page, listed in the Examples page, with the pages of its examples in a folder of its own.",
   "dateRaised": "2026-12-02",
   "deadline": "2027-05-31",
-  "file": "tools/generators/examplesDocsEmitter.py"
+  "dateResolved": "2026-12-02 13:56",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/generators/examplesDocsEmitter.py",
+  "releaseNotes": "The Examples section of the documentation has a sub-page for each subfolder of python/Examples: Robotics and Further examples, with the pages of their examples in folders of their own.",
+  "resolvedInVersion": "1.14.65"
 }

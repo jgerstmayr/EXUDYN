@@ -82,6 +82,7 @@ def PreStepUserFunction(mbs, t):
         mbs.SetLoadParameter(compensationB[i], 'load', drive[i])
     return True
 mbs.SetPreStepUserFunction(PreStepUserFunction)
+PreStepUserFunction(mbs, 0) #robot B starts with the control at the trajectory, as robot A by SetControl
 
 axisIndex = {'Rx': 0, 'Ry': 1, 'Rz': 2} #the free axis of the generic joint of a link
 sensorsRotationVector = {}

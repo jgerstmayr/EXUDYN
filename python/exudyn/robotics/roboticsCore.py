@@ -719,7 +719,8 @@ class Robot:
     def SetControl(self, trajectory, compensation=None):
         """the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl
         (#3262, #3270): the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of
-        trajectory
+        trajectory; the model, created before or after SetControl, starts with the control of the trajectory at time 0,
+        also when its initial joint coordinates are set at the node rather than by q0
 
         Args:
             trajectory: an exudyn.robotics.motion.Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt])
@@ -730,6 +731,14 @@ class Robot:
         self.controlTrajectory = trajectory
         self.controlCompensation = compensation
         self.controlChain = self.GetKinematicChain() if compensation is not None else None
+        self._StartControl()
+
+    def _StartControl(self):
+        """the targets and forces of the control at time 0 in the model created last, so that the initial accelerations of
+        the solver, computed before the first PreStepControl, see the control towards the trajectory, not towards q0 (#3842)"""
+        data = getattr(self, 'modelData', None)
+        if data is not None and getattr(self, 'controlTrajectory', None) is not None:
+            self.PreStepControl(data['mbs'], 0.)
 
     def _ModelData(self, functionName):
         """the data of the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS"""
@@ -1563,7 +1572,8 @@ class Robot:
         d = {'nodeGeneric': nGeneric, 'objectKinematicTree': oKT, 'baseObject': baseObject, 'nodeBase': nBase, 'objectBase': None if nBase is None else baseObject,
              'jointFrictionList': jointFrictionList, 'jointEndStopList': jointEndStopList,
              }
-        self.modelData = dict(d, modelType='kinematicTree', userItemCreator=userItemCreator) #for PreStepControl and AddSensors (#3262, #3270, #3519)
+        self.modelData = dict(d, modelType='kinematicTree', userItemCreator=userItemCreator, mbs=mbs) #for PreStepControl and AddSensors (#3262, #3270, #3519)
+        self._StartControl()
         return d
 
                       
@@ -1843,7 +1853,8 @@ class Robot:
              'jointCoordinateMarkerList': jointCoordinateMarkerList,
              'jointFrictionList': jointFrictionList, 'jointEndStopList': jointEndStopList,
              'baseObject':baseObject}
-        self.modelData = dict(d, modelType='redundant') #for PreStepControl and AddSensors (#3270)
+        self.modelData = dict(d, modelType='redundant', mbs=mbs) #for PreStepControl and AddSensors (#3270)
+        self._StartControl()
         return d
     
         

@@ -32,6 +32,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
   `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
   `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`Robot.SetControl` sets the control of the trajectory at time 0 in the model at once** (#3842), before or after
+  `CreateKinematicTree` and `CreateRedundantCoordinateMBS`, so that the initial accelerations of the solver see the
+  control towards the trajectory and the compensation, rather than the PD control towards `robot.q0`; a robot whose
+  start is set only at the node, `mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0)`, no longer jumps by
+  centimetres in the first steps, and the results of a controlled robot change slightly in the first steps.
 - **`ComputeLinearizedSystem` and `ComputeODE2Eigenvalues` include the couplings of loads** (#3789, #3800): they
   linearize at the initial state, where the loads are not applied; with `staticSolver.computeLoadsJacobian` (default
   True) the stiffness and damping matrices contain the Jacobian of the loads with a user function by the coordinates

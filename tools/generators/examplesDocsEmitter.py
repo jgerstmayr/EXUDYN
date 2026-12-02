@@ -2,8 +2,9 @@
 # This is an EXUDYN maintainer tool
 #
 # Details:  Emits the pages that show the example and test model sources, and the list of
-#           abbreviations: docs/generated/examples/*.md, docs/generated/testModels/*.md with their
-#           index pages, and docs/generated/abbreviations.md. These three were the last things
+#           abbreviations: docs/generated/examples/*.md (the subfolders of python/Examples in
+#           exampleSubfolders, each in a folder and on a page of its own), docs/generated/testModels/*.md
+#           with their index pages, and docs/generated/abbreviations.md. These three were the last things
 #           src/pythonGenerator/doc2rst.py did besides converting LaTeX, and they moved here when
 #           that converter was deleted.
 #
@@ -85,47 +86,87 @@ def TestModelNames():
     return sorted(TestExamplesReferenceSolution().keys(), key=str.lower)
 
 
-def ExampleNames():
-    """every .py in python/Examples and its folder robotics (#3355), there as 'robotics/name.py'; sorted, because
-    listdir() order is filesystem dependent and made the generated documentation differ between Windows and Linux"""
-    names = []
-    for (subfolder, prefix) in [('', ''), ('robotics', 'robotics/')]:
-        directory = os.path.join(paths.examplesDir, subfolder)
-        names += [prefix + name for name in os.listdir(directory)
-                  if name.endswith('.py') and os.path.isfile(os.path.join(directory, name))]
-    return sorted(names, key=lambda name: name.split('/')[-1].lower())
+#the subfolders of python/Examples with a page of their own, below the page of the Examples: folder, title, what they are
+exampleSubfolders = [
+    ('robotics', 'Robotics', 'the robotics examples: serial robots, kinematic trees, mobile robots, path planning and '
+                             'reinforcement learning, with exudyn.robotics'),
+    ('FurtherExamples', 'Further examples', 'further examples: variants of the four-bar mechanism as a kinematic tree and '
+                                            'a benchmark of the bicycle with marker-based joints'),
+    ]
 
 
-def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName):
-    """one page per source file, plus the index that lists them"""
+def PythonFileNames(folder):
+    """the .py files of python/folder, sorted, because listdir() order is filesystem dependent and made the generated
+    documentation differ between Windows and Linux"""
+    directory = os.path.join(paths.pythonDir, folder)
+    return sorted([name for name in os.listdir(directory)
+                   if name.endswith('.py') and os.path.isfile(os.path.join(directory, name))], key=str.lower)
+
+
+def RemoveStalePages(markdownDir, written):
+    """remove the generated pages of markdownDir that were not written now - those of a moved or deleted example"""
+    removed = 0
+    for name in os.listdir(markdownDir):
+        fileName = os.path.join(markdownDir, name)
+        if name.endswith('.md') and name not in written and os.path.isfile(fileName):
+            with io.open(fileName, encoding='utf8') as file:
+                generated = file.readline() == Banner()
+            if generated:
+                os.remove(fileName)
+                removed += 1
+    return removed
+
+
+def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, intro, subpages=[]):
+    """one page per source file of python/folder into docs/generated/directoryName, plus the index that lists them and
+    the index pages of the subpages (paths relative to directoryName); the pages of files that are gone are removed"""
     markdownDir = os.path.join(paths.repositoryRoot, 'docs', 'generated', directoryName)
     githubDir = paths.githubSourceURL.replace('/blob/', '/tree/') + folder
 
     index = (Banner() + MarkdownLabel(label) + '\n'
              + '# ' + title + '\n\n'
-             + 'This section includes all ' + folder + ' for Exudyn. They can also be found and '
+             + 'This section includes ' + intro + '. They can also be found and '
              + 'downloaded at the [' + folder + ' folder of Exudyn on Github](' + githubDir
              + ').\n\n'
              + '```{toctree}\n:maxdepth: 2\n\n')
+    index += ''.join(subpage + '\n' for subpage in subpages)
 
+    written = []
     for fileName in fileNames:
-        baseName = fileName.split('/')[-1]
-        pureName = baseName.replace('.py', '')
+        pureName = fileName.replace('.py', '')
         with io.open(os.path.join(paths.pythonDir, folder, fileName), encoding='utf8') as file:
             source = file.read()
 
-        page = (Banner() + MarkdownLabel(folder.lower() + '-' + pureName) + '\n'
-                + '# ' + baseName + '\n\n'
+        page = (Banner() + MarkdownLabel(folder.split('/')[0].lower() + '-' + pureName) + '\n'
+                + '# ' + fileName + '\n\n'
                 + 'You can view and download this file on Github: ['
-                + baseName + '](' + githubDir + '/' + fileName + ')\n\n'
+                + fileName + '](' + githubDir + '/' + fileName + ')\n\n'
                 #the directive rather than a plain fence, because the line numbers are what makes
                 #a source listing quotable in an issue or a lecture
                 + '```{code-block} python\n:linenos:\n\n' + source.rstrip() + '\n```\n')
         Write(markdownDir, pureName + '.md', page)
+        written.append(pureName + '.md')
         index += pureName + '\n'
 
     Write(markdownDir, indexName + '.md', index + '```\n')
-    return len(fileNames) + 1
+    written.append(indexName + '.md')
+    RemoveStalePages(markdownDir, written)
+    return len(written)
+
+
+def WriteExamplePages():
+    """the examples of python/Examples, and those of each of exampleSubfolders on a page of its own below them, in a
+    folder of its own; the labels of the example pages are 'examples-name' in every folder"""
+    written = 0
+    subpages = []
+    for (subfolder, title, intro) in exampleSubfolders:
+        written += WriteSourcePages('Examples/' + subfolder, PythonFileNames('Examples/' + subfolder), title,
+                                    'sec:examples:' + subfolder.lower(), 'examples/' + subfolder, subfolder + 'Index', intro)
+        subpages.append(subfolder + '/' + subfolder + 'Index')
+    written += WriteSourcePages('Examples', PythonFileNames('Examples'), 'Examples', 'sec:examples:index', 'examples',
+                                'examplesIndex', 'the examples of Exudyn, those of the subfolders on the pages below',
+                                subpages)
+    return written
 
 
 def WriteAbbreviations():
@@ -144,9 +185,8 @@ def WriteAbbreviations():
 
 def main():
     written = WriteSourcePages('TestModels', TestModelNames(), 'TestModels',
-                               'sec:testmodels:index', 'testModels', 'testModelsIndex')
-    written += WriteSourcePages('Examples', ExampleNames(), 'Examples',
-                                'sec:examples:index', 'examples', 'examplesIndex')
+                               'sec:testmodels:index', 'testModels', 'testModelsIndex', 'all TestModels for Exudyn')
+    written += WriteExamplePages()
     written += WriteAbbreviations()
     print('examplesDocsEmitter: ' + str(written) + ' Markdown file(s) written')
     return 0

@@ -2,12 +2,16 @@
   "number": 3842,
   "title": "Robot.SetControl: the robot jumps at the start when the initial joint coordinates are set only at the node",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "A UR5 of LinkDict2Robot(ManipulatorUR5()) by CreateKinematicTree, its start set only by mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0), a trajectory that holds q0, SetControl and PreStepControl: the tool moves 41.9 mm within 0.02 s and returns, with every compensation. The PD control of the model aims at robot.q0 until the first PreStepControl, and the initial accelerations of the solver are computed before it, with the full force of the PD control. With robot.q0 = q0 before CreateKinematicTree the tool moves 0.05 mm. Expected: the control starts at the trajectory.",
   "dateRaised": "2026-12-02",
   "deadline": "2027-05-31",
-  "file": "python/exudyn/robotics/roboticsCore.py"
+  "dateResolved": "2026-12-02 13:56",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/robotics/roboticsCore.py",
+  "releaseNotes": "Robot.SetControl sets the control of the trajectory at time 0 in the model at once, before or after CreateKinematicTree and CreateRedundantCoordinateMBS, so that a robot whose start is set only at the node no longer jumps in the first steps.",
+  "resolvedInVersion": "1.14.66"
 }

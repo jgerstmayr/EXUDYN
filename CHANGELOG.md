@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 65 | 1.14.64 |
+| 1.14 | Parker | 67 | 1.14.66 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.66** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Robot.SetControl: the robot jumps at the start when the initial joint coordinates are set only at the node (#3842)
+  - description: A UR5 of LinkDict2Robot(ManipulatorUR5()) by CreateKinematicTree, its start set only by mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0), a trajectory that holds q0, SetControl and PreStepControl: the tool moves 41.9 mm within 0.02 s and returns, with every compensation. The PD control of the model aims at robot.q0 until the first PreStepControl, and the initial accelerations of the solver are computed before it, with the full force of the PD control. With robot.q0 = q0 before CreateKinematicTree the tool moves 0.05 mm. Expected: the control starts at the trajectory.
+  - **notes:** Robot.SetControl sets the control of the trajectory at time 0 in the model at once, before or after CreateKinematicTree and CreateRedundantCoordinateMBS, so that a robot whose start is set only at the node no longer jumps in the first steps.
+  - date resolved: **2026-12-02 13:56**, date raised: 2026-12-02
+- **1.14.65** `DOCU` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The examples in the documentation: sub-pages for robotics and FurtherExamples (#3838)
+  - description: The Examples section of the HTML documentation lists the examples of python/Examples and those of python/Examples/robotics in one flat list, and those of python/Examples/FurtherExamples not at all. Each subfolder of python/Examples gets its own sub-page, listed in the Examples page, with the pages of its examples in a folder of its own.
+  - **notes:** The Examples section of the documentation has a sub-page for each subfolder of python/Examples: Robotics and Further examples, with the pages of their examples in folders of their own.
+  - date resolved: **2026-12-02 13:56**, date raised: 2026-12-02
 - **1.14.64** `FIX` `HIGH EFF` `raised by: SW` `resolved by: Claude-SW` macOS: Spyder hangs (beachball) for seconds after the renderer is closed – Python stays the active app (#3829)
   - description: After the render window is closed (Q, Escape, close button or ), clicking into Spyder \*\*sometimes\*\* shows the beachball for several seconds; Spyder does not respond until then. The problem is intermittent: some runs are clean, others hang, with the same script. This is not purely an Exudyn bug: it appears with any native window that a Python process opens and closes again (a plain GLFW window shows it too). But it hits the typical Exudyn workflow directly – simulate, edit the model in Spyder, simulate again – where the hand-off between the render window and the editor happens many times a day. On macOS this hand-off has to be smooth, so Exudyn has to give the activation back properly when the renderer is closed.
 

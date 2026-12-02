@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.64.dev1
+- Exudyn version = 1.14.66.dev1
 - last change = 2026-12-02
 - Number of issues = 3844
-- Number of resolved issues = 3817 (64 in current version)
+- Number of resolved issues = 3819 (66 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXAMPLE` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Demos: a subfolder python/Examples/demos with showcase models (#3843)
   - description: A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.
   - date raised: 2026-12-02
-- `DOCU` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The examples in the documentation: sub-pages for robotics and FurtherExamples (#3838)
-  - description: The Examples section of the HTML documentation lists the examples of python/Examples and those of python/Examples/robotics in one flat list, and those of python/Examples/FurtherExamples not at all. Each subfolder of python/Examples gets its own sub-page, listed in the Examples page, with the pages of its examples in a folder of its own.
-  - date raised: 2026-12-02
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectANCFThinPlate: the Jacobian by automatic differentiation dominates the computation time of models with plates (#3836)
   - description: The Jacobian of ObjectANCFThinPlate is computed by automatic differentiation with DReal36 and takes about 3 ms per element and update, twice that with stiffnessProportionalDamping. In the example contactFlexiblePlate.py (16 elements, 1000 steps) it takes most of the 50 s; the contacts are not the bottleneck. To be measured and reduced: an analytic or partly analytic Jacobian, reuse between the stiffness and the damping pass, or fewer evaluations per step.
   - date raised: 2026-12-02
@@ -12688,9 +12685,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Robot.SetControl: the robot jumps at the start when the initial joint coordinates are set only at the node (#3842)
-  - description: A UR5 of LinkDict2Robot(ManipulatorUR5()) by CreateKinematicTree, its start set only by mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0), a trajectory that holds q0, SetControl and PreStepControl: the tool moves 41.9 mm within 0.02 s and returns, with every compensation. The PD control of the model aims at robot.q0 until the first PreStepControl, and the initial accelerations of the solver are computed before it, with the full force of the PD control. With robot.q0 = q0 before CreateKinematicTree the tool moves 0.05 mm. Expected: the control starts at the trajectory.
-  - date raised: 2026-12-02
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` ObjectContactSphereSurface on MarkerSuperElementSurface of a soft ObjectSolidFEM: Newton fails repeatedly on a finer mesh (#3841)
   - description: A steel ball (r = 0.05, 4.1 kg) rolls at 0.5 m/s on a mat 0.8 x 0.3 x 0.05 m of Tet10 (CreateSolidFEM, MaterialSolidNeoHooke, nu = 0.45, Rayleigh damping beta = 2e-3, the bottom fixed), the surface of its 6-node triangles; contactStiffness 2e6, contactDamping 500, dynamicFriction 0.6, frictionProportionalZone 0.02, the implicit solver with h = 1e-3 s, full Newton. With E = 0.2 MPa and 20 x 6 x 2 blocks Newton fails from t = 0.025 s again and again (25 iterations, relative error 0.1-0.9), the steps go down to 1.6e-5 s and the run does not get beyond t = 0.033 s in minutes; with E = 1 MPa and 16 x 4 x 2 blocks 0.1 s takes 20 s without failures. A ball dropped from 3-12 cm on a coarser mat with frictionProportionalZone 1e-3 and modified Newton fails at the impact in the same way. Suspected: the closest point changing between neighbouring curved triangles from one Newton iteration to the next, the contact Jacobian of the 6-node patch, or the friction regularization.
   - date raised: 2026-12-02

@@ -17,8 +17,9 @@ You can view and download this file on Github: [robotInverseDynamicsTest.py](htt
 #           x, y and z and prismatic joints, at random states. The Staubli TX2-90L follows a fast trajectory with
 #           Robot.SetControl and PreStepControl, in the kinematic tree and in the redundant coordinate model: with
 #           compensation='dynamic' the tracking error is less than a tenth of that with 'static', the same in both
-#           models. The result is the number of checks that pass plus the tracking errors. Run directly, the
-#           SolutionViewer shows the kinematic tree with compensation='dynamic'.
+#           models; with its start set only at the node, the robot holds it. The result is the number of checks that
+#           pass plus the tracking errors. Run directly, the SolutionViewer shows the kinematic tree with
+#           compensation='dynamic'.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-05
@@ -113,6 +114,28 @@ for model in ['tree', 'redundant']:
 exu.Print('tracking errors:', errors)
 checks += [errors[('tree', 'dynamic')] < 0.1*errors[('tree', 'static')]]
 checks += [abs(errors[('tree', 'dynamic')] - errors[('redundant', 'dynamic')]) < 1e-6]
+
+#the start set only at the node, robot.q0 left at its default: the control starts at the trajectory, the robot holds q0
+robot = LinkDict2Robot(ManipulatorStaubliTX2_90L())
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+tree = robot.CreateKinematicTree(mbs)
+mbs.SetNodeParameter(tree['nodeGeneric'], 'initialCoordinates', q0 - robot.referenceConfiguration)
+trajectory = Trajectory(q0)
+trajectory.Add(ProfilePolynomial5(q0, 0.1))
+robot.SetControl(trajectory, compensation='static')
+sensors = robot.AddSensors(mbs, [OVT.Coordinates])
+mbs.SetPreStepUserFunction(robot.PreStepControl)
+mbs.Assemble()
+simulationSettings = exu.SimulationSettings()
+simulationSettings.timeIntegration.numberOfSteps = 50
+simulationSettings.timeIntegration.endTime = 0.1
+simulationSettings.timeIntegration.verboseMode = 0
+simulationSettings.solution.file.write = False
+mbs.SolveDynamic(simulationSettings)
+holdError = np.max(np.abs(mbs.GetSensorStoredData(sensors[OVT.Coordinates])[:, 1:] - q0))
+exu.Print('holding q0 set at the node:', holdError)
+checks += [holdError < 1e-8]
 
 u = sum(checks) + errors[('tree', 'static')] + errors[('tree', 'dynamic')]
 exu.Print('checks:', checks)
