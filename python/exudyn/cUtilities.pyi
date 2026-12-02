@@ -270,7 +270,7 @@ class Surface:
     def ClosestPoint(self, point: ArrayLike, patch: int, u: float=0.5, v: float=0.5, tolerance: float=1e-12, maxIterations: int=20) -> tuple[float, float, int]: 
         """The point of the patch closest to point, started at (u, v) (the result of the last call, for a point that moves): a Newton iteration on (r - point).
         
-        r_u = 0 and (r - point) . r_v = 0, bounded to [0, 1]^2 (a parameter at a bound stays there while the distance decreases outward), the step limited to a quarter of the patch, converged when the step is below tolerance; a parameter on which r does not depend, at the pole of an ellipsoid, is kept; if it fails (the Hessian of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 x 9 points of the patch; returns (u, v, iterations), iterations -1 if it did not converge
+        r_u = 0 and (r - point) . r_v = 0, bounded to [0, 1]^2 (a parameter at a bound stays there while the distance decreases outward), the step limited to a quarter of the patch, converged when the step is below tolerance; a parameter on which r does not depend, at the pole of an ellipsoid, is kept; where the Hessian of the squared distance is not positive, far from the point, the Gauss-Newton matrix of the tangents replaces it; if it fails (both not positive, or not converged in maxIterations), it starts again from the closest of 9 x 9 points of the patch; returns (u, v, iterations), iterations -1 if it did not converge
         """
         ...
     def FindClosestPoint(self, point: ArrayLike, searchDistance: float) -> tuple[int, float, float, float]: 

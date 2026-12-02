@@ -391,6 +391,7 @@ standardMaterialsTest
 stiffFlyballGovernor
 stlFileImportTest
 superElementRigidJointTest
+surfaceNeighboursTest
 surfacesTest
 SwitchingConstraintsTest
 symbolicDeepRecordingTest

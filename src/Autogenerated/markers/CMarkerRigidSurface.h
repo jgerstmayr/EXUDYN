@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  15:31:22 (last modified)
+* @date         2026-12-02  10:04:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -103,6 +103,9 @@ public: // AUTO:
     {
         return surface.NumberOfPatches();
     }
+
+    //! AUTO:  the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none
+    virtual void SurfacePatchNeighbours(Index patch, Index neighbours[4]) const override;
 
     //! AUTO:  the marker whose coordinates and frame this marker uses, or invalid: a curve marker on a rigid marker
     virtual Index GetCarrierMarkerNumber() const override

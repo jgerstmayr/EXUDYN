@@ -132,6 +132,12 @@ The development versions after 1.14.6, which lead to 1.15.
   ([contactCurveSurfaceTest.py](../../python/TestModels/contactCurveSurfaceTest.py),
   [contactSurfaceSurfaceTest.py](../../python/TestModels/contactSurfaceSurfaceTest.py)). The search of the closest
   patch over a surface stops at the boxes beyond the closest point found.
+- **The surface contacts slide across the edges of the patches** (#3835): the closest point of
+  `ObjectContactSphereSurface`, `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface` continues onto the
+  neighbouring patch across an edge also during the Newton iteration of a step, instead of only after the step: a ball
+  on a smooth mesh with large steps has no force peaks at the edges, and the results with large steps change a little.
+  The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
+  three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
 - **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

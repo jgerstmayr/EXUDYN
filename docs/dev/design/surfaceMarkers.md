@@ -19,7 +19,7 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 | `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles; `patchType` 1 the Gregory triangles over the corners, G1 (RG17.7.2) | - |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
 | a curve against a curve: `ObjectContactCurveCurve` (two tubes) | built (revision2026c group RG23), point and line contact blended by the crossing angle, friction, numerical Jacobian | an analytic Jacobian (curveMarkers.md, section 6) |
-| a curve or a surface against a surface: `ObjectContactCurveSurface`, `ObjectContactSurfaceSurface` | built (RG17.8), Gauss points against the surface, each with its active patch | the patch switched only after a step (section 4.5, RG17.11) |
+| a curve or a surface against a surface: `ObjectContactCurveSurface`, `ObjectContactSurfaceSurface` | built (RG17.8), Gauss points against the surface, each with its active patch; the closest point continues across the edges (RG17.11, section 4.5) | - |
 | a point sliding on a surface (a joint) | not built, no step | option in section 4.3 |
 | `MarkerSuperElementInterface` | on `ObjectFFRFreducedOrder`, `ObjectSolidFEM` and, since #3827, `ObjectGenericODE2` | `ObjectFFRF` (section 5.2) |
 | `ObjectConnectorInterfaceSpringDamper` | built, smooth traction laws | a state per point for friction and opening (section 5.1) |
@@ -249,6 +249,16 @@ How (A):
 Recommendation: A. Tests: smoothMeshSurfaceTest's ball with 500 steps without the peaks (below the 0.06 m g of the
 fine steps), contactCurveSurfaceTest's rope over the meshed drum at the time of the exact drum.
 
+Done (RG17.11): A, with two changes found on the way. The search after the step stays for all points, as a point in
+contact on a plane next to a wall (a ball in the corner of a box of plane patches) would otherwise never see the wall:
+it reaches only twice the contact radius - a part farther away does not touch within a step - and the closest point of
+a far point takes the Gauss-Newton matrix where the Hessian is not positive, whose failure from the middle of a Gregory
+triangle restarted on 81 samples and cost most of the search. A walk takes at most three steps per evaluation (a vertex
+of six triangles), and a point exactly over an edge (tangential distance below $10^{-10}$ of the distance) stays on its
+patch. The ball of smoothMeshSurfaceTest with 500 steps: $2.5 \cdot 10^{-3}\,m g$ from the exact bore (before $0.083\,m
+g$); the rope over the meshed drum 0.65 s against 0.19 s of the exact drum (before 2.05 s): the remaining factor is the
+evaluation of the Gregory triangles against the analytic cylinder, not the search.
+
 ## 5. Open points of the built items
 
 ### 5.1 ObjectConnectorInterfaceSpringDamper: friction and a gap that opens
@@ -306,6 +316,6 @@ $10^{-12}$ and the bending line of a block at points between the nodes to 1.5 pe
    then `patchType` of `MarkerSuperElementSurface` with the normals N1; the ball on a meshed cylinder (done, RG17.7.2).
 3. RG17.8: `ObjectContactCurveSurface` with points along the curve (4.1 B), then `ObjectContactSurfaceSurface` node to
    surface (4.2 A) (done).
-4. RG17.11: the closest point continues across the edges during the Newton iteration (4.5).
+4. RG17.11: the closest point continues across the edges during the Newton iteration (4.5; done).
 5. On request of a model: friction and opening of the interface layer (5.1), the analytic Jacobian of the sphere
    contact (5.3), `ObjectFFRF` interfaces (5.2), the point-on-surface joint (4.3).

@@ -8916,7 +8916,7 @@ class VObjectContactSphereSurface:
         return str(dict(self))
 
 class ObjectContactSphereSurface:
-    r"""A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface.
+    r"""A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface.
     
     Contact law, friction and user function as for ObjectContactSphereCurve.
     

@@ -85,4 +85,4 @@ exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surfac
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)

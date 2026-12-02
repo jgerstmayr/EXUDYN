@@ -96,7 +96,7 @@ bool CObjectContactCurveSurface::GetMarkerODE2Coordinates(Index localMarker, Arr
 		surfaceMarker.ClosestSurfacePoint(*cSystemData, curve.position[0], patch, u, v, true, EXUstd::MAXREAL, ConfigurationType::Reference);
 		activePatches[i] = patch;
 	}
-	BuildSurfaceColumns(*cSystemData, surfaceMarker, activePatches, surfaceCoordinates, patchColumns);
+	BuildSurfaceColumns(*cSystemData, surfaceMarker, activePatches, true, surfaceCoordinates, patchColumns);
 	for (Index c : surfaceCoordinates) { ltgListODE2.Append(c); }
 	return true;
 }
@@ -106,7 +106,8 @@ bool CObjectContactCurveSurface::PointContact(const Vector3D& r, const Vector3D&
 	SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const
 {
 	const CMarker& surfaceMarker = *cSystemData->GetCMarkers()[parameters.markerNumbers[1]];
-	const bool converged = SurfaceClosestPoint(*cSystemData, surfaceMarker, r, patch, uPatch, vPatch, computeJacobian, configuration, surface);
+	const bool converged = SurfaceClosestPoint(*cSystemData, surfaceMarker, r, patch, uPatch, vPatch, computeJacobian, configuration, surface,
+		(configuration == ConfigurationType::Current) ? &patchColumns : nullptr);
 	SurfaceGap(r, parameters.curveRadius, surface, gap, normal, contactPoint);
 
 	//the velocity of the contact point on the surface, with the rotation of the surface, relative to that on the tube
@@ -297,11 +298,11 @@ Real CObjectContactCurveSurface::PostNewtonStep(const MarkerDataStructure& marke
 		CurvePoint(i, false, ConfigurationType::Current, curve, weight);
 		const Vector3D& r = curve.position[0];
 
-		//the closest point of the active patch; then over the patches whose boxes are closer than it
+		//the closest point of the forces, from the active patch across its edges; then over the patches whose boxes are closer than it
 		Index patch = activePatches[i];
 		Real u = data[k + dataIndexU], v = data[k + dataIndexV];
-		SurfaceClosestPoint(*cSystemData, surfaceMarker, r, patch, u, v, false, ConfigurationType::Current, surface);
-		const Real decrease = SwitchSurfacePatch(*cSystemData, surfaceMarker, r, patch, u, v, parameters.curveRadius);
+		SurfaceClosestPoint(*cSystemData, surfaceMarker, r, patch, u, v, false, ConfigurationType::Current, surface, &patchColumns);
+		const Real decrease = SwitchSurfacePatch(*cSystemData, surfaceMarker, r, patch, u, v, EXUstd::Maximum(parameters.curveRadius, weight));
 		if (decrease > 0. && data[k + dataIndexGap] < 0) { discontinuousError += parameters.contactStiffness * weight * decrease; }
 		if (patch != activePatches[i] && surfaceMarker.SurfaceCoordinatesDependOnPatch())
 		{

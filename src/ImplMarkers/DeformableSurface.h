@@ -11,6 +11,7 @@
 *                 r + c n, parallel to it with the same normal; its second derivatives are those of r
 *               - the angular velocity of the surface is n x n_t and its Jacobian n~ J_n, so that a force at the point
 *                 r + delta n acts by J_pos + delta J_n, as the rigid surfaces do with their rotation Jacobian
+*               - the neighbours of the patches from the nodes they share at their edges
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-26
@@ -21,6 +22,8 @@
 #ifndef DEFORMABLESURFACE__H
 #define DEFORMABLESURFACE__H
 
+#include <map>
+#include <array>
 #include "Main/MarkerData.h"
 #include "Linalg/GeometrySurface.h"
 
@@ -161,6 +164,33 @@ namespace DeformableSurface {
 			if (best < 0. || distance < best) { best = distance; patch = i; u = ui; v = vi; converged = ok; }
 		}
 		return best >= 0. && converged;
+	}
+
+	//! the patches across the four edges u = 0, u = 1, v = 0, v = 1 of each of numberOfPatches patches, from the nodes at
+	//! the ends of the edges: EdgeNodes(patch, edge, a, b) gives them, false for an edge without neighbour (the
+	//! collapsed edge of a triangle); two patches are neighbours across an edge whose two nodes they share, if no third
+	//! patch shares them; -1: none
+	template<class TEdgeNodes>
+	void NeighboursOfSharedEdges(Index numberOfPatches, const TEdgeNodes& EdgeNodes, std::vector<std::array<Index, 4>>& neighbours)
+	{
+		neighbours.assign(numberOfPatches, { -1, -1, -1, -1 });
+		std::map<std::pair<Index, Index>, std::vector<std::pair<Index, Index>>> edges; //the nodes of an edge, ordered, to its patches and edges
+		for (Index patch = 0; patch < numberOfPatches; patch++)
+		{
+			for (Index edge = 0; edge < 4; edge++)
+			{
+				Index a, b;
+				if (!EdgeNodes(patch, edge, a, b)) { continue; }
+				edges[{ EXUstd::Minimum(a, b), EXUstd::Maximum(a, b) }].push_back({ patch, edge });
+			}
+		}
+		for (const auto& item : edges)
+		{
+			const std::vector<std::pair<Index, Index>>& sides = item.second;
+			if (sides.size() != 2) { continue; }
+			neighbours[sides[0].first][sides[0].second] = sides[1].first;
+			neighbours[sides[1].first][sides[1].second] = sides[0].first;
+		}
 	}
 
 	//! the box of points, enlarged by margin times its diagonal plus extra on every side

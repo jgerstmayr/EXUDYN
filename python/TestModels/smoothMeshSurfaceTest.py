@@ -8,8 +8,9 @@
 #               and the rotation Jacobian agree with central differences in the coordinates, and the velocity with the
 #               Jacobian times the velocities of the coordinates;
 #           (b) a ball oscillating without friction in the bore, held by springs at its outer face, against the same
-#               ball in the exact cylinder: on the smooth triangles the contact force follows the exact one closely, on
-#               the faces it jumps at each edge.
+#               ball in the exact cylinder, with steps of the size of a third of a triangle: on the smooth triangles the
+#               contact force follows the exact one closely, as the closest point continues across the edges during
+#               the Newton iteration, on the faces it jumps at each edge.
 #           The result is the number of passed checks plus the largest force differences.
 #
 # Author:   Johannes Gerstmayr
@@ -149,12 +150,12 @@ for case in ['exact', 'faces', 'smooth']:
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.endTime = 0.5*period
-    settings.timeIntegration.numberOfSteps = 1000
+    settings.timeIntegration.numberOfSteps = 500
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = settings.timeIntegration.endTime/200
-    settings.solution.sensors.writePeriod = settings.timeIntegration.endTime/1000
+    settings.solution.sensors.writePeriod = settings.timeIntegration.endTime/500
     mbs.SolveDynamic(settings)
     forces[case] = np.array([cMath.norm(f) for f in mbs.GetSensorStoredData(sForce)[:, 1:4]])
     viewers.append((SC, mbs))
@@ -163,7 +164,7 @@ mg = 1*g
 deviationSmooth = float(np.max(np.abs(forces['smooth'] - forces['exact'])))/mg
 deviationFaces = float(np.max(np.abs(forces['faces'] - forces['exact'])))/mg
 exu.Print('(b) the largest difference of the contact force to the exact bore, over m g: smooth', deviationSmooth, ', faces', deviationFaces)
-checks['the force on the smooth triangles close to the exact one'] = deviationSmooth < 0.1
+checks['the force on the smooth triangles close to the exact one, without peaks at the edges'] = deviationSmooth < 0.01
 checks['the force on the smooth triangles without the jumps of the faces'] = deviationSmooth < 0.2*deviationFaces
 
 if not testIsActive:

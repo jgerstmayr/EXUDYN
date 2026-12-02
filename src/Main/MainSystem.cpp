@@ -2139,6 +2139,9 @@ py::dict MainSystem::PyGetMarkerSurfaceOutput(const py::object& itemIndex, Index
 	d["velocity"] = Vector(data.velocity);
 	d["angularVelocity"] = Vector(data.angularVelocity);
 	d["normalValid"] = data.normalValid;
+	Index neighbours[4];
+	marker.SurfacePatchNeighbours(patch, neighbours);
+	d["neighbours"] = std::vector<Index>(neighbours, neighbours + 4);
 	if (jacobians)
 	{
 		d["positionJacobian"] = Matrix(data.positionJacobian);

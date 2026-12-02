@@ -4,6 +4,7 @@
 *               - each element is a patch, (xi, eta) = (2u - 1, 2v - 1); the midsurface or the surface at offset along
 *                 its normal (DeformableSurface.h, internals/surfaces.md section 4)
 *               - the coordinates of a patch are those of the four nodes of its element
+*               - the neighbours of a patch are the elements that share the two nodes of an edge
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-26
@@ -35,6 +36,20 @@ static void PlateNaturalPoint(const CObjectANCFThinPlate& plate, Real u, Real v,
 	plate.ComputeSurfaceKinematics(xi, eta, configuration, r, velocity, sf);
 	p.r = r[0]; p.r_xi = r[1]; p.r_eta = r[2]; p.r_xixi = r[3]; p.r_xieta = r[4]; p.r_etaeta = r[5];
 	p.v = velocity[0]; p.v_xi = velocity[1]; p.v_eta = velocity[2];
+}
+
+//! the neighbours of the elements by their nodes: the edges u = 0, u = 1, v = 0, v = 1 are xi = -1, 1, eta = -1, 1,
+//! between the nodes 0-3, 1-2, 0-1, 2-3
+void CMarkerPlateSurface::AssembleCoordinates(const CSystemData& cSystemData)
+{
+	DeformableSurface::NeighboursOfSharedEdges(parameters.bodyNumbers.NumberOfItems(), [&](Index patch, Index edge, Index& a, Index& b)
+	{
+		static const Index nodes[4][2] = { { 0, 3 }, { 1, 2 }, { 0, 1 }, { 2, 3 } };
+		const CObject& plate = *cSystemData.GetCObjects()[parameters.bodyNumbers[patch]];
+		a = plate.GetNodeNumber(nodes[edge][0]);
+		b = plate.GetNodeNumber(nodes[edge][1]);
+		return true;
+	}, patchNeighbours);
 }
 
 //! the surface markers have no point of their own

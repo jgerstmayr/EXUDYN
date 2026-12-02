@@ -94,7 +94,7 @@ bool CObjectContactSurfaceSurface::GetMarkerODE2Coordinates(Index localMarker, A
 					EXUstd::ToString(marker.NumberOfSurfacePatches()) + " patches").c_str(), ExudynModelError);
 			}
 		}
-		BuildSurfaceColumns(*cSystemData, marker, PointPatches0(), coordinates0, patchColumns0);
+		BuildSurfaceColumns(*cSystemData, marker, PointPatches0(), false, coordinates0, patchColumns0);
 		for (Index c : coordinates0) { ltgListODE2.Append(c); }
 		return true;
 	}
@@ -111,7 +111,7 @@ bool CObjectContactSurfaceSurface::GetMarkerODE2Coordinates(Index localMarker, A
 		marker.ClosestSurfacePoint(*cSystemData, surface0.position, patch, u, v, true, EXUstd::MAXREAL, ConfigurationType::Reference);
 		activePatches[i] = patch;
 	}
-	BuildSurfaceColumns(*cSystemData, marker, activePatches, coordinates1, patchColumns1);
+	BuildSurfaceColumns(*cSystemData, marker, activePatches, true, coordinates1, patchColumns1);
 	for (Index c : coordinates1) { ltgListODE2.Append(c); }
 	return true;
 }
@@ -122,7 +122,8 @@ bool CObjectContactSurfaceSurface::PointContact(const SurfaceMarkerData& surface
 {
 	const CMarker& marker1 = *cSystemData->GetCMarkers()[parameters.markerNumbers[1]];
 	const Vector3D& x = surface0.position;
-	if (!SurfaceClosestPoint(*cSystemData, marker1, x, patch, uPatch, vPatch, computeJacobian, configuration, surface1) &&
+	if (!SurfaceClosestPoint(*cSystemData, marker1, x, patch, uPatch, vPatch, computeJacobian, configuration, surface1,
+		(configuration == ConfigurationType::Current) ? &patchColumns1 : nullptr) &&
 		configuration == ConfigurationType::Current)
 	{
 		pyDiagnostics.localIterations.Event("closestPoint", "ObjectContactSurfaceSurface", GetObjectNumber(),
@@ -306,10 +307,10 @@ Real CObjectContactSurfaceSurface::PostNewtonStep(const MarkerDataStructure& mar
 		SurfacePoint0(i, false, ConfigurationType::Current, surface0, weight);
 		const Vector3D& x = surface0.position;
 
-		//the closest point of the active patch; then over the patches whose boxes are closer than it
+		//the closest point of the forces, from the active patch across its edges; then over the patches whose boxes are closer than it
 		Index patch = activePatches[i];
 		Real u = data[k + dataIndexU], v = data[k + dataIndexV];
-		SurfaceClosestPoint(*cSystemData, marker1, x, patch, u, v, false, ConfigurationType::Current, surface1);
+		SurfaceClosestPoint(*cSystemData, marker1, x, patch, u, v, false, ConfigurationType::Current, surface1, &patchColumns1);
 		const Real decrease = SwitchSurfacePatch(*cSystemData, marker1, x, patch, u, v, sqrt(weight));
 		if (decrease > 0. && data[k + dataIndexGap] < 0) { discontinuousError += parameters.contactStiffness * weight * decrease; }
 		if (patch != activePatches[i] && marker1.SurfaceCoordinatesDependOnPatch())

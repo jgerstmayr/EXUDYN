@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  12:11:49 (last modified)
+* @date         2026-12-02  10:04:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,7 +39,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainObjectContactSphereSurface
-* @brief        A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
+* @brief        A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

@@ -97,13 +97,15 @@ $\nv = -\dv / |\dv|$ at an edge; the contact point is $\rv(s_{kg}) + (r_T + g/2)
 that of the contact point on the surface, with the rotation of the surface, relative to that on the tube, with the
 rotation of the frame of the curve at $s_{kg}$.
 
-Each point has its own active patch. During the Newton iteration of a step, the closest point of a point is that
-of its active patch; after the step it is found again over the patches whose boxes are closer than that point, and
-the patch that gives a closer point becomes the active one. An active patch -1 in the data node is found over all
-patches at Assemble, with the reference configurations of the curve and the surface. On a surface whose coordinates
-depend on the patch (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item
-has the coordinates of the active patches of all points, which it takes again after a switch. An iteration that does
-not converge is recorded in `exudyn.diagnostics.localIterations`.
+Each point has its own active patch. The closest point of a point starts on its active patch and continues across
+its edges onto the neighbouring patches, also during the Newton iteration of a step, as in
+ObjectContactSphereSurface; after the step it is found again over the patches whose boxes are closer than that
+point and than twice the tube radius (at least twice the length weight of the point), and the patch of the closest
+point becomes the active one. An active patch -1 in the data node is found over all patches at Assemble, with the
+reference configurations of the curve and the surface. On a surface whose coordinates depend on the patch
+(MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
+of the active patches of all points and of their neighbours, which it takes again after a switch. An iteration that
+does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
 ### Connector forces
 

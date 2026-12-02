@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.61.dev1
-- last change = 2026-12-01
+- Exudyn version = 1.14.62.dev1
+- last change = 2026-12-02
 - Number of issues = 3836
-- Number of resolved issues = 3814 (61 in current version)
+- Number of resolved issues = 3815 (62 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The closest point of the surface contacts continues across an edge onto the neighbouring patch during the Newton iteration (#3835)
-  - description: The surface contacts keep the patch of a contact point fixed during the Newton iteration and switch it after the step. A point that crosses an edge within a step stays on the edge of its patch until then, and its distance to the edge deviates from the distance to the neighbouring patch quadratically in the overshoot: force spikes at the edges of smooth surfaces when the steps are large. The closest point continues onto the patch across the edge (the neighbours of the edges, built once per surface marker) during the iteration; on a deformable surface the coordinates of a contact include those of the neighbours of its active patch.
-  - date raised: 2026-12-01
 - `FIX` `HIGH EFF` `raised by: SW` macOS: Spyder hangs (beachball) for seconds after the renderer is closed – Python stays the active app (#3829)
   - description: After the render window is closed (Q, Escape, close button or ), clicking into Spyder \*\*sometimes\*\* shows the beachball for several seconds; Spyder does not respond until then. The problem is intermittent: some runs are clean, others hang, with the same script. This is not purely an Exudyn bug: it appears with any native window that a Python process opens and closes again (a plain GLFW window shows it too). But it hits the typical Exudyn workflow directly – simulate, edit the model in Spyder, simulate again – where the hand-off between the render window and the editor happens many times a day. On macOS this hand-off has to be smooth, so Exudyn has to give the activation back properly when the renderer is closed.
 

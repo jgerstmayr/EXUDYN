@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
 * @brief		The parts shared by the contacts with surface markers and by the line contacts of curves: the closest
-*				point and its gap, the switch of the patch after a step, the coordinates of several patches, the state
-*				of a contact point after a step and the Jacobian of a contact point
+*				point, continued across the edges of the patches, and its gap, the switch of the patch after a step, the
+*				coordinates of several patches, the state of a contact point after a step and the Jacobian of a contact
+*				point
 * @details		Details:
 *				- ObjectContactSphereSurface, ObjectContactCurveSurface, ObjectContactSurfaceSurface and
 *				  ObjectContactCurveTriangle (internals/surfaces.md sections 5 and 6)
@@ -18,15 +19,95 @@
 
 #include <unordered_map>
 #include <vector>
+#include "Linalg/GeometrySurface.h"
 
-//! the closest point of the surface marker to x: on patch from (u, v), or over all patches if patch < 0, patch then
-//! the one found; the surface data there; false if the iteration did not converge
-inline bool SurfaceClosestPoint(const CSystemData& systemData, const CMarker& surfaceMarker, const Vector3D& x, Index& patch, Real& u,
-	Real& v, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface)
+//! per patch the columns of its coordinates among the coordinates of a surface marker that a connector has
+typedef std::unordered_map<Index, std::vector<Index>> SurfacePatchColumnsMap;
+
+//! the most patches the closest point continues onto across edges in one evaluation
+constexpr Index surfaceWalkSteps = 3;
+
+//! the edges of its patch at which the closest point (u, v) of x stops, the distance decreasing outward: the edges
+//! u = 0, u = 1, v = 0, v = 1 as the bits 1, 2, 4, 8; a decrease below 1e-10 of the distance along the tangent counts
+//! as none, a point exactly over an edge stays on its patch; where a tangent vanishes at the point (the collapsed edge
+//! of a triangle, the pole of an ellipsoid), the point is on the two edges of the other parameter as well
+inline Index SurfaceEdgesOfPoint(const Vector3D& x, Real u, Real v, const SurfaceMarkerData& surface)
 {
-	const bool converged = (patch < 0) ? surfaceMarker.ClosestSurfacePoint(systemData, x, patch, u, v, true, EXUstd::MAXREAL, configuration)
-		: surfaceMarker.ClosestSurfacePoint(systemData, x, patch, u, v, false, 0., configuration);
+	const Vector3D d = surface.position - x;
+	const Real tolerance = 1e-10 * d.GetL2Norm();
+	const Real lengthU = surface.r_u.GetL2Norm(), lengthV = surface.r_v.GetL2Norm();
+	const Real gU = d * surface.r_u, gV = d * surface.r_v; //the gradient of half the squared distance
+	Index edges = 0;
+	if (u <= 0. && gU > tolerance * lengthU) { edges |= 1; }
+	if (u >= 1. && gU < -tolerance * lengthU) { edges |= 2; }
+	if (v <= 0. && gV > tolerance * lengthV) { edges |= 4; }
+	if (v >= 1. && gV < -tolerance * lengthV) { edges |= 8; }
+	const Real scale = lengthU + lengthV;
+	if ((edges & 12) && lengthU <= 1e-12 * scale) { edges |= 3; }
+	if ((edges & 3) && lengthV <= 1e-12 * scale) { edges |= 12; }
+	return edges;
+}
+
+//! the closest point of the surface marker to x and the surface data there: on patch from (u, v), continued across the
+//! edges where it stops with the distance decreasing outward (SurfaceEdgesOfPoint) - on the neighbour across the edge
+//! (SurfacePatchNeighbours), from its point closest to the edge point, if its closest point is closer to x -, at most
+//! surfaceWalkSteps times; over all patches if patch < 0; patch, u, v are then those of the point found; reachable:
+//! where the coordinates depend on the patch, the patches whose coordinates the user has (nullptr: all); false if an
+//! iteration did not converge
+inline bool SurfaceClosestPoint(const CSystemData& systemData, const CMarker& surfaceMarker, const Vector3D& x, Index& patch, Real& u,
+	Real& v, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, const SurfacePatchColumnsMap* reachable = nullptr)
+{
+	if (patch < 0)
+	{
+		const bool converged = surfaceMarker.ClosestSurfacePoint(systemData, x, patch, u, v, true, EXUstd::MAXREAL, configuration);
+		surfaceMarker.ComputeSurfaceData(systemData, patch, u, v, computeJacobian, surface, configuration);
+		return converged;
+	}
+	bool converged = surfaceMarker.ClosestSurfacePoint(systemData, x, patch, u, v, false, 0., configuration);
 	surfaceMarker.ComputeSurfaceData(systemData, patch, u, v, computeJacobian, surface, configuration);
+	Index edges = SurfaceEdgesOfPoint(x, u, v, surface);
+	if (edges == 0) { return converged; }
+
+	const bool restricted = reachable != nullptr && surfaceMarker.SurfaceCoordinatesDependOnPatch();
+	Real distance = (x - surface.position).GetL2Norm();
+	bool walked = false;
+	SurfaceMarkerData next;
+	for (Index step = 0; step < surfaceWalkSteps && edges != 0; step++)
+	{
+		Index neighbours[4];
+		surfaceMarker.SurfacePatchNeighbours(patch, neighbours);
+		Index best = -1;
+		Real uBest = 0., vBest = 0., bestDistance = distance * (1. - 1e-12); //a closer point only: no walk back and forth
+		bool convergedBest = true;
+		for (Index e = 0; e < 4; e++)
+		{
+			Index n = neighbours[e]; //not changed by ClosestSurfacePoint on one patch
+			if (!(edges & (1 << e)) || n < 0 || (restricted && reachable->count(n) == 0)) { continue; }
+			//on the neighbour from the middle of its edge to patch, its point at the edge point, then the closest point
+			Index across[4];
+			surfaceMarker.SurfacePatchNeighbours(n, across);
+			Real uN = 0.5, vN = 0.5;
+			for (Index f = 0; f < 4; f++)
+			{
+				if (across[f] == patch && !(n == patch && f == e)) { EGeometry::Surface::EdgeParameters(f, 0.5, uN, vN); break; }
+			}
+			bool ok = surfaceMarker.ClosestSurfacePoint(systemData, surface.position, n, uN, vN, false, 0., configuration);
+			ok = surfaceMarker.ClosestSurfacePoint(systemData, x, n, uN, vN, false, 0., configuration) && ok;
+			surfaceMarker.ComputeSurfaceData(systemData, n, uN, vN, false, next, configuration);
+			const Real nextDistance = (x - next.position).GetL2Norm();
+			if (nextDistance < bestDistance) { best = n; uBest = uN; vBest = vN; bestDistance = nextDistance; convergedBest = ok; }
+		}
+		if (best < 0) { break; }
+		patch = best;
+		u = uBest;
+		v = vBest;
+		distance = bestDistance;
+		converged = convergedBest;
+		walked = true;
+		surfaceMarker.ComputeSurfaceData(systemData, patch, u, v, false, surface, configuration);
+		edges = SurfaceEdgesOfPoint(x, u, v, surface);
+	}
+	if (walked && computeJacobian) { surfaceMarker.ComputeSurfaceData(systemData, patch, u, v, true, surface, configuration); }
 	return converged;
 }
 
@@ -51,9 +132,10 @@ inline void SurfaceGap(const Vector3D& x, Real radius, const SurfaceMarkerData& 
 	contactPoint = x + (radius + 0.5 * gap) * normal;
 }
 
-//! after a step: the closest point to x over the patches whose boxes are closer to x than the point of patch at (u, v);
-//! patch, u and v are switched to a closer point; returns the decrease of the distance, 0 without a switch; scale: the
-//! size of the contact (a radius) for the tolerance
+//! after a step: the closest point to x over the patches whose boxes are closer to x than the point of patch at (u, v)
+//! and than twice the size of the contact, scale (a radius) - a part of the surface farther away does not touch within
+//! a step, and the search over the patches of a far point would cost most of the time -; patch, u and v are switched to
+//! a closer point; returns the decrease of the distance, 0 without a switch
 inline Real SwitchSurfacePatch(const CSystemData& systemData, const CMarker& surfaceMarker, const Vector3D& x, Index& patch, Real& u,
 	Real& v, Real scale)
 {
@@ -63,7 +145,8 @@ inline Real SwitchSurfacePatch(const CSystemData& systemData, const CMarker& sur
 	const Real distance = (x - surface.position).GetL2Norm();
 	Index found = patch;
 	Real uFound = u, vFound = v;
-	if (surfaceMarker.ClosestSurfacePoint(systemData, x, found, uFound, vFound, true, distance, ConfigurationType::Current) && found != patch)
+	const Real reach = EXUstd::Minimum(distance, 2. * scale);
+	if (surfaceMarker.ClosestSurfacePoint(systemData, x, found, uFound, vFound, true, reach, ConfigurationType::Current) && found != patch)
 	{
 		SurfaceMarkerData next;
 		surfaceMarker.ComputeSurfaceData(systemData, found, uFound, vFound, false, next, ConfigurationType::Current);
@@ -80,10 +163,12 @@ inline Real SwitchSurfacePatch(const CSystemData& systemData, const CMarker& sur
 }
 
 //! the coordinates of a surface marker that the contact points of a connector use: coordinates, the union of the
-//! coordinates of the patches, and per patch the columns of its coordinates among them; on a surface whose
-//! coordinates do not depend on the patch all its coordinates, the columns under the key -1 for every patch
+//! coordinates of the patches - withNeighbours also of their neighbours, so that the closest point continues across
+//! the edges of its patch with the coordinates the connector has -, and per patch the columns of its coordinates
+//! among them; on a surface whose coordinates do not depend on the patch all its coordinates, the columns under the
+//! key -1 for every patch
 inline void BuildSurfaceColumns(const CSystemData& systemData, const CMarker& surfaceMarker, const std::vector<Index>& patches,
-	ArrayIndex& coordinates, std::unordered_map<Index, std::vector<Index>>& patchColumns)
+	bool withNeighbours, ArrayIndex& coordinates, SurfacePatchColumnsMap& patchColumns)
 {
 	coordinates.SetNumberOfItems(0);
 	patchColumns.clear();
@@ -108,10 +193,17 @@ inline void BuildSurfaceColumns(const CSystemData& systemData, const CMarker& su
 	};
 	if (!surfaceMarker.SurfaceCoordinatesDependOnPatch()) { Add(-1); return; }
 	for (Index patch : patches) { Add(patch); }
+	if (!withNeighbours) { return; }
+	Index neighbours[4];
+	for (Index patch : patches)
+	{
+		surfaceMarker.SurfacePatchNeighbours(patch, neighbours);
+		for (Index n : neighbours) { if (n >= 0) { Add(n); } }
+	}
 }
 
 //! the columns of the coordinates of patch among those of BuildSurfaceColumns
-inline const std::vector<Index>& SurfacePatchColumns(const CMarker& surfaceMarker, const std::unordered_map<Index, std::vector<Index>>& patchColumns,
+inline const std::vector<Index>& SurfacePatchColumns(const CMarker& surfaceMarker, const SurfacePatchColumnsMap& patchColumns,
 	Index patch)
 {
 	auto it = patchColumns.find(surfaceMarker.SurfaceCoordinatesDependOnPatch() ? patch : -1);

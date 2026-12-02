@@ -97,6 +97,12 @@ void CMarkerRigidSurface::ComputeSurfaceData(const CSystemData& cSystemData, Ind
 	}
 }
 
+void CMarkerRigidSurface::SurfacePatchNeighbours(Index patch, Index neighbours[4]) const
+{
+	const std::array<Index, 4>& n = surface.Neighbours(patch);
+	for (Index k = 0; k < 4; k++) { neighbours[k] = n[k]; }
+}
+
 //! the closest point in the frame of the marker underneath
 bool CMarkerRigidSurface::ClosestSurfacePoint(const CSystemData& cSystemData, const Vector3D& x, Index& patch, Real& u, Real& v,
 	bool allPatches, Real searchDistance, ConfigurationType configuration) const

@@ -94,8 +94,9 @@ point beyond the edges has no contact. The normal from surface 0 towards surface
 patch, the contact point $\xv + (g/2)\, \nv$. A point takes part only where it faces surface 1, $\nv_0 \cdot \nv_1 <
 0$: the normals of both surfaces point out of their bodies, and a point on the far side of a body has no contact.
 The relative velocity is that of the contact point on surface 1 relative to that on surface 0, both with the
-rotations of the surfaces. The active patches of surface 1 are found and switched as in ObjectContactCurveSurface
-([](#sec-item-objectcontactcurvesurface)), per point.
+rotations of the surfaces. The closest points on surface 1 continue across the edges of its patches and the active
+patches are switched as in ObjectContactCurveSurface ([](#sec-item-objectcontactcurvesurface)), per point; the
+search after a step reaches twice the square root of the area weight of the point.
 
 ### Connector forces
 
@@ -105,7 +106,7 @@ per area -, with the regularized dry friction $\mu_d$. It is integrated over the
 force $\fv_{ab}\, w_a w_b\, |\rv_{0,u} \times \rv_{0,v}|$, by the position Jacobian of surface 0 at the point and,
 with its torque about the point, by its rotation Jacobian; surface 1 gets the negative force at the closest point.
 The points stay at their parameters on surface 0, so the pressure follows its material points. The item has the
-coordinates of the patches of surface 0 with points and of the active patches of surface 1. The data coordinates
+coordinates of the patches of surface 0 with points and of the active patches of surface 1 and their neighbours. The data coordinates
 decide on contact and on the friction regime during the Newton iterations (active set); the errors of the
 discontinuous iteration and the Jacobian are those of ObjectContactCurveSurface, with the area weights and the
 point of surface 0 in place of the curve point.

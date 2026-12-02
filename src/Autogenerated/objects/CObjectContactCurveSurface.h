@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  22:46:01 (last modified)
+* @date         2026-12-02  10:30:06 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -93,8 +93,8 @@ protected: // AUTO:
     static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
     mutable ArrayIndex curveCoordinates; //!< the global ODE2 coordinates of the curve, the columns of marker m0; built at the first evaluation after Assemble
     mutable std::vector<std::vector<Index>> segmentColumns; //!< per segment the columns of its coordinates in curveCoordinates
-    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface, the columns of marker m1 after those of the curve
-    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per active patch the columns of its coordinates in surfaceCoordinates
+    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface and of their neighbours, the columns of marker m1 after those of the curve
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per patch of surfaceCoordinates the columns of its coordinates among them
     mutable std::vector<Index> activePatches; //!< per point the patch of the forces: from the data node at CheckPreAssembleConsistency, -1 found at Assemble, switched in PostNewtonStep
     CObjectContactCurveSurfaceParameters parameters; //! AUTO: contains all parameters for CObjectContactCurveSurface
 
@@ -125,7 +125,7 @@ public: // AUTO:
     //! AUTO: Read access to parameters
     virtual const CObjectContactCurveSurfaceParameters& GetParameters() const { return parameters; }
 
-    //! AUTO:  the coordinates of the surface marker m1: those of the active patches of all points; it finds the active patches -1 at Assemble
+    //! AUTO:  the coordinates of the surface marker m1: those of the active patches of all points and of their neighbours; it finds the active patches -1 at Assemble
     virtual bool GetMarkerODE2Coordinates(Index localMarker, ArrayIndex& ltgListODE2) const override;
 
     //! AUTO:  default (read) function to return Marker numbers

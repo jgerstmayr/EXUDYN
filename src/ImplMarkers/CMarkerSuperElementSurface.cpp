@@ -10,6 +10,7 @@
 *                 node is that of MarkerSuperElementPosition on it
 *               - the coordinates of a face are those of the frame and of the mesh nodes it depends on where the mesh
 *                 nodes are nodes, else all coordinates of the superelement
+*               - the neighbours of a face are the faces that share the two corners of an edge
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-26
@@ -115,6 +116,15 @@ void CMarkerSuperElementSurface::AssembleCoordinates(const CSystemData& cSystemD
 		cObject.InitializeMarkerCoordinates(ring, faceCoordinates[i]);
 		if (faceCoordinates[i].HasCoordinateSubset()) { coordinatesDependOnPatch = true; }
 	}
+	//the edges u = 0, u = 1, v = 0 of the collapsed square are the edges 0-2, 1-2, 0-1 of the triangle
+	DeformableSurface::NeighboursOfSharedEdges(nFaces, [&](Index face, Index edge, Index& a, Index& b)
+	{
+		static const Index corners[3][2] = { { 0, 2 }, { 1, 2 }, { 0, 1 } };
+		if (edge == 3) { return false; }
+		a = parameters.faces(face, corners[edge][0]);
+		b = parameters.faces(face, corners[edge][1]);
+		return true;
+	}, patchNeighbours);
 }
 
 const ArrayIndex& CMarkerSuperElementSurface::PatchMeshNodes(Index patch) const

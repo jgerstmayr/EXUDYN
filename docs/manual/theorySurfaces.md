@@ -98,16 +98,22 @@ A contact acts on the side of the normal: a sphere whose center has passed the s
 The closest point of a patch to a point $\xv$ is the root of $(\rv - \xv) \cdot \rv_{,u} = 0$ and $(\rv - \xv) \cdot
 \rv_{,v} = 0$, found by a Newton iteration in $(u, v)$ that starts from the last result, bounded to the patch: a
 parameter at the edge of the patch stays there while the distance would decrease beyond it, so the closest point of a
-point beyond an edge is on the edge. Where the iteration fails, it starts again from the best of $9 \times 9$ points
-of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
+point beyond an edge is on the edge. Far from the point, where the Hessian of the squared distance is not positive,
+the iteration takes the Gauss-Newton matrix of the tangents; where it still fails, it starts again from the best of
+$9 \times 9$ points of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
 patch, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
-patches whose boxes are in reach.
+patches whose boxes are in reach. Each surface marker knows the neighbour of each patch across each of its four
+edges $u = 0$, $u = 1$, $v = 0$, $v = 1$: on a rigid surface the patch whose edge has the same end and middle points,
+on a plate the element that shares the two nodes of the edge, on a mesh the face that shares its two corners;
+`mbs.GetMarkerSurfaceOutput` gives them as `neighbours`.
 
-`ObjectContactSphereSurface` keeps the active patch and $(u, v)$ in its data node. During the Newton iteration of a
-step the closest point is that of the active patch; after the step it is searched again over the patches whose boxes
-are closer than the point found, and a patch with a closer point becomes the active one - as the segments of the
-curves ([](#sec-theory-curves)), the switch happens after a step, never inside the Newton iteration. At the edge of a
-patch the contact is with the edge, a rounded edge, until the neighbouring patch gives the closer point.
+`ObjectContactSphereSurface` keeps the active patch and $(u, v)$ in its data node. The closest point starts on the
+active patch; where it stops at an edge with the distance still decreasing outward, it continues on the neighbour
+across that edge, if the neighbour has a closer point - also during the Newton iteration of a step, so that the force
+is that of the true closest point and a sphere slides or rolls over the edges of a smooth surface as over one patch.
+After the step the closest point is searched again over the patches whose boxes are closer than the point found and
+than twice the radius, for another part of the surface that came near, and the patch of the closest point becomes
+the active one. At a free edge, where no neighbour is, the contact is with the edge, a rounded edge.
 
 The line and the area contacts are many such points. `ObjectContactCurveSurface` places 4 Gauss points on each segment
 of the curve, `ObjectContactSurfaceSurface` `pointsPerPatch` $\times$ `pointsPerPatch` points on each patch of its first
@@ -116,7 +122,8 @@ on the surface - against the second surface, with its own active patch, $(u, v)$
 node, 6 values per point; the forces are per length of the curve or per area of the surface, weighted by the Gauss
 rule. The points stay at their parameters on the curve or on the first surface, so the load follows their material
 points. On a surface whose coordinates depend on the patch, the contact has the coordinates of the active patches of
-all points. A contact of two surfaces acts in one direction: the points of the first do not penetrate the second, but
+all points and of their neighbours, so that a point continues onto a neighbour without new coordinates; a point that
+reaches a patch beyond them within a step takes it after the step. A contact of two surfaces acts in one direction: the points of the first do not penetrate the second, but
 an edge of the second can enter the first between its points; a second item with the markers swapped makes it
 symmetric.
 
@@ -127,8 +134,10 @@ symmetric.
 - The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
   the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
   first step gives.
-- The patch of a contact point is switched after a step: a point that crosses an edge within a step is held by the
-  edge until then, which gives small force peaks at the edges of smooth surfaces with large steps.
+- The closest point continues across at most three edges in one evaluation, and on a deformable surface only onto
+  the neighbours of the active patches; a point that moves farther within a step takes its patch after the step, with
+  the force of the edge until then. Edges that meet only in a corner, or along parts of an edge (a T-junction of the
+  patches), are no neighbours.
 - The Jacobian of the sphere contact is computed numerically; that of the line and the area contacts from the
   derivatives of the force of each point by its position and velocity, without the change of the Jacobians of the
   markers.

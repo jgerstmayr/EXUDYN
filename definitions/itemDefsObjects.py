@@ -15781,10 +15781,15 @@ definitions.append(ItemDefinition(
     static constexpr Index dataIndexGap = 3; //!< the gap
     static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
     static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patch and of its neighbours, the columns of marker m1 after those of the sphere
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per patch of surfaceCoordinates the columns of its coordinates among them
+""",
+    addIncludesC=r"""#include <unordered_map>
+#include <vector>
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.',
+    overallDescription=r'A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.',
     classType=ClassTypeObject,
     miniExample=r"""    #a ball dropped onto a square plane patch of the ground, its normal along +z
     import exudyn.surfaces as surfaces
@@ -15819,14 +15824,16 @@ definitions.append(ItemDefinition(
 
     The closest point is the root of $(\rv - \LU{0}{\pv}_{m0}) \cdot \rv_{,u} = 0$, $(\rv - \LU{0}{\pv}_{m0}) \cdot
     \rv_{,v} = 0$, found by a Newton iteration in $(u, v)$ from the parameters of the data node and bounded to the
-    patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
-    patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
-    point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
-    the data node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
+    patch, as `Surface.ClosestPoint`. Where it stops at an edge of the patch with the distance still decreasing
+    outward, it continues on the patch across that edge, also during the Newton iteration of a step, so that the
+    sphere slides over the edges of a smooth surface as over one patch. After the step the closest point is found
+    again over the patches whose boxes are closer to the sphere center than the point found, for another part of the
+    surface that came closer, and the patch of the closest point becomes the active one. An active patch -1 in the data
+    node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
     (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
-    a surface the item has the coordinates of the active patch, which it takes after a switch. The closest point is
-    followed from step to step, so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
-    `exudyn.diagnostics.localIterations`.
+    a surface the item has the coordinates of the active patch and of its neighbours, which it takes again after a
+    switch. The closest point is followed from step to step, so the initial parameters should be near the sphere. An
+    iteration that does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
     With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
     $\dv$ is parallel to the normal, the contact normal from the sphere to the surface is $\nv = -\nv_S$ and the gap
@@ -15943,16 +15950,11 @@ mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNu
         ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='activePatch',
             defaultValue=DVInvalidIndex,
-            description=r'the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches'),
-        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
-            pythonName='GetSurfacePatch',
-            args='Index localMarker',
-            implementation='return (localMarker == 1) ? PatchOfCoordinates() : EXUstd::InvalidIndex;',
-            description=r'the patch of the surface marker m1, which selects its coordinates if they depend on the patch'),
-        ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst, isVirtual=False,
-            pythonName='PatchOfCoordinates',
-            args='',
-            description=r'the active patch if the coordinates of the surface marker depend on it, else invalid; an active patch -1 is found over all patches with the reference positions'),
+            description=r'the patch of the surface from which the closest point starts, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='GetMarkerODE2Coordinates',
+            args='Index localMarker, ArrayIndex& ltgListODE2',
+            description=r'the coordinates of the surface marker m1: those of the active patch and of its neighbours; an active patch -1 is found over all patches with the reference positions, on a surface whose coordinates depend on the patch'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),
@@ -16549,8 +16551,8 @@ definitions.append(ItemDefinition(
     static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
     mutable ArrayIndex curveCoordinates; //!< the global ODE2 coordinates of the curve, the columns of marker m0; built at the first evaluation after Assemble
     mutable std::vector<std::vector<Index>> segmentColumns; //!< per segment the columns of its coordinates in curveCoordinates
-    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface, the columns of marker m1 after those of the curve
-    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per active patch the columns of its coordinates in surfaceCoordinates
+    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface and of their neighbours, the columns of marker m1 after those of the curve
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per patch of surfaceCoordinates the columns of its coordinates among them
     mutable std::vector<Index> activePatches; //!< per point the patch of the forces: from the data node at CheckPreAssembleConsistency, -1 found at Assemble, switched in PostNewtonStep
 """,
     addPublicC=r"""    //! the global ODE2 coordinates of the curve and, per segment, the columns of its coordinates among them, built once
@@ -16636,13 +16638,15 @@ definitions.append(ItemDefinition(
     that of the contact point on the surface, with the rotation of the surface, relative to that on the tube, with the
     rotation of the frame of the curve at $s_{kg}$.
 
-    Each point has its own active patch. During the Newton iteration of a step, the closest point of a point is that
-    of its active patch; after the step it is found again over the patches whose boxes are closer than that point, and
-    the patch that gives a closer point becomes the active one. An active patch -1 in the data node is found over all
-    patches at Assemble, with the reference configurations of the curve and the surface. On a surface whose coordinates
-    depend on the patch (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item
-    has the coordinates of the active patches of all points, which it takes again after a switch. An iteration that does
-    not converge is recorded in `exudyn.diagnostics.localIterations`.
+    Each point has its own active patch. The closest point of a point starts on its active patch and continues across
+    its edges onto the neighbouring patches, also during the Newton iteration of a step, as in
+    ObjectContactSphereSurface; after the step it is found again over the patches whose boxes are closer than that
+    point and than twice the tube radius (at least twice the length weight of the point), and the patch of the closest
+    point becomes the active one. An active patch -1 in the data node is found over all patches at Assemble, with the
+    reference configurations of the curve and the surface. On a surface whose coordinates depend on the patch
+    (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
+    of the active patches of all points and of their neighbours, which it takes again after a switch. An iteration that
+    does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
     #### Connector forces
 
@@ -16727,7 +16731,7 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='GetMarkerODE2Coordinates',
             args='Index localMarker, ArrayIndex& ltgListODE2',
-            description=r'the coordinates of the surface marker m1: those of the active patches of all points; it finds the active patches -1 at Assemble'),
+            description=r'the coordinates of the surface marker m1: those of the active patches of all points and of their neighbours; it finds the active patches -1 at Assemble'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),
@@ -16815,8 +16819,8 @@ definitions.append(ItemDefinition(
     mutable std::vector<Index> pointPatches0; //!< the patches of surface 0 that carry points: patches0, or all
     mutable ArrayIndex coordinates0; //!< the global ODE2 coordinates of the patches of surface 0 with points, the first columns of the item
     mutable std::unordered_map<Index, std::vector<Index>> patchColumns0; //!< per patch of surface 0 the columns of its coordinates in coordinates0
-    mutable ArrayIndex coordinates1; //!< the global ODE2 coordinates of the active patches of surface 1, the columns after coordinates0
-    mutable std::unordered_map<Index, std::vector<Index>> patchColumns1; //!< per active patch of surface 1 the columns of its coordinates in coordinates1
+    mutable ArrayIndex coordinates1; //!< the global ODE2 coordinates of the active patches of surface 1 and of their neighbours, the columns after coordinates0
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns1; //!< per patch of coordinates1 the columns of its coordinates among them
     mutable std::vector<Index> activePatches; //!< per point the patch of surface 1 of the forces: from the data node at CheckPreAssembleConsistency, -1 found at Assemble, switched in PostNewtonStep
 """,
     addPublicC=r"""    //! the patches of surface 0 that carry points: patches0, or all patches if it is empty
@@ -16892,8 +16896,9 @@ definitions.append(ItemDefinition(
     patch, the contact point $\xv + (g/2)\, \nv$. A point takes part only where it faces surface 1, $\nv_0 \cdot \nv_1 <
     0$: the normals of both surfaces point out of their bodies, and a point on the far side of a body has no contact.
     The relative velocity is that of the contact point on surface 1 relative to that on surface 0, both with the
-    rotations of the surfaces. The active patches of surface 1 are found and switched as in ObjectContactCurveSurface
-    ([](#sec-item-objectcontactcurvesurface)), per point.
+    rotations of the surfaces. The closest points on surface 1 continue across the edges of its patches and the active
+    patches are switched as in ObjectContactCurveSurface ([](#sec-item-objectcontactcurvesurface)), per point; the
+    search after a step reaches twice the square root of the area weight of the point.
 
     #### Connector forces
 
@@ -16903,7 +16908,7 @@ definitions.append(ItemDefinition(
     force $\fv_{ab}\, w_a w_b\, |\rv_{0,u} \times \rv_{0,v}|$, by the position Jacobian of surface 0 at the point and,
     with its torque about the point, by its rotation Jacobian; surface 1 gets the negative force at the closest point.
     The points stay at their parameters on surface 0, so the pressure follows its material points. The item has the
-    coordinates of the patches of surface 0 with points and of the active patches of surface 1. The data coordinates
+    coordinates of the patches of surface 0 with points and of the active patches of surface 1 and their neighbours. The data coordinates
     decide on contact and on the friction regime during the Newton iterations (active set); the errors of the
     discontinuous iteration and the Jacobian are those of ObjectContactCurveSurface, with the area weights and the
     point of surface 0 in place of the curve point.
@@ -16981,7 +16986,7 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='GetMarkerODE2Coordinates',
             args='Index localMarker, ArrayIndex& ltgListODE2',
-            description=r'the coordinates of surface 0, those of its patches with points, and of surface 1, those of the active patches of all points; it finds the active patches -1 at Assemble'),
+            description=r'the coordinates of surface 0, those of its patches with points, and of surface 1, those of the active patches of all points and of their neighbours; it finds the active patches -1 at Assemble'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),

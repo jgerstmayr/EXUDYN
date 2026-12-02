@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief		A surface in 3D of rectangular patches: position, its derivatives to the second order, the unit normal
-*				and its derivatives, boxes, the closest point
+*				and its derivatives, boxes, the neighbours of the patches across their edges, the closest point
 * @details		Details:
 *				- internals: docs/dev/internals/surfaces.md, section 2
 *				- each patch is a map of (u, v) in [0, 1]^2; a surface is given by a matrix with one row per patch,
@@ -39,6 +39,7 @@
 #define GEOMETRYSURFACE__H
 
 #include <vector>
+#include <array>
 #include <algorithm>
 #include "Linalg/BasicLinalg.h"
 
@@ -61,8 +62,9 @@ namespace EGeometry {
 	//! first and second derivatives): started at (u, v), a Newton iteration on (r - x).r_u = 0, (r - x).r_v = 0
 	//! bounded to [0, 1]^2 - a parameter at a bound whose gradient points outward is kept there -, the step limited to
 	//! a quarter of the patch; a parameter on which r does not depend (the pole of an ellipsoid, the collapsed edge of
-	//! a triangle) is kept; if the iteration fails - the Hessian of the squared distance not positive, no convergence
-	//! in maxIterations - it starts again from the closest of (samples+1)^2 points of the patch; returns the number of
+	//! a triangle) is kept; where the Hessian of the squared distance is not positive (far from the point), the
+	//! Gauss-Newton matrix of the tangents replaces it; if the iteration fails - both not positive, no convergence in
+	//! maxIterations - it starts again from the closest of (samples+1)^2 points of the patch; returns the number of
 	//! iterations, or -1 if it did not converge
 	template<class TEvaluate>
 	Index ClosestPointOnPatch(const TEvaluate& Evaluate, const Vector3D& x, Real& u, Real& v, Real tolerance = 1e-12,
@@ -89,9 +91,14 @@ namespace EGeometry {
 						&& tangent * tangent > 1e-24 * scale; //r does not depend on a parameter at a pole
 				}
 				Real step[2] = { 0., 0. };
+				Real det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+				if (!(H[0][0] > 0. && det > 0.)) //far from the point: the Gauss-Newton matrix of the tangents
+				{
+					H[0][0] = p.r_u * p.r_u; H[0][1] = p.r_u * p.r_v; H[1][0] = H[0][1]; H[1][1] = p.r_v * p.r_v;
+					det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+				}
 				if (free[0] && free[1])
 				{
-					Real det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
 					if (!(H[0][0] > 0. && det > 0.)) { return (Index)-1; }
 					step[0] = -(H[1][1] * g[0] - H[0][1] * g[1]) / det;
 					step[1] = -(-H[1][0] * g[0] + H[0][0] * g[1]) / det;
@@ -297,6 +304,8 @@ namespace EGeometry {
 	{
 	protected:
 		std::vector<SurfacePatch> patches;
+		std::vector<std::array<Index, 4>> neighbours;	//!< per patch the patches across its edges u = 0, u = 1, v = 0, v = 1, -1: none
+		std::vector<std::array<Vector3D, 2>> boxes;		//!< per patch its box, BoundingBox
 
 	public:
 		//! the surface of a matrix with one row per patch (see the file header); returns an empty string or the reason
@@ -412,7 +421,71 @@ namespace EGeometry {
 				patches.push_back(patch);
 			}
 			if (patches.size() == 0) { return "the surface needs at least one patch"; }
+			boxes.resize(patches.size());
+			for (Index i = 0; i < NumberOfPatches(); i++) { BoundingBox(i, boxes[i][0], boxes[i][1]); }
+			BuildNeighbours();
 			return "";
+		}
+
+		//! the patches across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none
+		const std::array<Index, 4>& Neighbours(Index patchIndex) const { return neighbours[patchIndex]; }
+
+		//! the neighbours of the patches: two edges are shared where their end points and their middle points agree, in
+		//! either direction, within 1e-8 of the size of the surface; an edge that is a point (the collapsed edge of a
+		//! triangle, the pole of an ellipsoid) and an edge that meets two or more edges along parts of it (a T-junction)
+		//! have none, of three or more equal edges the first two are paired; an edge of a patch may be shared with another
+		//! edge of the same patch (the seam of a full cylinder)
+		void BuildNeighbours()
+		{
+			const Index n = NumberOfPatches();
+			neighbours.assign(n, { -1, -1, -1, -1 });
+			Vector3D low = boxes[0][0], high = boxes[0][1];
+			for (Index i = 1; i < n; i++)
+			{
+				for (Index k = 0; k < 3; k++) { low[k] = EXUstd::Minimum(low[k], boxes[i][0][k]); high[k] = EXUstd::Maximum(high[k], boxes[i][1][k]); }
+			}
+			const Real tolerance = 1e-8 * (high - low).GetL2Norm();
+			struct Edge { Index patch, edge; Vector3D p[3]; };
+			std::vector<Edge> edges;
+			for (Index i = 0; i < n; i++)
+			{
+				for (Index e = 0; e < 4; e++)
+				{
+					Edge edge{ i, e };
+					for (Index j = 0; j < 3; j++)
+					{
+						Real u, v;
+						EdgeParameters(e, 0.5 * (Real)j, u, v);
+						edge.p[j] = Position(i, u, v);
+					}
+					if ((edge.p[2] - edge.p[0]).GetL2Norm() <= tolerance && (edge.p[1] - edge.p[0]).GetL2Norm() <= tolerance) { continue; }
+					edges.push_back(edge);
+				}
+			}
+			std::sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) { return a.p[1][0] < b.p[1][0]; }); //by the middle point
+			auto Near = [&](const Vector3D& a, const Vector3D& b) { return (a - b).GetL2Norm() <= tolerance; };
+			for (size_t a = 0; a < edges.size(); a++)
+			{
+				const Edge& A = edges[a];
+				for (size_t b = a + 1; b < edges.size() && edges[b].p[1][0] - A.p[1][0] <= tolerance; b++)
+				{
+					const Edge& B = edges[b];
+					if (!Near(A.p[1], B.p[1])) { continue; }
+					if (!((Near(A.p[0], B.p[0]) && Near(A.p[2], B.p[2])) || (Near(A.p[0], B.p[2]) && Near(A.p[2], B.p[0])))) { continue; }
+					if (neighbours[A.patch][A.edge] < 0 && neighbours[B.patch][B.edge] < 0)
+					{
+						neighbours[A.patch][A.edge] = B.patch;
+						neighbours[B.patch][B.edge] = A.patch;
+					}
+				}
+			}
+		}
+
+		//! the parameters (u, v) of the point at t in [0, 1] along the edge u = 0, u = 1, v = 0 or v = 1 (edge 0 to 3)
+		static void EdgeParameters(Index edge, Real t, Real& u, Real& v)
+		{
+			if (edge < 2) { u = (Real)edge; v = t; }
+			else { u = t; v = (Real)(edge - 2); }
 		}
 
 		static bool IsRotationMatrix(const Matrix3D& R)
@@ -668,9 +741,8 @@ namespace EGeometry {
 		//! the closest point of the patch to the point x: started at (u, v) (the result of the last step), a Newton
 		//! iteration on (r - x).r_u = 0, (r - x).r_v = 0 bounded to [0, 1]^2 - a parameter at a bound whose gradient
 		//! points outward is kept there -, the step limited to a quarter of the patch; a parameter on which r does not
-		//! depend (the pole of an ellipsoid) is kept; if the iteration fails - the Hessian of the squared distance not
-		//! positive, no convergence in maxIterations - it starts again from the closest of (samples+1)^2 points of the
-		//! patch; returns the number of iterations, or -1 if it did not converge
+		//! depend (the pole of an ellipsoid) is kept; ClosestPointOnPatch; returns the number of iterations, or -1 if it
+		//! did not converge
 		Index ClosestPoint(const Vector3D& x, Index patchIndex, Real& u, Real& v, Real tolerance = 1e-12, Index maxIterations = 20,
 			Index samples = 8) const
 		{
@@ -701,9 +773,7 @@ namespace EGeometry {
 			std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
 			for (Index i = 0; i < NumberOfPatches(); i++)
 			{
-				Vector3D pMin, pMax;
-				BoundingBox(i, pMin, pMax);
-				const Real boxDistance = BoxDistance(x, pMin, pMax);
+				const Real boxDistance = BoxDistance(x, boxes[i][0], boxes[i][1]);
 				if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
 			}
 			std::sort(candidates.begin(), candidates.end());

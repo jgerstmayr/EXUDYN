@@ -2,11 +2,15 @@
   "number": 3835,
   "title": "The closest point of the surface contacts continues across an edge onto the neighbouring patch during the Newton iteration",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "The surface contacts keep the patch of a contact point fixed during the Newton iteration and switch it after the step. A point that crosses an edge within a step stays on the edge of its patch until then, and its distance to the edge deviates from the distance to the neighbouring patch quadratically in the overshoot: force spikes at the edges of smooth surfaces when the steps are large. The closest point continues onto the patch across the edge (the neighbours of the edges, built once per surface marker) during the iteration; on a deformable surface the coordinates of a contact include those of the neighbours of its active patch.",
   "dateRaised": "2026-12-01",
   "deadline": "2027-05-30",
-  "file": "src/ImplObjects/CObjectContactSphereSurface.cpp"
+  "dateResolved": "2026-12-02 10:44",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactSphereSurface.cpp",
+  "releaseNotes": "The closest point of ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface continues onto the neighbouring patch across an edge also during the Newton iteration: no force peaks at the edges of smooth surfaces with large steps. The surface markers know the neighbours of their patches (mbs.GetMarkerSurfaceOutput returns them); on deformable surfaces the contacts have the coordinates of the neighbours of their active patches. The search over the patches after a step reaches twice the contact radius, and the closest point of a far point converges without the restart on samples: a rope over a meshed drum about three times faster.",
+  "resolvedInVersion": "1.14.62"
 }

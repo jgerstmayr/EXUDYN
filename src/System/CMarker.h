@@ -321,6 +321,9 @@ public: //
 	virtual void GetSurfaceODE2Coordinates(const CSystemData& cSystemData, Index patch, ArrayIndex& ltgODE2) const { CHECKandTHROWstring("Invalid call to CMarker::GetSurfaceODE2Coordinates"); }
 	//! true if the coordinates of a surface marker depend on the patch, so that a user updates its lists with the patch
 	virtual bool SurfaceCoordinatesDependOnPatch() const { return false; }
+	//! the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is
+	//! none (a free edge, the collapsed edge of a triangle); built at Assemble
+	virtual void SurfacePatchNeighbours(Index patch, Index neighbours[4]) const { for (Index k = 0; k < 4; k++) { neighbours[k] = -1; } }
 
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;

@@ -2704,7 +2704,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.GetMarkerCurveOutput(markerNumber=1, s=0.5)['position'][0]
   ```
 
-- **`GetMarkerSurfaceOutput(markerNumber, patch, u, v, configuration = exu.ConfigurationType.Current, jacobians = False)`**: the surface of a surface marker (MarkerRigidSurface) at the parameters (u, v) of a patch, as a dict: 'position', 'r_u' and 'r_v' (its derivatives by u and v), 'r_uu', 'r_uv', 'r_vv' (the second derivatives), 'normal' (the unit normal), 'normal_u' and 'normal_v' (its derivatives), 'velocity' and 'angularVelocity' (of the surface point at fixed (u, v)), 'normalValid'; with jacobians=True also 'positionJacobian' and 'rotationJacobian', by the velocity coordinates the surface at the patch depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global
+- **`GetMarkerSurfaceOutput(markerNumber, patch, u, v, configuration = exu.ConfigurationType.Current, jacobians = False)`**: the surface of a surface marker (MarkerRigidSurface) at the parameters (u, v) of a patch, as a dict: 'position', 'r_u' and 'r_v' (its derivatives by u and v), 'r_uu', 'r_uv', 'r_vv' (the second derivatives), 'normal' (the unit normal), 'normal_u' and 'normal_v' (its derivatives), 'velocity' and 'angularVelocity' (of the surface point at fixed (u, v)), 'normalValid', 'neighbours' (the patches across the edges u = 0, u = 1, v = 0, v = 1 of the patch, -1 where there is none); with jacobians=True also 'positionJacobian' and 'rotationJacobian', by the velocity coordinates the surface at the patch depends on, and 'coordinates', the global indices of these ODE2 coordinates, for the current configuration only; all global
 
   *Example*:
 

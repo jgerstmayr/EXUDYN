@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-02  10:04:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,6 +25,8 @@
 #include <functional> //! AUTO: needed for std::function
 #include "Pymodules/PythonUserFunctions.h" //! AUTO: needed for user functions, without pybind11
 namespace py = pybind11;            //! AUTO: "py" used throughout in code
+#include <unordered_map>
+#include <vector>
 
 //! AUTO: Parameters for class CObjectContactSphereSurfaceParameters
 class CObjectContactSphereSurfaceParameters // AUTO:
@@ -65,7 +67,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectContactSphereSurface
-* @brief        A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
+* @brief        A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -94,8 +96,10 @@ protected: // AUTO:
     static constexpr Index dataIndexGap = 3; //!< the gap
     static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
     static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patch and of its neighbours, the columns of marker m1 after those of the sphere
+    mutable std::unordered_map<Index, std::vector<Index>> patchColumns; //!< per patch of surfaceCoordinates the columns of its coordinates among them
     CObjectContactSphereSurfaceParameters parameters; //! AUTO: contains all parameters for CObjectContactSphereSurface
-    mutable Index activePatch;                    //!< AUTO: the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
+    mutable Index activePatch;                    //!< AUTO: the patch of the surface from which the closest point starts, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
@@ -125,21 +129,15 @@ public: // AUTO:
     //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
     void EvaluateUserFunctionForce(Vector3D& force, const MainSystemBase& mainSystem, Real t, Real gap, Real gap_t, const Vector3D& normal, const Vector3D& tangentialVelocity, Real impactVelocity) const;
 
-    //! AUTO:  Write (Reference) access to:the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
+    //! AUTO:  Write (Reference) access to:the patch of the surface from which the closest point starts, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
     void SetActivePatch(const Index& value) { activePatch = value; }
-    //! AUTO:  Read (Reference) access to:the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
+    //! AUTO:  Read (Reference) access to:the patch of the surface from which the closest point starts, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
     const Index& GetActivePatch() const { return activePatch; }
-    //! AUTO:  Read (Reference) access to:the patch of the surface in the forces, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
+    //! AUTO:  Read (Reference) access to:the patch of the surface from which the closest point starts, from the data node at Assemble (CheckPreAssembleConsistency), switched in PostNewtonStep; -1 until it is found over all patches
     Index& GetActivePatch() { return activePatch; }
 
-    //! AUTO:  the patch of the surface marker m1, which selects its coordinates if they depend on the patch
-    virtual Index GetSurfacePatch(Index localMarker) const override
-    {
-        return (localMarker == 1) ? PatchOfCoordinates() : EXUstd::InvalidIndex;
-    }
-
-    //! AUTO:  the active patch if the coordinates of the surface marker depend on it, else invalid; an active patch -1 is found over all patches with the reference positions
-    Index PatchOfCoordinates() const;
+    //! AUTO:  the coordinates of the surface marker m1: those of the active patch and of its neighbours; an active patch -1 is found over all patches with the reference positions, on a surface whose coordinates depend on the patch
+    virtual bool GetMarkerODE2Coordinates(Index localMarker, ArrayIndex& ltgListODE2) const override;
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override

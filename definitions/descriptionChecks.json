@@ -357,9 +357,9 @@
    "fingerprint": "89478d430204"
   },
   "ObjectContactCurveSurface": {
-   "checked": "2026-12-01",
+   "checked": "2026-12-02",
    "by": "Claude-JG",
-   "fingerprint": "24f99c12f9d2"
+   "fingerprint": "ac261c0deb5c"
   },
   "ObjectContactCurveTriangle": {
    "checked": "2026-12-01",
@@ -407,9 +407,9 @@
    "fingerprint": "395ef68b7b01"
   },
   "ObjectContactSurfaceSurface": {
-   "checked": "2026-12-01",
+   "checked": "2026-12-02",
    "by": "Claude-JG",
-   "fingerprint": "5dcda4084175"
+   "fingerprint": "22826ee4add7"
   },
   "ObjectFFRF": {
    "checked": "2026-11-25",

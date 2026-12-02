@@ -2789,6 +2789,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ClosestSurfacePoint'),
         ItemFunctionDef('NumberOfSurfacePatches',
             implementation='return surface.NumberOfPatches();'),
+        ItemFunctionDef('SurfacePatchNeighbours'),
         ItemFunctionDef('GetCarrierMarkerNumber',
             implementation='return parameters.markerNumber;'),
         ItemFunctionDef('GetSurfaceODE2Coordinates'),
@@ -2866,6 +2867,9 @@ definitions.append(ItemDefinition(
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
+    addIncludesC='#include <vector>\n#include <array>\n',
+    addPublicC=r"""    mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per element the elements across its edges u = 0 (nodes 0, 3), u = 1 (1, 2), v = 0 (0, 1), v = 1 (2, 3), -1: none; at Assemble
+""",
     members=[
         ItemParameter(type=TString, destination=DestMain, fromParent=True,
             pythonName='name',
@@ -2887,6 +2891,9 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('GetSurfaceODE2Coordinates'),
         ItemFunctionDef('SurfaceCoordinatesDependOnPatch',
             implementation='return parameters.bodyNumbers.NumberOfItems() > 1;'),
+        ItemFunctionDef('SurfacePatchNeighbours',
+            implementation='for (Index k = 0; k < 4; k++) { neighbours[k] = (patch < (Index)patchNeighbours.size()) ? patchNeighbours[patch][k] : -1; }'),
+        ItemFunctionDef('AssembleCoordinates'),
         ItemFunctionDef('ComputeMarkerData'),
         ItemTypes('Marker', ['Surface'],
             description=r'return marker type'),
@@ -2984,11 +2991,12 @@ definitions.append(ItemDefinition(
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
-    addIncludesC='class CObjectSuperElement;\n#include <vector>\n#include "System/SuperElementMarkerInterface.h"\n',
+    addIncludesC='class CObjectSuperElement;\n#include <vector>\n#include <array>\n#include "System/SuperElementMarkerInterface.h"\n',
     addPublicC=r"""    mutable std::vector<SuperElementMarkerInterface> faceCoordinates;    //!< per face the coordinates of its mesh nodes (frame, then the mesh nodes); no subset: all coordinates of the superelement
     mutable std::vector<SuperElementMarkerInterface> meshNodeInterfaces;    //!< per mesh node of the faces the interface of the node alone, as MarkerSuperElementPosition, after Assemble
     mutable ArrayIndex meshNodeIndex;    //!< per mesh node of the superelement the index in meshNodeInterfaces, -1 if not on a face
     mutable bool coordinatesDependOnPatch = false;    //!< a face has its own coordinates
+    mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per face the faces across its edges u = 0 (corners 0-2), u = 1 (1-2), v = 0 (0-1) and v = 1 (none, corner 2), -1: none; at Assemble
     mutable std::vector<ArrayIndex> faceRing;    //!< patchType 1: per face the mesh nodes it depends on, its corners first, then the other nodes of the faces at its corners
     mutable std::vector<ArrayIndex> faceRingTriangles;    //!< patchType 1: per face, per face at one of its corners, [corner 0..2, the 3 corners of that face as indices into faceRing]
     //! the mesh nodes of the faces a patch depends on: its own (3 or 6), or its 1-ring for smooth triangles
@@ -3022,6 +3030,8 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('ClosestSurfacePoint'),
         ItemFunctionDef('NumberOfSurfacePatches',
             implementation='return parameters.faces.NumberOfRows();'),
+        ItemFunctionDef('SurfacePatchNeighbours',
+            implementation='for (Index k = 0; k < 4; k++) { neighbours[k] = (patch < (Index)patchNeighbours.size()) ? patchNeighbours[patch][k] : -1; }'),
         ItemFunctionDef('GetSurfaceODE2Coordinates'),
         ItemFunctionDef('SurfaceCoordinatesDependOnPatch',
             implementation='return coordinatesDependOnPatch;'),

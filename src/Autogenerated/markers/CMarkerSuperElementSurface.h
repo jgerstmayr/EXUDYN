@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  15:47:41 (last modified)
+* @date         2026-12-02  10:04:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -24,6 +24,7 @@
 
 class CObjectSuperElement;
 #include <vector>
+#include <array>
 #include "System/SuperElementMarkerInterface.h"
 
 //! AUTO: Parameters for class CMarkerSuperElementSurfaceParameters
@@ -74,6 +75,7 @@ public: // AUTO:
     mutable std::vector<SuperElementMarkerInterface> meshNodeInterfaces;    //!< per mesh node of the faces the interface of the node alone, as MarkerSuperElementPosition, after Assemble
     mutable ArrayIndex meshNodeIndex;    //!< per mesh node of the superelement the index in meshNodeInterfaces, -1 if not on a face
     mutable bool coordinatesDependOnPatch = false;    //!< a face has its own coordinates
+    mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per face the faces across its edges u = 0 (corners 0-2), u = 1 (1-2), v = 0 (0-1) and v = 1 (none, corner 2), -1: none; at Assemble
     mutable std::vector<ArrayIndex> faceRing;    //!< patchType 1: per face the mesh nodes it depends on, its corners first, then the other nodes of the faces at its corners
     mutable std::vector<ArrayIndex> faceRingTriangles;    //!< patchType 1: per face, per face at one of its corners, [corner 0..2, the 3 corners of that face as indices into faceRing]
     //! the mesh nodes of the faces a patch depends on: its own (3 or 6), or its 1-ring for smooth triangles
@@ -105,6 +107,12 @@ public: // AUTO:
     virtual Index NumberOfSurfacePatches() const override
     {
         return parameters.faces.NumberOfRows();
+    }
+
+    //! AUTO:  the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none
+    virtual void SurfacePatchNeighbours(Index patch, Index neighbours[4]) const override
+    {
+        for (Index k = 0; k < 4; k++) { neighbours[k] = (patch < (Index)patchNeighbours.size()) ? patchNeighbours[patch][k] : -1; }
     }
 
     //! AUTO:  appends the ODE2 coordinates on which the surface of a surface marker at patch depends, in the order of the columns of its Jacobians; patch = -1: all coordinates of the surface

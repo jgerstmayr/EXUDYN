@@ -967,3 +967,34 @@ RG4.60 to RG4.69.
   pass through 12 patches with their coordinates, the slide 1.6 percent longer by the compliance and the vibration of
   the block (E $10^9$); with 10 x 4 cells it took 5 s, almost all in the 461 Jacobians of the system of the block, so 6 x
   2 cells; (4) `patches0` out of range refused. 1.5 s. Raytraced images at the start and the end looked at.
+
+<a id="rg17-11"></a>
+### RG17.11 — The closest point of the surface contacts continues across an edge during the Newton iteration (2026-12-02, #3835)
+
+- surfaceMarkers.md section 4.5 A. `CMarker::SurfacePatchNeighbours(patch, neighbours[4])`: `EGeometry::Surface`
+  pairs the edges at `Initialize` by their end and middle points (tolerance $10^{-8}$ of the size, sorted by the middle
+  point; a seam may pair two edges of one patch), so `SmoothTriangleMesh` needs nothing of its own; the plate and the
+  mesh markers by the two nodes of an edge (`DeformableSurface::NeighboursOfSharedEdges`). `mbs.GetMarkerSurfaceOutput`
+  returns them as `neighbours`.
+- `SurfaceClosestPoint` walks: where the point stops at an edge with the tangential component of the distance vector
+  above $10^{-10}$ of the distance - else a point exactly over an edge, the rope over the vertex ring of the meshed drum,
+  would try the neighbours at every evaluation -, it continues on the neighbour from its point closest to the edge
+  point, if that gives a closer point; at most three steps (a vertex of six triangles). On a deformable surface only
+  into the patches the item has: `BuildSurfaceColumns` adds the neighbours of the active patches.
+  `ObjectContactSphereSurface` gets its coordinates by `GetMarkerODE2Coordinates` as the line contacts (its
+  `GetSurfacePatch` and `PatchOfCoordinates` removed) and maps the force on the surface into the columns of the patch.
+- The search after the step: the plan proposed to skip it for points in contact; a ball in contact with the floor of a
+  box of plane patches would then never see the wall (its closest point stays inside the floor). Instead it reaches
+  only $\min(d, 2 r)$, $r$ the contact radius (the tube radius, at least the length weight; the root of the area
+  weight). Most of the rest was the start in the middle of a Gregory triangle: for a far point the Hessian of the
+  squared distance is not positive there, and the restart on 81 samples followed; `ClosestPointOnPatch` takes the
+  Gauss-Newton matrix of the tangents there instead (from the middle 7 iterations instead of 25).
+- smoothMeshSurfaceTest with 500 steps (before 1000): the smooth bore $2.5 \cdot 10^{-3}\,m g$ from the exact one
+  (before $0.083\,m g$ at 500 and $5.6 \cdot 10^{-3}\,m g$ at 1000 steps), checked below $0.01\,m g$; the faces
+  unchanged. contactCurveSurfaceTest unchanged (0.10902867); the rope over the meshed drum 0.65 s, before 2.05 s,
+  against 0.19 s of the exact drum - the remaining time is the evaluation of the Gregory triangles (the post Newton
+  step 70 percent, without the search 0.62 s), not the search; the plan's "at the time of the exact drum" is not
+  reached. All other test models unchanged.
+- surfaceNeighboursTest: the neighbours of a cube of six planes (24 edges), of the drum mesh (240 of 384, the ends and
+  the collapsed edges free), of the faces of a Tet4 block (all three edges) and of a plate of 2 x 2 elements (8), each
+  mutual across an edge with the same middle point. No simulation, so no images.

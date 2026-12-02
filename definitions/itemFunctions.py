@@ -940,6 +940,12 @@ markerFunctions = [
         args='',
         description='true if the coordinates of a surface marker depend on the patch'),
 
+    ItemFunctionLib(classType='Marker', pythonName='SurfacePatchNeighbours',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='Index patch, Index neighbours[4]',
+        description='the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,

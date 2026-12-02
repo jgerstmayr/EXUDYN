@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-02  10:04:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,6 +22,8 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
+#include <vector>
+#include <array>
 
 //! AUTO: Parameters for class CMarkerPlateSurfaceParameters
 class CMarkerPlateSurfaceParameters // AUTO:
@@ -65,6 +67,7 @@ protected: // AUTO:
     CMarkerPlateSurfaceParameters parameters; //! AUTO: contains all parameters for CMarkerPlateSurface
 
 public: // AUTO:
+    mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per element the elements across its edges u = 0 (nodes 0, 3), u = 1 (1, 2), v = 0 (0, 1), v = 1 (2, 3), -1: none; at Assemble
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
@@ -92,6 +95,15 @@ public: // AUTO:
     {
         return parameters.bodyNumbers.NumberOfItems() > 1;
     }
+
+    //! AUTO:  the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none
+    virtual void SurfacePatchNeighbours(Index patch, Index neighbours[4]) const override
+    {
+        for (Index k = 0; k < 4; k++) { neighbours[k] = (patch < (Index)patchNeighbours.size()) ? patchNeighbours[patch][k] : -1; }
+    }
+
+    //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
+    virtual void AssembleCoordinates(const CSystemData& cSystemData) override;
 
     //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker
     virtual void ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const override;

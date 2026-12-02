@@ -1,24 +1,24 @@
 # The surface markers inside
 
 How a surface is held in C++ (`EGeometry::Surface`), how the three surface markers put it on rigid and deformable
-bodies, how `ObjectContactSphereSurface` finds its closest point and switches its patch after a step, and how the
-line and the area contacts repeat it per point. What a user
+bodies, how `ObjectContactSphereSurface` finds its closest point, continued across the edges of the patches, and how
+the line and the area contacts repeat it per point. What a user
 does is in the manual, [Surfaces in space](../../manual/theorySurfaces.md). The surface markers follow the pattern of
-the curve markers ([curves.md](curves.md)): a marker without a state that gives the geometry with its Jacobians, the
-patch a state of its user, switched only after a converged step.
+the curve markers ([curves.md](curves.md)): a marker without a state that gives the geometry with its Jacobians and
+the neighbours of its patches, the patch a state of its user, from which the closest point starts.
 
 ## 1. The files
 
 | file | what |
 |---|---|
-| `src/Linalg/GeometrySurface.h` | `EGeometry::Surface`: the patches, their evaluation, the boxes, `ClosestPointOnPatch`, `FindClosestPoint` |
+| `src/Linalg/GeometrySurface.h` | `EGeometry::Surface`: the patches, their evaluation, the boxes, the neighbours, `ClosestPointOnPatch`, `FindClosestPoint` |
 | `src/Pymodules/PySurface.h` | `exudyn.cUtilities.Surface`, bound in `definitions/pybindCUtilities.py` |
 | `python/exudyn/surfaces.py` | the patch matrix: `PlanePatch`, `CylinderPatch`, `EllipsoidPatch`, `SpherePatch`, `BezierPatch`, `GregoryTrianglePatch`, `SmoothTriangleMesh`, `TriangleMeshNormals`, `SurfaceMatrix` |
 | `src/Main/MarkerData.h` | `SurfaceMarkerData`, what a surface marker returns |
-| `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch` |
-| `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches |
+| `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch`, `SurfacePatchNeighbours` |
+| `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches, the neighbours from shared nodes |
 | `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerPlateSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
-| `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point and its gap, the switch of the patch, the coordinates of several patches, the state of a contact point after a step, the Jacobian of a contact point |
+| `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
 | `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker |
 
@@ -58,14 +58,24 @@ sees a circle.
 
 **Boxes** (`BoundingBox`): the corners of a plane, the control points of a Bezier patch or a Gregory triangle (their
 convex hull contains it, the weights are positive and sum to 1 on the triangle), the eight corners of the local box of a cylinder or ellipsoid patch from its angular ranges (`CosineRange`,
-`ProductRange`), turned by $\mathbf{R}_0$.
+`ProductRange`), turned by $\mathbf{R}_0$; kept per patch from `Initialize`.
+
+**The neighbours** (`BuildNeighbours`, at `Initialize`): per patch the patch across each edge $u = 0$, $u = 1$, $v = 0$,
+$v = 1$ (-1: none). Two edges are shared where their end points and middle points agree, in either direction, within
+$10^{-8}$ of the size of the surface (the edges sorted by the $x$ of the middle point); an edge that is a point (the
+collapsed edge of a triangle, the pole of an ellipsoid) and an edge of a T-junction have none, the seam of a full
+cylinder is its own neighbour. A `SmoothTriangleMesh` thus has the neighbours of its triangles, a box of plane patches
+those of its faces.
 
 **The closest point on a patch** (`ClosestPointOnPatch`, a template on the evaluation, shared with the deformable
 surfaces): Newton on $(\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,u} = 0$, $(\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,v} = 0$ from
 the last $(u, v)$, bounded to $[0, 1]^2$ - a parameter at a bound whose gradient points outward is kept there, so the
 closest point of a point beyond an edge is on the edge -, the step limited to a quarter of the patch; a parameter on
 which $\mathbf{r}$ does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept; where the Hessian
-is not positive or there is no convergence, a restart from the closest of $9 \times 9$ points. **Over the surface**
+is not positive, far from the point, the Gauss-Newton matrix of the tangents $[\mathbf{r}_{,u}, \mathbf{r}_{,v}]^{\mathrm{T}}
+[\mathbf{r}_{,u}, \mathbf{r}_{,v}]$ replaces it (from the middle of a Gregory triangle the Newton step for a far point is
+often not positive, and the restart cost most of the search over the patches); where both are not positive or there
+is no convergence, a restart from the closest of $9 \times 9$ points. **Over the surface**
 (`FindClosestPoint(x, searchDistance)`): the closest point of each patch whose box is closer than `searchDistance`,
 started in its middle.
 
@@ -76,10 +86,11 @@ zero columns for the others). `ComputeSurfaceData(patch, u, v, computeJacobian, 
 gives, all global: the position, its first and second derivatives, the normal and its derivatives, `normalValid`, the
 velocity and the angular velocity at fixed $(u, v)$, and in the current configuration only `positionJacobian` and
 `rotationJacobian`. `ClosestSurfacePoint(x, patch, u, v, allPatches, searchDistance, configuration)` is the closest
-point on `patch`, or with `allPatches` over the patches in reach. `GetSurfaceODE2Coordinates(patch, ltg)` gives the
-coordinates of a patch (-1: of the surface); `CObjectConnector::GetSurfacePatch(localMarker)` makes the LTG lists of a
-user those of its active patch where `SurfaceCoordinatesDependOnPatch()`. `mbs.GetMarkerSurfaceOutput` returns
-`ComputeSurfaceData` as a dict.
+point on `patch`, or with `allPatches` over the patches in reach. `SurfacePatchNeighbours(patch, neighbours[4])`
+gives the patches across the four edges. `GetSurfaceODE2Coordinates(patch, ltg)` gives the coordinates of a patch (-1:
+of the surface); a user takes those of its patches and of their neighbours with
+`CObjectConnector::GetMarkerODE2Coordinates` where `SurfaceCoordinatesDependOnPatch()`. `mbs.GetMarkerSurfaceOutput`
+returns `ComputeSurfaceData` and the neighbours as a dict.
 
 ## 4. The three markers
 
@@ -90,7 +101,10 @@ user those of its active patch where `SurfaceCoordinatesDependOnPatch()`. `mbs.G
 | `MarkerSuperElementSurface` | the triangles `faces` of 3 (flat) or 6 (curved) mesh nodes of a superelement - `ObjectSolidFEM`, `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2`; with `patchType` 1 the Gregory triangles of their corners | the frame and the mesh nodes of the triangle (of its 1-ring for `patchType` 1) where the mesh nodes are nodes, else all coordinates of the body | where the mesh nodes are nodes |
 
 **`MarkerRigidSurface`** evaluates the patch in the frame of the carrier and moves it, as `MarkerRigidCurve`; the
-closest point is computed in that frame, the point transformed into it first.
+closest point is computed in that frame, the point transformed into it first; the neighbours are those of the surface.
+The deformable markers find their neighbours from the nodes at the ends of the edges (`NeighboursOfSharedEdges`, in
+`AssembleCoordinates`): two patches that share both, and no third one, are neighbours across that edge - the elements of
+a plate across the edges between their nodes 0-3, 1-2, 0-1, 2-3, the faces of a mesh across their edges 0-2, 1-2, 0-1.
 
 **The deformable patches** (`DeformableSurface.h`): the marker gives the natural point - the position $\mathbf{r}(\xi,
 \eta)$, its first and second derivatives, the velocity and its first derivatives, and the Jacobians $\mathbf{J}$,
@@ -122,10 +136,17 @@ rotation Jacobian $\tilde{\mathbf{n}}\mathbf{J}_n$, so that a force at $\mathbf{
 ## 5. ObjectContactSphereSurface
 
 The data node: `[patch, u, v, gap, v_t, v_imp]`. The active patch is the member `activePatch` (-1 at the start: found
-over all patches with the reference positions, `PatchOfCoordinates`, which also gives the coordinates of the item through
-`GetSurfacePatch`).
+over all patches with the reference positions in `GetMarkerODE2Coordinates`, which gives the coordinates of the active
+patch and of its neighbours, as in section 6).
 
-- **The geometry.** The closest point on the active patch from $(u, v)$ of the data node. Inside the patch the distance
+- **The walk** (`SurfaceClosestPoint`). The closest point on the active patch from $(u, v)$ of the data node; where it
+  stops at an edge with the distance decreasing outward - the tangential component of the distance vector above
+  $10^{-10}$ of the distance (`SurfaceEdgesOfPoint`; at a vanishing tangent, the corner of a triangle, also on the edges
+  of the other parameter) -, the iteration continues on the neighbour across that edge, from its point closest to the
+  edge point (started in the middle of its edge to the patch), and takes it if its closest point is closer, at most
+  three times per evaluation (`surfaceWalkSteps`); on a deformable surface only into the patches whose coordinates the
+  item has. The force during the Newton iteration is that of the true closest point, continuous on a G1 surface.
+- **The geometry.** Inside the patch the distance
   vector is along the normal, and the side of the normal decides: $g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R$, so a
   center that has passed the surface is pushed back to the side of the normal; at an edge or a corner $g = |\mathbf{x} -
   \mathbf{r}| - R$, a rounded edge. The contact point is in the middle of the gap, the surface velocity there with the
@@ -134,11 +155,14 @@ over all patches with the reference positions, `PatchOfCoordinates`, which also 
   with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
   and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
   an edge contact. The Jacobian is numerical.
-- **`PostNewtonStep`**: the closest point on the active patch, then over the patches whose boxes are closer than it;
-  a patch with a closer point (by more than $10^{-12}$ of the size) becomes the active one, with the error of the
-  distance times the stiffness in contact, and `UpdateLTGLists` where the coordinates depend on the patch (the lists of
-  the numerical differentiation are rebuilt with them, #3757); then the contact state, the friction regime and the
-  impact velocity as the tube contacts ([curves.md](curves.md), section 7).
+- **`PostNewtonStep`**: the closest point of the forces, by the walk from the active patch; then over the patches
+  whose boxes are closer than it and than twice the radius (`SwitchSurfacePatch`: a part farther away does not touch
+  within a step, and the search for the far points of a rope cost most of its time); a patch with a closer point (by
+  more than $10^{-12}$ of the size) - another part of the surface, or a patch beyond the reach of the walk - becomes
+  the active one, with the error of the distance times the stiffness in contact. The patch of the walk becomes the
+  active one without an error; `UpdateLTGLists` where the coordinates depend on the patch (the lists of the numerical
+  differentiation are rebuilt with them, #3757); then the contact state, the friction regime and the impact velocity
+  as the tube contacts ([curves.md](curves.md), section 7).
 
 A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnostics.localIterations`.
 
@@ -153,13 +177,15 @@ are -1, found over all patches with the reference configuration when the lists o
 
 - **The coordinates.** `CObjectConnector::GetMarkerODE2Coordinates(localMarker, ltg)` lets a connector give the
   coordinates of a marker itself; the system takes them before those of `GetCurveSegment` and `GetSurfacePatch`.
-  `BuildSurfaceColumns` makes the union of the coordinates of the active patches (on a surface whose coordinates do not
-  depend on the patch all of them) and per patch the columns among them; the curve has all its coordinates
-  (`BuildCurveColumns`), the first surface of `ObjectContactSurfaceSurface` those of its patches with points. A switch
-  of a patch of a deformable surface gives `UpdateLTGLists`, and the union is built again.
+  `BuildSurfaceColumns` makes the union of the coordinates of the active patches and of their neighbours (on a surface
+  whose coordinates do not depend on the patch all of them) and per patch the columns among them, so that the walk
+  needs no new lists during the Newton iteration; the curve has all its coordinates (`BuildCurveColumns`), the first
+  surface of `ObjectContactSurfaceSurface` those of its patches with points. A new active patch of a deformable surface
+  gives `UpdateLTGLists`, and the union is built again.
 - **The forces**: per point in contact (gap of the data node < 0), the force per length or per area times the weight,
-  by the Jacobians of the curve or of the first surface at the point and of the second surface at the closest point,
-  each into the columns of its patch or segment.
+  by the Jacobians of the curve or of the first surface at the point and of the second surface at the closest point
+  of the walk, each into the columns of its patch or segment. The search after the step reaches twice the tube radius
+  (at least twice the weight of the point) or twice the square root of the area weight.
 - **The Jacobian** (`ComputeLocalJacobianODE2`): $\mathbf{K}_x$, $\mathbf{K}_v$, the derivatives of the force of a point by
   its position and velocity, by central differences with the closest point found again (`ContactForceDerivatives`);
   `AddContactPointJacobian` adds $-s_a \mathbf{V}_a^{\mathrm{T}} \sum_b s_b (\mathbf{K}_x \mathbf{P}_b + \mathbf{K}_v
@@ -190,4 +216,5 @@ all edges, a ball in a bore of triangles against the exact bore and the flat tri
 the coordinates, a ball in the bore against the exact bore and the faces), `contactCurveSurfaceTest.py` (a beam on a
 plane patch as on the quad of `ObjectContactCurveTriangle`, a rope over a drum on a revolute joint and over the drum as
 a smooth triangle mesh), `contactSurfaceSurfaceTest.py` (a cube at rest on a plane, sliding on a plane and on the faces
-of a linear solid block, switching their patches and the coordinates).
+of a linear solid block, switching their patches and the coordinates), `surfaceNeighboursTest.py` (the neighbours of a
+cube of six plane patches, of a `SmoothTriangleMesh`, of the faces of a Tet4 block and of the elements of a plate).

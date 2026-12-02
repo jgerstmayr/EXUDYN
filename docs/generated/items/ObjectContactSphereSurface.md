@@ -6,7 +6,7 @@
 (sec-item-objectcontactspheresurface)=
 # ObjectContactSphereSurface
 
-A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
+A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
 
 Author: Gerstmayr Johannes
 
@@ -85,14 +85,16 @@ How the patches are given, their normals and the closest point: [](#sec-theory-s
 
 The closest point is the root of $(\rv - \LU{0}{\pv}_{m0}) \cdot \rv_{,u} = 0$, $(\rv - \LU{0}{\pv}_{m0}) \cdot
 \rv_{,v} = 0$, found by a Newton iteration in $(u, v)$ from the parameters of the data node and bounded to the
-patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
-patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
-point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
-the data node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
+patch, as `Surface.ClosestPoint`. Where it stops at an edge of the patch with the distance still decreasing
+outward, it continues on the patch across that edge, also during the Newton iteration of a step, so that the
+sphere slides over the edges of a smooth surface as over one patch. After the step the closest point is found
+again over the patches whose boxes are closer to the sphere center than the point found, for another part of the
+surface that came closer, and the patch of the closest point becomes the active one. An active patch -1 in the data
+node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
 (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
-a surface the item has the coordinates of the active patch, which it takes after a switch. The closest point is
-followed from step to step, so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
-`exudyn.diagnostics.localIterations`.
+a surface the item has the coordinates of the active patch and of its neighbours, which it takes again after a
+switch. The closest point is followed from step to step, so the initial parameters should be near the sphere. An
+iteration that does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
 With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
 $\dv$ is parallel to the normal, the contact normal from the sphere to the surface is $\nv = -\nv_S$ and the gap
