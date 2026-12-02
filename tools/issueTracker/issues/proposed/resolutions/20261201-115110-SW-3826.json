@@ -1,6 +1,0 @@
-{
-  "issue": "3826",
-  "notes": "changed the badly formated help string; exudev info now works also on python 3.15",
-  "author": "SW",
-  "dateProposed": "2026-12-01"
-}

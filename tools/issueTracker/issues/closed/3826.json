@@ -2,10 +2,14 @@
   "number": 3826,
   "title": "python -m exudyn info fails on Python 3.15: badly formed help string (%USERPROFILE%)",
   "author": "SW",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "On Python 3.15, python -m exudyn info stops with ValueError: badly formed help string (unsupported format %U). The help text of --showPaths in exudyn/__main__.py contains %USERPROFILE%, and argparse formats help texts with the % operator. Python 3.15 checks help texts in add_argument, so the command fails at once; on older versions the same error comes with python -m exudyn info --help. (proposed 2026-12-01 by SW)",
   "dateRaised": "2026-12-01",
-  "deadline": "2027-05-30"
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-02 11:21",
+  "resolvedAuthor": "SW",
+  "releaseNotes": "changed the badly formated help string; exudev info now works also on python 3.15",
+  "resolvedInVersion": "1.14.63"
 }

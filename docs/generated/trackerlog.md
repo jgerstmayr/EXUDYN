@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.62.dev1
+- Exudyn version = 1.14.64.dev1
 - last change = 2026-12-02
 - Number of issues = 3836
-- Number of resolved issues = 3815 (62 in current version)
+- Number of resolved issues = 3817 (64 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,12 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `FIX` `HIGH EFF` `raised by: SW` macOS: Spyder hangs (beachball) for seconds after the renderer is closed – Python stays the active app (#3829)
-  - description: After the render window is closed (Q, Escape, close button or ), clicking into Spyder \*\*sometimes\*\* shows the beachball for several seconds; Spyder does not respond until then. The problem is intermittent: some runs are clean, others hang, with the same script. This is not purely an Exudyn bug: it appears with any native window that a Python process opens and closes again (a plain GLFW window shows it too). But it hits the typical Exudyn workflow directly – simulate, edit the model in Spyder, simulate again – where the hand-off between the render window and the editor happens many times a day. On macOS this hand-off has to be smooth, so Exudyn has to give the activation back properly when the renderer is closed.
-
-\#\#\# Cause
-Since newer macOS versions, switching between apps is \*\*cooperative\*\*: the active app has to give up the activation before another app becomes active. Older macOS versions switched without asking the active app, which is why this did not show before. (proposed 2026-12-01 by SW)
-  - date raised: 2026-12-01
 - `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
   - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
   - date raised: 2026-12-01
@@ -12685,6 +12679,3 @@ Since newer macOS versions, switching between apps is \*\*cooperative\*\*: the a
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: SW` python -m exudyn info fails on Python 3.15: badly formed help string (%USERPROFILE%) (#3826)
-  - description: On Python 3.15, python -m exudyn info stops with ValueError: badly formed help string (unsupported format %U). The help text of --showPaths in exudyn/\_\_main\_\_.py contains %USERPROFILE%, and argparse formats help texts with the % operator. Python 3.15 checks help texts in add\_argument, so the command fails at once; on older versions the same error comes with python -m exudyn info --help. (proposed 2026-12-01 by SW)
-  - date raised: 2026-12-01
