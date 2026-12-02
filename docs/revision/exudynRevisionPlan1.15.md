@@ -114,6 +114,7 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.19 ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
+  - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -146,13 +147,14 @@ when there is more time; RG14 is done by someone else.
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+  - RG15.5 The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
   - RG16.17 Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 - **RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
-  - RG17.12 Two-sided surfaces for thin bodies, or no force behind the surface
+  - RG17.12 Two-sided surfaces of a thickness for thin bodies, the normals of the surfaces drawn
   - RG17.14 The sphere contact on the surface of a soft ObjectSolidFEM: Newton converging on a finer mesh
 - **RG18** MultiContact: the future contact module
   - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
@@ -167,7 +169,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 5 | Performance |
+| RG5 | OPEN | 6 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 6 | Structural core improvements |
@@ -175,7 +177,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | OPEN | 2 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -405,6 +407,8 @@ Its closed sub-steps are in revision2026c step RG5.9.
 
 #3632. Maintainer 2026-11-21: the substitution by rows on the threads above some size, for dynamic solvers that factorize rarely and spend their time in the substitution - kept on the list as a performance step. Found: with COLAMD the factors are chains of 1000-4500 levels (revision2026c step RG5.9.7), so a substitution by levels needs the nested-dissection ordering of special.solver.parallelSubstitution, which is experimental and off by default; to be measured: the thresholds of size and of solves per factorization for an automatic switch after the first steps, and whether levels on the COLAMD factors gain anything.
 
+Maintainer 2026-12-02: start with the evaluation; the parallel substitution behind a further experimental flag; a different order of the substitution (and results different in the last digits) is acceptable, as with MKL PARDISO; to be checked also: whether PARDISO gives access to its factors (or a phase that only substitutes) so that the substitution could be done by Exudyn itself.
+
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
 #3433. Approved by the maintainer 2026-11-11 (in place of revision2026c step RG5.9.5): a model of independent parts is split by the user into systems of one SystemContainer; first a study of what the systems share (renderer and visualization data, Python user functions and the GIL, output files, the TaskManager, pySpecial and other globals), then a design.
@@ -424,6 +428,10 @@ Its closed sub-steps are in revision2026c step RG5.10.
 ### **OPEN_RG5.19** ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
 
 #3836. Found 2026-12-02 with the example contactFlexiblePlate.py: about 3 ms per element and update, twice with damping, most of the 50 s of the example.
+
+### **OPEN_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+
+#3845. Maintainer 2026-12-02, after measurements of the fast module on the Mac: one option of the build (exudev build --fastmath, a variable of setup.py) switches the flags and macros together; its own module name as the fast module; users check the results themselves; compared once with the regular and the fast module on a rigid body on a curve with contact, an ObjectSolidFEM model and one more contact model.
 
 ## **CLOSED_RG6** Graphics and rendering
 
@@ -554,6 +562,8 @@ The idea: the force on a body is computed when the sensor is evaluated, not duri
 
 The sub-steps:
 
+Maintainer 2026-12-02, decided: the output variables Force and Torque (also for the mass point), ForceLocal and TorqueLocal for the bodies with a local frame; the generalized force of RG9.20.3 as the new output variable ForceCoordinates (more intuitive than ForceGeneralized, usable at other places); the other proposals accepted - RG9.20 is ready to start.
+
 #### **OPEN_RG9.20.1** The force sensor framework and the mass point
 
 The framework and the mass point (`ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`). The list of the acting items at Assemble, the evaluation of their contributions on the body's coordinates, the parameter of the sources, the refusals of RG9.20 in CheckPreAssembleConsistency, the automatic `computeContactForces` of GeneralContact. Output: `Force` = the sum of the generalized forces on the translational coordinates (in 2D with a zero third component, as the other 2D outputs).
@@ -575,6 +585,8 @@ The FFRF bodies (`ObjectFFRF`, `ObjectFFRFreducedOrder`) and the superelements t
 Refused: a superelement whose mesh nodes are shared with another object (`ObjectGenericODE2` over the same nodes, a second superelement), and markers whose contributions cannot be assigned (none expected: all `MarkerSuperElement*` give Jacobians on the body's coordinates).
 
 Test model: a reduced flexible pendulum (from the CMS examples) hanging at rest - the reference-frame force equal to the weight and the generalized force equal to the joint's contribution; a body with a load on one mesh node, the generalized force the load times the node's shape vectors.
+
+Decided 2026-12-02: the output variable ForceCoordinates.
 
 #### **OPEN_RG9.20.4** Force and torque of a link of a kinematic tree, external and joint reaction
 
@@ -653,6 +665,10 @@ Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 
 #3843. Five demos built with 1.14 outside the repository (hydraulic tipper with crates, marble on a spiral track, robot drawing, ball on a rubber mat, flexible boom with NGsolve), with their reproducers of #3839-#3842; after the check and the fixes they go into python/Examples/demos, with suitable existing examples moved there (asked before moving), in the example test run and the documentation.
 
 Maintainer 2026-12-02: the move approved. Proposed to move (git mv, the references updated - 0 to 9 each, docs/manual, tests, item descriptions): contactPrimitivesShowcase, contactFlexiblePlate, contactFlexibleHalfPipe, curveMarkersDemo, flexBodyDemoPlasticCantilever, flexBodyDemoSlidingRails, flexBodyDemoTiedBodies, newtonsCradle, rollerCoaster, rollerCoasterFlexible, particlesSilo, tippeTop, chainDriveExample, craneReevingSystem, bungeeJump, involuteGearGraphics, ballBearningModel, rollerBearningModel, pistonEngine; the demos subfolder one line of exampleSubfolders (RG11.17). The five new demos after RG17.12 and RG17.14.
+
+#### **CLOSED_RG11.18.1** Eleven examples moved to python/Examples/demos, leggedRobot.py to robotics with its control as spring-dampers
+
+#3843. 2026-12-02, the list of the maintainer: contactPrimitivesShowcase, curveMarkersDemo, flexBodyDemoPlasticCantilever, flexBodyDemoSlidingRails, flexBodyDemoTiedBodies, rollerCoaster, rollerCoasterFlexible, craneReevingSystem, involuteGearGraphics, ballBearningModel, pistonEngine; the documentation page Demos (exampleSubfolders) and the item pages' examples from demos/ as well; leggedRobot.py to robotics/. [log](exudynRevisionLog1.15.md#rg11-18-1)
 
 ## **OPEN_RG12** Symbolic
 
@@ -785,6 +801,10 @@ FEMredesign.md section 14: the C++ postprocessing modes and the surface (6.1, 6.
 
 2026-11-29: the nodes on a line or at one point refused by the Craig-Bampton modes and MarkerSuperElementRigid, see [log](exudynRevisionLog1.15.md#rg15-4-b).
 
+### **OPEN_RG15.5** The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
+
+#3844. Maintainer 2026-12-02, from contactFlexibleHalfPipe.py: ObjectGenericODE2 has no elements and no material, so the contour shows no stresses; inactive tetrahedra over the same nodes (no part in the system) could evaluate and draw them while the computation runs through ObjectGenericODE2. The form to be proposed: inactive ObjectSolidFEM elements, a visualization-only mode, or a postprocessing of the FEMinterface.
+
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
 Nonlinear reduced FFRF bodies and rotors (docs/dev/design/nonlinearFFRF.md): the reduced FFRF data from Exudyn's own tetrahedra (A), speed-dependent stiffening (B), the geometric nonlinearity of the reduced body (C); its open decisions (section 7) first.
@@ -879,9 +899,16 @@ body, positions at varying local coordinates and their Jacobians (docs/dev/inter
 
 #3835. 2026-12-02: the neighbours of the patches per surface marker (`SurfacePatchNeighbours`), the closest point continues across the edges during the Newton iteration (at most three steps, on deformable surfaces into the neighbours of the active patches, whose coordinates the items have); the search after the step reaches twice the contact radius, the closest point takes the Gauss-Newton matrix far from the point. The ball of smoothMeshSurfaceTest with 500 steps at 0.0025 m g from the exact bore (before 0.08); the rope over the meshed drum 0.65 s (before 2.05 s, exact drum 0.19 s); surfaceNeighboursTest. [log](exudynRevisionLog1.15.md#rg17-11)
 
-### **OPEN_RG17.12** Two-sided surfaces for thin bodies, or no force behind the surface
+### **OPEN_RG17.12** Two-sided surfaces of a thickness for thin bodies, the normals of the surfaces drawn
 
-#3837. Found 2026-12-02 with the example contactFlexiblePlate.py: the ends of a rope swinging under a plate are pushed back up through it and the solver fails; the same on a rigid plane patch; also the ball beside the bowl of RG17.13 (repro2 case c), at a latitude of the patch but outside the sphere, behind its inward surface. Open: the form, a decision of the maintainer - a flag twoSided needs a thickness (with thickness 0 a point of the surface-surface contact just below a face would count as outside on the back side, no force), so it cannot be the default for closed surfaces; or the side kept per contact point from where it came (in the data, without a parameter); or a depth beyond which a point behind the surface gets no force.
+#3837. Found 2026-12-02 with the example contactFlexiblePlate.py: the ends of a rope swinging under a plate are pushed back up through it and the solver fails; the same on a rigid plane patch; also the ball beside the bowl of RG17.13 (repro2 case c), behind its inward surface. Maintainer 2026-12-02: a flag twoSided and a thickness; the normal of the surface decides the side of a one-sided surface, unique under moderately large deformations; the normals drawn by a new visualization setting; no depth limit (not physical, and it needs the normal as well). The proposal, for the decision:
+
+- **Where**: on the surface markers (`MarkerRigidSurface`, `MarkerPlateSurface`, `MarkerSuperElementSurface`), not on the contacts: the side is a property of the surface, and the sphere, curve and surface-surface contacts read it from the surface data in one place (`SurfaceGap`).
+- **twoSided = False** (as now): the surface is the boundary of a body on the side against its normal; a point at the signed distance $d$ along the normal has the gap $d - r$, a point behind ($d < 0$) penetrates and is pushed to the side of the normal. Right for closed surfaces and solids: the faces of a FE mesh (outward by the mesh), a rigid body of patches, a bore with `inward=True`.
+- **twoSided = True, thickness $t$**: the surface is the mid-surface of a layer of thickness $t$; the gap is $|d| - t/2 - r$, the force pushes to the side the point is on, sign($d$). For thin bodies: a plate, a shell, a bowl, a sheet. A point crosses the mid-surface only if it penetrates by more than $t/2 + r$ within a step - the user's limit, documented; with $t = 0$ a point of the surface-surface contact (radius 0) would see no penetration at all, so $t > 0$ is required for twoSided, and the check refuses $t \le 0$ with a contact of radius 0.
+- **Defaults**: False for `MarkerRigidSurface` and `MarkerSuperElementSurface` - a default True would release every point of a body that penetrates a solid, a silent change of every existing model. For `MarkerPlateSurface` the plate has its thickness: with twoSided = True the thickness is that of the elements and the offset 0 (the mid-surface), so both faces act; whether this is its default (the plate is always thin, but its offset h/2 of today's models becomes wrong) is the decision.
+- **Visualization**: `visualizationSettings.contact.showSurfaceNormals` (and a length) draws the normal at the middle of each patch of the surface markers in a contact, and of the triangles of the triangle contacts (sphere, cylinder, cone on a triangle), where a wrong order of points is the same mistake; two-sided surfaces drawn with normals on both sides.
+- **Test**: a rope swinging under the free edge of a two-sided plate (no force from below until it touches the lower face), a ball beside a two-sided bowl, a one-sided box of patches unchanged.
 
 ### **CLOSED_RG17.13** SpherePatch as a bowl: the closest point at the pole
 

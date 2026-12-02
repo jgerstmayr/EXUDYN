@@ -88,6 +88,8 @@ def TestModelNames():
 
 #the subfolders of python/Examples with a page of their own, below the page of the Examples: folder, title, what they are
 exampleSubfolders = [
+    ('demos', 'Demos', 'the demos: larger models that show what Exudyn can do - contact of primitives, curves and surfaces, '
+                       'flexible bodies, gears, bearings, a crane and a piston engine'),
     ('robotics', 'Robotics', 'the robotics examples: serial robots, kinematic trees, mobile robots, path planning and '
                              'reinforcement learning, with exudyn.robotics'),
     ('FurtherExamples', 'Further examples', 'further examples: variants of the four-bar mechanism as a kinematic tree and '

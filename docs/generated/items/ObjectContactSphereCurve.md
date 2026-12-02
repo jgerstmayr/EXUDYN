@@ -191,4 +191,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/curveMarkersDemo.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM)

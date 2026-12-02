@@ -2,7 +2,7 @@
 (examples-flexbodydemoplasticcantilever)=
 # flexBodyDemoPlasticCantilever.py
 
-You can view and download this file on Github: [flexBodyDemoPlasticCantilever.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/flexBodyDemoPlasticCantilever.py)
+You can view and download this file on Github: [flexBodyDemoPlasticCantilever.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/flexBodyDemoPlasticCantilever.py)
 
 ```{code-block} python
 :linenos:

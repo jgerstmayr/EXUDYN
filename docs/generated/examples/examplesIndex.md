@@ -7,6 +7,7 @@ This section includes the examples of Exudyn, those of the subfolders on the pag
 ```{toctree}
 :maxdepth: 2
 
+demos/demosIndex
 robotics/roboticsIndex
 FurtherExamples/FurtherExamplesIndex
 3SpringsDistance
@@ -27,7 +28,6 @@ ANCFslidingJoint2Drigid
 ANCFswitchingSlidingJoint2D
 ANCFtestHalfcircle
 ANCFtests2
-ballBearningModel
 basicTutorial2024
 beltDriveALE
 beltDriveReevingSystem
@@ -46,16 +46,10 @@ contactCurvePolynomial
 contactCurveWithLongCurve
 contactFlexibleHalfPipe
 contactFlexiblePlate
-contactPrimitivesShowcase
 coordinateSpringDamper
-craneReevingSystem
-curveMarkersDemo
 dispyParameterVariationExample
 doublePendulum2D
 finiteSegmentMethod
-flexBodyDemoPlasticCantilever
-flexBodyDemoSlidingRails
-flexBodyDemoTiedBodies
 flexibleBeamsFalling
 flexiblePendulumANCF
 flexibleRotor3Dtest
@@ -69,11 +63,9 @@ HydraulicActuator2Arms
 HydraulicActuatorStaticInitialization
 HydraulicsUserFunction
 interactiveTutorial
-involuteGearGraphics
 kinematicTreeAndMBS
 kinematicTreePendulum
 lavalRotor2Dtest
-leggedRobot
 lugreFrictionODE1
 lugreFrictionTest
 massSpringFrictionInteractive
@@ -121,7 +113,6 @@ pendulumGeomExactBeam2Dsimple
 pendulumIftommBenchmark
 pendulumVerify
 performanceMultiThreadingNG
-pistonEngine
 plotSensorExamples
 pymeshlabFileImport
 reevingSystem
@@ -136,8 +127,6 @@ rigidRotor3DFWBW
 rigidRotor3Dnutation
 rigidRotor3Drunup
 rollerBearningModel
-rollerCoaster
-rollerCoasterFlexible
 ROSMassPoint
 scopeExample
 shapeOptimization

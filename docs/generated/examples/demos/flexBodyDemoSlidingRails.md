@@ -2,7 +2,7 @@
 (examples-flexbodydemoslidingrails)=
 # flexBodyDemoSlidingRails.py
 
-You can view and download this file on Github: [flexBodyDemoSlidingRails.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/flexBodyDemoSlidingRails.py)
+You can view and download this file on Github: [flexBodyDemoSlidingRails.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/flexBodyDemoSlidingRails.py)
 
 ```{code-block} python
 :linenos:

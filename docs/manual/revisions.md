@@ -32,6 +32,12 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
   `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
   `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **Examples moved** (#3843): eleven larger examples are in `python/Examples/demos` (`contactPrimitivesShowcase`,
+  `curveMarkersDemo`, the three `flexBodyDemo...`, `rollerCoaster`, `rollerCoasterFlexible`, `craneReevingSystem`,
+  `involuteGearGraphics`, `ballBearningModel`, `pistonEngine`) and `leggedRobot.py` in `python/Examples/robotics`; the
+  documentation has a page for each subfolder of the examples (#3838). `leggedRobot.py` controls its joints by
+  torsional spring-dampers whose offsets follow the desired angles, about five times faster than the torques from
+  sensors before.
 - **`ObjectContactConvexConvex` has contact points where a face or an edge crosses the edge of a face** (#3839):
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the

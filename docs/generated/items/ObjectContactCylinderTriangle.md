@@ -243,4 +243,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Velocity)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactCylinderTriangleRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderTriangleRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`contactCylinderTriangleRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderTriangleRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM)

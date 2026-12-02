@@ -2,7 +2,7 @@
 (examples-ballbearningmodel)=
 # ballBearningModel.py
 
-You can view and download this file on Github: [ballBearningModel.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/ballBearningModel.py)
+You can view and download this file on Github: [ballBearningModel.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/ballBearningModel.py)
 
 ```{code-block} python
 :linenos:

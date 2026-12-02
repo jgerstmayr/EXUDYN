@@ -2,7 +2,7 @@
 (examples-flexbodydemotiedbodies)=
 # flexBodyDemoTiedBodies.py
 
-You can view and download this file on Github: [flexBodyDemoTiedBodies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/flexBodyDemoTiedBodies.py)
+You can view and download this file on Github: [flexBodyDemoTiedBodies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/flexBodyDemoTiedBodies.py)
 
 ```{code-block} python
 :linenos:

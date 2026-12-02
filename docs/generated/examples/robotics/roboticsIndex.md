@@ -9,6 +9,7 @@ This section includes the robotics examples: serial robots, kinematic trees, mob
 
 humanRobotInteraction
 InverseKinematicsNumericalExample
+leggedRobot
 mobileMecanumWheelRobotWithLidar
 mobileRobotsNavigation
 pathPlanningUR5

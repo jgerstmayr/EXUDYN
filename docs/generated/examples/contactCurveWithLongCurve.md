@@ -177,6 +177,7 @@ SC.visualizationSettings.openGL.multiSampling=4
 SC.visualizationSettings.openGL.light0.shadow=0.3*useGraphics
 SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.raytracer.lightRadiusVariations = 25
+SC.visualizationSettings.connectors.showContact = True
 
 SC.renderer.Start()              #start graphics visualization
 SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue

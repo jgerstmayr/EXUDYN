@@ -2,7 +2,7 @@
 (examples-cranereevingsystem)=
 # craneReevingSystem.py
 
-You can view and download this file on Github: [craneReevingSystem.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/craneReevingSystem.py)
+You can view and download this file on Github: [craneReevingSystem.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/craneReevingSystem.py)
 
 ```{code-block} python
 :linenos:

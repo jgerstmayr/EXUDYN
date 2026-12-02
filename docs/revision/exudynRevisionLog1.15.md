@@ -1066,3 +1066,23 @@ RG4.60 to RG4.69.
   one-sided contact of RG17.12 (#3837), which takes it over.
 - contactSphereSurfaceTest (g): the ball released beside the pole stays on the bowl, at the end 0.365 from the center,
   at most 0.3661; raytraced images at the start and the end looked at. All other test models unchanged.
+
+<a id="rg11-18-1"></a>
+### RG11.18.1 — Eleven examples moved to demos, leggedRobot.py to robotics (2026-12-02, #3843)
+
+- `git mv` of the maintainer's list to python/Examples/demos; none reads a file by a relative path, the references in
+  the manual and the internals name them without a folder and stay. `examplesDocsEmitter.exampleSubfolders` has the
+  line of demos, and `ExtractExamplesWithKeyword` (the examples of the item and function pages) searches demos/ as
+  well as robotics/.
+- leggedRobot.py (the graphics adjusted by the maintainer): 11.4 Newton iterations per step, 128000 for 14088 steps,
+  3.3 s. Its PD control were torque loads computed from sensors in load user functions, outside the Jacobian: Newton
+  contracted by a constant 0.13 per iteration. With the loads Jacobian (`AddODE2LoadDependencies`,
+  `computeLoadsJacobian = 2`) 7.9 per step and 4.2 s; as two `ObjectConnectorTorsionalSpringDamper` about the joint
+  axes, whose offsets and velocity offsets the PreStepUserFunction sets, the same motion (the body at the end within
+  $10^{-15}$ of the loads Jacobian), 8.4 per step and 0.70 s; the rest of the iterations likely from the rolling disc
+  contact. Tried: `ObjectContactCylinderTriangle` on the infinite plane instead of `ObjectConnectorRollingDiscPenalty`
+  (7.3 per step), the same until 2.0 s, then in the hopping the foot is thrown up 1.3 m and the robot falls over, for
+  stiffnesses 5e4 and 2e5 and friction zones 1e-2 and 1e-3 - not taken, the difference not understood. A side view;
+  raytraced images at 2.3 s (hopping) and at the end looked at.
+- contactFlexibleHalfPipe.py: the ball a rigid body with friction 0.5, rolling (a bar through it shows the rotation);
+  both flexible-surface examples start the render window before the solve (57 s and 50 s).

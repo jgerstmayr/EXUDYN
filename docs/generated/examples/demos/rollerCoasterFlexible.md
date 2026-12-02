@@ -2,7 +2,7 @@
 (examples-rollercoasterflexible)=
 # rollerCoasterFlexible.py
 
-You can view and download this file on Github: [rollerCoasterFlexible.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/rollerCoasterFlexible.py)
+You can view and download this file on Github: [rollerCoasterFlexible.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/rollerCoasterFlexible.py)
 
 ```{code-block} python
 :linenos:

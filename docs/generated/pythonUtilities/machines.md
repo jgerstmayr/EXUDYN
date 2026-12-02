@@ -93,7 +93,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 - **output**: returns dictionary with all data as used by further bearing functions; note: 'ballPositions' are in the local bearing coordinate system!
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
 
 
 (sec-machines-createballbearing)=
@@ -127,7 +127,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearnin
 - **output**: returns dictionary with newly created items: objectsBalls, objectCage, innerRingBallContacts, outerRingBallContacts, objectsCageBallContact
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
 
 
 (sec-module-machines-class-involutegear)=
@@ -245,7 +245,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ballBearnin
 - **output**: numpy array of shape (n, 2) representing the gear outline; [x,y] coordinates are in rows of 2D numpy array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/involuteGearGraphics.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex)
 
 
 (sec-module-machines-class-rollerchain)=

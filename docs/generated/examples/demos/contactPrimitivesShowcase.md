@@ -2,7 +2,7 @@
 (examples-contactprimitivesshowcase)=
 # contactPrimitivesShowcase.py
 
-You can view and download this file on Github: [contactPrimitivesShowcase.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/contactPrimitivesShowcase.py)
+You can view and download this file on Github: [contactPrimitivesShowcase.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/contactPrimitivesShowcase.py)
 
 ```{code-block} python
 :linenos:

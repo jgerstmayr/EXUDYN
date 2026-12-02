@@ -1,0 +1,13 @@
+{
+  "number": 3845,
+  "title": "A build option for a fastmath module: all AVX instructions, the native math functions and fast floating point, accepting different results",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Measured on the fast module for the Mac: further compiler options (fast floating point, the vectorized and native math functions such as sin and cos, all available AVX instructions) make the computation faster but change the results in the last digits and beyond. A build option, e.g. exudev build --fastmath (and an environment variable of setup.py), switches these compiler flags and macros together and builds a module that is loaded by its own name, as the fast module is; users check the results themselves. Measured once against the regular and the fast module on typical models: a rigid body on a curve with contact, an ObjectSolidFEM model, and one more contact model.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "setup.py"
+}

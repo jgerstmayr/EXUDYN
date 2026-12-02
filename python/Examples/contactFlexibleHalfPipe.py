@@ -3,8 +3,8 @@
 #
 # Details:  A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, a linear ObjectGenericODE2 whose
 #           outer face rests on springs), its inner face as smooth triangles (MarkerSuperElementSurface with
-#           patchType = 1): a ball (ObjectContactSphereSurface) swings from one side to the other across the edges of
-#           the triangles without feeling them, and a cube (ObjectContactSurfaceSurface, its faces as plane patches of
+#           patchType = 1): a ball (ObjectContactSphereSurface, with friction) rolls from one side to the other across
+#           the edges of the triangles without feeling them, and a cube (ObjectContactSurfaceSurface, its faces as plane patches of
 #           MarkerRigidSurface) slides down the other side with friction and comes to rest where the slope is below the
 #           friction coefficient.
 #
@@ -47,13 +47,15 @@ triangles = np.array(fem.GetSurfaceTriangles(), dtype=int)
 inner = triangles[[np.all(np.abs(block[t, 2]) < 1e-12) for t in triangles]]
 mSurface = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oPipe, faces=inner, patchType=1))
 
-#a ball released on one side, without friction
+#a ball released on one side, rolling with friction; a bar through it shows its rotation
 (rS, mS, phiBall) = (0.05, 2., 0.8)
-ball = mbs.CreateMassPoint(referencePosition=[-(R - rS)*cMath.sin(phiBall), 0.12, R - (R - rS)*cMath.cos(phiBall)], mass=mS, gravity=[0, 0, -g],
-                           graphicsDataList=[graphics.Sphere(radius=rS, color=graphics.color.red, nTiles=24)])
+ball = mbs.CreateRigidBody(inertia=InertiaSphere(mS, rS), referencePosition=[-(R - rS)*cMath.sin(phiBall), 0.12, R - (R - rS)*cMath.cos(phiBall)],
+                           gravity=[0, 0, -g], graphicsDataList=[graphics.Sphere(radius=rS, color=graphics.color.red, nTiles=24),
+                                                                 graphics.Brick(size=[0.02, 2.1*rS, 0.02], color=graphics.color.grey)])
 nDataBall = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6, initialCoordinates=[-1, 0.5, 0.5, -1e-10, 0, 0])) #patch found at Assemble, in contact
-mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=ball)), mSurface], nodeNumber=nDataBall,
-                                         sphereRadius=rS, contactStiffness=1e6, contactDamping=1e3))
+mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball)), mSurface], nodeNumber=nDataBall,
+                                         sphereRadius=rS, contactStiffness=1e6, contactDamping=1e3, dynamicFriction=0.5,
+                                         frictionProportionalZone=1e-3))
 
 #a cube released on the other side, 2 mm above the surface, its six faces with 3 x 3 points each against the half-pipe
 (a, mC, phiCube, nP) = (0.1, 2., 0.7, 3)
@@ -96,7 +98,11 @@ SC.visualizationSettings.contact.showContactForces = True
 SC.visualizationSettings.contact.contactForcesFactor = 0.005
 SC.visualizationSettings.openGL.advanced.initialModelRotation = (RotationMatrixX(-1.2)@RotationMatrixZ(-0.3)).T.tolist()
 
+SC.renderer.Start()         #the render window shows the simulation while it runs
+SC.renderer.DoIdleTasks()   #press SPACE to start
 mbs.SolveDynamic(simulationSettings)
+SC.renderer.DoIdleTasks()   #press Q to continue to the SolutionViewer
+SC.renderer.Stop()
 
 #the cube at rest where the slope is below the friction coefficient: within the angle atan(0.2) from the bottom, |x| < 0.088
 exu.Print('the cube at rest at x =', mbs.GetObjectOutputBody(oCube, exu.OutputVariableType.Position)[0],

@@ -2,7 +2,7 @@
 (examples-pistonengine)=
 # pistonEngine.py
 
-You can view and download this file on Github: [pistonEngine.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/pistonEngine.py)
+You can view and download this file on Github: [pistonEngine.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/pistonEngine.py)
 
 ```{code-block} python
 :linenos:

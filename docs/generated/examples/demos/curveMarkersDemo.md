@@ -2,7 +2,7 @@
 (examples-curvemarkersdemo)=
 # curveMarkersDemo.py
 
-You can view and download this file on Github: [curveMarkersDemo.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/curveMarkersDemo.py)
+You can view and download this file on Github: [curveMarkersDemo.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos/curveMarkersDemo.py)
 
 ```{code-block} python
 :linenos:

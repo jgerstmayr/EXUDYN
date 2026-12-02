@@ -101,7 +101,11 @@ SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displac
 SC.visualizationSettings.contour.outputVariableComponent = 2 #the deflection of the plate (and the drop of ball and rope)
 SC.visualizationSettings.openGL.advanced.initialModelRotation = (RotationMatrixX(-1.0)@RotationMatrixZ(-0.5)).T.tolist()
 
+SC.renderer.Start()         #the render window shows the simulation while it runs
+SC.renderer.DoIdleTasks()   #press SPACE to start
 mbs.SolveDynamic(simulationSettings)
+SC.renderer.DoIdleTasks()   #press Q to continue to the SolutionViewer
+SC.renderer.Stop()
 
 exu.Print('the ball at', mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position),
           ', the force of the rope', mbs.GetObjectOutput(oRope, exu.OutputVariableType.Force), ', its weight', rhoA*lengthRope*g)
