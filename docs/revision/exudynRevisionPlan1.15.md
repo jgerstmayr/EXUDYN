@@ -128,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
-  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (5 open sub-steps)
+  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (4 open sub-steps)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
   - RG11.18 Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
@@ -172,7 +172,7 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 5 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 6 | Structural core improvements |
+| RG9 | OPEN | 5 | Structural core improvements |
 | RG11 | OPEN | 2 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -576,11 +576,13 @@ The sub-steps:
 
 Maintainer 2026-12-02, decided: the output variables Force and Torque (also for the mass point), ForceLocal and TorqueLocal for the bodies with a local frame; the generalized force of RG9.20.3 as the new output variable ForceCoordinates (more intuitive than ForceGeneralized, usable at other places); the other proposals accepted - RG9.20 is ready to start.
 
-#### **OPEN_RG9.20.1** The force sensor framework and the mass point
+#### **CLOSED_RG9.20.1** The force sensor framework and the mass point
 
 The framework and the mass point (`ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`). The list of the acting items at Assemble, the evaluation of their contributions on the body's coordinates, the parameter of the sources, the refusals of RG9.20 in CheckPreAssembleConsistency, the automatic `computeContactForces` of GeneralContact. Output: `Force` = the sum of the generalized forces on the translational coordinates (in 2D with a zero third component, as the other 2D outputs).
 
 Test model: a mass point on a spring under gravity at rest (force = $-mg$ from the spring, $+mg$ from the load, selected by the sources), and a mass point held by a `SphericalJoint` (the constraint force against the joint's own `Force` output). Refused: a mass point whose node is shared with a second mass point.
+
+Done 2026-12-02: CSystem::ComputeBodyGeneralizedForce, SensorBody Force of the three mass bodies with forceSources (1 connectors, 2 constraints, 4 loads); the GeneralContact as a source moved to RG9.20.2. [log](exudynRevisionLog1.15.md#rg9-20-1)
 
 #### **OPEN_RG9.20.2** Force and torque of a rigid body
 
@@ -589,6 +591,8 @@ Rigid bodies (`ObjectRigidBody`, `ObjectRigidBody2D`), for all rotation parametr
 Refused: a rigid body whose node carries a second body; a singular $\mathbf{G}$ of Tait-Bryan or Euler angles at the evaluation is an evaluation error, not a refusal.
 
 Test model: a pendulum on a revolute joint, force and torque against the joint's `Force` and `Torque` outputs over a swing, for Euler parameters, rotation vector and Tait-Bryan; a body resting on a GeneralContact ground (force = weight).
+
+From RG9.20.1: the GeneralContact as a source of the force (bit 8 of forceSources, its computeContactForces switched on automatically).
 
 #### **OPEN_RG9.20.3** The generalized force of FFRF bodies and superelements
 

@@ -860,6 +860,63 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
 
 
 //! compute LTG for ODE2 loads; separate between ltg for equations (action) and dependent coordinates
+void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vector& generalizedForce)
+{
+	const ArrayIndex& ltgBody = cSystemData.GetLocalToGlobalODE2()[bodyNumber];
+	generalizedForce.SetNumberOfItems(ltgBody.NumberOfItems());
+	generalizedForce.SetAll(0.);
+	if (ltgBody.NumberOfItems() == 0) { return; }
+	TemporaryComputationData temp;
+	Vector local;
+	auto AddLocal = [&](const ArrayIndex& ltg, const Vector& values, Real factor)
+	{
+		for (Index k = 0; k < ltg.NumberOfItems(); k++)
+		{
+			Index i = ltgBody.GetIndexOfItem(ltg[k]);
+			if (i != EXUstd::InvalidIndex) { generalizedForce[i] += factor * values[k]; }
+		}
+	};
+	auto ActsOnBody = [&](const ArrayIndex& ltg)
+	{
+		for (Index c : ltg) { if (ltgBody.GetIndexOfItem(c) != EXUstd::InvalidIndex) { return true; } }
+		return false;
+	};
+	//the connectors by their ODE2 left-hand side, the constraints by their reaction forces C_q^T lambda, both moved to
+	//the right-hand side: the force on the body
+	for (Index j = 0; j < cSystemData.GetCObjects().NumberOfItems(); j++)
+	{
+		CObject* object = cSystemData.GetCObjects()[j];
+		if (j == bodyNumber || !object->IsActive() || !EXUstd::IsOfType(object->GetType(), CObjectType::Connector)) { continue; }
+		const ArrayIndex& ltg = cSystemData.GetLocalToGlobalODE2()[j];
+		if (!ActsOnBody(ltg)) { continue; }
+		if (EXUstd::IsOfType(object->GetType(), CObjectType::Constraint))
+		{
+			if (!(sources & 2)) { continue; }
+			ComputeObjectReactionForces(temp, j, local);
+		}
+		else
+		{
+			if (!(sources & 1)) { continue; }
+			ComputeObjectODE2LHS(temp, object, local);
+		}
+		AddLocal(ltg, local, -1.);
+	}
+	//the loads on markers of the body or its nodes, with the load factor of the static solver
+	if (sources & 4)
+	{
+		Vector loads(cSystemData.GetNumberOfCoordinatesODE2());
+		loads.SetAll(0.);
+		ArrayIndex ltgEquations, ltgODE2, ltgODE1;
+		const Real time = cSystemData.GetCData().currentState.time;
+		for (Index j = 0; j < cSystemData.GetCLoads().NumberOfItems(); j++)
+		{
+			ComputeODE2SingleLoadLTG(j, ltgEquations, ltgODE2, ltgODE1);
+			if (ActsOnBody(ltgODE2)) { ComputeODE2SingleLoad(j, temp, time, loads, false); }
+		}
+		for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += loads[ltgBody[i]]; }
+	}
+}
+
 void CSystem::ComputeODE2SingleLoadLTG(Index loadIndex, ArrayIndex& ltgODE2equations, ArrayIndex& ltgODE2coords, ArrayIndex& ltgODE1coords)
 {
     ltgODE2coords.SetNumberOfItems0();

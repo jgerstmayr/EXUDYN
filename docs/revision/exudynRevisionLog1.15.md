@@ -1149,3 +1149,24 @@ RG4.60 to RG4.69.
   NaN checks but lose most of the gain - for the maintainer's decision.
 - Found on the way: rigidBodyCenterOfMass2DTest counts rejected inputs, which the fast modules compile out, and is
   not in NotJudgedOutsideRegularModule; the docstring of exudynCPPfast says /fp:fast, it is built with /fp:precise.
+
+<a id="rg9-20-1"></a>
+### RG9.20.1 — The force sensor framework and the mass point (2026-12-02, #1989)
+
+- `CSystem::ComputeBodyGeneralizedForce(body, sources, force)`: on the ODE2 coordinates of the body, the connectors
+  whose LTG list meets them by minus their ODE2 left-hand side (`ComputeObjectODE2LHS`, the path of `ComputeItem`),
+  the constraints by minus their reaction forces (`ComputeObjectReactionForces` with the current multipliers), the
+  loads whose LTG meets them (`ComputeODE2SingleLoadLTG`) by `ComputeODE2SingleLoad` into a system vector, with the
+  load factor. The lists are found at each evaluation, by the LTG lists - no list at Assemble yet; a cache is for the
+  sub-steps with larger bodies if the cost shows.
+- `SensorBody` with `Force` on `MassPoint`, `MassPoint2D`, `Mass1D` (by the type name): the global force, 2D with a
+  zero third component, 1D along the first column of its rotation; `forceSources` 1 connectors, 2 constraints,
+  4 loads, default 7. The check refuses a node shared with another object that is no connector (two mass points on
+  one node, an ObjectGenericODE2 over it); the availability check of the output variable is skipped for these bodies.
+- Not done in this sub-step, against the design: the GeneralContact as a source (the automatic
+  `computeContactForces`) - moved to RG9.20.2, whose test has a body on a GeneralContact ground.
+- sensorBodyForceMassPointTest: (a) a mass on a spring under gravity at rest, the spring $+m g$, the gravity $-m g$,
+  together $3 \cdot 10^{-14}$; (b) a pendulum on a distance constraint: the constraint force against its tension
+  times the direction to $10^{-14}$, all forces against $m \ddot{\mathbf{x}}$ to $2 \cdot 10^{-7}$, at most $3 m g$ at
+  the bottom; (c) a 2D mass point and a 1D mass along y on springs; (d) two mass points on one node refused. Images
+  of the pendulum looked at.

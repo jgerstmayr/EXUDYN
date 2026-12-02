@@ -130,6 +130,10 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **The force on a mass point by SensorBody** (#1989): with the output `Force`, a `SensorBody` on `ObjectMassPoint`,
+  `ObjectMassPoint2D` or `ObjectMass1D` gives the force that acts on the body, from the connectors, the constraints
+  (their reaction forces) and the loads acting on its coordinates, selected by `forceSources`; computed only when the
+  sensor is evaluated. Rigid bodies, FFRF bodies and kinematic trees follow.
 - **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
   --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules

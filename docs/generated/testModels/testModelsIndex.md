@@ -341,6 +341,7 @@ rotationMarkerDeprecationTest
 scissorPrismaticRevolute2D
 scopeTest
 screwGraphicsTest
+sensorBodyForceMassPointTest
 sensorContinuousRotationTest
 sensorUserFunctionItemsTest
 sensorUserFunctionTest

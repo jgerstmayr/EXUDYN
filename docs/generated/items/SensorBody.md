@@ -21,6 +21,7 @@ The parameters of the item; in a dictionary, its type is 'Body':
 | **fileName** | String |  | '' | directory and file name for sensor file output; empty: no file is written; a relative name is placed in `exudyn.config.outputDirectory` if that is set; the directory is created if it does not exist |
 | **outputVariableType** | OutputVariableType |  | OutputVariableType::_None | OutputVariableType for sensor |
 | **storeInternal** | Bool |  | False | true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available |
+| **forceSources** | UInt |  | 7 | the items whose forces the output Force of a mass point sums, as the sum of 1: connectors, 2: constraints, 4: loads; 7: all of them |
 | **visualization** | VSensorBody |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -49,6 +50,18 @@ is `referencePosition` in `CreateRigidBody`. The center of mass of an `ObjectRig
 `outputVariableType` is one of the output variables of the body, evaluated at $\pLocB$, as its page
 lists them under **Output variables** - e.g. `Position`, `Velocity`, `Displacement`,
 `AngularVelocity`; for a flexible body also strains or forces along its axis.
+
+### The force on a mass point
+
+For `ObjectMassPoint`, `ObjectMassPoint2D` and `ObjectMass1D`, `Force` is the force that acts on the body, computed
+when the sensor is evaluated, at the current state, from the items acting on its coordinates: the connectors -
+spring-dampers, contacts - by their forces on the body (the negative of their contributions to the left-hand side
+of the equations of motion), the constraints by their reaction forces with the current Lagrange multipliers, and
+the loads on markers of the body or its node, with the load factor of the static solver. `forceSources` selects
+them; without the loads, for example, the force of a spring holding a mass under gravity is $-m g$, with all
+sources it is 0 at rest. The force is global; of a 2D mass point with a zero third component, of a 1D mass along
+its axis. It costs nothing during the solution. A node shared with another body or object with equations of its
+own is refused, as the force between them cannot be separated.
 
 (miniexample-sensorbody)=
 ## Mini example

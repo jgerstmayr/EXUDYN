@@ -13547,10 +13547,12 @@ class SensorBody:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        forceSources: the items whose forces the output Force of a mass point sums, as the sum of 1: connectors, 2: constraints, 4: loads; 7: all of them
+
         visualization: visualization data, see VSensorBody
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, forceSources = 7, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.localPosition = np.array(localPosition)
@@ -13558,6 +13560,7 @@ class SensorBody:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.forceSources = forceSources
         self.visualization = _ItemVisualization(visualization, VSensorBody)
 
     def __iter__(self):
@@ -13569,6 +13572,7 @@ class SensorBody:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'forceSources', self.forceSources
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):

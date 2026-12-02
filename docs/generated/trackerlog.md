@@ -12674,7 +12674,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
-  - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque
+  - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque \[2026-12-02, Claude-JG\]: 2026-12-02, revision1.15 step RG9.20.1: SensorBody Force on ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D, from connectors, constraints and loads (forceSources); rigid bodies, FFRF bodies, kinematic trees and the GeneralContact follow in RG9.20.2-RG9.20.5.
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-04-15
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)

@@ -2773,6 +2773,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'forceSources': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '7', 'mustBeGiven': False, 'description': 'the items whose forces the output Force of a mass point sums, as the sum of 1: connectors, 2: constraints, 4: loads; 7: all of them'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

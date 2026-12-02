@@ -452,6 +452,11 @@ public:
 	//! its local ODE2 coordinates (mbs.ComputeItem, #2779)
 	void ComputeObjectReactionForces(TemporaryComputationData& temp, Index objectNumber, Vector& localODE2);
 
+	//! the generalized force on the ODE2 coordinates of a body from the items acting on them, at the current state, in
+	//! the order of its coordinates: sources 1: connectors (minus their ODE2 left-hand side), 2: constraints (minus their
+	//! reaction forces), 4: loads (with the load factor); for SensorBody Force (#1989)
+	void ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vector& generalizedForce);
+
 	//! the local Jacobian of the algebraic equations of object j into temp: the object's own (#3201)
 	void ComputeObjectJacobianAE(Index j, TemporaryComputationData& temp,
 		bool& objectUsesVelocityLevel, JacobianType::Type& filledJacobians);

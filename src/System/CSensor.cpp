@@ -229,9 +229,46 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 }
 
 //! main function to generate sensor output values
+//! the body types whose Force SensorBody computes from the items acting on the body (#1989): 0 none, else the number
+//! of their translational coordinates
+static Index BodyForceCoordinates(const MainSystem& mainSystem, Index bodyNumber)
+{
+	const STDstring type = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber]->GetTypeName();
+	if (type == "MassPoint") { return 3; }
+	if (type == "MassPoint2D") { return 2; }
+	if (type == "Mass1D") { return 1; }
+	return 0;
+}
+
+bool SensorBodyComputesForce(const MainSystem& mainSystem, Index bodyNumber, OutputVariableType outputVariableType)
+{
+	return outputVariableType == OutputVariableType::Force && BodyForceCoordinates(mainSystem, bodyNumber) != 0;
+}
+
 void CSensorBody::GetSensorValues(const CSystemData& cSystemData, Vector& values, ConfigurationType configuration) const
 {
 	const CObjectBody& cObject = cSystemData.GetCObjectBody(parameters.bodyNumber);
+	if (parameters.outputVariableType == OutputVariableType::Force)
+	{
+		//the force on a mass point from the items acting on its coordinates, at the current state (#1989)
+		MainSystem& mainSystem = (MainSystem&)cSystemData.GetMainSystemBacklink();
+		const Index nTranslation = BodyForceCoordinates(mainSystem, parameters.bodyNumber);
+		CHECKandTHROW(nTranslation != 0, "SensorBody: Force is computed for ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D", ExudynValueError);
+		Vector generalizedForce;
+		mainSystem.GetCSystem().ComputeBodyGeneralizedForce(parameters.bodyNumber, parameters.forceSources, generalizedForce);
+		Vector3D force(0.);
+		if (nTranslation == 1) //along the axis of the 1D mass, the first column of its rotation
+		{
+			const Matrix3D rotation = cObject.GetRotationMatrix(Vector3D(0.), ConfigurationType::Current);
+			for (Index i = 0; i < 3; i++) { force[i] = rotation(i, 0) * generalizedForce[0]; }
+		}
+		else
+		{
+			for (Index i = 0; i < nTranslation; i++) { force[i] = generalizedForce[i]; }
+		}
+		values.CopyFrom(force);
+		return;
+	}
 	if (parameters.outputVariableType == OutputVariableType::RotationVector)
 	{
 		Vector rotation;

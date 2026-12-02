@@ -122,6 +122,8 @@ bool MainSensorObject::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 	return true;
 }
 
+bool SensorBodyComputesForce(const MainSystem& mainSystem, Index bodyNumber, OutputVariableType outputVariableType); //CSensor.cpp
+
 bool MainSensorBody::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CSensorBody* cSensor = (CSensorBody*)GetCSensor();
@@ -131,6 +133,31 @@ bool MainSensorBody::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 	{
 		errorString = STDstring("SensorBody: contains invalid object (ID=") + EXUstd::ToString(n) + ") which is not of ObjectType::Body. Use SensorObject instead";
 		return false;
+	}
+	if (SensorBodyComputesForce(mainSystem, n, GetCSensor()->GetOutputVariableType()))
+	{
+		//the force of the items acting on the coordinates of the body: refused where another object with its own
+		//equations shares its node, as the force between them cannot be separated (#1989)
+		const CObject* body = mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject();
+		const ResizableArray<MainObject*>& objects = mainSystem.GetMainSystemData().GetMainObjects();
+		for (Index j = 0; j < objects.NumberOfItems(); j++)
+		{
+			const CObject* other = objects[j]->GetCObject();
+			if (j == n || EXUstd::IsOfType(other->GetType(), CObjectType::Connector)) { continue; }
+			for (Index k = 0; k < other->GetNumberOfNodes(); k++)
+			{
+				for (Index b = 0; b < body->GetNumberOfNodes(); b++)
+				{
+					if (other->GetNodeNumber(k) == body->GetNodeNumber(b))
+					{
+						errorString = "SensorBody: Force of body " + EXUstd::ToString(n) + ": its node " + EXUstd::ToString(body->GetNodeNumber(b)) +
+							" is shared with object " + EXUstd::ToString(j) + " (" + objects[j]->GetTypeName() + "), whose force on the node cannot be separated";
+						return false;
+					}
+				}
+			}
+		}
+		return true;
 	}
 	if (!EXUstd::IsOfTypeAndNotNone(mainSystem.GetMainSystemData().GetMainObjects()[n]->GetCObject()->GetOutputVariableTypes(),
 		ItemOutputVariable(GetCSensor()->GetOutputVariableType())))
