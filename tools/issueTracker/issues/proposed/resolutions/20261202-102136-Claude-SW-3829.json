@@ -1,0 +1,6 @@
+{
+  "issue": "3829",
+  "notes": "macOS: closing the renderer gives the activation back to the previous app, e.g. Spyder, which hung for seconds after a click (beachball); Python is a regular app with a Dock icon only while the renderer is open",
+  "author": "Claude-SW",
+  "dateProposed": "2026-12-02"
+}
