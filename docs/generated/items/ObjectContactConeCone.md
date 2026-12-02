@@ -169,7 +169,7 @@ def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impact
     fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
     vt = tangentialVelocity
     vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
-    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    fT = mu*max(fN, 0.)/max(vtNorm, vReg)       #regularized Coulomb friction of the pressing force
     return [-fN*normal[i] + fT*vt[i] for i in range(3)]
 
 mbs.AddObject(ObjectContactConeCone(markerNumbers=[mCone, mFixed], nodeNumber=nData, conesRadii0=[0.1,0.05],

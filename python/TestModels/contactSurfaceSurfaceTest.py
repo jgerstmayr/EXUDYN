@@ -6,8 +6,9 @@
 #           pressure m g/a^2 over the stiffness per area, the force the weight, only the bottom face in contact; (2)
 #           the cube sliding with friction stops after v0^2/(2 mu g); (3) the same slide over the top faces of a
 #           linear FEM block (MarkerSuperElementSurface on ObjectGenericODE2), the points switching their patches and
-#           with them the coordinates of the item; (4) patches0 out of range is refused. The result is the number of
-#           failed checks plus the sliding distance of (2).
+#           with them the coordinates of the item; (4) patches0 out of range is refused; (5) a plate as two-sided
+#           surface 0, its mid-surface with the normal away from the plane, rests on its lower face, one-sided it falls
+#           through. The result is the number of failed checks plus the sliding distance of (2).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-01
@@ -140,6 +141,34 @@ Check(cMath.norm(force - np.array([0, 0, m*g])) < 1e-3*m*g, 'the force on the cu
 Check(len(patchesUsed - {-1}) > nP**2, 'the points switch their patches: ' + str(len(patchesUsed)))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) a plate of thickness hP as surface 0, its mid-surface with the normal upwards, away from the plane: two-sided it
+#    rests on its lower face, its middle hP/2 above the plane; one-sided its points do not face the plane, and it
+#    falls through
+hP = 0.02
+for twoSided in [True, False]:
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oPlate = mbs.CreateRigidBody(referencePosition=[0, 0, 0.5*hP + 0.002], inertia=InertiaCuboid(m/(a*a*hP), [a, a, hP]), gravity=[0, 0, -g],
+                                 graphicsDataList=[graphics.Brick(size=[a, a, hP], color=graphics.color.orange)])
+    mMid = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPlate)), twoSided=twoSided,
+                                            thickness=hP if twoSided else 0.,
+                                            patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-0.5*a, -0.5*a, 0], [a, 0, 0], [0, a, 0])]),
+                                            visualization=VMarkerRigidSurface(show=False)))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*nP**2, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*nP**2))
+    oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mMid, Ground(mbs)], nodeNumber=nData, **law))
+    mbs.Assemble()
+    mbs.SolveDynamic(Settings(0.3, 1e-3))
+    z = mbs.GetObjectOutputBody(oPlate, exu.OutputVariableType.Position)[2]
+    force = mbs.GetObjectOutput(oContact, exu.OutputVariableType.Force)
+    exu.Print('(5) the plate, twoSided =', twoSided, ': its middle at z =', z, ', the force', force)
+    if twoSided:
+        Check(abs(z - (0.5*hP - penetration)) < 1e-9, 'the two-sided plate at rest on its lower face: ' + str(z - (0.5*hP - penetration)))
+        Check(cMath.norm(force - np.array([0, 0, m*g])) < 1e-6*m*g, 'the force on the two-sided plate: ' + str(force))
+        SCplate, mbsPlate = SC, mbs
+    else:
+        Check(z < -0.1, 'the one-sided plate falls through the plane: ' + str(z))
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) patches0 out of range
 try:
     SC = exu.SystemContainer()
@@ -155,6 +184,8 @@ if not testIsActive: #the cube sliding on the plane
     SCview.visualizationSettings.contact.contactForcesFactor = 0.02
     SCview.visualizationSettings.openGL.light0.shadow = 0.3
     mbsView.SolutionViewer()
+    SCplate.visualizationSettings.openGL.light0.shadow = 0.3
+    mbsPlate.SolutionViewer() #the two-sided plate falling onto the plane
 
 exu.Print('contactSurfaceSurfaceTest: failed checks:', failed)
 result = failed + round(slide, 6)

@@ -150,7 +150,7 @@ bool MainSensorBody::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 				{
 					if (other->GetNodeNumber(k) == body->GetNodeNumber(b))
 					{
-						errorString = "SensorBody: Force of body " + EXUstd::ToString(n) + ": its node " + EXUstd::ToString(body->GetNodeNumber(b)) +
+						errorString = "SensorBody: the force of body " + EXUstd::ToString(n) + ": its node " + EXUstd::ToString(body->GetNodeNumber(b)) +
 							" is shared with object " + EXUstd::ToString(j) + " (" + objects[j]->GetTypeName() + "), whose force on the node cannot be separated";
 						return false;
 					}

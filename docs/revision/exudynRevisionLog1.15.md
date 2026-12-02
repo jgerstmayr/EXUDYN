@@ -1170,3 +1170,72 @@ RG4.60 to RG4.69.
   times the direction to $10^{-14}$, all forces against $m \ddot{\mathbf{x}}$ to $2 \cdot 10^{-7}$, at most $3 m g$ at
   the bottom; (c) a 2D mass point and a 1D mass along y on springs; (d) two mass points on one node refused. Images
   of the pendulum looked at.
+
+<a id="rg4-73"></a>
+### RG4.73 (open) — The cylinder foot of leggedRobot.py: the cause (2026-12-02, #3846)
+
+- leggedRobot.py builds both robots side by side (x = -0.4 the rolling disc, x = 0.4 the cylinder), with the sensors of
+  the feet (position, velocity, contact force) and of the bodies. At the take-off of the hop (t = 2.0-2.15 s) the
+  damping pulls the foot to the ground with up to 150 N (disc) and 180 N (cylinder, two points with $k_c$ and $d_c$
+  each), the weight being 48 N. ObjectConnectorRollingDiscPenalty takes the friction of $|f_n|$ (`fabs(contactForce)`),
+  116 N at t = 2.10 s, and holds the foot; the cylinder takes the pressing force only (#3847), its foot swings back
+  in the air (-4 m/s) and the robot falls.
+- Experiments: with a tenth of the damping both fall (no pulling force); the cylinder with a user function of the
+  same law (k/2, d/2 per point) and the friction of $|f_n|$ hops as the disc, with $\max(f_n, 0)$ it falls; friction
+  0.8, 1.2 and 2, the rolling resistance of either and half the stiffness per point do not change it; Hunt-Crossley on
+  the cylinder falls too.
+- The other differences, in theoryContact.md (sec-contact-cylinder-disc): one point against two with $k_c$, $d_c$ each;
+  the quadratic regularization and the data direction of the disc; anisotropic friction of the disc;
+  `rollingViscousFriction` a force against the trail velocity at the disc (also in sliding), a torque against the
+  rolling at the cylinder. ObjectContactConvexRoll takes $|f_n|$ as the disc. The item description of the disc showed
+  $f_n$ where the code takes $|f_n|$; corrected, and the section on contact damping names the two exceptions.
+- Open for the maintainer: align the disc and the convex roll to the pressing force; a hop motion that does not rely
+  on a sticky ground.
+
+### RG17.12 — addendum: the two-sided surface 0 of ObjectContactSurfaceSurface (2026-12-02)
+
+- contactSurfaceSurfaceTest (5): a plate of thickness 0.02 as MarkerRigidSurface with its mid-surface patch, the
+  normal upwards, away from the plane: two-sided it rests on its lower face, its middle at $h/2 - m g/(k a^2)$ to
+  $10^{-14}$, the force the weight; one-sided its points do not face the plane and it falls through. Images looked at.
+
+<a id="rg5-20-1"></a>
+### RG5.20.1 — The nan checks of the solvers by the bits of the exponent (2026-12-02, #3848)
+
+- `EXUstd::IsFinite(x)`: the exponent bits by `std::memcpy` to an integer, for double and float; an integer test that
+  `/fp:fast` cannot remove. It replaces `std::isnan`/`std::isfinite` in the divergence check of the Newton method
+  (CSolverBase), the residual of the implicit Runge-Kutta solvers, the finite check of the explicit stages, and
+  `!(error <= 1e300)` of the step size controller; the convergence tests `residual <= tolerance` require a finite
+  residual. The cause of the nan of explicitRollingDiscTest in the fastmath module was `if (err == 0.)` of the explicit
+  error estimate: under `/fp:fast` MSVC compiles `==` without the parity test of unordered operands, a nan error was
+  taken as 0, set to $10^{-12}$ and the step accepted with the largest increase.
+- With a nan load from t = 0.05: generalized-alpha and the trapezoidal rule stop with a SolverError in the fastmath
+  module as in the regular one (before: success with nan coordinates); explicitRollingDiscTest passes in the fastmath
+  module. Large finite numbers, the idea of a bound like $10^{20}$, are caught by `newton.maximumSolutionNorm` (default
+  $10^{38}$ for the squared norm) already; nan arises without them - a user function, 0/0, the normalization of a
+  zero vector, `acos` beyond 1 -, so the bit test is needed.
+- In every module, not only fastmath: ExplicitEuler and the other fixed step solvers continue with nan coordinates and
+  return success, DOPRI5 accepts nan steps at minStepSize - #3849, RG5.20.2.
+
+<a id="rg9-20-2"></a>
+### RG9.20.2 — Force and torque of a rigid body (2026-12-02, #1989)
+
+- SensorBody on `ObjectRigidBody` and `ObjectRigidBody2D`: `Force`, `Torque`, `ForceLocal`, `TorqueLocal` from the
+  generalized forces of `CSystem::ComputeBodyGeneralizedForce`: the force from the translational coordinates, the
+  torque about the reference point $\boldsymbol{\tau} = (\mathbf{G}\mathbf{G}^{\mathrm{T}})^{-1}\mathbf{G}\mathbf{Q}_\theta$
+  with the global $\mathbf{G}$ of the node (`CNodeRigidBody::GetG`), for all parametrizations - for three parameters
+  $\mathbf{G}^{-\mathrm{T}}\mathbf{Q}_\theta$, for Euler parameters without the part along them; an evaluation error
+  where $\det(\mathbf{G}\mathbf{G}^{\mathrm{T}})$ vanishes (Tait-Bryan, Euler angles). 2D: $[Q_x, Q_y, 0]$ and
+  $[0, 0, Q_\varphi]$. The local values with the rotation of the body. `BodyForceKind` by the type name replaces the
+  number of translational coordinates of RG9.20.1.
+- The GeneralContact as source, bit 8 of `forceSources`, default now 15: each active and finalized GeneralContact is
+  evaluated once more by `ComputeODE2RHS` into a vector of the system size, with its own temporary array of the number
+  of threads, the active sets of its last post Newton step as in the solver - not the stored `systemODE2RhsContactForces`
+  of the design, which is that of the last evaluation of the solver (for RK44 a stage, not the output state);
+  `computeContactForces` is not switched on.
+- sensorBodyForceRigidBodyTest: (a) a bar on a spherical joint, tumbling for 1 s with an initial angular velocity, for
+  Euler parameters, the rotation vector and Rxyz: all forces against $m \mathbf{a}$ to $10^{-14}$, TorqueLocal against
+  $\mathbf{J}\boldsymbol{\alpha} + \boldsymbol{\omega} \times \mathbf{J}\boldsymbol{\omega}$ to $2 \cdot 10^{-9}$, the
+  torque of the joint against the moment of its force about the reference point to $10^{-14}$, the local against the
+  global values, the torque of gravity 0; (b) a 2D bar on a revolute joint: $m \mathbf{a}$ and $J \alpha$; (c) a cube on
+  four spheres of a GeneralContact at rest: the contact force the weight to $10^{-8}$, its torque 0, all forces
+  $2 \cdot 10^{-7}$; (d) two rigid bodies on one node refused. Images of the tumbling bar looked at.

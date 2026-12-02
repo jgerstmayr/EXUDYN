@@ -130,14 +130,17 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **The force on a mass point by SensorBody** (#1989): with the output `Force`, a `SensorBody` on `ObjectMassPoint`,
-  `ObjectMassPoint2D` or `ObjectMass1D` gives the force that acts on the body, from the connectors, the constraints
-  (their reaction forces) and the loads acting on its coordinates, selected by `forceSources`; computed only when the
-  sensor is evaluated. Rigid bodies, FFRF bodies and kinematic trees follow.
+- **The force on a mass point or a rigid body by SensorBody** (#1989): with the output `Force`, a `SensorBody` on
+  `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
+  acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`
+  acting on its coordinates, selected by `forceSources`; of a rigid body also `Torque` about its reference point, and
+  `ForceLocal`, `TorqueLocal` in its frame; computed only when the sensor is evaluated. FFRF bodies and kinematic
+  trees follow.
 - **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
   --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
-  and have to be checked by the user ({ref}`sec-overview-basics-speedup`).
+  and have to be checked by the user ({ref}`sec-overview-basics-speedup`). The implicit solvers stop at nan values in it
+  as in the other modules (#3848).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

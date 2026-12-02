@@ -674,13 +674,37 @@ with `contactStiffness` $k_c$, `contactStiffnessExponent` $n_\mathrm{exp}$, `con
 impact model `impactModel` (`exu.ContactImpactModel`: `Linear`, `HuntCrossley`, `GonthierCarvalhoMartins`), which uses
 the restitution coefficient and the velocity at impact. The regularized Coulomb friction with `dynamicFriction` $\mu_d$
 acts against the tangential relative velocity at the contact point, proportional to it below
-`frictionProportionalZone`, as in the section on regularized friction above. With
+`frictionProportionalZone`, as in the section on regularized friction above, with the pressing normal force
+$\max(f_N, 0)$: the damping pulls at the end of a contact ($f_N < 0$), and this force has no friction. With
 `contactPlasticityRatio` $\lambda_P > 0$, the adhesive elasto-plastic model of `ObjectContactSphereSphere` replaces the
 elastic law: loading with $k_c$, unloading and reloading with $K_2 = k_c/(1 - \lambda_P)$ from the plastic overlap
 $\lambda_P \delta_{max}$, adhesion and a constant pull-off force.
 
 The force acts on marker 0 at the contact point, the middle of the points on both shapes, and its negative on
 marker 1; the outputs `Force` and `Torque` are the sums on marker 0.
+
+(sec-contact-cylinder-disc)=
+### The cylinder on a plane and the rolling disc
+
+`ObjectContactCylinderTriangle` with `infinitePlane = True` and `ObjectConnectorRollingDiscPenalty` both model a wheel or
+a round foot on the ground, with parameters of the same names, but with different laws:
+
+| | `ObjectConnectorRollingDiscPenalty` | `ObjectContactCylinderTriangle` |
+|---|---|---|
+| contact points | one: the lowest point of a disc without width | the two ends of the contact line of the cylinder of length $L$ lying on its side, each with $k_c$ and $d_c$ - so $2 k_c$ and $2 d_c$ together; one at the rim when its axis is tilted further than the penetration allows |
+| a tilt of the axis against the ground | no resistance | the two points hold it |
+| friction force | $\mu\, \phi\, \vert f_n \vert$, also of the pulling force at the end of a contact | $\mu_d \max(f_N, 0)$, none of a pulling force |
+| regularization | $\phi = (2 - v/v_\mu)\, v/v_\mu$ below $v_\mu$, linear with `useLinearProportionalZone`; above it the direction of the last post Newton step | linear below $v_{reg}$; the current direction |
+| anisotropy | $\mu_x$, $\mu_y$ lateral and longitudinal, `dryFrictionAngle` | none |
+| `rollingViscousFriction` $\mu_r$ | a force $-\mu_r \vert f_n \vert\, \vv_{trail}$ at the center, against the motion of the contact point along the ground - also of a disc sliding without rolling | a torque $-\mu_r r^2 f_N\, \omega_\rho$ against the rolling about the axis - none for sliding |
+
+The largest difference in a motion is the friction of the pulling force. Where a body leaves the ground quickly -
+a foot pushing off -, the damping pulls it to the ground for a moment with a force that can exceed its weight, and
+the disc takes the friction of that force: the ground holds the foot against sliding as if it were sticky, while the
+foot of the cylinder slides or swings freely as soon as it no longer presses. `leggedRobot.py` in
+`python/Examples/robotics` shows both feet side by side: with the disc the robot hops, with the cylinder its foot swings
+back at the take-off and the robot falls; with a tenth of the damping, both fall. `ObjectContactConvexRoll` takes the
+friction of $\vert f_n \vert$ as the disc.
 
 ### The data node and the active set
 

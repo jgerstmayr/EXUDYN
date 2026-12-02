@@ -20,6 +20,8 @@
 #include <iostream>
 
 #include <cmath> //(math.h is not available in CLANG)
+#include <cstdint>
+#include <cstring> //std::memcpy for IsFinite
 #include <sstream>
 
 #include <typeinfo> //for ISCPPTYPE
@@ -40,6 +42,22 @@ namespace EXUstd {
     {
         return std::isfinite(x);
     }
+
+	//! true for a finite number, false for nan and infinity, from the bits of the exponent; it holds also with fast
+	//! floating point (MSVC /fp:fast of the fastmath module), which may compile comparisons and std::isnan as if nan
+	//! could not occur - the checks of the solvers use it (#3848)
+	inline bool IsFinite(double x)
+	{
+		uint64_t bits;
+		std::memcpy(&bits, &x, sizeof(bits));
+		return (bits & 0x7FF0000000000000ULL) != 0x7FF0000000000000ULL;
+	}
+	inline bool IsFinite(float x)
+	{
+		uint32_t bits;
+		std::memcpy(&bits, &x, sizeof(bits));
+		return (bits & 0x7F800000U) != 0x7F800000U;
+	}
 
 	//! checks whether a 
 	inline int IsAlphaNumeric(int ch)

@@ -110,12 +110,13 @@ when there is more time; RG14 is done by someone else.
 - **RG2** Testing and verification
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG4** Implementation problems and bugs
-  - RG4.73 The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase
+  - RG4.73 The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.19 ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
+  - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible (1 open sub-step)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -128,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
-  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (4 open sub-steps)
+  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (3 open sub-steps)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
   - RG11.18 Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
@@ -169,10 +170,10 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 5 | Performance |
+| RG5 | OPEN | 7 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 5 | Structural core improvements |
+| RG9 | OPEN | 4 | Structural core improvements |
 | RG11 | OPEN | 2 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -389,9 +390,13 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3847. 2026-12-02: the friction of the pressing normal force only; found with the cylinder foot of leggedRobot.py; nine test models changed slightly. [log](exudynRevisionLog1.15.md#rg4-72)
 
-### **OPEN_RG4.73** The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase
+### **OPEN_RG4.73** The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
 
 #3846. 2026-12-02: after #3847 the foot is no longer thrown up, but at the take-off it slides back twice as far as the rolling disc and the robot falls; Hunt-Crossley, the bristle friction and a third of the stiffness do not change it. leggedRobot.py has both, footContact, the disc the default until resolved; then the cylinder recommended for contact and impact.
+
+2026-12-02, cause found: the disc takes the friction of the pulling damping force at the take-off (|f_n|), the cylinder of the pressing force only; both robots side by side in leggedRobot.py, the differences of the two laws in theoryContact.md (sec-contact-cylinder-disc). To decide: align ObjectConnectorRollingDiscPenalty and ObjectContactConvexRoll to the pressing force, and a hop motion of the example without a sticky ground.
+
+[log](exudynRevisionLog1.15.md#rg4-73)
 
 ## **OPEN_RG5** Performance
 
@@ -439,11 +444,21 @@ Its closed sub-steps are in revision2026c step RG5.10.
 
 #3836. Found 2026-12-02 with the example contactFlexiblePlate.py: about 3 ms per element and update, twice with damping, most of the 50 s of the example.
 
-### **CLOSED_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+### **OPEN_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 
 #3845. Maintainer 2026-12-02, after measurements of the fast module on the Mac: one option of the build (exudev build --fastmath, a variable of setup.py) switches the flags and macros together; its own module name as the fast module; users check the results themselves; compared once with the regular and the fast module on a rigid body on a curve with contact, an ObjectSolidFEM model and one more contact model.
 
 Done 2026-12-02: exudynCPPfastmath, /fp:fast and the std math functions; GeneralContact 2x, ObjectSolidFEM 1.38x the regular module; NaN checks under /fp:fast not kept - open for the maintainer: keep /fp:fast or the safe /fp:precise /fp:contract. [log](exudynRevisionLog1.15.md#rg5-20)
+
+#### **CLOSED_RG5.20.1** The nan checks of the solvers by the bits of the exponent, for the fastmath module
+
+#3848. Under MSVC /fp:fast the comparisons with nan and std::isnan are not kept, == ignores nan. EXUstd::IsFinite tests the exponent bits; the Newton convergence and divergence, the step size controller, the implicit Runge-Kutta residual, the explicit stages and the zero error of the explicit estimate use it. Large finite numbers are caught by newton.maximumSolutionNorm already.
+
+[log](exudynRevisionLog1.15.md#rg5-20-1)
+
+#### **OPEN_RG5.20.2** The explicit solvers stop at nan coordinates
+
+#3849. In every module the fixed step explicit solvers return success with nan coordinates, and DOPRI5 accepts nan steps at minStepSize; a SolverError at the first step that is not finite, an O(n) test per step.
 
 ## **CLOSED_RG6** Graphics and rendering
 
@@ -584,7 +599,7 @@ Test model: a mass point on a spring under gravity at rest (force = $-mg$ from t
 
 Done 2026-12-02: CSystem::ComputeBodyGeneralizedForce, SensorBody Force of the three mass bodies with forceSources (1 connectors, 2 constraints, 4 loads); the GeneralContact as a source moved to RG9.20.2. [log](exudynRevisionLog1.15.md#rg9-20-1)
 
-#### **OPEN_RG9.20.2** Force and torque of a rigid body
+#### **CLOSED_RG9.20.2** Force and torque of a rigid body
 
 Rigid bodies (`ObjectRigidBody`, `ObjectRigidBody2D`), for all rotation parametrizations of the node. `Force`: the generalized forces on the translational coordinates (the position of the reference point). `Torque`: from the generalized forces $\mathbf{Q}_\theta$ on the rotation parameters, $\boldsymbol{\tau} = \mathbf{G}^{-\mathrm{T}} \mathbf{Q}_\theta$ with the $\mathbf{G}$ of the node (global, or local with $\mathbf{G}_{\mathrm{local}}$), about the reference point of the body; the Euler-parameter constraint is internal to the node and not part of the torque (its multiplier removes the component along the parameters, so the projection uses the pseudo-inverse for EP). `ForceLocal`, `TorqueLocal` in the body frame.
 
@@ -593,6 +608,8 @@ Refused: a rigid body whose node carries a second body; a singular $\mathbf{G}$ 
 Test model: a pendulum on a revolute joint, force and torque against the joint's `Force` and `Torque` outputs over a swing, for Euler parameters, rotation vector and Tait-Bryan; a body resting on a GeneralContact ground (force = weight).
 
 From RG9.20.1: the GeneralContact as a source of the force (bit 8 of forceSources, its computeContactForces switched on automatically).
+
+Done 2026-12-02: Force, Torque, ForceLocal, TorqueLocal of ObjectRigidBody and ObjectRigidBody2D, the GeneralContact as source (bit 8, evaluated once more for the sensor), forceSources default 15. [log](exudynRevisionLog1.15.md#rg9-20-2)
 
 #### **OPEN_RG9.20.3** The generalized force of FFRF bodies and superelements
 

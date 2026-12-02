@@ -1,0 +1,12 @@
+{
+  "number": 3849,
+  "title": "The explicit solvers return success with nan coordinates: the fixed step solvers do not check them, DOPRI5 accepts a nan step at the minimum step size",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "In every module: a load that becomes nan (a user function) gives ExplicitEuler, RK44 and the other fixed step solvers nan coordinates, and SolveDynamic returns True; DOPRI5 rejects the nan steps down to minStepSize, then accepts them with the warning solver.minimumStepSize and continues with nan coordinates, also returning True. Expected: a SolverError at the first step with coordinates that are not finite (EXUstd::IsFinite, an O(n) test per step), as the implicit solvers stop.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "src/Solver/CSolverExplicit.cpp"
+}

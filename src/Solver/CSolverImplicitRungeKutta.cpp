@@ -864,7 +864,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 		}
 		solver.CallPreNewtonResidualUserFunction(computationalSystem, simulationSettings); //at the end of the step, as in the other implicit solvers (#3535)
 		residualNorm = ComputeResidual(solver, computationalSystem, simulationSettings, t0, h);
-		if (!std::isfinite(residualNorm)) { solver.conv.newtonSolutionDiverged = true; break; }
+		if (!EXUstd::IsFinite(residualNorm)) { solver.conv.newtonSolutionDiverged = true; break; }
 		if (initialResidual < 0.) { initialResidual = EXUstd::Maximum(residualNorm / errorFactor, 2. * newton.absoluteTolerance); }
 		stageMatrix->Solve(residual, increment);
 		if (method.ggl) { for (Index i : implicitStages) { qIterate[i].CopyFrom(Q[i]); } }

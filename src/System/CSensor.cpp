@@ -228,45 +228,109 @@ void CSensorObject::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 	}
 }
 
-//! main function to generate sensor output values
-//! the body types whose Force SensorBody computes from the items acting on the body (#1989): 0 none, else the number
-//! of their translational coordinates
-static Index BodyForceCoordinates(const MainSystem& mainSystem, Index bodyNumber)
+//! the body types whose Force (and Torque) SensorBody computes from the items acting on the body (#1989)
+enum class BodyForceKind { none, massPoint, massPoint2D, mass1D, rigidBody, rigidBody2D };
+static BodyForceKind GetBodyForceKind(const MainSystem& mainSystem, Index bodyNumber)
 {
 	const STDstring type = mainSystem.GetMainSystemData().GetMainObjects()[bodyNumber]->GetTypeName();
-	if (type == "MassPoint") { return 3; }
-	if (type == "MassPoint2D") { return 2; }
-	if (type == "Mass1D") { return 1; }
-	return 0;
+	if (type == "MassPoint") { return BodyForceKind::massPoint; }
+	if (type == "MassPoint2D") { return BodyForceKind::massPoint2D; }
+	if (type == "Mass1D") { return BodyForceKind::mass1D; }
+	if (type == "RigidBody") { return BodyForceKind::rigidBody; }
+	if (type == "RigidBody2D") { return BodyForceKind::rigidBody2D; }
+	return BodyForceKind::none;
 }
 
+//! true if SensorBody computes this output variable from the items acting on the body: Force of a mass point,
+//! Force, Torque, ForceLocal and TorqueLocal of a rigid body
 bool SensorBodyComputesForce(const MainSystem& mainSystem, Index bodyNumber, OutputVariableType outputVariableType)
 {
-	return outputVariableType == OutputVariableType::Force && BodyForceCoordinates(mainSystem, bodyNumber) != 0;
+	const BodyForceKind kind = GetBodyForceKind(mainSystem, bodyNumber);
+	if (kind == BodyForceKind::rigidBody || kind == BodyForceKind::rigidBody2D)
+	{
+		return outputVariableType == OutputVariableType::Force || outputVariableType == OutputVariableType::Torque ||
+			outputVariableType == OutputVariableType::ForceLocal || outputVariableType == OutputVariableType::TorqueLocal;
+	}
+	return kind != BodyForceKind::none && outputVariableType == OutputVariableType::Force;
 }
 
+//! the force and the torque about the reference point of a body, global, from its generalized forces (#1989); the
+//! torque of a 3D rigid body tau = (G G^T)^-1 G Q_theta, for Euler parameters without the part along the parameters
+static void BodyForceAndTorque(const CObjectBody& cObject, BodyForceKind kind, Index bodyNumber, const Vector& generalizedForce,
+	Vector3D& force, Vector3D& torque)
+{
+	force.SetAll(0.);
+	torque.SetAll(0.);
+	switch (kind)
+	{
+	case BodyForceKind::massPoint: for (Index i = 0; i < 3; i++) { force[i] = generalizedForce[i]; } break;
+	case BodyForceKind::massPoint2D: for (Index i = 0; i < 2; i++) { force[i] = generalizedForce[i]; } break;
+	case BodyForceKind::mass1D: //along the axis of the 1D mass, the first column of its rotation
+	{
+		const Matrix3D rotation = cObject.GetRotationMatrix(Vector3D(0.), ConfigurationType::Current);
+		for (Index i = 0; i < 3; i++) { force[i] = rotation(i, 0) * generalizedForce[0]; }
+		break;
+	}
+	case BodyForceKind::rigidBody2D: //x, y, phi
+		force[0] = generalizedForce[0];
+		force[1] = generalizedForce[1];
+		torque[2] = generalizedForce[2];
+		break;
+	case BodyForceKind::rigidBody:
+	{
+		for (Index i = 0; i < 3; i++) { force[i] = generalizedForce[i]; }
+		const CNodeRigidBody* node = (const CNodeRigidBody*)cObject.GetCNode(0);
+		const Index nRotation = node->GetNumberOfRotationCoordinates();
+		ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> G;
+		node->GetG(G, ConfigurationType::Current);
+		Matrix3D GGT;
+		GGT.SetAll(0.);
+		Vector3D GQ(0.);
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index k = 0; k < nRotation; k++)
+			{
+				GQ[i] += G(i, k) * generalizedForce[3 + k];
+				for (Index j = 0; j < 3; j++) { GGT(i, j) += G(i, k) * G(j, k); }
+			}
+		}
+		const Real scale = GGT(0, 0) + GGT(1, 1) + GGT(2, 2);
+		const Real determinant = GGT(0, 0) * (GGT(1, 1) * GGT(2, 2) - GGT(1, 2) * GGT(2, 1)) - GGT(0, 1) * (GGT(1, 0) * GGT(2, 2) - GGT(1, 2) * GGT(2, 0))
+			+ GGT(0, 2) * (GGT(1, 0) * GGT(2, 1) - GGT(1, 1) * GGT(2, 0));
+		CHECKandTHROW(fabs(determinant) > 1e-12 * scale * scale * scale, "SensorBody: Torque of body " + EXUstd::ToString(bodyNumber) +
+			": the rotation parameters of its node are at a singular orientation, where the torque cannot be computed from their generalized forces",
+			ExudynValueError);
+		torque = GGT.GetInverse() * GQ;
+		break;
+	}
+	default: break;
+	}
+}
+
+//! main function to generate sensor output values
 void CSensorBody::GetSensorValues(const CSystemData& cSystemData, Vector& values, ConfigurationType configuration) const
 {
 	const CObjectBody& cObject = cSystemData.GetCObjectBody(parameters.bodyNumber);
-	if (parameters.outputVariableType == OutputVariableType::Force)
+	MainSystem& mainSystem = (MainSystem&)cSystemData.GetMainSystemBacklink();
+	if (SensorBodyComputesForce(mainSystem, parameters.bodyNumber, parameters.outputVariableType))
 	{
-		//the force on a mass point from the items acting on its coordinates, at the current state (#1989)
-		MainSystem& mainSystem = (MainSystem&)cSystemData.GetMainSystemBacklink();
-		const Index nTranslation = BodyForceCoordinates(mainSystem, parameters.bodyNumber);
-		CHECKandTHROW(nTranslation != 0, "SensorBody: Force is computed for ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D", ExudynValueError);
+		//the force (and torque) on the body from the items acting on its coordinates, at the current state (#1989)
 		Vector generalizedForce;
 		mainSystem.GetCSystem().ComputeBodyGeneralizedForce(parameters.bodyNumber, parameters.forceSources, generalizedForce);
-		Vector3D force(0.);
-		if (nTranslation == 1) //along the axis of the 1D mass, the first column of its rotation
+		Vector3D force, torque;
+		BodyForceAndTorque(cObject, GetBodyForceKind(mainSystem, parameters.bodyNumber), parameters.bodyNumber, generalizedForce, force, torque);
+		switch (parameters.outputVariableType)
+		{
+		case OutputVariableType::Torque: values.CopyFrom(torque); break;
+		case OutputVariableType::ForceLocal:
+		case OutputVariableType::TorqueLocal:
 		{
 			const Matrix3D rotation = cObject.GetRotationMatrix(Vector3D(0.), ConfigurationType::Current);
-			for (Index i = 0; i < 3; i++) { force[i] = rotation(i, 0) * generalizedForce[0]; }
+			values.CopyFrom(rotation.GetTransposed() * (parameters.outputVariableType == OutputVariableType::ForceLocal ? force : torque));
+			break;
 		}
-		else
-		{
-			for (Index i = 0; i < nTranslation; i++) { force[i] = generalizedForce[i]; }
+		default: values.CopyFrom(force); break;
 		}
-		values.CopyFrom(force);
 		return;
 	}
 	if (parameters.outputVariableType == OutputVariableType::RotationVector)

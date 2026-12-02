@@ -915,6 +915,21 @@ void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vecto
 		}
 		for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += loads[ltgBody[i]]; }
 	}
+	//the contacts of a GeneralContact, evaluated once more at the current state, with the active sets of its last
+	//post Newton step as in the solver
+	if (sources & 8)
+	{
+		Vector contactForces(cSystemData.GetNumberOfCoordinatesODE2());
+		TemporaryComputationDataArray tempArray;
+		tempArray.SetNumberOfItems(EXUstd::Maximum((Index)1, (Index)ExuThreading::TaskManager::GetNumThreads()));
+		for (GeneralContact* gc : generalContacts)
+		{
+			if (!gc->isActive || !gc->contactIsFinalized) { continue; }
+			contactForces.SetAll(0.);
+			gc->ComputeODE2RHS(*this, tempArray, contactForces); //the right-hand side: the forces on the coordinates
+			for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += contactForces[ltgBody[i]]; }
+		}
+	}
 }
 
 void CSystem::ComputeODE2SingleLoadLTG(Index loadIndex, ArrayIndex& ltgODE2equations, ArrayIndex& ltgODE2coords, ArrayIndex& ltgODE1coords)

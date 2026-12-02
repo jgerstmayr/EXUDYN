@@ -1736,12 +1736,12 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 				if (IsVerbose(2)) { Verbose(2, "    update initial residual with current residual; initial residual = " + EXUstd::ToString(initialResidual) + "\n"); }
 			}
 
-			if (conv.residual / initialResidual <= newton.relativeTolerance 
+			if ((EXUstd::IsFinite(conv.residual) && conv.residual / initialResidual <= newton.relativeTolerance) //a nan residual never converges (#3848)
 				|| !newton.active) //in linear case, we always converge after 1 step!
 			{
 				conv.newtonConverged = true;
 			}
-			else if (conv.residual <= newton.absoluteTolerance)
+			else if (EXUstd::IsFinite(conv.residual) && conv.residual <= newton.absoluteTolerance)
 			{
 				conv.newtonConverged = true;
 				if (IsVerbose(2)) { Verbose(2, "  Newton convergence reached with absolute error = " + EXUstd::ToString(conv.residual) + "\n"); }
@@ -1797,7 +1797,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 				conv.newtonSolutionDiverged = false;
 				//check, if solution has diverged
 				if (normU >= newton.maximumSolutionNorm || normV >= newton.maximumSolutionNorm ||
-					std::isnan(normU) || std::isnan(normV) || std::isnan(normLambda))
+					!EXUstd::IsFinite(normU) || !EXUstd::IsFinite(normV) || !EXUstd::IsFinite(normLambda)) //also with fast floating point (#3848)
 				{
 					if (fullNewtonRequested)
 					{

@@ -486,9 +486,8 @@ if config['compileExudynFast']:
 fastMathReplacedCopts = ['/fp:precise', '-ffp-contract=off']
 fastMathCopts = {
     #/fp:fast, measured against '/fp:precise /fp:contract' (#3845): a GeneralContact model 2.0 instead of 1.0 times
-    #as fast as exudynCPP, a solid FEM model 1.38 instead of 1.22 times; but MSVC then does not keep the comparisons
-    #with NaN: generalized-alpha finished a model with a NaN load without an error, where '/fp:precise
-    #/fp:contract' stops, and DOPRI5 accepted a NaN step (explicitRollingDiscTest) - accepted, the user checks
+    #as fast as exudynCPP, a solid FEM model 1.38 instead of 1.22 times; MSVC then does not keep the comparisons
+    #with NaN, so the checks of the solvers test the bits of the exponent instead (EXUstd::IsFinite, #3848)
     'msvc': ['/fp:fast'],
     'unix': ['-fno-math-errno',     #sqrt and the math functions without the errno branch; inlined sqrt
              '-fno-trapping-math',  #no floating point exceptions are assumed to be observed

@@ -1,0 +1,16 @@
+{
+  "number": 3848,
+  "title": "The nan checks of the solvers by the bits of the exponent, so that they hold in the fastmath module",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "Under MSVC /fp:fast (exudynCPPfastmath, #3845) the comparisons with nan and std::isnan may be compiled as if nan could not occur: generalized-alpha with a nan load returned success with nan coordinates (the Newton residual nan passed 'residual <= tolerance'), the adaptive DOPRI5 accepted a nan step (explicitRollingDiscTest). A test of the exponent bits (EXUstd::IsFinite) is an integer operation and holds with any floating point option; it replaces the nan tests of the Newton convergence and divergence, of the step size controller, of the implicit Runge-Kutta residual and of the explicit stages. Large finite numbers are caught already by newton.maximumSolutionNorm. [2026-12-02, Claude-JG]: Also the comparison err == 0. of the explicit error estimate: under /fp:fast MSVC compiles == without the test for unordered operands, a nan error passed as 0, was set to 1e-12 and accepted the step with the largest increase - the cause of the nan of explicitRollingDiscTest in the fastmath module; guarded by IsFinite. With the change, generalized-alpha and the trapezoidal rule stop with an error at a nan load in the fastmath module as in the regular one, and explicitRollingDiscTest passes in the fastmath module.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "dateResolved": "2026-12-02 21:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Utilities/BasicFunctions.h",
+  "releaseNotes": "The solvers test for nan and infinity by the bits of the numbers (EXUstd::IsFinite), so that the implicit solvers stop at a nan solution also in the fastmath module, where the fast floating point of MSVC does not keep comparisons with nan; a nan error of the explicit step size control is no longer taken as zero there.",
+  "resolvedInVersion": "1.14.72"
+}

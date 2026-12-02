@@ -342,6 +342,7 @@ scissorPrismaticRevolute2D
 scopeTest
 screwGraphicsTest
 sensorBodyForceMassPointTest
+sensorBodyForceRigidBodyTest
 sensorContinuousRotationTest
 sensorUserFunctionItemsTest
 sensorUserFunctionTest

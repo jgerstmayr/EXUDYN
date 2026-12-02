@@ -533,7 +533,7 @@ bool CSolverExplicitTimeInt::Newton(CSystem& computationalSystem, const Simulati
 		const Index nError = data.nODE1 + 2*data.nODE2; //ODE2 displacements, ODE2 velocities and ODE1 coordinates
 		err = (nError != 0) ? sqrt(err / nError) : 0.; //a system without coordinates has no error: the step size grows to its maximum (#2790)
 		it.automaticStepSizeError = err;			
-		if (err == 0.) { err = 1e-12; } //set err to a very small error (based on atol and rtol, this is very small) and would lead to significant step size increase
+		if (EXUstd::IsFinite(err) && err == 0.) { err = 1e-12; } //set err to a very small error (based on atol and rtol, this is very small) and would lead to significant step size increase; a nan error must not pass as 0 under fast floating point, where == ignores nan (#3848)
 
 		//the PI controller shared with the implicit Runge-Kutta solvers (#3245); rk.orderMethod = q+1 in Hairer, Norsett and Wanner
 		Real h = it.currentStepSize;
@@ -742,7 +742,7 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 			//a stage beyond the stability limit with coordinates that are no longer finite: nan accelerations give a nan
 			//error estimate, which rejects the step (#3640, #3641); a matrix singular at finite coordinates raises below
 			bool finite = true;
-			for (Index i = 0; i < q.NumberOfItems() && finite; i++) { finite = std::isfinite(q[i]) && std::isfinite(q_t[i]); }
+			for (Index i = 0; i < q.NumberOfItems() && finite; i++) { finite = EXUstd::IsFinite(q[i]) && EXUstd::IsFinite(q_t[i]); }
 			if (!finite)
 			{
 				ode2Acceleration.SetNumberOfItems(ode2Rhs.NumberOfItems());

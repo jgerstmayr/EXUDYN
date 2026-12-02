@@ -172,8 +172,11 @@ $$
 is used for the computation of tangential forces,
 
 $$
-\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = \LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot f_n \cdot \LU{J1}{\ev_t} \right) \, ,
+\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot |f_n| \cdot \LU{J1}{\ev_t} \right) \, ,
 $$
+
+with the magnitude of the normal force, also of the force that pulls at the end of a contact, where the damping
+exceeds the spring; the primitive contacts take the pressing force only, see [](#sec-contact-cylinder-disc).
 
 with the regularization function, see Geradin and Cardona [GeradinCardona2001] (Sec. 7.9.3), if `useLinearProportionalZone=False`,
 

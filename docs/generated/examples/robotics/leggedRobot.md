@@ -10,9 +10,15 @@ You can view and download this file on Github: [leggedRobot.py](https://github.c
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  a legged robot of a foot, a leg, a femoral and a body, standing and hopping on its foot, a rolling disc in contact
-#           with the ground (ObjectConnectorRollingDiscPenalty); its knee and hip joints follow desired angles by a PD
-#           control of torsional spring-dampers, whose offsets the PreStepUserFunction sets
+# Details:  two legged robots of a foot, a leg, a femoral and a body, standing and hopping on their foot, side by side:
+#           the foot of the first one a rolling disc in contact with the ground (ObjectConnectorRollingDiscPenalty), the
+#           foot of the second one a cylinder of the width of the foot on the plane of the ground
+#           (ObjectContactCylinderTriangle); their knee and hip joints follow desired angles by a PD control of
+#           torsional spring-dampers, whose offsets the PreStepUserFunction sets; the sensors of the feet show the
+#           differences of the two contact laws: when the leg stretches for the hop, the contact damping pulls the foot
+#           to the ground for a moment, the disc takes the friction of this pulling force and holds the foot, the
+#           cylinder takes the friction of the pressing force only, its foot swings back and the robot falls; see the
+#           section on the cylinder and the rolling disc in the theory of contact
 #
 # Author:   Johannes Gerstmayr
 # Date:     2021-05-19
@@ -25,7 +31,6 @@ You can view and download this file on Github: [leggedRobot.py](https://github.c
 import exudyn as exu
 #a local run must not open a plot window when windows are suppressed (#2477)
 if exu.special.userInterface.suppressPlots: import matplotlib; matplotlib.use('Agg')
-from exudyn.itemInterface import *
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 
@@ -35,14 +40,9 @@ import numpy as np
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
-phi0 = 0
 g = [0,0,-9.81]     #gravity in m/s^2
 
-# initialRotation = RotationMatrixY(phi0)
-# omega0 = [40,0,0*1800/180*np.pi]                   #initial angular velocity around z-axis
-# v0 = Skew(omega0) @ initialRotation @ [0,0,r]   #initial angular velocity of center point
-
-#mass assumptions
+#dimensions and masses
 rFoot = 0.1
 lLeg = 0.4
 lFemoral = 0.4
@@ -56,132 +56,23 @@ massLeg = 0.3
 massFemoral = 0.5
 massBody = 4
 
-#p0 = [0,0,rFoot] #origin of disc center point at reference, such that initial contact point is at [0,0,0]
-
-#%%++++++++++++++++++++++++++++++++++++++++++++++++
-#inertia assumptions:
 inertiaFoot = InertiaCylinder(density=massFoot/(dFoot*rFoot**2*pi), length=dFoot, outerRadius=rFoot, axis=0)
 inertiaLeg = InertiaCuboid(density=massLeg/(lLeg*dLeg**2), sideLengths=[dLeg, dLeg, lLeg])
 inertiaFemoral = InertiaCuboid(density=massFemoral/(lFemoral*dFemoral**2), sideLengths=[dFemoral, dFemoral, lFemoral])
 inertiaBody = InertiaCuboid(density=massBody/(dBody**3), sideLengths=[dBody,dBody,dBody])
 
-graphicsFoot = graphics.Brick(centerPoint=[0,0,0],size=[dFoot*1.1,0.7*rFoot,0.7*rFoot], color=graphics.color.lightred)
-graphicsLeg = graphics.Brick(centerPoint=[0,0,0],size=[dLeg, dLeg, lLeg], color=graphics.color.steelblue)
-graphicsFemoral = graphics.Brick(centerPoint=[0,0,0],size=[dFemoral, dFemoral, lFemoral], color=graphics.color.lightgrey)
-graphicsBody = graphics.Brick(centerPoint=[0,0,0],size=[dBody,dBody,dBody], color=graphics.color.green)
-
-z0 = 0*0.1 #initial offset
-#foot, lower leg, femoral
-dictFoot = mbs.CreateRigidBody(
-              inertia=inertiaFoot, 
-              nodeType=exu.NodeType.RotationEulerParameters, 
-              referencePosition=[0,0,rFoot+z0],
-              gravity=g, 
-              graphicsDataList=[graphicsFoot],
-              returnDict=True)
-[nFoot, bFoot] = [dictFoot['nodeNumber'], dictFoot['bodyNumber']]
-
-dictLeg = mbs.CreateRigidBody(
-              inertia=inertiaLeg, 
-              nodeType=exu.NodeType.RotationEulerParameters, 
-              referencePosition=[0,0,0.5*lLeg+rFoot+z0], 
-              gravity=g, 
-              graphicsDataList=[graphicsLeg],
-              returnDict=True)
-[nLeg, bLeg] = [dictLeg['nodeNumber'], dictLeg['bodyNumber']]
-
-dictFemoral = mbs.CreateRigidBody(
-              inertia=inertiaFemoral, 
-              nodeType=exu.NodeType.RotationEulerParameters, 
-              referencePosition=[0,0,0.5*lFemoral + lLeg+rFoot+z0], 
-              gravity=g, 
-              graphicsDataList=[graphicsFemoral],
-              returnDict=True)
-[nFemoral, bFemoral] = [dictFemoral['nodeNumber'], dictFemoral['bodyNumber']]
-
-dictBody = mbs.CreateRigidBody(
-              inertia=inertiaBody, 
-              nodeType=exu.NodeType.RotationEulerParameters, 
-              referencePosition=[0,0,0.5*dBody + lFemoral + lLeg+rFoot+z0], 
-              gravity=g, 
-              graphicsDataList=[graphicsBody],
-              returnDict=True)
-[nBody, bBody] = [dictBody['nodeNumber'], dictBody['bodyNumber']]
-
-
-
-#%%++++++++++++++++++++++++++++++++++++++++++++++++
-#ground body and marker
-gGround = graphics.CheckerBoard(point=[0,0,0], size=4)
-oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-
-#markers for rigid bodies:
-markerFoot = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localPosition=[0,0,0]))
-
-markerLegA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0,-0.5*lLeg]))
-markerLegB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0, 0.5*lLeg]))
-
-markerFemoralA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0,-0.5*lFemoral]))
-markerFemoralB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0, 0.5*lFemoral]))
-
-markerBodyA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localPosition=[0,0,-0.5*dBody]))
-
-#%%++++++++++++++++++++++++++++++++++++++++++++++++
-#the contact of the foot with the ground, two options: a rolling disc (ObjectConnectorRollingDiscPenalty), or a
-#cylinder of the width of the foot on the plane of the ground (ObjectContactCylinderTriangle with infinitePlane), the
-#contact of the primitives with their impact models; the cylinder follows the disc until the robot hops, then its foot
-#slides back further at the take-off and the robot falls over - under investigation (#3846), so the disc is the default
-footContact = 'rollingDisc' #or 'cylinder'
+#the contact of the foot with the ground, the same stiffness, damping and friction for both
 cStiffness = 5e4 #spring stiffness: 50N==>F/k = u = 0.001m (penetration)
 cDamping = cStiffness*0.05 #think on a one-mass spring damper
-if footContact == 'rollingDisc':
-    nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))
-    oRolling=mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[markerGround, markerFoot],
-                                                             nodeNumber = nGeneric,
-                                                             discRadius=rFoot,
-                                                             dryFriction=[0.8,0.8],
-                                                             dryFrictionProportionalZone=1e-2,
-                                                             rollingViscousFriction=0.2,
-                                                             contactStiffness=cStiffness,
-                                                             contactDamping=cDamping,
-                                                             visualization=VObjectConnectorRollingDiscPenalty(discWidth=dFoot, color=graphics.color.blue)))
-else:
-    #the axis of the cylinder is the local z axis of its marker: turned to the x axis of the foot
-    mFootCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localHT=HTrotateY(0.5*pi)))
-    nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0]*12, numberOfDataCoordinates=12))
-    oRolling = mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mFootCylinder, markerGround], nodeNumber=nGeneric,
-                                                           cylinderRadius=rFoot, cylinderLength=dFoot,
-                                                           trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]), infinitePlane=True,
-                                                           contactStiffness=cStiffness, contactDamping=cDamping,
-                                                           dynamicFriction=0.8, frictionProportionalZone=1e-2, rollingViscousFriction=0.2,
-                                                           visualization=VObjectContactCylinderTriangle(show=True)))
+friction = 0.8
+frictionZone = 1e-2
+
+#the ground, and the plane of the cylinder contact
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,0], size=4)])
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
-#add joints to legs:
-aR = 0.02 
-aL = 0.1                                                                                                          
-oJointLeg = mbs.AddObject(GenericJoint(markerNumbers=[markerFoot, markerLegA],
-                                       constrainedAxes=[1,1,1,1,1,1],
-                                       visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
-oJointFemoral = mbs.AddObject(GenericJoint(markerNumbers=[markerLegB, markerFemoralA],
-                                       constrainedAxes=[1,1,1,0,1,1],
-                                       visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
-oJointBody = mbs.AddObject(GenericJoint(markerNumbers=[markerFemoralB, markerBodyA],
-                                        constrainedAxes=[1,1,1,1*0,1,1],
-                                        visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
-
-
-def SmoothStepDerivative(x, x0, x1, value0, value1): 
-    loadValue = 0
-
-    if x > x0 and x < x1:
-        dx = x1-x0
-        loadValue = (value1-value0) * 0.5*(pi/dx*sin((x-x0)/dx*pi)) 
-    return loadValue
-
-#%%++++++++++++++++++++++++++++++++++++++++++++++++
-#the PD control of the joints and the desired angles
+#the PD control of the joints and the desired angles, the same for both robots
 pControl = 50*2
 dControl = 5
 t0Leg = 1.5
@@ -198,59 +89,114 @@ dt0=0.05*f
 dt1=0.2*f+dt0
 dt2=0.1*f+dt1
 
-def phiLeg(t):
-    return (SmoothStep(t, t0Leg, t1Leg, 0, phiEnd) + 
-            SmoothStep(t, t0Leg2, t1Leg2, 0, phiEnd2) +
-            SmoothStep(t, t1Leg2+dt0, t1Leg2+dt1, 0, phiEnd) +
-            SmoothStep(t, t1Leg2+dt1, t1Leg2+dt2, 0, phiEnd2) +
-            SmoothStep(t, t1Leg2+dt0+dt2, t1Leg2+dt1+dt2, 0, phiEnd) +
-            SmoothStep(t, t1Leg2+dt1+dt2, t1Leg2+dt2+dt2, 0, phiEnd2)
-            )
-def phiLeg_t(t):
-    return (SmoothStepDerivative(t, t0Leg, t1Leg, 0, phiEnd) + 
-            SmoothStepDerivative(t, t0Leg2, t1Leg2, 0, phiEnd2) +
-            SmoothStepDerivative(t, t1Leg2+dt0, t1Leg2+dt1, 0, phiEnd) +
-            SmoothStepDerivative(t, t1Leg2+dt1, t1Leg2+dt2, 0, phiEnd2) +
-            SmoothStepDerivative(t, t1Leg2+dt0+dt2, t1Leg2+dt1+dt2, 0, phiEnd) +
-            SmoothStepDerivative(t, t1Leg2+dt1+dt2, t1Leg2+dt2+dt2, 0, phiEnd2)
-            )
+def SmoothStepDerivative(x, x0, x1, value0, value1):
+    loadValue = 0
+    if x > x0 and x < x1:
+        dx = x1-x0
+        loadValue = (value1-value0) * 0.5*(pi/dx*sin((x-x0)/dx*pi))
+    return loadValue
+
+#the leg angle: bending, stretching (the hop) and two short bendings in the air
+legSteps = [(t0Leg, t1Leg, phiEnd), (t0Leg2, t1Leg2, phiEnd2),
+            (t1Leg2+dt0, t1Leg2+dt1, phiEnd), (t1Leg2+dt1, t1Leg2+dt2, phiEnd2),
+            (t1Leg2+dt0+dt2, t1Leg2+dt1+dt2, phiEnd), (t1Leg2+dt1+dt2, t1Leg2+dt2+dt2, phiEnd2)]
+def PhiLeg(t):
+    return sum(SmoothStep(t, t0, t1, 0, phi) for (t0, t1, phi) in legSteps)
+def PhiLeg_t(t):
+    return sum(SmoothStepDerivative(t, t0, t1, 0, phi) for (t0, t1, phi) in legSteps)
 
 pControlFemoral = 50*2
 dControlFemoral = 5
 t0Femoral = 0
 t1Femoral = 0.5+t0Femoral
 phiEndFemoral = 9.5*pi/180
-phiEndFemoral2 = -ang*pi/180-phiEndFemoral 
 
 def PhiFemoral(t):
-    return (SmoothStep(t, t0Femoral, t1Femoral, 0, phiEndFemoral) + SmoothStep(t, 1.5, 2, 0, -2*phiEndFemoral) - 0.5*phiLeg(t))
+    return (SmoothStep(t, t0Femoral, t1Femoral, 0, phiEndFemoral) + SmoothStep(t, 1.5, 2, 0, -2*phiEndFemoral) - 0.5*PhiLeg(t))
 def PhiFemoral_t(t):
     return (SmoothStepDerivative(t, t0Femoral, t1Femoral, 0, phiEndFemoral) + SmoothStepDerivative(t, 1.5, 2, 0, -2*phiEndFemoral)
-            - 0.5*phiLeg_t(t))
+            - 0.5*PhiLeg_t(t))
 
-#the PD control as torsional spring-dampers about the x axes of the joints (the z axes of these markers), whose offsets
-#follow the desired angles: the solver has their Jacobian, which torques computed from sensors in a load user function
-#do not give, and the run is about 5 times faster
-mLegX = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localHT=HomogeneousTransformation(RotationMatrixY(0.5*pi), [0,0, 0.5*lLeg])))
-mFemoralAX = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localHT=HomogeneousTransformation(RotationMatrixY(0.5*pi), [0,0,-0.5*lFemoral])))
-mFemoralBX = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localHT=HomogeneousTransformation(RotationMatrixY(0.5*pi), [0,0, 0.5*lFemoral])))
-mBodyX = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localHT=HomogeneousTransformation(RotationMatrixY(0.5*pi), [0,0,-0.5*dBody])))
-oControlLeg = mbs.AddObject(ObjectConnectorTorsionalSpringDamper(markerNumbers=[mLegX, mFemoralAX], stiffness=pControl, damping=dControl,
-                                                                  visualization=VObjectConnectorTorsionalSpringDamper(show=False)))
-oControlFemoral = mbs.AddObject(ObjectConnectorTorsionalSpringDamper(markerNumbers=[mFemoralBX, mBodyX], stiffness=pControlFemoral,
-                                                                      damping=dControlFemoral, visualization=VObjectConnectorTorsionalSpringDamper(show=False)))
+#%%++++++++++++++++++++++++++++++++++++++++++++++++
+def CreateRobot(mbs, footContact, x, color):
+    """a robot at the position x (it hops in the y-z plane) with the foot contact 'rollingDisc' or 'cylinder'; returns a dict of its items"""
+    zFoot = rFoot #the foot touches the ground
+    bodies = []
+    for (inertia, z, graphicsBody) in [
+            (inertiaFoot, zFoot, graphics.Brick(size=[dFoot*1.1,0.7*rFoot,0.7*rFoot], color=graphics.color.lightred)),
+            (inertiaLeg, zFoot+0.5*lLeg, graphics.Brick(size=[dLeg, dLeg, lLeg], color=graphics.color.steelblue)),
+            (inertiaFemoral, zFoot+lLeg+0.5*lFemoral, graphics.Brick(size=[dFemoral, dFemoral, lFemoral], color=graphics.color.lightgrey)),
+            (inertiaBody, zFoot+lLeg+lFemoral+0.5*dBody, graphics.Brick(size=[dBody,dBody,dBody], color=color))]:
+        bodies += [mbs.CreateRigidBody(inertia=inertia, nodeType=exu.NodeType.RotationEulerParameters, referencePosition=[x,0,z],
+                                       gravity=g, graphicsDataList=[graphicsBody])]
+    [bFoot, bLeg, bFemoral, bBody] = bodies
+
+    markerFoot = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localPosition=[0,0,0]))
+    if footContact == 'rollingDisc':
+        nData = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))
+        oContact = mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[markerGround, markerFoot], nodeNumber=nData,
+                                 discRadius=rFoot, dryFriction=[friction]*2, dryFrictionProportionalZone=frictionZone,
+                                 rollingViscousFriction=0.2, contactStiffness=cStiffness, contactDamping=cDamping,
+                                 visualization=VObjectConnectorRollingDiscPenalty(discWidth=dFoot, color=graphics.color.blue)))
+    else:
+        #the axis of the cylinder is the local z axis of its marker: turned to the x axis of the foot
+        mFootCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localHT=HTrotateY(0.5*pi)))
+        nData = mbs.AddNode(NodeGenericData(initialCoordinates=[0]*12, numberOfDataCoordinates=12))
+        oContact = mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mFootCylinder, markerGround], nodeNumber=nData,
+                                 cylinderRadius=rFoot, cylinderLength=dFoot,
+                                 trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]), infinitePlane=True,
+                                 contactStiffness=cStiffness, contactDamping=cDamping,
+                                 dynamicFriction=friction, frictionProportionalZone=frictionZone, rollingViscousFriction=0.2,
+                                 visualization=VObjectContactCylinderTriangle(show=True)))
+
+    #the joints: the foot fixed to the leg, the knee and the hip about the x axis
+    aR = 0.02
+    aL = 0.1
+    mbs.AddObject(GenericJoint(markerNumbers=[markerFoot, mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0,-0.5*lLeg]))],
+                               constrainedAxes=[1,1,1,1,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0, 0.5*lLeg])),
+                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0,-0.5*lFemoral]))],
+                               constrainedAxes=[1,1,1,0,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0, 0.5*lFemoral])),
+                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localPosition=[0,0,-0.5*dBody]))],
+                               constrainedAxes=[1,1,1,0,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
+
+    #the PD control as torsional spring-dampers about the x axes of the joints (the z axes of these markers), whose
+    #offsets follow the desired angles: the solver has their Jacobian, which torques computed from sensors in a load
+    #user function do not give, and the run is about 5 times faster
+    def MarkerX(body, z):
+        return mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=HomogeneousTransformation(RotationMatrixY(0.5*pi), [0,0,z])))
+    oControlLeg = mbs.AddObject(ObjectConnectorTorsionalSpringDamper(markerNumbers=[MarkerX(bLeg, 0.5*lLeg), MarkerX(bFemoral, -0.5*lFemoral)],
+                                stiffness=pControl, damping=dControl, visualization=VObjectConnectorTorsionalSpringDamper(show=False)))
+    oControlFemoral = mbs.AddObject(ObjectConnectorTorsionalSpringDamper(markerNumbers=[MarkerX(bFemoral, 0.5*lFemoral), MarkerX(bBody, -0.5*dBody)],
+                                    stiffness=pControlFemoral, damping=dControlFemoral, visualization=VObjectConnectorTorsionalSpringDamper(show=False)))
+
+    #the sensors of the foot: its position and velocity, the force of the ground on it (by the contact item, in global
+    #coordinates); the height of the body shows when the robot falls
+    robot = {'oContact':oContact, 'oControlLeg':oControlLeg, 'oControlFemoral':oControlFemoral}
+    robot['sFootPosition'] = mbs.AddSensor(SensorBody(bodyNumber=bFoot, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+    robot['sFootVelocity'] = mbs.AddSensor(SensorBody(bodyNumber=bFoot, outputVariableType=exu.OutputVariableType.Velocity, storeInternal=True))
+    robot['sBodyPosition'] = mbs.AddSensor(SensorBody(bodyNumber=bBody, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+    if footContact == 'rollingDisc':
+        #ForceLocal of the disc: lateral, longitudinal and normal in the frame of the contact point, the force on the disc
+        robot['sContactForce'] = mbs.AddSensor(SensorObject(objectNumber=oContact, outputVariableType=exu.OutputVariableType.ForceLocal, storeInternal=True))
+    else:
+        #Force of the cylinder contact: the force on marker 0, the foot, in global coordinates
+        robot['sContactForce'] = mbs.AddSensor(SensorObject(objectNumber=oContact, outputVariableType=exu.OutputVariableType.Force, storeInternal=True))
+    return robot
+
+#the robot with the rolling disc (green) at x=-0.4, the one with the cylinder (orange) at x=0.4
+robots = [CreateRobot(mbs, 'rollingDisc', -0.4, graphics.color.green),
+          CreateRobot(mbs, 'cylinder', 0.4, graphics.color.orange)]
 
 def PreStepControl(mbs, t):
-    mbs.SetObjectParameter(oControlLeg, 'offset', phiLeg(t))
-    mbs.SetObjectParameter(oControlLeg, 'velocityOffset', phiLeg_t(t))
-    mbs.SetObjectParameter(oControlFemoral, 'offset', PhiFemoral(t))
-    mbs.SetObjectParameter(oControlFemoral, 'velocityOffset', PhiFemoral_t(t))
+    for robot in robots:
+        mbs.SetObjectParameter(robot['oControlLeg'], 'offset', PhiLeg(t))
+        mbs.SetObjectParameter(robot['oControlLeg'], 'velocityOffset', PhiLeg_t(t))
+        mbs.SetObjectParameter(robot['oControlFemoral'], 'offset', PhiFemoral(t))
+        mbs.SetObjectParameter(robot['oControlFemoral'], 'velocityOffset', PhiFemoral_t(t))
     return True
 mbs.SetPreStepUserFunction(PreStepControl)
-
-#the torques of the control
-sLeg = mbs.AddSensor(SensorObject(objectNumber=oControlLeg, outputVariableType=exu.OutputVariableType.TorqueLocal, storeInternal=True))
-sFemoral = mbs.AddSensor(SensorObject(objectNumber=oControlFemoral, outputVariableType=exu.OutputVariableType.TorqueLocal, storeInternal=True))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 #simulate:
@@ -271,7 +217,6 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.6
 simulationSettings.timeIntegration.generalizedAlpha.computeInitialAccelerations=True
 
-
 SC.visualizationSettings.nodes.show = True
 SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
@@ -279,6 +224,7 @@ SC.visualizationSettings.nodes.basisSize = 0.015
 
 SC.visualizationSettings.openGL.light0.shadow = 0.25
 SC.visualizationSettings.openGL.advanced.initialModelRotation = (RotationMatrixX(-1.3)@RotationMatrixZ(-1.2)).T.tolist() #a view from the side
+SC.visualizationSettings.contact.show.cylinders = True
 
 useGraphics = True
 if useGraphics:
@@ -290,29 +236,15 @@ mbs.SolveDynamic(simulationSettings)
 mbs.SolutionViewer()
 
 if useGraphics:
-    SC.renderer.DoIdleTasks()
     SC.renderer.Stop() #safely close rendering window!
 
-    ##++++++++++++++++++++++++++++++++++++++++++++++q+++++++
-    #plot results
-    
-    mbs.PlotSensor(sensorNumbers=[sLeg,sFemoral], components=[0,0], labels=['leg', 'femoral'])
-    
-    
-    if False:
-        import matplotlib.pyplot as plt
-        import matplotlib.ticker as ticker
-
-        data = np.loadtxt(OutputFilePath('solution/rollingDiscPos.txt'), comments='#', delimiter=',') 
-        plt.plot(data[:,0], data[:,1], 'r-',label='coin pos x') 
-        plt.plot(data[:,0], data[:,2], 'g-',label='coin pos y') 
-        plt.plot(data[:,0], data[:,3], 'b-',label='coin pos z') 
-
-        ax=plt.gca() # get current axes
-        ax.grid(True, 'major', 'both')
-        ax.xaxis.set_major_locator(ticker.MaxNLocator(10)) #use maximum of 8 ticks on y-axis
-        ax.yaxis.set_major_locator(ticker.MaxNLocator(10)) #use maximum of 8 ticks on y-axis
-        plt.tight_layout()
-        plt.legend()
-        plt.show()
+    #the feet of both robots: the horizontal position, the force of the ground (the normal force of the disc is its
+    #third local component, of the cylinder the global z component)
+    [disc, cylinder] = robots
+    mbs.PlotSensor(sensorNumbers=[disc['sFootPosition'], cylinder['sFootPosition']], components=[1,1],
+                   labels=['foot y, rolling disc', 'foot y, cylinder'])
+    mbs.PlotSensor(sensorNumbers=[disc['sContactForce'], cylinder['sContactForce']], components=[2,2],
+                   labels=['normal force, rolling disc', 'normal force, cylinder'], newFigure=True)
+    mbs.PlotSensor(sensorNumbers=[disc['sBodyPosition'], cylinder['sBodyPosition']], components=[2,2],
+                   labels=['body z, rolling disc', 'body z, cylinder'], newFigure=True)
 ```

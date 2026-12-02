@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 72 | 1.14.71 |
+| 1.14 | Parker | 73 | 1.14.72 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.72** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The nan checks of the solvers by the bits of the exponent, so that they hold in the fastmath module (#3848)
+  - description: Under MSVC /fp:fast (exudynCPPfastmath, \#3845) the comparisons with nan and std::isnan may be compiled as if nan could not occur: generalized-alpha with a nan load returned success with nan coordinates (the Newton residual nan passed 'residual \<= tolerance'), the adaptive DOPRI5 accepted a nan step (explicitRollingDiscTest). A test of the exponent bits (EXUstd::IsFinite) is an integer operation and holds with any floating point option; it replaces the nan tests of the Newton convergence and divergence, of the step size controller, of the implicit Runge-Kutta residual and of the explicit stages. Large finite numbers are caught already by newton.maximumSolutionNorm. \[2026-12-02, Claude-JG\]: Also the comparison err == 0. of the explicit error estimate: under /fp:fast MSVC compiles == without the test for unordered operands, a nan error passed as 0, was set to 1e-12 and accepted the step with the largest increase - the cause of the nan of explicitRollingDiscTest in the fastmath module; guarded by IsFinite. With the change, generalized-alpha and the trapezoidal rule stop with an error at a nan load in the fastmath module as in the regular one, and explicitRollingDiscTest passes in the fastmath module.
+  - **notes:** The solvers test for nan and infinity by the bits of the numbers (EXUstd::IsFinite), so that the implicit solvers stop at a nan solution also in the fastmath module, where the fast floating point of MSVC does not keep comparisons with nan; a nan error of the explicit step size control is no longer taken as zero there.
+  - date resolved: **2026-12-02 21:58**, date raised: 2026-12-02
 - **1.14.71** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A build option for a fastmath module: all AVX instructions, the native math functions and fast floating point, accepting different results (#3845)
   - description: Measured on the fast module for the Mac: further compiler options (fast floating point, the vectorized and native math functions such as sin and cos, all available AVX instructions) make the computation faster but change the results in the last digits and beyond. A build option, e.g. exudev build --fastmath (and an environment variable of setup.py), switches these compiler flags and macros together and builds a module that is loaded by its own name, as the fast module is; users check the results themselves. Measured once against the regular and the fast module on typical models: a rigid body on a curve with contact, an ObjectSolidFEM model, and one more contact model.
   - **notes:** A fastmath module for builds from the sources: setup.py --fastmath, EXUDYN\_COMPILE\_EXUDYN\_FASTMATH or exudev build --fastmath build exudynCPPfastmath, the fast module with fast floating point and the math functions of the C++ library, loaded with EXUDYN\_MODULE=fastmath; about twice as fast for GeneralContact, its results differ and must be checked by the user.

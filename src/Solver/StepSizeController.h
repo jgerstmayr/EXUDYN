@@ -48,7 +48,7 @@ public:
 	bool Control(Real error, Real h, Real k, Real& hNext, bool& minimumReached)
 	{
 		minimumReached = false;
-		if (!(error <= 1e300)) //nan or infinite, a step beyond the stability limit: rejected, a tenth of the step (#3640)
+		if (!EXUstd::IsFinite(error) || error > 1e300) //nan or infinite, also with fast floating point (#3848), a step beyond the stability limit: rejected, a tenth of the step (#3640)
 		{
 			if (h > hMin)
 			{
