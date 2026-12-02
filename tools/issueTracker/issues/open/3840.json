@@ -1,0 +1,13 @@
+{
+  "number": 3840,
+  "title": "ObjectContactSphereSurface in a bowl of SpherePatch(inward=True): the ball falls through near the pole, a ball outside the patch is shot away",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A ball (r = 0.035, frictionless) in a bowl of surfaces.SpherePatch(radius 0.4, inward=True), the data node starting with u = v = 0.5. (a) Poles vertical, latitudeRange [-pi/2, -0.3], the ball released 0.05 m beside the bottom pole: it falls through the bowl and ends 13.8 m from the centre instead of at 0.365; a ball exactly on the pole stays. (b) The same bowl with the poles horizontal works. (c) A ball outside the bowl, 0.1 m beside its rim, is shot away to 107 m, although it never touches the patch: the closest point continues across the edges of the patch onto the whole sphere, behind whose inward surface the ball counts as deeply penetrated. Expected: a robust closest point at and near the pole, and no force on a ball beside the patch.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "python/exudyn/surfaces.py"
+}

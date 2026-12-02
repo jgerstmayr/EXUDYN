@@ -1,0 +1,13 @@
+{
+  "number": 3836,
+  "title": "ObjectANCFThinPlate: the Jacobian by automatic differentiation dominates the computation time of models with plates",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The Jacobian of ObjectANCFThinPlate is computed by automatic differentiation with DReal36 and takes about 3 ms per element and update, twice that with stiffnessProportionalDamping. In the example contactFlexiblePlate.py (16 elements, 1000 steps) it takes most of the 50 s; the contacts are not the bottleneck. To be measured and reduced: an analytic or partly analytic Jacobian, reuse between the stiffness and the damping pass, or fewer evaluations per step.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "src/Objects/ObjectANCFThinPlate.cpp"
+}

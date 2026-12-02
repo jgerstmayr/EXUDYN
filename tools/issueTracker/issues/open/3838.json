@@ -1,0 +1,13 @@
+{
+  "number": 3838,
+  "title": "The examples in the documentation: sub-pages for robotics and FurtherExamples",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The Examples section of the HTML documentation lists the examples of python/Examples and those of python/Examples/robotics in one flat list, and those of python/Examples/FurtherExamples not at all. Each subfolder of python/Examples gets its own sub-page, listed in the Examples page, with the pages of its examples in a folder of its own.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "tools/generators/examplesDocsEmitter.py"
+}

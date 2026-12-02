@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.64.dev1
 - last change = 2026-12-02
-- Number of issues = 3836
+- Number of issues = 3844
 - Number of resolved issues = 3817 (64 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Demos: a subfolder python/Examples/demos with showcase models (#3843)
+  - description: A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.
+  - date raised: 2026-12-02
+- `DOCU` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The examples in the documentation: sub-pages for robotics and FurtherExamples (#3838)
+  - description: The Examples section of the HTML documentation lists the examples of python/Examples and those of python/Examples/robotics in one flat list, and those of python/Examples/FurtherExamples not at all. Each subfolder of python/Examples gets its own sub-page, listed in the Examples page, with the pages of its examples in a folder of its own.
+  - date raised: 2026-12-02
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectANCFThinPlate: the Jacobian by automatic differentiation dominates the computation time of models with plates (#3836)
+  - description: The Jacobian of ObjectANCFThinPlate is computed by automatic differentiation with DReal36 and takes about 3 ms per element and update, twice that with stiffnessProportionalDamping. In the example contactFlexiblePlate.py (16 elements, 1000 steps) it takes most of the 50 s; the contacts are not the bottleneck. To be measured and reduced: an analytic or partly analytic Jacobian, reuse between the stiffness and the damping pass, or fewer evaluations per step.
+  - date raised: 2026-12-02
 - `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
   - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
   - date raised: 2026-12-01
@@ -12679,3 +12688,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Robot.SetControl: the robot jumps at the start when the initial joint coordinates are set only at the node (#3842)
+  - description: A UR5 of LinkDict2Robot(ManipulatorUR5()) by CreateKinematicTree, its start set only by mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0), a trajectory that holds q0, SetControl and PreStepControl: the tool moves 41.9 mm within 0.02 s and returns, with every compensation. The PD control of the model aims at robot.q0 until the first PreStepControl, and the initial accelerations of the solver are computed before it, with the full force of the PD control. With robot.q0 = q0 before CreateKinematicTree the tool moves 0.05 mm. Expected: the control starts at the trajectory.
+  - date raised: 2026-12-02
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` ObjectContactSphereSurface on MarkerSuperElementSurface of a soft ObjectSolidFEM: Newton fails repeatedly on a finer mesh (#3841)
+  - description: A steel ball (r = 0.05, 4.1 kg) rolls at 0.5 m/s on a mat 0.8 x 0.3 x 0.05 m of Tet10 (CreateSolidFEM, MaterialSolidNeoHooke, nu = 0.45, Rayleigh damping beta = 2e-3, the bottom fixed), the surface of its 6-node triangles; contactStiffness 2e6, contactDamping 500, dynamicFriction 0.6, frictionProportionalZone 0.02, the implicit solver with h = 1e-3 s, full Newton. With E = 0.2 MPa and 20 x 6 x 2 blocks Newton fails from t = 0.025 s again and again (25 iterations, relative error 0.1-0.9), the steps go down to 1.6e-5 s and the run does not get beyond t = 0.033 s in minutes; with E = 1 MPa and 16 x 4 x 2 blocks 0.1 s takes 20 s without failures. A ball dropped from 3-12 cm on a coarser mat with frictionProportionalZone 1e-3 and modified Newton fails at the impact in the same way. Suspected: the closest point changing between neighbouring curved triangles from one Newton iteration to the next, the contact Jacobian of the 6-node patch, or the friction regularization.
+  - date raised: 2026-12-02
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereSurface in a bowl of SpherePatch(inward=True): the ball falls through near the pole, a ball outside the patch is shot away (#3840)
+  - description: A ball (r = 0.035, frictionless) in a bowl of surfaces.SpherePatch(radius 0.4, inward=True), the data node starting with u = v = 0.5. (a) Poles vertical, latitudeRange \[-pi/2, -0.3\], the ball released 0.05 m beside the bottom pole: it falls through the bowl and ends 13.8 m from the centre instead of at 0.365; a ball exactly on the pole stays. (b) The same bowl with the poles horizontal works. (c) A ball outside the bowl, 0.1 m beside its rim, is shot away to 107 m, although it never touches the patch: the closest point continues across the edges of the patch onto the whole sphere, behind whose inward surface the ball counts as deeply penetrated. Expected: a robust closest point at and near the pole, and no force on a ball beside the patch.
+  - date raised: 2026-12-02
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectContactConvexConvex: a box sliding over the edge of a polytope stalls the implicit solver (#3839)
+  - description: A box (0.8 x 0.75 x 0.7 m) slides on a fixed plate polytope (4 x 2 x 0.1 m), both from graphics.ToPointsAndTrigs(graphics.Brick(...)), tilted by 0.6 rad; contactStiffness 1e6, contactDamping 4e3, the implicit solver with h = 1e-3 s. When the bottom face of the box passes the edge of the plate, Newton stops converging (relative error about 1), the adaptive step goes down to 2.5e-7 s and every step ends at the round-off floor: 134000 steps and 85 s for 2 s without friction (from t = 0.98 s), 32000 steps with friction 0.35 (from t = 1.40 s); frictionProportionalZone 0.1 or 0.3 does not help. Expected: the contact changes from face-face to edge-face with a continuous force and the step size of the run. Suspected: the face resting on a face, which keeps the penetration and the normal of that face, and the switching of the up to 8 contact points when the overlap polygon changes at the edge. Spheres at the corners of the box (CreatePrimitiveConvexContact) slide over the edge smoothly.
+  - date raised: 2026-12-02
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Surface contacts are one-sided: a body that gets behind the surface of a thin plate is pushed through it with large forces (#3837)
+  - description: The contacts of a sphere, a curve or a surface with a surface marker (MarkerPlateSurface, MarkerRigidSurface, MarkerSuperElementSurface) measure the gap along the normal of the surface; a point behind the surface counts as a deep penetration. A rope whose ends swing under the free edge of a plate is pushed back up through the plate with large forces and the solver fails with NaN; the same happens with a rigid plane patch. Wanted: two-sided surfaces for thin bodies (an option of the marker or of the contact, with the thickness), or at least a limit of the penetration beyond which the contact gives no force, with a warning; and the documentation of the one-sided behaviour.
+  - date raised: 2026-12-02

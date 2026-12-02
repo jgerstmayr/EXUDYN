@@ -1,0 +1,13 @@
+{
+  "number": 3843,
+  "title": "Demos: a subfolder python/Examples/demos with showcase models",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "python/Examples"
+}

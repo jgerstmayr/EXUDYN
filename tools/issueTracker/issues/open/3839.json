@@ -1,0 +1,13 @@
+{
+  "number": 3839,
+  "title": "ObjectContactConvexConvex: a box sliding over the edge of a polytope stalls the implicit solver",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "A box (0.8 x 0.75 x 0.7 m) slides on a fixed plate polytope (4 x 2 x 0.1 m), both from graphics.ToPointsAndTrigs(graphics.Brick(...)), tilted by 0.6 rad; contactStiffness 1e6, contactDamping 4e3, the implicit solver with h = 1e-3 s. When the bottom face of the box passes the edge of the plate, Newton stops converging (relative error about 1), the adaptive step goes down to 2.5e-7 s and every step ends at the round-off floor: 134000 steps and 85 s for 2 s without friction (from t = 0.98 s), 32000 steps with friction 0.35 (from t = 1.40 s); frictionProportionalZone 0.1 or 0.3 does not help. Expected: the contact changes from face-face to edge-face with a continuous force and the step size of the run. Suspected: the face resting on a face, which keeps the penetration and the normal of that face, and the switching of the up to 8 contact points when the overlap polygon changes at the edge. Spheres at the corners of the box (CreatePrimitiveConvexContact) slide over the edge smoothly.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "src/ImplObjects/CObjectContactConvexConvex.cpp"
+}
