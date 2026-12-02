@@ -68,6 +68,27 @@ using namespace std::string_literals; // enables s-suffix for std::string litera
 
 
 extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is set true as soon as a PyError or SysError is raised; this causes to shut down secondary processes, such as graphics, etc.
+
+#if defined(__EXUDYN__APPLE__)
+#include <objc/runtime.h>
+#include <objc/message.h>
+//THE PROCESS IS AN APP ONLY WHILE THE RENDERER IS OPEN (macOS): Python stayed a regular app after the renderer
+//was closed and kept the activation, and in a Python without an event loop of its own (Spyder with the Inline
+//backend) a click into Spyder then waited seconds for it (beachball). Becoming an accessory gives the activation
+//back; only the change from regular to accessory does, so the renderer makes the process regular at every start
+namespace
+{
+	const long activationPolicyRegular = 0;	//NSApplicationActivationPolicyRegular: Dock icon, may be the active app
+	const long activationPolicyAccessory = 1;	//NSApplicationActivationPolicyAccessory: no Dock icon, gives up the activation
+
+	//! NSApplication called through the Objective-C runtime, as this file is C++; Cocoa is linked for GLFW
+	void SetActivationPolicy(long policy)
+	{
+		id application = ((id(*)(Class, SEL))objc_msgSend)(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
+		((BOOL(*)(id, SEL, long))objc_msgSend)(application, sel_registerName("setActivationPolicy:"), policy);
+	}
+}
+#endif
 //extern bool deactivateGlobalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is set true as soon as functions are called e.g. from command windows, which allow errors without shutting down the renderer
 //use PrintDelayed(...) or ShowMessage(...) instead #define rendererOut std::cout //defines the type of output for renderer: pout could be problematic because of parallel threads; std::cout does not work in Spyder
 
@@ -1971,6 +1992,9 @@ void GlfwRenderer::InitCreateWindow()
 			rendererError = 1;
 			exit(EXIT_FAILURE);
 		}
+#if defined(__EXUDYN__APPLE__)
+		SetActivationPolicy(activationPolicyRegular); //Dock icon while the renderer is open
+#endif
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -2213,6 +2237,9 @@ void GlfwRenderer::FinishRunLoop()
 	rendererActive = false; //for new startup of renderer
 	stopRenderer = false;	//if stopped by user
 	glfwTerminate();		//should be called from main thread, but also works this way!
+#if defined(__EXUDYN__APPLE__)
+	SetActivationPolicy(activationPolicyAccessory); //gives the activation back to the previous app (Spyder)
+#endif
 
 	DeleteFonts();
 	DeleteSceneTextures();

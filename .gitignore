@@ -36,6 +36,7 @@ Win32/
 Debug/
 Release/
 ReleaseP*/
+var/
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # Python / setuptools build output

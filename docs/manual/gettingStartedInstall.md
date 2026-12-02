@@ -14,7 +14,7 @@ October).
 matching 32-bit and 64-bit installations, it is out of date.
 
 - **conda environments** are what the developers use and what is tested most; the environment decides which Python you get, and `pip install exudyn` inside it installs the matching wheel.
-- **Spyder** (any recent version), **Visual Studio Code** and **Jupyter** all work with default settings. Spyder works with all virtual environments.
+- **Spyder** (any recent version), **Visual Studio Code** and **Jupyter** all work with default settings. Spyder works with all virtual environments. On **macOS**, we recommend Spyder's graphics backend Inline (tested). On **macOS**, Exudyn handles app switching: when the renderer is closed, the IDE is the active app again, and Python leaves the Dock (tested with Spyder and Visual Studio Code).
 - The Python running your script and the Python Exudyn was installed into must be the same one. In an environment that is automatic; outside one it is the usual source of `import exudyn` failing, see {ref}`sec-install-troubleshootingfaq`.
 
  If you plan to extend the **C++ code**, you need **Microsoft Visual Studio 2022** on
