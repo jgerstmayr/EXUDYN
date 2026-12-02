@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
-  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them
+  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (5 open sub-steps)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -165,7 +165,7 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 1 | Structural core improvements |
+| RG9 | OPEN | 6 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -519,7 +519,64 @@ special objects (#2202).
 
 ### **OPEN_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
 
-#1989 (triage 2026-11-26): an extension of SensorBody.
+#1989 (triage 2026-11-26): an extension of SensorBody. The proposal accepted by the maintainer on 2026-12-02, with the kinematic tree added where possible; the sub-steps are the body types.
+
+The idea: the force on a body is computed when the sensor is evaluated, not during the solve, so that it costs nothing in the Newton iteration and is exact at the output state.
+
+- **At Assemble**, for each `SensorBody` measuring `Force` or `Torque` (and `SensorKinematicTree` for a link, RG9.20.4): the list of the items acting on the coordinates of the body - the connectors and constraints whose markers include the node(s) of the body, the loads on markers of the body or its nodes, and the GeneralContact if it contains the body (its flag `computeContactForces` switched on automatically, as the issue suggests).
+- **At the evaluation**: only those items are evaluated, their contributions to the generalized forces of the body's coordinates added: connectors by their ODE2 LHS, constraints by $\mathbf{C}_{\mathbf{q}}^{\mathrm{T}} \boldsymbol{\lambda}$ with the current algebraic coordinates, loads with the load factor of the static solver, the contact from the system vector of GeneralContact through the LTG list of the body.
+- **The sources**: a sensor parameter selects them (connectors, constraints, loads, contact; default all), so that, for example, gravity can be left out.
+- **Sign**: the force acting on the body (the negative of the LHS contributions), in global coordinates; a local variant (`ForceLocal`, `TorqueLocal`) in the body frame where the output variable exists.
+- **Not chosen**: the total force from the body's equation of motion (mass times acceleration plus its own terms) is cheaper, but cannot separate the sources.
+
+**Refused in CheckPreAssembleConsistency** (a clear message naming the body, the sensor and the reason), for every case that would give a wrong force:
+
+- a body whose nodes are shared with another body or object with mass (beam chains, ANCF cables, FE elements, two bodies on one node, an `ObjectGenericODE2` over the nodes): the force between the shared parts cannot be separated;
+- an item on the body's coordinates whose force is not computed by an evaluation the sensor can repeat (an object acting through its own coordinates without a connector interface, `ObjectGenericODE2` / `ObjectGenericODE1` adding to the body's coordinates);
+- the output variable not available for the body type (see the sub-steps).
+
+The sub-steps:
+
+#### **OPEN_RG9.20.1** The force sensor framework and the mass point
+
+The framework and the mass point (`ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`). The list of the acting items at Assemble, the evaluation of their contributions on the body's coordinates, the parameter of the sources, the refusals of RG9.20 in CheckPreAssembleConsistency, the automatic `computeContactForces` of GeneralContact. Output: `Force` = the sum of the generalized forces on the translational coordinates (in 2D with a zero third component, as the other 2D outputs).
+
+Test model: a mass point on a spring under gravity at rest (force = $-mg$ from the spring, $+mg$ from the load, selected by the sources), and a mass point held by a `SphericalJoint` (the constraint force against the joint's own `Force` output). Refused: a mass point whose node is shared with a second mass point.
+
+#### **OPEN_RG9.20.2** Force and torque of a rigid body
+
+Rigid bodies (`ObjectRigidBody`, `ObjectRigidBody2D`), for all rotation parametrizations of the node. `Force`: the generalized forces on the translational coordinates (the position of the reference point). `Torque`: from the generalized forces $\mathbf{Q}_\theta$ on the rotation parameters, $\boldsymbol{\tau} = \mathbf{G}^{-\mathrm{T}} \mathbf{Q}_\theta$ with the $\mathbf{G}$ of the node (global, or local with $\mathbf{G}_{\mathrm{local}}$), about the reference point of the body; the Euler-parameter constraint is internal to the node and not part of the torque (its multiplier removes the component along the parameters, so the projection uses the pseudo-inverse for EP). `ForceLocal`, `TorqueLocal` in the body frame.
+
+Refused: a rigid body whose node carries a second body; a singular $\mathbf{G}$ of Tait-Bryan or Euler angles at the evaluation is an evaluation error, not a refusal.
+
+Test model: a pendulum on a revolute joint, force and torque against the joint's `Force` and `Torque` outputs over a swing, for Euler parameters, rotation vector and Tait-Bryan; a body resting on a GeneralContact ground (force = weight).
+
+#### **OPEN_RG9.20.3** The generalized force of FFRF bodies and superelements
+
+The FFRF bodies (`ObjectFFRF`, `ObjectFFRFreducedOrder`) and the superelements that own their nodes. Output: the generalized force vector on all coordinates of the body (a new output variable `ForceGeneralized`, or `Coordinates`-sized `Force` - decided in the step), and for the reference frame node `Force` and `Torque` as for a rigid body (RG9.20.2), the resultant of the forces on the body about the reference point. The internal forces of the body (stiffness, damping, the quadratic velocity vector) are not part of it.
+
+Refused: a superelement whose mesh nodes are shared with another object (`ObjectGenericODE2` over the same nodes, a second superelement), and markers whose contributions cannot be assigned (none expected: all `MarkerSuperElement*` give Jacobians on the body's coordinates).
+
+Test model: a reduced flexible pendulum (from the CMS examples) hanging at rest - the reference-frame force equal to the weight and the generalized force equal to the joint's contribution; a body with a load on one mesh node, the generalized force the load times the node's shape vectors.
+
+#### **OPEN_RG9.20.4** Force and torque of a link of a kinematic tree, external and joint reaction
+
+The links of `ObjectKinematicTree`, through `SensorKinematicTree` with `Force` / `Torque` (and the local variants). If possible - the feasibility is the first part of the step, and if it fails the step records why and the tree is refused in the check.
+
+Two quantities of a link $i$, both at the current state:
+
+- **The external force on the link**: the loads and connectors on `MarkerKinematicTreeRigid` of link $i$, as the point forces and torques they apply before the projection into the joint coordinates, plus the link's own `linkForces` / `linkTorques` and gravity (selected by the sources as in RG9.20.1);
+- **The joint reaction**: the force and torque the parent transmits to link $i$ through its joint, by the recursive Newton-Euler pass the tree already uses for its ODE2 LHS - for each link $\mathbf{f}_i = \mathbf{M}_i \mathbf{a}_i + \mathbf{v}_i \times^* \mathbf{M}_i \mathbf{v}_i - \mathbf{f}^{\mathrm{ext}}_i$, accumulated from the tips to the root, with the accelerations from the current `Coordinates_tt`. Its component along the joint axis is the joint force (driving plus `jointForceVector` plus control), the others the constraint reaction.
+
+The sensor chooses between them by a parameter (default: the joint reaction, which is what a force sensor in a robot joint measures); the reference point is the joint frame of the link, the force in global or in the link frame.
+
+Refused: a tree whose link markers carry items whose point force cannot be recovered (a user connector that gives only generalized forces), a `forceUserFunction` of the tree acting on the joint coordinates (counted only in the joint component, the check warns rather than refuses if that is the agreed meaning).
+
+Test model: a two-link planar arm at rest under gravity (the base joint reaction equal to the weight of both links and its moment), and in motion against the same arm built of rigid bodies and revolute joints with the joint `Force` / `Torque` outputs.
+
+#### **OPEN_RG9.20.5** Documentation and examples of the body force sensors
+
+The documentation and the example: the `detailedDescription` of `SensorBody`, `SensorSuperElement` and `SensorKinematicTree` (what is measured, the sources, the reference point, the refused cases), a section in the manual page of the sensors, `revisions.md`; a mini example per output; an example of a robot with joint force sensors. #1989 resolved with this sub-step.
 
 ### **CLOSED_RG9.21** Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 
@@ -793,7 +850,27 @@ body, positions at varying local coordinates and their Jacobians (docs/dev/inter
 
 ### **OPEN_RG17.11** The closest point of the surface contacts continues across an edge during the Newton iteration
 
-#3835. Raised 2026-12-01 with the maintainer's approval, from the force spikes of smoothMeshSurfaceTest with large steps (log of RG17.7.2): the patch of a contact point is switched only after the step, so a point that crosses an edge within a step stays on the edge until then. Proposed solution in surfaceMarkers.md section 4.5.
+#3835. Raised 2026-12-01 with the maintainer's approval, from the force spikes of smoothMeshSurfaceTest with large steps (log of RG17.7.2): the patch of a contact point is switched only after the step, so a point that crosses an edge within a step stays on the edge until then. The design is in surfaceMarkers.md section 4.5; option A (continue across the edge) accepted by the maintainer on 2026-12-02.
+
+What is done:
+
+- **The neighbours of a patch.** A marker function `SurfacePatchNeighbours(patch, neighbours[4])` gives the patch across each of the four edges $u = 0$, $u = 1$, $v = 0$, $v = 1$ (-1: none; none for the collapsed edge $v = 1$ of a triangle). Built once per marker at Initialize:
+  - `MarkerRigidSurface`: from the patch matrix, by comparing the edge curves at three points (with a tolerance relative to the size of the surface); a SmoothTriangleMesh gives them from its triangles;
+  - `MarkerSuperElementSurface`: from the mesh nodes shared by the faces;
+  - `MarkerPlateSurface`: from the elements sharing an edge.
+- **The walk.** `SurfaceClosestPoint` (SurfaceContact.h): when the closest point stops at an edge with the gradient of the distance pointing outward, it continues on the neighbour, from the point of the neighbour closest to the edge point; at most two such steps per evaluation (a corner). The patch is then a local of the evaluation; the active patch of the item follows it in `PostNewtonStep` as today, and the error of the switch is then small.
+- **The coordinates.** On a deformable surface `BuildSurfaceColumns` adds the coordinates of the edge neighbours of each active patch, so that a walk inside the 1-ring needs no new LTG lists during the iteration; a walk beyond the 1-ring is refused in the iteration and caught after the step as today.
+- **The search after the step.** Over all patches in reach only for a point not in contact that may approach another part of the surface; a point in contact, or one whose closest point lies inside its patch and nearer than the focal distance, keeps its patch by the walk.
+- **Users of the walk**: `ObjectContactSphereSurface`, `ObjectContactCurveSurface`, `ObjectContactSurfaceSurface` (all through SurfaceContact.h).
+
+Tests and acceptance:
+
+- smoothMeshSurfaceTest: the ball with 500 steps without the force peaks at the edges (below the 0.06 m g of the fine steps, today up to 0.8 N at m g = 9.81 N);
+- contactCurveSurfaceTest: the rope over the meshed drum (96 Gregory triangles) at about the time of the exact drum (today 6 s against 0.4 s), the result unchanged within $10^{-5}$ m;
+- a test of the neighbours: a cube of six plane patches, a SmoothTriangleMesh and a block of Tet4 faces, each edge with its neighbour, and none at a free edge;
+- the existing surface contact tests unchanged (or their references updated with the reason in the log).
+
+Documentation: internals/surfaces.md sections 5 and 6 (the walk, the neighbours, the coordinates), the limit in theorySurfaces.md (the switch after a step) removed or reduced to the walk beyond the 1-ring.
 
 ## **OPEN_RG18** MultiContact: the future contact module
 
