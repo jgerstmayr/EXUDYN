@@ -19,7 +19,8 @@ You can view and download this file on Github: [contactSphereSurfaceTest.py](htt
 #               the period of the pendulum of length R - r, from the series of the elliptic integral, at the bottom;
 #           (e) a ball sliding off a sphere without friction: it leaves the sphere at cos(theta) = (2 + v0^2/(g R'))/3;
 #           (f) a ball hitting a free plate in space: the velocities of the elastic impact, the reaction on the body
-#               of the surface.
+#               of the surface;
+#           (g) a ball released beside the bottom pole of a bowl, a sphere patch with inward normal: it stays on the bowl.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -175,6 +176,23 @@ vBall = mbs.GetObjectOutputBody(ballF, exu.OutputVariableType.Velocity)[2]
 vPlate = mbs.GetObjectOutputBody(plate, exu.OutputVariableType.Velocity)[2]
 exu.Print('(f) after the impact on the free plate: the ball', vBall, ', the plate', vPlate, ', exact -0.5, 0.5')
 checks += [abs(vBall + 0.5) < 1e-3, abs(vPlate - 0.5) < 1e-3]
+
+#(g) a ball in a bowl, the lower part of a sphere with its pole at the bottom, released beside the pole: the closest
+#    point leaves the pole towards the ball (its start u = v = 0.5 lies on the far side); it swings about the pole
+#    on the bowl, Rb - r from the center
+mbs, mGround = NewSystem([0, 0, -0.45], 1.5)
+Rb, rG = 0.4, 0.035
+mBowl = mbs.AddMarker(MarkerRigidSurface(markerNumber=mGround, patches=surfaces.SurfaceMatrix([surfaces.SpherePatch([0, 0, 0], Rb,
+                                         latitudeRange=[-0.5*np.pi, -0.3], inward=True)]), visualization=VMarkerRigidSurface(color=[0.6, 0.6, 0.8, 0.5])))
+ballG = mbs.CreateMassPoint(referencePosition=[0.05, 0, -0.3], mass=0.45, gravity=[0, 0, -g],
+                            graphicsDataList=[graphics.Sphere(radius=rG, color=graphics.color.red, nTiles=16)])
+Contact(mbs, mbs.AddMarker(MarkerBodyPosition(bodyNumber=ballG)), mBowl, sphereRadius=rG, contactStiffness=1e5, contactDamping=50)
+sG = mbs.AddSensor(SensorBody(bodyNumber=ballG, outputVariableType=exu.OutputVariableType.Position, storeInternal=True, writeToFile=False))
+mbs.Assemble()
+mbs.SolveDynamic(Settings(2., 4000))
+pG = mbs.GetObjectOutputBody(ballG, exu.OutputVariableType.Position)
+exu.Print('(g) in the bowl: the ball', pG, ', distance from the center', cMath.norm(pG), ', expected about', Rb - rG)
+checks += [abs(cMath.norm(pG) - (Rb - rG)) < 1e-3, np.max(np.linalg.norm(mbs.GetSensorStoredData(sG)[:, 1:4], axis=1)) < Rb - rG + 5e-3] #the impact penetrates by 1.1e-3
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

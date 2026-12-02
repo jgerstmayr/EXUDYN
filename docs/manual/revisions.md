@@ -32,6 +32,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
   `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
   `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`ObjectContactConvexConvex` has contact points where a face or an edge crosses the edge of a face** (#3839):
+  besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
+  so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
+  implicit solver no longer reduces its step to $10^{-7}$ s there; models with such contacts give other results.
+- **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
+  leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
+  poles vertical) fell through it before.
 - **`Robot.SetControl` sets the control of the trajectory at time 0 in the model at once** (#3842), before or after
   `CreateKinematicTree` and `CreateRedundantCoordinateMBS`, so that the initial accelerations of the solver see the
   control towards the trajectory and the compensation, rather than the PD control towards `robot.q0`; a robot whose

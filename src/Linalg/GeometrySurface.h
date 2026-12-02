@@ -62,7 +62,8 @@ namespace EGeometry {
 	//! first and second derivatives): started at (u, v), a Newton iteration on (r - x).r_u = 0, (r - x).r_v = 0
 	//! bounded to [0, 1]^2 - a parameter at a bound whose gradient points outward is kept there -, the step limited to
 	//! a quarter of the patch; a parameter on which r does not depend (the pole of an ellipsoid, the collapsed edge of
-	//! a triangle) is kept; where the Hessian of the squared distance is not positive (far from the point), the
+	//! a triangle) is kept, except that at the first such point u is taken from the closest of 17 points next to it,
+	//! so that v leaves the pole towards x; where the Hessian of the squared distance is not positive (far from the point), the
 	//! Gauss-Newton matrix of the tangents replaces it; if the iteration fails - both not positive, no convergence in
 	//! maxIterations - it starts again from the closest of (samples+1)^2 points of the patch; returns the number of
 	//! iterations, or -1 if it did not converge
@@ -73,9 +74,29 @@ namespace EGeometry {
 		auto Newton = [&](Real& u, Real& v)
 		{
 			SurfacePoint p;
+			bool poleSearched = false;
 			for (Index it = 1; it <= maxIterations; it++)
 			{
 				Evaluate(u, v, p);
+				Real scale0 = p.r_u * p.r_u + p.r_v * p.r_v;
+				if (!poleSearched && p.r_u * p.r_u <= 1e-24 * scale0 && p.r_v * p.r_v > 1e-24 * scale0)
+				{
+					//at a pole, where r does not depend on u, u decides the direction in which v leaves it: u of the
+					//closest of the points next to the pole, else a start on the far side stays at the pole (#3840)
+					poleSearched = true;
+					const Index nSamples = 16;
+					Real vNext = (v < 0.5) ? v + 0.05 : v - 0.05;
+					Real best = EXUstd::MAXREAL;
+					for (Index i = 0; i <= nSamples; i++)
+					{
+						Real ui = (Real)i / (Real)nSamples;
+						Evaluate(ui, vNext, p);
+						Real distance = (p.position - x).GetL2NormSquared();
+						if (distance < best) { best = distance; u = ui; }
+					}
+					v = vNext;
+					Evaluate(u, v, p);
+				}
 				Vector3D d = p.position - x;
 				Real g[2] = { d * p.r_u, d * p.r_v };
 				Real H[2][2] = { { p.r_u * p.r_u + d * p.r_uu, p.r_u * p.r_v + d * p.r_uv },

@@ -147,7 +147,13 @@ from which the outputs Distance, Displacement and Director1 come. The generator 
 - **Two polytopes** (`ContactConvex::ComputePoints`, #3331): the face of shape 1 whose outward normal is $-n$ within
   1e-6 (the triangles with that normal) and the points of shape 0 over it, projected into one of its triangles; the
   face of shape 0 with the normal $n$ and the points of shape 1 over it; points of both shapes within 1e-10 of the size
-  of each other count once. Of more than 8, the 8 deepest. They are given to the data blocks deepest first, equal gaps
+  of each other count once. With a face, also the crossings (`AddEdgeCrossings`, #3839): the edges of the other shape
+  whose both ends lie within $10^{-2}$ of the size above its lowest point along the normal of the face - the boundary
+  and the diagonals of its face, or the edge it touches with - against the boundary edges of the face (the edges of its
+  triangles that no other of them has), seen along the normal; their ids follow those of the corners. Without them a
+  box that overhung the edge of a plate rested on its two back corners only, and tipping about the edge it had the
+  single closest point of an edge on a face, which jumped along the edge: 134000 steps for 2 s, now 2400. Of more
+  than 8, the 8 deepest. They are given to the data blocks deepest first, equal gaps
   by their index (#3349): an icosahedron resting flat has 12 points over the face, 3 per layer of equal height, and an
   order by index alone moved the points in contact to other blocks from one Newton iteration to the next, so the solver
   stopped in the first step. Without a face, the closest point.

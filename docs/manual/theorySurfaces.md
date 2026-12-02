@@ -88,8 +88,8 @@ the control points along $u$ and $v$, decides its side; a Gregory triangle has t
 which must point to the side of $(\pv_1 - \pv_0) \times (\pv_2 - \pv_0)$, the corners counterclockwise about them. The normal of a cylinder and of an ellipsoid is that of the
 exact surface, the normalized gradient of $(x/a)^2 + (y/b)^2 + (z/c)^2$, pointing outward, or inward with
 `inward=True` - for a ball in a bore or in a spherical cup. It is defined also at the poles $\theta = \pm\pi/2$ of an
-ellipsoid, where $\rv_{,u}$ vanishes; the closest point converges more slowly there, so a contact is better placed
-away from the poles by the rotation of the patch.
+ellipsoid, where $\rv_{,u}$ vanishes; the closest point leaves the pole towards the point, a bowl may have its pole at
+the bottom.
 
 A contact acts on the side of the normal: a sphere whose center has passed the surface is pushed back to that side.
 

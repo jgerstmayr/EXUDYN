@@ -71,7 +71,9 @@ those of its faces.
 surfaces): Newton on $(\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,u} = 0$, $(\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,v} = 0$ from
 the last $(u, v)$, bounded to $[0, 1]^2$ - a parameter at a bound whose gradient points outward is kept there, so the
 closest point of a point beyond an edge is on the edge -, the step limited to a quarter of the patch; a parameter on
-which $\mathbf{r}$ does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept; where the Hessian
+which $\mathbf{r}$ does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept, except that at
+the first such point $u$ is taken from the closest of 17 points next to it - from a start on the far side of a pole
+the iteration stayed at the pole, and a ball beside it fell through a bowl (#3840) -; where the Hessian
 is not positive, far from the point, the Gauss-Newton matrix of the tangents $[\mathbf{r}_{,u}, \mathbf{r}_{,v}]^{\mathrm{T}}
 [\mathbf{r}_{,u}, \mathbf{r}_{,v}]$ replaces it (from the middle of a Gregory triangle the Newton step for a far point is
 often not positive, and the restart cost most of the search over the patches); where both are not positive or there

@@ -1027,3 +1027,42 @@ RG4.60 to RG4.69.
   robotInverseDynamicsTest, robotModelsTest, robotFrictionEndStopsTest, serialRobotMultiTurnTest (robot B of its own
   control starts with it as well), movingGroundRobotTest, robotUserKinematicTreeTest, serialRobotTest, relative changes
   of $10^{-11}$ to $3 \cdot 10^{-5}$ (the static tracking error of robotInverseDynamicsTest 0.00353 instead of 0.00366).
+
+<a id="rg4-70"></a>
+### RG4.70 — ObjectContactConvexConvex: a box sliding over the edge of a polytope (2026-12-02, #3839)
+
+- Reproducer of the demos of 1.14 (repro1 of tmp/ExudynDemos): a box of 0.8 x 0.75 x 0.7 m on a plate of 4 x 2 x
+  0.1 m tilted by 0.6 rad. With 1.14.64 it finished (the round-off acceptance of RG4.58), but from the edge on with
+  steps down to $6 \cdot 10^{-8}$ s: 134000 steps, 85 s for 2 s without friction, 32000 with friction 0.35.
+- Cause: the points of a face on a face were the corners of each shape over the face of the other. A box overhanging
+  the edge of a plate rests on its two back corners only (the corners of the plate are far beside the box), and tipping
+  about the edge it has no face of the plate along the normal: no corner over a face, the single closest point of GJK
+  on the edge of the plate, which jumps along the edge between the evaluations.
+- `AddEdgeCrossings`: where a face of one shape is found, also the points where the edges of the other shape near the
+  face (both ends within $10^{-2}$ of the size above its lowest point along the normal: the boundary and the diagonal
+  of a face, or the edge it touches with) cross the boundary edges of the face (`FaceBoundary`: the edges of its
+  triangles that no other has), in the plane of the face; ids after those of the corners, from both ends of the edge
+  and the start of the face edge. For a face on a face from the face of shape 1 only, as the corners of both are
+  already there.
+- The reproducer: 2357 steps and 0.14 s without friction, 2241 steps and 0.13 s with friction; a few step reductions
+  remain at the contact switches (10 failed Newton iterations at the tipping). All test models unchanged - a box
+  resting fully on a face has no crossings. convexEdgeContactTest (new): both cases, the box off the plate and fewer
+  than 20000 Newton iterations (9481 and 11255; before about 780000); raytraced images at the start, at 1.15 s (the box
+  tipping over the edge) and at the end looked at.
+
+<a id="rg17-13"></a>
+### RG17.13 — SpherePatch as a bowl: the closest point at the pole (2026-12-02, #3840)
+
+- Reproducer of the demos of 1.14 (repro2): (a) a ball released 0.05 m beside the bottom pole of a bowl with vertical
+  poles fell through it (13.8 m); (b) with horizontal poles fine; (c) a ball beside the rim shot away (107 m).
+- (a): from the start u = v = 0.5 on the far side the Newton iteration of `ClosestPointOnPatch` reaches the pole,
+  where $\mathbf{r}_{,u}$ vanishes and u is kept, and v cannot leave it towards the ball: the closest point stayed at
+  the pole, the gap was that of the rounded edge, the ball fell past. Now at the first point where $\mathbf{r}_{,u}$
+  vanishes and $\mathbf{r}_{,v}$ does not, u is taken from the closest of 17 points at 0.05 in v from it, once per
+  iteration. The ball stays in the bowl (0.365, the impact 1.1 mm deep). The theory page no longer advises to keep
+  contacts away from the poles.
+- (c) is not the continuation across edges, as the reproducer suspected: the closest point is bounded to the patch.
+  The ball falls beside the bowl, at a latitude of the patch outside the sphere, behind the inward surface: the
+  one-sided contact of RG17.12 (#3837), which takes it over.
+- contactSphereSurfaceTest (g): the ball released beside the pole stays on the bowl, at the end 0.365 from the center,
+  at most 0.3661; raytraced images at the start and the end looked at. All other test models unchanged.

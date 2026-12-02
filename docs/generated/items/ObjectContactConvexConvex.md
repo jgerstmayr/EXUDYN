@@ -113,6 +113,10 @@ gap $g_k = -\LU{0}{\nv}\tp (\LU{0}{\pv}_k - \LU{0}{\pv}_F)$ to the plane of the 
 $\LU{0}{\pv}_F$;
 - where $\LU{0}{\nv}$ is the outward normal of a face of shape 0, every point of shape 1 over that face, the same
 way; for a face on a face, both, without the points that coincide;
+- where a face of one shape touches the other shape, also the points where the edges of the other shape near the
+face - those of its face, or the edge it touches with - cross the boundary of the face, seen along the normal:
+the overlap of a face on a face, or the part of an edge on a face, is bounded by contact points also where it
+ends at the edge of the face, so that the force changes continuously when a face or an edge slides over it;
 - of more than 8 points the 8 deepest; otherwise the closest points of GJK and EPA, one point: an edge on an edge,
 a vertex on an edge.
 
@@ -228,4 +232,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactPlasticityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPlasticityTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactPlasticityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPlasticityTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM), [`convexEdgeContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexEdgeContactTest.py) (TM)

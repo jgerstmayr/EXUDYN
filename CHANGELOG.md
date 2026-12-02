@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 67 | 1.14.66 |
+| 1.14 | Parker | 69 | 1.14.68 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.68** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereSurface in a bowl of SpherePatch(inward=True): the ball falls through near the pole, a ball outside the patch is shot away (#3840)
+  - description: A ball (r = 0.035, frictionless) in a bowl of surfaces.SpherePatch(radius 0.4, inward=True), the data node starting with u = v = 0.5. (a) Poles vertical, latitudeRange \[-pi/2, -0.3\], the ball released 0.05 m beside the bottom pole: it falls through the bowl and ends 13.8 m from the centre instead of at 0.365; a ball exactly on the pole stays. (b) The same bowl with the poles horizontal works. (c) A ball outside the bowl, 0.1 m beside its rim, is shot away to 107 m, although it never touches the patch: the closest point continues across the edges of the patch onto the whole sphere, behind whose inward surface the ball counts as deeply penetrated. Expected: a robust closest point at and near the pole, and no force on a ball beside the patch.
+  - **notes:** The closest point on an ellipsoid or sphere patch leaves a pole towards the point; a ball beside the bottom pole of a bowl of SpherePatch(inward=True) no longer falls through it. A ball beside the bowl, behind its inward surface, is the one-sided contact of \#3837.
+  - date resolved: **2026-12-02 16:14**, date raised: 2026-12-02
+- **1.14.67** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactConvexConvex: a box sliding over the edge of a polytope stalls the implicit solver (#3839)
+  - description: A box (0.8 x 0.75 x 0.7 m) slides on a fixed plate polytope (4 x 2 x 0.1 m), both from graphics.ToPointsAndTrigs(graphics.Brick(...)), tilted by 0.6 rad; contactStiffness 1e6, contactDamping 4e3, the implicit solver with h = 1e-3 s. When the bottom face of the box passes the edge of the plate, Newton stops converging (relative error about 1), the adaptive step goes down to 2.5e-7 s and every step ends at the round-off floor: 134000 steps and 85 s for 2 s without friction (from t = 0.98 s), 32000 steps with friction 0.35 (from t = 1.40 s); frictionProportionalZone 0.1 or 0.3 does not help. Expected: the contact changes from face-face to edge-face with a continuous force and the step size of the run. Suspected: the face resting on a face, which keeps the penetration and the normal of that face, and the switching of the up to 8 contact points when the overlap polygon changes at the edge. Spheres at the corners of the box (CreatePrimitiveConvexContact) slide over the edge smoothly.
+  - **notes:** ObjectContactConvexConvex adds contact points where the edges of a face, or the edge a shape touches with, cross the boundary of a face, so that a box sliding over or tipping about the edge of a plate has a continuous force and the implicit solver keeps its step.
+  - date resolved: **2026-12-02 16:14**, date raised: 2026-12-02
 - **1.14.66** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Robot.SetControl: the robot jumps at the start when the initial joint coordinates are set only at the node (#3842)
   - description: A UR5 of LinkDict2Robot(ManipulatorUR5()) by CreateKinematicTree, its start set only by mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0), a trajectory that holds q0, SetControl and PreStepControl: the tool moves 41.9 mm within 0.02 s and returns, with every compensation. The PD control of the model aims at robot.q0 until the first PreStepControl, and the initial accelerations of the solver are computed before it, with the full force of the PD control. With robot.q0 = q0 before CreateKinematicTree the tool moves 0.05 mm. Expected: the control starts at the trajectory.
   - **notes:** Robot.SetControl sets the control of the trajectory at time 0 in the model at once, before or after CreateKinematicTree and CreateRedundantCoordinateMBS, so that a robot whose start is set only at the node no longer jumps in the first steps.
