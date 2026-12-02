@@ -5136,8 +5136,14 @@ class SpecialSolverEigenSparse:
     """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU; default=False."""
     parallelSubstitutionPivotThreshold:float
     """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; default=1e-3."""
+    parallelSubstitutionTreeDepth:int
+    """experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0 (=default): about two subtrees per thread."""
     solveByRows:bool
     """if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen."""
+    levelSubstitution:bool
+    """experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization; default=False."""
+    levelSubstitutionMinimumWork:float
+    """the nonzeros of the rows of a level from which levelSubstitution solves it on the threads; default=2000."""
 
 class SpecialSolver:
     """special solver attributes and functions; not intended for regular users; for available features, see the C++ code class PySpecialSolver"""

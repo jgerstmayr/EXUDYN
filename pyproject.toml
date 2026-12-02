@@ -321,6 +321,8 @@ useAVX2 = true              #vector extensions, effective ONLY inside exudynCPPf
                             #(revision2026 step R2.10, #2466)
 useAVX512 = false           #AVX-512 instead of AVX2 in the fast module; requires useAVX2. Exists
                             #to be measured, not to be shipped: no gain on Zen 5 (fact 27)
+compileExudynFastMath = false #additionally build exudynCPPfastmath: fast floating point and the
+                            #math functions of the C++ library; results differ, never shipped (#3845)
 
 [tool.setuptools]
 zip-safe = false

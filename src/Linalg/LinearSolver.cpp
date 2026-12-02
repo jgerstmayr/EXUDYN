@@ -580,7 +580,8 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 		if (!solverParallel) { solverParallel = std::make_shared<SparseLUParallel>(); }
 		matrix.makeCompressed();
 		int numberOfThreads = (int)EXUstd::Maximum(ExuThreading::TaskManager::GetNumThreads(), (Index)1);
-		if (solverParallel->AnalyzeAndFactorize(matrix, numberOfThreads, pySpecial.solver.eigenSparse.parallelSubstitutionPivotThreshold) == 0)
+		if (solverParallel->AnalyzeAndFactorize(matrix, numberOfThreads, pySpecial.solver.eigenSparse.parallelSubstitutionPivotThreshold,
+			(int)pySpecial.solver.eigenSparse.parallelSubstitutionTreeDepth) == 0)
 		{
 			if (!solverParallel->Prepared()) { statistics.parallelSubstitutionSerial++; }
 			parallelSubstitutionActive = true;
@@ -627,7 +628,16 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 		rv = solver.info();
 		if (!rv)  //success
 		{
-			if (pySpecial.solver.eigenSparse.solveByRows) { solver.ExtractRows(); } //the substitution by rows (#3441)
+			if (pySpecial.solver.eigenSparse.solveByRows) //the substitution by rows (#3441)
+			{
+				solver.ExtractRows();
+				if (pySpecial.solver.eigenSparse.levelSubstitution) //experimental: by the levels of the rows on the threads (#3632)
+				{
+					statistics.levelsParallel = solver.BuildLevels(pySpecial.solver.eigenSparse.levelSubstitutionMinimumWork);
+					statistics.levelsForward = solver.levelsForward;
+					statistics.levelsBackward = solver.levelsBackward;
+				}
+			}
 			if (reuseFailed) { analyzedPatternLastNNZ = 0; } //for next iteration, do not repeat once if failed
 			else { analyzedPatternLastNNZ = (Index)matrix.nonZeros(); }
 			SetMatrixIsFactorized(true);
@@ -858,6 +868,11 @@ void GeneralMatrixEigenSparse::Solve(const Vector& rhs, Vector& solution)
 	}
 	else if (!IsSymmetric())
 	{
+		if (solver.LevelsReady()) //(#3632)
+		{
+			solver.SolveRowsByLevels(rhs.GetDataPointer(), solution.GetDataPointer(), (int)n);
+			return;
+		}
 		if (solver.RowsReady()) //(#3441)
 		{
 			solver.SolveRows(rhs.GetDataPointer(), solution.GetDataPointer(), (int)n);

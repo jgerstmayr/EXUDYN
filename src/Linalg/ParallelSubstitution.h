@@ -89,17 +89,33 @@ protected:
 	std::vector<int> uRowStart, uColumns; std::vector<double> uValues; //!< U without its diagonal
 	std::vector<double> uDiagonal;
 	std::vector<double> y;				//!< work vector
+	//the substitution by levels of the rows (experimental, #3632): blocks solved one after the other; the rows of a
+	//parallel block are one level and independent, a serial block joins levels and keeps the order of the substitution
+	bool levelsReady = false;			//!< the blocks hold the rows of the last ExtractRows
+	std::vector<int> levelRows;			//!< the rows of the blocks of L, then those of U
+	std::vector<int> blockStart;		//!< block b has the rows levelRows[blockStart[b] ... blockStart[b+1]-1]
+	std::vector<char> blockParallel;	//!< 1: the rows of block b are solved on the threads
+	int forwardBlocks = 0;				//!< the blocks 0 ... forwardBlocks-1 belong to L
 public:
+	int levelsForward = 0;				//!< the levels of L of the last BuildLevels
+	int levelsBackward = 0;				//!< the levels of U of the last BuildLevels
+
 	//! copy the factors of the last factorization into rows; with positionNode (the tree node of each position), false
 	//! if a dependency of the substitution crosses the tree
 	bool ExtractRows(const std::vector<int>* positionNode = nullptr);
 	//! the factorization of Eigen; the rows are invalid until ExtractRows
-	void factorize(const Eigen::SparseMatrix<double>& matrix) { rowsReady = false; Base::factorize(matrix); }
+	void factorize(const Eigen::SparseMatrix<double>& matrix) { rowsReady = false; levelsReady = false; Base::factorize(matrix); }
 	//! the rows are invalid, e.g. after a failed factorization
-	void InvalidateRows() { rowsReady = false; }
+	void InvalidateRows() { rowsReady = false; levelsReady = false; }
 	bool RowsReady() const { return rowsReady; }
 	//! the serial substitution with the rows; rhs may be solution
 	void SolveRows(const double* rhs, double* solution, int n);
+	//! after ExtractRows: the levels of the rows of L and U; a level with at least minimumWork nonzeros and two rows is
+	//! solved on the threads; returns the number of such levels; LevelsReady() if there is one
+	int BuildLevels(double minimumWork);
+	bool LevelsReady() const { return levelsReady && rowsReady; }
+	//! the substitution with the rows by the blocks of BuildLevels; rhs may be solution
+	void SolveRowsByLevels(const double* rhs, double* solution, int n);
 };
 
 //! SparseLU with the nested-dissection ordering and a parallel substitution (#3432)
@@ -122,8 +138,8 @@ public:
 
 	//! the groups of unknowns that may be coupled (the coordinates of an object); their cliques join the pattern ordered
 	void SetStructuralGroups(const std::vector<std::vector<int>>& groupsInit) { groups = groupsInit; analyzedDepth = -1; unionPattern.resize(0, 0); }
-	//! analyze (ordering for numberOfThreads) and factorize; returns Eigen's info(), 0 = success
-	int AnalyzeAndFactorize(const Eigen::SparseMatrix<double>& matrix, int numberOfThreads, double pivotThreshold);
+	//! analyze (ordering for numberOfThreads, or treeDepth > 0 levels of dissection) and factorize; returns Eigen's info(), 0 = success
+	int AnalyzeAndFactorize(const Eigen::SparseMatrix<double>& matrix, int numberOfThreads, double pivotThreshold, int treeDepth = 0);
 	//! true if the last factorization is solved in parallel; false: its factors couple subtrees (serial solve)
 	bool Prepared() const { return prepared; }
 	//! solve with the factors; in parallel on the threads of the TaskManager if Prepared()

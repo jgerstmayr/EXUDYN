@@ -130,6 +130,10 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
+  --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
+  math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
+  and have to be checked by the user ({ref}`sec-overview-basics-speedup`).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

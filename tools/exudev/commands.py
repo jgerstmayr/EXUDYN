@@ -92,11 +92,12 @@ class BuildProgress:
     """The output of a quiet build: one line per C++ module that counts the compiled files up,
     rewritten in place, the compiler errors, and the wheel that was created (#2895). setup.py
     prints 'compile 012/133: ' (Windows) or 'completed 012/133: file.cpp' (Linux, macOS) for every
-    file; the counter starts again at 1 for the second module, exudynCPPfast."""
+    file; the counter starts again at 1 for the next module, exudynCPPfast and then exudynCPPfastmath."""
 
     counterPattern = re.compile(r'(?:compile|completed)\s+(\d+)/(\d+)')
 
-    def __init__(self):
+    def __init__(self, moduleNames=('exudynCPP', 'exudynCPPfast')):
+        self.moduleNames = list(moduleNames)
         self.module = 0
         self.lastCount = 0
         self.open = False                #a progress line is waiting for its line feed
@@ -127,7 +128,8 @@ class BuildProgress:
             self.lastCount = max(self.lastCount, count)
             count = self.lastCount
             self.open = True
-            name = 'exudynCPP' if self.module == 1 else 'exudynCPPfast'
+            name = (self.moduleNames[self.module - 1] if self.module <= len(self.moduleNames)
+                    else 'module ' + str(self.module))
             return ('\rcompiling ' + name + ': ' + str(count).rjust(3) + '/' + str(total)
                     + ' (' + str(int(100 * count / max(1, total))).rjust(3) + '%)'
                     + (', linking' if count >= total else ''))
@@ -162,6 +164,8 @@ def BuildEnvironment(options):
         environment['EXUDYN_PERFORM_UNIT_TESTS'] = '1'
     if options.minimal:
         environment['EXUDYN_MINIMAL_CPP_FILES'] = '1'
+    if getattr(options, 'fastmath', False):
+        environment['EXUDYN_COMPILE_EXUDYN_FASTMATH'] = '1'
     if options.no_glfw:
         environment['EXUDYN_USE_GLFW'] = '0'
 
@@ -467,7 +471,9 @@ def Build(options):
         steps += [Step('build the wheel of Exudyn ' + runner.RepositoryVersion() + ' for ' + environment,
                        argv=runner.InEnvironment(environment, wheelArgv, options),
                        cwd=root, env=buildEnvironment,
-                       lineFilter=None if options.verbose else BuildProgress())]
+                       lineFilter=None if options.verbose else BuildProgress(
+                           ['exudynCPP'] + (['exudynCPPfast'] if options.fast else [])
+                           + (['exudynCPPfastmath'] if getattr(options, 'fastmath', False) else [])))]
 
         steps += [WheelContentCheckStep(pythonTag, environment, options)]
 

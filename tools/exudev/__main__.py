@@ -37,6 +37,7 @@ epilogText = """examples:
   exudev build                      build and install for Python 3.13 (no docs, no tests)
   exudev build --env venvExuP313    ... into a named environment, whatever Python it has
   exudev build --fast               ... including the fast module exudynCPPfast
+  exudev build --fastmath           ... including exudynCPPfastmath (fast floating point, results differ)
   exudev build --complete           clean, regenerate, docs, all versions, all tests
   exudev test --py all              the test suite in every environment
   exudev test --fast                the test suite against the fast module
@@ -127,6 +128,10 @@ def BuildParser(subParsers, parents):
                         help='the minimal source subset (EXUDYN_MINIMAL_CPP_FILES)')
     parser.add_argument('--no-glfw', action='store_true',
                         help='build without the OpenGL/GLFW renderer')
+    parser.add_argument('--fastmath', action='store_true',
+                        help='also the module exudynCPPfastmath: the fast module with fast floating point and the '
+                             'math functions of the C++ library; faster, but its results differ and must be checked; '
+                             'loaded with EXUDYN_MODULE=fastmath')
     parser.add_argument('--no-clean', action='store_true', help='--complete: keep the build directories')
     parser.add_argument('--no-docs', action='store_true', help='--complete: skip the documentation')
     parser.add_argument('--no-tests', action='store_true', help='--complete: skip all tests')

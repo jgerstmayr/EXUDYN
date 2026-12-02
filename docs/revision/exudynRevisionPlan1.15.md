@@ -116,7 +116,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.19 ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
-  - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -170,7 +169,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 6 | Performance |
+| RG5 | OPEN | 5 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | OPEN | 6 | Structural core improvements |
@@ -418,6 +417,8 @@ Its closed sub-steps are in revision2026c step RG5.9.
 
 Maintainer 2026-12-02: start with the evaluation; the parallel substitution behind a further experimental flag; a different order of the substitution (and results different in the last digits) is acceptable, as with MKL PARDISO; to be checked also: whether PARDISO gives access to its factors (or a phase that only substitutes) so that the substitution could be done by Exudyn itself.
 
+Evaluated 2026-12-02 by a sub-agent (branch rg5-9-14-eval, Ryzen 9 9950X, 16 cores): levels on the COLAMD factors gain nothing (FEM factors have 1.15-3 rows per level, as the chains), experimental special.solver.eigenSparse.levelSubstitution, to be removed; nested dissection to the leaves (special.solver.eigenSparse.parallelSubstitutionTreeDepth about 12) is the candidate: a Tet4 block of 15246 unknowns 2.3-2.5 times faster per solve on 8 threads (9.3-11.9 to 4.0-4.4 ms) and even serially a better ordering than COLAMD (8.8 against 11.1 ms, factorization 0.67 against 0.95 s); chains: the solve halved on 4-8 threads, but the slower factorization pays only with several hundred solves per factorization. Fixed in the existing parallelSubstitution: a mesh object was one clique of all its coordinates in the ordering (10M triplets, 1.3 s) - groups above 256 coordinates give none. PARDISO: no access to its factors (pardiso_export is the Schur complement), its phase 33 is already the substitution, iparm[24] gained nothing (with METIS and the two-level factorization 1.8 times slower again). Thresholds of a future switch: above 5000 unknowns, 30 solves per factorization, 4 threads, judged after the first factorization. Next: the deep ND as candidate on the performance models, the time outside the timers for chains of 30k unknowns, ANCF and beam models.
+
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
 #3433. Approved by the maintainer 2026-11-11 (in place of revision2026c step RG5.9.5): a model of independent parts is split by the user into systems of one SystemContainer; first a study of what the systems share (renderer and visualization data, Python user functions and the GIL, output files, the TaskManager, pySpecial and other globals), then a design.
@@ -438,9 +439,11 @@ Its closed sub-steps are in revision2026c step RG5.10.
 
 #3836. Found 2026-12-02 with the example contactFlexiblePlate.py: about 3 ms per element and update, twice with damping, most of the 50 s of the example.
 
-### **OPEN_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+### **CLOSED_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 
 #3845. Maintainer 2026-12-02, after measurements of the fast module on the Mac: one option of the build (exudev build --fastmath, a variable of setup.py) switches the flags and macros together; its own module name as the fast module; users check the results themselves; compared once with the regular and the fast module on a rigid body on a curve with contact, an ObjectSolidFEM model and one more contact model.
+
+Done 2026-12-02: exudynCPPfastmath, /fp:fast and the std math functions; GeneralContact 2x, ObjectSolidFEM 1.38x the regular module; NaN checks under /fp:fast not kept - open for the maintainer: keep /fp:fast or the safe /fp:precise /fp:contract. [log](exudynRevisionLog1.15.md#rg5-20)
 
 ## **CLOSED_RG6** Graphics and rendering
 

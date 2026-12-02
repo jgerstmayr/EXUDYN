@@ -757,6 +757,14 @@ file gets a `_fast` suffix, so the two runs do not overwrite each other. If the 
 be loaded — no AVX2 on this CPU, or it is not in the installed package — the run **stops** rather
 than quietly testing the regular module under a fast-module log name.
 
+**The fastmath module** `exudynCPPfastmath` is never shipped: `exudev build --fastmath` adds it to a local build
+(`EXUDYN_COMPILE_EXUDYN_FASTMATH=1`, `setup.py --fastmath`), for any Python version. It is the fast module with fast
+floating point (`/fp:fast`; a subset of `-ffast-math` without `-ffinite-math-only`, see `setup.py`) and the math
+functions of the C++ library (`EXUDYN_LIBRARY_MATH` instead of `EXUDYN_PORTABLE_MATH`), loaded with
+`EXUDYN_MODULE=fastmath`. Its results differ beyond the tolerances of many test models, which is accepted: the user
+checks them. `runTestSuite.py --fastmath-module` runs the suite against it, with the log suffix `_fastmath`, to see
+which models move and how far - not as a gate.
+
 **When the fast module is tested** (maintainer, 2026-11-06, #3296): not in every commit, but at least when the
 development of a group (RG) or of a significant step - the symbolic solvers, the C++ implicit Runge-Kutta solvers -
 is completed, and before a release: `exudev build --fast`, then `exudev test --fast` and `--fast --parallel` (each

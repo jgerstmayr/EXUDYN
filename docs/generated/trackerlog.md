@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.70.dev1
+- Exudyn version = 1.14.71.dev1
 - last change = 2026-12-02
 - Number of issues = 3848
-- Number of resolved issues = 3823 (70 in current version)
+- Number of resolved issues = 3824 (71 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` A build option for a fastmath module: all AVX instructions, the native math functions and fast floating point, accepting different results (#3845)
-  - description: Measured on the fast module for the Mac: further compiler options (fast floating point, the vectorized and native math functions such as sin and cos, all available AVX instructions) make the computation faster but change the results in the last digits and beyond. A build option, e.g. exudev build --fastmath (and an environment variable of setup.py), switches these compiler flags and macros together and builds a module that is loaded by its own name, as the fast module is; users check the results themselves. Measured once against the regular and the fast module on typical models: a rigid body on a curve with contact, an ObjectSolidFEM model, and one more contact model.
-  - date raised: 2026-12-02
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The stresses of a linear FE mesh computed as ObjectGenericODE2: visualized by inactive solid elements over the same nodes (#3844)
   - description: A FE mesh created by FEMinterface.CreateLinearFEMObjectGenericODE2 shows its displacements but no stresses or strains in the contour plot, as ObjectGenericODE2 knows neither elements nor material (example contactFlexibleHalfPipe.py). The elements of the mesh, e.g. inactive Tet4 or Tet10 objects of ObjectSolidFEM type over the same nodes, which take no part in the computation (no mass, no stiffness in the system), could evaluate and draw the stresses from the node coordinates, while the computation runs through ObjectGenericODE2. To be decided: inactive elements, a visualization-only mode of ObjectSolidFEM, or a postprocessing function of the FEMinterface; and a test of the contour of such a mesh.
   - date raised: 2026-12-02

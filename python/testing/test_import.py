@@ -27,8 +27,8 @@ import exudyn as exu
 
 
 def test_theModuleThatWasImportedIsNamed():
-    """which of the two binaries is loaded is a fact about the run, so it is recorded"""
-    assert exu._compiledModuleName in ('exudynCPP', 'exudynCPPfast')
+    """which of the binaries is loaded is a fact about the run, so it is recorded"""
+    assert exu._compiledModuleName in ('exudynCPP', 'exudynCPPfast', 'exudynCPPfastmath')
 
 
 def test_theLogEndsWithTheImportThatWorked():

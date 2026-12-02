@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 71 | 1.14.70 |
+| 1.14 | Parker | 72 | 1.14.71 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.71** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A build option for a fastmath module: all AVX instructions, the native math functions and fast floating point, accepting different results (#3845)
+  - description: Measured on the fast module for the Mac: further compiler options (fast floating point, the vectorized and native math functions such as sin and cos, all available AVX instructions) make the computation faster but change the results in the last digits and beyond. A build option, e.g. exudev build --fastmath (and an environment variable of setup.py), switches these compiler flags and macros together and builds a module that is loaded by its own name, as the fast module is; users check the results themselves. Measured once against the regular and the fast module on typical models: a rigid body on a curve with contact, an ObjectSolidFEM model, and one more contact model.
+  - **notes:** A fastmath module for builds from the sources: setup.py --fastmath, EXUDYN\_COMPILE\_EXUDYN\_FASTMATH or exudev build --fastmath build exudynCPPfastmath, the fast module with fast floating point and the math functions of the C++ library, loaded with EXUDYN\_MODULE=fastmath; about twice as fast for GeneralContact, its results differ and must be checked by the user.
+  - date resolved: **2026-12-02 19:14**, date raised: 2026-12-02
 - **1.14.70** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The contacts of primitives: friction of a pulling normal force acts along the sliding and accelerates it (#3847)
   - description: In ContactPrimitiveForce, the regularized friction is the friction coefficient times the normal force, with its sign. Where the normal force pulls - the linear contact damping at the end of a contact, or adhesion -, the friction force turns and acts along the sliding velocity, accelerating instead of braking. Found with leggedRobot.py and ObjectContactCylinderTriangle as the foot: at the take-off of a hop the damping pulled with 300 N and the friction threw the foot 1.3 m up, spinning at 47 rad/s. Friction only of the pressing part of the normal force, as the bristle friction already does; affects all contacts using ContactPrimitiveForce (sphere, cylinder, cone, triangle, convex, curve and surface contacts).
   - **notes:** The contacts of spheres, cylinders, cones, triangles, polytopes, curves and surfaces take the friction of the pressing normal force only; the pulling force of the linear damping at the end of a contact no longer gives a friction that accelerates the sliding.

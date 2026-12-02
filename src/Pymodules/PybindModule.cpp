@@ -144,7 +144,11 @@ Real PyReadRealFromSysDictionary(const STDstring& key)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
-#ifdef __FAST_EXUDYN_LINALG
+#if defined(EXUDYN_FASTMATH)
+PYBIND11_MODULE(exudynCPPfastmath, m) {
+	m.doc() = "EXUDYN binding Python<->C++\n This is the 'fastmath' version: the 'fast' version without range checks, with fast floating point and the math functions of the C++ library; its results differ from the other modules and must be checked!\n -> usage:\nSC=exu.SystemContainer()\nmbs=SC.AddSystem()\n see theDoc.pdf for tutorials, interface description and further information"; // module docstring
+#pragma message("***** pybind: building exudynCPPfastmath module *****")
+#elif defined(__FAST_EXUDYN_LINALG)
 PYBIND11_MODULE(exudynCPPfast, m) {
 	m.doc() = "EXUDYN binding Python<->C++\n This is the 'fast' version without range/memory/whatsoever checks and uses /fp:fast compiler options!\n -> usage:\nSC=exu.SystemContainer()\nmbs=SC.AddSystem()\n see theDoc.pdf for tutorials, interface description and further information"; // module docstring
 #pragma message("***** pybind: building exudynCPPfast module *****")

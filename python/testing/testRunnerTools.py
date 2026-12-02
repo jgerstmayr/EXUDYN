@@ -92,7 +92,7 @@ def LoadedCppModule():
         tuple: (name, module), e.g. ('exudynCPPfast', <module>); ('', None) if neither is loaded,
         which happens when exudyn was imported from a Visual Studio build directory
     """
-    for moduleName in ['exudynCPP', 'exudynCPPfast']:
+    for moduleName in ['exudynCPP', 'exudynCPPfast', 'exudynCPPfastmath']:
         module = sys.modules.get('exudyn.' + moduleName, None)
         if module is not None:
             return (moduleName, module)

@@ -72,6 +72,7 @@ config['compileExudynFast'] = True    #not for all Python versions
 config['performUnitTests'] = False    #the lest C++ unit tests in src/Tests/ (#2464)
 config['useAVX2'] = True              #ONLY inside exudynCPPfast; the default module is baseline (#2466)
 config['useAVX512'] = False           #requires useAVX2; exists to be measured, not to be shipped (#2466)
+config['compileExudynFastMath'] = False #exudynCPPfastmath: fast plus fast floating point; results differ (#3845)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def LoadTomlBytes(fileName):
@@ -120,6 +121,7 @@ configEnvironmentNames = {
     'performUnitTests':  'EXUDYN_PERFORM_UNIT_TESTS',
     'useAVX2':           'EXUDYN_USE_AVX2',
     'useAVX512':         'EXUDYN_USE_AVX512',
+    'compileExudynFastMath': 'EXUDYN_COMPILE_EXUDYN_FASTMATH',
     }
 
 for key, environmentName in configEnvironmentNames.items():
@@ -153,6 +155,9 @@ if '-h' in sys.argv or '-help' in sys.argv: #also works for --h, --help
     print("                  always built for the baseline ISA and runs on any 64-bit CPU")
     print("  --avx512 / --no-avx512      ... AVX-512 instead of AVX2 (needs --avx2); for")
     print("                  measurement only - no gain measured so far")
+    print("  --fastmath / --no-fastmath  ... build exudynCPPfastmath in addition: the fast module")
+    print("                  with fast floating point and the math functions of the C++ library;")
+    print("                  its results differ from the other modules and must be checked")
     print("  install     ... install exudyn library after compilation")
     print("  bdist_wheel ... build python wheel")
     print("  ")
@@ -186,6 +191,7 @@ configCommandLineFlags = [
     ('--unittests','--no-unittests','performUnitTests',  'C++ unit tests (lest)'),
     ('--avx2',     '--no-avx2',     'useAVX2',           'AVX2 in the fast module'),
     ('--avx512',   '--no-avx512',   'useAVX512',         'AVX-512 in the fast module'),
+    ('--fastmath', '--no-fastmath', 'compileExudynFastMath', 'exudynCPPfastmath variant'),
     ]
 
 for flagTrue, flagFalse, key, message in configCommandLineFlags:
@@ -433,7 +439,10 @@ if config['compileExudynFast']:
 #every platform and AVX2 is part of what 'fast' means; there is nothing left to fall back to.
 #'not isMacOS' was here as well until 2026-09-17 and was dead: compileExudynFast is already False
 #on macOS (see above), so this block cannot be reached there. One place decides, not two (#2499).
-if config['compileExudynFast'] and config['useAVX2']:
+#exudynCPPfastmath gets the same vector extensions, on x86-64 only (#3845).
+isX86 = platform.machine().lower() in ('x86_64', 'amd64')
+if config['useAVX2'] and (config['compileExudynFast']
+                          or (config['compileExudynFastMath'] and isX86 and not isMacOS)):
     if isLinux:
         if config['useAVX512']:
             vectorExtensionCopts = ['-mavx512f', '-mavx512dq', '-mfma']
@@ -446,7 +455,7 @@ if config['compileExudynFast'] and config['useAVX2']:
         vectorExtensionCopts += ['-ffp-contract=off']
     else:
         vectorExtensionCopts = ['/arch:AVX512'] if config['useAVX512'] else ['/arch:AVX2']
-    print('***  exudynCPPfast gets vector extensions: ' + ' '.join(vectorExtensionCopts) + '  ***')
+    print('***  exudynCPPfast(math) gets vector extensions: ' + ' '.join(vectorExtensionCopts) + '  ***')
 
 if config['compileExudynFast']:
     print('***  preparing C++ module also for __FAST_EXUDYN_LINALG  ***')
@@ -459,6 +468,47 @@ if config['compileExudynFast']:
             library_dirs = addLibrary_dirs,
 		    define_macros=[('__FAST_EXUDYN_LINALG', '')],
             extra_compile_args=vectorExtensionCopts,
+            depends=headerFiles,
+            language='c++'
+        ),
+        ]
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#exudynCPPfastmath (#3845): the fast module, plus fast floating point and the math functions (sin, cos, exp, ...)
+#of the C++ library instead of the portable ones (EXUDYN_LIBRARY_MATH, see BasicDefinitions.h). The compiler
+#may reorder sums, contract a*b+c into an FMA and use reciprocals, so its results differ from the other modules
+#in the last digits and more in chaotic or contact models; the user has to check them. Opt-in, never in a
+#shipped wheel by default. The options REPLACE the strict ones of the common options (/fp:precise,
+#-ffp-contract=off) and are therefore added after them, in BuildExt.build_extensions.
+#NOT -ffinite-math-only (part of -ffast-math): the solvers detect divergence with std::isnan and std::isfinite,
+#which the compiler may then evaluate as 'finite'; and not -ffast-math itself, which also links crtfastmath.o
+#into the module and so switches flush-to-zero on for the whole Python process.
+fastMathReplacedCopts = ['/fp:precise', '-ffp-contract=off']
+fastMathCopts = {
+    #/fp:fast, measured against '/fp:precise /fp:contract' (#3845): a GeneralContact model 2.0 instead of 1.0 times
+    #as fast as exudynCPP, a solid FEM model 1.38 instead of 1.22 times; but MSVC then does not keep the comparisons
+    #with NaN: generalized-alpha finished a model with a NaN load without an error, where '/fp:precise
+    #/fp:contract' stops, and DOPRI5 accepted a NaN step (explicitRollingDiscTest) - accepted, the user checks
+    'msvc': ['/fp:fast'],
+    'unix': ['-fno-math-errno',     #sqrt and the math functions without the errno branch; inlined sqrt
+             '-fno-trapping-math',  #no floating point exceptions are assumed to be observed
+             '-fno-signed-zeros',   #-0.0 may become +0.0; needed with -fno-trapping-math for the next one
+             '-fassociative-math',  #(a+b)+c may become a+(b+c): sums and dot products vectorize
+             '-freciprocal-math',   #a/b may become a*(1/b)
+             '-ffp-contract=fast',  #a*b+c may become one FMA
+             ],
+    }
+if config['compileExudynFastMath']:
+    print('***  preparing C++ module exudynCPPfastmath: fast floating point, results differ  ***')
+    ext_modules += [
+        Extension(
+            'exudyn.exudynCPPfastmath', #the fast module with fast floating point and the library math functions
+            cppFiles,
+            include_dirs=[get_pybind_include(), #does some magic for Pybind11
+                         ]+myIncludeDirs,
+            library_dirs = addLibrary_dirs,
+		    define_macros=[('__FAST_EXUDYN_LINALG', ''), ('EXUDYN_LIBRARY_MATH', ''), ('EXUDYN_FASTMATH', '')],
+            extra_compile_args=list(vectorExtensionCopts),
             depends=headerFiles,
             language='c++'
         ),
@@ -675,6 +725,9 @@ class BuildExt(_build_ext):
         for ext in self.extensions:
             ext.define_macros = ext.define_macros + [('VERSION_INFO', '"{}"'.format(self.distribution.get_version()))]
             ext.extra_compile_args += opts
+            if ext.name == 'exudyn.exudynCPPfastmath': #after the common options, whose strict ones they replace
+                ext.extra_compile_args = ([arg for arg in ext.extra_compile_args if arg not in fastMathReplacedCopts]
+                                          + fastMathCopts.get(ct, []))
             ext.extra_link_args = link_opts
 
         self.DiscardBuildOutputIfFlagsChanged()

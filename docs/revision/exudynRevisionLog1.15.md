@@ -1124,3 +1124,28 @@ RG4.60 to RG4.69.
   twice as far at the take-off as the rolling disc; neither the Hunt-Crossley model, the bristle friction nor a third
   of the stiffness changed it. #3846 stays open (RG4.73); leggedRobot.py has both foot contacts, `footContact`, the
   rolling disc the default.
+
+<a id="rg5-20"></a>
+### RG5.20 — The fastmath build (2026-12-02, #3845)
+
+- Done by a sub-agent in a worktree (branch rg5-20-fastmath, venvP312), integrated. `setup.py --fastmath`,
+  `EXUDYN_COMPILE_EXUDYN_FASTMATH`, `[tool.exudyn]`, `exudev build --fastmath` build `exudynCPPfastmath`, loaded with
+  `EXUDYN_MODULE=fastmath`; `runTestSuite.py --fastmath-module`. It is the fast module (`__FAST_EXUDYN_LINALG`, AVX2)
+  plus `EXUDYN_LIBRARY_MATH` - `EM::Sin` etc. call the std functions instead of the musl port of PortableMath.cpp,
+  the "native math functions" - and fast floating point: MSVC `/fp:fast` (`/fp:precise` and `-ffp-contract=off` of the
+  common options removed for this module); gcc/clang `-fno-math-errno -fno-trapping-math -fno-signed-zeros
+  -fassociative-math -freciprocal-math -ffp-contract=fast`, not `-ffinite-math-only` (the solvers test isnan and
+  isfinite) nor `-ffast-math` (flush-to-zero for the whole process), no `-march=native`. The gcc/clang path is not
+  compiled yet.
+- Measured on Windows, one thread, median of three: curve contact (contactCurveWithLongCurve, chaotic) 1.29 s regular,
+  1.09 fast, 1.04 fastmath; ObjectSolidFEM (solidFEMCantilever, 480 Tet10) 10.6 / 7.87 / 7.68 s, results within
+  $10^{-15}$; GeneralContact (1000 spheres, explicit) 41.6 / 43.3 / 20.5 s - the factor 2 only by `/fp:fast`: with
+  `/fp:precise /fp:contract` 42.0 s, the solid 8.71 s.
+- The suite with fastmath: 83 of 482 test models and 5 of 128 mini examples beyond their tolerance (the fast module
+  7), 73 of them below $10^{-10}$ relative, the largest real ones 7.8e-5 (explicitSolversPostNewtonTest) and 4.7e-5
+  (contactPrimitivesTableTest). **Risk**: under MSVC `/fp:fast` the comparisons with NaN are not kept - generalized-
+  alpha with a NaN load returned success with NaN coordinates, the adaptive DOPRI5 accepted a NaN step
+  (explicitRollingDiscTest). The manual and setup.py say so; the safe variant `/fp:precise /fp:contract` would keep the
+  NaN checks but lose most of the gain - for the maintainer's decision.
+- Found on the way: rigidBodyCenterOfMass2DTest counts rejected inputs, which the fast modules compile out, and is
+  not in NotJudgedOutsideRegularModule; the docstring of exudynCPPfast says /fp:fast, it is built with /fp:precise.

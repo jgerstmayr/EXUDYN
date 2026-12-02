@@ -53,7 +53,8 @@ These hold for every change, and they are what keeps a growing code readable for
 - **The transcendental functions are `EM::Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2`, `Exp`, `Log`, `Pow`,
   `Sinh`, `Cosh`, `Tanh`, `Cbrt`** (`src/Utilities/MathFunctions.h`; EM = Exudyn math functions), not `std::sin` or
   `sin`: the switch `EXUDYN_PORTABLE_MATH` of `BasicDefinitions.h` makes them the portable functions, which give the
-  same results on every platform (#2949, #2953).
+  same results on every platform (#2949, #2953); `EXUDYN_LIBRARY_MATH`, defined for the module `exudynCPPfastmath`,
+  makes them those of the C++ library.
   - A `.cpp` file with more than five calls - item implementations usually - writes `using namespace EM;` after its
     first `#include`, before any code (gcc looks up a name in a template where the template stands), and calls
     `Sin(phi)`; a file with fewer, and every header (the basic math, the kinematics, the Lie groups), writes

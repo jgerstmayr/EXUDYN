@@ -151,6 +151,9 @@ struct LinearSolverStatistics
 	Index pardisoNonzerosInFactors = 0; //!< nonzeros in the factors of the last factorization (iparm[17])
 	Index pardisoPeakMemoryKB = 0;      //!< largest memory of PARDISO in KB (iparm[14], iparm[15] + iparm[16])
 	Index parallelSubstitutionSerial = 0; //!< factorizations of special.solver.eigenSparse.parallelSubstitution solved serially (#3432)
+	Index levelsForward = 0;            //!< special.solver.eigenSparse.levelSubstitution: levels of L of the last factorization (#3632)
+	Index levelsBackward = 0;           //!< levels of U of the last factorization (#3632)
+	Index levelsParallel = 0;           //!< levels of L and U of the last factorization solved on the threads (#3632)
 	void Reset() { *this = LinearSolverStatistics(); }
 };
 

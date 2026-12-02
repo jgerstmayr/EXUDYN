@@ -26,7 +26,7 @@ three from any platform.
 | `exudev scripts <folder> [...] [--check] [--fix] [--run [--timeout 120]]` | `tools/checkUserScripts.py`: every `.py` under the folders that imports exudyn, checked for what changed in Exudyn - names a star import no longer provides, removed and deprecated names, settings and arguments, submodules used without their import, files written beside the script - with the line to write instead. It parses; with `--run` it also runs each script in a copy of its folder, without windows, with a timeout and a solver timeout of 2 s, and reports what failed, timed out or needs a package - a script that names a path outside its folder (`C:/...`, `../data`) is not run (#2713); `--fix` rewrites the scripts in place where it can - renamed settings and arguments, the imports a star import no longer provides, removed vector helpers and GraphicsData aliases, deprecated module functions and `SystemContainer` methods, the old default solution file - and deletes what has no effect any more (dummy settings, removed arguments); it rewrites `graphics.BrickXYZ` to `graphics.Brick`, keeps the original as `<script>.py.bak` and reports what is left (#2938, #2939); `--check` fails if anything was found or failed |
 | `exudev notebooks [names] [--check]` | `tools/runNotebooks.py`: runs the notebooks of `python/Notebooks/` without a window and stores their outputs in them, which the documentation shows; the environment needs what the notebooks import (`--env venvP313`: networkx, ngsolve). `--check` runs nothing and lists the notebooks whose code changed after their outputs were stored; `exudev release` refuses them |
 | `exudev figures [--all]` | `tools/buildFigures.py`: the TikZ flow charts of `docs/figures/tikz/` that changed, compiled into `docs/figures/<name>.pdf` (the PDF documentation) and `.svg` (html); needs pdflatex and pdftocairo. `exudev generate --all-checks` fails for a chart changed and not compiled |
-| `exudev build [--py P313] [--fast] [--complete]` | `pip wheel . -w dist --no-deps`, then installs exactly that wheel. **No clean, no regeneration, no docs, no tests** unless `--complete` |
+| `exudev build [--py P313] [--fast] [--fastmath] [--complete]` | `pip wheel . -w dist --no-deps`, then installs exactly that wheel. **No clean, no regeneration, no docs, no tests** unless `--complete` |
 | `exudev test [--py] [--fast] [--parallel [N]]` | `runTestSuite.py`, always with `--exit-code` |
 | `exudev examples [--py] [--timeout S]` | `runTestExamples.py` (slow; default `venvP312`) |
 | `exudev perf [--py] [--fast]` | `runPerformanceTests.py` |
@@ -53,7 +53,8 @@ the printed line and the executed line are built by the same code.
 `compileExudynFast = true`, so a plain `pip wheel .` builds `exudynCPPfast` as well; `exudev build`
 sets `EXUDYN_COMPILE_EXUDYN_FAST=0` unless you ask for `--fast`. Two silent gates remain, and the
 driver warns about both: on a `.dev` version `setup.py` builds the fast module for **Python 3.13
-only**, and on macOS not at all.
+only**, and on macOS not at all. `--fastmath` adds `exudynCPPfastmath` for any Python version and
+platform: the fast module with fast floating point, whose results differ (`EXUDYN_MODULE=fastmath`).
 
 **`exudev env` is the first thing to run when a test fails "only here".** A stale exudyn install or
 a different numpy changes results — the two failing models of issues #2501 and #2502 differ between

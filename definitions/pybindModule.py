@@ -360,8 +360,14 @@ pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitution','experimental
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitutionPivotThreshold','the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; default=1e-3',
                         dataType='float', isTopLevel = True)
+pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitutionTreeDepth','experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0 (=default): about two subtrees per thread',
+                        dataType='int', isTopLevel = True)
 pb.DefDataAccess('special.solver.eigenSparse.solveByRows','if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen',
                         dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.solver.eigenSparse.levelSubstitution','experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization; default=False',
+                        dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.solver.eigenSparse.levelSubstitutionMinimumWork','the nonzeros of the rows of a level from which levelSubstitution solves it on the threads; default=2000',
+                        dataType='float', isTopLevel = True)
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
 pb.DefPyFunctionAccess(cClass='', pyName='special.solver.PardisoInfo', cName='unused',
                         description='whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available); the settings of PARDISO are in simulationSettings.linearSolver',

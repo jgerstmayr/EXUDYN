@@ -15,6 +15,7 @@
 #include "Utilities/Parallel.h"		//ExuThreading::ParallelFor
 #include <algorithm>
 #include <deque>
+#include <functional>
 
 thread_local int NestedDissection::maxDepth = 4;
 thread_local std::vector<int>* NestedDissection::nodes = nullptr;
@@ -23,6 +24,7 @@ thread_local bool NestedDissection::reuse = false;
 thread_local const Eigen::SparseMatrix<double>* NestedDissection::orderingMatrix = nullptr;
 
 namespace {
+	const size_t maximumGroupSize = 256; //a larger structural group gives no clique to the ordering
 	const int leafSize = 64; //a part of at most this many unknowns is not dissected further
 
 	//the graph of A + A^T without the diagonal, and the work arrays of the dissection
@@ -196,6 +198,7 @@ bool SparseLURows<OrderingType>::ExtractRows(const std::vector<int>* positionNod
 {
 	typedef typename Base::SCMatrix SCMatrix;
 	rowsReady = false;
+	levelsReady = false;
 	int n = (int)this->rows();
 	//L strictly lower (unit diagonal) and the diagonal blocks of U are in the supernodes of m_Lstore, the rest of U
 	//in m_Ustore
@@ -271,15 +274,115 @@ void SparseLURows<OrderingType>::SolveRows(const double* rhs, double* solution, 
 	for (int i = 0; i < n; i++) { solution[i] = x[columnPermutation(i)]; }
 }
 
+template <typename OrderingType>
+int SparseLURows<OrderingType>::BuildLevels(double minimumWork)
+{
+	levelsReady = false;
+	int n = (int)this->rows();
+	levelRows.clear();
+	blockStart.assign(1, 0);
+	blockParallel.clear();
+	if (!rowsReady || n == 0) { return 0; }
+	int parallelLevels = 0;
+	std::vector<int> level(n);
+	for (int pass = 0; pass < 2; pass++) //0: L, forward; 1: U, backward
+	{
+		const std::vector<int>& start = pass == 0 ? lRowStart : uRowStart;
+		const std::vector<int>& columns = pass == 0 ? lColumns : uColumns;
+		auto Row = [=](int k) { return pass == 0 ? k : n - 1 - k; }; //the k-th row of the substitution
+		int levels = 0;
+		for (int k = 0; k < n; k++)
+		{
+			int i = Row(k);
+			int l = 0;
+			for (int m = start[i]; m < start[i + 1]; m++) { l = std::max(l, level[columns[m]] + 1); }
+			level[i] = l;
+			levels = std::max(levels, l + 1);
+		}
+		std::vector<int> levelStart(levels + 1, 0);
+		std::vector<double> work(levels, 0.);
+		for (int i = 0; i < n; i++) { levelStart[level[i] + 1]++; work[level[i]] += start[i + 1] - start[i] + 1; }
+		for (int l = 0; l < levels; l++) { levelStart[l + 1] += levelStart[l]; }
+		std::vector<int> byLevel(n);
+		std::vector<int> fill(levelStart.begin(), levelStart.end() - 1);
+		for (int k = 0; k < n; k++) { int i = Row(k); byLevel[fill[level[i]]++] = i; } //in the order of the substitution
+		auto IsParallel = [&](int l) { return work[l] >= minimumWork && levelStart[l + 1] - levelStart[l] > 1; };
+		//a parallel level is a block; consecutive serial levels are joined into one block in the order of the
+		//substitution, which is valid as every row depends only on rows of lower levels
+		for (int l = 0; l < levels; )
+		{
+			int l1 = l + 1;
+			if (IsParallel(l)) { parallelLevels++; }
+			else { while (l1 < levels && !IsParallel(l1)) { l1++; } }
+			size_t begin = levelRows.size();
+			levelRows.insert(levelRows.end(), byLevel.begin() + levelStart[l], byLevel.begin() + levelStart[l1]);
+			if (!IsParallel(l))
+			{
+				if (pass == 0) { std::sort(levelRows.begin() + begin, levelRows.end()); }
+				else { std::sort(levelRows.begin() + begin, levelRows.end(), std::greater<int>()); }
+			}
+			blockStart.push_back((int)levelRows.size());
+			blockParallel.push_back(IsParallel(l) ? 1 : 0);
+			l = l1;
+		}
+		if (pass == 0) { forwardBlocks = (int)blockParallel.size(); levelsForward = levels; }
+		else { levelsBackward = levels; }
+	}
+	levelsReady = parallelLevels > 0;
+	return parallelLevels;
+}
+
+template <typename OrderingType>
+void SparseLURows<OrderingType>::SolveRowsByLevels(const double* rhs, double* solution, int n)
+{
+	const auto& rowPermutation = this->m_perm_r.indices();
+	double* x = y.data();
+	for (int i = 0; i < n; i++) { x[rowPermutation(i)] = rhs[i]; } //y = Pr * b
+	const int* lStart = lRowStart.data(); const int* lCol = lColumns.data(); const double* lVal = lValues.data();
+	const int* uStart = uRowStart.data(); const int* uCol = uColumns.data(); const double* uVal = uValues.data();
+	const double* diag = uDiagonal.data();
+	auto Forward = [=](int i)
+	{
+		double sum = x[i];
+		for (int m = lStart[i]; m < lStart[i + 1]; m++) { sum -= lVal[m] * x[lCol[m]]; }
+		x[i] = sum;
+	};
+	auto Backward = [=](int i)
+	{
+		double sum = x[i];
+		for (int m = uStart[i]; m < uStart[i + 1]; m++) { sum -= uVal[m] * x[uCol[m]]; }
+		x[i] = sum / diag[i];
+	};
+	int blocks = (int)blockParallel.size();
+	for (int b = 0; b < blocks; b++)
+	{
+		const int* rows = levelRows.data() + blockStart[b];
+		int count = blockStart[b + 1] - blockStart[b];
+		if (b < forwardBlocks)
+		{
+			if (blockParallel[b]) { ExuThreading::ParallelFor((size_t)count, [=](size_t k) { Forward(rows[k]); }); }
+			else { for (int k = 0; k < count; k++) { Forward(rows[k]); } }
+		}
+		else
+		{
+			if (blockParallel[b]) { ExuThreading::ParallelFor((size_t)count, [=](size_t k) { Backward(rows[k]); }); }
+			else { for (int k = 0; k < count; k++) { Backward(rows[k]); } }
+		}
+	}
+	const auto& columnPermutation = this->m_perm_c.indices(); //column i of the matrix is at position m_perm_c(i)
+	for (int i = 0; i < n; i++) { solution[i] = x[columnPermutation(i)]; }
+}
+
 template class SparseLURows<Eigen::COLAMDOrdering<int> >;
 template class SparseLURows<NestedDissectionOrdering<int> >;
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-int SparseLUParallel::AnalyzeAndFactorize(const Eigen::SparseMatrix<double>& matrix, int numberOfThreads, double pivotThreshold)
+int SparseLUParallel::AnalyzeAndFactorize(const Eigen::SparseMatrix<double>& matrix, int numberOfThreads, double pivotThreshold, int treeDepth)
 {
 	//a depth with about two subtrees per thread (1, 2 or 4 gave the same times on chains)
 	maxDepth = 2;
 	while ((1 << maxDepth) < 2 * numberOfThreads && maxDepth < 10) { maxDepth++; }
+	if (treeDepth > 0) { maxDepth = std::min(treeDepth, 16); } //experimental (#3632)
 	setPivotThreshold(pivotThreshold);
 
 	int n = (int)matrix.cols();
@@ -310,6 +413,9 @@ int SparseLUParallel::AnalyzeAndFactorize(const Eigen::SparseMatrix<double>& mat
 			{
 				for (const auto& group : groups)
 				{
+					//a mesh or a superelement couples its coordinates by its elements, which are in the pattern; its
+					//clique would join all of them in one tree node (#3632)
+					if (group.size() > maximumGroupSize) { continue; }
 					for (int a : group) { for (int b : group) { if (a != b && a < n && b < n) { triplets.push_back(Eigen::Triplet<double>(a, b, 0.)); } } }
 				}
 			}

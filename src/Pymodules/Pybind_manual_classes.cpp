@@ -685,7 +685,10 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def(py::init<>())
 		.def_readwrite("parallelSubstitution", &PySpecialSolverEigenSparse::parallelSubstitution)
 		.def_readwrite("parallelSubstitutionPivotThreshold", &PySpecialSolverEigenSparse::parallelSubstitutionPivotThreshold)
+		.def_readwrite("parallelSubstitutionTreeDepth", &PySpecialSolverEigenSparse::parallelSubstitutionTreeDepth)
 		.def_readwrite("solveByRows", &PySpecialSolverEigenSparse::solveByRows)
+		.def_readwrite("levelSubstitution", &PySpecialSolverEigenSparse::levelSubstitution)
+		.def_readwrite("levelSubstitutionMinimumWork", &PySpecialSolverEigenSparse::levelSubstitutionMinimumWork)
 		.def("__repr__", [](const PySpecialSolverEigenSparse& item) {
 		return STDstring(EXUstd::ToString(item));
 			}, "return the string representation of SpecialSolverEigenSparse class")

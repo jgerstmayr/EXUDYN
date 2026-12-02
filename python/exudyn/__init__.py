@@ -34,6 +34,7 @@
 
 import sys
 __useExudynFast = hasattr(sys, 'exudynFast')
+__useExudynFastMath = False #EXUDYN_MODULE=fastmath: exudynCPPfastmath, the fast module with fast floating point
 if __useExudynFast:
     __useExudynFast = sys.exudynFast #could also be False!
 else:
@@ -47,11 +48,17 @@ else:
     #been imported, which is too late to choose which one.
     try:
         import os
-        __useExudynFast = (os.environ.get('EXUDYN_MODULE', '').strip().lower() == 'fast')
-        if __useExudynFast:
+        __requestedModule = os.environ.get('EXUDYN_MODULE', '').strip().lower()
+        __useExudynFast = (__requestedModule in ('fast', 'fastmath'))
+        __useExudynFastMath = (__requestedModule == 'fastmath')
+        if __useExudynFastMath:
+            print('NOTE: EXUDYN_MODULE=fastmath is set; loading exudynCPPfastmath (no range checks, fast floating '
+                  'point: results differ from the regular module and must be checked)')
+        elif __useExudynFast:
             print('NOTE: EXUDYN_MODULE=fast is set; loading exudynCPPfast (no range checks)')
     except Exception:
         __useExudynFast = False #a failed environment read must never stop the import
+        __useExudynFastMath = False
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(#2466) there are exactly TWO modules, with the same meaning on
@@ -98,10 +105,11 @@ def _CpuHasAVX2():
 #    skipped or failed, instead of the last error or a sentence about 32/64 bits.
 #This is a hard prerequisite for phase R9: a plugin is bound to the module it was built against, so
 #which one was loaded, and why, has to be answerable.
-def _ImportCompiledModule(useExudynFast):
-    """Import the compiled module: exudynCPPfast if it was asked for AND this CPU reports AVX2,
-    otherwise exudynCPP. Each candidate is tried as a package module first and then as a top-level
-    module, which is the Visual Studio layout (exudynCPP lies in Release or Debug).
+def _ImportCompiledModule(useExudynFast, useExudynFastMath=False):
+    """Import the compiled module: exudynCPPfastmath or exudynCPPfast if it was asked for AND this CPU reports
+    AVX2 (asked of exudynCPPfastmath on x86-64 only; on ARM it has no vector extensions), otherwise exudynCPP.
+    Each candidate is tried as a package module first and then as a top-level module, which is the Visual Studio
+    layout (exudynCPP lies in Release or Debug).
 
     Returns (moduleName, module, attempts), where attempts is a list of (what, outcome) in the
     order they happened. Raises ImportError naming every attempt if none of them worked."""
@@ -109,11 +117,13 @@ def _ImportCompiledModule(useExudynFast):
 
     attempts = []
     candidates = []
+    fastName = 'exudynCPPfastmath' if useExudynFastMath else 'exudynCPPfast'
     if useExudynFast:
-        if _CpuHasAVX2():
-            candidates.append('exudynCPPfast')
+        import platform
+        if _CpuHasAVX2() or (useExudynFastMath and platform.machine().lower() not in ('x86_64', 'amd64')):
+            candidates.append(fastName)
         else:
-            attempts.append(('exudynCPPfast', 'skipped: this CPU does not report AVX2'))
+            attempts.append((fastName, 'skipped: this CPU does not report AVX2'))
     candidates.append('exudynCPP')
 
     for name in candidates:
@@ -133,7 +143,7 @@ def _ImportCompiledModule(useExudynFast):
                         'the console (a partially imported module stays cached), or reinstall.')
 
 
-(_compiledModuleName, _compiledModule, _importAttempts) = _ImportCompiledModule(__useExudynFast)
+(_compiledModuleName, _compiledModule, _importAttempts) = _ImportCompiledModule(__useExudynFast, __useExudynFastMath)
 
 #the star import, done by hand because the module name is a variable; __all__ if the module has
 #one, otherwise every public name - which is exactly what 'from X import *' would take
@@ -147,9 +157,10 @@ globals().update({__name: getattr(_compiledModule, __name) for __name in _export
 config = _compiledModule.config       #exudyn.config: the run-time settings object
 special = _compiledModule.special     #exudyn.special: the rarely needed corners
 
-if _compiledModuleName == 'exudynCPPfast':
+if _compiledModuleName in ('exudynCPPfast', 'exudynCPPfastmath'):
     #not behind the switch below: running without range checks is worth saying every time
-    print('Imported exudyn fast version without range checks')
+    print('Imported exudyn fast' + ('math' if _compiledModuleName == 'exudynCPPfastmath' else '')
+          + ' version without range checks')
     #a pickle names the types of the regular module, e.g. exudyn.exudynCPP.OutputVariableType in a stored FEM mesh; the
     #two cannot be loaded together, as pybind11 registers each type once, so the name resolves to this module (#3293)
     import sys as _sys #exudyn.sys, the dict of the module, has replaced the name sys here
@@ -160,7 +171,7 @@ elif __useExudynFast:
     print('NOTE: exudyn fast version was requested but not loaded; using the regular version.'
           ' Reason: ' + _importAttempts[0][1]
           + '  (set EXUDYN_IMPORT_VERBOSE=1 for everything that was tried)')
-__useExudynFast = (_compiledModuleName == 'exudynCPPfast')
+__useExudynFast = (_compiledModuleName in ('exudynCPPfast', 'exudynCPPfastmath'))
 
 #EXUDYN_IMPORT_VERBOSE=1 prints what was tried and what came of it. For a user who reports "it
 #imports the wrong one" or "it does not import at all", this is the whole answer in four lines.

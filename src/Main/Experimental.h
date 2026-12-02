@@ -100,7 +100,10 @@ class PySpecialSolverEigenSparse
 public:
     bool parallelSubstitution;              //!< a nested-dissection ordering and the substitution on the threads (#3432)
     Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
+    Index parallelSubstitutionTreeDepth;    //!< levels of the nested dissection; 0: from the number of threads (#3632)
     bool solveByRows;                       //!< solve with the rows of the factors instead of Eigen's supernodal solve (#3441)
+    bool levelSubstitution;                 //!< the substitution by rows by the levels of the factors of COLAMD, large levels on the threads (#3632)
+    Real levelSubstitutionMinimumWork;      //!< nonzeros of a level from which it is solved on the threads (#3632)
 
     PySpecialSolverEigenSparse()
     {
@@ -111,14 +114,20 @@ public:
     {
         parallelSubstitution = false;
         parallelSubstitutionPivotThreshold = 1e-3;
+        parallelSubstitutionTreeDepth = 0;
         solveByRows = true;
+        levelSubstitution = false;
+        levelSubstitutionMinimumWork = 2000.;
     }
 
     virtual void Print(std::ostream& os) const
     {
         os << "  parallelSubstitution = " << parallelSubstitution << "\n";
         os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
+        os << "  parallelSubstitutionTreeDepth = " << parallelSubstitutionTreeDepth << "\n";
         os << "  solveByRows = " << solveByRows << "\n";
+        os << "  levelSubstitution = " << levelSubstitution << "\n";
+        os << "  levelSubstitutionMinimumWork = " << levelSubstitutionMinimumWork << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverEigenSparse& item)

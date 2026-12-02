@@ -47,6 +47,10 @@ if useFastModule:
     import os
     os.environ['EXUDYN_MODULE'] = 'fast'
     sys.exudynFast = True
+#--fastmath-module: the same for exudynCPPfastmath, whose results are expected to differ beyond the tolerances (#3845)
+useFastMathModule = '--fastmath-module' in sys.argv
+if useFastMathModule:
+    os.environ['EXUDYN_MODULE'] = 'fastmath'
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include right exudyn module now:
@@ -62,6 +66,10 @@ import exudyn as exu
 
 if useFastModule: #asking is not getting; stop rather than write a log that claims the wrong module
     testRunnerTools.RequireFastModule('--fast-module')
+if useFastMathModule:
+    testRunnerTools.RequireFastModule('--fastmath-module')
+    if 'FASTMATH' not in exu.config.Version(True):
+        raise SystemExit('--fastmath-module was requested, but the loaded module is not exudynCPPfastmath')
 import time
 
 try:
@@ -114,7 +122,7 @@ if len(sys.argv) > 1:
             useExitCode = True
         elif sys.argv[i+1] == '--fast':
             TSScope.fastSubset = True
-        elif sys.argv[i+1] == '--fast-module':
+        elif sys.argv[i+1] in ('--fast-module', '--fastmath-module'):
             pass #already acted upon, before the exudyn import; listed so it is not "unknown"
         elif sys.argv[i+1].startswith('--parallel'):
             #--parallel runs every model in its own interpreter, the number of workers after '='
@@ -211,7 +219,7 @@ platformString = sys.platform+'-'+processorString+'-'+platform.architecture()[0]
 #and from WHICH MODULE it is, not from whether it has AVX2 - the fast module carries no vector
 #extensions on macOS or in a --no-avx2 build, and its log still has to be told apart (#2496).
 if not testRunnerTools.ModuleIsRegular():
-    platformString += '_fast'
+    platformString += '_fastmath' if 'FASTMATH' in exu.config.Version(True) else '_fast'
 localFileName = 'testSuiteLog_V'+exu.config.Version()+'_'+platformString
 
 logFileName = '../logs/testmodels/'+localFileName+'.txt'

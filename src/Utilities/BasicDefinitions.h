@@ -296,6 +296,9 @@ namespace EXUstd {
 	#ifdef EXUDYN_PORTABLE_MATH
 		s += " PORTABLEMATH";
 	#endif
+	#ifdef EXUDYN_FASTMATH
+		s += " FASTMATH"; //exudynCPPfastmath: fast floating point (setup.py)
+	#endif
 	#ifdef DoublePrecision
 		s += " FLOAT64";
 	#else 

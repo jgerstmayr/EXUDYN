@@ -188,6 +188,9 @@ static py::dict LinearSolverStatisticsToDict(const LinearSolverStatistics& s)
 	d["pardisoNonzerosInFactors"] = s.pardisoNonzerosInFactors;
 	d["pardisoPeakMemoryKB"] = s.pardisoPeakMemoryKB;
 	d["parallelSubstitutionSerial"] = s.parallelSubstitutionSerial;
+	d["levelsForward"] = s.levelsForward;
+	d["levelsBackward"] = s.levelsBackward;
+	d["levelsParallel"] = s.levelsParallel;
 	return d;
 }
 
