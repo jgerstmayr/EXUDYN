@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.68.dev1
+- Exudyn version = 1.14.70.dev1
 - last change = 2026-12-02
-- Number of issues = 3846
-- Number of resolved issues = 3821 (68 in current version)
+- Number of issues = 3848
+- Number of resolved issues = 3823 (70 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12691,9 +12691,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCylinderTriangle on an infinite plane as the foot of leggedRobot.py: the foot is thrown up when the robot hops (#3846)
+  - description: In leggedRobot.py (python/Examples/robotics) the foot, a disc of radius 0.1 and width 0.05 on ObjectConnectorRollingDiscPenalty, replaced by ObjectContactCylinderTriangle with infinitePlane=True (the same stiffness 5e4, damping, friction 0.8 and rolling resistance) gives the same motion until t = 2.0 s; in the hopping phase that follows, the foot is thrown up by 1.3 m and the robot falls over, for the stiffnesses 5e4 and 2e5 and the friction zones 1e-2 and 1e-3, while the rolling disc lands again. Expected: the cylinder contact as good as or better than the rolling disc for contact and impact; leggedRobot.py shows both, the cylinder recommended. \[2026-12-02, Claude-JG\]: 2026-12-02: the throw was the friction of the pulling damping force (\#3847, fixed). The robot still falls: at the take-off of the hop (t = 2.10-2.22 s) the cylinder foot slides back 0.35 m against 0.18 m of the rolling disc, then the leg swings up; the same with the Hunt-Crossley model, with the bristle friction and with a third of the stiffness per point. leggedRobot.py has both contacts (footContact), the disc the default.
+  - date raised: 2026-12-02
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` ObjectContactSphereSurface on MarkerSuperElementSurface of a soft ObjectSolidFEM: Newton fails repeatedly on a finer mesh (#3841)
   - description: A steel ball (r = 0.05, 4.1 kg) rolls at 0.5 m/s on a mat 0.8 x 0.3 x 0.05 m of Tet10 (CreateSolidFEM, MaterialSolidNeoHooke, nu = 0.45, Rayleigh damping beta = 2e-3, the bottom fixed), the surface of its 6-node triangles; contactStiffness 2e6, contactDamping 500, dynamicFriction 0.6, frictionProportionalZone 0.02, the implicit solver with h = 1e-3 s, full Newton. With E = 0.2 MPa and 20 x 6 x 2 blocks Newton fails from t = 0.025 s again and again (25 iterations, relative error 0.1-0.9), the steps go down to 1.6e-5 s and the run does not get beyond t = 0.033 s in minutes; with E = 1 MPa and 16 x 4 x 2 blocks 0.1 s takes 20 s without failures. A ball dropped from 3-12 cm on a coarser mat with frictionProportionalZone 1e-3 and modified Newton fails at the impact in the same way. Suspected: the closest point changing between neighbouring curved triangles from one Newton iteration to the next, the contact Jacobian of the 6-node patch, or the friction regularization. \[2026-12-02, Claude-JG\]: At rest and frictionless the discontinuous iterations alternate between two patches (errors 5.34 and 3.52 in turn) - the switch after Newton toggles; with patchType = 1 Newton still fails (18 times in 0.054 s with friction). The Jacobian is numerical over the coordinates of the patch and its neighbours.
-  - date raised: 2026-12-02
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Surface contacts are one-sided: a body that gets behind the surface of a thin plate is pushed through it with large forces (#3837)
-  - description: The contacts of a sphere, a curve or a surface with a surface marker (MarkerPlateSurface, MarkerRigidSurface, MarkerSuperElementSurface) measure the gap along the normal of the surface; a point behind the surface counts as a deep penetration. A rope whose ends swing under the free edge of a plate is pushed back up through the plate with large forces and the solver fails with NaN; the same happens with a rigid plane patch. Wanted: two-sided surfaces for thin bodies (an option of the marker or of the contact, with the thickness), or at least a limit of the penetration beyond which the contact gives no force, with a warning; and the documentation of the one-sided behaviour. \[2026-12-02, Claude-JG\]: A ball beside a bowl of SpherePatch(inward=True), at a latitude of the patch but outside the sphere, is behind the inward surface and shot away (107 m) - the same one-sided contact. A two-sided flag with thickness 0 would release every point of a surface-surface contact just below a face, so two-sided needs a thickness, or the side is kept per contact point from where it came, or a depth limits the force behind the surface.
   - date raised: 2026-12-02

@@ -569,4 +569,33 @@ inline void DrawContactForce(const VisualizationSettings& visualizationSettings,
 		visualizationSettings.contact.contactForcesRadius, vSystem->graphicsData, itemID, visualizationSettings.general.cylinderTiling);
 }
 
+//! with contact.showSurfaceNormals, the normal of a patch of a surface marker at its middle (u, v) = (0.5, 0.5) as a
+//! blue arrow, on the side a contact acts on; of a two-sided surface from both faces of its layer outward; the length
+//! contact.surfaceNormalsLength, 0: a quarter of the distance of the corners (0, 0) and (1, 1) of the patch
+template<class TSurfaceMarker>
+void DrawSurfaceNormal(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,
+	const TSurfaceMarker& marker, Index patch)
+{
+	if (!visualizationSettings.contact.showSurfaceNormals) { return; }
+	const CSystemData& cSystemData = *vSystem->systemData;
+	SurfaceMarkerData middle, corner0, corner1;
+	marker.ComputeSurfaceData(cSystemData, patch, 0.5, 0.5, false, middle, ConfigurationType::Visualization);
+	Real length = visualizationSettings.contact.surfaceNormalsLength;
+	if (length <= 0.)
+	{
+		marker.ComputeSurfaceData(cSystemData, patch, 0., 0., false, corner0, ConfigurationType::Visualization);
+		marker.ComputeSurfaceData(cSystemData, patch, 1., 1., false, corner1, ConfigurationType::Visualization);
+		length = 0.25 * (corner1.position - corner0.position).GetL2Norm();
+	}
+	const Float4 color({ 0.1f, 0.2f, 0.9f, 1.f });
+	const Real h = middle.twoSided ? middle.halfThickness : 0.;
+	EXUvis::DrawArrow(middle.position + h * middle.normal, length * middle.normal, 0.04 * length, color, vSystem->graphicsData, itemID,
+		visualizationSettings.general.cylinderTiling);
+	if (middle.twoSided)
+	{
+		EXUvis::DrawArrow(middle.position - h * middle.normal, -length * middle.normal, 0.04 * length, color, vSystem->graphicsData, itemID,
+			visualizationSettings.general.cylinderTiling);
+	}
+}
+
 #endif

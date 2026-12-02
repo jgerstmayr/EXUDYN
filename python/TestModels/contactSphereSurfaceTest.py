@@ -11,7 +11,8 @@
 #           (e) a ball sliding off a sphere without friction: it leaves the sphere at cos(theta) = (2 + v0^2/(g R'))/3;
 #           (f) a ball hitting a free plate in space: the velocities of the elastic impact, the reaction on the body
 #               of the surface;
-#           (g) a ball released beside the bottom pole of a bowl, a sphere patch with inward normal: it stays on the bowl.
+#           (g) a ball released beside the bottom pole of a bowl, a sphere patch with inward normal: it stays on the bowl;
+#           (h) a ball falling beside the same bowl as a two-sided surface: untouched.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -184,6 +185,21 @@ mbs.SolveDynamic(Settings(2., 4000))
 pG = mbs.GetObjectOutputBody(ballG, exu.OutputVariableType.Position)
 exu.Print('(g) in the bowl: the ball', pG, ', distance from the center', cMath.norm(pG), ', expected about', Rb - rG)
 checks += [abs(cMath.norm(pG) - (Rb - rG)) < 1e-3, np.max(np.linalg.norm(mbs.GetSensorStoredData(sG)[:, 1:4], axis=1)) < Rb - rG + 5e-3] #the impact penetrates by 1.1e-3
+
+#(h) the same bowl two-sided, of thickness 0.01: a ball falling beside its rim passes outside the sphere, behind the
+#    inward surface - as a one-sided surface it would penetrate and be shot away -, untouched
+mbs, mGround = NewSystem([0, 0, -0.45], 1.5)
+mBowlH = mbs.AddMarker(MarkerRigidSurface(markerNumber=mGround, patches=surfaces.SurfaceMatrix([surfaces.SpherePatch([0, 0, 0], Rb,
+                                          latitudeRange=[-0.5*np.pi, -0.3], inward=True)]), twoSided=True, thickness=0.01,
+                                          visualization=VMarkerRigidSurface(color=[0.6, 0.6, 0.8, 0.5])))
+ballH = mbs.CreateMassPoint(referencePosition=[0.5, 0, 0], mass=0.45, gravity=[0, 0, -g],
+                            graphicsDataList=[graphics.Sphere(radius=rG, color=graphics.color.red, nTiles=16)])
+Contact(mbs, mbs.AddMarker(MarkerBodyPosition(bodyNumber=ballH)), mBowlH, sphereRadius=rG, contactStiffness=1e5, contactDamping=50)
+mbs.Assemble()
+mbs.SolveDynamic(Settings(0.4, 800))
+pH = mbs.GetObjectOutputBody(ballH, exu.OutputVariableType.Position)
+exu.Print('(h) beside the two-sided bowl: the ball', pH, ', in free fall to z =', -0.5*g*0.4**2)
+checks += [abs(pH[0] - 0.5) < 1e-10, abs(pH[2] + 0.5*g*0.4**2) < 1e-6]
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

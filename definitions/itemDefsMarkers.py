@@ -2723,6 +2723,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerRigidSurface',
     cParentClass=ParentClassCMarker,
+    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
+    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
     overallDescription=r"""A surface in 3D on a rigid marker: the surface, of patches - planes, parts of cylinders, spheres and ellipsoids, Bezier patches, the smooth triangles of a mesh - as exudyn.cUtilities.Surface and the functions of exudyn.surfaces give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a sphere of radius 0.5 in the frame of a rigid body at [1, 0, 0]; its poles turned to the x-axis
@@ -2778,6 +2780,14 @@ definitions.append(ItemDefinition(
             pythonName='patches',
             defaultValue='Matrix()',
             description=r"""the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them"""),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='twoSided',
+            defaultValue=False,
+            description=r'False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='thickness',
+            defaultValue=0.,
+            description=r'$t$the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m]'),
         ItemParameter(type=TSurface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='surface',
             defaultValue=CppValue('EGeometry::Surface()', 'None', 'None (built at Assemble)'),
@@ -2815,24 +2825,26 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   MarkerPlateSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerShellSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
-    className='MarkerPlateSurface',
+    className='MarkerShellSurface',
     cParentClass=ParentClassCMarker,
-    overallDescription=r"""A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
+    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
+    overallDescription=r"""A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
-    miniExample=r"""    #the upper face of a square plate of 2x2 elements in the plane z = 0, of thickness 0.02
+    miniExample=r"""    #a square plate of 2x2 elements in the plane z = 0, of thickness 0.02; the surface two-sided, its faces at z = +-0.01
     from exudyn.shells import ShellMesh
     plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=2, numberOfElementsY=2,
                       youngsModulus=2e9, poissonsRatio=0.3, density=1000, thickness=0.02)
     plate.CreateANCFThinPlateElements(mbs)
-    mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+    mSurface = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
 
     mbs.Assemble()
-    #the middle of the first element, at [0.25, 0.25, 0.01], its normal along z
+    #the middle of the first element on the midsurface, at [0.25, 0.25, 0], its normal along z
     surface = mbs.GetMarkerSurfaceOutput(mSurface, patch=0, u=0.5, v=0.5)
-    exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surface['normal'][2] #1.26
+    exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surface['normal'][2] #1.25
     """,
     detailedDescription=r"""    How the patches, their normals and the closest point are used by the contacts: [](#sec-theory-surfaces).
 
@@ -2848,7 +2860,10 @@ definitions.append(ItemDefinition(
     $$
 
     parallel to the midsurface with the same normal: $c = h/2$ is the face on the side of the normal, $c = -h/2$ the
-    other one, for the thickness $h$. The derivatives of $\rv_S$ by $u$ and $v$ follow from those by $\xi$ and $\eta$;
+    other one, for the thickness $h$. With twoSided = True (the default) and offset 0 the surface is the midsurface and
+    a contact acts on both faces of the plate, at half the thickness - of the element at the point, or of the marker's
+    thickness -, on the side where the point is; one-sided (twoSided = False), the surface at the offset acts on the
+    side of its normal only. The derivatives of $\rv_S$ by $u$ and $v$ follow from those by $\xi$ and $\eta$;
     its second derivatives are those of the midsurface, which the closest point iteration uses for its Hessian.
 
     #### Velocities and Jacobians
@@ -2882,7 +2897,15 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue=0.,
-            description=r'$c$the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]'),
+            description=r'$c$the distance of the surface from the midsurface along its normal; 0 for a two-sided surface, whose faces follow from the thickness; for a one-sided surface half the thickness for the face on the side of the normal, its negative for the other face [SI:m]'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='twoSided',
+            defaultValue=True,
+            description=r'False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='thickness',
+            defaultValue=0.,
+            description=r'$t$the thickness of the layer of the two-sided surface; 0: the thickness of the elements at the point, ObjectANCFThinPlate thickness [SI:m]'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('ComputeSurfaceData'),
         ItemFunctionDef('ClosestSurfacePoint'),
@@ -2921,6 +2944,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerSuperElementSurface',
     cParentClass=ParentClassCMarker,
+    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
+    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
     overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
@@ -3023,6 +3048,14 @@ definitions.append(ItemDefinition(
             pythonName='patchType',
             defaultValue=0,
             description=r'0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below)'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='twoSided',
+            defaultValue=False,
+            description=r'False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='thickness',
+            defaultValue=0.,
+            description=r'$t$the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m]'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('AssembleCoordinates'),
         ItemFunctionDef('PostAssemble'),

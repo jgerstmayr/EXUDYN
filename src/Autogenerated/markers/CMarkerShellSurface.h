@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
-* @class        CMarkerPlateSurfaceParameters
-* @brief        Parameter class for CMarkerPlateSurface
+* @class        CMarkerShellSurfaceParameters
+* @brief        Parameter class for CMarkerShellSurface
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  10:04:50 (last modified)
+* @date         2026-12-02  18:22:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -13,8 +13,8 @@
 
 ************************************************************************************************ */
 
-#ifndef CMARKERPLATESURFACEPARAMETERS__H
-#define CMARKERPLATESURFACEPARAMETERS__H
+#ifndef CMARKERSHELLSURFACEPARAMETERS__H
+#define CMARKERSHELLSURFACEPARAMETERS__H
 
 #include <ostream>
 
@@ -25,24 +25,28 @@
 #include <vector>
 #include <array>
 
-//! AUTO: Parameters for class CMarkerPlateSurfaceParameters
-class CMarkerPlateSurfaceParameters // AUTO:
+//! AUTO: Parameters for class CMarkerShellSurfaceParameters
+class CMarkerShellSurfaceParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex bodyNumbers;                       //!< AUTO: the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh
-    Real offset;                                  //!< AUTO: the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]
+    Real offset;                                  //!< AUTO: the distance of the surface from the midsurface along its normal; 0 for a two-sided surface, whose faces follow from the thickness; for a one-sided surface half the thickness for the face on the side of the normal, its negative for the other face [SI:m]
+    bool twoSided;                                //!< AUTO: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet
+    Real thickness;                               //!< AUTO: must be >= 0; the thickness of the layer of the two-sided surface; 0: the thickness of the elements at the point, ObjectANCFThinPlate thickness [SI:m]
     //! AUTO: default constructor with parameter initialization
-    CMarkerPlateSurfaceParameters()
+    CMarkerShellSurfaceParameters()
     {
         bodyNumbers = ArrayIndex();
         offset = 0.;
+        twoSided = true;
+        thickness = 0.;
     };
 };
 
 
 /** ***********************************************************************************************
-* @class        CMarkerPlateSurface
-* @brief        A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+* @class        CMarkerShellSurface
+* @brief        A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -60,20 +64,20 @@ public: // AUTO:
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-//! AUTO: CMarkerPlateSurface
-class CMarkerPlateSurface: public CMarker // AUTO:
+//! AUTO: CMarkerShellSurface
+class CMarkerShellSurface: public CMarker // AUTO:
 {
 protected: // AUTO:
-    CMarkerPlateSurfaceParameters parameters; //! AUTO: contains all parameters for CMarkerPlateSurface
+    CMarkerShellSurfaceParameters parameters; //! AUTO: contains all parameters for CMarkerShellSurface
 
 public: // AUTO:
     mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per element the elements across its edges u = 0 (nodes 0, 3), u = 1 (1, 2), v = 0 (0, 1), v = 1 (2, 3), -1: none; at Assemble
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
-    virtual CMarkerPlateSurfaceParameters& GetParameters() { return parameters; }
+    virtual CMarkerShellSurfaceParameters& GetParameters() { return parameters; }
     //! AUTO: Read access to parameters
-    virtual const CMarkerPlateSurfaceParameters& GetParameters() const { return parameters; }
+    virtual const CMarkerShellSurfaceParameters& GetParameters() const { return parameters; }
 
     //! AUTO:  the surface of a surface marker at patch and (u, v): position and its derivatives, normal and its derivatives, velocities, and with computeJacobian the Jacobians (current configuration only)
     virtual void ComputeSurfaceData(const CSystemData& cSystemData, Index patch, Real u, Real v, bool computeJacobian, SurfaceMarkerData& surfaceData, ConfigurationType configuration) const override;

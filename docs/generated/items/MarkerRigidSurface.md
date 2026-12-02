@@ -17,6 +17,8 @@ The parameters of the item; in a dictionary, its type is 'RigidSurface':
 | **name** | String |  | '' | marker's unique name |
 | **markerNumber** | MarkerIndex |  | invalid (-1) | the rigid marker (position and orientation) whose frame carries the surface |
 | **patches** | NumpyMatrix |  | [] | the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them |
+| **twoSided** | Bool |  | False | False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet |
+| **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m] |
 | **visualization** | VMarkerRigidSurface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -31,7 +33,9 @@ The parameters of `VMarkerRigidSurface`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers).
+Drawn as [all markers](#sec-drawing-markers); the patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.
+
+Settings beyond those of all markers: [`contact.showSurfaceNormals`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 (description-markerrigidsurface)=
 ## Detailed description
 

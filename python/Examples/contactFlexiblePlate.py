@@ -5,7 +5,7 @@
 #           rope on it: the ball (ObjectContactSphereSurface) circles in the dent it makes, across the edges of the
 #           elements, and a rope, a beam of ObjectBeamGeometricallyExact (MarkerBeamCurve) with its ends held above the
 #           plate, lies on it as a line contact (ObjectContactCurveSurface) and bows towards the dent, as it rolls on the
-#           sloped plate. Both contacts act on the upper face of the plate, MarkerPlateSurface; the contour shows the
+#           sloped plate. Both contacts act on the plate, a two-sided MarkerShellSurface; the contour shows the
 #           deflection of the plate.
 #
 # Author:   Johannes Gerstmayr
@@ -37,8 +37,8 @@ for node in plate.boundaryNodeNumbers['all']:
     position = mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position)),
                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))]))
-#the upper face of the plate, at half the thickness above the midsurface
-mPlate = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.5*h))
+#the surface of the plate, two-sided: both faces, at half the thickness from the midsurface
+mPlate = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers)) #two-sided, the faces at half the thickness
 
 #a ball of 10 kg on the plate, pushed sideways, so that it circles about the middle of the plate in its dent
 (rS, mS) = (0.08, 10.)

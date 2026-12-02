@@ -128,20 +128,34 @@ markerFemoralB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPositio
 markerBodyA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localPosition=[0,0,-0.5*dBody]))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
-#add 'rolling disc' contact for foot:
+#the contact of the foot with the ground, two options: a rolling disc (ObjectConnectorRollingDiscPenalty), or a
+#cylinder of the width of the foot on the plane of the ground (ObjectContactCylinderTriangle with infinitePlane), the
+#contact of the primitives with their impact models; the cylinder follows the disc until the robot hops, then its foot
+#slides back further at the take-off and the robot falls over - under investigation (#3846), so the disc is the default
+footContact = 'rollingDisc' #or 'cylinder'
 cStiffness = 5e4 #spring stiffness: 50N==>F/k = u = 0.001m (penetration)
 cDamping = cStiffness*0.05 #think on a one-mass spring damper
-nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))
-oRolling=mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[markerGround, markerFoot], 
-                                                         nodeNumber = nGeneric,
-                                                          discRadius=rFoot, 
-                                                          dryFriction=[0.8,0.8], 
-                                                          dryFrictionProportionalZone=1e-2, 
-                                                          rollingViscousFriction=0.2,
-                                                          contactStiffness=cStiffness, 
-                                                          contactDamping=cDamping,
-                                                          #activeConnector = False, #set to false to deactivated
-                                                          visualization=VObjectConnectorRollingDiscPenalty(discWidth=dFoot, color=graphics.color.blue)))
+if footContact == 'rollingDisc':
+    nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))
+    oRolling=mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[markerGround, markerFoot],
+                                                             nodeNumber = nGeneric,
+                                                             discRadius=rFoot,
+                                                             dryFriction=[0.8,0.8],
+                                                             dryFrictionProportionalZone=1e-2,
+                                                             rollingViscousFriction=0.2,
+                                                             contactStiffness=cStiffness,
+                                                             contactDamping=cDamping,
+                                                             visualization=VObjectConnectorRollingDiscPenalty(discWidth=dFoot, color=graphics.color.blue)))
+else:
+    #the axis of the cylinder is the local z axis of its marker: turned to the x axis of the foot
+    mFootCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localHT=HTrotateY(0.5*pi)))
+    nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0]*12, numberOfDataCoordinates=12))
+    oRolling = mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mFootCylinder, markerGround], nodeNumber=nGeneric,
+                                                           cylinderRadius=rFoot, cylinderLength=dFoot,
+                                                           trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]), infinitePlane=True,
+                                                           contactStiffness=cStiffness, contactDamping=cDamping,
+                                                           dynamicFriction=0.8, frictionProportionalZone=1e-2, rollingViscousFriction=0.2,
+                                                           visualization=VObjectContactCylinderTriangle(show=True)))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 #add joints to legs:

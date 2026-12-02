@@ -103,7 +103,7 @@ ObjectContactSphereSurface; after the step it is found again over the patches wh
 point and than twice the tube radius (at least twice the length weight of the point), and the patch of the closest
 point becomes the active one. An active patch -1 in the data node is found over all patches at Assemble, with the
 reference configurations of the curve and the surface. On a surface whose coordinates depend on the patch
-(MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
+(MarkerShellSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
 of the active patches of all points and of their neighbours, which it takes again after a switch. An iteration that
 does not converge is recorded in `exudyn.diagnostics.localIterations`.
 

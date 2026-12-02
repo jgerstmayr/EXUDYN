@@ -1,0 +1,13 @@
+{
+  "number": 3846,
+  "title": "ObjectContactCylinderTriangle on an infinite plane as the foot of leggedRobot.py: the foot is thrown up when the robot hops",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "In leggedRobot.py (python/Examples/robotics) the foot, a disc of radius 0.1 and width 0.05 on ObjectConnectorRollingDiscPenalty, replaced by ObjectContactCylinderTriangle with infinitePlane=True (the same stiffness 5e4, damping, friction 0.8 and rolling resistance) gives the same motion until t = 2.0 s; in the hopping phase that follows, the foot is thrown up by 1.3 m and the robot falls over, for the stiffnesses 5e4 and 2e5 and the friction zones 1e-2 and 1e-3, while the rolling disc lands again. Expected: the cylinder contact as good as or better than the rolling disc for contact and impact; leggedRobot.py shows both, the cylinder recommended. [2026-12-02, Claude-JG]: 2026-12-02: the throw was the friction of the pulling damping force (#3847, fixed). The robot still falls: at the take-off of the hop (t = 2.10-2.22 s) the cylinder foot slides back 0.35 m against 0.18 m of the rolling disc, then the leg swings up; the same with the Hunt-Crossley model, with the bristle friction and with a third of the stiffness per point. leggedRobot.py has both contacts (footContact), the disc the default.",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "file": "src/ImplObjects/CObjectContactCylinderCylinder.cpp"
+}

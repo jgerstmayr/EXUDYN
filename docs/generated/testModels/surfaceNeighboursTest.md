@@ -14,7 +14,7 @@ You can view and download this file on Github: [surfaceNeighboursTest.py](https:
 #           point: (1) a cube of six plane patches on MarkerRigidSurface, each edge with its neighbour; (2) a drum as
 #           surfaces.SmoothTriangleMesh, open at its ends: the edges at the ends and the collapsed edges of the
 #           triangles without neighbour; (3) the faces of a block of Tet4 on MarkerSuperElementSurface, a closed
-#           surface; (4) the elements of a plate of 2 x 2 ObjectANCFThinPlate on MarkerPlateSurface. Each neighbour
+#           surface; (4) the elements of a plate of 2 x 2 ObjectANCFThinPlate on MarkerShellSurface. Each neighbour
 #           has the patch as its neighbour across an edge with the same middle point. The result is the number of
 #           failed checks plus the number of edges with a neighbour in the four cases.
 #
@@ -97,7 +97,7 @@ mFaces = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=block, faces=faces))
 plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=2, numberOfElementsY=2,
                   youngsModulus=2e9, poissonsRatio=0.3, density=1000, thickness=0.01)
 plate.CreateANCFThinPlateElements(mbs)
-mPlate = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers))
+mPlate = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
 mbs.Assemble()
 
 for (name, marker, numberOfPatches, expected) in [('cube', mCube, 6, 24), ('drum', mDrum, len(triangles), 3*len(triangles) - 2*nAround),

@@ -110,11 +110,13 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 		{
 			frictionRegularizedRegion = (relVel < parameters.frictionProportionalZone);
 		}
+		//the friction of the pressing normal force only (contactForce < 0): a pulling force - of the linear damping at the
+		//end of a contact, or of adhesion - has none, as its friction would act along the sliding and accelerate it (#3846)
+		const TReal pressingForce = (contactForce < 0.) ? contactForce : TReal(0.);
 		if (frictionRegularizedRegion && parameters.frictionProportionalZone != 0)
 		{
-			//Warning: in the adhesive model, contactForce could become positive (=tension) and cause unphysical friction behavior
 			// as long as relVel < frictionProportionalZone, friction force is computed linearily with deltaVtangent
-			fFriction = (-dryFriction * contactForce / parameters.frictionProportionalZone) * deltaVtangent;
+			fFriction = (-dryFriction * pressingForce / parameters.frictionProportionalZone) * deltaVtangent;
 		}
 		else
 		{
@@ -122,7 +124,7 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 			{
 				// this is to scale the friction force with the relative velocity
 				// the friction force is decreased for high relative velocities
-				fFriction = (-dryFriction * contactForce / relVel) * deltaVtangent; //this should be put into the nonlinear iteration for better Newton convergence ...
+				fFriction = (-dryFriction * pressingForce / relVel) * deltaVtangent; //this should be put into the nonlinear iteration for better Newton convergence ...
 			}
 			else { fFriction.SetAll(0.); }
 		}

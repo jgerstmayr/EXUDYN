@@ -14,7 +14,7 @@ each open piece which interfaces it plugs into, the options, and a recommendatio
 |---|---|---|
 | the surface `EGeometry::Surface`: plane, cylinder, ellipsoid, Bezier patches | built, exact analytic patches | a smooth triangle patch for meshes (section 3) |
 | `MarkerRigidSurface` (patches on any rigid marker) | built | - |
-| `MarkerPlateSurface` (`ObjectANCFThinPlate`, C1 across the elements) | built | - |
+| `MarkerShellSurface` (`ObjectANCFThinPlate`, C1 across the elements) | built | - |
 | the Gregory triangle (patch type 5, `surfaces.SmoothTriangleMesh`) on `MarkerRigidSurface` | built (RG17.7.1), G1 across the edges | - |
 | `MarkerSuperElementSurface` (flat or curved triangles of mesh nodes) | built, C0 across the triangles; `patchType` 1 the Gregory triangles over the corners, G1 (RG17.7.2) | - |
 | `ObjectContactSphereSurface` | built, numerical Jacobian | an analytic Jacobian (section 5.3) |
@@ -235,7 +235,7 @@ How (A):
 - the neighbours: a marker function `SurfacePatchNeighbours(patch, neighbours[4])` for the four edges $u = 0, 1$,
   $v = 0, 1$ (-1: none, and none for the collapsed edge $v = 1$ of a triangle). For `MarkerRigidSurface` from the patch
   matrix by comparing the edge curves at three points (one pass at Initialize; a SmoothTriangleMesh knows them from
-  its triangles); for `MarkerSuperElementSurface` from the shared mesh nodes of the faces; for `MarkerPlateSurface`
+  its triangles); for `MarkerSuperElementSurface` from the shared mesh nodes of the faces; for `MarkerShellSurface`
   from the elements;
 - `SurfaceClosestPoint` (SurfaceContact.h) walks: at most two steps onto a neighbour per evaluation, each from the
   closest point of the neighbour to the edge point; the patch of the point is then a local of the evaluation, and the

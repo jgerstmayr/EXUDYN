@@ -93,6 +93,8 @@ public:
 	Vector3D velocity;				//!< the velocity of the point at fixed (u, v)
 	Vector3D angularVelocity;		//!< the angular velocity of the surface at the point
 	bool normalValid;				//!< false where the tangents are parallel
+	bool twoSided = false;			//!< the mid-surface of a layer, contacts on both sides; false: on the side of the normal
+	Real halfThickness = 0.;		//!< half the thickness of the layer of a two-sided surface
 	ResizableMatrix positionJacobian;	//!< d(velocity)/d(q_t), at fixed (u, v)
 	ResizableMatrix rotationJacobian;	//!< d(angularVelocity)/d(q_t)
 };

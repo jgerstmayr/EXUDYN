@@ -93,7 +93,10 @@ inside the patch, so that surface 1 acts on the side of its normal; at an edge o
 point beyond the edges has no contact. The normal from surface 0 towards surface 1 is $\nv = -\nv_1$ inside the
 patch, the contact point $\xv + (g/2)\, \nv$. A point takes part only where it faces surface 1, $\nv_0 \cdot \nv_1 <
 0$: the normals of both surfaces point out of their bodies, and a point on the far side of a body has no contact.
-The relative velocity is that of the contact point on surface 1 relative to that on surface 0, both with the
+A two-sided surface 1 has the gap $|\dv \cdot \nv_1| - t_1/2$ and the normal of the side of the point; the points
+of a two-sided surface 0 are spheres of the radius $t_0/2$ on its mid-surface, which face surface 1 on either side
+([](#sec-theory-surfaces)). The relative velocity is that of the contact point on surface 1 relative to that on
+surface 0, both with the
 rotations of the surfaces. The closest points on surface 1 continue across the edges of its patches and the active
 patches are switched as in ObjectContactCurveSurface ([](#sec-item-objectcontactcurvesurface)), per point; the
 search after a step reaches twice the square root of the area weight of the point.

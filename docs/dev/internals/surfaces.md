@@ -17,7 +17,7 @@ the neighbours of its patches, the patch a state of its user, from which the clo
 | `src/Main/MarkerData.h` | `SurfaceMarkerData`, what a surface marker returns |
 | `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch`, `SurfacePatchNeighbours` |
 | `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches, the neighbours from shared nodes |
-| `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerPlateSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
+| `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerShellSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
 | `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
 | `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker |
@@ -99,7 +99,7 @@ returns `ComputeSurfaceData` and the neighbours as a dict.
 | marker | patches | the coordinates of a patch | depend on the patch |
 |---|---|---|---|
 | `MarkerRigidSurface` | `EGeometry::Surface` of `patches` in the frame of a rigid marker `markerNumber` (checked at Assemble: rigid, no curve or surface marker) | those of the carrier marker | no |
-| `MarkerPlateSurface` | the elements `bodyNumbers` of `ObjectANCFThinPlate`, $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface or the surface at `offset` along the normal | the four nodes of the element | yes |
+| `MarkerShellSurface` | the elements `bodyNumbers` of `ObjectANCFThinPlate`, $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface or the surface at `offset` along the normal | the four nodes of the element | yes |
 | `MarkerSuperElementSurface` | the triangles `faces` of 3 (flat) or 6 (curved) mesh nodes of a superelement - `ObjectSolidFEM`, `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2`; with `patchType` 1 the Gregory triangles of their corners | the frame and the mesh nodes of the triangle (of its 1-ring for `patchType` 1) where the mesh nodes are nodes, else all coordinates of the body | where the mesh nodes are nodes |
 
 **`MarkerRigidSurface`** evaluates the patch in the frame of the carrier and moves it, as `MarkerRigidCurve`; the
@@ -119,7 +119,7 @@ velocity $\mathbf{n} \times \dot{\mathbf{n}}$. `SurfaceJacobians`: the position 
 rotation Jacobian $\tilde{\mathbf{n}}\mathbf{J}_n$, so that a force at $\mathbf{r} + \delta\,\mathbf{n}$ acts by $\mathbf{J}_{pos} +
 \delta\,\mathbf{J}_n$, as on a rigid surface with its rotation Jacobian.
 
-- `MarkerPlateSurface`: the shape functions of the element of `ObjectANCFThinPlate`; the box of a patch from $4 \times 4$
+- `MarkerShellSurface`: the shape functions of the element of `ObjectANCFThinPlate`; the box of a patch from $4 \times 4$
   points of it, enlarged by a tenth of its diagonal plus the offset.
 - `MarkerSuperElementSurface`: the linear or quadratic shape functions of the triangle (the mid nodes on the edges 0-1,
   1-2, 2-0) on the mesh node positions and velocities of the superelement; the Jacobian of a mesh node is that of
@@ -151,8 +151,11 @@ patch and of its neighbours, as in section 6).
 - **The geometry.** Inside the patch the distance
   vector is along the normal, and the side of the normal decides: $g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R$, so a
   center that has passed the surface is pushed back to the side of the normal; at an edge or a corner $g = |\mathbf{x} -
-  \mathbf{r}| - R$, a rounded edge. The contact point is in the middle of the gap, the surface velocity there with the
-  angular velocity of the surface.
+  \mathbf{r}| - R$, a rounded edge. A two-sided surface (`SurfaceMarkerData::twoSided`, `halfThickness` $h$, set by the
+  marker in `ComputeSurfaceData`) takes the side of the point, $g = |(\mathbf{x} - \mathbf{r})\cdot\mathbf{n}| - h - R$,
+  at an edge $|\mathbf{x} - \mathbf{r}| - h - R$ (`SurfaceGap`); in the surface-surface contact a point of a two-sided
+  surface 0 is a sphere of radius $h_0$ and always faces surface 1. The contact point is in the middle of the gap, the
+  surface velocity there with the angular velocity of the surface.
 - **The force**: the law of the primitive contacts (`ContactPrimitiveForce`, [contactPrimitives.md](contactPrimitives.md))
   with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
   and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
@@ -204,7 +207,7 @@ are -1, found over all patches with the reference configuration when the lists o
 | rectangular patches; a triangle is the collapsed square, a patch type of a marker, not a marker of its own | one closest-point iteration and one evaluation interface for all patches |
 | the analytic patches exact (cylinder, sphere, ellipsoid) | a cylinder stays a cylinder: bearings, press fits, balls in bores |
 | the deformable patches are the shapes of the elements | compatible with the elements; the smooth patches over mesh nodes are a further type |
-| the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerPlateSurface`, `MarkerSuperElementSurface`) | as the curve markers |
+| the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerShellSurface`, `MarkerSuperElementSurface`) | as the curve markers |
 
 ## 8. Tests
 

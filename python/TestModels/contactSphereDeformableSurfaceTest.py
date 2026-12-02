@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  ObjectContactSphereSurface on the deformable surface markers: MarkerPlateSurface on the elements of
+# Details:  ObjectContactSphereSurface on the deformable surface markers: MarkerShellSurface on the elements of
 #           ObjectANCFThinPlate, MarkerSuperElementSurface on the triangles of ObjectSolidFEM (Tet10) and of
 #           ObjectFFRFreducedOrder:
 #           (a) a ball resting on a clamped plate, on its upper face: the deflection under the ball against that of the
@@ -13,7 +13,8 @@
 #               weight of the ball as a point load on the nodes of the triangle;
 #           (e) a ball hitting a free reduced body: the momentum of ball and body, the rebound;
 #           (f) as (b) with a heavy ball on a soft plate, dented by 3.5 cm: across the elements in a few Newton
-#               iterations per step.
+#               iterations per step;
+#           (g) a ball thrown up against the lower face of the plate, a two-sided surface: it bounces off.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -93,7 +94,7 @@ pA = [0.3, 0.4]
 mbs, ground = NewSystem([0.5, 0.5, -0.02], 1.4)
 plate = Plate(mbs, ground, E, h)
 (ball, mBallA) = Ball(mbs, [pA[0], pA[1], 0.5*h + rS], rS, mBall, [0, 0, -g], fixXY=True)
-mUpper = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.5*h))
+mUpper = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers)) #two-sided, the faces at half the thickness
 (contactA, nDataA) = Contact(mbs, mBallA, mUpper, initialGap=-1e-10, sphereRadius=rS, contactStiffness=k)
 mbs.Assemble()
 mbs.SolveStatic(Settings(1, 1))
@@ -127,7 +128,7 @@ for surfaceType in ['plate', 'rigid']:
     (ball, mBallB) = Ball(mbs, [x0, 0.45, 0.01 + rS], rS, mBall, gravity)
     if surfaceType == 'plate':
         plate = Plate(mbs, ground, 2e11, 0.02)
-        mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+        mSurface = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
     else:
         mSurface = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)),
                                  patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([0, 0, 0.01], [1, 0, 0], [0, 1, 0])])))
@@ -236,7 +237,7 @@ checks += [abs(momentum - vBall0) < 1e-6, vBall > 0]
 mbs, ground = NewSystem([0.5, 0.5, -0.02], 1.4)
 (ball, mBallF) = Ball(mbs, [x0, 0.45, 0.01 + rS], rS, 10., gravity)
 plate = Plate(mbs, ground, 2e7, 0.02)
-mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+mSurface = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
 (contactF, nDataF) = Contact(mbs, mBallF, mSurface, initialGap=-1e-10, sphereRadius=rS, contactStiffness=1e7, contactDamping=1e4)
 mbs.Assemble()
 stepsF = 100
@@ -246,6 +247,23 @@ patchF = mbs.GetNodeOutput(nDataF, exu.OutputVariableType.Coordinates)[0]
 dentF = 0.01 + rS + 0.01 - mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2]
 exu.Print('(f) the heavy ball on the soft plate: the dent', dentF, ', the patch at the end', patchF, ', Newton iterations per step', iterationsF/stepsF)
 checks += [patchF == 1, dentF > 0.02, iterationsF < 12*stepsF]
+
+#(g) the plate is two-sided, its faces at half the thickness: a ball thrown up from below, without gravity, bounces
+#    off the lower face, at the gap - h/2 - r below the mid-surface, and does not pass the plate
+mbs, ground = NewSystem([0.5, 0.5, -0.2], 1.4)
+(hG, vG) = (0.02, 1.)
+plate = Plate(mbs, ground, 2e9, hG)
+(ball, mBallG) = Ball(mbs, [0.4, 0.45, -0.5*hG - rS - 0.01], rS, 1., [0, 0, 0])
+mbs.SetNodeParameter(mbs.GetObject(ball)['nodeNumber'], 'initialVelocities', [0, 0, vG])
+mSurface = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
+Contact(mbs, mBallG, mSurface, sphereRadius=rS, contactStiffness=1e6, contactDamping=0)
+sBallG = mbs.AddSensor(SensorBody(bodyNumber=ball, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+mbs.Assemble()
+mbs.SolveDynamic(Settings(0.1, 1000))
+zG = mbs.GetSensorStoredData(sBallG)[:, 3]
+vGend = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Velocity)[2]
+exu.Print('(g) the ball from below: highest center', max(zG), ', the lower face minus the radius', -0.5*hG - rS, ', the velocity after', vGend)
+checks += [max(zG) < -0.5*hG - rS + 0.005, vGend < -0.2*vG] #part of the energy stays in the vibration of the plate
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

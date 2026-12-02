@@ -7288,7 +7288,7 @@ definitions.append(ItemDefinition(
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeSurfaceKinematics',
             args='Real xi, Real eta, ConfigurationType configuration, Vector3D* r, Vector3D* v, Vector12D* sf',
-            description=r"the midsurface at (xi, eta) for MarkerPlateSurface: r[0..5] the position and its derivatives by xi, eta, xi xi, xi eta, eta eta; v[0..2] the velocity and its derivatives by xi and eta (zero in the reference configuration); sf[0..2] the shape functions and their derivatives by xi and eta, of the coordinates as in GetPositionJacobian"),
+            description=r"the midsurface at (xi, eta) for MarkerShellSurface: r[0..5] the position and its derivatives by xi, eta, xi xi, xi eta, eta eta; v[0..2] the velocity and its derivatives by xi and eta (zero in the reference configuration); sf[0..2] the shape functions and their derivatives by xi and eta, of the coordinates as in GetPositionJacobian"),
         ItemFunction(type='template<class TReal> ConstSizeMatrixBase<TReal, 4>', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetElementJacobian',
             args='const SlimVectorBase<TReal, 3>& r_xi_ref, const SlimVectorBase<TReal, 3>& r_eta_ref, const SlimVectorBase<TReal, 3>& n0',
@@ -15789,7 +15789,7 @@ definitions.append(ItemDefinition(
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.',
+    overallDescription=r'A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface, or of a two-sided surface on the side of the sphere. Contact law, friction and user function as for ObjectContactSphereCurve.',
     classType=ClassTypeObject,
     miniExample=r"""    #a ball dropped onto a square plane patch of the ground, its normal along +z
     import exudyn.surfaces as surfaces
@@ -15830,7 +15830,7 @@ definitions.append(ItemDefinition(
     again over the patches whose boxes are closer to the sphere center than the point found, for another part of the
     surface that came closer, and the patch of the closest point becomes the active one. An active patch -1 in the data
     node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
-    (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
+    (MarkerShellSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
     a surface the item has the coordinates of the active patch and of its neighbours, which it takes again after a
     switch. The closest point is followed from step to step, so the initial parameters should be near the sphere. An
     iteration that does not converge is recorded in `exudyn.diagnostics.localIterations`.
@@ -16644,7 +16644,7 @@ definitions.append(ItemDefinition(
     point and than twice the tube radius (at least twice the length weight of the point), and the patch of the closest
     point becomes the active one. An active patch -1 in the data node is found over all patches at Assemble, with the
     reference configurations of the curve and the surface. On a surface whose coordinates depend on the patch
-    (MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
+    (MarkerShellSurface, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2), the item has the coordinates
     of the active patches of all points and of their neighbours, which it takes again after a switch. An iteration that
     does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
@@ -16895,7 +16895,10 @@ definitions.append(ItemDefinition(
     point beyond the edges has no contact. The normal from surface 0 towards surface 1 is $\nv = -\nv_1$ inside the
     patch, the contact point $\xv + (g/2)\, \nv$. A point takes part only where it faces surface 1, $\nv_0 \cdot \nv_1 <
     0$: the normals of both surfaces point out of their bodies, and a point on the far side of a body has no contact.
-    The relative velocity is that of the contact point on surface 1 relative to that on surface 0, both with the
+    A two-sided surface 1 has the gap $|\dv \cdot \nv_1| - t_1/2$ and the normal of the side of the point; the points
+    of a two-sided surface 0 are spheres of the radius $t_0/2$ on its mid-surface, which face surface 1 on either side
+    ([](#sec-theory-surfaces)). The relative velocity is that of the contact point on surface 1 relative to that on
+    surface 0, both with the
     rotations of the surfaces. The closest points on surface 1 continue across the edges of its patches and the active
     patches are switched as in ObjectContactCurveSurface ([](#sec-item-objectcontactcurvesurface)), per point; the
     search after a step reaches twice the square root of the area weight of the point.

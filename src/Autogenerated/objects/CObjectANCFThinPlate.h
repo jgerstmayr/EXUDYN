@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-02  18:16:20 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -253,7 +253,7 @@ public: // AUTO:
     //! AUTO:  compute the (global) slope vectors at 'localPosition' according to configuration type
     void GetSlopes(const Vector3D& localPosition, Vector3D& slopeX, Vector3D& slopeY, ConfigurationType configuration = ConfigurationType::Current) const;
 
-    //! AUTO:  the midsurface at (xi, eta) for MarkerPlateSurface: r[0..5] the position and its derivatives by xi, eta, xi xi, xi eta, eta eta; v[0..2] the velocity and its derivatives by xi and eta (zero in the reference configuration); sf[0..2] the shape functions and their derivatives by xi and eta, of the coordinates as in GetPositionJacobian
+    //! AUTO:  the midsurface at (xi, eta) for MarkerShellSurface: r[0..5] the position and its derivatives by xi, eta, xi xi, xi eta, eta eta; v[0..2] the velocity and its derivatives by xi and eta (zero in the reference configuration); sf[0..2] the shape functions and their derivatives by xi and eta, of the coordinates as in GetPositionJacobian
     void ComputeSurfaceKinematics(Real xi, Real eta, ConfigurationType configuration, Vector3D* r, Vector3D* v, Vector12D* sf) const;
 
     //! AUTO:  compute 2x2 element jacobian matrix; uses inplane orthogonal basis vectors

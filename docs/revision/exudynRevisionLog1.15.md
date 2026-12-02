@@ -1086,3 +1086,41 @@ RG4.60 to RG4.69.
   raytraced images at 2.3 s (hopping) and at the end looked at.
 - contactFlexibleHalfPipe.py: the ball a rigid body with friction 0.5, rolling (a bar through it shows the rotation);
   both flexible-surface examples start the render window before the solve (57 s and 50 s).
+
+<a id="rg17-12"></a>
+### RG17.12 — Two-sided surfaces of a thickness, MarkerShellSurface, the normals drawn (2026-12-02, #3837)
+
+- Maintainer 2026-12-02: `MarkerPlateSurface` renamed `MarkerShellSurface` (more general, no deprecation, the marker is
+  from 1.15); two-sided by default for the shell, one-sided for the rigid and the FEM surfaces. `git mv` of
+  CMarkerPlateSurface.cpp and the mini example; vcxproj, sources.json, the stale generated headers and the item page
+  removed; the revision logs and plans keep the old name.
+- The markers have `twoSided` and `thickness`; `ComputeSurfaceData` writes `SurfaceMarkerData::twoSided` and
+  `halfThickness` (the shell: of its own thickness, or 0: `ComputeThicknessAtPoint` of the element at the point).
+  `SurfaceGap` takes the side of the point and subtracts half the thickness, also at the edges, so all three contacts
+  follow without a change of their own. In the surface-surface contact a point of a two-sided surface 0 is a sphere of
+  half its thickness and always faces surface 1; the facing check takes the normal of surface 1 on the side of the
+  point. The check refuses twoSided with thickness 0 on the rigid and FEM surfaces: a point of the surface-surface
+  contact (radius 0) would never penetrate.
+- `visualizationSettings.contact.showSurfaceNormals`, `surfaceNormalsLength` (0: a quarter of the patch):
+  `DrawSurfaceNormal` in VisualizationItemHelpers.h, a blue arrow at (0.5, 0.5) of each patch, from both faces of a
+  two-sided layer. Image of a two-sided shell, a two-sided bowl and a one-sided plane looked at.
+- Models: contactFlexiblePlate.py and contactSphereDeformableSurfaceTest without `offset=h/2` - (a), (b), (f)
+  unchanged to all digits; (g) new: a ball thrown up against the lower face bounces off (before it was pushed up through
+  the plate). contactSphereSurfaceTest (h): a ball beside a two-sided bowl falls freely (before 107 m away). The mini
+  example on the midsurface (1.25, before 1.26).
+
+<a id="rg4-72"></a>
+### RG4.72 — No friction of a pulling contact force (2026-12-02, #3847)
+
+- Found with the cylinder foot of leggedRobot.py (#3846): at the take-off of a hop the linear contact damping pulled
+  with up to 300 N, and `ContactPrimitiveForce` multiplied the friction coefficient with the signed normal force, so
+  the friction turned along the sliding and accelerated it - the foot spun at 47 rad/s and was thrown 1.3 m up. The
+  comment there already warned of it for adhesion; the bristle friction took `Maximum(0, ...)` already.
+- The friction of the pressing part only, for the regularized and the sliding friction; the documentation of the
+  damping at the end of a contact says so. Nine test models changed, by $10^{-11}$ (cylinderContactTest) to
+  $7 \cdot 10^{-4}$ relative, sphereTriangleTest2 (several balls in a bowl of triangles, chaotic) by 0.18 of 4.36. The
+  references of the fast module are recorded again at the release (RG1.12).
+- The cylinder foot is no longer thrown up, but the robot still falls over in the hopping phase: its foot slides back
+  twice as far at the take-off as the rolling disc; neither the Hunt-Crossley model, the bristle friction nor a third
+  of the stiffness changed it. #3846 stays open (RG4.73); leggedRobot.py has both foot contacts, `footContact`, the
+  rolling disc the default.

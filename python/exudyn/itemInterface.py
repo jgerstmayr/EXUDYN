@@ -163,7 +163,7 @@ __all__ = [
     'MarkerObjectODE2Coordinates', 'VMarkerBodyCable2DShape', 'MarkerBodyCable2DShape',
     'VMarkerBodyCable2DCoordinates', 'MarkerBodyCable2DCoordinates', 'VMarkerBodyUser',
     'MarkerBodyUser', 'VMarkerNodeUser', 'MarkerNodeUser', 'VMarkerRigidCurve', 'MarkerRigidCurve',
-    'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerPlateSurface', 'MarkerPlateSurface',
+    'VMarkerRigidSurface', 'MarkerRigidSurface', 'VMarkerShellSurface', 'MarkerShellSurface',
     'VMarkerSuperElementSurface', 'MarkerSuperElementSurface', 'VMarkerBeamCurve',
     'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector',
     'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque',
@@ -8916,7 +8916,7 @@ class VObjectContactSphereSurface:
         return str(dict(self))
 
 class ObjectContactSphereSurface:
-    r"""A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface.
+    r"""A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface, or of a two-sided surface on the side of the sphere.
     
     Contact law, friction and user function as for ObjectContactSphereCurve.
     
@@ -12792,13 +12792,19 @@ class MarkerRigidSurface:
 
         patches: the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them; type: array_like
 
+        twoSided: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet; type: bool
+
+        thickness: the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m]; type: float
+
         visualization: visualization data, see VMarkerRigidSurface
 
     """
-    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), patches = [], visualization = None):
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), patches = [], twoSided = False, thickness = 0., visualization = None):
         self.name = name
         self.markerNumber = markerNumber
         self.patches = CheckForValidNumpyArray(patches)
+        self.twoSided = twoSided
+        self.thickness = thickness
         self.visualization = _ItemVisualization(visualization, VMarkerRigidSurface)
 
     def __iter__(self):
@@ -12806,6 +12812,8 @@ class MarkerRigidSurface:
         yield 'name', self.name
         yield 'markerNumber', self.markerNumber
         yield 'patches', self.patches
+        yield 'twoSided', self.twoSided
+        yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -12813,8 +12821,8 @@ class MarkerRigidSurface:
     def __repr__(self):
         return str(dict(self))
 
-class VMarkerPlateSurface:
-    """Visualization data for MarkerPlateSurface.
+class VMarkerShellSurface:
+    """Visualization data for MarkerShellSurface.
     
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
@@ -12837,8 +12845,8 @@ class VMarkerPlateSurface:
     def __repr__(self):
         return str(dict(self))
 
-class MarkerPlateSurface:
-    """A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate.
+class MarkerShellSurface:
+    """A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness.
     
     The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
     
@@ -12847,22 +12855,30 @@ class MarkerPlateSurface:
 
         bodyNumbers: the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh; type: ArrayObjectIndex
 
-        offset: the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m]; type: float
+        offset: the distance of the surface from the midsurface along its normal; 0 for a two-sided surface, whose faces follow from the thickness; for a one-sided surface half the thickness for the face on the side of the normal, its negative for the other face [SI:m]; type: float
 
-        visualization: visualization data, see VMarkerPlateSurface
+        twoSided: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet; type: bool
+
+        thickness: the thickness of the layer of the two-sided surface; 0: the thickness of the elements at the point, ObjectANCFThinPlate thickness [SI:m]; type: float
+
+        visualization: visualization data, see VMarkerShellSurface
 
     """
-    def __init__(self, name = '', bodyNumbers = [], offset = 0., visualization = None):
+    def __init__(self, name = '', bodyNumbers = [], offset = 0., twoSided = True, thickness = 0., visualization = None):
         self.name = name
         self.bodyNumbers = copy.copy(bodyNumbers)
         self.offset = offset
-        self.visualization = _ItemVisualization(visualization, VMarkerPlateSurface)
+        self.twoSided = twoSided
+        self.thickness = thickness
+        self.visualization = _ItemVisualization(visualization, VMarkerShellSurface)
 
     def __iter__(self):
-        yield 'markerType', 'PlateSurface'
+        yield 'markerType', 'ShellSurface'
         yield 'name', self.name
         yield 'bodyNumbers', self.bodyNumbers
         yield 'offset', self.offset
+        yield 'twoSided', self.twoSided
+        yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -12908,14 +12924,20 @@ class MarkerSuperElementSurface:
 
         patchType: 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below); type: int
 
+        twoSided: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet; type: bool
+
+        thickness: the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m]; type: float
+
         visualization: visualization data, see VMarkerSuperElementSurface
 
     """
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], patchType = 0, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], patchType = 0, twoSided = False, thickness = 0., visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.faces = np.array(faces)
         self.patchType = patchType
+        self.twoSided = twoSided
+        self.thickness = thickness
         self.visualization = _ItemVisualization(visualization, VMarkerSuperElementSurface)
 
     def __iter__(self):
@@ -12924,6 +12946,8 @@ class MarkerSuperElementSurface:
         yield 'bodyNumber', self.bodyNumber
         yield 'faces', self.faces
         yield 'patchType', self.patchType
+        yield 'twoSided', self.twoSided
+        yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]

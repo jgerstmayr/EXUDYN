@@ -113,21 +113,24 @@ inline bool SurfaceClosestPoint(const CSystemData& systemData, const CMarker& su
 
 //! the gap of a sphere of the radius about x (0: the point x) against the closest point of the surface, the contact
 //! normal from x towards the surface and the contact point: inside the patch the distance vector is along the normal
-//! of the surface and the side of the normal decides; at an edge or a corner the distance to it, a rounded edge
+//! of the surface and the side of the normal decides; at an edge or a corner the distance to it, a rounded edge; a
+//! two-sided surface is the mid-surface of a layer of the thickness 2 halfThickness, whose side is that of x
 inline void SurfaceGap(const Vector3D& x, Real radius, const SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint)
 {
 	const Vector3D d = x - surface.position;
 	const Real distance = d.GetL2Norm();
-	const Real normalDistance = d * surface.normal;
-	if ((d - normalDistance * surface.normal).GetL2Norm() <= 1e-8 * (distance + radius) || !(distance > 0.))
+	const Real side = (surface.twoSided && d * surface.normal < 0.) ? -1. : 1.;
+	const Real normalDistance = side * (d * surface.normal);
+	const Real halfThickness = surface.twoSided ? surface.halfThickness : 0.;
+	if ((d - normalDistance * side * surface.normal).GetL2Norm() <= 1e-8 * (distance + radius) || !(distance > 0.))
 	{
-		normal = -1. * surface.normal;
-		gap = normalDistance - radius;
+		normal = -side * surface.normal;
+		gap = normalDistance - halfThickness - radius;
 	}
 	else
 	{
 		normal = (-1. / distance) * d;
-		gap = distance - radius;
+		gap = distance - halfThickness - radius;
 	}
 	contactPoint = x + (radius + 0.5 * gap) * normal;
 }

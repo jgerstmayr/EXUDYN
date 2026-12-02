@@ -334,6 +334,8 @@ void CMarkerSuperElementSurface::ComputeSurfaceData(const CSystemData& cSystemDa
 {
 	CHECKandTHROW(patch >= 0 && patch < parameters.faces.NumberOfRows(), "MarkerSuperElementSurface: invalid patch");
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
+	surfaceData.twoSided = parameters.twoSided;
+	surfaceData.halfThickness = 0.5 * parameters.thickness;
 	if (computeJacobian)
 	{
 		CHECKandTHROW(configuration == ConfigurationType::Current, "CMarkerSuperElementSurface::ComputeSurfaceData: the Jacobians only for the current configuration");
@@ -463,6 +465,7 @@ void VisualizationMarkerSuperElementSurface::UpdateGraphics(const VisualizationS
 				}
 			}
 		}
+		DrawSurfaceNormal(visualizationSettings, vSystem, itemID, *cMarker, patch);
 		if (visualizationSettings.markers.showNumbers && patch == 0)
 		{
 			EXUvis::DrawItemNumber(points[0], vSystem, itemID, "M", currentColor);

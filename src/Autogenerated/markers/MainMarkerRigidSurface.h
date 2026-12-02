@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  15:31:22 (last modified)
+* @date         2026-12-02  18:16:21 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -104,6 +104,8 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "markerNumber")) { EPyUtils::ItemIndexFromPython<MarkerIndex>(d["markerNumber"], cMarkerRigidSurface->GetParameters().markerNumber); }
         if (EPyUtils::DictItemExists(d, "patches")) { EPyUtils::FromPython(d["patches"], cMarkerRigidSurface->GetParameters().patches); }
+        if (EPyUtils::DictItemExists(d, "twoSided")) { EPyUtils::FromPython(d["twoSided"], cMarkerRigidSurface->GetParameters().twoSided, "MarkerRigidSurface.twoSided"); }
+        if (EPyUtils::DictItemExists(d, "thickness")) { EPyUtils::FromPython(d["thickness"], cMarkerRigidSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerRigidSurface.thickness"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerRigidSurface->GetShow(), "MarkerRigidSurface.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VpointsPerPatch")) { EPyUtils::FromPython(d["VpointsPerPatch"], visualizationMarkerRigidSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerRigidSurface.VpointsPerPatch"); }
@@ -118,6 +120,8 @@ public: // AUTO:
         d["markerType"] = (std::string)GetTypeName();
         d["markerNumber"] = (MarkerIndex)cMarkerRigidSurface->GetParameters().markerNumber;
         d["patches"] = EPyUtils::ToPython(cMarkerRigidSurface->GetParameters().patches);
+        d["twoSided"] = (bool)cMarkerRigidSurface->GetParameters().twoSided;
+        d["thickness"] = (Real)cMarkerRigidSurface->GetParameters().thickness;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationMarkerRigidSurface->GetShow();
         d["VpointsPerPatch"] = (Index)visualizationMarkerRigidSurface->GetPointsPerPatch();
@@ -131,6 +135,8 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
         else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cMarkerRigidSurface->GetParameters().markerNumber); } //! AUTO: get parameter
         else if (parameterName.compare("patches") == 0) { return EPyUtils::ToPython(cMarkerRigidSurface->GetParameters().patches); } //! AUTO: get parameter
+        else if (parameterName.compare("twoSided") == 0) { return py::cast((bool)cMarkerRigidSurface->GetParameters().twoSided); } //! AUTO: get parameter
+        else if (parameterName.compare("thickness") == 0) { return py::cast((Real)cMarkerRigidSurface->GetParameters().thickness); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerRigidSurface->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VpointsPerPatch") == 0) { return py::cast((Index)visualizationMarkerRigidSurface->GetPointsPerPatch()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerRigidSurface->GetColor())); } //! AUTO: get parameter
@@ -145,6 +151,8 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cMarkerRigidSurface->GetParameters().markerNumber); } //! AUTO: set parameter
         else if (parameterName.compare("patches") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().patches); } //! AUTO: set parameter
+        else if (parameterName.compare("twoSided") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().twoSided, "MarkerRigidSurface.twoSided"); } //! AUTO: set parameter
+        else if (parameterName.compare("thickness") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerRigidSurface.thickness"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetShow(), "MarkerRigidSurface.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VpointsPerPatch") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerRigidSurface.VpointsPerPatch"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetColor(), "MarkerRigidSurface.Vcolor"); } //! AUTO: set parameter

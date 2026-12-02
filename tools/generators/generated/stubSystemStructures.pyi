@@ -916,6 +916,10 @@ class VSettingsContact:
     """show outer box of search tree for all GeneralContacts."""
     showSearchTreeCells: bool
     """show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells!"""
+    showSurfaceNormals: bool
+    """if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body."""
+    surfaceNormalsLength: float
+    """length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch."""
     tilingCurves: int
     """tiling for nonlinear/polynomial curves; higher values give smoother curves."""
     tilingSpheres: int

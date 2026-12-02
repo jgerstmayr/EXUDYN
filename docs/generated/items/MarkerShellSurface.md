@@ -3,25 +3,27 @@
 \clearpage
 ```
 
-(sec-item-markerplatesurface)=
-# MarkerPlateSurface
+(sec-item-markershellsurface)=
+# MarkerShellSurface
 
-A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 
 ## Parameters
 
-The parameters of the item; in a dictionary, its type is 'PlateSurface':
+The parameters of the item; in a dictionary, its type is 'ShellSurface':
 
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **bodyNumbers** | ArrayObjectIndex |  | [] | the elements of ObjectANCFThinPlate, one patch each, e.g. the elementNumbers of exudyn.shells.ShellMesh |
-| **offset** | Real |  | 0. | (symbol: $c$) the distance of the surface from the midsurface along its normal: half the thickness for the face on the side of the normal, its negative for the other face [SI:m] |
-| **visualization** | VMarkerPlateSurface |  |  | parameters for visualization of item |
+| **offset** | Real |  | 0. | (symbol: $c$) the distance of the surface from the midsurface along its normal; 0 for a two-sided surface, whose faces follow from the thickness; for a one-sided surface half the thickness for the face on the side of the normal, its negative for the other face [SI:m] |
+| **twoSided** | Bool |  | True | False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet |
+| **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of the two-sided surface; 0: the thickness of the elements at the point, ObjectANCFThinPlate thickness [SI:m] |
+| **visualization** | VMarkerShellSurface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
 
-The parameters of `VMarkerPlateSurface`, given as `visualization`:
+The parameters of `VMarkerShellSurface`, given as `visualization`:
 
 | name | type | size | default | description |
 |---|---|---|---|---|
@@ -31,8 +33,10 @@ The parameters of `VMarkerPlateSurface`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers).
-(description-markerplatesurface)=
+Drawn as [all markers](#sec-drawing-markers); the patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.
+
+Settings beyond those of all markers: [`contact.showSurfaceNormals`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+(description-markershellsurface)=
 ## Detailed description
 
 How the patches, their normals and the closest point are used by the contacts: [](#sec-theory-surfaces).
@@ -49,7 +53,10 @@ $$
 $$
 
 parallel to the midsurface with the same normal: $c = h/2$ is the face on the side of the normal, $c = -h/2$ the
-other one, for the thickness $h$. The derivatives of $\rv_S$ by $u$ and $v$ follow from those by $\xi$ and $\eta$;
+other one, for the thickness $h$. With twoSided = True (the default) and offset 0 the surface is the midsurface and
+a contact acts on both faces of the plate, at half the thickness - of the element at the point, or of the marker's
+thickness -, on the side where the point is; one-sided (twoSided = False), the surface at the offset acts on the
+side of its normal only. The derivatives of $\rv_S$ by $u$ and $v$ follow from those by $\xi$ and $\eta$;
 its second derivatives are those of the midsurface, which the closest point iteration uses for its Hessian.
 
 ### Velocities and Jacobians
@@ -66,22 +73,22 @@ $\Sm + (c + \delta) \Jm_n$, by the position and the rotation Jacobian as for a r
 patch $i$ are those of the four nodes of its element; a user takes the coordinates of its patch and updates them
 when it switches the patch. The patches are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
 
-(miniexample-markerplatesurface)=
+(miniexample-markershellsurface)=
 ## Mini example
 
 
 ```python
-#the upper face of a square plate of 2x2 elements in the plane z = 0, of thickness 0.02
+#a square plate of 2x2 elements in the plane z = 0, of thickness 0.02; the surface two-sided, its faces at z = +-0.01
 from exudyn.shells import ShellMesh
 plate = ShellMesh(vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]], numberOfElementsX=2, numberOfElementsY=2,
                   youngsModulus=2e9, poissonsRatio=0.3, density=1000, thickness=0.02)
 plate.CreateANCFThinPlateElements(mbs)
-mSurface = mbs.AddMarker(MarkerPlateSurface(bodyNumbers=plate.elementNumbers, offset=0.01))
+mSurface = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers))
 
 mbs.Assemble()
-#the middle of the first element, at [0.25, 0.25, 0.01], its normal along z
+#the middle of the first element on the midsurface, at [0.25, 0.25, 0], its normal along z
 surface = mbs.GetMarkerSurfaceOutput(mSurface, patch=0, u=0.5, v=0.5)
-exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surface['normal'][2] #1.26
+exu.sys['testResult'] = surface['position'][0] + surface['position'][2] + surface['normal'][2] #1.25
 ```
 
 

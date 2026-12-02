@@ -151,7 +151,7 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerBodyRigid.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp" />
-    <ClCompile Include="..\src\ImplMarkers\CMarkerPlateSurface.cpp" />
+    <ClCompile Include="..\src\ImplMarkers\CMarkerShellSurface.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementSurface.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp" />
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementCurve.cpp" />

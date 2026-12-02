@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  10:04:50 (last modified)
+* @date         2026-12-02  18:16:21 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,11 +30,15 @@ class CMarkerRigidSurfaceParameters // AUTO:
 public: // AUTO:
     Index markerNumber;                           //!< AUTO: the rigid marker (position and orientation) whose frame carries the surface
     Matrix patches;                               //!< AUTO: the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them
+    bool twoSided;                                //!< AUTO: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet
+    Real thickness;                               //!< AUTO: must be >= 0; the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m]
     //! AUTO: default constructor with parameter initialization
     CMarkerRigidSurfaceParameters()
     {
         markerNumber = EXUstd::InvalidIndex;
         patches = Matrix();
+        twoSided = false;
+        thickness = 0.;
     };
 };
 

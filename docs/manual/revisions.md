@@ -32,6 +32,17 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
   `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
   `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`MarkerPlateSurface` is `MarkerShellSurface`, two-sided by default** (#3837): the surface of the plate elements
+  is the midsurface of a layer of their thickness, and the contacts act on both faces, on the side where the sphere,
+  the curve or the point is - a body that gets below a plate is pushed down, not up through it. A model with
+  `offset=h/2` for the upper face gives the same contact from above without the offset. `MarkerRigidSurface` and
+  `MarkerSuperElementSurface` stay one-sided; with `twoSided=True` and a `thickness` they are the mid-surface of a
+  layer as well, e.g. a bowl of a sphere patch. `visualizationSettings.contact.showSurfaceNormals` draws the normals of
+  the patches.
+- **No friction of a pulling contact force** (#3847): the contacts of spheres, cylinders, cones, triangles,
+  polytopes, curves and surfaces take the friction of the pressing normal force only; at the end of a contact the
+  linear damping pulls, and its friction acted along the sliding and accelerated it - a foot leaving the ground was
+  thrown up. Models with friction and contact damping give slightly different results.
 - **Examples moved** (#3843): eleven larger examples are in `python/Examples/demos` (`contactPrimitivesShowcase`,
   `curveMarkersDemo`, the three `flexBodyDemo...`, `rollerCoaster`, `rollerCoasterFlexible`, `craneReevingSystem`,
   `involuteGearGraphics`, `ballBearningModel`, `pistonEngine`) and `leggedRobot.py` in `python/Examples/robotics`; the
@@ -933,7 +944,7 @@ the impact models, friction and the `contactForceUserFunction` of the primitive 
 **Surfaces and surface markers** (#3745, #3746, #3749): `exudyn.cUtilities.Surface` is a surface of rectangular
 patches - planes, parts of cylinders, spheres and ellipsoids, exact, and Bezier patches up to degree 5 -, written by
 `exudyn.surfaces` ({ref}`sec-module-surfaces`). {ref}`MarkerRigidSurface <sec-item-markerrigidsurface>` puts it on a
-rigid marker; {ref}`MarkerPlateSurface <sec-item-markerplatesurface>` is the midsurface or a face of
+rigid marker; {ref}`MarkerShellSurface <sec-item-markershellsurface>` is the midsurface or a face of
 `ObjectANCFThinPlate`, {ref}`MarkerSuperElementSurface <sec-item-markersuperelementsurface>` the triangles of a mesh
 of `ObjectSolidFEM`, `ObjectFFRFreducedOrder` and the other superelements. {ref}`ObjectContactSphereSurface
 <sec-item-objectcontactspheresurface>` is a sphere on such a surface - a ball on a plate, in a bore, on a dome, on a

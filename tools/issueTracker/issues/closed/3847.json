@@ -1,0 +1,17 @@
+{
+  "number": 3847,
+  "title": "The contacts of primitives: friction of a pulling normal force acts along the sliding and accelerates it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "In ContactPrimitiveForce, the regularized friction is the friction coefficient times the normal force, with its sign. Where the normal force pulls - the linear contact damping at the end of a contact, or adhesion -, the friction force turns and acts along the sliding velocity, accelerating instead of braking. Found with leggedRobot.py and ObjectContactCylinderTriangle as the foot: at the take-off of a hop the damping pulled with 300 N and the friction threw the foot 1.3 m up, spinning at 47 rad/s. Friction only of the pressing part of the normal force, as the bristle friction already does; affects all contacts using ContactPrimitiveForce (sphere, cylinder, cone, triangle, convex, curve and surface contacts).",
+  "dateRaised": "2026-12-02",
+  "deadline": "2027-05-31",
+  "dateResolved": "2026-12-02 18:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/ContactPrimitiveForce.h",
+  "releaseNotes": "The contacts of spheres, cylinders, cones, triangles, polytopes, curves and surfaces take the friction of the pressing normal force only; the pulling force of the linear damping at the end of a contact no longer gives a friction that accelerates the sliding.",
+  "resolvedInVersion": "1.14.70"
+}

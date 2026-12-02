@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
-* @class        VisualizationMarkerPlateSurface
-* @brief        A surface on elements of ObjectANCFThinPlate: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal, the upper or the lower face of the plate. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+* @class        VisualizationMarkerShellSurface
+* @brief        A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  15:39:56 (last modified)
+* @date         2026-12-02  18:22:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -13,8 +13,8 @@
 
 ************************************************************************************************ */
 
-#ifndef VISUALIZATIONMARKERPLATESURFACE__H
-#define VISUALIZATIONMARKERPLATESURFACE__H
+#ifndef VISUALIZATIONMARKERSHELLSURFACE__H
+#define VISUALIZATIONMARKERSHELLSURFACE__H
 
 #include <ostream>
 
@@ -22,7 +22,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-class VisualizationMarkerPlateSurface: public VisualizationMarker // AUTO:
+class VisualizationMarkerShellSurface: public VisualizationMarker // AUTO:
 {
 protected: // AUTO:
     Index pointsPerPatch;                         //!< AUTO: must be > 0; the number of quadrilaterals along u and along v of a drawn patch
@@ -30,7 +30,7 @@ protected: // AUTO:
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
-    VisualizationMarkerPlateSurface()
+    VisualizationMarkerShellSurface()
     {
         show = true;
         pointsPerPatch = 4;

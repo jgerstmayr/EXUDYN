@@ -99,7 +99,7 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerRigidSurface.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\ImplMarkers\CMarkerPlateSurface.cpp">
+    <ClCompile Include="..\src\ImplMarkers\CMarkerShellSurface.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementSurface.cpp">

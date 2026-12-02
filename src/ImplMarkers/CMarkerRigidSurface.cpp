@@ -73,6 +73,8 @@ void CMarkerRigidSurface::ComputeSurfaceData(const CSystemData& cSystemData, Ind
 	surfaceData.normal_v = A * point.normal_v;
 	surfaceData.velocity = velocity + omega.CrossProduct(rGlobal);
 	surfaceData.angularVelocity = omega;
+	surfaceData.twoSided = parameters.twoSided;
+	surfaceData.halfThickness = 0.5 * parameters.thickness;
 
 	if (computeJacobian)
 	{
@@ -159,6 +161,7 @@ void VisualizationMarkerRigidSurface::UpdateGraphics(const VisualizationSettings
 				vSystem->graphicsData.AddTriangle({ points[k0], points[k2], points[k3] }, { normals[k0], normals[k2], normals[k3] }, colors, itemID);
 			}
 		}
+		DrawSurfaceNormal(visualizationSettings, vSystem, itemID, *cMarker, patch);
 	}
 	if (visualizationSettings.markers.showNumbers)
 	{

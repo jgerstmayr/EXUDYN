@@ -9,7 +9,7 @@ described on their pages:
 | item | what it is |
 |---|---|
 | [](#sec-item-markerrigidsurface) | a surface fixed in the frame of a rigid marker - rigid bodies, rigid nodes, links of a kinematic tree, the frame of a superelement |
-| [](#sec-item-markerplatesurface) | the surface of elements of `ObjectANCFThinPlate`, its midsurface or a face, which deforms with the plate |
+| [](#sec-item-markershellsurface) | the surface of elements of `ObjectANCFThinPlate`, its midsurface or a face, which deforms with the plate |
 | [](#sec-item-markersuperelementsurface) | triangles on the mesh nodes of a superelement - the faces of the tetrahedra of `ObjectSolidFEM`, of `ObjectFFRFreducedOrder` |
 | [](#sec-item-objectcontactspheresurface) | a penalty contact of a sphere with a surface marker, with friction |
 | [](#sec-item-objectcontactcurvesurface) | a tube along a curve marker against a surface marker, a line contact by points along the curve: a rope over a sheave, a cable on a drum |
@@ -64,7 +64,7 @@ On a deformable body a patch is the shape of an element, which moves with the co
 
 | marker | patch | across the patches |
 |---|---|---|
-| `MarkerPlateSurface` | an element of `ObjectANCFThinPlate`, its local coordinates $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface, or the surface parallel to it at `offset` along the normal - a face of the plate | continuous with the tangent |
+| `MarkerShellSurface` | an element of `ObjectANCFThinPlate`, its local coordinates $\xi = 2u - 1$, $\eta = 2v - 1$; the midsurface, or the surface parallel to it at `offset` along the normal - a face of the plate | continuous with the tangent |
 | `MarkerSuperElementSurface` | a triangle of 3 mesh nodes (flat) or 6 (curved, with the mid nodes), as the faces of Tet4 and Tet10 meshes | continuous, with a kink of the normal |
 | `MarkerSuperElementSurface`, `patchType=1` | the Gregory triangle over the corners of a face, with the normals of the faces at a mesh node averaged by their angles, from the current positions | tangent plane continuous |
 
@@ -92,6 +92,15 @@ ellipsoid, where $\rv_{,u}$ vanishes; the closest point leaves the pole towards 
 the bottom.
 
 A contact acts on the side of the normal: a sphere whose center has passed the surface is pushed back to that side.
+That is right for the boundary of a body - a rigid body of patches, the faces of a FE mesh, a bore with `inward=True`
+- but not for a thin body: an object that gets behind a plate or beside a bowl would count as deeply penetrated.
+With `twoSided=True` a surface marker is the mid-surface of a layer of the thickness $t$ (`thickness`): the gap is
+$|d| - t/2 - r$ for the signed distance $d$ of the point along the normal and the radius $r$ of the sphere, the curve
+or 0 for a point, and the contact pushes to the side the point is on. A point passes to the other side only if it
+penetrates by more than $t/2 + r$ within a step. `MarkerShellSurface` is two-sided by default, with the thickness of
+its elements, the other surface markers one-sided; a two-sided surface needs $t > 0$, as a point of the surface-surface
+contact would otherwise never penetrate it. `visualizationSettings.contact.showSurfaceNormals` draws the normals of
+the patches, so that a surface whose normals point into the body shows.
 
 ## The closest point and the active patch
 

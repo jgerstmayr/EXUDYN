@@ -6,7 +6,7 @@
 (sec-item-objectcontactspheresurface)=
 # ObjectContactSphereSurface
 
-A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
+A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface, or of a two-sided surface on the side of the sphere. Contact law, friction and user function as for ObjectContactSphereCurve.
 
 Author: Gerstmayr Johannes
 
@@ -91,7 +91,7 @@ sphere slides over the edges of a smooth surface as over one patch. After the st
 again over the patches whose boxes are closer to the sphere center than the point found, for another part of the
 surface that came closer, and the patch of the closest point becomes the active one. An active patch -1 in the data
 node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
-(MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
+(MarkerShellSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
 a surface the item has the coordinates of the active patch and of its neighbours, which it takes again after a
 switch. The closest point is followed from step to step, so the initial parameters should be near the sphere. An
 iteration that does not converge is recorded in `exudyn.diagnostics.localIterations`.
