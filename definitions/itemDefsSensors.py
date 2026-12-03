@@ -475,7 +475,7 @@ definitions.append(ItemDefinition(
                                               jointOffsets=exu.Vector3DList([[0,0,0]]),
                                               linkInertiasCOM=exu.Matrix3DList([np.eye(3)]),
                                               linkCOMs=exu.Vector3DList([[0,0,0]]), linkMasses=[2.]))
-    mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localPosition=[0,0,0]))
+    mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0))
     mbs.AddLoad(LoadForceVector(markerNumber=mLink, loadVector=[1,0,0]))
     sLink = mbs.AddSensor(SensorKinematicTree(objectNumber=oTree, linkNumber=0, localPosition=[0.5,0,0],
                                               outputVariableType=exu.OutputVariableType.Position,

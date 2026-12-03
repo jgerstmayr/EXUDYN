@@ -123,7 +123,7 @@ def Model(pythonLoadFunction=False, withoutMassIntegral=False):
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=g))
     loadOfTime = mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0.2, 0.1, 0.05])),
                                              loadVector=[0, 2, 5]))
-    markerRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.2, 0, 0.05]))
+    markerRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.2, 0, 0.05])))
     mbs.AddLoad(LoadForceVector(markerNumber=markerRigid, loadVector=[3, 0, 1], bodyFixed=True))
     mbs.AddLoad(LoadTorqueVector(markerNumber=markerRigid, loadVector=[0.5, 0.2, 0], bodyFixed=True))
     mbs.AddLoad(LoadTorqueVector(markerNumber=markerRigid, loadVector=[0, 0, 0.4]))

@@ -50,7 +50,7 @@ trajectory.Add(ProfileConstantAcceleration(list(q0 + np.array([2*pi, 0, 0, 0, 0,
 
 oGround = mbs.AddObject(ObjectGround())
 def BaseMarker(robot): #the base frame of the robot on the ground
-    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=robot.base.HT.translation))
+    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=robot.base.HT.translation)))
 
 #robot A: the torsional spring-dampers of CreateRedundantCoordinateMBS
 for (i, link) in enumerate(robotA.links):

@@ -55,8 +55,8 @@ def DataSize(**contactParameters):
 
 def AddContact(mbs, mBody, localPosition, **contactParameters):
     oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(size=2)])
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
-    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mBody, localPosition=localPosition))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mBody, localHT=exu.HT(translation=localPosition)))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=DataSize(**contactParameters),
                                         initialCoordinates=[-1e-6] + [0]*(DataSize(**contactParameters) - 1)))
     return mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mSphere, mGround], nodeNumber=nData, sphereRadius=r,
@@ -124,7 +124,7 @@ def Block(force, **contactParameters):
     for x in [-0.2, 0.2]:
         for y in [-0.2, 0.2]:
             AddContact(mbs, body, [x, y, 0], **contactParameters)
-    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0])), loadVector=[force, 0, 0]))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)), loadVector=[force, 0, 0]))
     mbs.Assemble()
     mbs.SolveDynamic(Settings(1.))
     return mbs.GetObjectOutputBody(body, exu.OutputVariableType.Displacement, [0, 0, 0])[0], \
@@ -152,8 +152,8 @@ for (parameters, size) in [({}, 4), ({'rollingFriction': 0.1}, 4), ({'drillingFr
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=m, radius=r), referencePosition=[0, 0, r])
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
-    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
+    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=size + 1, initialCoordinates=[0]*(size + 1)))
     mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mSphere, mGround], nodeNumber=nData, sphereRadius=r,
                   trianglePoints=triangle, infinitePlane=True, contactStiffness=k, dynamicFriction=mu, **parameters))

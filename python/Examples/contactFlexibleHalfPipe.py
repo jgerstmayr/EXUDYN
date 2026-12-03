@@ -1,12 +1,13 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, a linear ObjectGenericODE2 whose
-#           outer face rests on springs), its inner face as smooth triangles (MarkerSuperElementSurface with
-#           patchType = 1): a ball (ObjectContactSphereSurface, with friction) rolls from one side to the other across
-#           the edges of the triangles without feeling them, and a cube (ObjectContactSurfaceSurface, its faces as plane patches of
-#           MarkerRigidSurface) slides down the other side with friction and comes to rest where the slope is below the
-#           friction coefficient.
+# Details:  A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, an ObjectSolidFEM with linearKinematics,
+#           which computes its element matrices once, whose outer face rests on springs), its inner face as smooth
+#           triangles (MarkerSuperElementSurface with patchType = 1): a ball (ObjectContactSphereSurface, with friction)
+#           rolls from one side to the other across the edges of the triangles without feeling them, and a cube
+#           (ObjectContactSurfaceSurface, its faces as plane patches of MarkerRigidSurface) slides down the other side
+#           with friction and comes to rest where the slope is below the friction coefficient. The contour shows the
+#           von Mises stress under the ball and the cube.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-02
@@ -20,6 +21,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.surfaces as surfaces
 from exudyn.FEM import FEMinterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
 
@@ -33,8 +35,8 @@ fem = FEMinterface()
 fem.CreateTetrahedralBlockMesh(size=[2*angle*R, width, thickness], divisions=[22, 4, 1], position=[-angle*R, -0.5*width, 0])
 block = fem.GetNodePositionsAsArray().copy()
 fem.nodes['Position'] = np.array([[(R + z)*cMath.sin(-x/R), y, R - (R + z)*cMath.cos(x/R)] for (x, y, z) in block])
-fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=5e6, poissonsRatio=0.3))
-[oPipe, nodes] = fem.CreateLinearFEMObjectGenericODE2(mbs, color=[0.6, 0.6, 0.8, 1])
+[oPipe, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidBasic(density=1000, youngsModulus=5e6, poissonsRatio=0.3),
+                               linearKinematics=True, color=[0.6, 0.6, 0.8, 1])
 oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.1], size=1.4)])
 mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround))
 positions = fem.GetNodePositionsAsArray()
@@ -90,6 +92,11 @@ simulationSettings.timeIntegration.discontinuous.iterationTolerance = 1e-3
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.solution.file.writePeriod = 0.01
 
+SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal #the stresses under the ball and the cube
+SC.visualizationSettings.contour.outputVariableComponent = -1 #von Mises
+SC.visualizationSettings.contour.automaticRange = False
+SC.visualizationSettings.contour.minValue = 0
+SC.visualizationSettings.contour.maxValue = 1500
 SC.visualizationSettings.nodes.show = False
 SC.visualizationSettings.markers.show = False
 SC.visualizationSettings.loads.show = False #the gravity of the ball and the cube

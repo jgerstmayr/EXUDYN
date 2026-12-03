@@ -105,7 +105,7 @@ def RigidBody(kind, Connect):
     oBody = mbs.CreateRigidBody(inertia=InertiaCuboid(density=1000, sideLengths=[1,0.1,0.1]), referencePosition=[1,0,0],
                                 initialAngularVelocity=[0,0.5,1], gravity=[0,-9.81,0])
     nBody = mbs.GetObject(oBody)['nodeNumber']
-    item = {'body': oBody, 'node': nBody, 'marker': mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localPosition=[-0.5,0,0]))
+    item = {'body': oBody, 'node': nBody, 'marker': mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localHT=exu.HT(translation=[-0.5,0,0])))
             if kind == 'marker' else None}[kind]
     Connect(mbs, oGround, item, kind)
     Solve(mbs)
@@ -137,7 +137,7 @@ for (name, Connect) in rigidBodyConnections.items():
         Connect0 = Connect
         def Connect(mbs, g, item, kind, Connect0=Connect0):
             if kind == 'marker':
-                item = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.GetMarker(item)['bodyNumber'], localPosition=[0,0,0]))
+                item = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.GetMarker(item)['bodyNumber']))
                 kind = 'body'
             return Connect0(mbs, g, item, kind)
     results = [RigidBody(kind, Connect) for kind in kinds]

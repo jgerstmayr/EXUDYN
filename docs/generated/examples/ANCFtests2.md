@@ -81,7 +81,7 @@ if mode==0: #treat one element
 
     #mANCFnode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nc1)) #force
     #mbs.AddLoad(Force(markerNumber = mANCFnode, loadVector = [0, -10000, 0]))
-    mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=o0, localPosition=[L,0,0])) #local position L = beam tip
+    mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=o0, localHT=exu.HT(translation=[L,0,0]))) #local position L = beam tip
     mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*0.25]))
 
     #mbs.systemData.Info()
@@ -110,7 +110,7 @@ else: #treat n elements
 
     #mANCFLast = mbs.AddMarker(MarkerNodePosition(nodeNumber=nLast)) #force
     #mbs.AddLoad(Force(markerNumber = mANCFLast, loadVector = [0, -1e8, 0])) #will be changed in load steps
-    #mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localPosition=[lElem,0,0])) #local position L = beam tip
+    #mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localHT=exu.HT(translation=[lElem,0,0]))) #local position L = beam tip
     #mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*0.25*mypi]))
     mANCFnode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nLast)) #local position L = beam tip
     mbs.AddLoad(Torque(markerNumber = mANCFnode, loadVector = [0, 0, 0.5*E*I*mypi]))

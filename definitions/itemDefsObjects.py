@@ -7067,7 +7067,7 @@ definitions.append(ItemDefinition(
     for node in plate.boundaryNodeNumbers['left']:
         mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
         mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,
-                      localPosition=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference))),
+                      localHT=exu.HT(translation=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)))),
                       mNode]))
     for element in plate.elementNumbers:
         mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=element)),
@@ -8718,8 +8718,7 @@ definitions.append(ItemDefinition(
                                     nodeNumber=nBody))
     
     mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition = [0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody], 
                                         stiffness = np.diag([k,k,k, 0,0,0]), 
                                         damping = np.diag([0,k*0.01,0, 0,0,0]), 
@@ -9194,8 +9193,8 @@ definitions.append(ItemDefinition(
     b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
     oGround = mbs.CreateGround()
     mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
-    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
-    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[0.1, 0, 0])))
+    m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.1, 0, 0])))
     oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[m0, m1]))
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()
@@ -9371,8 +9370,7 @@ definitions.append(ItemDefinition(
                                     nodeNumber=nBody))
     
     mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition = [0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(PrismaticJointX(markerNumbers = [mGround, mBody])) #motion along ground X-axis
     mbs.AddObject(LinearSpringDamper(markerNumbers = [mGround, mBody], axisMarker0=[1,0,0],
                                      stiffness = k, damping = k*0.01, offset = 0))
@@ -9615,8 +9613,7 @@ definitions.append(ItemDefinition(
                                     nodeNumber=nBody))
     
     mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition = [0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(RevoluteJointZ(markerNumbers = [mGround, mBody])) #rotation around ground Z-axis
     mbs.AddObject(TorsionalSpringDamper(markerNumbers = [mGround, mBody], 
                                         stiffness = k, damping = k*0.01, offset = 0))
@@ -11570,8 +11567,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,-1,0]+eulerParameters0))
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0,-9.81,0]))
-    mTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     EA = 1e4
     mbs.AddObject(ObjectConnectorReevingSystemSprings(markerNumbers=[mTop, mBody], stiffnessPerLength=EA,
                   dampingPerLength=100, referenceLength=1, sheavesAxes=exu.Vector3DList([[0,0,1],[0,0,1]]),
@@ -12027,8 +12024,10 @@ def ObjectConnectorCoordinate_offsetUserFunction(mbs: MainSystem, t: Real, itemN
 
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
-    The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
+    The `offsetUserFunction` gives the offset at position level: for the static solver and index 3 time integration
+    (GeneralizedAlpha). With `velocityLevel = True`, for the solvers at velocity level (index 2: `useIndex2Constraints`,
+    TrapezoidalIndex2), the implicit Runge-Kutta methods and the explicit solvers with `eliminateConstraints`,
+    `offsetUserFunction_t` is needed in addition; without it these solvers raise an error at their start. The initial
     accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
     derivative by the time from `offsetUserFunction` itself, by differences.
     
@@ -12052,7 +12051,7 @@ def ObjectConnectorCoordinate_offsetUserFunction_t(mbs: MainSystem, t: Real, ite
 
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-    or for index2 time integration.
+    or for index2 time integration. At position level, `offsetUserFunction_t` without `offsetUserFunction` is an error.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -12234,6 +12233,7 @@ mbs.AddObject(CoordinateConstraint(markerNumbers = [groundMarker, nodeMarker],
             implementation='return (parameters.offsetUserFunction != 0 || parameters.offsetUserFunction_t != 0);'),
         ItemFunctionDef('UsesVelocityLevel',
             implementation='return parameters.velocityLevel;'),
+        ItemFunctionDef('ConstraintLevelError'),
         ItemFunctionDef('ComputeAlgebraicEquations',
             args='Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel = false'),
         ItemFunctionDef('ComputeJacobianAE'),
@@ -12587,8 +12587,8 @@ definitions.append(ItemDefinition(
                        initialVelocities=[0,-2,0]+list(AngularVelocity2EulerParameters_t([2/r,0,0], eulerParameters0))))
     disc = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=disc)), loadVector=[0,0,-9.81]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc, localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[0,0,0]))
     mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[mGround, mDisc], nodeNumber=nData, discRadius=r,
                                                     discAxis=[1,0,0], planeNormal=[0,0,1], dryFriction=[0.5,0.5],
@@ -13643,7 +13643,7 @@ definitions.append(ItemDefinition(
                             numberOfElements=4, beamTemplate=cable, gravity=[0,-9.81,0],
                             groundConstraintsStart=[1,1,0,1])
     nodes, elements = beamInfo['nodes'], beamInfo['elements']
-    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.8,-0.2,0]))
+    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.8,-0.2,0])))
     nSegments = 4
     for e in elements:
         mShape = mbs.AddMarker(MarkerBodyCable2DShape(bodyNumber=e, numberOfSegments=nSegments))
@@ -14255,8 +14255,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,1.2]+eulerParameters0))
     ball = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=ball)), loadVector=[0,0,-9.81]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball, localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0,0,0,0]))
     mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mGround, mBall], nodeNumber=nData, spheresRadii=[1, 0.1],
                                             contactStiffness=1e5, contactDamping=1e3))
@@ -14649,8 +14649,8 @@ definitions.append(ItemDefinition(
     inertia = InertiaSphere(mass=0.1, radius=0.01)
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.1,0,0]+eulerParameters0))
     ball = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
-    mRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball, localPosition=[0,0,0]))
+    mRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0,0,0,0]))
     #groove of an outer ring: torus about z with major radius 0.1 and groove radius 0.011
     mbs.AddObject(ObjectContactSphereTorus(markerNumbers=[mBall, mRing], nodeNumber=nData, sphereRadius=0.01,
@@ -14976,8 +14976,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2,0.2,0.2]+eulerParameters0))
     ball = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=ball)), loadVector=[0,0,-9.81]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball, localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0,0,0,0]))
     mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mBall, mGround], nodeNumber=nData, sphereRadius=0.1,
                                               trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]),
@@ -15312,8 +15312,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2,0,0.5]+eulerParameters0))
     ball = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=ball)), loadVector=[0,0,-9.81]))
-    mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0], localHT=HTrotateY(0.5*pi)))
-    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball, localPosition=[0,0,0]))
+    mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=HTrotateY(0.5*pi)))
+    mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[0,0,0]))
     mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mCylinder], nodeNumber=nData, sphereRadius=0.1,
                                               cylinderRadius=0.2, cylinderLength=1, contactStiffness=1e5, contactDamping=1e3))
@@ -15887,6 +15887,13 @@ definitions.append(ItemDefinition(
     Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
     Jacobian is computed numerically.
 
+    The one point needs a surface that stays flatter than the sphere where it touches. A soft solid dents under the
+    force of the point; where the dent becomes sharper than the sphere - a soft material on a fine mesh, the distance
+    of the nodes of the faces below about $(f_N r_S / E)^{1/3}$ for the normal force $f_N$ and the Young's modulus $E$ -, the closest point
+    jumps between the patches around the dent from one iteration to the next, and the Newton iteration fails. Such a
+    contact is distributed over its area: `ObjectContactSurfaceSurface` with the points on the soft surface and the
+    sphere as a `MarkerRigidSurface` of a `SpherePatch`.
+
     `contactForceUserFunction` replaces the contact law: it returns the force on the sphere from the gap, its rate, the
     normal, the tangential relative velocity and the impact velocity, as the user function of ObjectContactSphereTriangle.
     """,
@@ -16066,7 +16073,7 @@ definitions.append(ItemDefinition(
     wheel = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.02, outerRadius=0.2, axis=1),
                                 referencePosition=[0,0,0.25], gravity=[0,0,-9.81])
     mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=wheel))
-    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0.25])), mWheel],
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,0.25]))), mWheel],
                                constrainedAxes=[1,1,0, 1,1,1]))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 1, 0, 0, 0]))
     mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mTube], nodeNumber=nData, circleRadius=0.2, circleAxis=[0,1,0],
@@ -17469,8 +17476,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2,0,0.5]+eulerParameters0))
     disc = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=disc)), loadVector=[0,0,-9.81]))
-    mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0], localHT=HTrotateY(0.5*pi)))
-    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc, localPosition=[0,0,0]))
+    mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=HTrotateY(0.5*pi)))
+    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
     mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mDisc, mCylinder], nodeNumber=nData, cylindersRadii=[0.1,0.2],
                                                 cylindersLengths=[0.1,1], contactStiffness=1e5, contactDamping=1e3))
@@ -17818,8 +17825,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.21]+eulerParameters0))
     cone = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=cone)), loadVector=[0,0,-9.81]))
-    mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone, localPosition=[0,0,0]))
-    mFixed = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone))
+    mFixed = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
     mbs.AddObject(ObjectContactConeCone(markerNumbers=[mCone, mFixed], nodeNumber=nData, conesRadii0=[0.1,0.05],
                                         conesRadii1=[0.3,0.2], conesLengths=[0.2,0.2], contactStiffness=1e5, contactDamping=1e3))
@@ -18103,8 +18110,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.11]+eulerParameters0))
     cone = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=cone)), loadVector=[0,0,-9.81]))
-    mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone, localPosition=[0,0,0]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
     mbs.AddObject(ObjectContactConeTriangle(markerNumbers=[mCone, mGround], nodeNumber=nData, coneRadii=[0.1,0.04],
                                             coneLength=0.2, trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]),
@@ -18397,8 +18404,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.31]+eulerParameters0))
     cube = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=cube)), loadVector=[0,0,-9.81]))
-    mCube = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cube, localPosition=[0,0,0]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    mCube = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cube))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=24, initialCoordinates=[0]*24))
     points0, triangles0 = Box([0.2,0.2,0.2])
     points1, triangles1 = Box([1,1,0.4])
@@ -18718,8 +18725,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.31]+eulerParameters0))
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0,0,-9.81]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
     points1, triangles1 = Box([1,1,0.4])
     mbs.AddObject(ObjectContactPrimitiveConvex(markerNumbers=[mBody, mGround], nodeNumber=nData, primitiveType=exu.ContactPrimitiveType.Cylinder,
@@ -19001,8 +19008,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.1]+eulerParameters0, initialVelocities=[1,0,0, 0,0,0,0]))
     roller = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=roller)), loadVector=[0,0,-9.81]))
-    mRoller = mbs.AddMarker(MarkerBodyRigid(bodyNumber=roller, localPosition=[0,0,0], localHT=HTrotateX(0.5*pi)))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    mRoller = mbs.AddMarker(MarkerBodyRigid(bodyNumber=roller, localHT=HTrotateX(0.5*pi)))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
     mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mRoller, mGround], nodeNumber=nData, cylinderRadius=0.1,
                                                 cylinderLength=0.2, trianglePoints=exu.Vector3DList([[0,0,0],[1,0,0],[0,1,0]]),
@@ -19545,8 +19552,8 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0.1,0]))
     body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=1, inertia=0.01))
     mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=body)), loadVector=[0,-10,0]))
-    mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side (y > 0) is on the right of p0 -> p1
     #the contact regions of the circle: 2 regions of 2 values each, -1: no contact
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[-1]*4))
@@ -19807,10 +19814,11 @@ def ObjectJointGeneric_offsetUserFunction(mbs: MainSystem, t: Real, itemNumber: 
     e.g., in order to move or rotate a body on a prescribed trajectory.
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
-    The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
-    accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
-    derivative by the time from `offsetUserFunction` itself, by differences.
+    The `offsetUserFunction` gives the offset at position level: for the static solver and index 3 time integration
+    (GeneralizedAlpha). The solvers at velocity level (index 2: `useIndex2Constraints`, TrapezoidalIndex2) and the implicit
+    Runge-Kutta methods, which take both levels, need `offsetUserFunction_t` in addition; without it they raise an error at
+    their start. The initial accelerations, the check of the initial velocities and `projectInitialVelocities` of the
+    implicit solvers take the derivative by the time from `offsetUserFunction` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -19829,11 +19837,13 @@ def ObjectJointGeneric_offsetUserFunction(mbs: MainSystem, t: Real, itemNumber: 
 
 def ObjectJointGeneric_offsetUserFunction_t(mbs: MainSystem, t: Real, itemNumber: Index,
                                             offsetUserFunctionParameters: Vector6D) -> Vector6D:
-    r"""A user function, which computes an offset **velocity** vector for the GenericJoint.
+    r"""A user function, which computes the time derivative of the offset vector of `offsetUserFunction` for the GenericJoint.
 
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
-    The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-    or for index2 time integration.
+    The `offsetUserFunction_t` gives the offset at velocity level: for index 2 time integration (`useIndex2Constraints`,
+    TrapezoidalIndex2) and the implicit Runge-Kutta methods. Its components 0, 1, 2 are the rates of the translations,
+    its components 3, 4, 5 the rates of the Tait-Bryan angles of the rotation; a rotational offset needs `offsetUserFunction`
+    as well, whose angles rotate the joint frame. At position level, `offsetUserFunction_t` alone is an error.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -19868,8 +19878,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.5,0,0]+eulerParameters0))
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0,-9.81,0]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.5,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.5,0,0])))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mGround, mBody], constrainedAxes=[1,1,1, 1,1,0]))
 
     mbs.Assemble()
@@ -19938,8 +19948,17 @@ definitions.append(ItemDefinition(
                         $$
 
     At velocity level (index 2), the equations are the time derivatives of the index 3 equations: the rows of their
-    Jacobian times the velocities and angular velocities of the markers, see [](#sec-constraintjacobian).
-    They do not contain the offset of the user function; with `offsetUserFunction_t`, the velocity level raises an error.
+    Jacobian times the velocities and angular velocities of the markers, see [](#sec-constraintjacobian). With user
+    functions, the joint frame $J0$ is rotated by the angles $UF_{3,4,5}$ of `offsetUserFunction` and turns with the
+    rates $\mathrm{UF}_{t,3,4,5}$ of `offsetUserFunction_t`, and the translational equations subtract the rates
+    $\mathrm{UF}_{t,0,1,2}$, e.g., for all translations constrained
+
+    $$
+                        \LU{0}{\vv}_{m1} - \LU{0}{\vv}_{m0} - \mathrm{UF}_{t,0,1,2}(mbs, t, i_N, \pv_{par}) = \Null
+                        $$
+
+    A solver at velocity level raises an error at its start for `offsetUserFunction` without `offsetUserFunction_t`, a
+    solver at position level for `offsetUserFunction_t` without `offsetUserFunction`.
 
     <!--
     
@@ -20065,7 +20084,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='offsetUserFunction_t',
             defaultValue=0,
-            description=r"""$\mathrm{UF} \in \Rcal^6$(NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters""",
+            description=r"""$\mathrm{UF}_t \in \Rcal^6$time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2)""",
             userFunction=ObjectJointGeneric_offsetUserFunction_t,
             userFunctionExample=r'''
 #simple example, computing only the translational offset for x-coordinate
@@ -20088,6 +20107,7 @@ def UFoffset(mbs, t, itemNumber, offsetUserFunctionParameters):
             implementation='return parameters.markerNumbers;'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return false;'),
+        ItemFunctionDef('ConstraintLevelError'),
         ItemFunctionDef('GetAvailableJacobians'),
         *ItemConnectorInterface('Rigid', constraint=True),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
@@ -20245,8 +20265,7 @@ definitions.append(ItemDefinition(
                                     nodeNumber=nBody))
     
     mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition = [0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(RevoluteJointZ(markerNumbers = [mGround, mBody])) #rotation around ground Z-axis
 
     #torque around z-axis; 
@@ -20645,8 +20664,7 @@ definitions.append(ItemDefinition(
                                     nodeNumber=nBody))
 
     mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,
-                                            localPosition = [0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     oJoint = mbs.AddObject(HelicalJointZ(markerNumbers = [mGround, mBody],
                                          pitch=0.01))
 
@@ -20978,8 +20996,8 @@ definitions.append(ItemDefinition(
                        initialVelocities=[0,-2,0]+list(AngularVelocity2EulerParameters_t([2/r,0,0], eulerParameters0))))
     disc = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=disc)), loadVector=[0,0,-9.81]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc, localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))
     mbs.AddObject(ObjectJointRollingDisc(markerNumbers=[mGround, mDisc], discRadius=r, discAxis=[1,0,0],
                                          planeNormal=[0,0,1]))
 
@@ -21323,8 +21341,8 @@ definitions.append(ItemDefinition(
     miniExample=r"""    #a planar rigid body sliding along an axis of the ground: the axis in marker 0, the normal in marker 1
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0,0]))
     body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=2, inertia=0.1))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     mbs.AddObject(ObjectJointPrismatic2D(markerNumbers=[mGround, mBody], axisMarker0=[1,1,0], normalMarker1=[-1,1,0]))
     mbs.AddLoad(LoadForceVector(markerNumber=mBody, loadVector=[2,0,0])) #its part along the axis moves the body
 
@@ -21694,6 +21712,7 @@ mbs.AddObject(ObjectJointCurve(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(b
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
+        ItemFunctionDef('ConstraintLevelError'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='IsConstraintEquation',
             args='Index localIndex',
@@ -21958,6 +21977,7 @@ mbs.AddObject(ObjectJointCurve2D(markerNumbers=[mbs.AddMarker(MarkerBodyPosition
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
+        ItemFunctionDef('ConstraintLevelError'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='IsConstraintEquation',
             args='Index localIndex',

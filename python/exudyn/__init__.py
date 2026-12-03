@@ -191,6 +191,22 @@ except ImportError:
     #for run inside Visual Studio (exudynCPP lies in Release or Debug folders):
     from solver import SolveStatic, SolveDynamic, SolverSuccess, ComputeLinearizedSystem, ComputeSystemDegreeOfFreedom, ComputeODE2Eigenvalues #noqa: F401 - re-export, available as exu.SolveDynamic etc.
 
+#exudyn.SolveStatic, SolveDynamic and ComputeODE2Eigenvalues are deprecated (definitions/pybindModule.py): each use warns;
+#source and name are written out, as tools/checkDeprecations.py finds the warning of a declaration by them
+def _DeprecatedSolverFunction(function, source, name):
+    import functools
+    message = (name + '() is deprecated since 1.11.0 and removed in 2029; use mbs.' + function.__name__
+               + '(...), or exudyn.solver.' + function.__name__ + '(mbs, ...)')
+    @functools.wraps(function)
+    def DeprecatedFunction(*args, **kwargs):
+        special.deprecations.Warn(source, name, message, 2) #names the line that called it
+        return function(*args, **kwargs)
+    return DeprecatedFunction
+
+SolveStatic = _DeprecatedSolverFunction(SolveStatic, 'functions', 'exudyn.SolveStatic')
+SolveDynamic = _DeprecatedSolverFunction(SolveDynamic, 'functions', 'exudyn.SolveDynamic')
+ComputeODE2Eigenvalues = _DeprecatedSolverFunction(ComputeODE2Eigenvalues, 'functions', 'exudyn.ComputeODE2Eigenvalues')
+
 #exudyn.cMath and exudyn.cUtilities: the math and kinematics functions of the C++ code, the same bits on every platform
 #(#2958, #2960)
 try:

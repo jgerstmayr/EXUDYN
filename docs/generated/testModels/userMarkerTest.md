@@ -110,7 +110,7 @@ def SolvePendulum(kind, show=False):
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D(),
                                          visualization=VObjectRigidBody(graphicsData=[graphics.Brick(size=[1, 0.1, 0.1], color=graphics.color.steelblue)])))
     if kind == 'builtIn':
-        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=pLocal))
+        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=pLocal)))
     else:
         jacobians = {} if kind == 'numerical' else {'positionJacobianUserFunction': UFpositionJacobian, 'rotationJacobianUserFunction': UFrotationJacobian}
         marker = mbs.AddMarker(MarkerBodyUser(bodyNumbers=[body], providedMarkerType=exu.MarkerType.Position | exu.MarkerType.Orientation,

@@ -236,7 +236,7 @@ for i in range(nFlexBodies):
         if i==0:
             baseMarker = mPlane1
             oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
-            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=fb[i]['p0']))
+            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=fb[i]['p0'])))
             mbs.AddObject(GenericJoint(markerNumbers=[mGround, mPlane0], 
                                        constrainedAxes = [1,1,1,1,1,1],
                                        visualization=VGenericJoint(axesRadius=rFlange*0.5, axesLength=rFlange)))
@@ -367,7 +367,7 @@ objectGround = mbs.AddObject(ObjectGround(referencePosition=newRobot.GetBaseHT()
                                           ))
 
 if not useFlexBody:
-    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #build mbs robot model:

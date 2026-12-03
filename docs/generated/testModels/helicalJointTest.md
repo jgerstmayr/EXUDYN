@@ -156,7 +156,7 @@ exu.Print('helical joint against ObjectJointUser: largest difference of the coor
 def SolveReduced(jointType):
     mbs = SC.AddSystem()
     node, body = AddScrewBody(mbs)
-    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0.1, 0.05, 0])), loadVector=[0, 0.2, 0.3]))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0.1, 0.05, 0]))), loadVector=[0, 0.2, 0.3]))
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localHT=exu.HT(rotation=Rzx)))
     mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(rotation=Rzx)))
     if jointType == 'helical0':

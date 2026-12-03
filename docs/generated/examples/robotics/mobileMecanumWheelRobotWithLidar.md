@@ -131,10 +131,10 @@ dictCar = mbs.CreateRigidBody(
               returnDict=True)
 [nCar, bCar] = [dictCar['nodeNumber'], dictCar['bodyNumber']]
 
-markerCar = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localPosition=[0,0,hCar*0.5]))
+markerCar = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(translation=[0,0,hCar*0.5])))
 
 
-markerCar1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localPosition=pLidar1))
+markerCar1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(translation=pLidar1)))
 
 nWheels = 4
 markerWheels=[]
@@ -171,7 +171,7 @@ gGround = graphics.MergeTriangleLists(graphics.Brick(centerPoint=[0.25*LL+LL,0.2
 
 
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -269,7 +269,7 @@ for iWheel in range(nWheels):
     [n0, b0] = [dictWheel['nodeNumber'], dictWheel['bodyNumber']]
 
     #markers for rigid body:
-    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,0]))
+    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0))
     markerWheels += [mWheel]
 
     mCarAxle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(rotation=initialRotation, translation=pOff))) #the joint frame on the car

@@ -87,6 +87,16 @@ static Real PrescribedCurveCoordinate(const CObjectJointCurve& joint, const CSys
 	return s;
 }
 
+//! the equations of the joint at velocity level serve the check of the initial velocities: their equation of s is zero,
+//! so that an index 2 solver does not determine s (#3861)
+STDstring CObjectJointCurve::ConstraintLevelError(ConstraintLevels::Type levels, PyErrorType& errorType) const
+{
+	if (levels != ConstraintLevels::velocity) { return STDstring(); }
+	errorType = PyErrorType::notImplementedError;
+	return "ObjectJointCurve: the joint has no equations at velocity level (index 2); use GeneralizedAlpha with "
+		"timeIntegration.generalizedAlpha.useIndex2Constraints = False";
+}
+
 void CObjectJointCurve::ComputeAlgebraicEquations(Vector& algebraicEquations, const MarkerDataStructure& markerData, Real t, bool velocityLevel) const
 {
 	algebraicEquations.SetNumberOfItems(GetAlgebraicEquationsSize());

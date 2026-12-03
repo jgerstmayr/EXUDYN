@@ -43,7 +43,7 @@ oPin = mbs.CreateRigidBody(
                                               ]
                             )
 
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPin, localPosition=[0*0.5*L,0,0]))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPin, localHT=exu.HT(translation=[0*0.5*L,0,0])))
 sVel = mbs.AddSensor(SensorBody(bodyNumber = oPin, storeInternal=True,
                                 outputVariableType=exu.OutputVariableType.Velocity))
 sAcc = mbs.AddSensor(SensorBody(bodyNumber = oPin, storeInternal=True,
@@ -84,7 +84,7 @@ polynomialData = exu.MatrixContainer(pData[1:,:]) #the slopes at the ends of the
 
 mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,-b], size=3*L)])
 
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                            numberOfDataCoordinates=4*1))

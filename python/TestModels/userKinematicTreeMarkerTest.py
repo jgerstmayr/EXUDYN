@@ -71,11 +71,11 @@ def Model(user, floating, record=False, connectors=False, joint=False):
         tree = mbs.CreateKinematicTree(**arguments)
         if floating:
             mbs.SetObjectParameter(tree, 'baseNodeNumber', base)
-        markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localPosition=localPositions[i]))
+        markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localHT=exu.HT(translation=localPositions[i])))
                    for i in range(4)]
     if connectors:
         ground = mbs.AddObject(ObjectGround())
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0.5, 0.3, -0.2]))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0.5, 0.3, -0.2])))
         mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, markers[3]], stiffness=[500, 800, 300], damping=[5, 5, 5]))
         mbs.AddLoad(LoadForceVector(markerNumber=markers[1], loadVector=[3, -20, 10], bodyFixed=True))
         mbs.AddLoad(LoadTorqueVector(markerNumber=markers[0], loadVector=[2, 1, -5]))
@@ -85,7 +85,7 @@ def Model(user, floating, record=False, connectors=False, joint=False):
         mbs.Assemble()
         tip = mbs.GetMarkerOutput(markers[2], exu.OutputVariableType.Position, configuration=exu.ConfigurationType.Initial)
         ground = mbs.AddObject(ObjectGround())
-        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=tip))
+        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=tip)))
         mbs.AddObject(GenericJoint(markerNumbers=[mTip, markers[2]], constrainedAxes=[1, 1, 1, 0, 0, 0]))
     mbs.variables['baseNode'] = base
     if user and record:

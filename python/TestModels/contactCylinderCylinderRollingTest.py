@@ -80,7 +80,7 @@ def Cylinder(hollow=False, spinning=False, angularVelocity=0., force=None, **con
     if spinning:
         mbs.CreateGenericJoint(itemNumbers=[oGround, body], position=[0, 0, r - m*g/(2*k)], constrainedAxes=[1, 1, 0, 1, 0, 1])
     if force is not None: #at the height of the contact, so that the friction does not tip the cylinder
-        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, -r])), loadVector=force))
+        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0, 0, -r]))), loadVector=force))
     mbs.Assemble()
     return SC, mbs, body, contact
 
@@ -164,7 +164,7 @@ def CubePushed(force, startApart=False, **contactParameters):
         nData = mbs.GetObject(contact)['nodeNumber']
         blockSize = mbs.GetNode(nData)['numberOfDataCoordinates']//8
         mbs.SetNodeParameter(nData, 'initialCoordinates', ([-1e-6] + [0]*(blockSize - 1))*4 + ([1] + [0]*(blockSize - 1))*4)
-    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, -0.5*a])), loadVector=[force, 0, 0]))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0, 0, -0.5*a]))), loadVector=[force, 0, 0]))
     mbs.Assemble()
     mbs.SolveDynamic(Settings(1.))
     return SC, mbs, contact, mbs.GetObjectOutputBody(body, exu.OutputVariableType.Displacement, [0, 0, 0])[0], \
@@ -196,8 +196,8 @@ for (parameters, size) in [({}, 12), ({'rollingFriction': 0.1}, 12), ({'contactP
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=m, radius=r), referencePosition=[0, 0, r])
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=size + 1, initialCoordinates=[0]*(size + 1)))
     mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mBody, mGround], nodeNumber=nData, cylindersRadii=[r, 1.],
                   cylindersLengths=[L, L], isHollowCylinder1=hollow, contactStiffness=k, dynamicFriction=mu, **parameters))

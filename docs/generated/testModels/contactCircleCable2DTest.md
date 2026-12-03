@@ -42,7 +42,7 @@ def Run(friction, offset):
     cable = ObjectANCFCable2D(massPerLength=1, bendingStiffness=10, axialStiffness=1e4, bendingDamping=1, axialDamping=10)
     beamInfo = GenerateBeamElementsAlongLine(mbs, positionStart=[0, 0, 0], positionEnd=[1, 0, 0], numberOfElements=4, beamTemplate=cable,
                                              gravity=[0, -9.81, 0], groundConstraintsStart=[1, 1, 0, 1])
-    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.8, -0.12, 0]))
+    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.8, -0.12, 0])))
     for e in beamInfo['elements']:
         mShape = mbs.AddMarker(MarkerBodyCable2DShape(bodyNumber=e, numberOfSegments=nSegments))
         if friction:

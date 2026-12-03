@@ -799,7 +799,7 @@ class DistributedLoadType(Enum):
 class MarkerRotationMode(Enum):
     """The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well."""
     Standard = int
-    """deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face"""
+    """DEPRECATED (since 1.13.796, removed in 2029): use Alternative, or BestFit for large rotations of the interface. the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face"""
     Alternative = int
     """the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame"""
     BestFit = int

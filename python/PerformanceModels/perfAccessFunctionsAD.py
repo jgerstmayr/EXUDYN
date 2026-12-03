@@ -44,8 +44,8 @@ def BuildRigidChain(mbs, nBodies, rotations):
             n = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0.2*(i+1), 0, 0, 0.1, 0.2, 0.1],
                                               initialVelocities=[0, 0.1*np.sin(i), 0.05] + omega))
         b = mbs.AddObject(ObjectRigidBody(nodeNumber=n, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
-        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.05, 0.01, 0]))
-        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.05, 0.01, 0]))
+        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[-0.05, 0.01, 0])))
+        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[0.05, 0.01, 0])))
         mbs.AddObject(RigidBodySpringDamper(markerNumbers=[lastMarker, m0], stiffness=np.diag([1000]*3+[10]*3),
                                             damping=np.diag([1]*3+[0.01]*3), offset=[0.1, 0, 0, 0, 0, 0]))
         lastMarker = m1

@@ -160,7 +160,7 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
             mbs.SetObjectParameter(oKTrobot, 'jointPositionOffsetVector', vOff+q0)
         else:
             objectGroundBase = mbs.AddObject(ObjectGround(referencePosition=HT2translation(robot.GetBaseHT())))
-            baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGroundBase, localPosition=[0,0,0]))
+            baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGroundBase))
             robotDict = robot.CreateRedundantCoordinateMBS(mbs, baseMarker=baseMarker) #paper: createJointTorqueLoads=False (now the default)
             robotDicts += [robotDict]
             torsionalSDlist = robotDict['springDamperList']

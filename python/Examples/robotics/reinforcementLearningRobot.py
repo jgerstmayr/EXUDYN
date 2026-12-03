@@ -225,8 +225,7 @@ def DifferentialDriveRobot(SC, mbs,
     ddr.mWheels = []
     for i in range(2):
         mWheel = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=ddr.oKT, 
-                                                        linkNumber=ddr.platformIndex+1+i, 
-                                                        localPosition=[0,0,0]))
+                                                        linkNumber=ddr.platformIndex+1+i))
         ddr.mWheels.append(mWheel)
         if useGeneralContact:
             ddr.gContact.AddSphereWithMarker(mWheel, 
@@ -239,10 +238,10 @@ def DifferentialDriveRobot(SC, mbs,
                 rY = platformRadius-platformGroundOffset
                 mPlatformFront = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=ddr.oKT, 
                                                                 linkNumber=ddr.platformIndex, 
-                                                                localPosition=[0,rY,1.01*platformGroundOffset]))
+                                                                localHT=exu.HT(translation=[0,rY,1.01*platformGroundOffset])))
                 mPlatformBack = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=ddr.oKT, 
                                                                 linkNumber=ddr.platformIndex, 
-                                                                localPosition=[0,-rY,1.01*platformGroundOffset]))
+                                                                localHT=exu.HT(translation=[0,-rY,1.01*platformGroundOffset])))
                 
                 fact = 1
                 ddr.gContact.AddSphereWithMarker(mPlatformFront, 

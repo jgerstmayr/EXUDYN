@@ -174,7 +174,8 @@ The contact point of a point is the middle of its points on both shapes.
   point.
 - **The law** (`ContactPrimitiveForce`): $k_c \delta^{n_\mathrm{exp}}$ and the damping, with the term of
   `ContactImpactModel` HuntCrossley or GonthierCarvalhoMartins (#3327); regularized Coulomb friction, proportional below
-  `frictionProportionalZone`, its regime from the data block during Newton. With `contactPlasticityRatio` $\lambda_P >
+  `frictionProportionalZone`, its regime from the data block during Newton; in the slip regime an iterate below
+  `frictionProportionalZone` gets the proportional force, not the full force along a vanishing velocity (#3841). With `contactPlasticityRatio` $\lambda_P >
   0$ and the linear impact model, the adhesive elasto-plastic model of ObjectContactSphereSphere: loading with $k_c$,
   unloading and reloading with $K_2 = k_c/(1 - \lambda_P)$ from the plastic overlap, adhesion and a constant pull-off
   force (#3336). Common contact codes keep no plastic state per contact (Bullet stores per point the witness points,

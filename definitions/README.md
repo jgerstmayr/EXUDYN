@@ -82,8 +82,10 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   `ObjectContactCurveCircles` - is declared by `deprecatedValues={'<parameter>': {<value>: Deprecated('<version>', <year>,
   advice='<what to use instead>')}}` in its `ItemDefinition(...)`; the C++ warns with `PyDeprecated("items",
   "<Item>.<parameter><value>", ...)`. A deprecated setting of the module (`exudyn.special.*`) is declared by
-  `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. `tools/checkDeprecations.py` fails for a
-  warning in C++ that is not declared (#3763).
+  `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. A deprecated value of an enumeration
+  (`MarkerRotationMode.Standard`) is declared by `EnumValue(..., deprecated=Deprecated(...))` in `enumTypes.py`, and as a
+  deprecated value of each item parameter of that type, which warns. `tools/checkDeprecations.py` fails for a warning in
+  C++ that is not declared (#3763), and for a declaration that does not warn at its use.
 - **Where the reader meets a deprecated name** - the row of its table, the list below the table, the reference of a
   function or a setting, the docstring - the generators put the note `DEPRECATED (since <version>, removed in <year>):
   <advice>` first, from the declaration (`DeprecationNote` of `definitionTypes.py`); the description itself does not

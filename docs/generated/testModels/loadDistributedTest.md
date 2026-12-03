@@ -86,7 +86,7 @@ def Pendulum(distributed):
     oGround = mbs.AddObject(ObjectGround())
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[1, 0, 0]))
     body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=3, inertia=0.5))
-    mJoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-1, 0, 0]))
+    mJoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-1, 0, 0])))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), mJoint]))
     mPoint = mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0.5, 0.2, 0]))
     if distributed:

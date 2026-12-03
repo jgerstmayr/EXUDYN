@@ -45,7 +45,7 @@ mesh.Curve(1)
 ```
 
 ```text
-<ngsolve.comp.Mesh object at 0x000002A694F99E50>
+<ngsolve.comp.Mesh object at 0x000001B66F05C8F0>
 ```
 
 The `FEMinterface` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
@@ -81,7 +81,7 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 ```
 
 ```text
-HCB modes needed 0.108 seconds
+HCB modes needed 0.189 seconds
 ```
 
 Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:
@@ -110,7 +110,7 @@ ground with the rotation about $z$ free:
 
 ```python
 oGround = mbs.CreateGround(referencePosition=[0, 0, 0])
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'],
                                               meshNodeNumbers=np.array(nodesLeftPlane),
                                               weightingFactors=weightsLeftPlane))
@@ -151,7 +151,7 @@ print("nModes=", nModes, ", tip displacement=", uTip)
 ```
 
 ```text
-nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491831e-06]
+nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491837e-06]
 ```
 
 The pendulum at the end, with the stresses $\sigma_{xx}$:

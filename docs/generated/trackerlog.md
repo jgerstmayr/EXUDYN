@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.86.dev1
+- Exudyn version = 1.14.91.dev1
 - last change = 2026-12-03
-- Number of issues = 3864
-- Number of resolved issues = 3839 (86 in current version)
+- Number of issues = 3865
+- Number of resolved issues = 3844 (91 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,15 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `LOW EFF` `raised by: Claude-JG` EigenSparse: the static solution of a clamped linear solid differs by 1e-6 to 1e-5 between equal systems (#3863)
-  - description: Found with solidFEMLinearStiffnessTest (RG15.6): two systems with identical matrices and residuals (a clamped block of ObjectSolidFEM, linearKinematics, E = 7e10, constraint rows of unit size) gave static solutions differing by 2e-6 (TET4) to 3e-5 (TET10) relative with EigenSparse, while the Newton iteration reported convergence after one step; with EXUdense they agree to 1e-13. To check: the conditioning (stiffness against the unit constraint rows), the pivoting of SparseLU, whether the residual check of the static solver should have iterated further, and whether the reuse of the analysis (\#3855) plays a role.
-  - date raised: 2026-12-03
-- `CHECK` `LOW EFF` `raised by: Claude-JG` Every declared deprecation warns when used; the deprecations stated only in text declared (#3862)
-  - description: Declared as deprecated but without a warning at use: SystemContainer.AttachToRenderEngine and DetachFromRenderEngine, renderer.Detach, MatrixContainer.SetWithSparseMatrixCSR, and exudyn.SolveStatic, SolveDynamic and ComputeODE2Eigenvalues (exudyn/\_\_init\_\_.py re-exports the functions of exudyn.solver without the deprecation). Deprecated only in their description: localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid, the enumeration value MarkerRotationMode.Standard. tools/checkDeprecations.py checks that every warning is declared, but not that every declaration warns.
-  - date raised: 2026-12-03
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Constraints report whether they work at position and at velocity level; the solvers refuse a mismatch at initialization (#3861)
-  - description: At velocity level (useIndex2Constraints, TrapezoidalIndex2) ObjectJointGeneric ignores its offsetUserFunction, so a time-dependent offset is not followed, and its offsetUserFunction\_t raises NotImplementedError when evaluated; at position level the offsetUserFunction\_t of ObjectConnectorCoordinate is ignored. A member function of the constraints says which levels the item supports with its current parameters, and the implicit solvers check it at their initialization and raise with the item and what is missing (e.g. an offsetUserFunction\_t for velocity level). ObjectJointGeneric evaluates offsetUserFunction\_t at velocity level.
-  - date raised: 2026-12-03
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
@@ -12693,6 +12684,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` ObjectContactSphereSurface on MarkerSuperElementSurface of a soft ObjectSolidFEM: Newton fails repeatedly on a finer mesh (#3841)
-  - description: A steel ball (r = 0.05, 4.1 kg) rolls at 0.5 m/s on a mat 0.8 x 0.3 x 0.05 m of Tet10 (CreateSolidFEM, MaterialSolidNeoHooke, nu = 0.45, Rayleigh damping beta = 2e-3, the bottom fixed), the surface of its 6-node triangles; contactStiffness 2e6, contactDamping 500, dynamicFriction 0.6, frictionProportionalZone 0.02, the implicit solver with h = 1e-3 s, full Newton. With E = 0.2 MPa and 20 x 6 x 2 blocks Newton fails from t = 0.025 s again and again (25 iterations, relative error 0.1-0.9), the steps go down to 1.6e-5 s and the run does not get beyond t = 0.033 s in minutes; with E = 1 MPa and 16 x 4 x 2 blocks 0.1 s takes 20 s without failures. A ball dropped from 3-12 cm on a coarser mat with frictionProportionalZone 1e-3 and modified Newton fails at the impact in the same way. Suspected: the closest point changing between neighbouring curved triangles from one Newton iteration to the next, the contact Jacobian of the 6-node patch, or the friction regularization. \[2026-12-02, Claude-JG\]: At rest and frictionless the discontinuous iterations alternate between two patches (errors 5.34 and 3.52 in turn) - the switch after Newton toggles; with patchType = 1 Newton still fails (18 times in 0.054 s with friction). The Jacobian is numerical over the coordinates of the patch and its neighbours.
-  - date raised: 2026-12-02

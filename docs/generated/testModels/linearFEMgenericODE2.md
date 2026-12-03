@@ -135,7 +135,7 @@ else:
 #%%++++++++++++++++++++++++++++++++++++++++
 #add constraints:
 oGround = mbs.AddObject(ObjectGround()) 
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0.5,0.5]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0.5,0.5])))
  
 mBeam = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                               meshNodeNumbers=np.array(nodesLeftPlane), 

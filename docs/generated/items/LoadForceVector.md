@@ -98,7 +98,7 @@ def UFforce(mbs, t, loadVector):
 #a body-fixed force on a planar rigid body turned by 90 degrees: the local x-direction is global y
 node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.5,0.2,0.5*np.pi]))
 body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=2, inertia=0.1))
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
 mbs.AddLoad(LoadForceVector(markerNumber=mBody, loadVector=[1,0,0], bodyFixed=True))
 
 mbs.Assemble()

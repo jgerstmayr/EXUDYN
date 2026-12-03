@@ -1014,6 +1014,11 @@ bool MainMarkerSuperElementInterface::CheckPreAssembleConsistency(const MainSyst
 		errorString = "MarkerSuperElementInterface: on Object" + typeName + ", rotationMode must be BestFit, as the body has no frame";
 		return false;
 	}
+	if (parameters.rotationMode == MarkerRotationMode::Standard)
+	{
+		PyDeprecated("items", "MarkerSuperElementInterface.rotationMode0", "MarkerSuperElementInterface: rotationMode = Standard is deprecated since 1.13.796 and removed in 2029; "
+			"use rotationMode = Alternative, or BestFit for large rotations of the interface");
+	}
 	Index n = parameters.meshNodeNumbers.NumberOfItems();
 	if (n < 3)
 	{

@@ -1125,7 +1125,7 @@ class RollerChainDrive:
             result['nodes'].append(node)
             result['links'].append(link)
             result['markers'].append(mbs.AddMarker(eii.MarkerBodyRigid(bodyNumber=link)))
-            endMarkers.append(mbs.AddMarker(eii.MarkerBodyRigid(bodyNumber=link, localPosition=[p, 0, 0])))
+            endMarkers.append(mbs.AddMarker(eii.MarkerBodyRigid(bodyNumber=link, localHT=exu.HT(translation=[p, 0, 0]))))
             if g != [0, 0, 0]:
                 mMass = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=link))
                 mbs.AddLoad(eii.LoadMassProportional(markerNumber=mMass, loadVector=g))

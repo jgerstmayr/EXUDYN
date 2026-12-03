@@ -77,7 +77,7 @@ useKTcpp = True
 sJointsList = []
 sCases = []
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 graphicsBaseList = [gGround]
 graphicsBaseList +=[graphics.Cylinder([0,0,0], [0.5,0,0], 0.0025, graphics.color.red)]
 graphicsBaseList +=[graphics.Cylinder([0,0,0], [0,0.5,0], 0.0025, graphics.color.green)]

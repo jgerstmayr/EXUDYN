@@ -212,7 +212,8 @@ void MainSystemContainer::PySetRenderState(py::dict renderState, bool waitForRen
 //! this function links the VisualizationSystemContainer to a render engine, such that the changes in the graphics structure drawn upon updates, etc.
 bool MainSystemContainer::AttachToRenderEngine()
 {
-	return renderer.Attach();
+	renderer.DeprecationWarning("AttachToRenderEngine", "Attach");
+	return AttachToRenderEngineInternal(true);
 }
 
 //! the container the renderer is attached to; see the declaration
@@ -233,7 +234,9 @@ bool MainSystemContainer::AttachToRenderEngineInternal(bool warnNoRenderer)
 //! this function releases the VisualizationSystemContainer from the render engine;
 bool MainSystemContainer::DetachFromRenderEngine()
 {
-	return renderer.Detach();
+	PyDeprecated("functions", "SystemContainer.DetachFromRenderEngine", "SystemContainer.DetachFromRenderEngine() is deprecated since 1.11.0 and removed in 2029; "
+		"it is not needed: SC.renderer.Attach() attaches SC and releases the container attached before, and a new SystemContainer attaches itself");
+	return DetachFromRenderEngineInternal(true);
 }
 
 //! this function releases the VisualizationSystem from the render engine;
@@ -479,6 +482,8 @@ bool MainRenderer::Attach()
 //! detach render engine from SystemContainer, to be able to attach a new one
 bool MainRenderer::Detach()
 {
+	PyDeprecated("functions", "renderer.Detach", "SC.renderer.Detach() is deprecated since 1.11.0 and removed in 2029; "
+		"it is not needed: SC.renderer.Attach() attaches SC and releases the container attached before, and a new SystemContainer attaches itself");
 	return mainSystemContainer->DetachFromRenderEngineInternal(true);
 }
 

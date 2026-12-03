@@ -331,7 +331,7 @@ gContact.AddTrianglesRigidBodyBased(rigidBodyMarkerIndex=mCube0, contactStiffnes
     pointList=meshPoints,  triangleList=meshTrigs)
 
 for p in meshPoints2:
-    mPoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMassCube0, localPosition=p))
+    mPoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMassCube0, localHT=exu.HT(translation=p)))
     gContact.AddSphereWithMarker(mPoint, radius=tTrig, contactStiffness=k, contactDamping=d, frictionMaterialIndex=1)
 
 if not testIsActive:

@@ -62,7 +62,7 @@ point = creator.CreateMassPoint(referencePosition=[0.5, -0.3, 0], mass=0.5, grav
                                 graphicsDataList=[graphics.Sphere(radius=0.03, color=graphics.color.red)])
 creator.CreateSpringDamper(itemNumbers=[bar, point], localPosition0=[0.25, 0, 0], stiffness=k, damping=2)
 creator.Record()
-mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bar, localPosition=[0.25, 0, 0])) #the end of the bar, for the outputs
+mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bar, localHT=exu.HT(translation=[0.25, 0, 0]))) #the end of the bar, for the outputs
 mPoint = mbs.AddMarker(MarkerBodyPosition(bodyNumber=point, localPosition=[0, 0, 0]))
 sTip = mbs.AddSensor(SensorMarker(markerNumber=mTip, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
 sPoint = mbs.AddSensor(SensorMarker(markerNumber=mPoint, outputVariableType=exu.OutputVariableType.Velocity, storeInternal=True))

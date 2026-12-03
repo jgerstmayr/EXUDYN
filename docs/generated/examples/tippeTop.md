@@ -99,9 +99,9 @@ for i in range(n):
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
     #if useNodeMarker:
     #    markerList += [mNode]
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=pS0))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=pS0)))
     gContact.AddSphereWithMarker(mBody, radius=r, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=pS1))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=pS1)))
     gContact.AddSphereWithMarker(mBody, radius=r2, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
 
     #mbs.AddLoad(Force(markerNumber=mNode, loadVector= [0,forceY,0]))

@@ -209,7 +209,7 @@ def main():
 
 
     # create markers:
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bGround, localPosition=[0.0, 0.0, 0.0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bGround))
     mUIP = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bUIP))
 
     dampingHelper = 1e-4        

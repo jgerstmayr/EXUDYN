@@ -274,7 +274,7 @@ if useContact:
                                                 nodeNumber=nMass, visualization=
                                                 VObjectRigidBody2D(graphicsData=gList)))
         mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
         
         mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGroundWheel, mNode]))
         sWheelRot += [mbs.AddSensor(SensorNode(nodeNumber=nMass, 

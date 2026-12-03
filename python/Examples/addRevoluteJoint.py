@@ -35,7 +35,7 @@ g = [0,-9.81,0]
 
 ## create ground and ground marker
 oGround=mbs.AddObject(ObjectGround(referencePosition= [-0.5*L,0,0])) 
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 A0 = np.eye(3)
 Alast = A0 #previous marker
 bodyLast = oGround
@@ -89,8 +89,8 @@ for i in range(4):
     #                         axisRadius=0.6*d, axisLength=1.2*d)
 
     # alternative: with markers and ObjectJointRevoluteZ
-    # mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-0.5*L,0,0]))
-    # mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [ 0.5*L,0,0]))
+    # mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    # mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[ 0.5*L,0,0])))
     # useGenericJoint = False #for comparison
     # mbs.AddObject(ObjectJointRevoluteZ(markerNumbers = [mPosLast, mPos0], 
     #                                   rotationMarker0=Alist[i],

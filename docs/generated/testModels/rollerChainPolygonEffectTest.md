@@ -90,10 +90,10 @@ for i in range(len(pins) - 1):
                          visualization=VObjectRigidBody2D(graphicsData=graphicsLinks[i % 2])))
     links.append(link)
     firstPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link)))
-    endPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link, localPosition=[p, 0, 0])))
+    endPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link, localHT=exu.HT(translation=[p, 0, 0]))))
 for i in range(len(firstPins) - 1):
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[endPins[i], firstPins[i + 1]], visualization=VRevoluteJoint2D(show=False)))
-markerAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodySprocket, localPosition=[pins[0][0], pins[0][1], 0]))
+markerAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodySprocket, localHT=exu.HT(translation=[pins[0][0], pins[0][1], 0])))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerAnchor, firstPins[0]], visualization=VRevoluteJoint2D(show=False)))
 
 #the slider on a horizontal line, pulled to the right

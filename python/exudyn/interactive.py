@@ -768,7 +768,7 @@ class InteractiveDialog:
         if self.doTimeIntegration and False: #slow way, always start/stop simulation; resets sensor data ...
             self.simulationSettings.timeIntegration.numberOfSteps = max(int(deltaT/h),1)
             self.simulationSettings.timeIntegration.endTime = self.simulationSettings.timeIntegration.startTime+deltaT
-            exudyn.SolveDynamic(mbs, self.simulationSettings, updateInitialValues=True)
+            mbs.SolveDynamic(self.simulationSettings, updateInitialValues=True)
             self.simulationSettings.timeIntegration.startTime += deltaT
     
         #+++++++++++++++++++++++++++++++++++++++++

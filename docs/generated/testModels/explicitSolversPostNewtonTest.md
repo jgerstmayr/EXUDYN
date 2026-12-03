@@ -87,7 +87,7 @@ def Drop(kind, solverType, numberOfSteps=6000, useRecommendedStepSize=True, last
         mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
         mbs.AddLoad(LoadForceVector(markerNumber=mBall, loadVector=[0, 0, -m*g]))
         nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.1, -1]))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.1, 0.1, -1])))
         mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mGround, mBall], nodeNumber=nData,
                                                 spheresRadii=[1, r], contactStiffness=1e5, contactDamping=100,
                                                 visualization=VObjectContactSphereSphere(show=True)))

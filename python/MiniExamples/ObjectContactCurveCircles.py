@@ -24,8 +24,8 @@ nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0.1,0]))
 body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=1, inertia=0.01))
 mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=body)), loadVector=[0,-10,0]))
-mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
 segments = np.array([[1,0, -1,0]]) #one segment [x0,y0, x1,y1]; the contact side (y > 0) is on the right of p0 -> p1
 #the contact regions of the circle: 2 regions of 2 values each, -1: no contact
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[-1]*4))

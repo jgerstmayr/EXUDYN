@@ -240,7 +240,7 @@ def GetOtherMarker(mbs, bodyNumber, existingMarker, show=True):
     pMarker = mbs.GetMarkerOutput(existingMarker, exudyn.OutputVariableType.Position, 
                                   configuration=exudyn.ConfigurationType.Reference)
     pLocal = rotRefBody.T @ (pMarker - pRefBody)
-    marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyNumber, localPosition=pLocal, 
+    marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyNumber, localHT=exudyn.HT(translation=pLocal), 
                                            visualization=VMarkerBodyRigid(show=show)))
 
     return marker

@@ -8,11 +8,15 @@
 #             functions of C++  definitions/pybind*.py, DefPyFunctionAccess(..., deprecated=Deprecated(...))
 #             module settings   definitions/pybind*.py, DefDataAccess(..., deprecated=Deprecated(...)), as
 #                               exudyn.special.*
+#             enum values       definitions/enumTypes.py, EnumValue(..., deprecated=Deprecated(...)); it warns
+#                               through deprecatedValues of each item parameter of its type
 #             the library       python/exudyn, @Deprecated(since, expires, use) and
 #                               DeprecatedArgument(name, since, expires, use) (exudyn.misc.deprecation)
 #           Nothing is imported from python/exudyn: the library is parsed. Collect() gives the list,
 #           Problems() what is inconsistent - a deprecation said in a text but not declared, a warning
-#           in C++ for a function, an item parameter or a setting that is not declared deprecated. tools/checkDeprecations.py checks
+#           in C++ for a function, an item parameter or a setting that is not declared deprecated, and a
+#           declaration without a warning at use (PyDeprecated in src/, exudyn.special.deprecations.Warn
+#           in python/exudyn; the library's decorators warn by themselves). tools/checkDeprecations.py checks
 #           the years, deprecationsEmitter.py writes the list into the developer documentation and
 #           tools/checkUserScripts.py reports the library's deprecations in a user's script. LibraryNotes() gives the
 #           library's deprecations to its documentation, which marks them as the generators mark all others (#3860).
@@ -81,6 +85,13 @@ def _Items():
                 entries.append(Entry('items', definition['className'] + '.' + parameter + ' = ' + repr(value),
                                      'definitions (' + definition['className'] + ')', deprecated, use=deprecated.advice))
     return entries
+
+
+def _Enums():
+    import enumTypes                                                        # noqa: PLC0415
+    return [Entry('enums', enum.pythonName + '.' + value.name, 'definitions/enumTypes.py', value.deprecated,
+                  use=value.deprecated.advice or '')
+            for enum in enumTypes.enumTypes for value in enum.values if value.deprecated is not None]
 
 
 def _PybindCalls():
@@ -209,8 +220,8 @@ def EntryNote(entry, markdown=False):
 
 
 def Collect():
-    """all deprecations, as a list of Entry dictionaries, in the order settings, items, functions, library"""
-    return _Settings() + _Items() + _Functions() + [entry for (entry, *rest) in LibraryDeclarations()]
+    """all deprecations, as a list of Entry dictionaries, in the order settings, items, enums, functions, library"""
+    return _Settings() + _Items() + _Enums() + _Functions() + [entry for (entry, *rest) in LibraryDeclarations()]
 
 
 def _SaysDeprecated(docstring):
@@ -278,4 +289,63 @@ def Problems():
             if not any(key == name or key.endswith('.' + name) for key in declaredKeys):
                 problems.append(os.path.relpath(fileName, repositoryRoot).replace(os.sep, '/') + ': warns that '
                                 + name + ' is deprecated, but definitions/ does not declare it')
+    #a deprecated value of an enumeration is a deprecated value of every item parameter of its type, which warns
+    import itemModel                                                        # noqa: PLC0415
+    for entry in _Enums():
+        (enumName, valueName) = entry['name'].split('.')
+        import enumTypes                                                    # noqa: PLC0415
+        value = [v.value for e in enumTypes.enumTypes if e.pythonName == enumName for v in e.values if v.name == valueName][0]
+        for definition in itemModel.ItemDefinitions():
+            for member in definition['members']:
+                if itemModel.TypeName(member) == enumName and member.get('deprecated') is None \
+                   and value not in definition.get('deprecatedValues', {}).get(member['pythonName'], {}):
+                    problems.append('definitions (' + definition['className'] + '): ' + entry['name'] + ' is deprecated, but '
+                                    + member['pythonName'] + ' does not declare the value ' + str(value) + ' in deprecatedValues')
+    #every declaration warns at use
+    warned = Warned()
+    for entry in Collect():
+        if entry['source'] in ('library', 'enums') or entry['name'] in notWarned:
+            continue #the decorators of the library warn by themselves; an enum value warns as a value of its items
+        if not IsWarned(entry, warned):
+            problems.append(entry['where'] + ': ' + entry['name'] + ' is declared deprecated, but nothing warns at its use '
+                            '(PyDeprecated in src/, exudyn.special.deprecations.Warn in python/exudyn)')
     return problems
+
+
+#a declaration that cannot warn at its use, with the reason; tools/checkDeprecations.py lists them
+notWarned = {}
+
+
+def Warned():
+    """{(source, name)} of every warning of a deprecated name: PyDeprecated(source, name, ...) and
+    renderer.DeprecationWarning(name, ...) in src/, generated code included, and
+    exudyn.special.deprecations.Warn(source, name, ...) or a wrapper given (function, source, name) in python/exudyn,
+    each with the name written out"""
+    warned = set()
+    for fileName in sorted(glob.glob(os.path.join(repositoryRoot, 'src', '**', '*.*'), recursive=True)):
+        if fileName.endswith(('.h', '.cpp')):
+            text = io.open(fileName, encoding='utf-8', errors='replace').read()
+            warned.update(re.findall(r'PyDeprecated\("(\w+)", "([^"]+)"', text))
+            warned.update(('functions', 'SystemContainer.' + name) for name in re.findall(r'renderer\.DeprecationWarning\("([^"]+)"', text))
+    for fileName in _LibraryFiles():
+        text = io.open(fileName, encoding='utf-8').read()
+        warned.update(re.findall(r"\(\s*(?:\w+,\s*)?'(functions|items|settings|simulationSettings|visualizationSettings)',\s*'([^']+)'", text))
+    return warned
+
+
+def IsWarned(entry, warned):
+    """True if one of the warnings is that of the declaration entry: a function or an item by its name (a value of an
+    item parameter as 'Item.parameter<value>'), a setting by its name within the structure (the warning names it from
+    the top structure, the declaration from its own structure) or as exudyn.special.*; a deprecated structure warns
+    through its members"""
+    name = entry['name'].replace(' = ', '')
+    if entry['source'] == 'functions':
+        return ('functions', name) in warned
+    if entry['source'] == 'items':
+        return ('items', name) in warned
+    last = name.split('.')[-1]
+    for (source, warnedName) in warned:
+        if source not in ('functions', 'items') and (name.endswith('.' + warnedName) or last == warnedName.split('.')[-1]
+                                                     or '.' + last + '.' in '.' + warnedName):
+            return True
+    return False

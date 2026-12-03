@@ -39,7 +39,7 @@ addConstraint = True #add constraint at tip of chain
 gGround =  graphics.CheckerBoard(point= [0,0,-2], size = 12)
 objectGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0],
                                           visualization=VObjectGround(graphicsData=[gGround])))
-baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 L = 0.5 #length
 w = 0.1 #width of links
@@ -100,12 +100,12 @@ if useMBS:
 
     if addForce:
         for i in range(len(bodies)):
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodies[i], localPosition=linksList[i].COM))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodies[i], localHT=exu.HT(translation=linksList[i].COM)))
             mbs.AddLoad(Force(markerNumber=mBody, loadVector=[0,-9.81*linksList[i].mass, 0]))
 
     if addConstraint:
-        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodies[-1], localPosition=[0,L,0]))
-        mTipGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[L*nChainLinks,0,0]))
+        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodies[-1], localHT=exu.HT(translation=[0,L,0])))
+        mTipGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localHT=exu.HT(translation=[L*nChainLinks,0,0])))
         mbs.AddObject(SphericalJoint(markerNumbers=[mTip, mTipGround], constrainedAxes=[0,1,0]))
 
 sKT = []
@@ -119,12 +119,12 @@ if useKinematicTree:
     
     if addForce:
         for i in range(nLinks):
-            mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=i, localPosition=linksList[i].COM))
+            mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=i, localHT=exu.HT(translation=linksList[i].COM)))
             mbs.AddLoad(Force(markerNumber=mLink, loadVector=[0,-9.81*linksList[i].mass, 0]))
 
     if addConstraint:
-        mTip = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=nLinks-1, localPosition=[0,L,0]))
-        mTipGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = objectGround, localPosition=[L*nChainLinks,0,0]))
+        mTip = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=nLinks-1, localHT=exu.HT(translation=[0,L,0])))
+        mTipGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = objectGround, localHT=exu.HT(translation=[L*nChainLinks,0,0])))
         mbs.AddObject(SphericalJoint(markerNumbers=[mTip, mTipGround], constrainedAxes=[0,1,0]))
     
 #exu.Print(mbs)

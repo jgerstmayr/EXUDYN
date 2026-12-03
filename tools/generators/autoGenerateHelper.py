@@ -416,7 +416,7 @@ class DeclarationWriter:
                 self.sPyi += '    def ' + operator + '(self, other: ' + className + ' | int) -> int: ...\n'
 
     #add an enum value to the pybind interface and to the documentation
-    def AddEnumValue(self, className, itemName, description):
+    def AddEnumValue(self, className, itemName, description, markdownDescription=None):
         descriptionClean = CleanStringForPyiDescription(description)
         self.sPy += '		.value("' + itemName + '", ' + className + '::' + itemName
         self.sPy +=  ', "' + descriptionClean + '"' #if ADD_DOCSTRING could be added
@@ -425,7 +425,7 @@ class DeclarationWriter:
         if className not in localListEnumNames:
             localListEnumNames.append(className)
 
-        self.DefDataAccess(itemName, description)
+        self.DefDataAccess(itemName, description if markdownDescription is None else markdownDescription)
 
         self.sPyi += ' '*4 + itemName + ' = int\n' #is int correct?
         if ADD_DOCSTRINGS: self.sPyi += ' '*4 + '"""' + descriptionClean + '"""\n'

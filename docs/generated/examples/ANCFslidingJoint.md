@@ -80,7 +80,7 @@ oRigid = mbs.CreateRigidBody(referencePosition=[slidingCoordinateInit, -0.5*hy,-
                     graphicsDataList=[graphics.Brick(size=cubeLengths, color=graphics.color.dodgerblue),
                                       graphics.Sphere([0,0.5*hy,sz], radius=2*rCable, color=graphics.color.red)]
                     )
-mRigidTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=[0,0.5*hy,sz]))
+mRigidTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localHT=exu.HT(translation=[0,0.5*hy,sz])))
 
 addSlidingJoint = True
 if addSlidingJoint:

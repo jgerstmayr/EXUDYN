@@ -38,7 +38,7 @@ def Simulate(robot, model, endTime=1., numberOfSteps=500, show=False):
         robot.CreateKinematicTree(mbs)
     else:
         oGround = mbs.AddObject(ObjectGround())
-        mBase = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=robot.base.HT.translation))
+        mBase = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=robot.base.HT.translation)))
         robot.CreateRedundantCoordinateMBS(mbs, mBase)
     sensors = robot.AddSensors(mbs, [OVT.Coordinates, OVT.Force])
     mbs.SetPreStepUserFunction(robot.PreStepControl)

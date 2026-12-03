@@ -98,9 +98,9 @@ for i in range(len(listRef)):
 gGround = graphics.CheckerBoard(point=[L,0,-w], size=4)
 oGround = mbs.AddObject(ObjectGround())
 #oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-markerGround1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[L,0,0]))
-markerGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[2*L,0,0]))
+markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+markerGround1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[L,0,0])))
+markerGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[2*L,0,0])))
 
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerGround0,listMarkers0[0]]))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerGround1,listMarkers0[2]]))

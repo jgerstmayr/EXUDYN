@@ -141,7 +141,7 @@ tree = mbs.AddObject(ObjectKinematicTree(nodeNumber=nTree, jointTypes=[exu.Joint
                                          jointTransformations=exu.Matrix3DList([np.eye(3), np.eye(3)]), jointOffsets=exu.Vector3DList([[0, 0, 0], [0.5, 0, 0]]),
                                          linkInertiasCOM=exu.Matrix3DList([inertia.InertiaCOM()]*2), linkCOMs=exu.Vector3DList([inertia.COM()]*2),
                                          linkMasses=[inertia.Mass()]*2, baseOffset=[0, 0, 0], gravity=gravity))
-mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localPosition=[0.3, 0, 0]))
+mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localHT=exu.HT(translation=[0.3, 0, 0])))
 mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mLink, segments=segments))
 mbs.Assemble()
 mbs.SolveDynamic(s)

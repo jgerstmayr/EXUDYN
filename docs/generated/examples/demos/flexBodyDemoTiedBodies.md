@@ -104,7 +104,7 @@ def Reduced(x0, interfaces, color):
 
 #the upper piece, hinged about y at x = 0 through its frame; the middle piece; the rubber end
 (bodyA, femA) = Reduced(0, [L], [0.3, 0.5, 0.8, 1])
-mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0, 0, z0])),
+mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0, 0, z0]))),
                                                 mbs.AddMarker(MarkerNodeRigid(nodeNumber=bodyA['nRigidBody']))],
                                  constrainedAxes=[1, 1, 1, 1, 0, 1], visualization=VObjectJointGeneric(show=False)))
 (bodyB, femB) = Reduced(L, [L, 2*L], [0.3, 0.6, 0.6, 1])

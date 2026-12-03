@@ -83,11 +83,14 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (82)
+## Item parameters (85)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `MarkerSuperElementInterface.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementInterface) |
 | `MarkerSuperElementRigid.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementRigid) |
+| `MarkerBodyRigid.localPosition` | 1.13.326 | 2031 | use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame | definitions (MarkerBodyRigid) |
+| `MarkerKinematicTreeRigid.localPosition` | 1.13.326 | 2031 | use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame | definitions (MarkerKinematicTreeRigid) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |
@@ -169,6 +172,12 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectRigidBody2D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRigidBody2D) |
 | `ObjectRigidBody2D.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectRigidBody2D) |
 | `ObjectRotationalMass1D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRotationalMass1D) |
+
+## Values of enumerations (1)
+
+| name | since | removed in | instead | declared in |
+|---|---|---|---|---|
+| `MarkerRotationMode.Standard` | 1.13.796 | 2029 | use Alternative, or BestFit for large rotations of the interface | definitions/enumTypes.py |
 
 ## Settings (177)
 

@@ -302,7 +302,7 @@
 		;
 
   py::enum_<MarkerRotationMode>(m, "MarkerRotationMode")
-		.value("Standard", MarkerRotationMode::Standard, "deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face")
+		.value("Standard", MarkerRotationMode::Standard, "DEPRECATED (since 1.13.796, removed in 2029): use Alternative, or BestFit for large rotations of the interface. the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face")
 		.value("Alternative", MarkerRotationMode::Alternative, "the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame")
 		.value("BestFit", MarkerRotationMode::BestFit, "the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM")
 		;

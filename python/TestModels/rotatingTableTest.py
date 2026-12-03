@@ -73,8 +73,8 @@ for mode in range(2):
     
     #++++++++++++++++++++
     #joint for plane
-    markerSupportGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    markerSupportPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlane, localPosition=[0,0,0]))
+    markerSupportGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    markerSupportPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlane))
     #marker at wheel fixed to frame:
     
     mbs.AddObject(GenericJoint(markerNumbers=[markerSupportGround,markerSupportPlane],
@@ -90,9 +90,9 @@ for mode in range(2):
     #++++++++++++++++++++
     #joint between wheel/frame and ground:
     #marker for fixing frame
-    markerSupportGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,r,0]))
+    markerSupportGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,r,0])))
     #marker at wheel fixed to frame:
-    markerWheelFrame = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel, localPosition=[0,0,-d]))
+    markerWheelFrame = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel, localHT=exu.HT(translation=[0,0,-d])))
     
     kSD = 1e6
     dSD = 1e4
@@ -110,8 +110,8 @@ for mode in range(2):
     
     #++++++++++++++++++++
     #rolling disc joint:
-    markerWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel, localPosition=[0,0,0]))
-    markerRollingPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlane, localPosition=[0,0,0]))
+    markerWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel))
+    markerRollingPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlane))
     
     if True:
         if mode==0:

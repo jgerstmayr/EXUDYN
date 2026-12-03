@@ -52,7 +52,7 @@ def Model(withInactive, active=False):
         inactive.append(mbs.AddObject(ObjectRigidBody(nodeNumber=nRigid, mass=other.Mass(), inertia=other.GetInertia6D(),
                                                       centerOfMass=other.COM(), activeBody=active)))
         inactive.append(mbs.AddObject(MassPoint(nodeNumber=nPoint, mass=2., activeBody=active)))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.2, 0, 0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.2, 0, 0])))
     mTip = mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0.2, 0, 0]))
     mPoint = mbs.AddMarker(MarkerBodyPosition(bodyNumber=point, localPosition=[0, 0, 0]))
     mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mGround, mBody], stiffness=[1e4]*3, damping=[20]*3))

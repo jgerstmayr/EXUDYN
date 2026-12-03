@@ -116,7 +116,7 @@ def Static(reduced):
     markers = [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=nodes, weightingFactors=weights,
                                                      rotationMode=mode)) for (nodes, weights) in faces]
     oGround = mbs.AddObject(ObjectGround())
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, markers[0]], constrainedAxes=[1]*6,
                                visualization=VGenericJoint(axesRadius=0.01, axesLength=0.05)))
     mbs.AddLoad(LoadForceVector(markerNumber=markers[1], loadVector=forceEnd))

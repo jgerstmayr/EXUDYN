@@ -90,7 +90,7 @@ def Cantilever(case, throughElements):
     F = [0, -0.5*E*Izz/L**2, 0]; M = [0, 0, 0.3*E*Izz/L]
     if case == 'tip':
         if throughElements:
-            mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*lElement, 0, 0]))
+            mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*lElement, 0, 0])))
         else:
             mTip = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1]))
         mbs.AddLoad(LoadForceVector(markerNumber=mTip, loadVector=F))

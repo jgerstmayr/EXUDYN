@@ -150,7 +150,7 @@ for testCases in rangeTests:
     
     #++++++++++++++++++++++++++++++++
     #markers for joints:
-    mR1Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid1, localPosition=[-s1,0.,0.])) #support point # MUST be a rigidBodyMarker, because a torque is applied
+    mR1Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid1, localHT=exu.HT(translation=[-s1,0.,0.]))) #support point # MUST be a rigidBodyMarker, because a torque is applied
     mR1Right = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid1, localPosition=[ s1,0.,0.])) #end point; connection to connecting rod
     
     mR2Left = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid2, localPosition=[-s2,0.,0.])) #connection to crank
@@ -173,8 +173,8 @@ for testCases in rangeTests:
     
     
     #prismatic joint:
-    mRigidGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = floatingRB, localPosition = [L1+L2,0,0]))
-    mRigidSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oMass, localPosition = [0,0,0]))
+    mRigidGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = floatingRB, localHT=exu.HT(translation=[L1+L2,0,0])))
+    mRigidSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oMass))
     
     mbs.AddObject(PrismaticJoint2D(markerNumbers=[mRigidGround,mRigidSlider], constrainRotation=True))
     

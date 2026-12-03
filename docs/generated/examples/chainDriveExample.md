@@ -88,7 +88,7 @@ for (k, sprocket) in enumerate(drive.sprockets):
 
 #the driver and the driven sprocket turn about their centers
 for k in [0, 1]:
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=centers[k] + [0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=centers[k] + [0])))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGround, markers[k]], visualization=VRevoluteJoint2D(drawSize=0.01)))
     if k == 0: #the driver: its speed with a ramp
         nGround = mbs.AddNode(NodePointGround())
@@ -106,10 +106,10 @@ nArm = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[pivot[0], pivot[1], arm
 arm = mbs.AddObject(ObjectRigidBody2D(nodeNumber=nArm, mass=0.1, inertia=0.1*armLength**2/3,
                     visualization=VObjectRigidBody2D(graphicsData=[graphics.Brick(centerPoint=[0.5*armLength, 0, -0.012],
                                                                    size=[armLength, 0.008, 0.004], color=graphics.color.steelblue)])))
-mPivotGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=pivot + [0]))
+mPivotGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=pivot + [0])))
 mPivotArm = mbs.AddMarker(MarkerBodyRigid(bodyNumber=arm))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[mPivotGround, mPivotArm], visualization=VRevoluteJoint2D(drawSize=0.01)))
-mArmEnd = mbs.AddMarker(MarkerBodyRigid(bodyNumber=arm, localPosition=[armLength, 0, 0]))
+mArmEnd = mbs.AddMarker(MarkerBodyRigid(bodyNumber=arm, localHT=exu.HT(translation=[armLength, 0, 0])))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[mArmEnd, markers[2]], visualization=VRevoluteJoint2D(drawSize=0.01)))
 mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mPivotGround, mPivotArm], stiffness=40, damping=1,
                                     offset=armAngle - 0.25*pi, #the spring turns the arm clockwise, the tensioner into the chain

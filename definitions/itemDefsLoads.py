@@ -56,7 +56,7 @@ definitions.append(ItemDefinition(
     miniExample=r"""    #a body-fixed force on a planar rigid body turned by 90 degrees: the local x-direction is global y
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.5,0.2,0.5*np.pi]))
     body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=2, inertia=0.1))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     mbs.AddLoad(LoadForceVector(markerNumber=mBody, loadVector=[1,0,0], bodyFixed=True))
 
     mbs.Assemble()
@@ -179,7 +179,7 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.5,0.2,0.1]+eulerParameters0))
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(),
                                          inertia=inertia.GetInertia6D()))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mBody, loadVector=[0,0,1]))
 
     mbs.Assemble()

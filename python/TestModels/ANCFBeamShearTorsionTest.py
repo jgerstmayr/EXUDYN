@@ -70,7 +70,7 @@ def ANCFCantilever(nElements, nodesPerElement, section, force=None, torque=None,
     if force is not None:
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[-1])), loadVector=force))
     if torque is not None:
-        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*L/nElements, 0, 0]))
+        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*L/nElements, 0, 0])))
         mbs.AddLoad(LoadTorqueVector(markerNumber=mTip, loadVector=torque))
     mbs.Assemble()
     mbs.SolveStatic(Settings(numberOfLoadSteps))

@@ -81,12 +81,12 @@ if True:
                                 create2D = True, returnDict=True)
     
     #connect rigid body with ANCF
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=dictBody['bodyNumber'], localPosition=[0,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=dictBody['bodyNumber']))
     mbs.AddObject(GenericJoint(markerNumbers=[mANCFFirst,mBody], constrainedAxes=[1,1,0, 0,0,1],
                                visualization=VGenericJoint(axesRadius=h*0.5,axesLength=h)))
 
     #connect rigid body with ground
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[mBody,mGround],
                                visualization=VRevoluteJoint2D(drawSize=h*0.5)))
 
@@ -110,7 +110,7 @@ if True:
 
 else:
     #possibility to fix to ground:
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,localPosition=[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(GenericJoint(markerNumbers=[mANCFLast,mGround], constrainedAxes=[1,1,0, 0,0,1],
                                visualization=VGenericJoint(axesRadius=h*0.5,axesLength=h)))
     

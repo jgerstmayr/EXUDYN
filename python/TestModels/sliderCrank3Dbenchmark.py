@@ -94,12 +94,12 @@ oGround = mbs.CreateGround(graphicsDataList=gGround)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #joints, in the frames of the markers (the body frames)
-markerGroundA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pA))
-markerGroundD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGroundA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pA)))
+markerGroundD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 markerCrankA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank))
-markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localPosition=[0,0,lAB]))
-markerRodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localPosition=[-0.5*lBC,0,0]))
-markerRodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localPosition=[0.5*lBC,0,0]))
+markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localHT=exu.HT(translation=[0,0,lAB])))
+markerRodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localHT=exu.HT(translation=[-0.5*lBC,0,0])))
+markerRodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localHT=exu.HT(translation=[0.5*lBC,0,0])))
 markerSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bSlider))
 
 jointVisualization = VObjectJointGeneric(axesRadius=0.005, axesLength=0.02)

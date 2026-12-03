@@ -1667,3 +1667,97 @@ RG4.60 to RG4.69.
   $2\cdot10^4$ to $10^6$ ($27.3$--$28.6$ cm); the disc robot falls standing for $h \ge 8\cdot10^{-4}$ and varies more with
   the stiffness ($22.2$--$25.3$ cm): the header recommends the cylinder. Images at 0, 3.75 and 8.5 s looked at; the
   example runs in 10 s.
+
+<a id="rg17-14"></a>
+### RG17.14 — The sphere on a soft solid: the limit of one closest point; the gap inside a patch and the slip friction (2026-12-03, #3841, sub-agent)
+
+- Maintainer 2026-12-03: do RG17.14.
+- A ball of $m = 4.1$ kg and $r_S = 0.05$ m on a Neo-Hooke mat with $E = 0.2$ MPa of $20\times 6\times 2$ blocks of
+  Tet10, as ObjectContactSphereSurface, fails because one closest point cannot carry the contact: the force of the point
+  makes a dent sharper than the sphere, the other triangle of the valley under the ball comes closer by
+  $2\cdot10^{-6}$ to $3\cdot10^{-5}$ m, as much as the penetration $m g/k_c = 2\cdot10^{-5}$ m, and the patch switches
+  back and forth (522 Newton and 113 discontinuous iterations for 0.05 s at rest). Inside a patch the closest point
+  depends on the coordinates by $1/(1-\kappa r_S)$; one iteration moved it by 0.17 of the patch and Newton diverged.
+  A surface point fixed during the iteration (681 iterations) and no return to the start-of-step patch (537) do not
+  help; patchType 1 fails later. The rule: face nodes at least $(f_N r_S/E)^{1/3} \approx 2.1$ cm apart ($10\times3\times2$:
+  2 Newton iterations per step; $E = 1$ MPa on $20\times6\times2$: 7); finer or softer surfaces take
+  ObjectContactSurfaceSurface with the Gauss points on the soft surface against a SpherePatch of the ball - in the
+  description of ObjectContactSphereSurface and in docs/dev/internals/surfaces.md.
+- Fixed: SurfaceGap classed a point with $(u,v)\in(0,1)^2$ as at an edge when the round-off of the closest point
+  ($1.5\cdot10^{-10}$ m) exceeded $10^{-8}$ times the distance $3.7\cdot10^{-6}$ m - for the points of radius 0 of
+  ObjectContactSurfaceSurface; the gap became $+|d|$ and the force pulled. Now inside by $(u,v)$ as well. In the slip
+  regime of the data node a Newton iterate with $|v_t| < v_{reg}$ got the full force $\mu f_N v_t/|v_t|$; now
+  $\mu f_N v_t/\max(|v_t|, v_{reg})$, continuous with the proportional zone (ContactPrimitiveForce.h, all contact items).
+- With both, the distributed contact of the demo rolls through 0.3 s at $h = 10^{-3}$ (422 steps, 2069 Newton
+  iterations, 17 failures; before: 15 failures by 0.1 s). Left: with $\mu = 0.6$ and $v_{reg} = 0.02$ Newton runs in
+  2-cycles (clean with $v_{reg} = 0.2$ or $\mu = 0$), likely the stiff stick per point with the approximate Jacobian of
+  ObjectContactSurfaceSurface; not proven.
+- Twelve primitive-contact references changed by $10^{-14}$ to $7\cdot10^{-4}$ (contactPrimitivesTableTest; a step
+  accepted inside the zone while the data node says slip carries the proportional force), the surface-contact tests
+  unchanged. New test contactSoftSolidSphereTest.py, 0.159923.
+
+<a id="rg4-74"></a>
+### RG4.74 — Constraints report the levels at which they are evaluated; the solvers check them (2026-12-03, #3861, sub-agent)
+
+- Maintainer 2026-12-03: a check at the initialization of the integrator, by a member function of the constraints;
+  offsetUserFunction_t for the velocity level, and vice versa.
+- `CObjectConstraint::ConstraintLevelError(levels, errorType)` returns the reason why the constraint, with its
+  parameters and user functions, is not evaluated completely at the given levels; `CSolverBase::CheckConstraintLevels`
+  asks every active constraint in `InitializeSolverPreChecks`, the levels of the solver by `EvaluatedConstraintLevels`:
+  static solver and generalized-alpha position; `useIndex2Constraints` (and TrapezoidalIndex2) velocity; the implicit
+  Runge-Kutta methods and the explicit solvers with `eliminateConstraints` both; the explicit solvers otherwise none.
+- ModelError for offsetUserFunction without offsetUserFunction_t at velocity level and offsetUserFunction_t alone at
+  position level, for ObjectJointGeneric and ObjectConnectorCoordinate (with `velocityLevel=True` always velocity level);
+  NotImplementedFeatureError for ObjectJointCurve(2D) at index 2, whose equation of $s$ there is $\dot g_s = 0$ (drift
+  0.013 at $t = 0.01$). Survey: JointUser, ConnectorCoordinateVector, RollingDisc, RevoluteZ, PrismaticX and the other
+  joints need no check; JointSliding2D classical raises at run time at index 2 (unchanged).
+- ObjectJointGeneric evaluates offsetUserFunction_t at velocity level: $J_0$ rotated by $R(\theta)$ with
+  $\theta = UF_{3,4,5}$ of offsetUserFunction, its angular velocity $\omega_0 + A_0 G(\theta)\dot\theta$ with
+  $\dot\theta$ of offsetUserFunction_t, the translational equations minus $\dot{UF}_{0,1,2}$; the velocity residual on an
+  index 3 solution vanishes, index 2 follows index 3 to $5\cdot10^{-6}$ at $h = 10^{-3}$. `EvaluateUserFunctionOffset_t`
+  of the joint called offsetUserFunction (never reached before).
+- beltDrivesComparison.py gave its velocity drive as offsetUserFunction of a velocity-level coordinate constraint,
+  ignored; now offsetUserFunction_t, the drive follows its ramp. New test genericJointOffsetIndex2Test.py, 3.85125801.
+
+<a id="rg5-9-16"></a>
+### RG5.9.16 — The static solver scales the constraints for the sparse LU (2026-12-03, #3863, sub-agent)
+
+- Cause: the saddle point matrix $[\mathbf{K}, \mathbf{C}_q^T; \mathbf{C}_q, \mathbf{0}]$ of the static solver mixes
+  $K_{ii}$ up to $5.5\cdot10^{10}$ with constraint rows of entries 1, $\mathrm{cond} = 4.7\cdot10^{21}$ (the reduced
+  stiffness $2.4\cdot10^4$). SparseLU with COLAMD is backward stable in the norm ($\|\mathbf{r}_{ODE2}\| = 2.7\cdot10^{-8}$,
+  smaller than EXUdense), but meets the constraints only to $1.8\cdot10^{-8}$: the clamped coordinates move by
+  $10^{-8}$ m against $\max|q| = 1.4\cdot10^{-3}$ m, $1.1\cdot10^{-5}$ (TET4) and $2.5\cdot10^{-5}$ (TET10) relative;
+  Newton stops at a relative residual of $2\cdot10^{-15}$. Not the kept analysis of RG5.9.15 (the same without it);
+  scipy's SuperLU with COLAMD the same; natural ordering $3\cdot10^{-13}$; PardisoMKL fine; the dynamic solvers, which
+  scale their algebraic rows, fine.
+- Now, with a sparse Jacobian, the static solver factorizes $\mathbf{D}\mathbf{J}\mathbf{D}$, $\mathbf{D} =
+  \mathrm{diag}(\mathbf{I}, s\mathbf{I})$, $s = 2^{\lfloor\log_2\max_i|K_{ii}|\rfloor}$, and scales the algebraic residual
+  and the multiplier increment by $s$ in the solve - exact. $4.6\cdot10^{-14}$ and $1.3\cdot10^{-14}$ between the equal
+  systems, $2\cdot10^{-13}$ against elimination. 2.5 to 6 ms per Jacobian at $n = 30927$ against 5.4 to 10 s of
+  factorization. solidFEMLinearStiffnessTest uses EigenSparse again; four static sparse references moved by
+  $3.8\cdot10^{-13}$ to $1.9\cdot10^{-10}$, towards PardisoMKL and EXUdense.
+
+<a id="rg1-9-5"></a>
+### RG1.9.5 — Every declared deprecation warns (2026-12-03, #3862, sub-agent)
+
+- SC.AttachToRenderEngine, SC.DetachFromRenderEngine, SC.renderer.Detach and MatrixContainer.SetWithSparseMatrixCSR
+  call PyDeprecated; exudyn.SolveStatic, SolveDynamic and ComputeODE2Eigenvalues are wrapped in exudyn/__init__.py; the
+  library callers use mbs.SolveDynamic and SetWithSparseMatrix.
+- localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid declared Deprecated('1.13.326', 2031), warns when given
+  without localHT; about 520 uses in the library, the item examples, Examples, TestModels, tests, notebooks and tools
+  became `localHT=exu.HT(translation=p)` or were dropped for $p = 0$. Against the decision of 2026-10-31 (RG11.6.1, no
+  warning yet) - asked.
+- A value of an enumeration is declared by `EnumValue(..., deprecated=Deprecated(...))`, the note first in its
+  description; it warns as a deprecated value of every item parameter of its type, which checkDeprecations requires -
+  it found MarkerSuperElementInterface.rotationMode = 0 undeclared (now warns). MarkerRotationMode.Standard
+  Deprecated('1.13.796', 2029).
+- checkDeprecations.py checks both directions: a warning without declaration and a declaration without warning
+  (PyDeprecated in src/, Warn in python/exudyn); 332 deprecations, 0 inconsistent. checkUserScripts --fix renames a
+  parameter only when its advice names a plain identifier.
+
+<a id="rg15-6-1"></a>
+### RG15.6.1 — contactFlexibleHalfPipe.py as ObjectSolidFEM (2026-12-03, #3864)
+
+- Maintainer 2026-12-03: yes, use ObjectSolidFEM. CreateSolidFEM with linearKinematics instead of the linear
+  ObjectGenericODE2: the same results to $10^{-13}$, 24.5 s instead of 64 s (machine shared); the von Mises stress as
+  contour, 0 to 1500 Pa. Raytraced images at 0, 0.3 and 2 s looked at. For this example RG15.5 is no longer needed.

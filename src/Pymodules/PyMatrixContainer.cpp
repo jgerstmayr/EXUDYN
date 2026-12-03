@@ -153,10 +153,12 @@ void PyMatrixContainer::SetWithDenseMatrix(const py::array_t<Real>& pyArray, boo
 	}
 }
 
-//! DEPRECATED: set with sparse CSR matrix format: numpy array contains in every row [row, col, value]; numberOfRows and numberOfColumns given extra
+//! set with sparse CSR matrix format: numpy array contains in every row [row, col, value]; numberOfRows and numberOfColumns given extra
 void PyMatrixContainer::SetWithSparseMatrixCSR(Index numberOfRowsInit, Index numberOfColumnsInit, const py::object& pyArray,
 	bool useDenseMatrixInit, Real factor)
 {
+	PyDeprecated("functions", "MatrixContainer.SetWithSparseMatrixCSR", "MatrixContainer.SetWithSparseMatrixCSR() is deprecated since 1.11.0 and removed in 2029; "
+		"use SetWithSparseMatrix(sparseMatrix, numberOfRows, numberOfColumns, useDenseMatrix, factor), which takes the same triplets or a scipy csr_matrix");
 	GenericExceptionHandling([&]
 	{
 		if (py::isinstance<py::list>(pyArray) //process list, which is default in python constructor

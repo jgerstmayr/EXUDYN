@@ -8,7 +8,7 @@ This section includes the robotics examples: serial robots, kinematic trees, mob
 |---|---|
 | {doc}`humanRobotInteraction.py <humanRobotInteraction>` | A Puma560 (exudyn.robotics.models) moves its tool against the hand of an articulated dummy, modelled as a second Robot ... |
 | {doc}`InverseKinematicsNumericalExample.py <InverseKinematicsNumericalExample>` | The numerical inverse kinematics of the UR5 of exudyn.robotics.models: KinematicChain.InverseKinematicsNumerical ... |
-| {doc}`leggedRobot.py <leggedRobot>` | two hopping robots side by side, each of a round foot, a leg, a femoral and a long body (a balancing bar), moving in ... |
+| {doc}`leggedRobot.py <leggedRobot>` | two robots on a round foot hop forward, about 5 cm per hop, balanced by an LQR of a planar model |
 | {doc}`mobileMecanumWheelRobotWithLidar.py <mobileMecanumWheelRobotWithLidar>` | Simple vehicle model with Mecanum wheels and 'rotating' laser scanner (Lidar) Model supports simple trajectories, ... |
 | {doc}`mobileRobotsNavigation.py <mobileRobotsNavigation>` | A mecanum-wheeled robot with a cuboid body and a differential drive like a vacuum cleaner with a flat cylindrical body ... |
 | {doc}`pathPlanningUR5.py <pathPlanningUR5>` | Two UR5 plan and run collision-free motions |

@@ -92,7 +92,7 @@ def _SliderCrank3D(mbs):
     bSlider = mbs.CreateRigidBody(inertia=RigidBodyInertia(mass=2, inertiaTensor=np.diag([1e-4, 1e-4, 1e-4])), nodeType=nodeType,
                                   referencePosition=pC, initialVelocity=[0.24, 0, 0], gravity=gravity)
     oGround = mbs.CreateGround()
-    markers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=position)) for (body, position) in
+    markers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=position))) for (body, position) in
                [(oGround, pA), (bCrank, [0, 0, 0]), (oGround, [0, 0, 0]), (bSlider, [0, 0, 0]), (bCrank, [0, 0, lAB]),
                 (bRod, [-0.5*lBC, 0, 0]), (bSlider, [0, 0, 0]), (bRod, [0.5*lBC, 0, 0])]]
     for (i, axes) in enumerate([[1,1,1,0,1,1], [0,1,1,1,1,1], [1,1,1,0,0,0], [1,1,1,0,0,1]]):

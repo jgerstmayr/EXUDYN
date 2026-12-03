@@ -131,7 +131,7 @@ bool CObjectContactSurfaceSurface::PointContact(const SurfaceMarkerData& surface
 	}
 	//a point of a two-sided surface 0 is on the face of its layer towards surface 1: a sphere of half its thickness
 	const Real radius0 = surface0.twoSided ? surface0.halfThickness : 0.;
-	SurfaceGap(x, radius0, surface1, gap, normal, contactPoint);
+	SurfaceGap(x, radius0, surface1, uPatch, vPatch, gap, normal, contactPoint);
 
 	//the velocity of the contact point on surface 1 relative to that on surface 0, with the rotations of the surfaces
 	deltaV = surface1.velocity + surface1.angularVelocity.CrossProduct(contactPoint - surface1.position)

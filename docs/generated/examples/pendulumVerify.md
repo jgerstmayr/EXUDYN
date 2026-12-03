@@ -215,7 +215,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         if True:
     
             mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                        localPosition=P1, 
+                                                        localHT=exu.HT(translation=P1), 
                                                         visualization=VMarkerBodyRigid(show=True)))
             mbs.AddObject(GenericJoint(markerNumbers=[mGround, mLeft], 
                                         constrainedAxes = lockedAxes,

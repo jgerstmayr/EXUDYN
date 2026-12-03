@@ -133,7 +133,7 @@ def BuildRigidModel(connector, explicit=False, eulerParameters=True):
     mbs = SC.AddSystem()
     addConnector = connectors[connector][0]
     oGround = mbs.AddObject(ObjectGround())
-    mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0.01, 0]))
+    mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 0.01, 0])))
     inertia = InertiaCuboid(density=1000, sideLengths=[0.1, 0.05, 0.05])
     for i in range(3):
         angles = [0.3, 0.2, 0.1*i]
@@ -148,12 +148,12 @@ def BuildRigidModel(connector, explicit=False, eulerParameters=True):
             n = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2*(i+1), 0.01, 0] + list(ep),
                                             initialVelocities=[0, 0.1, 0] + list(AngularVelocity2EulerParameters_t([0.1, 0.2, 0.3], ep))))
         b = mbs.AddObject(ObjectRigidBody(nodeNumber=n, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
-        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.05, 0.01, 0]))
+        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[-0.05, 0.01, 0])))
         m1 = (mbs.AddMarker(MarkerNodeRigid(nodeNumber=n)) if i == 1 else
-              mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.05, 0.01, 0.02])))
+              mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[0.05, 0.01, 0.02]))))
         addConnector(mbs, [mPrevious, m0])
         mPrevious = m1
-    addConnector(mbs, [mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.8, 0, 0]))])
+    addConnector(mbs, [mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.8, 0, 0])))])
     mbs.Assemble()
     return mbs
 
@@ -269,9 +269,9 @@ def BuildConstraintModel(kind):
                                             initialVelocities=[0.05, 0.1, 0] + list(AngularVelocity2EulerParameters_t([0, 0, 0.3], ep))))
             b = mbs.AddObject(ObjectRigidBody(nodeNumber=n, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
             rotation = RotXYZ2RotationMatrix([0.2, 0.1, 0.3]) if i == 1 else np.eye(3)
-            mbs.AddObject(Joint(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.1, 0, 0]))],
+            mbs.AddObject(Joint(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[-0.1, 0, 0])))],
                                 rotationMarker0=rotation, rotationMarker1=rotation))
-            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.1, 0, 0]))
+            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[0.1, 0, 0])))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[1, -9.81*inertia.Mass(), 0.5]))
     elif kind == 'Generic': #a chain of rigid bodies with generic joints: rigid, revolute, universal with a free translation
         #in the frame of marker 0, a spherical one, and a revolute one with an offset (alternativeConstraints is refused, #3582)
@@ -284,10 +284,10 @@ def BuildConstraintModel(kind):
                                             initialVelocities=[0.05, 0.1, 0] + list(AngularVelocity2EulerParameters_t([0.1, 0, 0.3], ep))))
             b = mbs.AddObject(ObjectRigidBody(nodeNumber=n, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
             rotation = RotXYZ2RotationMatrix([0.2, 0.1, 0.3]) if i == 4 else np.eye(3)
-            mbs.AddObject(ObjectJointGeneric(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.1, 0, 0]))],
+            mbs.AddObject(ObjectJointGeneric(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[-0.1, 0, 0])))],
                                              constrainedAxes=axes,
                                              rotationMarker0=rotation, rotationMarker1=rotation))
-            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.1, 0, 0]))
+            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[0.1, 0, 0])))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[1, -9.81*inertia.Mass(), 0.5]))
     elif kind == 'GenericSlopes': #two ANCF beams at a right angle, clamped and joined at the corner by generic joints
         #between slope nodes, whose rotation is the frame of their slopes (#2763)
@@ -308,9 +308,9 @@ def BuildConstraintModel(kind):
         for i in range(3):
             n = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.2*i+0.1, 0, 0], initialVelocities=[0.1, 0, 0.2*i]))
             b = mbs.AddObject(ObjectRigidBody2D(nodeNumber=n, mass=1, inertia=0.01))
-            mbs.AddObject(ObjectJointPrismatic2D(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[-0.1, 0, 0]))],
+            mbs.AddObject(ObjectJointPrismatic2D(markerNumbers=[mPrevious, mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[-0.1, 0, 0])))],
                                                  constrainRotation=(i != 1)))
-            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localPosition=[0.1, 0, 0]))
+            mPrevious = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(translation=[0.1, 0, 0])))
             mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=b)), loadVector=[1, -9.81, 0]))
     elif kind == 'Revolute2D':
         mPrevious = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround))
@@ -339,7 +339,7 @@ def BuildConstraintModel(kind):
         body = ffrf['oFFRFreducedOrder']
         mRigid = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body, meshNodeNumbers=np.array(faces[0]), weightingFactors=weights[0],
                                                        localHT=HomogeneousTransformation(RotXYZ2RotationMatrix([0.3, -0.2, 0.1]), [0.02, 0.01, -0.03])))
-        mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.2, 0])), mRigid],
+        mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.1, 0.2, 0]))), mRigid],
                                          constrainedAxes=[1, 1, 1, 1, 0, 1]))
         mPosition = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=body, meshNodeNumbers=np.array(faces[1]), weightingFactors=weights[1]))
         mbs.AddObject(ObjectJointSpherical(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[0.1 + xRight, 0.2, 0])),

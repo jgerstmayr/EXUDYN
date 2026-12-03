@@ -32,7 +32,7 @@ d = 0.1 #diameter of bodies
 zz=2*L
 #background0 = GraphicsDataRectangle(-zz,-zz,zz,zz,graphics.color.white)
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0])) #,visualization=VObjectGround(graphicsData= [background0])))
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 A0 = RotationMatrixX(0) 
 Alast = A0 #previous marker
 
@@ -71,8 +71,8 @@ for i in range(5):
                               graphicsDataList=[graphicsBody])
     nRB= mbs.GetObject(oRB)['nodeNumber']
 
-    mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-0.5*L,0,0]))
-    mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [ 0.5*L,0,0]))
+    mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[ 0.5*L,0,0])))
     useGenericJoint = False #for comparison
     if True:
         if i != 2:

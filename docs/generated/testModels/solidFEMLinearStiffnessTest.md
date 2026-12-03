@@ -142,9 +142,8 @@ for meshOrder in [1, 2]:
         settings = exu.SimulationSettings()
         settings.solution.file.write = False
         settings.staticSolver.verboseMode = 0
-        settings.linearSolver.solverType = exu.LinearSolverType.EXUdense #the sparse LU leaves 1e-6 of the stiff, constrained statics
-        mbs.SolveStatic(settings)
         settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+        mbs.SolveStatic(settings)
         uStatic = mbs.GetNodeOutput(tip, exu.OutputVariableType.Displacement)[2]
         qStatic = np.array(mbs.systemData.GetODE2Coordinates())
         settings.timeIntegration.numberOfSteps = 50

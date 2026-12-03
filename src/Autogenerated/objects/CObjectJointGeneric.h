@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  16:05:57 (last modified)
+* @date         2026-12-03  20:41:22 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     Vector6D offsetUserFunctionParameters;        //!< AUTO: vector of 6 parameters for joint's offsetUserFunction
     PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> > offsetUserFunction;//!< AUTO: A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters)
-    PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> > offsetUserFunction_t;//!< AUTO: (NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters
+    PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> > offsetUserFunction_t;//!< AUTO: time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2)
     bool alternativeConstraints;                  //!< AUTO: the alternative equations of three locked rotations, \f$\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1\f$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582)
     //! AUTO: default constructor with parameter initialization
     CObjectJointGenericParameters()
@@ -121,6 +121,9 @@ public: // AUTO:
     {
         return false;
     }
+
+    //! AUTO:  empty if the constraint, with its current parameters and user functions, is evaluated completely by a solver that takes the constraints at levels; else what the solver leaves out and what to do, and errorType if it is not PyErrorType::modelError
+    virtual STDstring ConstraintLevelError(ConstraintLevels::Type levels, PyErrorType& errorType) const override;
 
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override;

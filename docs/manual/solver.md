@@ -370,7 +370,11 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    $r_0 \leq$ `absoluteTolerance`, it is set to $2\,$`absoluteTolerance`, so that at least one iteration is made.
 2. **Jacobian.** If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
    the iteration: with `adaptiveStep` the step is reduced, otherwise the solver stops with an error that names the
-   equation.
+   equation. With a sparse linear solver, the static solver scales the rows of the algebraic equations and the columns
+   of the Lagrange multipliers by the power of 2 next to the largest diagonal entry of the ODE2 rows, undone exactly in
+   the solve of 3.; the Jacobian of the solver object contains these factors. The sparse LU orders the columns for
+   little fill and would otherwise fulfill constraints with entries of 1 next to a stiffness of $10^{10}$ only to the
+   round-off of the stiffness rows, $10^{-5}$ of the displacements of a clamped solid.
 3. **Update.** The Newton increment is solved with the factorized Jacobian, the coordinates are updated and the residual
    $r_k$ is computed. With `adaptInitialResidual`, the residual of the first iteration replaces $r_0$ if it is larger:
    a step that starts at a residual close to zero, as at rest, then reaches the relative tolerance.
@@ -676,7 +680,8 @@ $$
 with $\bar q_j$ the value its equation `factor1*value1 - value0 - offset = 0` gives - 0 without an offset -, which the
 explicit solvers set in every stage and at the end of every step, its time derivative, by `offsetUserFunction_t`, as
 $\dot q_j$, and its second time derivative, by a central difference of `offsetUserFunction_t` in time, as $\ddot q_j$
-($\dot q_j = \ddot q_j = 0$ without `offsetUserFunction_t`). So the Runge-Kutta methods keep their order with
+($\dot q_j = \ddot q_j = 0$ for a constant offset; an `offsetUserFunction` needs `offsetUserFunction_t`, see
+{ref}`sec-solver-constraintlevels`). So the Runge-Kutta methods keep their order with
 eliminated coordinates. The row and the column of $q_j$ in the mass matrix are replaced by those of the unit matrix, so
 that the accelerations of the free coordinates follow from their own mass matrix; where the mass matrix couples them
 with $q_j$, as the consistent mass matrix of a beam or a finite element does, the inertia $M_{kj} \ddot q_j$ of the
@@ -1047,6 +1052,22 @@ $$ (eq-projectinitialvelocities)
 with the matrix of the initial accelerations, for which $\frac{\partial \gv}{\partial \dot \qv}$ takes the place of
 $\frac{\partial \gv}{\partial \qv}$ for velocity-level constraints. The initial positions are not corrected; they must
 fulfill the position-level constraints, which the check reports.
+
+(sec-solver-constraintlevels)=
+### Position and velocity level of the constraints
+
+The solvers evaluate the constraint equations at position level (index 3: the static solver and the default
+generalized-alpha method), at velocity level (index 2: `generalizedAlpha.useIndex2Constraints = True`, the solver
+`TrapezoidalIndex2`) or at both (the implicit Runge-Kutta solvers, and the explicit solvers with
+`timeIntegration.explicit.eliminateConstraints`, which set the coordinate and its velocity). A time-dependent offset
+needs the user function of the level: `offsetUserFunction` at position level, its time derivative
+`offsetUserFunction_t` at velocity level, both for a solver that takes both levels (`ObjectJointGeneric`,
+`ObjectConnectorCoordinate`, which takes `offsetUserFunction_t` alone with `velocityLevel = True`). At its start, the
+solver checks every active constraint and raises `exudyn.ModelError` for a user function that it would not evaluate,
+naming the object and the function to add. `ObjectJointCurve` and `ObjectJointCurve2D`, whose equations at velocity level
+serve only the check of the initial velocities, raise `exudyn.NotImplementedFeatureError` at index 2. The check of the
+initial velocities, the initial accelerations and `projectInitialVelocities` of the index 3 solver take the derivative of
+the offset by the time from `offsetUserFunction`, by differences, and need no `offsetUserFunction_t`.
 
 (sec-solver-constraintdrift)=
 ### Drift of the constraints

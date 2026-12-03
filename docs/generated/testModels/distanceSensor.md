@@ -82,7 +82,7 @@ nTable = mbs.AddNode(Node1D(referenceCoordinates=[0], initialVelocities=[4*pi]))
 oTable = mbs.AddObject(ObjectRotationalMass1D(inertia=1, nodeNumber=nTable, referencePosition=[0,rRot,rRot], 
                                               referenceRotation=np.eye(3), 
                                               visualization=VRotor1D(graphicsData=gTable)))
-mTable = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localPosition=[0,-rRot,0]))
+mTable = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localHT=exu.HT(translation=[0,-rRot,0])))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #add sphere:

@@ -31,7 +31,7 @@ L = 0.4 #length of bodies
 d = 0.1 #diameter of bodies
 
 oGround=mbs.AddObject(ObjectGround(referencePosition= [-0.5*L,0,0])) 
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 A0 = np.eye(3)
 Alast = A0 #previous marker
 bodyLast = oGround

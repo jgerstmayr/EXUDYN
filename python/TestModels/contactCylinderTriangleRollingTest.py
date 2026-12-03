@@ -66,7 +66,7 @@ def Cylinder(standing=False, velocity=[0, 0, 0], angularVelocity=[0, 0, 0], forc
                                                 contactStiffness=k, contactDamping=d, frictionProportionalZone=vZone,
                                                 **({'dynamicFriction': mu} | contactParameters))
     if force is not None:
-        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0])), loadVector=force))
+        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)), loadVector=force))
     mbs.Assemble()
     return SC, mbs, body, contact
 
@@ -139,8 +139,8 @@ for (parameters, size) in [({}, 12), ({'rollingFriction': 0.1}, 12), ({'contactP
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=m, radius=r), referencePosition=[0, 0, r])
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=size + 1, initialCoordinates=[0]*(size + 1)))
     mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mBody, mGround], nodeNumber=nData, cylinderRadius=r, cylinderLength=L,
                   trianglePoints=exu.Vector3DList(triangle), infinitePlane=True, contactStiffness=k, dynamicFriction=mu, **parameters))

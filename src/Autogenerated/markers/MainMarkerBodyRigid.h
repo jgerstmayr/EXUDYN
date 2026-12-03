@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-12-03  19:25:54 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -107,6 +107,7 @@ public: // AUTO:
     virtual void SetWithDictionary(const py::dict& d) override
     {
         if (EPyUtils::DictItemExists(d, "bodyNumber")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["bodyNumber"], cMarkerBodyRigid->GetParameters().bodyNumber); }
+        if (EPyUtils::DictItemExists(d, "localPosition") && !d["localPosition"].is_none() && (!EPyUtils::DictItemExists(d, "localHT") || d["localHT"].is_none())) { PyDeprecated("items", "MarkerBodyRigid.localPosition", "MarkerBodyRigid: the parameter localPosition is deprecated since 1.13.326 and removed in 2031; use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame"); }
         EPyUtils::HTFromDictionary(d, "localHT", "localPosition", nullptr, cMarkerBodyRigid->GetParameters().localHT, "MarkerBodyRigid");
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerBodyRigid->GetShow(), "MarkerBodyRigid.Vshow"); }
@@ -144,7 +145,7 @@ public: // AUTO:
     {
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyRigid->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("localPosition") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerBodyRigid->GetParameters().localHT, "MarkerBodyRigid.localPosition"); } //! AUTO: set parameter
+        else if (parameterName.compare("localPosition") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerBodyRigid->GetParameters().localHT, "MarkerBodyRigid.localPosition"); PyDeprecated("items", "MarkerBodyRigid.localPosition", "MarkerBodyRigid: the parameter localPosition is deprecated since 1.13.326 and removed in 2031; use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame"); } //! AUTO: set parameter
         else if (parameterName.compare("localHT") == 0) { EPyUtils::HTFromPython(value, cMarkerBodyRigid->GetParameters().localHT, "MarkerBodyRigid.localHT"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBodyRigid->GetShow(), "MarkerBodyRigid.Vshow"); } //! AUTO: set parameter
         else {PyError(STDstring("MarkerBodyRigid::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user

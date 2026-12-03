@@ -28,7 +28,7 @@ oTree = mbs.AddObject(ObjectKinematicTree(nodeNumber=nTree, jointTypes=[exu.Join
                                           jointOffsets=exu.Vector3DList([[0,0,0]]),
                                           linkInertiasCOM=exu.Matrix3DList([np.eye(3)]),
                                           linkCOMs=exu.Vector3DList([[0,0,0]]), linkMasses=[2.]))
-mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localPosition=[0.5,0,0]))
+mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localHT=exu.HT(translation=[0.5,0,0])))
 mbs.AddLoad(LoadForceVector(markerNumber=mLink, loadVector=[1,0,0]))
 
 mbs.Assemble()

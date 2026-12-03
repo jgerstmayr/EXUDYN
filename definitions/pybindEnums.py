@@ -70,7 +70,7 @@ for enum in enumTypes:
     pb.DefStartTable(enum.pythonName)
     for value in enum.values:
         if value.python:
-            pb.AddEnumValue(cClass, value.name, value.description)
+            pb.AddEnumValue(cClass, value.name, value.Text(), markdownDescription=value.Text(markdown=True))
     pb.CppCode('		'+enumExportValues+(EnumBitOperators() if enum.bits else '')+';\n\n')
     pb.DefFinishTable()
 

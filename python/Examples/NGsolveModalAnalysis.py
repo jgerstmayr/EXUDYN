@@ -248,7 +248,7 @@ if True:
 
     for i in range(len(pList)-1):
         p = np.array(pList[i]) + [0.5*wFoot,0.5*wFoot,0] #mid point of foot!
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
 
         mFoot = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(boundaryNodesList[i]), #these are the meshNodeNumbers

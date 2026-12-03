@@ -27,8 +27,7 @@ oBody = mbs.AddObject(RigidBody(mass=1, inertia=[1,1,1,0,0,0],
                                 nodeNumber=nBody))
 
 mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                        localPosition = [0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody], 
                                     stiffness = np.diag([k,k,k, 0,0,0]), 
                                     damping = np.diag([0,k*0.01,0, 0,0,0]), 

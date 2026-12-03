@@ -74,7 +74,7 @@ oRigid0 = mbs.AddObject(RigidBody2D(mass=massRigid, inertia=inertiaRigid,nodeNum
                                    visualization=VObjectRigidBody2D(graphicsData= [graphicsCube])))
 
 mR0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[-0.5*L,0.,0.])) #support point
-mR0com = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localPosition=[ 0.,0.,0.])) #mid point
+mR0com = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0)) #mid point
 mR0end = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[ 0.5*L,0.,0.])) #end point
 
 mG0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[0.,0.,0.]))

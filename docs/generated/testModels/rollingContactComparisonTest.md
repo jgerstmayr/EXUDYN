@@ -51,7 +51,7 @@ def Body(position, A, velocity, angularVelocity, inertia, graphicsData):
                                graphicsDataList=graphicsData)
 
 def Markers(body, groundPosition):
-    return (mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=groundPosition)),
+    return (mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=groundPosition))),
             mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)))
 
 #(A) the inclined disc: the contact point at the origin of its ground marker, the disc axis local x

@@ -99,7 +99,7 @@ for i in range(len(nodeList)):
 #mANCFLast = mbs.AddMarker(MarkerNodePosition(nodeNumber=nLast)) #force
 #mbs.AddLoad(Force(markerNumber = mANCFLast, loadVector = [0, -1e8, 0])) #will be changed in load steps
 
-#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localPosition=[lElem,0,0])) #local position L = beam tip
+#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localHT=exu.HT(translation=[lElem,0,0]))) #local position L = beam tip
 #mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*1*mypi]))
 
 #mANCFnode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nLast)) #local position L = beam tip

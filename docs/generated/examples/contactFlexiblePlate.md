@@ -44,7 +44,7 @@ plate = ShellMesh(vertices=[[0, 0, 0], [L, 0, 0], [L, L, 0], [0, L, 0]], numberO
 plate.CreateANCFThinPlateElements(mbs)
 for node in plate.boundaryNodeNumbers['all']:
     position = mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)
-    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position)),
+    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=position))),
                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))]))
 #the surface of the plate, two-sided: both faces, at half the thickness from the midsurface
 mPlate = mbs.AddMarker(MarkerShellSurface(bodyNumbers=plate.elementNumbers)) #two-sided, the faces at half the thickness

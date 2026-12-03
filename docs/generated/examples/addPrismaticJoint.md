@@ -43,7 +43,7 @@ g = [0,-9.81,0]
 
 ## create ground with marker
 oGround=mbs.AddObject(ObjectGround(referencePosition= [-0.5*L,0,0])) 
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 bodyLast = oGround
 
 ## set up rotation matrices for relative rotation of joints

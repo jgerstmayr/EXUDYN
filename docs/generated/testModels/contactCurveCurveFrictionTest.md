@@ -72,7 +72,7 @@ def Rod(mbs, position, length, radius, mass, constrained, velocity=[0, 0, 0]):
                                                                   color=graphics.color.orange, nTiles=16)])
     mRod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod))
     mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mRod, segments=Line([-0.5*length, 0, 0], [0.5*length, 0, 0])))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=0, localPosition=position))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=0, localHT=exu.HT(translation=position)))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, mRod], constrainedAxes=constrained, visualization=VGenericJoint(show=False)))
     return rod, mCurve
 

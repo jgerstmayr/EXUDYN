@@ -159,7 +159,7 @@ def UFforce(mbs, t, load):
 
 
 
-mCenterRB = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGyro, localPosition = [0.,0.,0.]))
+mCenterRB = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGyro))
 mbs.AddLoad(Torque(markerNumber = mCenterRB, 
                    loadVector=[0,0,0],
                    bodyFixed=True, #use local coordinates for torque

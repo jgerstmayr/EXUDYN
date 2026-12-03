@@ -56,7 +56,7 @@ def Model(symbolic, numberOfThreads=1):
     body = mbs.CreateRigidBody(inertia=inertia, referencePosition=[0, 0, 0], initialAngularVelocity=[0, 0, 2],
                                create2D=False)
     nBody = mbs.GetObject(body)['nodeNumber']
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0.1, 0, 0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0.1, 0, 0])))
     mBodyPosition = mbs.AddMarker(MarkerBodyPosition(bodyNumber=body))
     ground = mbs.AddObject(ObjectGround())
     mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=ground))

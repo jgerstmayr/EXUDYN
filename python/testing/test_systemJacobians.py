@@ -156,13 +156,13 @@ def KinematicTree(mbs):
                          linkInertiasCOM=exu.Matrix3DList([np.eye(3)*0.01]*4), linkCOMs=exu.Vector3DList([[0.1, 0, 0]]*4),
                          linkMasses=[1, 1, 1, 1], gravity=[0, -9.81, 0],
                          jacobianMassMatrixDerivative=jacobianMassMatrixDerivative)) #the system-wide Jacobian has no d(M q_tt)/dq
-    markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localPosition=[0.1, 0.02*i, 0.03]))
+    markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localHT=exu.HT(translation=[0.1, 0.02*i, 0.03])))
                for i in [2, 3]]
-    mGround = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=p)) for p in [[0.7, 0.2, 0.1], [0.1, 0.5, -0.2]]]
+    mGround = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=p))) for p in [[0.7, 0.2, 0.1], [0.1, 0.5, -0.2]]]
     mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround[0], markers[0]], stiffness=[1e3, 2e3, 3e3]))
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround[1], markers[1]], stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]),
                                         damping=np.zeros((6, 6)))) #without damping, whose dv/dq the spring-dampers leave out
-    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0.6, 0.0, -1.]))
+    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0.6, 0.0, -1.])))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
     mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mSphere, markers[0]], nodeNumber=nData, spheresRadii=[1.1, 0.1],
                                             contactStiffness=1e4, contactDamping=10, dynamicFriction=0.3,
@@ -228,9 +228,9 @@ def ContactCurveCircles(mbs, contactModel=1):
         return mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=mass, inertia=0.01))
     curve = Body([0, 0, 0.05], mass=5.)
     circles = [Body([0.25, 0.07, 0.]), Body([-0.3, 0.07, 0.2])]
-    mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=curve, localPosition=[0.02, 0.01, 0]))
+    mCurve = mbs.AddMarker(MarkerBodyRigid(bodyNumber=curve, localHT=exu.HT(translation=[0.02, 0.01, 0])))
     mCircles = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=circles[0])),
-                mbs.AddMarker(MarkerBodyRigid(bodyNumber=circles[1], localPosition=[0.05, 0, 0]))]
+                mbs.AddMarker(MarkerBodyRigid(bodyNumber=circles[1], localHT=exu.HT(translation=[0.05, 0, 0])))]
     #the exterior above: the segments from right to left; the second one cubic
     segments = exu.MatrixContainer(np.array([[0.48, -0.01, -0.02, -0.01], [-0.02, -0.01, -0.52, -0.01]]))
     slopes = exu.MatrixContainer(np.array([[0., 0.], [0.1, -0.1]]))

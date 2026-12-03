@@ -136,8 +136,7 @@ oBody = mbs.AddObject(RigidBody(mass=1, inertia=[0.01,0.01,0.02,0,0,0],
                                 nodeNumber=nBody))
 
 mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,
-                                        localPosition = [0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 oJoint = mbs.AddObject(HelicalJointZ(markerNumbers = [mGround, mBody],
                                      pitch=0.01))
 

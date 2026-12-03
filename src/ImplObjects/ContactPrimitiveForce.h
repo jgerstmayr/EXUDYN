@@ -120,11 +120,13 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 		}
 		else
 		{
-			if (relVel != 0.) //in case that frictionProportionalZone=0, this could happen!
+			//the Coulomb force along the tangential velocity; below frictionProportionalZone - an iterate of the Newton
+			//iteration in the slip regime of the data node - that of the proportional zone, not a force of full size in the
+			//direction of a vanishing velocity (#3841)
+			const TReal speed = (relVel < parameters.frictionProportionalZone) ? TReal(parameters.frictionProportionalZone) : relVel;
+			if (speed != 0.) //frictionProportionalZone = 0 and no tangential velocity
 			{
-				// this is to scale the friction force with the relative velocity
-				// the friction force is decreased for high relative velocities
-				fFriction = (-dryFriction * pressingForce / relVel) * deltaVtangent; //this should be put into the nonlinear iteration for better Newton convergence ...
+				fFriction = (-dryFriction * pressingForce / speed) * deltaVtangent;
 			}
 			else { fFriction.SetAll(0.); }
 		}

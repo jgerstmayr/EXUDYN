@@ -198,16 +198,16 @@ nH, bH = resultH['nodeNumber'], resultH['bodyNumber']
 #ground body and marker
 gGround = graphics.CheckerBoard(point=[0,0,0], size=200, nTiles=64)
 oGround = mbs.CreateGround(graphicsDataList=[gGround])
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
-markerR = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bR, localPosition=[0,0,0]))
-markerF = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bF, localPosition=[0,0,0]))
+markerR = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bR))
+markerF = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bF))
 
-markerB1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bB, localPosition=P1-bCOM))
-markerB2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bB, localPosition=P2-bCOM))
+markerB1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bB, localHT=exu.HT(translation=P1-bCOM)))
+markerB2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bB, localHT=exu.HT(translation=P2-bCOM)))
 
-markerH3 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bH, localPosition=P3-hCOM))
-markerH2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bH, localPosition=P2-hCOM))
+markerH3 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bH, localHT=exu.HT(translation=P3-hCOM)))
+markerH2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bH, localHT=exu.HT(translation=P2-hCOM)))
 
 
 sMarkerR = mbs.AddSensor(SensorMarker(markerNumber=markerR, outputVariableType=exu.OutputVariableType.Position))

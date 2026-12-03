@@ -64,7 +64,7 @@ void CObjectContactSphereSurface::ComputeContact(const MarkerDataStructure& mark
 		pyDiagnostics.localIterations.Event("closestPoint", "ObjectContactSphereSurface", GetObjectNumber(),
 			"the iteration of the closest point of the surface did not converge", u);
 	}
-	SurfaceGap(center, parameters.sphereRadius, surface, gap, normal, contactPoint);
+	SurfaceGap(center, parameters.sphereRadius, surface, u, v, gap, normal, contactPoint);
 
 	//the velocity of the contact point on the surface, with the rotation of the surface, relative to that on the sphere
 	Vector3D vSurface = surface.velocity + surface.angularVelocity.CrossProduct(contactPoint - surface.position);

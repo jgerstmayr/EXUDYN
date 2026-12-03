@@ -75,7 +75,7 @@ def EnumText(enum, indent):
     for index, value in enumerate(enum.values):
         separator = '' if index + 1 == len(enum.values) else ','
         s += (indent + '    ' + Aligned(value.name + ' = ' + ValueString(enum, value) + separator, width)
-              + '//!< ' + value.description + '\n')
+              + '//!< ' + value.Text() + '\n')
     s += indent + '};\n'
     return s
 

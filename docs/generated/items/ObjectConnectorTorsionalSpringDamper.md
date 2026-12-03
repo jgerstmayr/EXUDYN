@@ -169,8 +169,7 @@ oBody = mbs.AddObject(RigidBody(mass=1, inertia=[1,1,1,0,0,0],
                                 nodeNumber=nBody))
 
 mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                        localPosition = [0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mbs.AddObject(RevoluteJointZ(markerNumbers = [mGround, mBody])) #rotation around ground Z-axis
 mbs.AddObject(TorsionalSpringDamper(markerNumbers = [mGround, mBody], 
                                     stiffness = k, damping = k*0.01, offset = 0))

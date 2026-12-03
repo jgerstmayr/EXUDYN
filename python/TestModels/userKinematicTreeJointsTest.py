@@ -66,7 +66,7 @@ def Model(user, floating, record=True):
         tree = mbs.CreateKinematicTree(**arguments)
         if floating:
             mbs.SetObjectParameter(tree, 'baseNodeNumber', base)
-        markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localPosition=[0.2, 0.02*i, -0.01]))
+        markers = [mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localHT=exu.HT(translation=[0.2, 0.02*i, -0.01])))
                    for i in range(4)]
     mbs.Assemble() #the reference positions and rotations of the markers for the joints
     for (marker, joint, axis) in [(markers[3], 'revolute', [0, 0, 1]), (markers[1], 'prismatic', [1, 0.2, 0]),

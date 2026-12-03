@@ -31,11 +31,11 @@ b1=mbs.AddObject(RigidBody2D(mass=1, inertia=1,nodeNumber=n1,
 
 # add markers and loads:
 oGround = mbs.AddObject(ObjectGround())
-mGround=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[-0.5, 0., 0.]))
-m00 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[-0.5, 0., 0.]))
-m01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[ 0.5, 0., 0.]))
-m10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.5, 0., 0.]))
-#m12 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[ 0.5, 0., 0.]))
+mGround=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+m00 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+m01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[ 0.5, 0., 0.])))
+m10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+#m12 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[ 0.5, 0., 0.])))
 
 # add joints:
 jg0 = mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGround,m00]))

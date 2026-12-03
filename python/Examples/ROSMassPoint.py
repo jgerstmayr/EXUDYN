@@ -134,7 +134,7 @@ def main():
     [nUIP, bUIP] = [dictUIP['nodeNumber'], dictUIP['bodyNumber']]
 
     # create markers:
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bGround, localPosition=[0, 0, 0.]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bGround))
     mUIP = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bUIP))
     mUIPLoad = mbs.AddLoad(LoadForceVector(markerNumber = mUIP,loadVector =[0,0,0]))
 

@@ -108,7 +108,7 @@ bool CObjectContactCurveSurface::PointContact(const Vector3D& r, const Vector3D&
 	const CMarker& surfaceMarker = *cSystemData->GetCMarkers()[parameters.markerNumbers[1]];
 	const bool converged = SurfaceClosestPoint(*cSystemData, surfaceMarker, r, patch, uPatch, vPatch, computeJacobian, configuration, surface,
 		(configuration == ConfigurationType::Current) ? &patchColumns : nullptr);
-	SurfaceGap(r, parameters.curveRadius, surface, gap, normal, contactPoint);
+	SurfaceGap(r, parameters.curveRadius, surface, uPatch, vPatch, gap, normal, contactPoint);
 
 	//the velocity of the contact point on the surface, with the rotation of the surface, relative to that on the tube
 	const Vector3D vSurface = surface.velocity + surface.angularVelocity.CrossProduct(contactPoint - surface.position);

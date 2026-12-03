@@ -198,7 +198,7 @@ if True: #now import mesh as mechanical model to EXUDYN
                                                         meshNodeNumbers=np.array(nodeListSupport), #these are the meshNodeNumbers
                                                         weightingFactors=weightsNodeListSupport))
         mGroundSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                    localPosition=supportMidPoint, 
+                                                    localHT=exu.HT(translation=supportMidPoint), 
                                                     visualization=VMarkerBodyRigid(show=True)))
         mbs.AddObject(GenericJoint(markerNumbers=[mGroundSupport, mSupport], 
                                     constrainedAxes = lockedAxes,

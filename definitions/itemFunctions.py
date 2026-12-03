@@ -705,6 +705,12 @@ objectFunctions = [
         cFlags=CFConst,
         description='Return true, if constraint currently is formulated at velocity level (e.g. coordinate constraint ==> this information is needed for correct jacobian computation)'),
 
+    ItemFunctionLib(classType='Object', pythonName='ConstraintLevelError',
+        type=TSTDstring, destination=DestComp,
+        cFlags=CFConst,
+        args='ConstraintLevels::Type levels, PyErrorType& errorType',
+        description='empty if the constraint, with its current parameters and user functions, is evaluated completely by a solver that takes the constraints at levels; else what the solver leaves out and what to do, and errorType if it is not PyErrorType::modelError'),
+
     ItemFunctionLib(classType='Object', parentClass='CObject', pythonName='ComputeODE1RHS',
         type=Tvoid, destination=DestComp,
         cFlags=CFConst,

@@ -122,8 +122,8 @@ kt = mbs.AddObject(ObjectKinematicTree(nodeNumber=nGeneric, jointTypes=[exu.Join
                                   #jointForceVector=[0.]*n,
                                   visualization=VObjectKinematicTree(graphicsDataList = gList)))
 
-markerBody = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=kt, linkNumber=2, localPosition=[L3,0,0]))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground,localPosition = [0,0,0])) # [0,0,0], weil ground schon verschoben ist
+markerBody = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=kt, linkNumber=2, localHT=exu.HT(translation=[L3,0,0])))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)) # [0,0,0], weil ground schon verschoben ist
 
 lastjoint = mbs.AddObject(GenericJoint(markerNumbers=[markerGround,markerBody], constrainedAxes=[1,1,0,0,0,0]))
 

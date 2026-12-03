@@ -78,7 +78,7 @@ for solverNum, solver in enumerate(solverList):
                                                                        alternatingColor=graphics.color.lightgrey2[0:3]+[graphics.material.indexChrome],
                                                                        ), ])
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
     
     listMasses=[]
     sPosList=[]

@@ -225,7 +225,7 @@ else:
                 else:
                     mbs.SetObjectParameter(bogie, 'VgraphicsData', mbs.GetObjectParameter(bogie, 'VgraphicsData') +
                                            [graphics.Move(item, np.array(local), np.eye(3)) for item in wheelGraphics])
-                    mWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bogie, localPosition=local))
+                    mWheelCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bogie, localHT=exu.HT(translation=local)))
                     friction = {}
                 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1 if gap == 0 else 1, x % length, 0, 0, 0]))
                 contacts.append(mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheelCenter, rails[k]], nodeNumber=nData, circleRadius=radius,

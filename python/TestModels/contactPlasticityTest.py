@@ -49,7 +49,7 @@ def Cube(y, color, **law):
     blocks = 4 if law.get('contactPlasticityRatio', 0) else 3
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=8*blocks, initialCoordinates=([1] + [0]*(blocks - 1))*8))
     contact = mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)),
-                                                                     mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, y, 0]))],
+                                                                     mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, y, 0])))],
                                                       nodeNumber=nData, points0=points0, triangles0=triangles0, points1=points1,
                                                       triangles1=triangles1, contactStiffness=k, contactDamping=d, **law))
     sensor = mbs.AddSensor(SensorObject(objectNumber=contact, outputVariableType=exu.OutputVariableType.Distance, storeInternal=True))

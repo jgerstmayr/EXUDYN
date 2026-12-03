@@ -16,6 +16,8 @@ You can view and download this file on Github: [libraryDeprecationTest.py](https
 #           in exu.diagnostics.deprecation as 'library.name'. graphics.BrickXYZ is a deprecated function,
 #           bodyNumbers of the Create functions a deprecated argument (#2863), and bodyOrNodeList is not
 #           accepted; graphics.Brick, which uses BrickXYZ inside, is not deprecated and records nothing.
+#           The deprecated functions of the module and the containers (exudyn.SolveDynamic,
+#           SetWithSparseMatrixCSR, AttachToRenderEngine, ...) warn the same way, counted as 'functions.name'.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-03
@@ -79,6 +81,31 @@ caught = [entry for entry in caught if issubclass(entry.category, DeprecationWar
 deprecations.warnOnce = warnOnceStored
 exu.Print('bodyNumbers:', [str(entry.message) for entry in caught])
 if len(caught) != 1 or not FromThisScript(caught) or Uses('MainSystem.CreateSpringDamper.bodyNumbers') != used + 1:
+    errors += 1
+
+#the deprecated functions of the module and the containers warn the same way, counted as 'functions.name'
+def FunctionUses():
+    return sum(count for (name, count) in exu.diagnostics.deprecation.counts.items() if name.startswith('functions.'))
+
+mbs.Assemble()
+simulationSettings = exu.SimulationSettings()
+simulationSettings.timeIntegration.numberOfSteps = 2
+simulationSettings.timeIntegration.verboseMode = 0
+simulationSettings.solution.file.write = False
+used = FunctionUses()
+deprecations.warnOnce = False
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    exu.SolveDynamic(mbs, simulationSettings)
+    matrix = exu.MatrixContainer()
+    matrix.SetWithSparseMatrixCSR(2, 2, [[0, 0, 1.], [1, 1, 2.]])
+    SC.AttachToRenderEngine()
+    SC.DetachFromRenderEngine()
+    SC.renderer.Detach()
+caught = [entry for entry in caught if issubclass(entry.category, DeprecationWarning)]
+deprecations.warnOnce = warnOnceStored
+exu.Print('functions:', len(caught), 'warnings')
+if len(caught) != 5 or not FromThisScript(caught) or FunctionUses() != used + 5:
     errors += 1
 
 #an argument that is not accepted any more says what to use

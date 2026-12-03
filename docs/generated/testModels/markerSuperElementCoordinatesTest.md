@@ -72,7 +72,7 @@ def Solve(onView, storeSolution=False):
                 markers.append(mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
                                                                      rotationMode=RM.BestFit)))
     [mClamp, mCut0, mCut1, mEnd] = markers
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, mClamp], constrainedAxes=[1]*6, visualization=VGenericJoint(show=False)))
     #the cut: the joint leaves the rotation about z free, which the torsional spring (about z) takes
     mbs.AddObject(GenericJoint(markerNumbers=[mCut0, mCut1], constrainedAxes=[1, 1, 1, 1, 1, 0], visualization=VGenericJoint(show=False)))

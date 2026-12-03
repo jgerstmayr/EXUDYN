@@ -183,13 +183,13 @@ def GetSpotModel(addShoulderContact=False):
     if addShoulderContact: #False for efficiency
         for i in ['fl.hip','fr.hip','hl.hip','hr.hip']:
             offy = -0.1 if 'l' not in i else 0.1
-            m = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=linkNumbers[i], localPosition=[0,offy,0.005]))
+            m = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=linkNumbers[i], localHT=exu.HT(translation=[0,offy,0.005])))
             gContact.AddSphereWithMarker(m, radius=0.08, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
 
     r = 0.05 #radius of the contact sphere at a foot
     mbs.variables['legMarkers'] = []
     for i in ['fl.lleg','fr.lleg','hl.lleg','hr.lleg']:
-        m = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=linkNumbers[i], localPosition=[0,0.,-0.370+r]))
+        m = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=linkNumbers[i], localHT=exu.HT(translation=[0,0.,-0.370+r])))
         gContact.AddSphereWithMarker(m, radius=r, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
         mbs.variables['legMarkers'] += [m]
     mbs.Assemble()

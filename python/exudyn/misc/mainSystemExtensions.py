@@ -1382,10 +1382,10 @@ def MainSystemCreateLinearSpringDamper(mbs,
     mName1 = 'Marker1:'+name if name != '' else ''
     if mBody0 is None:
         mBody0 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName0, bodyNumber=itemNumbers[0],
-                                                   localPosition=_MatVec3(A0.T, np.array(pPosition) - p0)))
+                                                   localHT=exu.HT(translation=_MatVec3(A0.T, np.array(pPosition) - p0))))
     if mBody1 is None:
         mBody1 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName1, bodyNumber=itemNumbers[1],
-                                                   localPosition=_MatVec3(A1.T, np.array(pPosition) - p1)))
+                                                   localHT=exu.HT(translation=_MatVec3(A1.T, np.array(pPosition) - p1))))
 
     oConnector = mbs.AddObject(eii.ObjectConnectorLinearSpringDamper(name=name,
                                                                      markerNumbers = [mBody0,mBody1],
@@ -2264,8 +2264,8 @@ def MainSystemCreateRollingDisc(mbs, name='', bodyNumbers=[None, None],
         mName0 = 'Marker0:'+name
         mName1 = 'Marker1:'+name
 
-    mBody0 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName0,bodyNumber=bodyNumbers[0], localPosition=planePosition)) #ground
-    mBody1 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName1,bodyNumber=bodyNumbers[1], localPosition=axisPosition)) #wheel
+    mBody0 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName0,bodyNumber=bodyNumbers[0], localHT=exu.HT(translation=planePosition))) #ground
+    mBody1 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName1,bodyNumber=bodyNumbers[1], localHT=exu.HT(translation=axisPosition))) #wheel
 
     oJoint = mbs.AddObject(eii.ObjectJointRollingDisc(name=name,markerNumbers=[mBody0,mBody1],
                                                       constrainedAxes=constrainedAxes, discRadius = discRadius, 
@@ -2399,8 +2399,8 @@ def MainSystemCreateRollingDiscPenalty(mbs, name='', bodyNumbers=[None, None],
         mName0 = 'Marker0:'+name
         mName1 = 'Marker1:'+name
 
-    mBody0 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName0,bodyNumber=bodyNumbers[0], localPosition=planePosition)) #ground
-    mBody1 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName1,bodyNumber=bodyNumbers[1], localPosition=axisPosition)) #wheel
+    mBody0 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName0,bodyNumber=bodyNumbers[0], localHT=exu.HT(translation=planePosition))) #ground
+    mBody1 = mbs.AddMarker(eii.MarkerBodyRigid(name=mName1,bodyNumber=bodyNumbers[1], localHT=exu.HT(translation=axisPosition))) #wheel
     nGeneric = mbs.AddNode(eii.NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3) )
     
     oJoint = mbs.AddObject(eii.ObjectConnectorRollingDiscPenalty(name=name,markerNumbers=[mBody0,mBody1],

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-12-03  19:25:54 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -111,6 +111,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "objectNumber")) { EPyUtils::ItemIndexFromPython<ObjectIndex>(d["objectNumber"], cMarkerKinematicTreeRigid->GetParameters().objectNumber); }
         if (EPyUtils::DictItemExists(d, "linkNumber")) { EPyUtils::RequireGiven(d["linkNumber"], EXUstd::InvalidIndex, "MarkerKinematicTreeRigid.linkNumber"); EPyUtils::FromPython(d["linkNumber"], cMarkerKinematicTreeRigid->GetParameters().linkNumber, EPyUtils::RangeCheck::nonNegative, "MarkerKinematicTreeRigid.linkNumber"); } else { EPyUtils::RequireGiven(py::cast(cMarkerKinematicTreeRigid->GetParameters().linkNumber), EXUstd::InvalidIndex, "MarkerKinematicTreeRigid.linkNumber"); }
+        if (EPyUtils::DictItemExists(d, "localPosition") && !d["localPosition"].is_none() && (!EPyUtils::DictItemExists(d, "localHT") || d["localHT"].is_none())) { PyDeprecated("items", "MarkerKinematicTreeRigid.localPosition", "MarkerKinematicTreeRigid: the parameter localPosition is deprecated since 1.13.326 and removed in 2031; use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame"); }
         EPyUtils::HTFromDictionary(d, "localHT", "localPosition", nullptr, cMarkerKinematicTreeRigid->GetParameters().localHT, "MarkerKinematicTreeRigid");
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerKinematicTreeRigid->GetShow(), "MarkerKinematicTreeRigid.Vshow"); }
@@ -151,7 +152,7 @@ public: // AUTO:
         if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
         else if (parameterName.compare("objectNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerKinematicTreeRigid->GetParameters().objectNumber); } //! AUTO: set parameter
         else if (parameterName.compare("linkNumber") == 0) { EPyUtils::FromPython(value, cMarkerKinematicTreeRigid->GetParameters().linkNumber, EPyUtils::RangeCheck::nonNegative, "MarkerKinematicTreeRigid.linkNumber"); } //! AUTO: set parameter
-        else if (parameterName.compare("localPosition") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerKinematicTreeRigid->GetParameters().localHT, "MarkerKinematicTreeRigid.localPosition"); } //! AUTO: set parameter
+        else if (parameterName.compare("localPosition") == 0) { EPyUtils::HTPositionFromPython(value, cMarkerKinematicTreeRigid->GetParameters().localHT, "MarkerKinematicTreeRigid.localPosition"); PyDeprecated("items", "MarkerKinematicTreeRigid.localPosition", "MarkerKinematicTreeRigid: the parameter localPosition is deprecated since 1.13.326 and removed in 2031; use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame"); } //! AUTO: set parameter
         else if (parameterName.compare("localHT") == 0) { EPyUtils::HTFromPython(value, cMarkerKinematicTreeRigid->GetParameters().localHT, "MarkerKinematicTreeRigid.localHT"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerKinematicTreeRigid->GetShow(), "MarkerKinematicTreeRigid.Vshow"); } //! AUTO: set parameter
         else {PyError(STDstring("MarkerKinematicTreeRigid::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user

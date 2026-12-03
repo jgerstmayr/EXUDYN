@@ -143,6 +143,17 @@ The development versions after 1.14.6, which lead to 1.15.
   `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers is removed, and the
   markers draw their point, the nodes of the plate elements or the mesh nodes of the faces. `contact.show.curves` also
   draws the curves of the curve markers of the contact items as lines.
+- **The solvers refuse a constraint whose offset user function they would not evaluate** (#3861): at velocity level
+  (`useIndex2Constraints`, `TrapezoidalIndex2`, the implicit Runge-Kutta methods, the explicit solvers with
+  `eliminateConstraints`) `offsetUserFunction` of `ObjectJointGeneric` or `ObjectConnectorCoordinate` (also with
+  `velocityLevel=True`) needs `offsetUserFunction_t`, at position level `offsetUserFunction_t` needs
+  `offsetUserFunction`; `ObjectJointCurve` and `ObjectJointCurve2D` are refused at index 2. Before, the function was
+  ignored without a message. `ObjectJointGeneric` evaluates `offsetUserFunction_t` at velocity level.
+- **Every declared deprecation warns** (#3862): `exudyn.SolveStatic`, `exudyn.SolveDynamic`,
+  `exudyn.ComputeODE2Eigenvalues` (use `mbs.SolveStatic`, ...), `SC.AttachToRenderEngine`, `SC.DetachFromRenderEngine`,
+  `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
+  `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
+  `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
 
 ### What is new to use
 
@@ -244,6 +255,11 @@ The development versions after 1.14.6, which lead to 1.15.
   (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
 - **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
   (#3859).
+- **The static solver with a sparse linear solver scales the constraint equations** and the Lagrange multipliers in its
+  Jacobian (#3863): the constraints of stiff models, as a clamped solid, hold to round-off instead of $10^{-8}$, and the
+  displacements are no longer off by $10^{-5}$ relative; the Jacobian of a stored static solver contains the factors.
+- **`contactFlexibleHalfPipe.py`** computes its half-pipe as `ObjectSolidFEM` with `linearKinematics`, 2.6 times
+  faster than as `ObjectGenericODE2`, and shows the von Mises stress under the ball and the cube.
 
 ### Errors that say more
 

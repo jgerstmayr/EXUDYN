@@ -242,7 +242,7 @@ if useFFRF:
 rect = [-0.3,-0.1,0.3,0.1] #xmin,ymin,xmax,ymax
 background = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
 oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p0))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p0)))
 #exu.Print("goundMarker=", mGround)
 
 nodeList = []

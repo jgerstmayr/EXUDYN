@@ -231,7 +231,7 @@ if True: #now import mesh as mechanical model to EXUDYN
         if True:
     
             mGroundBolt = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                        localPosition=boltMidPoint, 
+                                                        localHT=exu.HT(translation=boltMidPoint), 
                                                         visualization=VMarkerBodyRigid(show=True)))
             mbs.AddObject(GenericJoint(markerNumbers=[mGroundBolt, mBolt], 
                                         constrainedAxes = lockedAxes,
@@ -239,7 +239,7 @@ if True: #now import mesh as mechanical model to EXUDYN
 
         else:
     
-            mGroundBushing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=bushingMidPoint))
+            mGroundBushing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=bushingMidPoint)))
             mbs.AddObject(GenericJoint(markerNumbers=[mGroundBushing, mBushing], 
                                         constrainedAxes = lockedAxes,
                                         visualization=VGenericJoint(axesRadius=0.1*b, axesLength=0.1*b)))

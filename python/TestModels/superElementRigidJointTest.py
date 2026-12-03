@@ -87,8 +87,8 @@ nMid = fem.GetNodeAtPoint([0,0,0.25])
 mRB = mbs.AddMarker(MarkerNodeRigid(nodeNumber=objFFRF['nRigidBody']))
 oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 
-mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pLeft))
-mGroundPosRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pRight))
+mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pLeft)))
+mGroundPosRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pRight)))
 
 #torque on reference frame:
 #mbs.AddLoad(Torque(markerNumber=mRB, loadVector=[0,0,100*2*pi])) 

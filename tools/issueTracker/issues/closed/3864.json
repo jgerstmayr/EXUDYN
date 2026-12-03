@@ -1,0 +1,16 @@
+{
+  "number": 3864,
+  "title": "contactFlexibleHalfPipe.py: the half-pipe as ObjectSolidFEM with linearKinematics, its stresses as contour",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "The half-pipe of the example is a linear ObjectGenericODE2, which has no elements and shows no stresses; as ObjectSolidFEM with linearKinematics (CreateSolidFEM), which computes its element matrices once, it gives the same results to round-off, runs about 2.6 times faster and shows the von Mises stress under the ball and the cube.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 20:43",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/contactFlexibleHalfPipe.py",
+  "releaseNotes": "contactFlexibleHalfPipe.py computes the half-pipe as ObjectSolidFEM with linearKinematics, about 2.6 times faster, and shows the von Mises stress as contour.",
+  "resolvedInVersion": "1.14.91"
+}

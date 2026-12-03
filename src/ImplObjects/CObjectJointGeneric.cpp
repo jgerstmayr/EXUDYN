@@ -51,30 +51,51 @@ static void JointGenericEquations(const CObjectJointGenericParameters& parameter
 }
 
 //! the equations on the connector interface (#2745); at velocity level (index 2) the time derivatives of those of the
-//! relative frame, without the offset of the user function, lambda_i = 0 on the free axes
+//! relative frame, with the frame J0 rotated by the offset of offsetUserFunction and turning with the rate of
+//! offsetUserFunction_t, minus the translational rate of offsetUserFunction_t; lambda_i = 0 on the free axes
 void CObjectJointGeneric::ComputeConstraintEquationsRigid(FlatArray<const MarkerRigid<Real>> markers, const LinkedDataVector& lambda, Real t, bool velocityLevel, ConstSizeVector<maxConstraintEquations>& equations) const
 {
+	Vector6D userOffset(0.);
+	if (parameters.offsetUserFunction) { EvaluateUserFunctionOffset(userOffset, cSystemData->GetMainSystemBacklink(), t); }
 	if (!velocityLevel)
 	{
-		Vector6D userOffset(0.);
-		if (parameters.offsetUserFunction) { EvaluateUserFunctionOffset(userOffset, cSystemData->GetMainSystemBacklink(), t); }
 		JointGenericEquations(parameters, userOffset, markers[0], markers[1], lambda, equations, nullptr);
 	}
 	else
 	{
-		if (parameters.offsetUserFunction_t)
+		Vector6D userOffset_t(0.);
+		if (parameters.offsetUserFunction_t) { EvaluateUserFunctionOffset_t(userOffset_t, cSystemData->GetMainSystemBacklink(), t); }
+		const Vector3D rotation({ userOffset[3], userOffset[4], userOffset[5] });
+		const Vector3D rotation_t({ userOffset_t[3], userOffset_t[4], userOffset_t[5] });
+		if (!parameters.offsetUserFunction && (rotation_t[0] != 0. || rotation_t[1] != 0. || rotation_t[2] != 0.))
 		{
-			PyError("ObjectJointGeneric: offsetUserFunction_t not implemented for velocity level constraints!", PyErrorType::notImplementedError);
+			PyError("ObjectJointGeneric " + EXUstd::ToString(GetObjectNumber()) + ": offsetUserFunction_t gives a rate of the rotation, "
+				"but the rotated frame J0 needs the rotation itself: give offsetUserFunction as well", PyErrorType::modelError);
 		}
 		const Matrix3D& A0 = markers[0].frame.GetRotation();
 		const Matrix3D& A1 = markers[1].frame.GetRotation();
+		Matrix3D A0all = ApplyRotationMarker(A0, parameters.rotationMarker0);
+		Vector3D omega0 = A0 * markers[0].angularVelocityLocal;
+		if (rotation[0] != 0. || rotation[1] != 0. || rotation[2] != 0. || rotation_t[0] != 0. || rotation_t[1] != 0. || rotation_t[2] != 0.)
+		{
+			//the angular velocity of the rotated J0: that of J0 plus G(rotation) rotation_t of the Tait-Bryan angles, in J0
+			const auto G = RigidBodyMath::RotXYZ2GTemplate(rotation);
+			Vector3D omegaOffset;
+			for (Index i = 0; i < 3; i++) { omegaOffset[i] = G(i, 0) * rotation_t[0] + G(i, 1) * rotation_t[1] + G(i, 2) * rotation_t[2]; }
+			omega0 += A0all * omegaOffset;
+			A0all = A0all * RigidBodyMath::RotXYZ2RotationMatrix(rotation);
+		}
 		const Index* constrainedAxes = parameters.constrainedAxes.GetDataPointer();
 		Vector6D values;
-		JointRelativeFrameEquations_t(constrainedAxes, parameters.alternativeConstraints, ApplyRotationMarker(A0, parameters.rotationMarker0),
+		JointRelativeFrameEquations_t(constrainedAxes, parameters.alternativeConstraints, A0all,
 			ApplyRotationMarker(A1, parameters.rotationMarker1), markers[1].frame.GetTranslation() - markers[0].frame.GetTranslation(),
-			markers[0].velocity, A0 * markers[0].angularVelocityLocal, markers[1].velocity, A1 * markers[1].angularVelocityLocal, values);
+			markers[0].velocity, omega0, markers[1].velocity, A1 * markers[1].angularVelocityLocal, values);
 		equations.SetNumberOfItems(6);
-		for (Index i = 0; i < 6; i++) { equations[i] = (constrainedAxes[i] == 1) ? values[i] : lambda[i]; }
+		for (Index i = 0; i < 6; i++)
+		{
+			if (constrainedAxes[i] != 1) { equations[i] = lambda[i]; }
+			else { equations[i] = (i < 3) ? values[i] - userOffset_t[i] : values[i]; }
+		}
 	}
 }
 
@@ -94,6 +115,23 @@ void CObjectJointGeneric::ComputeJacobianAE_AE(ResizableMatrix& jacobian_AE) con
 	{
 		if (parameters.constrainedAxes[i] == 0) { jacobian_AE(i, i) = 1.; }
 	}
+}
+
+//! the offset of the joint at the levels of the solver (#3861): offsetUserFunction at position level, its time derivative
+//! offsetUserFunction_t at velocity level, both for a solver that takes both levels
+STDstring CObjectJointGeneric::ConstraintLevelError(ConstraintLevels::Type levels, PyErrorType& errorType) const
+{
+	if ((levels & ConstraintLevels::position) && parameters.offsetUserFunction_t && !parameters.offsetUserFunction)
+	{
+		return "ObjectJointGeneric: offsetUserFunction_t is not evaluated at position level, whose offset is given by offsetUserFunction: "
+			"give offsetUserFunction, the offset whose time derivative offsetUserFunction_t is";
+	}
+	if ((levels & ConstraintLevels::velocity) && parameters.offsetUserFunction && !parameters.offsetUserFunction_t)
+	{
+		return "ObjectJointGeneric: the change of the offset of offsetUserFunction is not followed at velocity level without its time derivative: "
+			"give offsetUserFunction_t, the time derivative of offsetUserFunction";
+	}
+	return STDstring();
 }
 
 JacobianType::Type CObjectJointGeneric::GetAvailableJacobians() const

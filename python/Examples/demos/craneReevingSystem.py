@@ -106,8 +106,8 @@ dictTower = mbs.CreateRigidBody(
 [nTower, bTower] = [dictTower['nodeNumber'], dictTower['bodyNumber']]
 
 ## add joint for tower
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-markerTowerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bTower, localPosition=[0,-0.5*H,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+markerTowerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bTower, localHT=exu.HT(translation=[0,-0.5*H,0])))
 oJointTower = mbs.AddObject(GenericJoint(markerNumbers=[markerGround, markerTowerGround],
                                     constrainedAxes=[1,1,1,1,1,1],
                                     visualization=VGenericJoint(axesRadius=0.5*sJoint, axesLength=1.5*sJoint)))
@@ -170,15 +170,15 @@ dictArm = mbs.CreateRigidBody(
 [nArm, bArm] = [dictArm['nodeNumber'], dictArm['bodyNumber']]
 
 ## create revolute joint between tower and arm
-markerTowerArm = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bTower, localPosition=[0,0.5*H,0]))
-markerArmTower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=[-0.5*L,0,0]))
+markerTowerArm = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bTower, localHT=exu.HT(translation=[0,0.5*H,0])))
+markerArmTower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=[-0.5*L,0,0])))
 oJointArm = mbs.AddObject(GenericJoint(markerNumbers=[markerTowerArm, markerArmTower],
                                     constrainedAxes=[1,1,1,1,0,1],
                                     visualization=VGenericJoint(axesRadius=0.5*sJoint, axesLength=1.5*sJoint)))
 
 ## create prismatic joint between arm and carriage
-markerArmCarr = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=[0,-carrYoff,0]))
-markerCarrArm = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=[0,0,0]))
+markerArmCarr = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=[0,-carrYoff,0])))
+markerCarrArm = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr))
 oJointCarr = mbs.AddObject(GenericJoint(markerNumbers=[markerArmCarr, markerCarrArm],
                                     constrainedAxes=[0,1,1,1,1,1],
                                     visualization=VGenericJoint(axesRadius=0.5*sJoint, axesLength=1.5*sJoint)))
@@ -186,9 +186,9 @@ oJointCarr = mbs.AddObject(GenericJoint(markerNumbers=[markerArmCarr, markerCarr
 #++++++++++++++++++++++++++++
 ## set up marker lists and local axes for sheaves for reeving system for motion of carriage at tower
 markerListCarriage1 = []
-markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=pRollArm[0]))]
-markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=pRollArm[1]))]
-markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=[ 0.5*Lcarr,0,0]))]
+markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=pRollArm[0])))]
+markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=pRollArm[1])))]
+markerListCarriage1+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=[ 0.5*Lcarr,0,0])))]
 markerListCarriage1+=[mNodeCarr,mNodeGround]
 
 LrefRopeCarriage1 = L+pi*rCarr+0.5*L-0.5*Lcarr
@@ -199,8 +199,8 @@ for i, radius in enumerate(rRollArm):
 
 ## set up marker lists and local axes for sheaves for reeving system for motion of carriage at arm end
 markerListCarriage2 = []
-markerListCarriage2+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=pRollArm[2]))]
-markerListCarriage2+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=[-0.5*Lcarr,0,0]))]
+markerListCarriage2+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=pRollArm[2])))]
+markerListCarriage2+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=[-0.5*Lcarr,0,0])))]
 markerListCarriage2+=[mNodeCarr,mNodeGround]
 
 LrefRopeCarriage2 = 0.5*L-0.5*Lcarr
@@ -265,17 +265,17 @@ dictHook = mbs.CreateRigidBody(
 
 ## create list of markers for hook-reeving system
 markerListHook = []
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=[-0.5*L,-carrYoff+2*rHook,0]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=pRollCarr[0]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localPosition=pRollHook[0]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=pRollCarr[1]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localPosition=pRollHook[1]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=pRollCarr[3]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localPosition=pRollHook[3]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=pRollCarr[2]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localPosition=pRollHook[2]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localPosition=pRollCarr[4]))]
-markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localPosition=[ 0.5*L,-carrYoff+2*rHook,0]))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=[-0.5*L,-carrYoff+2*rHook,0])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=pRollCarr[0])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localHT=exu.HT(translation=pRollHook[0])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=pRollCarr[1])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localHT=exu.HT(translation=pRollHook[1])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=pRollCarr[3])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localHT=exu.HT(translation=pRollHook[3])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=pRollCarr[2])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bHook, localHT=exu.HT(translation=pRollHook[2])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCarr, localHT=exu.HT(translation=pRollCarr[4])))]
+markerListHook+= [mbs.AddMarker(MarkerBodyRigid(bodyNumber=bArm, localHT=exu.HT(translation=[ 0.5*L,-carrYoff+2*rHook,0])))]
 markerListHook+=[mNodeHook,mNodeGround]
 
 LrefRopeHook = 8*0.5*H+L+8*pi*rHook

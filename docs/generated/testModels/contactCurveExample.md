@@ -56,7 +56,7 @@ if True:
                                 #create2D=True, #not possible here, as COM must be 0 with 2D
                                 )
     
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localPosition=[-L,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localHT=exu.HT(translation=[-L,0,0])))
     
     #create 2D points for contact curve (linear segments)    
     pList = []
@@ -89,7 +89,7 @@ if True:
     segmentsData = segmentsData[1:,:] #we do not like to close curve, so remove first segment
     nSeg = len(segmentsData)
             
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pOff+[0,0,0])))
     nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                                numberOfDataCoordinates=4*1))
 
@@ -128,7 +128,7 @@ if True:
                                                   graphics.Sphere(point=[0.5*L,0,0], radius=rPin, nTiles=16, color=graphics.color.darkgrey)],
                                 )
     
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localPosition=[0.5*L,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localHT=exu.HT(translation=[0.5*L,0,0])))
 
     #create 2D points for contact curve (linear segments)    
     pList = []
@@ -147,7 +147,7 @@ if True:
     segmentsData = segmentsData[1:,:]
     nSeg = len(segmentsData)
             
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pOff+[0,0,0])))
     nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                                numberOfDataCoordinates=4*1))
 

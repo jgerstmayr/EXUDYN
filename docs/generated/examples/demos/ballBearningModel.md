@@ -99,9 +99,9 @@ graphicsDataListInner = [shaftGraphics, graphics.Basis(origin=[0,0,width],length
 offsetList = [-shaftLength*0.3, shaftLength*0.3, ]
 for offsetZ in offsetList:
     #fixed outer ring:
-    mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,offsetZ]))
+    mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,offsetZ])))
     #rotating inner ring:
-    mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner, localPosition=[0,0,offsetZ]))
+    mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner, localHT=exu.HT(translation=[0,0,offsetZ])))
     
     graphicsDataListInner+=[graphics.Move(bearingGraphics['innerRingGraphics'],[0,0,offsetZ])]
 

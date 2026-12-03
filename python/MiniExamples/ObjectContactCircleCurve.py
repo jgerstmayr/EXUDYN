@@ -28,7 +28,7 @@ mTube = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigi
 wheel = mbs.CreateRigidBody(inertia=InertiaCylinder(density=1000, length=0.02, outerRadius=0.2, axis=1),
                             referencePosition=[0,0,0.25], gravity=[0,0,-9.81])
 mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=wheel))
-mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0.25])), mWheel],
+mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,0.25]))), mWheel],
                            constrainedAxes=[1,1,0, 1,1,1]))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=5, initialCoordinates=[-1, 1, 0, 0, 0]))
 mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mTube], nodeNumber=nData, circleRadius=0.2, circleAxis=[0,1,0],

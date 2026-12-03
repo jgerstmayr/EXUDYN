@@ -28,12 +28,16 @@
 #   python           False: the value exists in C++ only
 #   stringText       text in a bit string function instead of the name; '' omits the value there
 #   stringIf         additional C++ condition for that text, e.g. '!(var & Body)'
+#   deprecated       Deprecated(since, expires, advice=...) of a value that goes: the note opens its description,
+#                    and each item parameter of the type declares the value in deprecatedValues, which warns
 # Author:   Johannes Gerstmayr
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+from definitionTypes import Deprecated
+
 
 class EnumValue:
-    def __init__(self, name, value, description, python=True, stringText=None, stringIf='', userType=None):
+    def __init__(self, name, value, description, python=True, stringText=None, stringIf='', userType=None, deprecated=None):
         self.name = name
         self.value = value
         self.description = description
@@ -41,6 +45,13 @@ class EnumValue:
         self.stringText = stringText
         self.stringIf = stringIf
         self.userType = userType #index 0-3 of a user type, whose name the user sets (#2989)
+        self.deprecated = deprecated
+
+    def Text(self, markdown=False):
+        """the description; for a deprecated value the DeprecationNote first"""
+        if self.deprecated is None:
+            return self.description
+        return self.deprecated.Note(markdown=markdown) + '. ' + self.description
 
 
 #the four user types of a bit enumeration from bit firstBit on (#2989)
@@ -341,7 +352,8 @@ enumTypes = [
              cppNote='the field of LoadDistributed (#3600)'),
     EnumType('MarkerRotationMode', 'MarkerRotationMode',
              'The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well.\n\n',
-             [EnumValue('Standard', 0, 'deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face'),
+             [EnumValue('Standard', 0, 'the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face',
+                        deprecated=Deprecated('1.13.796', 2029, advice='use Alternative, or BestFit for large rotations of the interface')),
               EnumValue('Alternative', 1, 'the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame'),
               EnumValue('BestFit', 2, 'the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM'),
               ],

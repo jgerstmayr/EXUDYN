@@ -28,7 +28,7 @@ plate.CreateANCFThinPlateElements(mbs) #adds ObjectANCFThinPlate elements on Nod
 for node in plate.boundaryNodeNumbers['left']:
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,
-                  localPosition=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference))),
+                  localHT=exu.HT(translation=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)))),
                   mNode]))
 for element in plate.elementNumbers:
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=element)),

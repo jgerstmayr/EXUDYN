@@ -172,14 +172,14 @@ c = 4.e4  # damping coefficient Ns/m
 
 ## add markers for joints
 markerRodACSlider = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=2,
-                                                           localPosition=[lengthRod/2,0,0]))
+                                                           localHT=exu.HT(translation=[lengthRod/2,0,0])))
 markerSliderPointE = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=1,
-                                                           localPosition=[dimSlider/2,0,0]))
+                                                           localHT=exu.HT(translation=[dimSlider/2,0,0])))
 
 markerRodBDSlider = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=3,
-                                                           localPosition=[lengthRod/2,0,0]))
+                                                           localHT=exu.HT(translation=[lengthRod/2,0,0])))
 markerSliderPointF = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=1,
-                                                           localPosition=[-dimSlider/2,0,0]))
+                                                           localHT=exu.HT(translation=[-dimSlider/2,0,0])))
 
 ## add spring-dampers for compliant mechanism
 mbs.AddObject(SpringDamper(markerNumbers=[markerSliderPointE, markerRodACSlider], stiffness=k, damping=c, referenceLength=l0))

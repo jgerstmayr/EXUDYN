@@ -28,7 +28,7 @@ The parameters of the item; in a dictionary, its type is 'SuperElementInterface'
 | **interfaceAxes** | Matrix3D | 9 | [[1,0,0], [0,1,0], [0,0,1]] | (symbol: $[\ev_1,\, \ev_2,\, \nv]$) the in-plane axes and the normal of the interface as columns, in the body frame, e.g. interface['axes'] |
 | **interfaceLength** | UReal |  | 0. | (symbol: $L_I$) the length of the interface, the unit of $u$ and $v$, e.g. interface['length']; 0: no coordinates $(u, v)$, the marker cannot be evaluated between its nodes |
 | **localHT** | HomogeneousTransformation |  | None (identity) | the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid |
-| **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2 |
+| **rotationMode** | MarkerRotationMode |  | MarkerRotationMode.Alternative | how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2; the value 0: **DEPRECATED** (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface |
 | **visualization** | VMarkerSuperElementInterface |  |  | parameters for visualization of item |
 
 ## Visualization parameters

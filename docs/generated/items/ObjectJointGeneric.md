@@ -33,7 +33,7 @@ The parameters of the item; in a dictionary, its type is 'JointGeneric':
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **offsetUserFunctionParameters** | Vector6D | 6 | [0.,0.,0.,0.,0.,0.] | (symbol: $\pv_{par}$) vector of 6 parameters for joint's offsetUserFunction |
 | **offsetUserFunction** | ObjectJointGenericOffsetUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^6$) A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters) |
-| **offsetUserFunction_t** | ObjectJointGenericOffsetUserFunction_t |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^6$) (NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters |
+| **offsetUserFunction_t** | ObjectJointGenericOffsetUserFunction_t |  | 0 | (symbol: $\mathrm{UF}_t \in \Rcal^6$) time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2) |
 | **alternativeConstraints** | Bool |  | False | **DEPRECATED** (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582) |
 | **visualization** | VObjectJointGeneric |  |  | parameters for visualization of item |
 
@@ -136,8 +136,17 @@ $$
 $$
 
 At velocity level (index 2), the equations are the time derivatives of the index 3 equations: the rows of their
-Jacobian times the velocities and angular velocities of the markers, see [](#sec-constraintjacobian).
-They do not contain the offset of the user function; with `offsetUserFunction_t`, the velocity level raises an error.
+Jacobian times the velocities and angular velocities of the markers, see [](#sec-constraintjacobian). With user
+functions, the joint frame $J0$ is rotated by the angles $UF_{3,4,5}$ of `offsetUserFunction` and turns with the
+rates $\mathrm{UF}_{t,3,4,5}$ of `offsetUserFunction_t`, and the translational equations subtract the rates
+$\mathrm{UF}_{t,0,1,2}$, e.g., for all translations constrained
+
+$$
+\LU{0}{\vv}_{m1} - \LU{0}{\vv}_{m0} - \mathrm{UF}_{t,0,1,2}(mbs, t, i_N, \pv_{par}) = \Null
+$$
+
+A solver at velocity level raises an error at its start for `offsetUserFunction` without `offsetUserFunction_t`, a
+solver at position level for `offsetUserFunction_t` without `offsetUserFunction`.
 
 **Equations for rotational part (`activeConnector = True`)**:
 
@@ -205,10 +214,11 @@ A user function, which computes scalar offset for relative joint translation and
 e.g., in order to move or rotate a body on a prescribed trajectory.
 It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
 either zero or compatible initial offset-velocity.
-The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
-accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
-derivative by the time from `offsetUserFunction` itself, by differences.
+The `offsetUserFunction` gives the offset at position level: for the static solver and index 3 time integration
+(GeneralizedAlpha). The solvers at velocity level (index 2: `useIndex2Constraints`, TrapezoidalIndex2) and the implicit
+Runge-Kutta methods, which take both levels, need `offsetUserFunction_t` in addition; without it they raise an error at
+their start. The initial accelerations, the check of the initial velocities and `projectInitialVelocities` of the
+implicit solvers take the derivative by the time from `offsetUserFunction` itself, by differences.
 
 Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -227,10 +237,12 @@ for all relative translational and rotational joint coordinates:
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 **Userfunction**: `offsetUserFunction_t(mbs, t, itemNumber, offsetUserFunctionParameters)`
-A user function, which computes an offset **velocity** vector for the GenericJoint.
+A user function, which computes the time derivative of the offset vector of `offsetUserFunction` for the GenericJoint.
 It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
-The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-or for index2 time integration.
+The `offsetUserFunction_t` gives the offset at velocity level: for index 2 time integration (`useIndex2Constraints`,
+TrapezoidalIndex2) and the implicit Runge-Kutta methods. Its components 0, 1, 2 are the rates of the translations,
+its components 3, 4, 5 the rates of the Tait-Bryan angles of the rotation; a rotational offset needs `offsetUserFunction`
+as well, whose angles rotate the joint frame. At position level, `offsetUserFunction_t` alone is an error.
 
 Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.
@@ -268,8 +280,8 @@ inertia = InertiaCuboid(density=1000, sideLengths=[1,0.1,0.1])
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.5,0,0]+eulerParameters0))
 body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0,-9.81,0]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.5,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.5,0,0])))
 mbs.AddObject(ObjectJointGeneric(markerNumbers=[mGround, mBody], constrainedAxes=[1,1,1, 1,1,0]))
 
 mbs.Assemble()

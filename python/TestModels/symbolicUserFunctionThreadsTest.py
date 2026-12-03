@@ -93,7 +93,7 @@ def Solve(numberOfThreads, shared=None):
     nRigid = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, -2, 0] + list(RotationMatrix2EulerParameters(np.eye(3)))))
     oRigid = mbs.AddObject(RigidBody(nodeNumber=nRigid, mass=1, inertia=[0.1, 0.1, 0.1, 0, 0, 0]))
     nData = mbs.AddNode(NodeGenericData(initialCoordinates=[0], numberOfDataCoordinates=1))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0, -2, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0, -2, 0])))
     mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid))
     mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=[mGround, mRigid], nodeNumber=nData,
                                                        stiffness=100*np.eye(6), damping=0.1*np.eye(6),

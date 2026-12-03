@@ -144,7 +144,7 @@ if True: #now import mesh as mechanical model to EXUDYN
         print('marker0 ref pos=', pm0)
 
         mGroundCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                    localPosition=pm0,
+                                                    localHT=exu.HT(translation=pm0),
                                                     visualization=VMarkerBodyRigid(show=True)))
         mbs.AddObject(GenericJoint(markerNumbers=[mGroundCyl, mCyl], 
                                     constrainedAxes = [1]*6,

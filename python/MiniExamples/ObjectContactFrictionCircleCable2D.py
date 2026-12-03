@@ -28,7 +28,7 @@ beamInfo = GenerateBeamElementsAlongLine(mbs, positionStart=[0,0,0], positionEnd
                         numberOfElements=4, beamTemplate=cable, gravity=[0,-9.81,0],
                         groundConstraintsStart=[1,1,0,1])
 nodes, elements = beamInfo['nodes'], beamInfo['elements']
-mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.8,-0.2,0]))
+mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.8,-0.2,0])))
 nSegments = 4
 for e in elements:
     mShape = mbs.AddMarker(MarkerBodyCable2DShape(bodyNumber=e, numberOfSegments=nSegments))

@@ -62,7 +62,7 @@ mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 #the Distance of deactivated contacts: a tilted cone against a fixed cone and against a triangle
 rotation = RotationMatrixX(0.5) @ RotationMatrixY(0.3)
-mFixedCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 10, 0]))
+mFixedCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 10, 0])))
 trianglePoints = [[-0.5, 9.6, -0.1], [0.5, 9.7, 0.], [0., 10.5, -0.05]]
 items = []
 for position in [[0.1, 10.05, 0.32], [0.05, 9.95, 0.2], [0.2, 10.1, 0.15]]:
@@ -97,7 +97,7 @@ nLying, mLying, marker = Cone([0, 1.2, rm*cMath.cos(alpha) + 0.005], RotationMat
 mbs.AddObject(ObjectContactConeTriangle(markerNumbers=[marker, mGround], coneRadii=[r0, r1], coneLength=L, trianglePoints=plane,
                                         infinitePlane=True, visualization=VObjectContactConeTriangle(show=True), **Law()))
 nOnCone, mOnCone, marker = Cone([0, 1.8, 0.1 + 0.5*L + 0.01])
-mbs.AddObject(ObjectContactConeCone(markerNumbers=[marker, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 1.8, 0]))],
+mbs.AddObject(ObjectContactConeCone(markerNumbers=[marker, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 1.8, 0])))],
                                     conesRadii0=[r0, r1], conesRadii1=[0.3, 0.2], conesLengths=[L, 0.2],
                                     visualization=VObjectContactConeCone(show=True), **Law()))
 rC = 0.15 #a fixed cylinder along x, as a cone of equal radii

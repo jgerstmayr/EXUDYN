@@ -65,7 +65,7 @@ gBack = graphics.CheckerBoard([0,0,-shaftLength*0.55], size=outsideDiameter*2)
 
 oGround = mbs.CreateGround(graphicsDataList=[gBack])
 #fixed outer ring:
-mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 #create body for inner ring:
 omega = 2*pi*2
@@ -92,7 +92,7 @@ mbs.CreateCoordinateConstraint(itemNumbers=[bodyInner, None],
                                coordinates=[5,None],
                                velocityLevel=True, offset=omega, show=False)
 
-mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner, localPosition=[0,0,0]))
+mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner))
 
 #++++++++++++++++++++++++++++++++++
 contactParametersRingBalls={'contactStiffness':5e6,'contactDamping':50,

@@ -84,6 +84,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactFrictionCircleCable2DnoFrictionTest.py <contactFrictionCircleCable2DnoFrictionTest>` | ObjectContactFrictionCircleCable2D without a friction model - frictionStiffness and frictionVelocityPenalty zero - has ... |
 | {doc}`contactPlasticityTest.py <contactPlasticityTest>` | The adhesive elasto-plastic model of the contact points (#3336), contactPlasticityRatio, adhesionCoefficient and ... |
 | {doc}`contactPrimitivesTableTest.py <contactPrimitivesTableTest>` | All contacts between primitive shapes at once (#3343): two spheres, two cylinders, two cones and two polytopes (a cube ... |
+| {doc}`contactSoftSolidSphereTest.py <contactSoftSolidSphereTest>` | A ball touching a surface, its contact distributed over the contact area: ObjectContactSurfaceSurface with the Gauss ... |
 | {doc}`contactSphereCurveTest.py <contactSphereCurveTest>` | ObjectContactSphereCurve: spheres against tubes, curve markers with a radius: (a) a ball at rest on a tube along a ... |
 | {doc}`contactSphereDeformableSurfaceTest.py <contactSphereDeformableSurfaceTest>` | ObjectContactSphereSurface on the deformable surface markers: MarkerShellSurface on the elements of ... |
 | {doc}`contactSphereSphereSwitchAtStepStartTest.py <contactSphereSphereSwitchAtStepStartTest>` | A ball hits a fixed sphere (ObjectContactSphereSphere, contactStiffness 2e7) with the gap closing a tiny distance after ... |
@@ -165,6 +166,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`genericDAESymbolicTest.py <genericDAESymbolicTest>` | ObjectGenericDAE with recorded user functions (#3189): a nonlinear oscillator of two ODE2 coordinates with a cubic ... |
 | {doc}`genericDAETest.py <genericDAETest>` | ObjectGenericDAE, ODE2, ODE1 and algebraic equations on the coordinates of its nodes (#3143): its ODE2 part against ... |
 | {doc}`genericDAEUserFunctionsTest.py <genericDAEUserFunctionsTest>` | The massMatrixUserFunction, constraintUserFunction and jacobianUserFunction of ObjectGenericDAE (#3191): a pendulum in ... |
+| {doc}`genericJointOffsetIndex2Test.py <genericJointOffsetIndex2Test>` | ObjectJointGeneric with a time-dependent offset at position level (index 3, offsetUserFunction) and at velocity level ... |
 | {doc}`genericJointUserFunctionTest.py <genericJointUserFunctionTest>` | Test for GenericJoint with userFunction |
 | {doc}`genericODE1duplicateNodeTest.py <genericODE1duplicateNodeTest>` | The numerical Jacobian of ODE1 coordinates that an object addresses twice (#1424): an ObjectGenericODE1 on the same ... |
 | {doc}`genericODE1JacobianTest.py <genericODE1JacobianTest>` | The analytic Jacobian of ObjectGenericODE1 (#3143): without rhsUserFunction, the Jacobian of the right-hand side A y + ... |

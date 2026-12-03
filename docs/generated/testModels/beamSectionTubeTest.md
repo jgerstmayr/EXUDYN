@@ -68,7 +68,7 @@ for (k, (name, geometry)) in enumerate(geometries.items()):
     beams[name] = mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=[n0, n1], length=L, sectionData=section,
                                                               visualization=VObjectBeamGeometricallyExact(sectionGeometry=geometry)))
     mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=n1)), loadVector=[0, 0, -50]))
-    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, y, 0])),
+    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, y, 0]))),
                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=n0))], constrainedAxes=[1]*6))
 
 mbs.Assemble()

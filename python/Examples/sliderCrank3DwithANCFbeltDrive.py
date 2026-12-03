@@ -187,16 +187,16 @@ oSlider = mbs.AddObject(MassPoint(mass = massSlider,
 ##Markers##
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 mCrank_Rod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCrank_3D,
-                                           localPosition=[-L_A,0,ba_1/2]))
+                                           localHT=exu.HT(translation=[-L_A,0,ba_1/2])))
 mjoint2leftC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCrank_3D,
-                                             localPosition = [0,0,-ba_0]))
+                                             localHT=exu.HT(translation=[0,0,-ba_0])))
 mjoint2rightC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCrank_3D,
-                                              localPosition = [0,0,ba_1+ba_2]))
+                                              localHT=exu.HT(translation=[0,0,ba_1+ba_2])))
 
 mRodLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRod,
-                                         localPosition=[-L_B/2,0,0]))
+                                         localHT=exu.HT(translation=[-L_B/2,0,0])))
 mRodRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRod,
-                                          localPosition=[ L_B/2,0,0])) 
+                                          localHT=exu.HT(translation=[ L_B/2,0,0]))) 
 
 mSlider = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oSlider,
                                            localPosition=[0,0,0]))

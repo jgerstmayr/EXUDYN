@@ -1048,7 +1048,7 @@ def CheckTree(tree, tables, fixes=None, source=None):
                     if fixes is not None and keyword.arg in ['rotationMarker0', 'rotationMarker1'] and 'localHT' in entry[0] \
                             and entry[1] != '':
                         FixRotationMarker(node, keyword, int(keyword.arg[-1]))
-                    if fixes is not None and entry[0].startswith('use ') and entry[1] != '': #a renamed parameter (#2814)
+                    if fixes is not None and entry[0][len('use '):].isidentifier() and entry[0].startswith('use ') and entry[1] != '': #a renamed parameter (#2814)
                         fixes.append(('span', keyword.lineno, keyword.col_offset, keyword.col_offset + len(keyword.arg),
                                       entry[0][len('use '):]))
 
@@ -1069,7 +1069,7 @@ def CheckTree(tree, tables, fixes=None, source=None):
                             pairs = list(zip(node.keys, node.values))
                             DeleteItem(pairs, keys.index(key))  #a visualization parameter that does nothing (#2938)
                         keyNode = node.keys[keys.index(key)]
-                        if fixes is not None and entry[0].startswith('use ') and entry[1] != '' and keyNode.lineno == keyNode.end_lineno:
+                        if fixes is not None and entry[0].startswith('use ') and entry[0][len('use '):].isidentifier() and entry[1] != '' and keyNode.lineno == keyNode.end_lineno:
                             fixes.append(('span', keyNode.lineno, keyNode.col_offset + 1, keyNode.end_col_offset - 1,
                                           entry[0][len('use '):]))   #inside the quotes
 

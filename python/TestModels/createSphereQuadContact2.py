@@ -48,7 +48,7 @@ oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,0]
                                                                    alternatingColor=graphics.color.lightgrey2[0:3]+[graphics.material.indexChrome],
                                                                    ), ])
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
 
 #for explicit solver, we need Lie group node:
 nodeType=exu.NodeType.RotationRotationVector if isExplicitSolver else exu.NodeType.RotationEulerParameters

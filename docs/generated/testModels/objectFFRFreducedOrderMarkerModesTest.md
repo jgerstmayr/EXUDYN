@@ -60,7 +60,7 @@ def Model(precomputeMarkerModes, rotationMode, weightsRight=weightsRight):
     mbs.SetObjectParameter(oFFRF, 'precomputeMarkerModes', precomputeMarkerModes)
 
     oGround = mbs.CreateGround()
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pLeft))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pLeft)))
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oFFRF, meshNodeNumbers=nodesLeft, weightingFactors=weightsLeft))
     mbs.AddObject(GenericJoint(markerNumbers=[mLeft, mGround], constrainedAxes=[1,1,1,1,1,1]))
 

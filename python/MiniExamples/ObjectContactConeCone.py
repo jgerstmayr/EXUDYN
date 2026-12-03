@@ -25,8 +25,8 @@ inertia = InertiaCylinder(density=1000, length=0.2, outerRadius=0.1, axis=2) #ab
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.21]+eulerParameters0))
 cone = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=cone)), loadVector=[0,0,-9.81]))
-mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone, localPosition=[0,0,0]))
-mFixed = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mCone = mbs.AddMarker(MarkerBodyRigid(bodyNumber=cone))
+mFixed = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
 mbs.AddObject(ObjectContactConeCone(markerNumbers=[mCone, mFixed], nodeNumber=nData, conesRadii0=[0.1,0.05],
                                     conesRadii1=[0.3,0.2], conesLengths=[0.2,0.2], contactStiffness=1e5, contactDamping=1e3))

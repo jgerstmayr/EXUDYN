@@ -60,7 +60,7 @@ tipPosition = [length + tipRadius, 0, 0]
 tipSphere = mbs.CreateRigidBody(inertia=InertiaSphere(steel*4/3*np.pi*tipRadius**3, tipRadius), referencePosition=tipPosition,
                                 gravity=[0, 0, -9.81],
                                 graphicsDataList=[graphics.Sphere(radius=tipRadius, color=graphics.color.steelblue, nTiles=24)])
-mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=tipSphere, localPosition=[-tipRadius, 0, 0])), mEnd],
+mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=tipSphere, localHT=exu.HT(translation=[-tipRadius, 0, 0]))), mEnd],
                                  constrainedAxes=[1]*6, visualization=VObjectJointGeneric(show=False)))
 
 #the ball, flying along -y against the tip sphere, slightly before it touches

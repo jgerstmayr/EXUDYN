@@ -104,7 +104,7 @@ mbs.AddObject(CartesianSpringDamper(markerNumbers=[groundMarker0, rotorAxisMarke
                                     stiffness=[k,k,k], damping=[d, d, d]))
 
 #add force/torque:
-rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localPosition=[0,r,0]))
+rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localHT=exu.HT(translation=[0,r,0])))
 mbs.AddLoad(Force(markerNumber=rotorRigidMarker, loadVector=[0.3,0.2,0.1], loadVectorUserFunction = userLoad))
 #mbs.AddLoad(Torque(markerNumber=rotorRigidMarker, loadVector=[torque,0,0]))
 

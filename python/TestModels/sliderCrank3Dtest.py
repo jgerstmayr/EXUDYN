@@ -134,14 +134,14 @@ dict2 = mbs.CreateRigidBody(referencePosition=pC,
 
 
 oGround = mbs.CreateGround()
-markerGroundA = mbs.AddMarker(MarkerBodyRigid(name='markerGroundA', bodyNumber=oGround, localPosition=pA))
-markerGroundD = mbs.AddMarker(MarkerBodyRigid(name='markerGroundD', bodyNumber=oGround, localPosition=[0,0,0]))
+markerGroundA = mbs.AddMarker(MarkerBodyRigid(name='markerGroundA', bodyNumber=oGround, localHT=exu.HT(translation=pA)))
+markerGroundD = mbs.AddMarker(MarkerBodyRigid(name='markerGroundD', bodyNumber=oGround))
 
 markerCrankA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0))
-markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,lAB]))
+markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[0,0,lAB])))
 
-markerConrodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.5*lBC,0,0]))
-markerConrodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[ 0.5*lBC,0,0]))
+markerConrodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.5*lBC,0,0])))
+markerConrodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[ 0.5*lBC,0,0])))
 
 markerSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b2))
 

@@ -43,7 +43,7 @@ oGround = mbs.CreateGround(graphicsDataList=[#graphics.CheckerBoard(point=[0,0,-
                                                            color=graphics.color.dodgerblue)
                                              ])
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
 
 listMasses=[]
 sPosList=[]

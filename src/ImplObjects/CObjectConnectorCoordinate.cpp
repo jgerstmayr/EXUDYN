@@ -72,6 +72,24 @@ void CObjectConnectorCoordinate::ComputeConstraintEquationsTemplate(FlatArray<co
 	}
 }
 
+//! the offset at the levels of the solver (#3861): offsetUserFunction at position level, offsetUserFunction_t at velocity
+//! level, also always with velocityLevel = True; both for a solver that takes both levels
+STDstring CObjectConnectorCoordinate::ConstraintLevelError(ConstraintLevels::Type levels, PyErrorType& errorType) const
+{
+	if (parameters.velocityLevel) { levels = ConstraintLevels::velocity; }
+	if ((levels & ConstraintLevels::position) && parameters.offsetUserFunction_t && !parameters.offsetUserFunction)
+	{
+		return "ObjectConnectorCoordinate: offsetUserFunction_t is not evaluated at position level, whose offset is given by offsetUserFunction: "
+			"give offsetUserFunction, the offset whose time derivative offsetUserFunction_t is";
+	}
+	if ((levels & ConstraintLevels::velocity) && parameters.offsetUserFunction && !parameters.offsetUserFunction_t)
+	{
+		return STDstring("ObjectConnectorCoordinate: ") + (parameters.velocityLevel ? "with velocityLevel = True, " : "")
+			+ "offsetUserFunction is not evaluated at velocity level: give offsetUserFunction_t, its time derivative";
+	}
+	return STDstring();
+}
+
 void CObjectConnectorCoordinate::ComputeConstraintEquationsCoordinate(FlatArray<const MarkerCoordinate<Real>> markers, const LinkedDataVector& lambda, Real t, bool velocityLevel, ConstSizeVector<maxConstraintEquations>& equations) const
 {
 	ComputeConstraintEquationsTemplate(markers, t, velocityLevel, equations);

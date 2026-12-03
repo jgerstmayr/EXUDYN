@@ -48,7 +48,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`ComputeSensitivitiesExample.py <ComputeSensitivitiesExample>` | This example calculates the sensitivities of a mass-spring-damper-system by varying mass, spring,  |
 | {doc}`contactCurvePolynomial.py <contactCurvePolynomial>` | Test for ObjectContactCurveCircles with polynomial enhancement |
 | {doc}`contactCurveWithLongCurve.py <contactCurveWithLongCurve>` | Test for ObjectContactCurveCircles, curves generated from reeving system functionality |
-| {doc}`contactFlexibleHalfPipe.py <contactFlexibleHalfPipe>` | A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, a linear ObjectGenericODE2 whose outer face rests ... |
+| {doc}`contactFlexibleHalfPipe.py <contactFlexibleHalfPipe>` | A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, an ObjectSolidFEM with linearKinematics, which ... |
 | {doc}`contactFlexiblePlate.py <contactFlexiblePlate>` | A soft square plate of 4 x 4 ObjectANCFThinPlate elements, clamped at its edges, with a heavy ball and a rope on it: ... |
 | {doc}`coordinateSpringDamper.py <coordinateSpringDamper>` | Example with 1D spring-mass-damper system |
 | {doc}`dispyParameterVariationExample.py <dispyParameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |

@@ -122,10 +122,9 @@ oKT = mbs.AddObject(ObjectKinematicTree(nodeNumber=nGeneric, jointTypes=[exu.Joi
 
 markerAtB3 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT,
                                                     linkNumber=2,
-                                                    localPosition=[L3,0,0]))
+                                                    localHT=exu.HT(translation=[L3,0,0])))
 
-markerAtGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground,
-                                               localPosition=[0,0,0]))
+markerAtGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground))
 
 # Gelenk zum "Ground-Balken"
 
@@ -143,8 +142,7 @@ def UF(mbs, t, load):
     return [load[0], load[1], 100*(20 - mbs.GetSensorValues(sOmega)[2])] #the argument is read-only (#3008)
     
 markerAtB0 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT,
-                                                    linkNumber=0,
-                                                    localPosition=[0,0,0]))
+                                                    linkNumber=0))
 
 lTorque = mbs.AddLoad(Torque(markerNumber=markerAtB0,loadVector=[0,0,-5],
             loadVectorUserFunction=UF))

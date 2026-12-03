@@ -133,7 +133,7 @@ def RigidModel(kind, show=''):
     mbs.AddObject(ObjectGenericODE2(nodeNumbers=[node], massMatrixUserFunction=MassMatrix, forceUserFunction=Force,
                                     massMatrix=np.eye(6)))
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0.5, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localHT=exu.HT(translation=[0.5, 0, 0])))
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, mNode], stiffness=np.diag([100, 100, 100, 10, 20, 30]),
                                         damping=np.diag([1, 1, 1, 0.1, 0.1, 0.1])))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mNode, loadVector=[0.5, -0.2, 0.1]))

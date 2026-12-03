@@ -459,7 +459,7 @@ def testMarkerFrames():
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.1, 0.2, 0.3]), returnDict=True)['bodyNumber']
-        mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0.1, 0, 0]))
+        mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0.1, 0, 0])))
         mbs.AddMarker(MarkerBodyPosition(bodyNumber=body))
         mbs.Assemble()
         SC.visualizationSettings.markers.showBasis = showBasis

@@ -37,7 +37,7 @@ graphGround = graphics.CheckerBoard(point= [0,0,0], normal= [0,0,1], size= scb, 
                                         alternatingColor= [g2, g2, g2, 1.0], nTiles= 12)
 oGround = mbs.CreateGround(referencePosition = [0,0,0], 
                            graphicsDataList=[graphGround])
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,localPosition = [0,0,0], name='Ground'))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, name='Ground'))
 nGround0=mbs.AddNode(NodePointGround(referenceCoordinates = [0,0,0]))
 
 

@@ -53,7 +53,7 @@ def Strip(torqueOnElement):
                             if cMath.norm(mbs.GetObjectOutputBody(e, OVT.Position, localPosition=[xi, eta, 0],
                                               configuration=exu.ConfigurationType.Reference) - pCorner) < 1e-12)
     if torqueOnElement:
-        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=element, localPosition=local))
+        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=element, localHT=exu.HT(translation=local)))
     else:
         marker = mbs.AddMarker(MarkerNodeRigid(nodeNumber=corner))
     mbs.AddLoad(Torque(markerNumber=marker, loadVector=torque))

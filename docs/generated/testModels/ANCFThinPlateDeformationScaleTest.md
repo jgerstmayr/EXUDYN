@@ -43,7 +43,7 @@ plate = ShellMesh(vertices=[[0, 0, 0], [L, 0, 0], [L, W, 0], [0, W, 0]], numberO
 plate.CreateANCFThinPlateElements(mbs)
 for node in plate.boundaryNodeNumbers['left']:
     position = mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)
-    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=list(position))),
+    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=list(position)))),
                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))]))
 edgeNodes = plate.boundaryNodeNumbers['right']
 for node in edgeNodes:

@@ -1667,8 +1667,10 @@ class ObjectConnectorCoordinateOffsetUserFunction(Protocol):
     
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
-    The ``offsetUserFunction`` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    With ``velocityLevel = True`` and for the index 2 solvers ``offsetUserFunction_t`` is needed in addition; the initial
+    The ``offsetUserFunction`` gives the offset at position level: for the static solver and index 3 time integration
+    (GeneralizedAlpha). With ``velocityLevel = True``, for the solvers at velocity level (index 2: ``useIndex2Constraints``,
+    TrapezoidalIndex2), the implicit Runge-Kutta methods and the explicit solvers with ``eliminateConstraints``,
+    ``offsetUserFunction_t`` is needed in addition; without it these solvers raise an error at their start. The initial
     accelerations, the check of the initial velocities and ``projectInitialVelocities`` of the implicit solvers take the
     derivative by the time from ``offsetUserFunction`` itself, by differences.
     
@@ -1696,7 +1698,7 @@ class ObjectConnectorCoordinateOffsetUserFunction_t(Protocol):
     
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
     The ``offsetUserFunction_t`` is used instead of ``offsetUserFunction`` in case of ``velocityLevel = True``,
-    or for index2 time integration.
+    or for index2 time integration. At position level, ``offsetUserFunction_t`` without ``offsetUserFunction`` is an error.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -2197,10 +2199,11 @@ class ObjectJointGenericOffsetUserFunction(Protocol):
     e.g., in order to move or rotate a body on a prescribed trajectory.
     It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
     either zero or compatible initial offset-velocity.
-    The ``offsetUserFunction`` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-    With ``velocityLevel = True`` and for the index 2 solvers ``offsetUserFunction_t`` is needed in addition; the initial
-    accelerations, the check of the initial velocities and ``projectInitialVelocities`` of the implicit solvers take the
-    derivative by the time from ``offsetUserFunction`` itself, by differences.
+    The ``offsetUserFunction`` gives the offset at position level: for the static solver and index 3 time integration
+    (GeneralizedAlpha). The solvers at velocity level (index 2: ``useIndex2Constraints``, TrapezoidalIndex2) and the implicit
+    Runge-Kutta methods, which take both levels, need ``offsetUserFunction_t`` in addition; without it they raise an error at
+    their start. The initial accelerations, the check of the initial velocities and ``projectInitialVelocities`` of the
+    implicit solvers take the derivative by the time from ``offsetUserFunction`` itself, by differences.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -2223,11 +2226,13 @@ class ObjectJointGenericOffsetUserFunction(Protocol):
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, offsetUserFunctionParameters: np.ndarray) -> np.ndarray: ...
 
 class ObjectJointGenericOffsetUserFunction_t(Protocol):
-    r"""A user function, which computes an offset **velocity** vector for the GenericJoint.
+    r"""A user function, which computes the time derivative of the offset vector of ``offsetUserFunction`` for the GenericJoint.
     
     It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
-    The ``offsetUserFunction_t`` is used instead of ``offsetUserFunction`` in case of ``velocityLevel = True``,
-    or for index2 time integration.
+    The ``offsetUserFunction_t`` gives the offset at velocity level: for index 2 time integration (``useIndex2Constraints``,
+    TrapezoidalIndex2) and the implicit Runge-Kutta methods. Its components 0, 1, 2 are the rates of the translations,
+    its components 3, 4, 5 the rates of the Tait-Bryan angles of the rotation; a rotational offset needs ``offsetUserFunction``
+    as well, whose angles rotate the joint frame. At position level, ``offsetUserFunction_t`` alone is an error.
     
     Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
     ``mbs.GetObjectParameter(itemNumber, ...)``, see the according description of ``GetObjectParameter``.
@@ -10663,7 +10668,7 @@ class ObjectJointGeneric:
 
         offsetUserFunction: A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters); type: ObjectJointGenericOffsetUserFunction
 
-        offsetUserFunction_t: (NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters; type: ObjectJointGenericOffsetUserFunction_t
+        offsetUserFunction_t: time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2); type: ObjectJointGenericOffsetUserFunction_t
 
         alternativeConstraints: DEPRECATED (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, :math:`{}^{0}{\mathbf{t}}_{x0}\tp ({}^{0}{\mathbf{t}}_{y1} \times {}^{0}{\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); type: bool
 
@@ -11724,7 +11729,7 @@ class MarkerBodyRigid:
 
         bodyNumber: body number to which marker is attached to; type: ObjectIndex
 
-        localPosition: local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame; type: [float,float,float]
+        localPosition: DEPRECATED (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame. local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; type: [float,float,float]
 
         localHT: the frame of the marker in the body frame, as homogeneous transformation: its translation is localPosition, its rotation :math:`{}^{bm}{\Rot}` turns the marker frame against the body; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree; type: array_like (4x4) or exudyn.HT
 
@@ -12259,7 +12264,7 @@ class MarkerSuperElementRigid:
 
         weightingFactors: a list of :math:`n_m` weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces; type: array_like
 
-        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well; the value 0: DEPRECATED (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface
+        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well; the value 0: DEPRECATED (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface
 
         rotationsExponentialMap: DEPRECATED (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it. 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int
 
@@ -12341,7 +12346,7 @@ class MarkerSuperElementInterface:
 
         localHT: the frame of the marker against the frame of the interface, as in MarkerSuperElementRigid; type: array_like (4x4) or exudyn.HT
 
-        rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2; type: MarkerRotationMode
+        rotationMode: how the rotation of the marker follows from its mesh nodes, as in MarkerSuperElementRigid; Alternative, the default, for ObjectFFRFreducedOrder, BestFit for ObjectSolidFEM and ObjectGenericODE2; type: MarkerRotationMode; the value 0: DEPRECATED (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface
 
         visualization: visualization data, see VMarkerSuperElementInterface
 
@@ -12407,7 +12412,7 @@ class MarkerKinematicTreeRigid:
 
         linkNumber: number of link in KinematicTree to which marker is attached to; type: int
 
-        localPosition: local (link-fixed) position of marker at link :math:`n_l`, using the link (:math:`n_l`) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame; type: [float,float,float]
+        localPosition: DEPRECATED (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame. local (link-fixed) position of marker at link :math:`n_l`, using the link (:math:`n_l`) coordinate system; the translation of localHT; type: [float,float,float]
 
         localHT: the frame of the marker in the link frame, as homogeneous transformation: its translation is localPosition, its rotation turns the marker frame against the link; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree; type: array_like (4x4) or exudyn.HT
 

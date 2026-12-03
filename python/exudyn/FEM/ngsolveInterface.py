@@ -918,7 +918,7 @@ class _NGsolveMixin:
             nMK = Knonlinear.shape[0] #get size of mass matrix; assume square matrix!
             _ResortIndicesOfCSRmatrix(Kexu, nMK)
             MCK = exu.MatrixContainer()
-            MCK.SetWithSparseMatrixCSR(nMK,nMK,Kexu)
+            MCK.SetWithSparseMatrix(Kexu, nMK, nMK)
             return MCK
         
         #now add generic body built from FEM model with mass and stiffness matrix (optional damping could be added):

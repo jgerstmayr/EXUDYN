@@ -53,8 +53,7 @@ com=[0,0,0]
  
 RBinertia = InertiaCuboid(density=density, sideLengths=[sx,sy,sz])
 
-mPosGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, 
-                                            localPosition=[0,0,0]))
+mPosGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 mPosLast  = mPosGround
 
 deltaAngleZ = 0.05*pi/nBodies

@@ -334,6 +334,28 @@ void CSolverBase::InitializeSolverOutput(CSystem& computationalSystem, const Sim
 }
 
 
+void CSolverBase::CheckConstraintLevels(const CSystem& computationalSystem, const SimulationSettings& simulationSettings) const
+{
+	const ConstraintLevels::Type levels = EvaluatedConstraintLevels(simulationSettings);
+	if (levels == ConstraintLevels::none) { return; }
+	const STDstring levelText = (levels == ConstraintLevels::position) ? "at position level (index 3)"
+		: ((levels == ConstraintLevels::velocity) ? "at velocity level (index 2: timeIntegration.generalizedAlpha.useIndex2Constraints, also set by TrapezoidalIndex2)"
+		: "at position and at velocity level");
+	const ResizableArray<CObject*>& objects = computationalSystem.GetSystemData().GetCObjects();
+	for (Index i = 0; i < objects.NumberOfItems(); i++)
+	{
+		const CObject& object = *objects[i];
+		if (!EXUstd::IsOfType(object.GetType(), CObjectType::Constraint) || !object.IsActive()) { continue; }
+		PyErrorType errorType = PyErrorType::modelError;
+		const STDstring reason = ((const CObjectConstraint&)object).ConstraintLevelError(levels, errorType);
+		if (!reason.empty())
+		{
+			PyError("the " + GetSolverName() + " evaluates the constraints " + levelText + ": object " + EXUstd::ToString(i)
+				+ ", " + reason, errorType);
+		}
+	}
+}
+
 //! initialize dense/sparse computation modes
 bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
@@ -343,6 +365,7 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 
 	//some pre-checks for solver
 	if (!computationalSystem.IsSystemConsistent()) { PyError("Solver: system is inconsistent and cannot be solved (call Assemble() and check error messages)", PyErrorType::modelError); return false; }
+	CheckConstraintLevels(computationalSystem, simulationSettings);
 
 	computationalSystem.GetSystemData().GetNumberOfComputationCoordinates(data.nODE2, data.nODE1, data.nAE, data.nData);
 	data.nSys = data.nODE2 + data.nODE1 + data.nAE;
@@ -1681,7 +1704,16 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 			//now compute descent of acceleration vector with jacobian
 
 			STARTTIMER(timer.newtonIncrement);
-			data.systemJacobian->Solve(data.systemResidual, data.newtonSolution);
+			if (scalingAE == 1.) { data.systemJacobian->Solve(data.systemResidual, data.newtonSolution); }
+			else //the Jacobian is D J D with D = diag(1, scalingAE) of the ODE and AE rows; exact, as scalingAE is a power of 2
+			{
+				LinkedDataVector residualAE(data.systemResidual, data.startAE, data.nAE);
+				residualAE *= scalingAE;
+				data.systemJacobian->Solve(data.systemResidual, data.newtonSolution);
+				residualAE *= 1. / scalingAE;
+				LinkedDataVector newtonSolutionAE(data.newtonSolution, data.startAE, data.nAE);
+				newtonSolutionAE *= scalingAE;
+			}
 			STOPTIMER(timer.newtonIncrement);
 
 			ComputeNewtonUpdate(computationalSystem, simulationSettings);

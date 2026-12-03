@@ -76,10 +76,10 @@ def Ground(mbs):
     oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.1], size=2),
                                                  graphics.Torus(point=[0, 0, 0], axis=[0, 0, 1], radiusMajor=R, radiusMinor=rTube,
                                                                 color=[0.4, 0.4, 0.9, 0.3], nTilesMajor=48, nTilesMinor=16)])
-    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 def AddContact(mbs, mTorus, mBody, localPosition, dynamicFriction=mu, **contactParameters):
-    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mBody, localPosition=localPosition))
+    mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mBody, localHT=exu.HT(translation=localPosition)))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=DataSize(**contactParameters),
                                         initialCoordinates=[-1e-6] + [0]*(DataSize(**contactParameters) - 1)))
     return mbs.AddObject(ObjectContactSphereTorus(markerNumbers=[mSphere, mTorus], nodeNumber=nData, sphereRadius=r,
@@ -95,7 +95,7 @@ def Sphere(angularVelocity, **contactParameters):
     body = mbs.CreateRigidBody(inertia=inertia, referencePosition=[rho, 0, 0], initialAngularVelocity=angularVelocity,
                                graphicsDataList=[graphics.Sphere(radius=r, color=graphics.color.orange, nTiles=16)])
     contact = AddContact(mbs, mTorus, body, [0, 0, 0], dynamicFriction=0., **contactParameters)
-    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0])), loadVector=[fN, 0, 0]))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)), loadVector=[fN, 0, 0]))
     mbs.Assemble()
     return SC, mbs, body, contact
 
@@ -155,7 +155,7 @@ def Disc(torque, endTime, **contactParameters):
                                                                   color=graphics.color.orange, nTiles=16) for phi in angles])
     for phi in angles:
         AddContact(mbs, mTorus, body, [rho*cMath.cos(phi), rho*cMath.sin(phi), 0], **contactParameters)
-    mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0])), loadVector=[0, 0, torque]))
+    mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)), loadVector=[0, 0, torque]))
     mbs.Assemble()
     settings = Settings(endTime)
     if not testIsActive and endTime > 1: #for the SolutionViewer
@@ -191,7 +191,7 @@ def Assemble(rigid=True, dataSize=None, **parameters):
     mTorus = Ground(mbs)
     body = mbs.CreateRigidBody(inertia=InertiaSphere(mass=m, radius=r), referencePosition=[rho, 0, 0])
     if rigid:
-        mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0, 0]))
+        mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     else:
         mSphere = mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0, 0, 0]))
     size = DataSize(**parameters) if dataSize is None else dataSize

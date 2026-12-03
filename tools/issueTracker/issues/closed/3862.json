@@ -2,10 +2,14 @@
   "number": 3862,
   "title": "Every declared deprecation warns when used; the deprecations stated only in text declared",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "LOW",
   "description": "Declared as deprecated but without a warning at use: SystemContainer.AttachToRenderEngine and DetachFromRenderEngine, renderer.Detach, MatrixContainer.SetWithSparseMatrixCSR, and exudyn.SolveStatic, SolveDynamic and ComputeODE2Eigenvalues (exudyn/__init__.py re-exports the functions of exudyn.solver without the deprecation). Deprecated only in their description: localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid, the enumeration value MarkerRotationMode.Standard. tools/checkDeprecations.py checks that every warning is declared, but not that every declaration warns.",
   "dateRaised": "2026-12-03",
-  "deadline": "2027-06-01"
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 20:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Every declared deprecation warns at its use: exudyn.SolveStatic, SolveDynamic, ComputeODE2Eigenvalues, AttachToRenderEngine, DetachFromRenderEngine, renderer.Detach, SetWithSparseMatrixCSR; localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid is deprecated (use localHT); MarkerRotationMode.Standard warns on MarkerSuperElementInterface as well.",
+  "resolvedInVersion": "1.14.89"
 }

@@ -83,13 +83,13 @@ for k in range(2):
                                                                         color=[0.2, 0.5, 0.8, 1.])
     oRail = rail['oFFRFreducedOrder']
     #the frame of the rail is the first end face, fixed to the ground; the second end clamped by a joint
-    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0, y, 0])),
+    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0, y, 0]))),
                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=rail['nRigidBody']))],
                                      constrainedAxes=[1]*6, visualization=VObjectJointGeneric(show=False)))
     mEnd = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oRail, meshNodeNumbers=ends[1],
                                                  weightingFactors=fem.GetNodeWeightsFromSurfaceAreas(ends[1])))
     endPoint = np.mean(fem.GetNodePositionsAsArray()[ends[1]], axis=0) + [0, y, 0]
-    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=list(endPoint))), mEnd],
+    mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=list(endPoint)))), mEnd],
                                      constrainedAxes=[1]*6, visualization=VObjectJointGeneric(show=False)))
     rails.append((oRail, mbs.AddMarker(MarkerSuperElementCurve(bodyNumber=oRail, director=[0, 1, 0], **samples))))
     #the supports, drawn
@@ -116,7 +116,7 @@ carriage = mbs.CreateRigidBody(inertia=inertia, referencePosition=list(centerOfM
                                                    for w in wheels for i in range(2)])
 for (k, (oRail, mCurve)) in enumerate(rails):
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[-1, s0]))
-    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=carriage, localPosition=list(wheels[k])))
+    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=carriage, localHT=exu.HT(translation=list(wheels[k]))))
     mbs.AddObject(ObjectJointCurve(markerNumbers=[mWheel, mCurve], nodeNumber=nData,
                                    constrainRotations=[0, 1, 0] if k == 0 else [0, 0, 0], #the pitch: the normal of the curve is the director, along y
                                    visualization=VObjectJointCurve(show=False)))

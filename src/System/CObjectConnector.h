@@ -34,6 +34,17 @@ namespace PostNewtonFlags {
 	};
 }
 
+//! the levels at which a solver evaluates the algebraic equations of the constraints (#3861): position level (index 3),
+//! velocity level (index 2), both (the implicit Runge-Kutta methods), or none (an explicit solver ignoring them)
+namespace ConstraintLevels {
+	enum Type {
+		none = 0,
+		position = 1 << 0,
+		velocity = 1 << 1,
+		positionAndVelocity = position + velocity,
+	};
+}
+
 class CMarker;
 class CSystemData;
 class TemporaryComputationData;
@@ -277,6 +288,11 @@ public:
 
 	//! Return true, if constraint currently is formulated at velocity level (e.g. coordinate constraint ==> this information is needed for correct jacobian computation)
 	virtual bool UsesVelocityLevel() const { return false; }
+
+	//! empty if the constraint, with its current parameters and user functions, is evaluated completely by a solver that
+	//! takes the constraints at levels; else what the solver leaves out and what to do, and errorType if it is not
+	//! PyErrorType::modelError; the solvers check it at their initialization (#3861)
+	virtual STDstring ConstraintLevelError(ConstraintLevels::Type levels, PyErrorType& errorType) const { return STDstring(); }
 
 	//! false for an algebraic equation that is no constraint but the equation of a coordinate of the joint (the sliding
 	//! coordinate), which holds the multipliers: it is not checked against the initial conditions and the drift

@@ -48,7 +48,7 @@ def Run(frictionCoefficient):
                           loadVector=[1.*(i == nElements), -9.81*rho*b*h*length/nElements, 0]))
 
     radius = 0.3
-    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.5,-radius-0.001,0]))
+    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.5,-radius-0.001,0])))
     nSegments = 4
     for cable in cables:
         mCable = mbs.AddMarker(MarkerBodyCable2DShape(bodyNumber=cable, numberOfSegments=nSegments))

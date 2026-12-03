@@ -61,7 +61,7 @@ v0 = [0.5, 0.5, 0]
 nodePlane, mPlane = Ball([-0.2, -0.2, zRest], v0, graphics.color.orange)
 nodeTriangle, mTriangle = Ball([-0.2, -0.2, zRest + 1], v0, graphics.color.steelblue) #shifted up: an own triangle below it
 contactPlane = Contact(mPlane, True)
-mGroundUp = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 1]))
+mGroundUp = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 0, 1])))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
 contactTriangle = mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mTriangle, mGroundUp], nodeNumber=nData, sphereRadius=r,
                                                             trianglePoints=trianglePoints, contactStiffness=k, contactDamping=d,

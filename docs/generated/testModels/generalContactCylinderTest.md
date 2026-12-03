@@ -117,7 +117,7 @@ for phiI in range(nPhi):
         x = rCylMod*sin(phi)
         z = rCylMod*cos(phi)
     
-        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localPosition=[x,y,z]))
+        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localHT=exu.HT(translation=[x,y,z])))
         gContact.AddSphereWithMarker(m, radius=rMarker, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
     
 

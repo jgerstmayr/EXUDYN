@@ -65,7 +65,7 @@ cone, seat, L = [0.05, 0.1], [0.04, 0.09], 0.2
 slope = (cone[1] - cone[0])/L
 zFit = (cone[0] - seat[0])/slope #where the surface of the cone fits the seat
 nCone, mCone, marker = Body([0, 1.0, zFit + 0.002], 0.5*(cone[0] + cone[1]), L, np.eye(4), graphics.color.green)
-mSeat = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 1.0, 0]))
+mSeat = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 1.0, 0])))
 mbs.AddObject(ObjectContactConeCone(markerNumbers=[marker, mSeat], nodeNumber=DataNode(), conesRadii0=cone, conesRadii1=seat,
                                     conesLengths=[L, L], isHollowCone1=True, visualization=VObjectContactConeCone(show=True), **law))
 mbs.Assemble()

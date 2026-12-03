@@ -110,7 +110,7 @@ objectGround = mbs.AddObject(ObjectGround(referencePosition=newRobot.GetBaseHT()
                                      visualization=VObjectGround(graphicsData=graphicsBaseList)))
 
 #baseMarker; could also be a moving base!
-baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 
 

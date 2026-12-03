@@ -165,13 +165,13 @@ bBeam = mbs.CreateRigidBody(inertia = inertiaCuboid,
                         #gravity = [0,-9.81*0,0],
                         graphicsDataList = [graphics.Brick(size=[beamL,beamH,beamW],
                         color=graphics.color.orange)])
-mBeamRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBeam, localPosition=[beamL*0.5,0,0]))
+mBeamRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBeam, localHT=exu.HT(translation=[beamL*0.5,0,0])))
 
 mbs.CreateGenericJoint(itemNumbers= [oGround,bBeam], position= [0.,0.,0.], 
                        rotationMatrixAxes= np.eye(3), constrainedAxes= [1,1,1,1,1,0], 
                        axesRadius=0.001, axesLength= 0.01, color= graphics.color.default)
 
-markerToConnect = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[beamL,-springL,0])) 
+markerToConnect = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[beamL,-springL,0]))) 
 
 mbs.AddObject(CartesianSpringDamper(markerNumbers=[markerToConnect,mBeamRight],
                                     stiffness=[0,springK,0],
@@ -259,8 +259,8 @@ mbs.CreateGenericJoint(itemNumbers= [oGround,b0], position= [0.,0.,0.],
                        constrainedAxes= [1,1,1,1,1,0], 
                        axesRadius=beamH*2, axesLength=beamW*1.05)
 
-mB0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=p0))
-mB1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=-p0))
+mB0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=p0)))
+mB1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=-p0)))
 
 mbs.AddObject(GenericJoint(markerNumbers=[mB1,mB0], constrainedAxes=[1,1,1, 1,0,0],
                            visualization=VGenericJoint(axesRadius=beamH*2, axesLength=beamW*1.05)))

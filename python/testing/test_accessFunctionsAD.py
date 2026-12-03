@@ -43,7 +43,7 @@ def BuildCable2D(offset, torsion):
         mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[(i+0.3)*L+0.05, -0.09, 0]))
         mbs.AddObject(SpringDamper(markerNumbers=[mGround, mCable], referenceLength=0.12, stiffness=100))
         if torsion:
-            mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=e, localPosition=[0.6*L, offset, 0]))
+            mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=e, localHT=exu.HT(translation=[0.6*L, offset, 0])))
             mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), mRigid],
                                                 stiffness=2, offset=0.3))
     mbs.Assemble()
@@ -82,7 +82,7 @@ def BuildBeam():
              for i in range(3)]
     for i in range(2):
         e = mbs.AddObject(ObjectANCFBeam(nodeNumbers=[nodes[i], nodes[i+1]], length=L, sectionData=section))
-        mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=e, localPosition=[0.3*L, 0, 0]))
+        mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=e, localHT=exu.HT(translation=[0.3*L, 0, 0])))
         mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), mRigid],
                                             stiffness=2, offset=0.3))
         mCable = mbs.AddMarker(MarkerBodyPosition(bodyNumber=e, localPosition=[0.7*L, 0, 0]))

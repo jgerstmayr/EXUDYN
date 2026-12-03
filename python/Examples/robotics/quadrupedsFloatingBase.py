@@ -47,7 +47,7 @@ gContact.AddTrianglesRigidBodyBased(rigidBodyMarkerIndex=groundMarker, contactSt
 def AddFeet(treeObject, feet, radius):
     """a contact sphere at each foot; feet: pairs of the link number and the center of the sphere in the frame of the link"""
     for (linkNumber, position) in feet:
-        marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=treeObject, linkNumber=linkNumber, localPosition=position))
+        marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=treeObject, linkNumber=linkNumber, localHT=exu.HT(translation=position)))
         gContact.AddSphereWithMarker(marker, radius=radius, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
 
 def ControlProfile(robot, q1):

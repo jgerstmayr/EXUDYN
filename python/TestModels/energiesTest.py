@@ -102,7 +102,7 @@ EnergySensors('free body with offset center of mass', [o6], [])
 n7 = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0, 6, 0, 0, 0, 0], initialVelocities=[0, 0, 0, 0, 0, 1]))
 inertia7 = InertiaCuboid(density=500, sideLengths=[0.4, 0.2, 0.1])
 o7 = mbs.AddObject(ObjectRigidBody(nodeNumber=n7, mass=inertia7.Mass(), inertia=inertia7.GetInertia6D()))
-c7 = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 6, 0])),
+c7 = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 6, 0]))),
                                                         mbs.AddMarker(MarkerNodeRigid(nodeNumber=n7))],
                                          stiffness=2, damping=0, torque=0.1))
 EnergySensors('torsional spring with a constant torque', [o7], [c7])
@@ -110,7 +110,7 @@ EnergySensors('torsional spring with a constant torque', [o7], [c7])
 #(8) rigid body on a linear spring-damper along x, with a constant force
 n8 = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, 7, 0] + list(eulerParameters0), initialVelocities=[0.4, 0, 0, 0, 0, 0, 0]))
 o8 = mbs.AddObject(ObjectRigidBody(nodeNumber=n8, mass=inertia7.Mass(), inertia=inertia7.GetInertia6D()))
-c8 = mbs.AddObject(ObjectConnectorLinearSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 7, 0])),
+c8 = mbs.AddObject(ObjectConnectorLinearSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 7, 0]))),
                                                                     mbs.AddMarker(MarkerNodeRigid(nodeNumber=n8))],
                                                      stiffness=30, damping=0, force=0.5))
 EnergySensors('linear spring with a constant force', [o8], [c8])
@@ -127,7 +127,7 @@ mechanisms['GenericODE2 with a constant force'] = ([mbs.AddSensor(SensorBody(bod
 n10 = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, 8, 0] + list(eulerParameters0),
                                   initialVelocities=[0.02, 0.01, -0.01] + list(AngularVelocity2EulerParameters_t([0.02, -0.01, 0.03], eulerParameters0))))
 o10 = mbs.AddObject(ObjectRigidBody(nodeNumber=n10, mass=inertia7.Mass(), inertia=inertia7.GetInertia6D()))
-c10 = mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 8, 0])),
+c10 = mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 8, 0]))),
                                                          mbs.AddMarker(MarkerNodeRigid(nodeNumber=n10))],
                                           stiffness=np.diag([100, 200, 300, 2, 3, 4]), damping=np.zeros((6, 6))))
 EnergySensors('rigid-body spring-damper, small motion', [o10], [c10])

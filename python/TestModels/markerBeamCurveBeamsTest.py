@@ -170,7 +170,7 @@ def CantileverBody(kind, nodesPerElement, steps, tEnd):
     FixCoordinates(mbs, nodes[0],
                    range(len(mbs.GetNodeOutput(nodes[0], exu.OutputVariableType.Coordinates, exu.ConfigurationType.Reference))))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1])) if kind != 'ANCF' else
-                                 mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*L/nElements, 0, 0])),
+                                 mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*L/nElements, 0, 0]))),
                                  loadVector=[2., 0, 0]))
     mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements))
     mbs.Assemble()

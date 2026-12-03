@@ -273,7 +273,7 @@ mbs.AddLoad(LoadMassProportional(markerNumber=mBody, loadVector= [0,-9.81,0]))
 #mRB = mbs.AddMarker(MarkerNodeRigid(nodeNumber=objFFRF['nRigidBody']))
 oGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0]))
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, 
-                                        localPosition = pLeft))
+                                        localHT=exu.HT(translation=pLeft)))
 
 #add marker
 #NOTE: offset is added in order to compensate for small errors in average node position

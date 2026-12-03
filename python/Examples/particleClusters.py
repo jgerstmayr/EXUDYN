@@ -167,31 +167,31 @@ for i in range(n):
     if useNodeMarker:
         markerList += [mNode]
     elif not useClusters:
-        mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[0,0,0]))
+        mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass))
         markerList += [mBody]
     else:
         if isCube:
             [meshPointsCube, meshTrigsCube] = graphics.ToPointsAndTrigs(gCube)
-            mCube = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[0,0,0]))
+            mCube = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass))
             gContact.AddTrianglesRigidBodyBased(rigidBodyMarkerIndex=mCube, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0,
                                                 pointList=meshPointsCube,  triangleList=meshTrigsCube)
             for ix in range(2):
                 for iy in range(2):
                     for iz in range(2):
-                        mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[ cubeX*(ix-0.5), cubeY*(iy-0.5), cubeZ*(iz-0.5)]))
+                        mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[ cubeX*(ix-0.5), cubeY*(iy-0.5), cubeZ*(iz-0.5)])))
                         markerList += [mBody]
         else:
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[   0, 0,-drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[   0, 0,-drz])))
             markerList += [mBody]
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[   0, 0, drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[   0, 0, drz])))
             markerList += [mBody]
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[-drx, 0,-drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[-drx, 0,-drz])))
             markerList += [mBody]
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[ drx, 0,-drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[ drx, 0,-drz])))
             markerList += [mBody]
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[ drx, 0, drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[ drx, 0, drz])))
             markerList += [mBody]
-            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=[-drx, 0, drz]))
+            mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=[-drx, 0, drz])))
             markerList += [mBody]
 
 

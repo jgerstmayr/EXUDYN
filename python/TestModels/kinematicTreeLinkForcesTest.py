@@ -64,7 +64,7 @@ def Model(variant):
                                    baseOffset=[0.2, -0.1, 0.3], **arguments)
     if variant == 'loads':
         for i in range(5):
-            marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localPosition=[0, 0, 0]))
+            marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i))
             mbs.AddLoad(LoadForceVector(markerNumber=marker, loadVector=linkForces[i]))
             mbs.AddLoad(LoadTorqueVector(markerNumber=marker, loadVector=linkTorques[i]))
     mbs.Assemble()

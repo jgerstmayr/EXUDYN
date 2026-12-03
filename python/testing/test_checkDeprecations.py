@@ -2,8 +2,8 @@
 # This is an EXUDYN test file
 #
 # Details:  tools/checkDeprecations.py and the collection it reads, tools/generators/deprecationModel.py
-#           (#2807): every deprecation is found with a version and a year, nothing is inconsistent, and a
-#           deprecation fails once its year has come and warns in the year before.
+#           (#2807): every deprecation is found with a version and a year, nothing is inconsistent, every
+#           declaration warns at its use, and a deprecation fails once its year has come and warns in the year before.
 #
 # Usage:    pytest python/testing/test_checkDeprecations.py
 #
@@ -34,17 +34,31 @@ def entries():
 
 def testEverySourceIsCollected(entries):
     sources = set(entry['source'] for entry in entries)
-    assert sources == {'settings', 'items', 'functions', 'library'}
+    assert sources == {'settings', 'items', 'enums', 'functions', 'library'}
     names = [entry['name'] for entry in entries]
     assert 'ObjectJointGeneric.rotationMarker0' in names                  #an item parameter that stays
     assert 'exudyn.SolveDynamic' in names                                  #a function of the C++ module
     assert 'rigidBodyUtilities.AddRigidBody' in names                      #a function of the library
     assert 'processing.GeneticOptimization.numberOfChildren' in names      #an argument of the library
+    assert 'MarkerRotationMode.Standard' in names                          #a value of an enumeration
     assert all(entry['since'] and isinstance(entry['expires'], int) for entry in entries)
 
 
 def testNothingIsInconsistent():
     assert deprecationModel.Problems() == []
+
+
+def testEveryDeclarationWarns(entries):
+    """the other direction: a declaration is found with its warning, and one without a warning is not"""
+    warned = deprecationModel.Warned()
+    for name in ['exudyn.SolveDynamic', 'SystemContainer.AttachToRenderEngine', 'renderer.Detach',
+                 'MatrixContainer.SetWithSparseMatrixCSR', 'MarkerBodyRigid.localPosition',
+                 'MarkerSuperElementRigid.rotationMode = 0', 'SimulationSettings.solutionSettings']:
+        entry = [entry for entry in entries if entry['name'] == name][0]
+        assert deprecationModel.IsWarned(entry, warned), name
+    for entry in [deprecationModel.Entry('functions', 'exudyn.NotWarned', ''), deprecationModel.Entry('items', 'MarkerBodyRigid.notWarned', ''),
+                  deprecationModel.Entry('settings', 'SimulationSettings.notWarned', '')]:
+        assert not deprecationModel.IsWarned(entry, warned), entry['name']
 
 
 def testAYearThatHasComeFails(entries):

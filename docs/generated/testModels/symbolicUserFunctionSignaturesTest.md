@@ -213,7 +213,7 @@ def Model(symbolic):
                                 initialAngularVelocity=[0, 0, 1])
     mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody], position=[0, 2, 0], axis=[0, 0, 1])
     mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody))
-    Set(mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 2, 0])), mBody],
+    Set(mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 2, 0]))), mBody],
                                             stiffness=10, damping=0.1)), 'springTorqueUserFunction', SpringUF)
     Set(mbs.AddLoad(LoadTorqueVector(markerNumber=mBody, loadVector=[0, 0, 0.5])), 'loadVectorUserFunction', TorqueUF, isLoad=True)
     #a first-order system

@@ -133,7 +133,7 @@ gContact.AddTrianglesRigidBodyBased(rigidBodyMarkerIndex=mbs.AddMarker(MarkerBod
                                     contactDamping=1e3, frictionMaterialIndex=0,
                                     pointList=[[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]], triangleList=[[0, 1, 2], [0, 2, 3]])
 for (x, y) in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
-    gContact.AddSphereWithMarker(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCube, localPosition=[0.4*a*x, 0.4*a*y, -0.5*a])), radius=r,
+    gContact.AddSphereWithMarker(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCube, localHT=exu.HT(translation=[0.4*a*x, 0.4*a*y, -0.5*a]))), radius=r,
                                  contactStiffness=k, contactDamping=1e3, frictionMaterialIndex=0)
 sContact = mbs.AddSensor(SensorBody(bodyNumber=oCube, outputVariableType=OVT.Force, forceSources=8))
 sContactTorque = mbs.AddSensor(SensorBody(bodyNumber=oCube, outputVariableType=OVT.Torque, forceSources=8))

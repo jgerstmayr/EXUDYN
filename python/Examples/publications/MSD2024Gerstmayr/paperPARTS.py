@@ -118,8 +118,8 @@ def CreateModel(mbs, nx, ny):
         mC1 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[-L2/2-L4,-L3,0.]))
         mC2 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid7, localPosition=[-L2/2-L4,L3,0.]))
 
-        mP02 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localPosition=[L2/2,0.,0.]))
-        mP14 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid7, localPosition=[L2/2,0.,0.]))
+        mP02 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localHT=exu.HT(translation=[L2/2,0.,0.])))
+        mP14 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid7, localHT=exu.HT(translation=[L2/2,0.,0.])))
 
         for mm in [[mR01,mR1],[mR02,mR3],[mR10,mR2],[mR14,mR9],[mR13,mR11],[mR15,mR65],[mR4,mR12]]:
             mbs.AddObject(RevoluteJoint2D(markerNumbers=mm, visualization=VRevoluteJoint2D(show=False)))

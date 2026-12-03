@@ -120,6 +120,13 @@ of the surface. The data coordinates hold the gap, the tangential velocity and t
 Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
 Jacobian is computed numerically.
 
+The one point needs a surface that stays flatter than the sphere where it touches. A soft solid dents under the
+force of the point; where the dent becomes sharper than the sphere - a soft material on a fine mesh, the distance
+of the nodes of the faces below about $(f_N r_S / E)^{1/3}$ for the normal force $f_N$ and the Young's modulus $E$ -, the closest point
+jumps between the patches around the dent from one iteration to the next, and the Newton iteration fails. Such a
+contact is distributed over its area: `ObjectContactSurfaceSurface` with the points on the soft surface and the
+sphere as a `MarkerRigidSurface` of a `SpherePatch`.
+
 `contactForceUserFunction` replaces the contact law: it returns the force on the sphere from the gap, its rate, the
 normal, the tangential relative velocity and the impact velocity, as the user function of ObjectContactSphereTriangle.
 

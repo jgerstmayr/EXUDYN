@@ -264,7 +264,7 @@ def Build(setup, level, bodies, markerOf, joints):
     (clampNodes, clampWeights) = [b for b in bodies if 'clamp' in b['interfaces']][0]['interfaces']['clamp']
     clampFem = [b for b in bodies if 'clamp' in b['interfaces']][0]['fem']
     clampCenter = list(np.array(clampWeights) @ clampFem.nodes['Position'][clampNodes])
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=clampCenter))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=clampCenter)))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, markerOf('clamp')], constrainedAxes=[1]*6))
     for ((nameA, iA), (nameB, iB), axes) in joints:
         mbs.AddObject(GenericJoint(markerNumbers=[markerOf(nameA, iA), markerOf(nameB, iB)], constrainedAxes=axes))
@@ -327,10 +327,10 @@ def RunReference(setup, level, neoHooke=False):
                     mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[k]))
                     mRigid = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid, localPosition=list(positions[k] - center)))
                     mbs.AddObject(SphericalJoint(markerNumbers=[mNode, mRigid], visualization=VSphericalJoint(show=False)))
-                markers[(n, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=offset))
+                markers[(n, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localHT=exu.HT(translation=offset)))
                 if n == 'tip' and Couple(setup) is not None:
                     for (name, o) in zip(['tipA', 'tipB'], Couple(setup)[:2]):
-                        markers[(name, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=o))
+                        markers[(name, i)] = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localHT=exu.HT(translation=o)))
             else:
                 markers[(n, i)] = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=meshNodes, weightingFactors=weights,
                                                                        localHT=HTtranslate(offset), rotationMode=referenceMarkerMode))

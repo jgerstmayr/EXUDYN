@@ -77,7 +77,7 @@ if True:
                            graphicsDataList = [graphicsCOM0, graphicsBody1])
     n1 = mbs.GetObject(b1)['nodeNumber']
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition=[0.25,-0.1,0.1], #global position
+                                            localHT=exu.HT(translation=[0.25,-0.1,0.1]), #global position
                                             ) )
 
     #just build joint from one marker:

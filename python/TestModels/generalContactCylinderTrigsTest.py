@@ -82,7 +82,7 @@ bCyl=mbs.CreateRigidBody(referencePosition=[0,0,rCyl*1.0],
                     nodeType = exu.NodeType.RotationRotationVector,
                     graphicsDataList=[gCyl],
                     )
-mCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localPosition=[0,0,0]))
+mCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl))
 sPos = mbs.AddSensor(SensorBody(bodyNumber=bCyl, storeInternal=True, 
                                 outputVariableType=exu.OutputVariableType.Position))
 sRot = mbs.AddSensor(SensorBody(bodyNumber=bCyl, storeInternal=True, 
@@ -107,7 +107,7 @@ for ix in range(nPlane*xFact+1):
         y = (iy/nPlane-0.5)*planeL
         z = -rMarker
     
-        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[x,y,z]))
+        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[x,y,z])))
         gContact.AddSphereWithMarker(m, radius=rMarker, contactStiffness=k, contactDamping=d, 
                                      frictionMaterialIndex=0)
     

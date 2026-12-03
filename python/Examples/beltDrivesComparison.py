@@ -215,12 +215,12 @@ for cnt, circleList in enumerate(reevingSystems):
             mTensionerCenter = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nTensioner))
             # mbs.AddLoad(Force(markerNumber=mTensionerCenter, loadVector=[1,-g*wheelMass,0]))
 
-            mTensionerSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0.6*dWheels,0,0]))
-            mTensionerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[offX+1*dWheels,0,0]))
+            mTensionerSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0.6*dWheels,0,0])))
+            mTensionerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[offX+1*dWheels,0,0])))
             mbs.AddObject(RevoluteJoint2D(markerNumbers=[mTensionerGround, mTensionerSupport]))
 
-            mTensionerTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0,tensionerY,0]))
-            mTensionerBottom = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0,-tensionerY,0]))
+            mTensionerTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0,tensionerY,0])))
+            mTensionerBottom = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0,-tensionerY,0])))
 
             if staticEqulibrium: #fix all wheels
                 mCoordinateTensioner = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nTensioner, coordinate=2))
@@ -253,7 +253,7 @@ for cnt, circleList in enumerate(reevingSystems):
                                                     nodeNumber=nMass, visualization=
                                                     VObjectRigidBody2D(graphicsData=gList)))
             mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-            mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+            mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
             
             if hasTensioner==0 or i==0 or i==2:
                 mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGroundWheel, mNode]))
@@ -281,7 +281,7 @@ for cnt, circleList in enumerate(reevingSystems):
                         fact = -1
                     cc = mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
                                                             velocityLevel=True,offset=fact,
-                                                            offsetUserFunction=UFvelocityDrive))
+                                                            offsetUserFunction_t=UFvelocityDrive))
                     velControlList += [cc]
 
             elif i == 1+hasTensioner:

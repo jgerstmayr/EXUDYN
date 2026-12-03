@@ -85,7 +85,7 @@ def EndMarker(mbs, body, fem, x, rotationMode=exu.MarkerRotationMode.Alternative
                                                  weightingFactors=fem.GetNodeWeightsFromSurfaceAreas(nodes)))
 
 def FixFrame(mbs, item):
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround()))
     mFrame = mbs.AddMarker(MarkerNodeRigid(nodeNumber=item['nRigidBody']))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mGround, mFrame], constrainedAxes=[1]*6))
 
@@ -200,7 +200,7 @@ def RigidEnd(moment):
     mbs = SC.AddSystem()
     (mA, interface) = HalfA(mbs)
     rigid = mbs.CreateRigidBody(inertia=InertiaCuboid(7850, [0.1, 3*t, 4*t]), referencePosition=interface['center'] + [0.05, 0, 0])
-    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localPosition=[-0.05, 0, 0]))
+    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localHT=exu.HT(translation=[-0.05, 0, 0])))
     oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mRigid]))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mRigid, loadVector=[moment, 0, 0]))
     mbs.Assemble()

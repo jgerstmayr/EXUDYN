@@ -141,13 +141,13 @@ dict1 = mbs.CreateRigidBody(name='',
 graphicsPlane = graphics.CheckerBoard(point=vOff, normal=planeNormal, size=3*d)
 
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[graphicsPlane])))
-markerSupportGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,r]))
+markerSupportGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,r])))
 
 #markers for rigid body:
-markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[-0.5*bodyDim[0],0,0]))
-markerBody0J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.5*bodyDim[0],0,0]))
+markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[-0.5*bodyDim[0],0,0])))
+markerBody0J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[0.5*bodyDim[0],0,0])))
 
-markerBodyWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel, localPosition=[0,0,0]))
+markerBodyWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bWheel))
 
 mbs.AddObject(SphericalJoint(markerNumbers=[markerSupportGround,markerBody0J0],
                               constrainedAxes=[1,1,1],
@@ -158,7 +158,7 @@ mbs.AddObject(GenericJoint(markerNumbers=[markerBody0J1, markerBodyWheel],
                             visualization=VObjectJointGeneric(axesRadius=0.01, axesLength=0.1)))
 
 # rolling disc joint:
-markerRollingPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=vOff))
+markerRollingPlane = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=vOff)))
 #oRolling=mbs.AddObject(ObjectJointRollingDisc(markerNumbers=[markerRollingPlane,markerBody0J1], 
 
 if True:

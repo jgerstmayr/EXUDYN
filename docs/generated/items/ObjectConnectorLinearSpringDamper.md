@@ -152,8 +152,7 @@ oBody = mbs.AddObject(RigidBody(mass=1, inertia=[1,1,1,0,0,0],
                                 nodeNumber=nBody))
 
 mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                        localPosition = [0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mbs.AddObject(PrismaticJointX(markerNumbers = [mGround, mBody])) #motion along ground X-axis
 mbs.AddObject(LinearSpringDamper(markerNumbers = [mGround, mBody], axisMarker0=[1,0,0],
                                  stiffness = k, damping = k*0.01, offset = 0))

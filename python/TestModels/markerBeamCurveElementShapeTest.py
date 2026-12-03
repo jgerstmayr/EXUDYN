@@ -129,7 +129,7 @@ def SlidingBody(joint, tEnd=0.5, steps=1000):
     sizes = [5*rCable, hy - 2*rCable, 10*rCable]
     body = mbs.CreateRigidBody(referencePosition=[s0, -0.5*hy, -sz], inertia=InertiaCuboid(2*7800, sizes), gravity=[0, -9.81, 0],
                                graphicsDataList=[graphics.Brick(size=sizes, color=graphics.color.dodgerblue)])
-    mTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0, 0.5*hy, sz]))
+    mTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0, 0.5*hy, sz])))
     nData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1, s0], numberOfDataCoordinates=2))
     mCurve = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=ancf['elements'], elementShape=(joint == 'elements')))
     oJoint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mTop, mCurve], nodeNumber=nData))

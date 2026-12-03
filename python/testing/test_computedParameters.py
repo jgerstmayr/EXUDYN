@@ -44,7 +44,7 @@ def rollSystem():
     mbs = SC.AddSystem()
 
     ground = mbs.AddObject(ObjectGround())
-    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0, 0, 0]))
+    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground))
 
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, 0, 5e-3, 1, 0, 0, 0]))
     body = mbs.AddObject(ObjectRigidBody(mass=1,

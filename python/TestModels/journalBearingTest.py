@@ -42,7 +42,7 @@ def Journal(y, omega=omegaShort, displacement=[0, 0, 0], **bearing):
                                        initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
     journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 2e-3, 0, 0, 0]))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0, -g, 0]))
-    mBearing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, y, 0]))
+    mBearing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, y, 0])))
     return mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal)), mBearing],
                                               journalRadius=R, bearingRadius=R + c, bearingLength=L, contactStiffness=kc,
                                               contactDamping=1e3, visualization=VObjectJournalBearing(show=True), **bearing))

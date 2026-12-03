@@ -52,7 +52,7 @@ for (q0, alpha) in cases:
                                             linkInertiasCOM=exu.Matrix3DList([1e8*np.eye(3), np.eye(3)]),
                                             linkCOMs=exu.Vector3DList([[0,0,0], [0,0,0]]),
                                             linkMasses=[1e8, mass]))
-    mLink1 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=1, localPosition=[0,0,0]))
+    mLink1 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=1))
     #the prismatic axis in the global frame; its line passes through the revolute axis, so no torque on link 0
     axis = RotationMatrixZ(q0 + alpha) @ np.array([1,0,0])
     mbs.AddLoad(LoadForceVector(markerNumber=mLink1, loadVector=force*axis))

@@ -114,7 +114,7 @@ def Drop(kind, law, z0=z0, vx=0, mu=0, frictionProportionalZone=1e-3, sensorType
                                          contactDamping=0.5*law['contactDamping'], frictionMaterialIndex=0)
         elif kind == 'sphere':
             R = 1   #a ground sphere whose top is at z=0, right below the ball
-            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.1, -R]))
+            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.1, 0.1, -R])))
             mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mGround, mBall], nodeNumber=nData,
                                                     spheresRadii=[R, r], **law, **friction))
         else:

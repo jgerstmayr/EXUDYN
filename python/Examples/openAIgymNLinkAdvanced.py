@@ -276,7 +276,7 @@ class InvertedNPendulumEnv(OpenAIGymInterfaceEnv):
         #marker on tip
         mTip = self.mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = self.oKT, 
                                                     linkNumber = self.nLinks, 
-                                                    localPosition=[0,L,0]))
+                                                    localHT=exu.HT(translation=[0,L,0])))
         self.lTip = self.mbs.AddLoad(Force(markerNumber=mTip, loadVector=[0,0,0]))
 
         #%%++++++++++++++++++++++++

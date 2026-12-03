@@ -69,10 +69,10 @@ dict0 = mbs.CreateRigidBody(referencePosition=p0,
 #ground body and marker
 gGround = graphics.Brick(centerPoint=[0,0,-0.001],size=[0.3,0.3,0.002], color=graphics.color.lightgrey)
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 #markers for rigid body:
-markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,0]))
+markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0))
 
 #rolling disc:
 nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))

@@ -99,7 +99,7 @@ def SimulatePlatform(SC, wheelType, vCommand, tEnd):
     [vx, vy, omega] in the platform frame at tEnd"""
     mbs = SC.AddSystem()
     oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.0005], size=4, nTiles=16)])
-    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mobileRobot = {'gravity': [0, 0, -9.81], 'platformDimensions': [0.4, 0.5, 0.1], 'platformMass': 40,
         'platformInitialPose': exu.HT(translation=[0, 0, R]), 'platformInitialOmega': [0, 0, 0], 'platformInitialVelocity': [0, 0, 0],
         'platformCOM': [0, 0, 0], 'comShiftPlatform': [0, 0, 0], 'platformInertia': None, 'platformRepresentation': 'box',

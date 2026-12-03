@@ -320,8 +320,7 @@ if sys_set == 0 or sys_set > 2:
                                                   inertia=J_disk0, 
                                                   visualization = bodyVis_disk0))   
     #MarkerBodyRigid on center of disk0
-    mNP_disk0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB2D_disk0, 
-                                              localPosition=[0,0,0]))    
+    mNP_disk0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB2D_disk0))    
     
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #disk1
@@ -347,8 +346,7 @@ if sys_set == 0 or sys_set > 2:
                                                   inertia=J_disk1, 
                                                   visualization = bodyVis_disk1))   
     #MarkerBodyRigid on center of disk1
-    mNP_disk1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB2D_disk1, 
-                                              localPosition=[0,0,0]))   
+    mNP_disk1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB2D_disk1))   
      
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #joints
@@ -594,9 +592,9 @@ if sys_set == 1 or sys_set == 3:
     
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #markers for load
-    mBR_crank_torque = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_crank, localPosition=[L_A/2,0.,0.])) 
-    mBR_crank_gravity = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_crank, localPosition=[0.,0.,0.]))
-    mBR_conrod_gravity = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_conrod, localPosition=[0.,0.,0.]))
+    mBR_crank_torque = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_crank, localHT=exu.HT(translation=[L_A/2,0.,0.]))) 
+    mBR_crank_gravity = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_crank))
+    mBR_conrod_gravity = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB2D_conrod))
     
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #loads and driving forces
@@ -683,26 +681,23 @@ if sys_set == 2 or sys_set == 4:
     
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #marker for joints
-    mG_Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oG_Left, 
-                                            localPosition=[0,0,0]))
+    mG_Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oG_Left))
     mG_Right = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oG_Right, 
-                                             localPosition=[0,0,b_a0+b_a1+b_a2]))
+                                             localHT=exu.HT(translation=[0,0,b_a0+b_a1+b_a2])))
     mG_slider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oG_slider, 
-                                              localPosition=[-(L_A+L_B),0,b_a0+b_a1/2]))
+                                              localHT=exu.HT(translation=[-(L_A+L_B),0,b_a0+b_a1/2])))
     mBR_crank_Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_crank, 
-                                                   localPosition=[0,0,-b_a0]))
+                                                   localHT=exu.HT(translation=[0,0,-b_a0])))
     mBR_crank_Right = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_crank, 
-                                                    localPosition=[0,0,b_a1+b_a2]))
+                                                    localHT=exu.HT(translation=[0,0,b_a1+b_a2])))
     mBR_crank_conrod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_crank, 
-                                                     localPosition=[-L_A,0,b_a1/2]))
+                                                     localHT=exu.HT(translation=[-L_A,0,b_a1/2])))
     mBR_conrod_crank = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_conrod, 
-                                                     localPosition=[L_B/2,0,0]))
+                                                     localHT=exu.HT(translation=[L_B/2,0,0])))
     mBR_conrod_slider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_conrod, 
-                                                      localPosition=[-L_B/2,0,0]))
-    mBR_slider_conrod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_slider, 
-                                                      localPosition=[0,0,0]))
-    mBR_slider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_slider, 
-                                               localPosition=[0,0,0]))
+                                                      localHT=exu.HT(translation=[-L_B/2,0,0])))
+    mBR_slider_conrod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_slider))
+    mBR_slider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_slider))
     
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++q
     #joints
@@ -724,7 +719,7 @@ if sys_set == 2 or sys_set == 4:
     if sys_set == 2:
         #markers for load
         mBR_crank_torque = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRB_crank, 
-                                                         localPosition=[0.,0.,b_a1+b_a2])) 
+                                                         localHT=exu.HT(translation=[0.,0.,b_a1+b_a2]))) 
         #driving forces
         lC_crank_torque = mbs.AddLoad(Torque(markerNumber = mBR_crank_torque, 
                                              loadVector = [0, 0, M/2]))  

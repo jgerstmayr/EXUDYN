@@ -64,7 +64,7 @@ oCam = mbs.CreateRigidBody(
                             create2D=True, #not possible here, as COM must be 0 with 2D
                             )
 
-mCam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localPosition=[0,0,0]))
+mCam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam))
 mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,0], show=False)
 mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,1], show=False)
 oCCtorqueCam = mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,2], 
@@ -76,7 +76,7 @@ pLocalList = [[0,0,0],[deltaCam,0,0]]
 circlesRadii = [rDisc, rCam]
 circleMarkers = []
 for p in pLocalList:
-    circleMarkers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localPosition=p)))
+    circleMarkers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localHT=exu.HT(translation=p))))
 
 #++++++++++++++++++++++++++++++++
 #follower:
@@ -108,7 +108,7 @@ oFollower = mbs.CreateRigidBody(referencePosition=pCam+vFollower,
                                               ],
                             create2D=True, #not possible here, as COM must be 0 with 2D
                             )
-mFollower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oFollower, localPosition=[0,0,0]))
+mFollower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oFollower))
 sPosFollower = mbs.AddSensor(SensorBody(bodyNumber=oFollower, storeInternal=True,
                                         outputVariableType=exu.OutputVariableType.Position))
 

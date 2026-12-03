@@ -208,7 +208,7 @@ if True:
     if True:
         leftMidPoint = [0,0,0]
         
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=leftMidPoint))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=leftMidPoint)))
 
         mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesLeftPlane), #these are the meshNodeNumbers

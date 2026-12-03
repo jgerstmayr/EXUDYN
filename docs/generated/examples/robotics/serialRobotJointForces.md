@@ -68,7 +68,7 @@ robot.SetControl(trajectory, compensation='dynamic')
 mbs.SetPreStepUserFunction(robot.PreStepControl)
 
 #the payload as its weight at the tool, a load on a marker of the last link; the compensation does not know it
-mTool = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=nLinks-1, localPosition=pTool))
+mTool = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=nLinks-1, localHT=exu.HT(translation=pTool)))
 mbs.AddLoad(LoadForceVector(markerNumber=mTool, loadVector=[0,0,-9.81*payloadMass]))
 
 #the drive torques, and the force and the torque in each joint, in the frame of its link

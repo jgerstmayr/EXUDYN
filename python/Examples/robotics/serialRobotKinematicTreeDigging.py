@@ -310,7 +310,7 @@ objectGround = mbs.AddObject(ObjectGround(referencePosition=robot.GetBaseHT().tr
 
 
 #baseMarker; could also be a moving base!
-baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -323,7 +323,7 @@ if True:
     sTCP = mbs.AddSensor(SensorKinematicTree(objectNumber=oKT, linkNumber=5, localPosition=[xOffTool,0,zOffTool],
                                              storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
     
-    mTCP = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=5, localPosition=[0,0,0]))
+    mTCP = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT, linkNumber=5))
     
     if addParticles:
         gContact.AddTrianglesRigidBodyBased(rigidBodyMarkerIndex=mTCP, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0,

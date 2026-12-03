@@ -127,6 +127,12 @@ public:
 
 	virtual bool IsStaticSolver() const override { return false; }
 
+	//! with eliminateConstraints the coordinates of the constraints at position and at velocity level, else none (#3861)
+	virtual ConstraintLevels::Type EvaluatedConstraintLevels(const SimulationSettings& simulationSettings) const override
+	{
+		return eliminateConstraints ? ConstraintLevels::positionAndVelocity : ConstraintLevels::none;
+	}
+
 	//! get solver name - needed for output file header and visualization window
 	virtual const STDstring GetSolverName() const override 
 	{ 

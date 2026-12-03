@@ -177,7 +177,7 @@ def SimulationMobileRobot(funcStatMachine,myROSInterface, p0=[0,0], theta0=0, fl
         graphicsGroundList +=[graphics.Cylinder([0,0,0], [0,0.5,0], 0.0035, graphics.color.green)]          # base coordinate system y
         graphicsGroundList +=[graphics.Cylinder([0,0,0], [0,0,0.5], 0.0035, graphics.color.blue)]           # base coordinate system z
     oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=graphicsGroundList)))
-    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     comShiftPlatform = [0,0,0]
     
     # define mobile manipulator KAIROS     
@@ -338,7 +338,7 @@ def SimulationMobileRobot(funcStatMachine,myROSInterface, p0=[0,0], theta0=0, fl
         #++++++++++++++++++++++++++++++++++++++++++++++++
         #base, graphics, object and marker:
         #baseMarker; could also be a moving base according to doc but found no examples!
-        baseMarker = mobileRobotBackDic['mPlatformList'][-1] # mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+        baseMarker = mobileRobotBackDic['mPlatformList'][-1] # mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
         sArmTorque = [0,0,0,0,0,0]
         
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -353,7 +353,7 @@ def SimulationMobileRobot(funcStatMachine,myROSInterface, p0=[0,0], theta0=0, fl
                                         fileName=mobRobSolutionPath+ '/ArmMotorTorque'+str(i) + '.txt', 
                                         outputVariableType = exu.OutputVariableType.TorqueLocal, writeToFile=sensorWriteToFile))
             # mbs.SetObjectParameter(torsionalSDlist[i], 'offset', q0[i] + qOffset[i])
-        mEndeffektor = mbs.AddMarker(MarkerBodyRigid(name='Endeffektor', bodyNumber=robotDict['bodyList'][-1], localPosition=[0,0,0.157]))
+        mEndeffektor = mbs.AddMarker(MarkerBodyRigid(name='Endeffektor', bodyNumber=robotDict['bodyList'][-1], localHT=exu.HT(translation=[0,0,0.157])))
         sEndeffektor = mbs.AddSensor(SensorMarker(markerNumber=mEndeffektor, writeToFile=False, outputVariableType=exu.OutputVariableType.Position))
         # robotics toolbox by Peter Corke 
         UR5_rtb = rtb.models.DH.UR5()

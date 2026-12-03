@@ -96,7 +96,7 @@ pControl = 500 #the damping of the motors, the gain of their velocity control
 #ground body and marker
 gGround = graphics.Brick(centerPoint=[4,4,-0.001],size=[12,12,0.002], color=graphics.color.lightgrey[0:3]+[0.2])
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 if not testIsActive:
     sCarVel = mbs.AddSensor(SensorBody(bodyNumber=bCar, storeInternal=True, #fileName='solution/rollingDiscCarVel.txt', 
@@ -155,7 +155,7 @@ for iWheel in range(nWheels):
     [n0, b0] = [dict0['nodeNumber'], dict0['bodyNumber']]
 
     #markers for rigid body:
-    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,0]))
+    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0))
     markerWheels += [mWheel]
 
     mCarAxle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(rotation=initialRotation, translation=pOff))) #the joint frame on the car

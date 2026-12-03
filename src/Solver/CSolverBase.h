@@ -74,6 +74,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	Real initializationComputationTime = 0.; //!< the computations of InitializeSolver, such as the factorization of the initial accelerations, which SolveSystem adds to timer.total
 	Index stepsSinceLastStepSizeReduction = 0; //!< steps since the step size was reduced; an increase waits for adaptiveStepRecoverySteps of them
 	Real pausedSeconds = 0.; //!< wall-clock time the simulation was paused (SPACE, pauseAfterEachStep), not counted by the real-time mode (#2905)
+	Real scalingAE = 1.; //!< the factor, a power of 2, of the algebraic equations and the Lagrange multipliers in the Jacobian; the Newton solve scales the residual and the increment by it (#3863)
 	CSystemState outputEndOfStepState; //!< the state at the end of the step while the output within the step is written (#3286)
 	ArrayIndex outputLinearODE2; //!< 1 for the ODE2 coordinates not interpolated as polynomials in the output within the step: the rotations of Lie group nodes (#3286, #3389)
 	ArrayIndex outputLieGroupNodes; //!< the Lie group nodes, whose rotations are interpolated in the Lie algebra in the output within the step (#3389)
@@ -162,6 +163,14 @@ public:
 
 	//! initialize dense/sparse computation modes
 	virtual bool InitializeSolverPreChecks(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
+
+	//! the levels at which the solver evaluates the algebraic equations of the constraints (#3861); after
+	//! PreInitializeSolverSpecific
+	virtual ConstraintLevels::Type EvaluatedConstraintLevels(const SimulationSettings& simulationSettings) const { return ConstraintLevels::position; }
+
+	//! raises a model error for an active constraint that the solver does not evaluate completely at its levels, e.g. a
+	//! user function of an offset that is not evaluated there (#3861)
+	void CheckConstraintLevels(const CSystem& computationalSystem, const SimulationSettings& simulationSettings) const;
 
 	//! initialize all data,it,conv; called from InitializeSolver()
 	virtual void InitializeSolverData(CSystem& computationalSystem, const SimulationSettings& simulationSettings);

@@ -7,7 +7,8 @@
 #           (tools/generators/deprecationModel.py collects them). This check
 #             FAILS  for a deprecation whose year has come: it is outdated and has to be removed;
 #             FAILS  for an inconsistent one: said in a text but not declared, declared without a year,
-#                    warned about in C++ but not declared;
+#                    warned about in C++ but not declared, declared but not warned about at its use
+#                    (except the ones listed with their reason in deprecationModel.notWarned);
 #             WARNS  for one in its last year.
 #           The list itself is docs/generated/deprecations.md.
 #
@@ -55,6 +56,9 @@ def main():
         print('INCONSISTENT: ' + problem)
     for entry in lastYear:
         print('warning: ' + entry['name'] + ' (' + entry['source'] + ') is removed in ' + str(entry['expires']))
+    if not args.quiet:
+        for (name, reason) in deprecationModel.notWarned.items():
+            print('not warned at use: ' + name + ' - ' + reason)
     if not args.quiet or outdated or problems:
         counts = {}
         for entry in entries:

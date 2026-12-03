@@ -160,7 +160,7 @@ def SolveStatic(mbs, simulationSettings = None,
                 showCausingItems = True,
                 autoAssemble = True,
                 ) -> bool:
-    """solves the static mbs problem using simulationSettings; see MainSolverStatic, [Section](#sec:MainSolverStatic), for further details of the static solver; this function is also available in exudyn (using exudyn.SolveStatic(...))
+    """solves the static mbs problem using simulationSettings; see MainSolverStatic, [Section](#sec:MainSolverStatic), for further details of the static solver; mbs.SolveStatic(...) calls this function
 
     Args:
         mbs: the MainSystem containing the assembled system; note that mbs may be changed upon several runs of this function
@@ -237,7 +237,7 @@ def SolveDynamic(mbs,
                 autoAssemble = True,
                 index2CheckConstraints = True,
                 ) -> bool:
-    """solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, [Section](#sec:MainSolverImplicitSecondOrder), for further details of the dynamic solver; this function is also available in exudyn (using exudyn.SolveDynamic(...))
+    """solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, [Section](#sec:MainSolverImplicitSecondOrder), for further details of the dynamic solver; mbs.SolveDynamic(...) calls this function
 
     Args:
         mbs: the MainSystem containing the assembled system; note that mbs may be changed upon several runs of this function
@@ -1340,13 +1340,13 @@ if __name__ == '__main__':
                                 gravity = [0,-9.81*0,0],
                                 graphicsDataList = [exudyn.graphics.Brick(size=[beamL,beamH,beamW],
                                 color=graphics.color.orange)])
-        mBeamRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBeam, localPosition=[beamL*0.5,0,0]))
+        mBeamRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBeam, localHT=exudyn.HT(translation=[beamL*0.5,0,0])))
 
         mbs.CreateGenericJoint(itemNumbers= [oGround,bBeam], position= [0.,0.,0.], 
                                       rotationMatrixAxes= np.eye(3), constrainedAxes= [1,1,1,1,1,0], 
                                       axesRadius=0.001, axesLength= 0.01, color= exudyn.graphics.color.default)
     
-        markerToConnect = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[beamL,-springL,0])) 
+        markerToConnect = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exudyn.HT(translation=[beamL,-springL,0]))) 
     
         mbs.AddObject(CartesianSpringDamper(markerNumbers=[markerToConnect,mBeamRight],
                                             stiffness=[0,springK,0],

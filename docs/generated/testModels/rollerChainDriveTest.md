@@ -112,7 +112,7 @@ for k in range(2):
                          visualization=VObjectRigidBody2D(graphicsData=[graphics.RollerChainSprocket(sp, boreRadius=0.005)])))
     nodes.append(node)
     markers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)))
-    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[drive.centers[k][0], drive.centers[k][1], 0]))
+    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[drive.centers[k][0], drive.centers[k][1], 0])))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerGround, markers[-1]], visualization=VRevoluteJoint2D(show=False)))
     if k == 0: #the driver: a speed with a ramp
         nGround = mbs.AddNode(NodePointGround())

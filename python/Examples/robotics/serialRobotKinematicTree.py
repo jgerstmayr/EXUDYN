@@ -69,7 +69,7 @@ if useKinematicTree:
     robotDict = robot.CreateKinematicTree(mbs)
 else:
     objectGround = mbs.AddObject(ObjectGround(referencePosition=[0,0,0]))
-    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
     robotDict = robot.CreateRedundantCoordinateMBS(mbs, baseMarker=baseMarker)
 
 robot.SetControl(trajectory, compensation='static')

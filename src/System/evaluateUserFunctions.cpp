@@ -461,8 +461,8 @@ void CObjectJointGeneric::EvaluateUserFunctionOffset_t(Vector6D& offset, const M
 	UserFunctionExceptionHandling([&] //lambda function to add consistent try{..} catch(...) block
 	{
 		//user function args:(Real t, Real load)
-		offset = (Vector6D)(parameters.offsetUserFunction.userFunction((const MainSystem&)mainSystem, t, GetObjectNumber(), parameters.offsetUserFunctionParameters));
-	}, "ObjectJointGeneric::offsetUserFunction  (called from ComputeJacobianAE)");
+		offset = (Vector6D)(parameters.offsetUserFunction_t.userFunction((const MainSystem&)mainSystem, t, GetObjectNumber(), parameters.offsetUserFunctionParameters));
+	}, "ObjectJointGeneric::offsetUserFunction_t");
 
 }
 

@@ -75,12 +75,12 @@ oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.3, -
 tree = mbs.CreateKinematicTree(listOfTreeLinks=links, initialCoordinates=[0.3, -0.4, 0.05, 0.2, 0.01],
                                initialCoordinates_t=[1.5, -0.8, 0.2, 0.5, -0.1], gravity=gravity, jointForceVector=jointForces,
                                linkForces=linkForces.tolist(), linkTorques=linkTorques.tolist())
-mLoad = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=loadLink, localPosition=loadPoint))
+mLoad = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=loadLink, localHT=exu.HT(translation=loadPoint)))
 mbs.AddLoad(LoadForceVector(markerNumber=mLoad, loadVector=load))
-mTorque = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=torqueLink, localPosition=[0, 0, 0]))
+mTorque = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=torqueLink))
 mbs.AddLoad(LoadTorqueVector(markerNumber=mTorque, loadVector=torqueLoad))
-mSpring = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=springLink, localPosition=springPoint))
-mAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=springAnchor))
+mSpring = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=springLink, localHT=exu.HT(translation=springPoint)))
+mAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=springAnchor)))
 mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mAnchor, mSpring], stiffness=[k, k, k], damping=[0, 0, 0]))
 
 #the sensors: the joint reaction and the external force, global and local
@@ -217,8 +217,8 @@ mbs = SC.AddSystem()
 oGround = mbs.CreateGround()
 treeB = mbs.CreateKinematicTree(listOfTreeLinks=[TreeLink(linkInertia=InertiaCuboid(m/(L*0.05*0.05), [L, 0.05, 0.05]).Translated([L/2, 0, 0]),
                                                           jointType=exu.JointType.RevoluteZ, parent=-1)], gravity=[0, -g, 0])
-mEnd = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=treeB, linkNumber=0, localPosition=[L, 0, 0]))
-mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[L, 0, 0])), mEnd],
+mEnd = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=treeB, linkNumber=0, localHT=exu.HT(translation=[L, 0, 0])))
+mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[L, 0, 0]))), mEnd],
                                  constrainedAxes=[0, 1, 0, 0, 0, 0]))
 sJoint = mbs.AddSensor(SensorKinematicTree(objectNumber=treeB, linkNumber=0, outputVariableType=exu.OutputVariableType.Force, storeInternal=True))
 sTorque = mbs.AddSensor(SensorKinematicTree(objectNumber=treeB, linkNumber=0, outputVariableType=exu.OutputVariableType.Torque, storeInternal=True))

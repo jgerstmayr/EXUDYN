@@ -101,7 +101,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 GJ, T = 50., 0.2
 nodes, elements = Beam(mbs, L, 4, 3, Section(EA=1e6, GA=1e4, GJ=GJ, EI=100.))
-mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*L/4, 0, 0])),
+mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*L/4, 0, 0]))),
                              loadVector=[T, 0, 0]))
 mbs.Assemble()
 SolveStatic(mbs)

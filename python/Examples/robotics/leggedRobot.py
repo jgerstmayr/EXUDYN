@@ -201,7 +201,7 @@ def Scheduled(knee):
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,0], size=4)])
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 def CreateRobot(mbs, footContact, x, color):
     """a robot at the position x, crouched, with the foot contact 'rollingDisc' or 'cylinder'; returns a dict of its items"""
@@ -217,7 +217,7 @@ def CreateRobot(mbs, footContact, x, color):
                                        referenceRotationMatrix=RotationMatrixX(angle), gravity=g, graphicsDataList=[graphicsBody])]
     [bFoot, bLeg, bFemoral, bBody] = bodies
 
-    markerFoot = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot, localPosition=[0,0,0]))
+    markerFoot = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFoot))
     if footContact == 'rollingDisc':
         nData = mbs.AddNode(NodeGenericData(initialCoordinates=[0,0,0], numberOfDataCoordinates=3))
         oContact = mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[markerGround, markerFoot], nodeNumber=nData,
@@ -238,17 +238,17 @@ def CreateRobot(mbs, footContact, x, color):
     #the joints: the foot fixed to the leg, the knee and the hip about the x axis
     aR = 0.02
     aL = 0.1
-    mbs.AddObject(GenericJoint(markerNumbers=[markerFoot, mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0,-0.5*lLeg]))],
+    mbs.AddObject(GenericJoint(markerNumbers=[markerFoot, mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localHT=exu.HT(translation=[0,0,-0.5*lLeg])))],
                                constrainedAxes=[1,1,1,1,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
-    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localPosition=[0,0, 0.5*lLeg])),
-                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0,-0.5*lFemoral]))],
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bLeg, localHT=exu.HT(translation=[0,0, 0.5*lLeg]))),
+                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localHT=exu.HT(translation=[0,0,-0.5*lFemoral])))],
                                constrainedAxes=[1,1,1,0,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
-    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localPosition=[0,0, 0.5*lFemoral])),
-                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localPosition=[0,0,-0.5*dBody]))],
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=bFemoral, localHT=exu.HT(translation=[0,0, 0.5*lFemoral]))),
+                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localHT=exu.HT(translation=[0,0,-0.5*dBody])))],
                                constrainedAxes=[1,1,1,0,1,1], visualization=VGenericJoint(axesRadius=aR, axesLength=aL)))
     #the planar joint: the body moves in the y-z plane and turns about x only; the thin foot would topple sideways
-    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[x,0,0])),
-                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody, localPosition=[0,0,0]))],
+    mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[x,0,0]))),
+                                              mbs.AddMarker(MarkerBodyRigid(bodyNumber=bBody))],
                                constrainedAxes=[1,0,0,0,1,1], visualization=VGenericJoint(show=False)))
 
     #the joint servos as torsional spring-dampers about the x axes of the joints (the z axes of these markers), whose

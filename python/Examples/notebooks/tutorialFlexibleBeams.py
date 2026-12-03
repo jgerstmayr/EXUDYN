@@ -81,7 +81,7 @@ cableData = GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numbe
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # A ground and two markers, to attach the first node of the cable with a generic joint:
 oGround = mbs.CreateGround(referencePosition=[0,0,0])
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mCable = mbs.AddMarker(MarkerNodeRigid(nodeNumber=cableData['nodes'][0]))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

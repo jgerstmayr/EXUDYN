@@ -190,8 +190,8 @@ oPiston = mbs.AddObject(Mass1D(mass = pistonMass,
                                 referenceRotation=RotationMatrixZ(-0.5*pi), #change 1D axis from x to y axis
                                 visualization=VObjectMass1D(graphicsData=[gGraphicsPiston0,gGraphicsPiston1])))
 
-mPiston0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston, localPosition = [ 0,0,-0.5*hC]))
-mPiston1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston, localPosition = [ 0,0, 0.5*hC]))
+mPiston0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston, localHT=exu.HT(translation=[ 0,0,-0.5*hC])))
+mPiston1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston, localHT=exu.HT(translation=[ 0,0, 0.5*hC])))
 
 
 

@@ -61,7 +61,7 @@ def Model(kind, F, T, swap=False, bodyRotation=np.eye(3), constrainedAxes=[1,1,1
         joint = mbs.AddObject(ObjectJointHelicalZ(markerNumbers=markers, pitch=pitch))
     elif kind == 'rigidBodySpringDamper': #a stiff spring-damper in place of the joint (#3588)
         joint = mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=markers, stiffness=np.diag([stiff]*6)))
-    mCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     mbs.AddLoad(LoadForceVector(markerNumber=mCenter, loadVector=list(R @ F)))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mCenter, loadVector=list(R @ T)))
     mbs.Assemble()

@@ -263,7 +263,7 @@ oGround = mbs.AddObject(ObjectGround())
 #pMid = [0,wy*0.5,wz*0.5]
 pMid = fem.GetNodePositionsMean(nodeLists[0])
 mGroundI = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                            localPosition=pMid))
+                                            localHT=exu.HT(translation=pMid)))
 if True:
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                                   meshNodeNumbers=nodeListsMBS[0],

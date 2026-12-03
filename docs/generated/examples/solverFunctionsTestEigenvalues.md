@@ -83,7 +83,7 @@ mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround,mANCF2]))
 #mANCFLast = mbs.AddMarker(MarkerNodePosition(nodeNumber=nLast)) #force
 #nLoad = mbs.AddLoad(Force(markerNumber = mANCFLast, loadVector = [-450, 0, 0])) #will be changed in load steps
 
-mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localPosition=[lElem,0,0])) #local position L = beam tip
+mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localHT=exu.HT(translation=[lElem,0,0]))) #local position L = beam tip
 mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*0.25*mypi]))
 
 #mANCFnode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nLast)) #local position L = beam tip

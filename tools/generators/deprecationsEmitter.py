@@ -19,6 +19,7 @@ import deprecationModel
 sourceTitles = [('library', 'Functions and arguments of the Python library'),
                 ('functions', 'Functions of the C++ module'),
                 ('items', 'Item parameters'),
+                ('enums', 'Values of enumerations'),
                 ('settings', 'Settings')]
 
 

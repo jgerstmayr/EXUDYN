@@ -154,7 +154,7 @@ def Build(mbs, setup, markers, tipMarkers):
     face = setup['clampFace']
     clampCenter = [0.5*(face[0] + face[1]), 0.5*(face[2] + face[3]), 0.5*(face[4] + face[5])]
     oGround = mbs.AddObject(ObjectGround())
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=clampCenter))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=clampCenter)))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, markers[0][0]], constrainedAxes=[1]*6,
                                visualization=VGenericJoint(axesRadius=0.02*h, axesLength=0.2*h)))
     for i in range(len(markers) - 1):
@@ -202,7 +202,7 @@ def Reference(setup):
                     mbs.AddObject(SphericalJoint(markerNumbers=[mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[k])),
                                                                 mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid, localPosition=list(positions[k] - center)))],
                                                  visualization=VSphericalJoint(show=False)))
-                faceMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localPosition=o)) for o in offsets]
+                faceMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid, localHT=exu.HT(translation=o))) for o in offsets]
             else:
                 faceMarkers = [mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oMesh, meshNodeNumbers=faceNodes, weightingFactors=weights,
                                                                      localHT=HTtranslate(o), rotationMode=RM.BestFit)) for o in offsets]

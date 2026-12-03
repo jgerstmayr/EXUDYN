@@ -66,7 +66,7 @@ def Cantilever(useANCF, torque, torqueOnElement):
         mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
                                                   mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[0]))]))
     if torqueOnElement:
-        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[lElem if useANCF else 0.5*lElem, 0, 0]))
+        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[lElem if useANCF else 0.5*lElem, 0, 0])))
     else:
         mTip = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1]))
     mbs.AddLoad(Torque(markerNumber=mTip, loadVector=torque))

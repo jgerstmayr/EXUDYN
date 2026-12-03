@@ -34,7 +34,7 @@ d = 0.1 #diameter of bodies
 zz=2*L
 #background0 = GraphicsDataRectangle(-zz,-zz,zz,zz,graphics.color.white)
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0])) #,visualization=VObjectGround(graphicsData= [background0])))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 
 p0 = [0.,0.,0] #reference position
 vLoc = np.array([L,0,0]) #last to next joint
@@ -53,8 +53,8 @@ oRB = mbs.CreateRigidBody(inertia=inertia,
                           graphicsDataList=[graphicsBody])
 nRB= mbs.GetObject(oRB)['nodeNumber']
 
-mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-0.5*L,0,0]))
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [0.5*L,0,0]))
+mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-0.5*L,0,0])))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[0.5*L,0,0])))
 
 oRJ = mbs.AddObject(ObjectJointRevoluteZ(markerNumbers = [mGround, mPos0], 
                                   visualization=VObjectJointRevoluteZ(axisRadius=0.5*d, axisLength=1.2*d) )) 

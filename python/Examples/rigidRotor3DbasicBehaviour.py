@@ -170,7 +170,7 @@ mbs.AddObject(CartesianSpringDamper(markerNumbers=[groundMarker1, rotorAxisMarke
 
 
 #add torque:
-# rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localPosition=[0,0,0]))
+# rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid))
 # mbs.AddLoad(Torque(markerNumber=rotorRigidMarker, loadVector=[torque,0,0]))
 
 #constant velocity constraint:

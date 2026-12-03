@@ -126,7 +126,7 @@ for element in elements:
     mRB = mbs.AddMarker(MarkerNodeRigid(nodeNumber=objFFRF['nRigidBody']))
     oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
     
-    mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pLeftMid))
+    mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pLeftMid)))
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                   meshNodeNumbers=np.array(nodesLeftPlane), #these are the meshNodeNumbers
                                                   weightingFactors=weightsLeftPlane))

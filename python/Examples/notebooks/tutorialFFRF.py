@@ -92,7 +92,7 @@ objFFRF = cms.AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, 0], initialVeloc
 # they give the average (midpoint) position of the non-uniform surface mesh accurately -, and a generic joint to the
 # ground with the rotation about $z$ free:
 oGround = mbs.CreateGround(referencePosition=[0, 0, 0])
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'],
                                               meshNodeNumbers=np.array(nodesLeftPlane),
                                               weightingFactors=weightsLeftPlane))

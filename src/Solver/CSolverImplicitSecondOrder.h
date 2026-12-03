@@ -66,6 +66,14 @@ public:
 		return "implicit second order time integration";
 	}
 
+	//! generalized-alpha at position level, or at velocity level with useIndex2Constraints; the implicit Runge-Kutta methods
+	//! at both levels (#3861)
+	virtual ConstraintLevels::Type EvaluatedConstraintLevels(const SimulationSettings& simulationSettings) const override
+	{
+		if (rungeKutta.active) { return ConstraintLevels::positionAndVelocity; }
+		return simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints ? ConstraintLevels::velocity : ConstraintLevels::position;
+	}
+
 	//! the implicit Runge-Kutta methods control their step size (#3261)
 	virtual bool HasAutomaticStepSizeControl() const override { return rungeKutta.active; }
 	virtual Real GetNextStepSize() const override { return rungeKutta.active ? rungeKutta.nextStepSize : -1.; }

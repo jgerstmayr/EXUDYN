@@ -44,7 +44,7 @@ g = [0,-9.81,0]
 
 ## create ground and ground marker
 oGround=mbs.AddObject(ObjectGround(referencePosition= [-0.5*L,0,0])) 
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 A0 = np.eye(3)
 Alast = A0 #previous marker
 bodyLast = oGround

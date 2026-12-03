@@ -72,7 +72,7 @@ oMass = mbs.AddObject(MassPoint2D(mass=sliderMass, nodeNumber=nMass,visualizatio
 
 #++++++++++++++++++++++++++++++++
 #markers for joints:
-mR0Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localPosition=[-a0,0.,0.])) #support point # MUST be a rigidBodyMarker, because a torque is applied
+mR0Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localHT=exu.HT(translation=[-a0,0.,0.]))) #support point # MUST be a rigidBodyMarker, because a torque is applied
 mR0Right = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[ a0,0.,0.])) #end point; connection to connecting rod
 
 mR1Left = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid1, localPosition=[-a1,0.,0.])) #connection to crank

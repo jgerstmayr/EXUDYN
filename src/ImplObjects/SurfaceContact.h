@@ -112,17 +112,22 @@ inline bool SurfaceClosestPoint(const CSystemData& systemData, const CMarker& su
 }
 
 //! the gap of a sphere of the radius about x (0: the point x) against the closest point of the surface, the contact
-//! normal from x towards the surface and the contact point: inside the patch the distance vector is along the normal
-//! of the surface and the side of the normal decides; at an edge or a corner the distance to it, a rounded edge; a
-//! two-sided surface is the mid-surface of a layer of the thickness 2 halfThickness, whose side is that of x
-inline void SurfaceGap(const Vector3D& x, Real radius, const SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint)
+//! normal from x towards the surface and the contact point: inside the patch - (u, v) of the closest point inside
+//! (0, 1)^2, or the distance vector along the normal of the surface - the side of the normal decides; at an edge or a
+//! corner the distance to it, a rounded edge; a two-sided surface is the mid-surface of a layer of the thickness 2
+//! halfThickness, whose side is that of x. Inside by (u, v), as the distance vector of a point that has passed the
+//! surface by little has a tangential part of the size of the round-off of the closest point, which would count as
+//! an edge and give the gap its distance with the wrong sign (#3841)
+inline void SurfaceGap(const Vector3D& x, Real radius, const SurfaceMarkerData& surface, Real u, Real v, Real& gap, Vector3D& normal,
+	Vector3D& contactPoint)
 {
 	const Vector3D d = x - surface.position;
 	const Real distance = d.GetL2Norm();
 	const Real side = (surface.twoSided && d * surface.normal < 0.) ? -1. : 1.;
 	const Real normalDistance = side * (d * surface.normal);
 	const Real halfThickness = surface.twoSided ? surface.halfThickness : 0.;
-	if ((d - normalDistance * side * surface.normal).GetL2Norm() <= 1e-8 * (distance + radius) || !(distance > 0.))
+	const bool inside = u > 0. && u < 1. && v > 0. && v < 1.;
+	if (inside || (d - normalDistance * side * surface.normal).GetL2Norm() <= 1e-8 * (distance + radius) || !(distance > 0.))
 	{
 		normal = -side * surface.normal;
 		gap = normalDistance - halfThickness - radius;

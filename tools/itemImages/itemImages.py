@@ -278,7 +278,7 @@ def _(SC, mbs):
     plate.CreateANCFThinPlateElements(mbs)
     for node in plate.boundaryNodeNumbers['left']:
         position = mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)
-        mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position)),
+        mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=position))),
                                                   mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))],
                                    visualization=VObjectJointGeneric(show=False)))
     for element in plate.elementNumbers:
@@ -408,10 +408,10 @@ def _(SC, mbs):
                                                                   color=graphics.color.steelblue),
                                                    graphics.Cylinder(pAxis=[0, 0, -0.03], vAxis=[0, 0, 0.06], radius=r,
                                                                      color=graphics.color.lightgrey, nTiles=48)])
-    markers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0])),
-               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBlock, localPosition=[0, 0, 0])),
-               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.6, -0.4, 0])),
-               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[1.0, 0, 0]))]
+    markers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
+               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBlock)),
+               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.6, -0.4, 0]))),
+               mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[1.0, 0, 0])))]
     mbs.AddObject(ObjectConnectorReevingSystemSprings(markerNumbers=markers, stiffnessPerLength=1e4, referenceLength=3,
                   sheavesAxes=exu.Vector3DList([[0, 0, 1]]*4), sheavesRadii=[0, r, r, 0],
                   visualization=VObjectConnectorReevingSystemSprings(ropeRadius=0.015, color=graphics.color.brown)))

@@ -178,7 +178,7 @@ for c in range(9): #clamped: the position and the cross section of the first nod
                                        visualization=VCoordinateConstraint(show=False)))
 for element in beam:
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=element)), loadVector=gravity))
-mBeamTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beam[-1], localPosition=[0.5*lengthBeam/nBeam, 0, 0]))
+mBeamTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beam[-1], localHT=exu.HT(translation=[0.5*lengthBeam/nBeam, 0, 0])))
 mbs.AddLoad(LoadTorqueVector(markerNumber=mBeamTip, bodyFixed=True, loadVectorUserFunction=lambda mbs, t, load: [4*min(t, 1.), 0, 0]))
 mRail = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=beam, sectionOffset=[0, 0.05], visualization=VMarkerBeamCurve(show=False)))
 s0Slider = 0.1

@@ -69,7 +69,7 @@ def Model(user):
     else:
         tree = mbs.CreateKinematicTree(**arguments)
         mbs.SetObjectParameter(tree, 'baseNodeNumber', base)
-        marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=2, localPosition=[0.1, 0.02, 0.2]))
+        marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=2, localHT=exu.HT(translation=[0.1, 0.02, 0.2])))
         def Set(objectNumber, name, value):
             mbs.SetObjectParameter(objectNumber, name, exu.Vector3DList(value) if name == 'linkForces' else value)
     creator.CreateCartesianSpringDamper(itemNumbers=[ground, marker], localPosition0=[0.6, 0.4, 0.3], stiffness=[500, 800, 300],

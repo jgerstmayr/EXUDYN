@@ -120,8 +120,10 @@ $$
 A user function, which computes scalar offset for the coordinate constraint, e.g., in order to move a node on a prescribed trajectory.
 It is NECESSARY to use sufficiently smooth functions, having **initial offsets** consistent with **initial configuration** of bodies,
 either zero or compatible initial offset-velocity.
-The `offsetUserFunction` is **ONLY used** in case of static computation or index3 (generalizedAlpha) time integration.
-With `velocityLevel = True` and for the index 2 solvers `offsetUserFunction_t` is needed in addition; the initial
+The `offsetUserFunction` gives the offset at position level: for the static solver and index 3 time integration
+(GeneralizedAlpha). With `velocityLevel = True`, for the solvers at velocity level (index 2: `useIndex2Constraints`,
+TrapezoidalIndex2), the implicit Runge-Kutta methods and the explicit solvers with `eliminateConstraints`,
+`offsetUserFunction_t` is needed in addition; without it these solvers raise an error at their start. The initial
 accelerations, the check of the initial velocities and `projectInitialVelocities` of the implicit solvers take the
 derivative by the time from `offsetUserFunction` itself, by differences.
 
@@ -142,7 +144,7 @@ The user function gets time and the offset parameter as an input and returns the
 A user function, which computes scalar offset **velocity** for the coordinate constraint.
 It is NECESSARY to use sufficiently smooth functions, having **initial offset velocities** consistent with **initial velocities** of bodies.
 The `offsetUserFunction_t` is used instead of `offsetUserFunction` in case of `velocityLevel = True`,
-or for index2 time integration.
+or for index2 time integration. At position level, `offsetUserFunction_t` without `offsetUserFunction` is an error.
 
 Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 `mbs.GetObjectParameter(itemNumber, ...)`, see the according description of `GetObjectParameter`.

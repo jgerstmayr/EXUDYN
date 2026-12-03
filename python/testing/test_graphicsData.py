@@ -267,7 +267,7 @@ def UserBodyScene(userBody):
     else:
         body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=1, inertia=[1, 1, 1, 0, 0, 0],
                                              visualization=VObjectRigidBody(graphicsData=[])))
-    marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0.1, 0, 0]))
+    marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0.1, 0, 0])))
     mbs.AddObject(CartesianSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround)), marker],
                                         stiffness=[1, 1, 1]))
     mbs.AddLoad(LoadForceVector(markerNumber=marker, loadVector=[0, -1, 0],

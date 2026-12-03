@@ -63,7 +63,7 @@ def Cantilever(kind, force, torque, withGeometry=True):
                                   visualization=VObjectANCFBeam(sectionGeometry=geometry))) for i in range(n)]
     for k in range(len(mbs.GetNodeOutput(nodes[0], exu.OutputVariableType.Coordinates, exu.ConfigurationType.Reference))):
         mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[0], coordinate=k))]))
-    mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*h, 0, 0]))
+    mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*h, 0, 0])))
     mbs.AddLoad(LoadForceVector(markerNumber=mTip, loadVector=force))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mTip, loadVector=torque))
     mbs.Assemble()

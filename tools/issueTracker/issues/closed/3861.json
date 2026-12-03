@@ -2,10 +2,14 @@
   "number": 3861,
   "title": "Constraints report whether they work at position and at velocity level; the solvers refuse a mismatch at initialization",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "MEDIUM",
   "description": "At velocity level (useIndex2Constraints, TrapezoidalIndex2) ObjectJointGeneric ignores its offsetUserFunction, so a time-dependent offset is not followed, and its offsetUserFunction_t raises NotImplementedError when evaluated; at position level the offsetUserFunction_t of ObjectConnectorCoordinate is ignored. A member function of the constraints says which levels the item supports with its current parameters, and the implicit solvers check it at their initialization and raise with the item and what is missing (e.g. an offsetUserFunction_t for velocity level). ObjectJointGeneric evaluates offsetUserFunction_t at velocity level.",
   "dateRaised": "2026-12-03",
-  "deadline": "2027-06-01"
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 20:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The solvers check at their start whether every active constraint is evaluated completely at their level (position or velocity): an offsetUserFunction without offsetUserFunction_t at velocity level, offsetUserFunction_t alone at position level (ObjectJointGeneric, ObjectConnectorCoordinate) and ObjectJointCurve(2D) at index 2 are refused with an error instead of being ignored; ObjectJointGeneric evaluates offsetUserFunction_t at velocity level.",
+  "resolvedInVersion": "1.14.88"
 }

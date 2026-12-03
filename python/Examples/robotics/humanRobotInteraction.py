@@ -58,7 +58,7 @@ articulatedBodyDict = articulatedBody.CreateKinematicTree(mbs)
 oKTarticulatedBody = articulatedBodyDict['objectKinematicTree']
 articulatedBody.SetControl(bodyTrajectory)
 mHand = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = oKTarticulatedBody, linkNumber = 3,
-                                               localPosition=leftHand-leftElbow))
+                                               localHT=exu.HT(translation=leftHand-leftElbow)))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #add simple robot:
@@ -129,7 +129,7 @@ if addRobot:
     robot.SetControl(robotTrajectory)
 
     mRobotTCP0 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = oKTrobot, linkNumber = 5, 
-                                                   localPosition=[0,0,0.12]))
+                                                   localHT=exu.HT(translation=[0,0,0.12])))
     # mRobotTCP1 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = oKTrobot, linkNumber = 5, 
     #                                                localPosition=[0,0,0.12]))
     # mRobotTCP2 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = oKTrobot, linkNumber = 5, 

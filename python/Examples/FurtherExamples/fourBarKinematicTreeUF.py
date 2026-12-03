@@ -28,8 +28,7 @@ mbs = SC.AddSystem()
 gGround =  graphics.CheckerBoard(point= [0,0,-2], size = 12)
 objectGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0],
                                           visualization=VObjectGround(graphicsData=[gGround])))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround,
-                                             localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 # Systemkonstanten 
 L1, L2, L3 = 0.5, 1.0, 1.0
@@ -127,7 +126,7 @@ oKT = dKT['objectKinematicTree']
 #Fixierung des letzten Glieds mit generic Joint an Marker
 TCPMarker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT,
                                                    linkNumber=3,
-                                                   localPosition=[-1,-0.5,0]))
+                                                   localHT=exu.HT(translation=[-1,-0.5,0])))
 mbs.AddObject(GenericJoint(markerNumbers=[markerGround, TCPMarker],
                            constrainedAxes=[1,1,0,0,0,1],
                            visualization=VObjectJointGeneric(axesRadius=0.2*w,
@@ -139,8 +138,7 @@ def UF(mbs, t, load):
 
  # Create Torque to drive the kinematics and Sensor
 AntriebMarker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oKT,
-                                                       linkNumber=0,
-                                                       localPosition=[0,0,0]))
+                                                       linkNumber=0))
 mbs.AddLoad(Torque(markerNumber=AntriebMarker,
                    loadVector=[0,0,torque],
                    loadVectorUserFunction=UF))

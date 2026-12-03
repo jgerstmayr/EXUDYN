@@ -71,8 +71,8 @@ def BuildFlyball(mbs, nodeType):
         nodes += [body['nodeNumber']]; bodies += [body['bodyNumber']]
 
     def M(body, position):
-        return mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=position))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
+        return mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=position)))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
     kj = 2e4; dj = 0.05*kj; kj2 = 0.05*kj; dj2 = 0.05*kj2 #joints as stiff springs, the rotations softer
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, M(bodies[0], [0, 0, -lengthShaft/2])],
                                         stiffness=np.diag([kj, kj, kj, kj2, kj2, 0]), damping=np.diag([dj, dj, dj, dj2, dj2, 0])))

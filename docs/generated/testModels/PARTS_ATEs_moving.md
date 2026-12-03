@@ -226,8 +226,8 @@ def SixBarLinkage(P00,theta,alphaMean): #compute one six-bar linkage (P00: ideal
     mC2 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid7, localPosition=[-L2/2-L4,L3,0.]))
 
     #markers for prismatic joints
-    mP02 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localPosition=[L2/2,0.,0.]))
-    mP14 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid7, localPosition=[L2/2,0.,0.]))
+    mP02 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localHT=exu.HT(translation=[L2/2,0.,0.])))
+    mP14 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid7, localHT=exu.HT(translation=[L2/2,0.,0.])))
 
 
     #Define joints+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++        

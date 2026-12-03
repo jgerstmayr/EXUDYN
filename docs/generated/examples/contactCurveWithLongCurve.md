@@ -134,7 +134,7 @@ segmentsData = np.vstack((segmentsData0,segmentsData1))
 print('len(segmentsData)=',len(segmentsData))
 nSeg = len(segmentsData)
         
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*len(listMarkers), #2 contact regions per circle
                                            numberOfDataCoordinates=4*len(listMarkers)))
 

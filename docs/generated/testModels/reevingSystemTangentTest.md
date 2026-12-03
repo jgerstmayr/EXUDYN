@@ -45,8 +45,8 @@ RB = 0.3
 gA = graphics.Cylinder(pAxis=pA-0.05*aA, vAxis=0.1*aA, radius=RA, color=graphics.color.dodgerblue, nTiles=32)
 gB = graphics.Cylinder(pAxis=pB-0.05*aB, vAxis=0.1*aB, radius=RB, color=graphics.color.dodgerblue, nTiles=32)
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gA, gB])))
-mA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pA))
-mB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pB))
+mA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pA)))
+mB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pB)))
 
 oRS = mbs.AddObject(ReevingSystemSprings(markerNumbers=[mA, mB], hasCoordinateMarkers=False,
                                          stiffnessPerLength=1e5, dampingPerLength=0, referenceLength=3,

@@ -164,10 +164,10 @@ def MobileRobot2MBS(mbs, mobileRobot, markerGround, flagGraphicsRollers=True, *a
     nPlatformList += [nPlatform]
     bPlatformList += [bPlatform]
     # marker in center of platform
-    mCenterPlatform = mbs.AddMarker(MarkerBodyRigid(name='mCenterPlatform',bodyNumber=bPlatform, localPosition=[0,0,0]))   #p0Car     
+    mCenterPlatform = mbs.AddMarker(MarkerBodyRigid(name='mCenterPlatform',bodyNumber=bPlatform))   #p0Car     
     mPlatformList += [mCenterPlatform]
     # marker in center of baseplate
-    mCenterBase = mbs.AddMarker(MarkerBodyRigid(name='mCenterBase',bodyNumber=bPlatform, localPosition=[0,0,-mobileRobot['platformDimensions'][2]/2]))     #VAdd (p0Car)
+    mCenterBase = mbs.AddMarker(MarkerBodyRigid(name='mCenterBase',bodyNumber=bPlatform, localHT=exu.HT(translation=[0,0,-mobileRobot['platformDimensions'][2]/2])))     #VAdd (p0Car)
     mPlatformList += [mCenterBase]
     # generic joint in center of base plate            
     oBasePlateJoint = mbs.AddObject(GenericJoint(markerNumbers=[markerGround, mCenterBase], activeConnector = True, 
@@ -177,7 +177,7 @@ def MobileRobot2MBS(mbs, mobileRobot, markerGround, flagGraphicsRollers=True, *a
     
     # marker on platform for serial robot placement
     # note that the local coordinate system of the base must be in accordance with the DH-parameters, i.e., the z-axis must be the first rotation axis. For correction of the base coordinate system, use rotationMarkerBase
-    mRobotArmMounting = mbs.AddMarker(MarkerBodyRigid(name='mRobotArmMounting',bodyNumber=bPlatform, localPosition= HT2translation(mobileRobot['serialRobotMountpoint'])))
+    mRobotArmMounting = mbs.AddMarker(MarkerBodyRigid(name='mRobotArmMounting',bodyNumber=bPlatform, localHT=exu.HT(translation=HT2translation(mobileRobot['serialRobotMountpoint']))))
     mPlatformList += [mRobotArmMounting]
     mRevoluteBody0 = []
     mRevoluteBody1 = []
@@ -255,9 +255,9 @@ def MobileRobot2MBS(mbs, mobileRobot, markerGround, flagGraphicsRollers=True, *a
         nWheelsList += [dictWheeln['nodeNumber']]
         bWheelsList += [dictWheeln['bodyNumber']]
         #markers for rigid body:
-        mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=dictWheeln['bodyNumber'], localPosition=[0,0,0]))
+        mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=dictWheeln['bodyNumber']))
         mWheelsList += [mWheel]
-        mAxle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlatform, localPosition=np.array(pOff) + [0,0,p0Wheel[2]]))
+        mAxle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bPlatform, localHT=exu.HT(translation=np.array(pOff) + [0,0,p0Wheel[2]])))
         mAxlesList += [mAxle]
         jointLink = mbs.CreateRevoluteJoint(itemNumbers=[bPlatform, dictWheeln['bodyNumber']], 
                                             position=pOff[0:2] + [pOff[2] + p0Wheel[2]], 

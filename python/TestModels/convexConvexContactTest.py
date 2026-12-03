@@ -59,7 +59,7 @@ def Contact(marker, fixedPosition, fixedSize, active=True, **law):
     points0, triangles0 = Box([a]*3)
     points1, triangles1 = Box(fixedSize)
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=24, initialCoordinates=[1, 0, 0]*8)) #apart at the start
-    return mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[marker, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=fixedPosition))],
+    return mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[marker, mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=fixedPosition)))],
                                                    nodeNumber=nData, points0=points0, triangles0=triangles0, points1=points1, triangles1=triangles1,
                                                    contactStiffness=k, contactDamping=d, activeConnector=active, **law))
 
@@ -152,7 +152,7 @@ oIco = mbs.AddObject(ObjectRigidBody(nodeNumber=nIco, mass=mIco, inertia=[0.004,
                                      visualization=VObjectRigidBody(graphicsData=[graphics.FromPointsAndTrigs(icoPoints, icoTriangles, color=graphics.color.yellow)])))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oIco)), loadVector=[0, 0, -g]))
 mbs.AddObject(ObjectGround(referencePosition=[0, 7.5, 0], visualization=VObjectGround(graphicsData=[graphics.Brick(size=big, color=graphics.color.lightgrey)])))
-mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oIco)), mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 7.5, 0]))],
+mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oIco)), mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 7.5, 0])))],
                                         nodeNumber=mbs.AddNode(NodeGenericData(numberOfDataCoordinates=24, initialCoordinates=[1, 0, 0]*8)),
                                         points0=icoPoints, triangles0=icoTriangles, points1=Box(big)[0], triangles1=Box(big)[1], contactStiffness=k, contactDamping=d))
 mbs.Assemble()

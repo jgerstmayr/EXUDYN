@@ -219,8 +219,8 @@ definitions.append(ItemDefinition(
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[1,0,0]+eulerParameters0))
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(),
                                          inertia=inertia.GetInertia6D()))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[1,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[1,0,0])))
     mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=[mGround, mBody],
                                                        stiffness=np.diag([1e4,1e4,1e4, 100,100,100]),
                                                        damping=np.zeros((6,6))))
@@ -275,7 +275,8 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='localPosition',
             defaultValue=CppValue('Vector3D({0.,0.,0.})', 'None', 'None (zero)'),
-            description=r"""$\pLocB$local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame""",
+            deprecated=Deprecated('1.13.326', 2031, advice='use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame'),
+            description=r"""$\pLocB$local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT""",
             partOfHT='localHT'),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',
@@ -1607,7 +1608,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='rotationMode',
             defaultValue='MarkerRotationMode::Alternative',
-            description=r'how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well'),
+            description=r'how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well'),
         ItemParameter(type=TMarkerRotationMode, destination=DestComp+DestParam,
             pythonName='useAlternativeApproach',
             deprecated=Deprecated('1.13.796', 2031),
@@ -1694,6 +1695,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='MarkerSuperElementInterface',
+    deprecatedValues={'rotationMode': {0: Deprecated('1.13.796', 2029, advice='rotationMode = Alternative, or BestFit for large rotations of the interface')}},
     drawing=r'Its frame at the weighted position of its mesh nodes, without the deformation scale factor.',
     drawingSettings=[],
     cParentClass=ParentClassCMarker,
@@ -1891,7 +1893,7 @@ definitions.append(ItemDefinition(
                                               jointOffsets=exu.Vector3DList([[0,0,0]]),
                                               linkInertiasCOM=exu.Matrix3DList([np.eye(3)]),
                                               linkCOMs=exu.Vector3DList([[0,0,0]]), linkMasses=[2.]))
-    mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localPosition=[0.5,0,0]))
+    mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localHT=exu.HT(translation=[0.5,0,0])))
     mbs.AddLoad(LoadForceVector(markerNumber=mLink, loadVector=[1,0,0]))
 
     mbs.Assemble()
@@ -1964,7 +1966,8 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='localPosition',
             defaultValue=CppValue('Vector3D({0.,0.,0.})', 'None', 'None (zero)'),
-            description=r"""$\LU{l}{\bv}$local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame""",
+            deprecated=Deprecated('1.13.326', 2031, advice='use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame'),
+            description=r"""$\LU{l}{\bv}$local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT""",
             partOfHT='localHT'),
         ItemParameter(type=THomogeneousTransformation, destination=DestComp+DestParam,
             pythonName='localHT',

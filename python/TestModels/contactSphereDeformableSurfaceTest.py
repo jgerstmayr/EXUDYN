@@ -84,7 +84,7 @@ def Plate(mbs, ground, youngsModulus, thickness):
     plate.CreateANCFThinPlateElements(mbs)
     for node in plate.boundaryNodeNumbers['all']:
         position = mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)
-        mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=position)),
+        mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=position))),
                                                         mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))]))
     return plate
 

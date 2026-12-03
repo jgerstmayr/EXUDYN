@@ -50,8 +50,8 @@ for case in cases:
     #ground body
     graphicsCOM0 = graphics.Basis(origin=[0,0,0], length=4*w)
     oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[graphicsCOM0])))
-    markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-    markerGround1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[L,0,0]))
+    markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    markerGround1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[L,0,0])))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++
     #first link:
@@ -76,8 +76,8 @@ for case in cases:
                   returnDict=True)
     [n0, b0] = [dictCube0['nodeNumber'], dictCube0['bodyNumber']]
     
-    markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[-0.5*L,0,0]))
-    markerBody0J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.5*L,0,0]))
+    markerBody0J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    markerBody0J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[0.5*L,0,0])))
     
     dictCube1 = mbs.CreateRigidBody(
                   inertia=iCube0, # includes COM
@@ -87,8 +87,8 @@ for case in cases:
                   returnDict=True)
     [n1, b1] = [dictCube1['nodeNumber'], dictCube1['bodyNumber']]
     
-    markerBody1J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.5*L,0,0]))
-    markerBody1J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[0.5*L,0,0]))
+    markerBody1J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    markerBody1J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[0.5*L,0,0])))
     
     dictCube2 = mbs.CreateRigidBody(
                   inertia=iCube0, # includes COM
@@ -99,8 +99,8 @@ for case in cases:
                   returnDict=True)
     [n2, b2] = [dictCube2['nodeNumber'], dictCube2['bodyNumber']]
 
-    markerBody2J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b2, localPosition=[-0.5*L,0,0]))
-    markerBody2J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b2, localPosition=[ 0.5*L,0,0]))
+    markerBody2J0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b2, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    markerBody2J1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b2, localHT=exu.HT(translation=[ 0.5*L,0,0])))
 
 
     #revolute joint option 1:

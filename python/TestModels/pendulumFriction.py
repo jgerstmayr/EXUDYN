@@ -54,7 +54,7 @@ mGround0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition = 
 mR0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oR0, localPosition=[-L/2,0,0]))
 mTip0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oR0, localPosition=[L/2,0,0]))
 mNodeR0 = mbs.AddMarker(MarkerNodePosition(nodeNumber=nR0))
-mR0COM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oR0, localPosition=[0,0,0]))
+mR0COM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oR0))
 
 
 oRJ0 = mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGround0,mR0]))

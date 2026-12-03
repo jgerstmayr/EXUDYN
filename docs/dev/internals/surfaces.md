@@ -148,14 +148,18 @@ patch and of its neighbours, as in section 6).
   edge point (started in the middle of its edge to the patch), and takes it if its closest point is closer, at most
   three times per evaluation (`surfaceWalkSteps`); on a deformable surface only into the patches whose coordinates the
   item has. The force during the Newton iteration is that of the true closest point, continuous on a G1 surface.
-- **The geometry.** Inside the patch the distance
-  vector is along the normal, and the side of the normal decides: $g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R$, so a
+- **The geometry.** Inside the patch - the closest point inside $(0, 1)^2$, or the distance vector along the normal -
+  the side of the normal decides: $g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R$, so a
   center that has passed the surface is pushed back to the side of the normal; at an edge or a corner $g = |\mathbf{x} -
   \mathbf{r}| - R$, a rounded edge. A two-sided surface (`SurfaceMarkerData::twoSided`, `halfThickness` $h$, set by the
   marker in `ComputeSurfaceData`) takes the side of the point, $g = |(\mathbf{x} - \mathbf{r})\cdot\mathbf{n}| - h - R$,
   at an edge $|\mathbf{x} - \mathbf{r}| - h - R$ (`SurfaceGap`); in the surface-surface contact a point of a two-sided
   surface 0 is a sphere of radius $h_0$ and always faces surface 1. The contact point is in the middle of the gap, the
-  surface velocity there with the angular velocity of the surface.
+  surface velocity there with the angular velocity of the surface. Inside by the parameters of the point, not only by
+  the direction of the distance vector: a point that has passed the surface by $10^{-6}$ m has a tangential part of
+  the round-off of the closest point, $10^{-10}$ m, above the $10^{-8}$ of the distance, and counted as an edge its
+  gap took the distance with the wrong sign - a point of `ObjectContactSurfaceSurface` in contact with a sphere pulled
+  instead of pushing, and the Newton iteration went in circles (#3841).
 - **The force**: the law of the primitive contacts (`ContactPrimitiveForce`, [contactPrimitives.md](contactPrimitives.md))
   with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
   and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
@@ -170,6 +174,22 @@ patch and of its neighbours, as in section 6).
   as the tube contacts ([curves.md](curves.md), section 7).
 
 A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnostics.localIterations`.
+
+**The limit of one point** (#3841). A soft solid dents under the force of the one point, deepest at the point; where
+the dent is sharper than the sphere, the loaded point is no longer the closest one. A ball of 4 kg at rest on a
+Neo-Hooke mat of $E = 0.2$ MPa of 20 x 6 x 2 blocks of Tet10 loads one of the two triangles of a valley under it, and the
+other one comes closer by $2 \cdot 10^{-6}$ to $3 \cdot 10^{-5}$ m, as much as the penetration $m g/k_c = 2 \cdot
+10^{-5}$ m: the post Newton step switches the patch, and back in the next iteration, until the step is reduced. Inside
+a patch the same happens during the Newton iteration: near a dent of the curvature of the sphere the closest point
+depends on the coordinates by $1/(1 - \kappa r_S)$, it moved by 0.17 of the patch in one iteration, and Newton
+diverged; `patchType` 1 behaves the same at a deeper dent. A surface point kept fixed during the Newton iteration (the
+gap to its tangent plane, the change of the gap as the error) and a point kept from returning to the patch of the
+start of the step do not converge either: the gaps of the two triangles differ by more than the penetration, so
+there is no state of one point to converge to. The rule of thumb: the nodes of the faces at least $(f_N r_S/E)^{1/3}$
+apart (2.1 cm for the ball and the mat; 10 x 3 x 2 blocks run at 2 Newton iterations per step, 20 x 6 x 2 fail, 1 MPa
+on 20 x 6 x 2 runs at 7). A softer or finer surface needs the contact distributed over its area:
+`ObjectContactSurfaceSurface` with the Gauss points on the soft surface against the sphere as a `MarkerRigidSurface`
+of a `SpherePatch` (`contactSoftSolidSphereTest.py`).
 
 ## 6. ObjectContactCurveSurface and ObjectContactSurfaceSurface
 
@@ -222,4 +242,6 @@ the coordinates, a ball in the bore against the exact bore and the faces), `cont
 plane patch as on the quad of `ObjectContactCurveTriangle`, a rope over a drum on a revolute joint and over the drum as
 a smooth triangle mesh), `contactSurfaceSurfaceTest.py` (a cube at rest on a plane, sliding on a plane and on the faces
 of a linear solid block, switching their patches and the coordinates), `surfaceNeighboursTest.py` (the neighbours of a
-cube of six plane patches, of a `SmoothTriangleMesh`, of the faces of a Tet4 block and of the elements of a plate).
+cube of six plane patches, of a `SmoothTriangleMesh`, of the faces of a Tet4 block and of the elements of a plate),
+`contactSoftSolidSphereTest.py` (the gap of a point inside a sphere at 90 positions; a steel ball rolling with friction
+over a soft mat of Tet10, the contact distributed over the points of the mat against a `SpherePatch`, #3841).

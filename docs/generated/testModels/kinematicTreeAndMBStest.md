@@ -111,7 +111,7 @@ if case == '3Dmechanism' or performTest:
     gGround =  graphics.CheckerBoard(point= [0,0,-2], size = 4)
     objectGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0],
                                               visualization=VObjectGround(graphicsData=[gGround])))
-    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
     
     L = 0.5 #length
     w = 0.1 #width of links
@@ -366,7 +366,7 @@ if case == 'invertedPendulum' or performTest:
     gGround =  graphics.CheckerBoard(point= [0,0,-2], size = 12)
     objectGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0],
                                               visualization=VObjectGround(graphicsData=[gGround])))
-    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
     
     L = 0.5 #length
     w = 0.1 #width of links
@@ -510,7 +510,7 @@ if case == 'treeStructure' or performTest:
     gGround =  graphics.CheckerBoard(point= [0,0,-2], size = 12)
     objectGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0],
                                               visualization=VObjectGround(graphicsData=[gGround])))
-    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+    baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
     
     L = 0.5 #length
     w = 0.1 #width of links

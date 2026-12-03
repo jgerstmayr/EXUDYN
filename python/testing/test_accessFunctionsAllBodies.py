@@ -241,7 +241,7 @@ def test_theKinematicTreeMarkerHasTheNumericalJacobians():
                                              jointOffsets=exu.Vector3DList([[0, 0, 0], [0.5, 0, 0]]),
                                              linkInertiasCOM=exu.Matrix3DList([np.eye(3)*0.01]*2),
                                              linkCOMs=exu.Vector3DList([[0.25, 0, 0], [0.1, 0, 0]]), linkMasses=[1, 2]))
-    marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localPosition=[0.1, 0.05, 0]))
+    marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localHT=exu.HT(translation=[0.1, 0.05, 0])))
     mbs.Assemble()
     RandomState(mbs, 6)
     CompareMarker(mbs, marker, list(mbs.systemData.GetObjectLTGODE2(tree)))
@@ -278,7 +278,7 @@ def Connectors():
             m = [mbs.AddMarker(MarkerBodyPosition(bodyNumber=b[i]['bodyNumber'], localPosition=[0.05, 0.02*i, 0])) for i in [0, 1]]
             return mbs.AddObject(SpringDamper(markerNumbers=m, referenceLength=0.2, stiffness=1e3, damping=5))
         if kind in ['RigidBodySpringDamper', 'TorsionalSpringDamper']:
-            m = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=b[i]['bodyNumber'], localPosition=[0.05, 0.02*i, 0])) for i in [0, 1]]
+            m = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=b[i]['bodyNumber'], localHT=exu.HT(translation=[0.05, 0.02*i, 0]))) for i in [0, 1]]
             if kind == 'TorsionalSpringDamper':
                 return mbs.AddObject(TorsionalSpringDamper(markerNumbers=m, stiffness=10, damping=0.5, offset=0.1))
             return mbs.AddObject(RigidBodySpringDamper(markerNumbers=m, stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]),

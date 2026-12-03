@@ -60,7 +60,7 @@ body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.1, 0.2, 0.3]), referen
                            referenceRotationMatrix=RotationMatrixZ(0.4), initialAngularVelocity=[0.3, 0.2, 1],
                            initialVelocity=[0.1, 0, 0], returnDict=True)
 pLocal = [0.1, 0.05, 0]
-marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body['bodyNumber'], localPosition=pLocal))
+marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body['bodyNumber'], localHT=exu.HT(translation=pLocal)))
 OVHT = exu.OutputVariableType.HomogeneousTransformation
 sensor = mbs.AddSensor(SensorBody(bodyNumber=body['bodyNumber'], localPosition=pLocal, outputVariableType=OVHT, storeInternal=True))
 mbs.Assemble()

@@ -43,8 +43,8 @@ beams = [mbs.AddObject(ObjectBeamGeometricallyExact2D(nodeNumbers=[nodes[i], nod
                                                       crossSectionInertia=1e-3, bendingStiffness=10., axialStiffness=1e4, shearStiffness=1e4,
                                                       visualization=VObjectBeamGeometricallyExact2D(drawHeight=0.05)))
          for i in range(nElements)]
-mBeam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beams[0], localPosition=[-0.5*lElement, 0, 0])) #at the first node
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+mBeam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beams[0], localHT=exu.HT(translation=[-0.5*lElement, 0, 0]))) #at the first node
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 #stiff in x, y and in the rotation about z; the other directions are not those of a 2D beam
 mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, mBeam], stiffness=np.diag([1e5, 1e5, 0, 0, 0, 1e2]),
                                     damping=np.diag([1e2, 1e2, 0, 0, 0, 0.1])))

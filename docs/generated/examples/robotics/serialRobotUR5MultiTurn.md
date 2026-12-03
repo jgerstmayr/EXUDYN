@@ -105,7 +105,7 @@ groundGraphics += [graphics.Cylinder(pAxis=[0,-robotPy,-groundOffZ],vAxis=[0,0,g
 objectGround = mbs.AddObject(ObjectGround(referencePosition=[0,0,0],
                                           visualization=VObjectGround(graphicsData=groundGraphics)))
 def BaseMarker(robot): #the base frame of the robot on the ground
-    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=robot.base.HT.translation))
+    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localHT=exu.HT(translation=robot.base.HT.translation)))
 
 #robot A: the torsional spring-dampers with their data nodes, which CreateRedundantCoordinateMBS adds for the PD control
 for (i, link) in enumerate(robotA.links):

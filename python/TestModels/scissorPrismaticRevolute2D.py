@@ -122,7 +122,7 @@ for case in range(2):
         
         mBodyV0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyV, localPosition=[-L,0,0]))
         mBodyV1 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyV, localPosition=[ L,0,0]))
-        mBodyVCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyV, localPosition=[ 0,0,0]))
+        mBodyVCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyV))
     
         #diagonal body:
         if i==0 and addPrismaticJoint:
@@ -131,13 +131,13 @@ for case in range(2):
     
             #mBodyD0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyD, localPosition=[-L,0,0]))
             #mBodyD1 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyD, localPosition=[ L,0,0]))
-            mBodyDCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localPosition=[ 0,0,0]))
+            mBodyDCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD))
             mbs.AddLoad(Force(markerNumber = mBodyDCOM, loadVector = [0, -mass*g, 0])) 
             #keep this as Cartesian spring damper, as revolute joint may overconstrain system?
             mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mBodyDCOM, mGround], stiffness = [k, k, k], damping=[d,d,d]))
     
         if addPrismaticJoint and i>0:
-            mBodyDact = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localPosition=[ i*L*cMath.sqrt(2),0,0]))
+            mBodyDact = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localHT=exu.HT(translation=[ i*L*cMath.sqrt(2),0,0])))
             mbs.AddObject(PrismaticJoint2D(markerNumbers=[mBodyVCOM, mBodyDact], axisMarker0=[1,0,0], normalMarker1=[0,1,0], constrainRotation=False))
     
         

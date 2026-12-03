@@ -81,7 +81,7 @@ def EndMarker(mbs, body, fem, x, rotationMode=exu.MarkerRotationMode.Alternative
                                                  weightingFactors=fem.GetNodeWeightsFromSurfaceAreas(nodes)))
 
 def FixFrame(mbs, item):
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround()))
     mFrame = mbs.AddMarker(MarkerNodeRigid(nodeNumber=item['nRigidBody']))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mGround, mFrame], constrainedAxes=[1]*6))
 
@@ -107,7 +107,7 @@ def Solid(moment):
     mbs = SC.AddSystem()
     fem = CProfile(L, cells)
     [oSolid, nodes] = CreateSolidFEM(mbs, fem, material)
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround()))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
         mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[i]))
         mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, mNode], stiffness=[1e4*material.youngsModulus*t]*3,

@@ -195,7 +195,7 @@ for i, wheel in enumerate(circleList):
     nMassList += [nMass]
     oMass = mbs.AddObject(ObjectRigidBody2D(mass=wheelMass, inertia=wheelInertia, nodeNumber=nMass))
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-    mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p, visualization = VMarkerBodyRigid(show = False)))
+    mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p), visualization = VMarkerBodyRigid(show = False)))
 
     mCoordinateWheelX = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=0))
     mCoordinateWheelY = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=1))

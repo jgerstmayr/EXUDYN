@@ -52,8 +52,8 @@ def Model(variant, dynamic=False):
         mbs.CreateLinearSpringDamper(itemNumbers=[oBase, oBody], position=rotation0.T @ np.array([1,1,0]),
                                      axis=rotation0.T @ axis, useGlobalFrame=False, stiffness=stiffness, damping=20)
     elif variant == 'markers':
-        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBase, localPosition=rotation0.T @ np.array([1,1,0])))
-        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localPosition=[0,0,0]))
+        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBase, localHT=exu.HT(translation=rotation0.T @ np.array([1,1,0]))))
+        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody))
         mbs.CreateLinearSpringDamper(itemNumbers=[m0, m1], position=[], axis=axis, stiffness=stiffness, damping=20)
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()

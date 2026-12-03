@@ -133,7 +133,7 @@ def SolvePendulum(kind):
     mbs = SC.AddSystem()
     node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0.5, 0, 0, 0, 0, 0], initialVelocities=[0, 0, 1, 0, -2, 0])) #omega x r = v
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=inertia.GetInertia6D()))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.5, 0, 0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.5, 0, 0])))
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
     if kind == 'builtIn':
         mbs.AddObject(ObjectJointSpherical(markerNumbers=[mGround, mBody]))

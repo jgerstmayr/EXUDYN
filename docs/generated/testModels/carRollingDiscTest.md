@@ -94,7 +94,7 @@ oRollingDiscs=[]
 #ground body and marker
 gGround = graphics.Brick(centerPoint=[0,0,-0.001],size=[30,30,0.002], color=graphics.color.lightgrey)
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gGround])))
-markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 sCarVel = mbs.AddSensor(SensorBody(bodyNumber=bCar, #fileName='solution/rollingDiscCarVel.txt', 
                                    storeInternal=True,
@@ -153,7 +153,7 @@ for iWheel in range(nWheels):
     n0 = mbs.GetObject(b0)['nodeNumber']
 
     #markers for rigid body:
-    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,0]))
+    mWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0))
     markerWheels += [mWheel]
 
     mCarAxle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(rotation=initialRotation, translation=pOff))) #the joint frame on the car

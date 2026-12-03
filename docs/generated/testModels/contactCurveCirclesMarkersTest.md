@@ -64,7 +64,7 @@ def Model(case):
                                                    graphics.Cylinder(pAxis=[-1, 0, -0.03], vAxis=[0, 0, 0.06], radius=radius, color=graphics.color.orange, nTiles=24),
                                                    graphics.Cylinder(pAxis=[1, 0, -0.03], vAxis=[0, 0, 0.06], radius=radius, color=graphics.color.orange, nTiles=24)])))
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar)), loadVector=[0, -mass*g, 0]))
-        circleMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar, localPosition=[x, 0, 0])) for x in [-1, 1]]
+        circleMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar, localHT=exu.HT(translation=[x, 0, 0]))) for x in [-1, 1]]
         bodies = [(node, gap)]
     else:
         mass = 1.

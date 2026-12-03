@@ -59,7 +59,7 @@ def Block(variant, show=False):
                                weightingFactors=interface['weights'], interfaceFields=interface['fields'],
                                interfaceFieldCoefficients=interface['coefficients'], interfaceAxes=interface['axes'],
                                interfaceLength=interface['length']))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=interface['center']))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localHT=exu.HT(translation=interface['center'])))
     mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mGround, mInterface], normalStiffness=1e7, tangentialStiffness=1e7))
 
     nFields = interface['fields'].shape[1]

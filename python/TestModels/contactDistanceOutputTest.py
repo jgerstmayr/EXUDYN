@@ -37,7 +37,7 @@ mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
 def DataNode():
     return mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
 def GroundMarker(position):
-    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position))
+    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=position)))
 
 #inactive: a sphere of radius 0.5 beside the path, a triangle in the plane x = 0.3, a torus about an axis parallel to z, 0.1 beside the path
 #(the torus contact is for a sphere inside its tube, so its distance is negative here)

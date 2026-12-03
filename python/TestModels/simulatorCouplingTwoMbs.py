@@ -144,7 +144,7 @@ if not doSimulatorCoupling:
     gGround += [graphics.CheckerBoard(point=[0.,0.5*lGround-lCar,-0.01],size=wGround, size2=lGround, nTiles=8,nTiles2=80)]
     
 oGround = mbs0.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=gGround)))
-markerGround = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGround = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 sCarVel = mbs0.AddSensor(SensorBody(bodyNumber=bCar, #fileName='solution/rollingDiscCarVel.txt', 
                                    storeInternal=True,
@@ -205,10 +205,10 @@ for iWheel in range(nWheels):
     n0 = mbs0.GetObject(b0)['nodeNumber']
 
     #markers for wheel body:
-    mWheel = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0,0,0]))
+    mWheel = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=b0))
     markerWheels += [mWheel]
 
-    mCarAxle = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localPosition=pOff))
+    mCarAxle = mbs0.AddMarker(MarkerBodyRigid(bodyNumber=bCar, localHT=exu.HT(translation=pOff)))
     markerCarAxles += [mCarAxle]
 
     mbs0.CreateRevoluteJoint(itemNumbers=[bCar, b0], 

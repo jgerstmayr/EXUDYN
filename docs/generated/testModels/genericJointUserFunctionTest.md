@@ -43,7 +43,7 @@ background0 = graphics.Lines([[-zz,-zz,0], [zz,-zz,0], [zz,2.5*sx,0], [-zz,2.5*s
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0], 
                                    visualization=VObjectGround(graphicsData= [background0])))
 mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, 
-                                            localPosition=[-sx,0,0]))
+                                            localHT=exu.HT(translation=[-sx,0,0])))
 oRB = -1 #for output value
 
 def UFgenericJoint(mbs, t, itemIndex, param):
@@ -76,9 +76,9 @@ for i in range(nBodies):
     mbs.AddLoad(Gravity(markerNumber = mMassRB, loadVector=[0.,-9.81,0.])) #gravity in negative z-direction
 
     if i==0:
-        mPos = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-sx,0.,cPosZ*0]))
+        mPos = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-sx,0.,cPosZ*0])))
     else:
-        mPos = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-sx,0.,cPosZ]))
+        mPos = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-sx,0.,cPosZ])))
 
     val=1
     if i==0: val=0
@@ -95,7 +95,7 @@ for i in range(nBodies):
             mbs.AddObject(SphericalJoint(markerNumbers = [mPosLast, mPos], constrainedAxes=[1,1,1]))
 
     #marker for next chain body
-    mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [sx,0.,cPosZ]))
+    mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[sx,0.,cPosZ])))
 
 
 mbs.Assemble()

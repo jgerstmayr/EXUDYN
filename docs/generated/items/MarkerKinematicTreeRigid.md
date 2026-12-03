@@ -23,9 +23,14 @@ The parameters of the item; in a dictionary, its type is 'KinematicTreeRigid':
 | **name** | String |  | '' | marker's unique name |
 | **objectNumber** | ObjectIndex |  | invalid (-1) | (symbol: $n_b$) body number to which marker is attached to |
 | **linkNumber** | UInt |  | invalid (-1) | (symbol: $n_l$) number of link in KinematicTree to which marker is attached to; **must be given**: the default is only a placeholder |
-| **localPosition** | Vector3D | 3 | None (zero) | (symbol: $\LU{l}{\bv}$) local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame |
+| **localPosition** | Vector3D | 3 | None (zero) | **DEPRECATED** (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame. (symbol: $\LU{l}{\bv}$) local (link-fixed) position of marker at link $n_l$, using the link ($n_l$) coordinate system; the translation of localHT |
 | **localHT** | HomogeneousTransformation |  | None (identity) | (symbol: $\LU{l}{\Hm}_{m}$) the frame of the marker in the link frame, as homogeneous transformation: its translation is localPosition, its rotation turns the marker frame against the link; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree |
 | **visualization** | VMarkerKinematicTreeRigid |  |  | parameters for visualization of item |
+
+
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `localPosition`: **DEPRECATED** (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame
 
 ## Visualization parameters
 
@@ -99,7 +104,7 @@ oTree = mbs.AddObject(ObjectKinematicTree(nodeNumber=nTree, jointTypes=[exu.Join
                                           jointOffsets=exu.Vector3DList([[0,0,0]]),
                                           linkInertiasCOM=exu.Matrix3DList([np.eye(3)]),
                                           linkCOMs=exu.Vector3DList([[0,0,0]]), linkMasses=[2.]))
-mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localPosition=[0.5,0,0]))
+mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localHT=exu.HT(translation=[0.5,0,0])))
 mbs.AddLoad(LoadForceVector(markerNumber=mLink, loadVector=[1,0,0]))
 
 mbs.Assemble()
