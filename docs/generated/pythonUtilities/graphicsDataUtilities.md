@@ -141,6 +141,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`generalCont
 
 [`GraphicsDataRectangle(xMin, yMin, xMax, yMax, color = [0.,0.,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphicsDataUtilities.py#L462)
 
+- **DEPRECATED** (since 1.11.0, removed in 2029): use graphics.Lines with the five corner points
 - **function description**: generate graphics data for 2D rectangle
 - **input**: minimal and maximal cartesian coordinates in (x/y) plane; color provided as list of 4 RGBA values
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
@@ -155,6 +156,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClu
 
 [`GraphicsDataOrthoCubeLines(xMin, yMin, zMin, xMax, yMax, zMax, color = [0.,0.,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphicsDataUtilities.py#L484)
 
+- **DEPRECATED** (since 1.11.0, removed in 2029): use graphics.Brick(centerPoint, size, addFaces=False, addEdges=True)
 - **function description**: generate graphics data for orthogonal block drawn with lines
 - **input**: minimal and maximal cartesian coordinates for orthogonal cube; color provided as list of 4 RGBA values
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects

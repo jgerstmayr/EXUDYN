@@ -29,82 +29,83 @@ materialIndex
 
 The item parameters that were renamed or are deprecated; each still works and gives a `DeprecationWarning`, and the page of the item lists it below its parameters:
 
-- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `offset` is deprecated (since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface
-- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `rotationsExponentialMap` is deprecated (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it
-- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `useAlternativeApproach` → `rotationMode` (changed in version 1.13.796, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAddALEvariation` → `addALEvariation` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsBendingDamping` → `bendingDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsBendingStiffness` → `bendingStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsMassPerLength` → `massPerLength` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsMovingMassFactor` → `movingMassFactor` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsReferenceAxialStrain` → `referenceAxialStrain` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsReferenceCurvature` → `referenceCurvature` (changed in version 1.12.258, removed in 2031)
-- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsUseCouplingTerms` → `useCouplingTerms` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFBeam](#sec-item-objectancfbeam): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsBendingDamping` → `bendingDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsBendingStiffness` → `bendingStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsMassPerLength` → `massPerLength` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable](#sec-item-objectancfcable): `physicsReferenceAxialStrain` → `referenceAxialStrain` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsBendingDamping` → `bendingDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsBendingStiffness` → `bendingStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsMassPerLength` → `massPerLength` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsReferenceAxialStrain` → `referenceAxialStrain` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsReferenceCurvature` → `referenceCurvature` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsCurvatureCoefficients` → `curvatureCoefficients` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsDensity` → `density` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsMassProportionalDamping` → `massProportionalDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsStrainCoefficients` → `strainCoefficients` (changed in version 1.12.258, removed in 2031)
-- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsThickness` → `thickness` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact](#sec-item-objectbeamgeometricallyexact): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsBendingDamping` → `bendingDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsBendingStiffness` → `bendingStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsCrossSectionInertia` → `crossSectionInertia` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsLength` → `length` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsMassPerLength` → `massPerLength` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsReferenceCurvature` → `referenceCurvature` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsShearDamping` → `shearDamping` (changed in version 1.12.258, removed in 2031)
-- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsShearStiffness` → `shearStiffness` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorCoordinate](#sec-item-objectconnectorcoordinate): `factorValue1` → `factor1` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fDynamicFriction` → `dynamicFrictionForce` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fStaticFrictionOffset` → `staticFrictionOffsetForce` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fViscousFriction` → `viscousFrictionFactor` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `intrinsicFormulation` → `useIntrinsicFormulation` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `rotationMarker0` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `rotationMarker1` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectConnectorRollingDiscPenalty](#sec-item-objectconnectorrollingdiscpenalty): `rollingFrictionViscous` → `rollingViscousFriction` (changed in version 1.12.258, removed in 2031)
-- [ObjectConnectorTorsionalSpringDamper](#sec-item-objectconnectortorsionalspringdamper): `rotationMarker0` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectConnectorTorsionalSpringDamper](#sec-item-objectconnectortorsionalspringdamper): `rotationMarker1` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectContactSphereTorus](#sec-item-objectcontactspheretorus): `radiusSphere` → `sphereRadius` (changed in version 1.12.258, removed in 2031)
-- [ObjectContactSphereTriangle](#sec-item-objectcontactspheretriangle): `radiusSphere` → `sphereRadius` (changed in version 1.12.258, removed in 2031)
-- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsCenterOfMass` → `centerOfMass` (changed in version 1.12.258, removed in 2031)
-- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsCenterOfMassTilde` → `centerOfMassTilde` (changed in version 1.12.258, removed in 2031)
-- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsInertia` → `inertia` (changed in version 1.12.258, removed in 2031)
-- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectJointGeneric](#sec-item-objectjointgeneric): `rotationMarker0` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointGeneric](#sec-item-objectjointgeneric): `rotationMarker1` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointPrismaticX](#sec-item-objectjointprismaticx): `rotationMarker0` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointPrismaticX](#sec-item-objectjointprismaticx): `rotationMarker1` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointRevoluteZ](#sec-item-objectjointrevolutez): `rotationMarker0` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointRevoluteZ](#sec-item-objectjointrevolutez): `rotationMarker1` is deprecated (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
-- [ObjectJointSliding2D](#sec-item-objectjointsliding2d): `classicalFormulation` → `useClassicalFormulation` (changed in version 1.12.258, removed in 2031)
-- [ObjectMass1D](#sec-item-objectmass1d): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectMassPoint](#sec-item-objectmasspoint): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectMassPoint2D](#sec-item-objectmasspoint2d): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsCenterOfMass` → `centerOfMass` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsInertia` → `inertia` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsCenterOfMass` → `centerOfMass` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsInertia` → `inertia` (changed in version 1.12.258, removed in 2031)
-- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsMass` → `mass` (changed in version 1.12.258, removed in 2031)
-- [ObjectRotationalMass1D](#sec-item-objectrotationalmass1d): `physicsInertia` → `inertia` (changed in version 1.12.258, removed in 2031)
+- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `offset`: **DEPRECATED** (since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface
+- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `rotationsExponentialMap`: **DEPRECATED** (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it
+- [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `useAlternativeApproach`: **DEPRECATED** (since 1.13.796, removed in 2031): use `rotationMode`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAddALEvariation`: **DEPRECATED** (since 1.12.258, removed in 2031): use `addALEvariation`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsMovingMassFactor`: **DEPRECATED** (since 1.12.258, removed in 2031): use `movingMassFactor`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsReferenceAxialStrain`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceAxialStrain`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsReferenceCurvature`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceCurvature`
+- [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsUseCouplingTerms`: **DEPRECATED** (since 1.12.258, removed in 2031): use `useCouplingTerms`
+- [ObjectANCFBeam](#sec-item-objectancfbeam): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- [ObjectANCFCable](#sec-item-objectancfcable): `physicsReferenceAxialStrain`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceAxialStrain`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsReferenceAxialStrain`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceAxialStrain`
+- [ObjectANCFCable2D](#sec-item-objectancfcable2d): `physicsReferenceCurvature`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceCurvature`
+- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsCurvatureCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `curvatureCoefficients`
+- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsDensity`: **DEPRECATED** (since 1.12.258, removed in 2031): use `density`
+- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsMassProportionalDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massProportionalDamping`
+- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsStrainCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `strainCoefficients`
+- [ObjectANCFThinPlate](#sec-item-objectancfthinplate): `physicsThickness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `thickness`
+- [ObjectBeamGeometricallyExact](#sec-item-objectbeamgeometricallyexact): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsCrossSectionInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `crossSectionInertia`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsReferenceCurvature`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceCurvature`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsShearDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `shearDamping`
+- [ObjectBeamGeometricallyExact2D](#sec-item-objectbeamgeometricallyexact2d): `physicsShearStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `shearStiffness`
+- [ObjectConnectorCoordinate](#sec-item-objectconnectorcoordinate): `factorValue1`: **DEPRECATED** (since 1.12.258, removed in 2031): use `factor1`
+- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fDynamicFriction`: **DEPRECATED** (since 1.12.258, removed in 2031): use `dynamicFrictionForce`
+- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fStaticFrictionOffset`: **DEPRECATED** (since 1.12.258, removed in 2031): use `staticFrictionOffsetForce`
+- [ObjectConnectorCoordinateSpringDamperExt](#sec-item-objectconnectorcoordinatespringdamperext): `fViscousFriction`: **DEPRECATED** (since 1.12.258, removed in 2031): use `viscousFrictionFactor`
+- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `intrinsicFormulation`: **DEPRECATED** (since 1.12.258, removed in 2031): use `useIntrinsicFormulation`
+- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `rotationMarker0`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectConnectorRigidBodySpringDamper](#sec-item-objectconnectorrigidbodyspringdamper): `rotationMarker1`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectConnectorRollingDiscPenalty](#sec-item-objectconnectorrollingdiscpenalty): `rollingFrictionViscous`: **DEPRECATED** (since 1.12.258, removed in 2031): use `rollingViscousFriction`
+- [ObjectConnectorTorsionalSpringDamper](#sec-item-objectconnectortorsionalspringdamper): `rotationMarker0`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectConnectorTorsionalSpringDamper](#sec-item-objectconnectortorsionalspringdamper): `rotationMarker1`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectContactSphereTorus](#sec-item-objectcontactspheretorus): `radiusSphere`: **DEPRECATED** (since 1.12.258, removed in 2031): use `sphereRadius`
+- [ObjectContactSphereTriangle](#sec-item-objectcontactspheretriangle): `radiusSphere`: **DEPRECATED** (since 1.12.258, removed in 2031): use `sphereRadius`
+- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsCenterOfMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMass`
+- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsCenterOfMassTilde`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMassTilde`
+- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`
+- [ObjectFFRFreducedOrder](#sec-item-objectffrfreducedorder): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectJointGeneric](#sec-item-objectjointgeneric): `alternativeConstraints`: **DEPRECATED** (since 1.13.755, removed in 2031): leave it out; True is refused
+- [ObjectJointGeneric](#sec-item-objectjointgeneric): `rotationMarker0`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointGeneric](#sec-item-objectjointgeneric): `rotationMarker1`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointPrismaticX](#sec-item-objectjointprismaticx): `rotationMarker0`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointPrismaticX](#sec-item-objectjointprismaticx): `rotationMarker1`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointRevoluteZ](#sec-item-objectjointrevolutez): `rotationMarker0`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointRevoluteZ](#sec-item-objectjointrevolutez): `rotationMarker1`: **DEPRECATED** (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+- [ObjectJointSliding2D](#sec-item-objectjointsliding2d): `classicalFormulation`: **DEPRECATED** (since 1.12.258, removed in 2031): use `useClassicalFormulation`
+- [ObjectMass1D](#sec-item-objectmass1d): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectMassPoint](#sec-item-objectmasspoint): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectMassPoint2D](#sec-item-objectmasspoint2d): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsCenterOfMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMass`
+- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`
+- [ObjectRigidBody](#sec-item-objectrigidbody): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsCenterOfMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMass`
+- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`
+- [ObjectRigidBody2D](#sec-item-objectrigidbody2d): `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- [ObjectRotationalMass1D](#sec-item-objectrotationalmass1d): `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`

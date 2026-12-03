@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  23:28:38 (last modified)
+* @date         2026-12-03  16:07:11 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -33,9 +33,9 @@ public: // AUTO:
     Index materialNumber;                         //!< AUTO: the material item, with a solid law; its density, solid law and damping are used
     Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
-    bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh
+    bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once
     bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics
-    bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one
+    bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain
     Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none
     MatrixI pressureFaces;                        //!< AUTO: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure
@@ -105,6 +105,10 @@ protected: // AUTO:
     mutable std::vector<Index> elementFacesStart; //!< the pressure faces of element e are the rows elementFaces[elementFacesStart[e]] ... of pressureFaces (#3599)
     mutable std::vector<Index> elementFaces; //!< the rows of pressureFaces, ordered by element
     mutable Real volume = 0.; //!< the reference volume of the mesh
+    mutable bool constantStiffness = false; //!< linearKinematics with a material linear in the linearized strain: the element forces are f0 + K u + D v (#3857)
+    mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
+    mutable std::vector<Real> elementDamping; //!< with constantStiffness and a damping per element its damping matrix D, as K; empty otherwise
+    mutable std::vector<Real> elementForces0; //!< with constantStiffness per element its forces f0 at u = 0 and v = 0, of the initial stress and the thermal strain
     CObjectSolidFEMParameters parameters; //! AUTO: contains all parameters for CObjectSolidFEM
 
 public: // AUTO:
@@ -114,6 +118,8 @@ public: // AUTO:
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! with linearKinematics and a material linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
+    void PreComputeConstantStiffness() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)

@@ -260,20 +260,19 @@ def WriteFile(parseInfo, parameterList):
         requestedNodeString = ''
 
 
-        deprecatedNames = [] #renamed parameters: listed below the table, not in it (#2589)
-        deprecatedUse = [] #parameters that stay but are deprecated: in the table, and listed below it (#2804)
+        #the deprecated parameters, listed below the table: the renamed ones (#2589), which are not in the table, and
+        #those that stay but are deprecated (#2804), whose row starts with the same note (#3860)
+        deprecatedList = []
+        deprecatedValues = parseInfo.get('deprecatedValues') or {}
         for parameter in parameterList:
             if (parameter.get('deprecated') is not None and getattr(parameter['deprecated'], 'advice', None)
                     and parameter['lineType'].find('V') != -1):
-                deprecatedUse.append('`' + parameter['pythonName'] + '` (deprecated since ' + str(parameter['deprecated'].since)
-                                     + ', removed in ' + str(parameter['deprecated'].expires) + '): '
-                                     + parameter['deprecated'].advice)
+                deprecatedList.append('- `' + parameter['pythonName'] + '`: ' + parameter['deprecated'].Note(markdown=True))
                 parameterChanges.append((parseInfo['class'], ('visualization.' if parameter['destination'].find('V') != -1 else '') + parameter['pythonName'], 'deprecated',
                                          parameter['deprecated']))
             if parameter.get('deprecated') is not None and parameter['deprecated'].advice is None and parameter['lineType'].find('V') != -1:
-                deprecatedNames.append('`' + parameter['pythonName'] + '` (deprecated since ' + str(parameter['deprecated'].since)
-                                       + ', removed in ' + str(parameter['deprecated'].expires) + '): use `'
-                                       + parameter['parameterDescription'] + '`')
+                deprecatedList.append('- `' + parameter['pythonName'] + '`: '
+                                      + parameter['deprecated'].Note('use `' + parameter['parameterDescription'] + '`', markdown=True))
                 parameterChanges.append((parseInfo['class'], ('visualization.' if parameter['destination'].find('V') != -1 else '') + parameter['pythonName'],
                                          parameter['parameterDescription'], parameter['deprecated']))
             elif (parameter['lineType'].find('V') != -1) & (parameter['cFlags'].find('I') != -1): #also include parent class members!
@@ -285,6 +284,11 @@ def WriteFile(parseInfo, parameterList):
                 [parameterDescription, mathSymbol] = ExtractMathSymbol(parameterDescription)
                 if parameter['cFlags'].find('Q') != -1: #CFMustBeGiven: the default is only a placeholder
                     parameterDescription += '; \mybold{must be given}: the default is only a placeholder'
+                for (value, deprecation) in deprecatedValues.get(parameter['pythonName'], {}).items(): #a deprecated value (#3763)
+                    parameterDescription += '; the value ' + repr(value) + ': ' + deprecation.Note(markdown=True)
+                deprecationNote = '' #a parameter that stays but is deprecated: its row says so first (#3860)
+                if parameter.get('deprecated') is not None:
+                    deprecationNote = parameter['deprecated'].Note(markdown=True) + '.'
                 if mathSymbol.count('\\n'):
                     print('WARNING: found \\n in mathSymbol: '
                           +parseInfo['class']+':'+parameter['pythonName'])
@@ -312,7 +316,7 @@ def WriteFile(parseInfo, parameterList):
                                               sSize = parameterSizeStr,
                                               sDefaultVal = sString+parameterDefaultValueStr+sString, 
                                               sSymbol = mathSymbol.replace('\n','\\n'), #correct e.g. \nu
-                                              description = parameterDescription)
+                                              description = parameterDescription, note = deprecationNote)
 
             elif (parameter['pythonName'] == 'GetRequestedMarkerType'):
                 requestedMarkerString = GetTypesStringDocu(parameter['defaultValue'],'Marker', possibleTypes['Marker'],' +')
@@ -346,11 +350,10 @@ def WriteFile(parseInfo, parameterList):
         if vWriter.sMarkdown.rstrip().endswith('|---|---|---|---|---|'): #no visualization parameters: no empty table (#2843)
             vWriter = DeclarationWriter()
             vWriter.AddDocu('`V' + parseInfo['class'] + '` has no parameters.', section='Visualization parameters', sectionLevel=1)
-        if len(deprecatedNames) != 0:
-            cWriter.sMarkdown += chr(10) + 'Renamed parameters, still taken with a `DeprecationWarning`: ' + '; '.join(deprecatedNames) + '.' + chr(10)
-        if len(deprecatedUse) != 0:
-            cWriter.sMarkdown += (chr(10) + 'Deprecated parameters, which still work and give a `DeprecationWarning` when set other than their default: '
-                                  + '; '.join(deprecatedUse) + '.' + chr(10))
+        if len(deprecatedList) != 0:
+            cWriter.sMarkdown += (chr(10) + '**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed '
+                                  + 'one when it is given, one of the table above when it is set other than its default:' + chr(10) * 2
+                                  + chr(10).join(deprecatedList) + chr(10))
 
         #now assemble visualization and computation tables:
 
@@ -502,12 +505,8 @@ def ParameterChangesMarkdown():
             + '`DeprecationWarning`, and the page of the item lists it below its parameters:\n\n')
     for (className, name, newName, deprecation) in sorted(parameterChanges, key=lambda change: change[:2]):
         item = '[' + className + '](#sec-item-' + className.lower() + ')'
-        if newName == 'deprecated':
-            text += ('- ' + item + ': `' + name + '` is deprecated (since ' + str(deprecation.since)
-                     + ', removed in ' + str(deprecation.expires) + '): ' + deprecation.advice + '\n')
-        else:
-            text += ('- ' + item + ': `' + name + '` ' + chr(8594) + ' `' + newName + '` (changed in version '
-                     + str(deprecation.since) + ', removed in ' + str(deprecation.expires) + ')\n')
+        advice = None if newName == 'deprecated' else 'use `' + newName + '`'
+        text += '- ' + item + ': `' + name + '`: ' + deprecation.Note(advice, markdown=True) + '\n'
     return text
 
 

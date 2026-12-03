@@ -39,7 +39,19 @@ The parameters of the item; in a dictionary, its type is 'ALEANCFCable2D':
 | **visualization** | VObjectALEANCFCable2D |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsLength` (deprecated since 1.12.258, removed in 2031): use `length`; `physicsMassPerLength` (deprecated since 1.12.258, removed in 2031): use `massPerLength`; `physicsMovingMassFactor` (deprecated since 1.12.258, removed in 2031): use `movingMassFactor`; `physicsBendingStiffness` (deprecated since 1.12.258, removed in 2031): use `bendingStiffness`; `physicsAxialStiffness` (deprecated since 1.12.258, removed in 2031): use `axialStiffness`; `physicsBendingDamping` (deprecated since 1.12.258, removed in 2031): use `bendingDamping`; `physicsAxialDamping` (deprecated since 1.12.258, removed in 2031): use `axialDamping`; `physicsReferenceAxialStrain` (deprecated since 1.12.258, removed in 2031): use `referenceAxialStrain`; `physicsReferenceCurvature` (deprecated since 1.12.258, removed in 2031): use `referenceCurvature`; `physicsUseCouplingTerms` (deprecated since 1.12.258, removed in 2031): use `useCouplingTerms`; `physicsAddALEvariation` (deprecated since 1.12.258, removed in 2031): use `addALEvariation`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- `physicsMovingMassFactor`: **DEPRECATED** (since 1.12.258, removed in 2031): use `movingMassFactor`
+- `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- `physicsReferenceAxialStrain`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceAxialStrain`
+- `physicsReferenceCurvature`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceCurvature`
+- `physicsUseCouplingTerms`: **DEPRECATED** (since 1.12.258, removed in 2031): use `useCouplingTerms`
+- `physicsAddALEvariation`: **DEPRECATED** (since 1.12.258, removed in 2031): use `addALEvariation`
 
 ## Visualization parameters
 

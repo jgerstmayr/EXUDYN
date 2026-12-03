@@ -1558,3 +1558,86 @@ RG4.60 to RG4.69.
 - `pointsPerPatch` removed from the visualization of MarkerRigidSurface, MarkerShellSurface and
   MarkerSuperElementSurface, with its entries in the deprecations list; no model used it. The parameter of the same name
   of ObjectContactSurfaceSurface, the Gauss points per patch, stays.
+
+<a id="rg15-6"></a>
+### RG15.6 — ObjectSolidFEM with linearKinematics: the element matrices computed once (2026-12-03, #3857, sub-agent)
+
+- Maintainer 2026-12-03: linearKinematics should already give a constant stiffness matrix, possibly with a flag for a
+  nonlinear or plastic material. Found: it evaluated the linearized strain and the material at every point in every
+  iteration. No flag is needed: the material decides, `MaterialIsLinearForLinearStrain` (src/System/CMaterial.h) - no
+  user law, no history variables (J2 plasticity, Maxwell branches); MaterialSolidBasic, NeoHooke and MooneyRivlin in
+  their small-strain limit $\mathbb{D}_0$ take the constant path.
+- `PreComputeConstantStiffness` at the end of `PreCompute` (serial, before the parallel loops): $\mathbf{K}_e$,
+  $\mathbf{D}_e$ and $\mathbf{f}_{0,e}$ from the analytic tangent at $\mathbf{u}_e = \dot{\mathbf{u}}_e = \mathbf{0}$;
+  then $\mathbf{f}_e = \mathbf{f}_{0,e} + \mathbf{K}_e\mathbf{u}_e + \mathbf{D}_e\dot{\mathbf{u}}_e$, the Jacobian
+  $\mathbf{K}_e$ and $\mathbf{D}_e$. Exact with the linearized strain: the stress is
+  $\mathbb{D}_0(\boldsymbol{\varepsilon} - (\vartheta-1)\mathbf{I}) + \mathbf{S}_0$ plus the Rayleigh terms
+  $\alpha\mathbf{M}_e\dot{\mathbf{u}}_e$ and $\beta\mathbf{B}^T\mathbb{D}_0\mathbf{B}\dot{\mathbf{u}}_e$, so thermal strain
+  and initial stress enter $\mathbf{f}_{0,e}$ only. $(3n)^2$ values per element (about 7 kB for TET10), recomputed
+  after Assemble, a parameter change or a change of the material counter; pressures added on top as before (with their
+  follower stiffness); `numericalJacobian`, plasticity, Maxwell viscoelasticity and MaterialSolidUser evaluate the
+  points. meanDilatation is ignored with linearKinematics already.
+- New test model solidFEMLinearStiffnessTest.py: against single ObjectSolidTetrahedron the residual $10^{-15}$, the
+  Jacobians and the mass matrix exactly; against numericalJacobian with a follower pressure $10^{-10}$; static and
+  dynamic solutions $10^{-13}$ and $4\cdot10^{-11}$; temperature and Young's modulus changed by Set...Parameter act on
+  the matrices. standardMaterialsTest $3.5\cdot10^{-12}$ off its reference (round-off of $\mathbf{K}\mathbf{u}$
+  against the integration of the stress), reference updated; its AVX2 reference not yet measured.
+- Time, one thread: the ODE2 residual 1.3 to 1.6 times faster ($3.6\to2.2$ ms per Newton step at 3087 unknowns, $75\to60$
+  ms at 46848 of TET4); on 8 threads and in the totals of large meshes no change, as gathering, $\mathbf{M}\ddot{\mathbf{q}}$
+  and the factorization dominate. The half-pipe of contactFlexibleHalfPipe.py as ObjectSolidFEM(linearKinematics) is
+  2.4 times faster than as linear ObjectGenericODE2 (8 s against 20 s), equal to $10^{-13}$ - before and after this
+  step; the example is not changed.
+- Found: in the static case of the test, EigenSparse gave solutions of equal systems differing by $2\cdot10^{-6}$ to
+  $3\cdot10^{-5}$ relative (EXUdense $10^{-13}$), Newton converged in one step: #3863, RG5.9.16; the test uses EXUdense.
+
+<a id="rg1-9-3"></a>
+### RG1.9.3 — Inspect and ComputeItem with the general functions of MainSystem (2026-12-03, #3859)
+
+- Maintainer 2026-12-03: Inspect was listed under the objects; it belongs to the general functions, around Assemble.
+  Both definitions moved in definitions/pybindMainSystem.py after Reset; the binding is unchanged.
+
+<a id="rg1-9-4"></a>
+### RG1.9.4 — Deprecations marked where the reader meets them (2026-12-03, #3860, sub-agent)
+
+- Maintainer 2026-12-03: the deprecation of rotationMarker0/1 and alternativeConstraints of ObjectJointGeneric much
+  clearer, boldface or capitals; the other deprecations checked, in the documentation and in the code. Before: a
+  deprecated parameter had its plain description in the table and a run-on paragraph below it; settings only in a list
+  at the end of the page ("changed in version ..., expires ..."); library functions "DEPRECATED: ..." without version or
+  year; Create arguments "deprecated name of itemNumbers".
+- One note from one place, `DeprecationNote` / `Deprecated.Note()` (definitions/definitionTypes.py):
+  `**DEPRECATED** (since <version>, removed in <year>): <advice>`, without bold in docstrings and stubs. It opens the
+  table row of a deprecated item parameter, each entry of the list under the table and of the itemsIndex, the list of
+  deprecated settings, the reference and docstrings of deprecated C++ functions and exudyn.special settings, the
+  itemInterface and exudyn.types descriptions, a deprecated value of a parameter, and, from the declarations
+  (deprecationModel.LibraryNotes), the deprecated functions and arguments of the Python library. The hand-written
+  "DEPRECATED;" prefixes and "deprecated and to be removed" tails removed; tools/checkUserScripts.py reads `deprecated=`.
+  alternativeConstraints declared Deprecated('1.13.755', 2031); True is still refused, after the warning.
+- Gaps found (#3862, RG1.9.5): AttachToRenderEngine, DetachFromRenderEngine, renderer.Detach, SetWithSparseMatrixCSR and
+  exudyn.SolveStatic/SolveDynamic/ComputeODE2Eigenvalues are declared but do not warn; localPosition of MarkerBodyRigid
+  and MarkerKinematicTreeRigid and MarkerRotationMode.Standard are deprecated only in text; checkDeprecations.py checks
+  that every warning is declared, not that every declaration warns.
+
+<a id="rg11-15-proposal"></a>
+### RG11.15 — ROS 2: the proposal (2026-12-03, #2511)
+
+- Maintainer 2026-12-03: propose the transition to ROS 2 in a design file, and which Python package emulates ROS 2 for
+  tests without a full installation. docs/dev/design/ROS2transition.md: rosInterface on rclpy (the API table rospy to
+  rclpy), ROS 1 dropped (noetic end of life 2025), `AddToSystem` and `/clock`, the three examples ported, the defects
+  found (topics `SimiulationTime`, `Wrensh`, intervals in seconds, wall-time stamps). docs/dev/design/ROS2tests.md: no
+  pip package emulates rclpy; an emulation of our own in python/testing (about 150 lines, an in-process bus), rosbags for
+  the message definitions of ROS 2 without ROS, RoboStack for a real ROS 2 in a conda environment (by hand before a
+  release), Docker in CI only if wanted. The decisions are in section 5 of the first.
+
+<a id="item-handles-concept"></a>
+### Item handles and parameter IDs: a concept (2026-12-03)
+
+- Maintainer 2026-12-03: parameter IDs per item (ObjectMassPoint.parameterIDs.mass) for a switch in Get/SetParameter
+  and the symbolic access, as #1722 but differently; ItemIndex carrying its MainSystem and annotations (the items a
+  Create function added), with parameter access, Compute and Inspect; Create functions of joints adding servo, limits
+  and friction through MarkerBodiesRelative...Coordinate and CoordinateSpringDamperExt, with a general Python data
+  structure; a concept, not yet steps or issues: docs/dev/design/itemHandles.md.
+- Measured: `GetObjectParameter` 630 ns, of which the string compares about 5 ns each - the pybind call dominates
+  (a trivial call 626 ns); so the IDs gain from Python at most 10-20 %, their gain is for C++ callers and the handles.
+  The index classes are boundary types only (the items store Index), so a handle can grow to about 32 bytes without
+  touching the solver. ObjectJointGeneric: offsetUserFunction_t raises NotImplementedError at velocity level and
+  offsetUserFunction is ignored there: #3861, RG4.74.

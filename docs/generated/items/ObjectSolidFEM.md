@@ -25,9 +25,9 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law; its density, solid law and damping are used |
 | **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
-| **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh |
+| **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once |
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
-| **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one |
+| **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none |
 | **pressureFaces** | NumpyMatrixI |  | [] | the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure |
@@ -86,6 +86,16 @@ columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the 
 The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
 `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
 summed over the elements.
+
+With `linearKinematics = True` and a material without history and without a user law - the solid laws of
+`MaterialSolidBasic`, `MaterialSolidNeoHooke` and `MaterialSolidMooneyRivlin` in their small-strain limit, with
+Rayleigh damping and thermal expansion - the forces of an element are linear,
+$\fv_e = \fv_{0,e} + \Km_e \uv_e + \Dm_e \dot \uv_e$: the stiffness and damping matrices $\Km_e$ and $\Dm_e$ and the
+forces $\fv_{0,e}$ of the initial stress and the thermal strain are computed once per element, at the first
+evaluation and again after a change of the parameters or of the material, and they are the Jacobian of the element.
+They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity,
+`MaterialSolidUser` and `numericalJacobian = True` evaluate the elements at their integration points in every
+iteration.
 
 ### Its data
 

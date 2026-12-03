@@ -231,6 +231,16 @@ The development versions after 1.14.6, which lead to 1.15.
   for chains, beams and cables.
 - **The html navigation shows the folders of the examples and the test models** (#3856): their pages are listed in a
   table, with the first sentence of their header, on the page of their folder, and no longer each in the navigation.
+- **`ObjectSolidFEM` with `linearKinematics=True` computes its element matrices once** (#3857): with a material
+  without plasticity, viscoelasticity or user law, the stiffness and damping matrices of the elements are computed at
+  the start and after a change of a parameter or of the material; each iteration multiplies them with the
+  displacements and velocities. Thermal expansion, initial stress and pressures are kept; `numericalJacobian=True`
+  evaluates the integration points. The residual is 1.3 to 1.6 times faster on one thread.
+- **Deprecated names are marked where they are documented** (#3860): a deprecated parameter, setting, function or
+  argument starts its entry in the reference, the stubs and the docstrings with **DEPRECATED** (since ..., removed in
+  ...) and what to use instead. `ObjectJointGeneric.alternativeConstraints` is deprecated (True is refused, as before).
+- **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
+  (#3859).
 
 ### Errors that say more
 

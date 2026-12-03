@@ -32,7 +32,9 @@ The parameters of the item; in a dictionary, its type is 'ANCFBeam':
 | **visualization** | VObjectANCFBeam |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsLength` (deprecated since 1.12.258, removed in 2031): use `length`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
 
 ## Visualization parameters
 

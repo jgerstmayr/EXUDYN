@@ -265,8 +265,8 @@ moduleFunctionFixes = {'SolveStatic': ('receiver', 'SolveStatic'), 'SolveDynamic
 #what definitions/ says is deprecated
 def DeprecatedFunctions():
     """{('module'|'SystemContainer'|'renderer'|'MainSystem', name): what to use instead} from the
-    pybind definitions, and from the SystemContainer functions that warn in C++ although their
-    description does not say DEPRECATED - WaitForRenderEngineStopFlag is one"""
+    pybind definitions - the functions declared with deprecated=Deprecated(...) -, and from the SystemContainer
+    functions that warn in C++ by renderer.DeprecationWarning"""
     receivers = {'pybindModule.py': 'module', 'pybindSystemContainer.py': 'SystemContainer',
                  'pybindRenderer.py': 'renderer'}
     found = {}
@@ -278,13 +278,12 @@ def DeprecatedFunctions():
             keywords = {keyword.arg: keyword.value for keyword in node.keywords}
             (name, description) = (keywords.get('pyName'), keywords.get('description'))
             if (isinstance(name, ast.Constant) and isinstance(description, ast.Constant)
-                    and str(description.value).startswith('DEPRECATED')):
+                    and 'deprecated' in keywords): #the generator puts DEPRECATED in front of the description (#3860)
                 key = (receiver, name.value)
                 if key in replacements:
                     found[key] = 'use ' + replacements[key]
                 else:
-                    text = str(description.value)[len('DEPRECATED'):].lstrip(';: ')
-                    found[key] = text.split(';')[0]
+                    found[key] = str(description.value).split(';')[0]
 
     #renderer.DeprecationWarning("OldName", "NewName") in the C++ of the SystemContainer
     cpp = io.open(os.path.join(root, 'src', 'Main', 'MainSystemContainer.cpp'), encoding='utf-8').read()

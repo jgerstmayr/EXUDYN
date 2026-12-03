@@ -34,7 +34,8 @@ The package consists of FEMcore (the class FEMinterface), mesh, misc, importers,
 
 [`ReadNodesFromAbaqusInp(fileName, typeName = 'Part', name = 'Part-1', exportElements = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L28)
 
-- **function description**: DEPRECATED: read the nodes of an Abaqus input file into a numpy array; use FEMinterface.ImportFromAbaqusInputFile
+- **DEPRECATED** (since 1.11.0, removed in 2029): use FEMinterface.ImportFromAbaqusInputFile
+- **function description**: read the nodes of an Abaqus input file into a numpy array; use FEMinterface.ImportFromAbaqusInputFile
 - **input**:
   - `fileName`: name of the Abaqus input file
   - `typeName`: 'Part' or 'Instance'
@@ -346,7 +347,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
   - `initialVelocity`: initial velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
   - `rotationMatrixRef`: reference rotation of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder); if [], it becomes the unit matrix
   - `initialAngularVelocity`: initial angular velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
-  - `eulerParametersRef`: DEPRECATED, use rotationParametersRef or rotationMatrixRef in future: reference euler parameters of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
+  - `eulerParametersRef`: **DEPRECATED** (since 1.11.0, removed in 2029): use rotationMatrixRef. reference euler parameters of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
   - `gravity`: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
   - `UFforce`: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; see example
   - `UFmassMatrix`: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; see example

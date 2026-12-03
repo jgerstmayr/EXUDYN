@@ -637,7 +637,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`__init__(self, robot, jointStiffness = 1e0, useRenderer = False, flagDebug = False, useAlternativeConstraints = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1994)
 
-- **class function description**: DEPRECATED: the inverse kinematics of robot
+- **DEPRECATED** (since 1.13.0, removed in 2029): use Robot.InverseKinematicsNumerical
+- **class function description**: the inverse kinematics of robot
 - **input**:
   - `robot`: robot class
   - `jointStiffness`: no effect (of the former static solution)

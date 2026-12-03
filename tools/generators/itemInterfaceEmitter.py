@@ -150,12 +150,13 @@ def ItemDocstrings(definition):
             description = CleanStringForPyiDescription(parameterDescription).strip()
             if typeHint and typeHint not in description: #the type stays readable; Args have no '(type)'
                 description += ('' if description == '' else ';') + ' type: ' + typeHint
+            #a deprecated parameter says so first (#3860)
             if im.IsDeprecatedItemParameter(member): #a renamed parameter (#2589)
-                description = ('deprecated since ' + str(member['deprecated'].since) + ', removed in '
-                               + str(member['deprecated'].expires) + ': use ' + im.Description(member))
+                description = member['deprecated'].Note('use ' + im.Description(member))
             elif im.DeprecatedUseAdvice(member): #a parameter that stays but is deprecated (#2804)
-                description += ('; deprecated since ' + str(member['deprecated'].since) + ', removed in '
-                                + str(member['deprecated'].expires) + ': ' + im.DeprecatedUseAdvice(member))
+                description = member['deprecated'].Note() + '. ' + description
+            for (value, deprecation) in definition.get('deprecatedValues', {}).get(member['pythonName'], {}).items():
+                description += '; the value ' + repr(value) + ': ' + deprecation.Note() #a deprecated value (#3763)
             entry = {'name': member['pythonName'], 'description': description.strip()}
             if im.IsDeprecatedItemParameter(member): #the old names come last in the signature, and so in the docstring
                 deprecatedInputs.append(entry)

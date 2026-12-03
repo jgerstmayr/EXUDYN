@@ -1,0 +1,15 @@
+{
+  "number": 3860,
+  "title": "Deprecated parameters, arguments, settings and functions clearly marked in the documentation and the docstrings",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "A deprecated item parameter appears in the parameter table with its plain description (e.g. rotationMarker0 of ObjectJointGeneric), and only a paragraph below the table names it as deprecated; the same for the arguments of the Create functions, the settings and the functions of the Python library. Every deprecated name is marked where the reader meets it: in the tables of the item and settings pages, in the docstrings of itemInterface and the stubs, and in the function references, with the version, the year of removal and what to use instead.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 16:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Deprecated parameters, settings, functions and arguments start their entry in the reference manual, the stubs and the docstrings with DEPRECATED (since ..., removed in ...) and what to use instead; ObjectJointGeneric.alternativeConstraints is deprecated (True is refused, as before).",
+  "resolvedInVersion": "1.14.86"
+}

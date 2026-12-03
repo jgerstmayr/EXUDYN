@@ -3743,7 +3743,7 @@ class ObjectMassPoint:
 
         activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node; type: bool
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
         visualization: visualization data, see VObjectMassPoint
 
@@ -3809,7 +3809,7 @@ class ObjectMassPoint2D:
 
         nodeNumber: node number (type NodeIndex) for mass point
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
         visualization: visualization data, see VObjectMassPoint2D
 
@@ -3879,7 +3879,7 @@ class ObjectMass1D:
 
         referenceRotation: the constant body rotation matrix, which transforms body-fixed (b) to global (0) coordinates; type: array_like
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
         visualization: visualization data, see VObjectMass1D
 
@@ -3951,7 +3951,7 @@ class ObjectRotationalMass1D:
 
         referenceRotation: an intermediate rotation matrix, which transforms the 1D coordinate into 3D, see description; type: array_like
 
-        physicsInertia: deprecated since 1.12.258, removed in 2031: use inertia
+        physicsInertia: DEPRECATED (since 1.12.258, removed in 2031): use inertia
 
         visualization: visualization data, see VObjectRotationalMass1D
 
@@ -4031,11 +4031,11 @@ class ObjectRigidBody:
 
         activeBody: flag, which determines if the body is active: an inactive body contributes nothing to the equations - no mass, no forces -, while its node, its markers, its outputs and its drawing work as before; the energies of the system skip it; loads on it act on its node; type: bool
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
-        physicsInertia: deprecated since 1.12.258, removed in 2031: use inertia
+        physicsInertia: DEPRECATED (since 1.12.258, removed in 2031): use inertia
 
-        physicsCenterOfMass: deprecated since 1.12.258, removed in 2031: use centerOfMass
+        physicsCenterOfMass: DEPRECATED (since 1.12.258, removed in 2031): use centerOfMass
 
         visualization: visualization data, see VObjectRigidBody
 
@@ -4122,11 +4122,11 @@ class ObjectRigidBody2D:
 
         nodeNumber: node number (type NodeIndex) for 2D rigid body node
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
-        physicsInertia: deprecated since 1.12.258, removed in 2031: use inertia
+        physicsInertia: DEPRECATED (since 1.12.258, removed in 2031): use inertia
 
-        physicsCenterOfMass: deprecated since 1.12.258, removed in 2031: use centerOfMass
+        physicsCenterOfMass: DEPRECATED (since 1.12.258, removed in 2031): use centerOfMass
 
         visualization: visualization data, see VObjectRigidBody2D
 
@@ -4886,13 +4886,13 @@ class ObjectFFRFreducedOrder:
 
         centerOfMassTilde: tilde matrix from local position of COM; autocomputed during initialization; type: array_like
 
-        physicsMass: deprecated since 1.12.258, removed in 2031: use mass
+        physicsMass: DEPRECATED (since 1.12.258, removed in 2031): use mass
 
-        physicsInertia: deprecated since 1.12.258, removed in 2031: use inertia
+        physicsInertia: DEPRECATED (since 1.12.258, removed in 2031): use inertia
 
-        physicsCenterOfMass: deprecated since 1.12.258, removed in 2031: use centerOfMass
+        physicsCenterOfMass: DEPRECATED (since 1.12.258, removed in 2031): use centerOfMass
 
-        physicsCenterOfMassTilde: deprecated since 1.12.258, removed in 2031: use centerOfMassTilde
+        physicsCenterOfMassTilde: DEPRECATED (since 1.12.258, removed in 2031): use centerOfMassTilde
 
         visualization: visualization data, see VObjectFFRFreducedOrder
 
@@ -5033,19 +5033,19 @@ class ObjectANCFCable:
 
         sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
-        physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
+        physicsMassPerLength: DEPRECATED (since 1.12.258, removed in 2031): use massPerLength
 
-        physicsBendingStiffness: deprecated since 1.12.258, removed in 2031: use bendingStiffness
+        physicsBendingStiffness: DEPRECATED (since 1.12.258, removed in 2031): use bendingStiffness
 
-        physicsAxialStiffness: deprecated since 1.12.258, removed in 2031: use axialStiffness
+        physicsAxialStiffness: DEPRECATED (since 1.12.258, removed in 2031): use axialStiffness
 
-        physicsBendingDamping: deprecated since 1.12.258, removed in 2031: use bendingDamping
+        physicsBendingDamping: DEPRECATED (since 1.12.258, removed in 2031): use bendingDamping
 
-        physicsAxialDamping: deprecated since 1.12.258, removed in 2031: use axialDamping
+        physicsAxialDamping: DEPRECATED (since 1.12.258, removed in 2031): use axialDamping
 
-        physicsReferenceAxialStrain: deprecated since 1.12.258, removed in 2031: use referenceAxialStrain
+        physicsReferenceAxialStrain: DEPRECATED (since 1.12.258, removed in 2031): use referenceAxialStrain
 
         visualization: visualization data, see VObjectANCFCable
 
@@ -5177,21 +5177,21 @@ class ObjectANCFCable2D:
 
         sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
-        physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
+        physicsMassPerLength: DEPRECATED (since 1.12.258, removed in 2031): use massPerLength
 
-        physicsBendingStiffness: deprecated since 1.12.258, removed in 2031: use bendingStiffness
+        physicsBendingStiffness: DEPRECATED (since 1.12.258, removed in 2031): use bendingStiffness
 
-        physicsAxialStiffness: deprecated since 1.12.258, removed in 2031: use axialStiffness
+        physicsAxialStiffness: DEPRECATED (since 1.12.258, removed in 2031): use axialStiffness
 
-        physicsBendingDamping: deprecated since 1.12.258, removed in 2031: use bendingDamping
+        physicsBendingDamping: DEPRECATED (since 1.12.258, removed in 2031): use bendingDamping
 
-        physicsAxialDamping: deprecated since 1.12.258, removed in 2031: use axialDamping
+        physicsAxialDamping: DEPRECATED (since 1.12.258, removed in 2031): use axialDamping
 
-        physicsReferenceAxialStrain: deprecated since 1.12.258, removed in 2031: use referenceAxialStrain
+        physicsReferenceAxialStrain: DEPRECATED (since 1.12.258, removed in 2031): use referenceAxialStrain
 
-        physicsReferenceCurvature: deprecated since 1.12.258, removed in 2031: use referenceCurvature
+        physicsReferenceCurvature: DEPRECATED (since 1.12.258, removed in 2031): use referenceCurvature
 
         visualization: visualization data, see VObjectANCFCable2D
 
@@ -5332,27 +5332,27 @@ class ObjectALEANCFCable2D:
 
         sectionData: a BeamSection which gives massPerLength, bendingStiffness, axialStiffness, bendingDamping, axialDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
-        physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
+        physicsMassPerLength: DEPRECATED (since 1.12.258, removed in 2031): use massPerLength
 
-        physicsMovingMassFactor: deprecated since 1.12.258, removed in 2031: use movingMassFactor
+        physicsMovingMassFactor: DEPRECATED (since 1.12.258, removed in 2031): use movingMassFactor
 
-        physicsBendingStiffness: deprecated since 1.12.258, removed in 2031: use bendingStiffness
+        physicsBendingStiffness: DEPRECATED (since 1.12.258, removed in 2031): use bendingStiffness
 
-        physicsAxialStiffness: deprecated since 1.12.258, removed in 2031: use axialStiffness
+        physicsAxialStiffness: DEPRECATED (since 1.12.258, removed in 2031): use axialStiffness
 
-        physicsBendingDamping: deprecated since 1.12.258, removed in 2031: use bendingDamping
+        physicsBendingDamping: DEPRECATED (since 1.12.258, removed in 2031): use bendingDamping
 
-        physicsAxialDamping: deprecated since 1.12.258, removed in 2031: use axialDamping
+        physicsAxialDamping: DEPRECATED (since 1.12.258, removed in 2031): use axialDamping
 
-        physicsReferenceAxialStrain: deprecated since 1.12.258, removed in 2031: use referenceAxialStrain
+        physicsReferenceAxialStrain: DEPRECATED (since 1.12.258, removed in 2031): use referenceAxialStrain
 
-        physicsReferenceCurvature: deprecated since 1.12.258, removed in 2031: use referenceCurvature
+        physicsReferenceCurvature: DEPRECATED (since 1.12.258, removed in 2031): use referenceCurvature
 
-        physicsUseCouplingTerms: deprecated since 1.12.258, removed in 2031: use useCouplingTerms
+        physicsUseCouplingTerms: DEPRECATED (since 1.12.258, removed in 2031): use useCouplingTerms
 
-        physicsAddALEvariation: deprecated since 1.12.258, removed in 2031: use addALEvariation
+        physicsAddALEvariation: DEPRECATED (since 1.12.258, removed in 2031): use addALEvariation
 
         visualization: visualization data, see VObjectALEANCFCable2D
 
@@ -5487,7 +5487,7 @@ class ObjectANCFBeam:
 
         strainIsRelativeToReference: 1: the reference configuration of the nodes is the stress-free state (to which the reference strains and curvatures add); 0: the straight beam with unit cross section vectors is; values between 0 and 1 blend the two; type: float
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
         visualization: visualization data, see VObjectANCFBeam
 
@@ -5592,25 +5592,25 @@ class ObjectBeamGeometricallyExact2D:
 
         sectionData: a BeamSection which gives massPerLength, crossSectionInertia, bendingStiffness, axialStiffness, shearStiffness, bendingDamping, axialDamping, shearDamping; either the section or these parameters, which then default to None, meaning their defaults; type: BeamSection
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
-        physicsMassPerLength: deprecated since 1.12.258, removed in 2031: use massPerLength
+        physicsMassPerLength: DEPRECATED (since 1.12.258, removed in 2031): use massPerLength
 
-        physicsCrossSectionInertia: deprecated since 1.12.258, removed in 2031: use crossSectionInertia
+        physicsCrossSectionInertia: DEPRECATED (since 1.12.258, removed in 2031): use crossSectionInertia
 
-        physicsBendingStiffness: deprecated since 1.12.258, removed in 2031: use bendingStiffness
+        physicsBendingStiffness: DEPRECATED (since 1.12.258, removed in 2031): use bendingStiffness
 
-        physicsAxialStiffness: deprecated since 1.12.258, removed in 2031: use axialStiffness
+        physicsAxialStiffness: DEPRECATED (since 1.12.258, removed in 2031): use axialStiffness
 
-        physicsShearStiffness: deprecated since 1.12.258, removed in 2031: use shearStiffness
+        physicsShearStiffness: DEPRECATED (since 1.12.258, removed in 2031): use shearStiffness
 
-        physicsBendingDamping: deprecated since 1.12.258, removed in 2031: use bendingDamping
+        physicsBendingDamping: DEPRECATED (since 1.12.258, removed in 2031): use bendingDamping
 
-        physicsAxialDamping: deprecated since 1.12.258, removed in 2031: use axialDamping
+        physicsAxialDamping: DEPRECATED (since 1.12.258, removed in 2031): use axialDamping
 
-        physicsShearDamping: deprecated since 1.12.258, removed in 2031: use shearDamping
+        physicsShearDamping: DEPRECATED (since 1.12.258, removed in 2031): use shearDamping
 
-        physicsReferenceCurvature: deprecated since 1.12.258, removed in 2031: use referenceCurvature
+        physicsReferenceCurvature: DEPRECATED (since 1.12.258, removed in 2031): use referenceCurvature
 
         visualization: visualization data, see VObjectBeamGeometricallyExact2D
 
@@ -5733,7 +5733,7 @@ class ObjectBeamGeometricallyExact:
 
         sectionData: the mass, inertia, stiffness and damping of the beam section, a BeamSection
 
-        physicsLength: deprecated since 1.12.258, removed in 2031: use length
+        physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
         visualization: visualization data, see VObjectBeamGeometricallyExact
 
@@ -5822,15 +5822,15 @@ class ObjectANCFThinPlate:
 
         sectionData: a PlateSection which gives thickness, density, massProportionalDamping, stiffnessProportionalDamping, bendingStiffnessProportionalDamping, strainCoefficients, curvatureCoefficients; either the section or these parameters, which then default to None, meaning their defaults; type: PlateSection
 
-        physicsThickness: deprecated since 1.12.258, removed in 2031: use thickness
+        physicsThickness: DEPRECATED (since 1.12.258, removed in 2031): use thickness
 
-        physicsDensity: deprecated since 1.12.258, removed in 2031: use density
+        physicsDensity: DEPRECATED (since 1.12.258, removed in 2031): use density
 
-        physicsMassProportionalDamping: deprecated since 1.12.258, removed in 2031: use massProportionalDamping
+        physicsMassProportionalDamping: DEPRECATED (since 1.12.258, removed in 2031): use massProportionalDamping
 
-        physicsStrainCoefficients: deprecated since 1.12.258, removed in 2031: use strainCoefficients
+        physicsStrainCoefficients: DEPRECATED (since 1.12.258, removed in 2031): use strainCoefficients
 
-        physicsCurvatureCoefficients: deprecated since 1.12.258, removed in 2031: use curvatureCoefficients
+        physicsCurvatureCoefficients: DEPRECATED (since 1.12.258, removed in 2031): use curvatureCoefficients
 
         visualization: visualization data, see VObjectANCFThinPlate
 
@@ -6038,11 +6038,11 @@ class ObjectSolidFEM:
 
         lumpedMass: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix; type: bool
 
-        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; type: bool
+        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once; type: bool
 
         meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics; type: bool
 
-        numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; type: bool
+        numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics; type: bool
 
         temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
 
@@ -6321,9 +6321,9 @@ class ObjectConnectorRigidBodySpringDamper:
 
         damping: damping [SI:N/(m/s) or Nm/(rad/s)] of translational, torsional and coupled dampers; very similar to stiffness, however, the rotational velocity is computed from the angular velocity vector; type: array_like
 
-        rotationMarker0: local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; type: array_like
 
-        rotationMarker1: local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; type: array_like
 
         offset: translational and rotational offset considered in the spring force calculation; type: array_like
 
@@ -6337,7 +6337,7 @@ class ObjectConnectorRigidBodySpringDamper:
 
         postNewtonStepUserFunction: A Python function which computes the error of the PostNewtonStep; see description below; type: ObjectConnectorRigidBodySpringDamperPostNewtonStepUserFunction
 
-        intrinsicFormulation: deprecated since 1.12.258, removed in 2031: use useIntrinsicFormulation
+        intrinsicFormulation: DEPRECATED (since 1.12.258, removed in 2031): use useIntrinsicFormulation
 
         visualization: visualization data, see VObjectConnectorRigidBodySpringDamper
 
@@ -6683,9 +6683,9 @@ class ObjectConnectorTorsionalSpringDamper:
 
         damping: torsional damping [SI:Nm/(rad/s)]; type: float
 
-        rotationMarker0: local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker 0; transforms joint into marker coordinates; type: array_like
 
-        rotationMarker1: local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker 1; transforms joint into marker coordinates; type: array_like
 
         offset: rotational offset considered in the spring torque calculation (this can be used as rotation control input!); type: float
 
@@ -6909,11 +6909,11 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         springForceUserFunction: A Python function which defines the spring force with 8 parameters, see equations section / see description below; type: ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction
 
-        fDynamicFriction: deprecated since 1.12.258, removed in 2031: use dynamicFrictionForce
+        fDynamicFriction: DEPRECATED (since 1.12.258, removed in 2031): use dynamicFrictionForce
 
-        fStaticFrictionOffset: deprecated since 1.12.258, removed in 2031: use staticFrictionOffsetForce
+        fStaticFrictionOffset: DEPRECATED (since 1.12.258, removed in 2031): use staticFrictionOffsetForce
 
-        fViscousFriction: deprecated since 1.12.258, removed in 2031: use viscousFrictionFactor
+        fViscousFriction: DEPRECATED (since 1.12.258, removed in 2031): use viscousFrictionFactor
 
         visualization: visualization data, see VObjectConnectorCoordinateSpringDamperExt
 
@@ -7618,7 +7618,7 @@ class ObjectConnectorCoordinate:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        factorValue1: deprecated since 1.12.258, removed in 2031: use factor1
+        factorValue1: DEPRECATED (since 1.12.258, removed in 2031): use factor1
 
         visualization: visualization data, see VObjectConnectorCoordinate
 
@@ -7805,7 +7805,7 @@ class ObjectConnectorRollingDiscPenalty:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        rollingFrictionViscous: deprecated since 1.12.258, removed in 2031: use rollingViscousFriction
+        rollingFrictionViscous: DEPRECATED (since 1.12.258, removed in 2031): use rollingViscousFriction
 
         visualization: visualization data, see VObjectConnectorRollingDiscPenalty
 
@@ -8448,7 +8448,7 @@ class ObjectContactSphereTorus:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        radiusSphere: deprecated since 1.12.258, removed in 2031: use sphereRadius
+        radiusSphere: DEPRECATED (since 1.12.258, removed in 2031): use sphereRadius
 
         visualization: visualization data, see VObjectContactSphereTorus
 
@@ -8594,7 +8594,7 @@ class ObjectContactSphereTriangle:
 
         contactForceUserFunction: A Python function which replaces the contact law and returns the contact force on marker 0, while the item computes the geometry and the contact state; the contact parameters of the item are then not used, except dynamicFriction > 0 for the rotation of marker 0; see description below; type: ObjectContactSphereTriangleContactForceUserFunction
 
-        radiusSphere: deprecated since 1.12.258, removed in 2031: use sphereRadius
+        radiusSphere: DEPRECATED (since 1.12.258, removed in 2031): use sphereRadius
 
         visualization: visualization data, see VObjectContactSphereTriangle
 
@@ -10552,7 +10552,7 @@ class ObjectContactCurveCircles:
 
         contactDamping: linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see sec-contact-damping; type: float
 
-        contactModel: the contact model: 1, the integral model, the penetration integrated along the curve, :math:`\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s`; 2, the point model, :math:`(k_c \delta + d_c \dot\delta) \ev` at the deepest point of each contact region; 0 is deprecated and computed as 1
+        contactModel: the contact model: 1, the integral model, the penetration integrated along the curve, :math:`\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s`; 2, the point model, :math:`(k_c \delta + d_c \dot\delta) \ev` at the deepest point of each contact region; 0 is computed as 1; the value 0: DEPRECATED (since 1.13.815, removed in 2031): contactModel = 1, the integral model, as which 0 is computed, or 2, the point model
 
         numberOfIntegrationPoints: the Gauss points of the integral model per contact region and segment, 1 to 5
 
@@ -10653,9 +10653,9 @@ class ObjectJointGeneric:
 
         constrainedAxes: flag, which determines which translation (0,1,2) and rotation (3,4,5) axes are constrained; for :math:`j_i`, two values are possible: 0=free axis, 1=constrained axis; type: array_like
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; type: array_like
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; type: array_like
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -10665,7 +10665,7 @@ class ObjectJointGeneric:
 
         offsetUserFunction_t: (NOT IMPLEMENTED YET)time derivative of offsetUserFunction using the same parameters; type: ObjectJointGenericOffsetUserFunction_t
 
-        alternativeConstraints: deprecated, refused when True: the alternative equations of three locked rotations, :math:`{}^{0}{\mathbf{t}}_{x0}\tp ({}^{0}{\mathbf{t}}_{y1} \times {}^{0}{\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); the parameter will be removed; type: bool
+        alternativeConstraints: DEPRECATED (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, :math:`{}^{0}{\mathbf{t}}_{x0}\tp ({}^{0}{\mathbf{t}}_{y1} \times {}^{0}{\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); type: bool
 
         visualization: visualization data, see VObjectJointGeneric
 
@@ -10750,9 +10750,9 @@ class ObjectJointRevoluteZ:
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; type: array_like
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; type: array_like
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -10829,9 +10829,9 @@ class ObjectJointPrismaticX:
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        rotationMarker0: local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker0: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m0`; translation and rotation axes for marker :math:`m0` are defined in the local body coordinate system and additionally transformed by rotationMarker0; type: array_like
 
-        rotationMarker1: local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame; type: array_like; deprecated since 1.12.244, removed in 2031: give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))
+        rotationMarker1: DEPRECATED (since 1.12.244, removed in 2031): give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)). local rotation matrix for marker :math:`m1`; translation and rotation axes for marker :math:`m1` are defined in the local body coordinate system and additionally transformed by rotationMarker1; type: array_like
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -11465,7 +11465,7 @@ class ObjectJointSliding2D:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        classicalFormulation: deprecated since 1.12.258, removed in 2031: use useClassicalFormulation
+        classicalFormulation: DEPRECATED (since 1.12.258, removed in 2031): use useClassicalFormulation
 
         visualization: visualization data, see VObjectJointSliding2D
 
@@ -12251,7 +12251,7 @@ class MarkerSuperElementRigid:
 
         bodyNumber: body number to which marker is attached to; type: ObjectIndex
 
-        offset: the translation of localHT: the position of the marker against the weighted position of the mesh nodes, in the frame of the interface; type: [float,float,float]; deprecated since 1.13.802, removed in 2031: use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface
+        offset: DEPRECATED (since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface. the translation of localHT: the position of the marker against the weighted position of the mesh nodes, in the frame of the interface; type: [float,float,float]
 
         localHT: the frame of the marker against the frame of the interface, which the marker computes from the mesh nodes (the weighted position and the rotation of rotationMode), as homogeneous transformation: its translation is a point fixed to the interface and turns with it, its rotation turns the marker frame; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; type: array_like (4x4) or exudyn.HT
 
@@ -12259,11 +12259,11 @@ class MarkerSuperElementRigid:
 
         weightingFactors: a list of :math:`n_m` weighting factors per node to compute the final local position and orientation; these factors could be based on surface integrals of the constrained mesh faces; type: array_like
 
-        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well
+        rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; Standard is deprecated; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well; the value 0: DEPRECATED (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface
 
-        rotationsExponentialMap: deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int; deprecated since 1.13.796, removed in 2031: leave it out: the rotation is the exponential map and its angular velocity the rate of it
+        rotationsExponentialMap: DEPRECATED (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it. 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int
 
-        useAlternativeApproach: deprecated since 1.13.796, removed in 2031: use rotationMode
+        useAlternativeApproach: DEPRECATED (since 1.13.796, removed in 2031): use rotationMode
 
         visualization: visualization data, see VMarkerSuperElementRigid
 

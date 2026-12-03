@@ -24,6 +24,24 @@ The class **MainSystem** has the following **functions and structures**:
 - **`AssembleInitializeSystemCoordinates()`**: initialize all system-wide coordinates based on initial values given in nodes
 - **`AssembleSystemInitialize()`**: initialize some system data, e.g., generalContact objects (searchTree, etc.)
 - **`Reset()`**: reset all lists of items (nodes, bodies, markers, loads, ...) and temporary vectors; deallocate memory
+- **`Inspect(itemIndex, what = None)`**: what an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do
+
+  *Example*:
+
+  ```python
+  mbs.Inspect(oMassPoint, exu.InspectType.OutputVariables)
+  mbs.Inspect(oSpringDamper) #all that apply
+  ```
+
+- **`ComputeItem(itemIndex, what = None, localPosition = [0.,0.,0.], vector = None)`**: compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with
+
+  *Example*:
+
+  ```python
+  mbs.ComputeItem(oBody, exu.ComputeItemType.PositionJacobian, localPosition=[0.1,0,0])
+  mbs.ComputeItem(oBody) #what applies
+  ```
+
 - **`GetSystemContainer()`**: return the systemContainer where the mainSystem (mbs) was created
 - **`SendRedrawSignal()`**: this function is used to send a signal to the renderer that the scene shall be redrawn because the visualization state has been updated
 - **`GetRenderEngineStopFlag()`**: get the current stop simulation flag; True=user wants to stop simulation
@@ -210,7 +228,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
   - `show`: True: if graphicsData list is empty, node is shown, otherwise body is shown; False: nothing is shown
   - `create2D`: if True, create NodePoint2D and MassPoint2D
   - `returnDict`: if False, returns object index; if True, returns dict of all information on created object and node
-  - `physicsMass`: deprecated name of mass
+  - `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use mass
 - **output**: (type: Union[dict, ObjectIndex]) returns mass point object index or dict with all data on request (if returnDict=True)
 
 *example*:
@@ -315,7 +333,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of connector
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of newly created object
 
@@ -370,7 +388,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`basicTutori
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of connector
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of newly created object
 
@@ -427,8 +445,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of connector
   - `color`: color of connector
-  - `intrinsicFormulation`: deprecated name of useIntrinsicFormulation
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `intrinsicFormulation`: **DEPRECATED** (since 1.12.258, removed in 2031): use useIntrinsicFormulation
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of newly created object
 
@@ -489,7 +507,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bricardMech
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of connector
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of newly created object
 
@@ -592,7 +610,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`connectorFr
   - `axisRadius`: radius of axis for connector graphical representation
   - `axisLength`: length of axis for connector graphical representation
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -690,7 +708,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`helicalJoin
   - `axisRadius`: radius of axis for connector graphical representation
   - `axisLength`: length of axis for connector graphical representation
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -740,7 +758,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
   - `show`: if True, connector visualization is drawn
   - `jointRadius`: radius of sphere for connector graphical representation
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -794,7 +812,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`newtonsCrad
   - `axesRadius`: radius of axes for connector graphical representation
   - `axesLength`: length of axes for connector graphical representation
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -846,7 +864,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bungeeJump.
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of node
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -910,8 +928,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
   - `drawSize`: general drawing size of node
   - `color`: color of connector
   - `includeReferenceCoordinates`: a list of two bools, one per item: True constrains the coordinate including its reference value, e.g. the absolute position instead of the displacement (MarkerNodeCoordinate, #990)
-  - `factorValue1`: deprecated name of factor1
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `factorValue1`: **DEPRECATED** (since 1.12.258, removed in 2031): use factor1
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -1032,7 +1050,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
   - `show`: if True, connector visualization is drawn
   - `discWidth`: disc with, only used for drawing
   - `color`: color of connector
-  - `rollingFrictionViscous`: deprecated name of rollingViscousFriction
+  - `rollingFrictionViscous`: **DEPRECATED** (since 1.12.258, removed in 2031): use rollingViscousFriction
 - **output**: (type: ObjectIndex) returns index of created joint
 
 *example*:
@@ -1100,7 +1118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
   - `activeConnector`: flag to activate or deactivate the connector
   - `show`: if True, connector visualization is drawn
   - `color`: color of connector
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -1161,8 +1179,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
   - `localPosition1`: local position (as 3D list or numpy array) of quad1 on body1; this is usually not needed and adds simply an offset to the quad coordinates
   - `show`: if True, connector visualization is drawn
   - `color`: color of connector
-  - `radiusSphere`: deprecated name of sphereRadius
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `radiusSphere`: **DEPRECATED** (since 1.12.258, removed in 2031): use sphereRadius
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: dict) dictionary containing oContact0 and oContact1 with ObjectIndex of each contact object
 
@@ -1205,8 +1223,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
   - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `show`: if True, connector visualization is drawn
   - `color`: color of connector
-  - `radiusSphere`: deprecated name of sphereRadius
-  - `bodyNumbers`: deprecated name of itemNumbers
+  - `radiusSphere`: **DEPRECATED** (since 1.12.258, removed in 2031): use sphereRadius
+  - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
 - **output**: (type: ObjectIndex) returns index of created joint
 
@@ -1737,7 +1755,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveCrea
   - `bodyFixed`: if True, the force is corotated with the body or node; else, the force is global
   - `loadVectorUserFunction`: A Python function f(mbs, t, load)->loadVector which defines the time-dependent load and replaces loadVector in every time step; the arg load is the static loadVector
   - `show`: if True, load is drawn
-  - `bodyNumber`: deprecated name of itemNumber
+  - `bodyNumber`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumber
 - **output**: (type: LoadIndex) returns load index
 
 *example*:
@@ -1781,7 +1799,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
   - `bodyFixed`: if True, the torque is corotated with the body or node; else, the torque is global
   - `loadVectorUserFunction`: A Python function f(mbs, t, load)->loadVector which defines the time-dependent load and replaces loadVector in every time step; the arg load is the static loadVector
   - `show`: if True, load is drawn
-  - `bodyNumber`: deprecated name of itemNumber
+  - `bodyNumber`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumber
 - **output**: (type: LoadIndex) returns load index
 
 *example*:
@@ -2552,24 +2570,6 @@ The class **MainSystem** has the following **functions and structures** regardin
   ```
 
 - **`GetObjectOutput(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
-- **`Inspect(itemIndex, what = None)`**: what an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do
-
-  *Example*:
-
-  ```python
-  mbs.Inspect(oMassPoint, exu.InspectType.OutputVariables)
-  mbs.Inspect(oSpringDamper) #all that apply
-  ```
-
-- **`ComputeItem(itemIndex, what = None, localPosition = [0.,0.,0.], vector = None)`**: compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with
-
-  *Example*:
-
-  ```python
-  mbs.ComputeItem(oBody, exu.ComputeItemType.PositionJacobian, localPosition=[0.1,0,0])
-  mbs.ComputeItem(oBody) #what applies
-  ```
-
 - **`GetObjectOutputBody(objectNumber, variableType, localPosition = [0,0,0], configuration = exu.ConfigurationType.Current)`**: get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
 
   *Example*:

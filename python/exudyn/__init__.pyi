@@ -57,31 +57,31 @@ def Help() -> None:
     ...
 @overload
 def StartRenderer(verbose=0, deprecationWarning=True) -> bool: 
-    """DEPRECATED; Start OpenGL rendering engine (in separate thread) for visualization of rigid or flexible multibody system; use verbose=1 to output information during OpenGL window creation; verbose=2 produces more output and verbose=3 gives a debug level; some of the information will only be seen in windows command (powershell) windows or linux shell, but not inside iPython of e.g., Spyder; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Start OpenGL rendering engine (in separate thread) for visualization of rigid or flexible multibody system; use verbose=1 to output information during OpenGL window creation; verbose=2 produces more output and verbose=3 gives a debug level; some of the information will only be seen in windows command (powershell) windows or linux shell, but not inside iPython of e.g., Spyder."""
     ...
 @overload
 def StopRenderer(deprecationWarning=True) -> None: 
-    """DEPRECATED; Stop OpenGL rendering engine; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Stop OpenGL rendering engine."""
     ...
 @overload
 def IsRendererActive(deprecationWarning=True) -> bool: 
-    """DEPRECATED; returns True if GLFW renderer is available and running; otherwise False; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): returns True if GLFW renderer is available and running; otherwise False."""
     ...
 @overload
 def DoRendererIdleTasks(waitSeconds=0, deprecationWarning=True) -> None: 
-    """DEPRECATED; Call this function in order to interact with Renderer window; use waitSeconds in order to run this idle tasks while animating a model (e.g., waitSeconds=0.04), use waitSeconds=0 without waiting, or use waitSeconds=-1 (default) to wait until window is closed; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Call this function in order to interact with Renderer window; use waitSeconds in order to run this idle tasks while animating a model (e.g., waitSeconds=0.04), use waitSeconds=0 without waiting, or use waitSeconds=-1 (default) to wait until window is closed."""
     ...
 @overload
 def SolveStatic(mbs: MainSystem, simulationSettings: SimulationSettings=exudyn.SimulationSettings(), updateInitialValues=False, storeSolver=True) -> bool: 
-    """DEPRECATED; Static solver function, mapped from module `solver`, to solve static equations (without inertia terms) of constrained rigid or flexible multibody system; for details on the Python interface see sec-mainsystemextensions-solvestatic; for background on solvers, see sec-solvers; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Static solver function, mapped from module `solver`, to solve static equations (without inertia terms) of constrained rigid or flexible multibody system; for details on the Python interface see sec-mainsystemextensions-solvestatic; for background on solvers, see sec-solvers."""
     ...
 @overload
 def SolveDynamic(mbs: MainSystem, simulationSettings: SimulationSettings=exudyn.SimulationSettings(), solverType: DynamicSolverType=exudyn.DynamicSolverType.GeneralizedAlpha, updateInitialValues=False, storeSolver=True) -> bool: 
-    """DEPRECATED; Dynamic solver function, mapped from module `solver`, to solve equations of motion of constrained rigid or flexible multibody system; for details on the Python interface see sec-mainsystemextensions-solvedynamic; for background on solvers, see sec-solvers; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Dynamic solver function, mapped from module `solver`, to solve equations of motion of constrained rigid or flexible multibody system; for details on the Python interface see sec-mainsystemextensions-solvedynamic; for background on solvers, see sec-solvers."""
     ...
 @overload
 def ComputeODE2Eigenvalues(mbs: MainSystem, simulationSettings: SimulationSettings=exudyn.SimulationSettings(), useSparseSolver=False, numberOfEigenvalues=-1, setInitialValues=True, convert2Frequencies=False) -> bool: 
-    """DEPRECATED; Simple interface to scipy eigenvalue solver for eigenvalue analysis of the second order differential equations part in mbs, mapped from module `solver`; for details on the Python interface see sec-mainsystemextensions-computeode2eigenvalues; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Simple interface to scipy eigenvalue solver for eigenvalue analysis of the second order differential equations part in mbs, mapped from module `solver`; for details on the Python interface see sec-mainsystemextensions-computeode2eigenvalues."""
     ...
 @overload
 def RequireVersion(requiredVersionString: str) -> None: 
@@ -110,31 +110,31 @@ def Print() -> None:
     ...
 @overload
 def SetOutputPrecision(numberOfDigits: int) -> None: 
-    """DEPRECATED; use set exudyn.config.precision instead; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): use set exudyn.config.precision instead."""
     ...
 @overload
 def SetLinalgOutputFormatPython(flagPythonFormat: bool) -> None: 
-    """DEPRECATED; True: use Python format for output of vectors and matrices; False: use Matlab format; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): True: use Python format for output of vectors and matrices; False: use Matlab format."""
     ...
 @overload
 def GetVersionString(addDetails=False) -> str: 
-    """DEPRECATED; Get Exudyn built version as string (if addDetails=True, adds more information on compilation Python version, platform, etc.; the Python micro version may differ from that you are working with; AVX2 shows that you are running a AVX2 compiled version); removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Get Exudyn built version as string (if addDetails=True, adds more information on compilation Python version, platform, etc.; the Python micro version may differ from that you are working with; AVX2 shows that you are running a AVX2 compiled version)."""
     ...
 @overload
 def SetPrintDelayMilliSeconds(delayMilliSeconds: int) -> None: 
-    """DEPRECATED; add some delay (in milliSeconds) to printing to console, in order to let Spyder process the output; default = 0; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): add some delay (in milliSeconds) to printing to console, in order to let Spyder process the output; default = 0."""
     ...
 @overload
 def SuppressWarnings(flag: bool) -> None: 
-    """DEPRECATED; set flag to suppress (=True) or enable (=False) warnings; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): set flag to suppress (=True) or enable (=False) warnings."""
     ...
 @overload
 def InfoStat(writeOutput=True) -> List[int]: 
-    """DEPRECATED; Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag."""
     ...
 @overload
 def SetWriteToConsole(flag: bool) -> None: 
-    """DEPRECATED; set flag to write (True) or not write to console; default = True; removed in 2029."""
+    """DEPRECATED (since 1.11.0, removed in 2029): set flag to write (True) or not write to console; default = True."""
     ...
 @overload
 def InvalidIndex() -> int: 
@@ -849,7 +849,7 @@ class MatrixContainer:
         ...
     @overload
     def SetWithSparseMatrixCSR(self, numberOfRowsInit: int, numberOfColumnsInit: int, pyArrayCSR: Any, useDenseMatrix: bool=False, factor: float=1.) -> None: 
-        """DEPRECATED: set with sparse CSR matrix format: numpy array 'pyArrayCSR' contains sparse triplet (row, col, value) per row; numberOfRows and numberOfColumns given extra; if useDenseMatrix=True, matrix will be converted and stored internally as dense matrix, otherwise it will be stored as sparse matrix; the values of pyArrayCSR are multiplied by the given factor; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): set with sparse CSR matrix format: numpy array 'pyArrayCSR' contains sparse triplet (row, col, value) per row; numberOfRows and numberOfColumns given extra; if useDenseMatrix=True, matrix will be converted and stored internally as dense matrix, otherwise it will be stored as sparse matrix; the values of pyArrayCSR are multiplied by the given factor."""
         ...
 
 
@@ -3927,12 +3927,30 @@ class MainSystem:
         """Reset all lists of items (nodes, bodies, markers, loads, ...) and temporary vectors; deallocate memory."""
         ...
     @overload
+    def Inspect(self, itemIndex: Any, what: InspectType=None) -> Any: 
+        """What an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do.
+        
+        Examples:
+            mbs.Inspect(oMassPoint, exu.InspectType.OutputVariables)
+            mbs.Inspect(oSpringDamper) #all that apply
+        """
+        ...
+    @overload
+    def ComputeItem(self, itemIndex: Any, what: ComputeItemType=None, localPosition: Vector3D=[0.,0.,0.], vector: Any=None) -> Any: 
+        """Compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with.
+        
+        Examples:
+            mbs.ComputeItem(oBody, exu.ComputeItemType.PositionJacobian, localPosition=[0.1,0,0])
+            mbs.ComputeItem(oBody) #what applies
+        """
+        ...
+    @overload
     def GetSystemContainer(self) -> "SystemContainer": 
         """Return the systemContainer where the mainSystem (mbs) was created."""
         ...
     @overload
     def WaitForUserToContinue(self, printMessage=True, deprecationWarning=True) -> None: 
-        """Interrupt further computation until user input --> 'pause' function; this command runs a loop in the background to have active response of the render window, e.g., to open the visualization dialog or use the right-mouse-button; behaves similar as SC.WaitForRenderEngineStopFlag(); removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): interrupt further computation until user input --> 'pause' function; this command runs a loop in the background to have active response of the render window, e.g., to open the visualization dialog or use the right-mouse-button; behaves similar as SC.WaitForRenderEngineStopFlag()."""
         ...
     @overload
     def SendRedrawSignal(self) -> None: 
@@ -4263,24 +4281,6 @@ class MainSystem:
     @overload
     def GetObjectOutput(self, objectNumber: ObjectIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
         """Get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)."""
-        ...
-    @overload
-    def Inspect(self, itemIndex: Any, what: InspectType=None) -> Any: 
-        """What an item provides and requests: for the typed index of an object, node, marker, load or sensor and a what of type exu.InspectType, a list of exported enumeration members - the output variables (OutputVariableType; energies only where they can be computed with the current parameters), the object, node or marker type flags (ObjectType, NodeType, MarkerType), the requested node types per node (for a node marker: requirements, each a list of alternatives) or marker types per marker, the access functions of a body (AccessFunctionType); with what=None a dict of all that apply to the item; a what that does not apply raises with the list of those that do.
-        
-        Examples:
-            mbs.Inspect(oMassPoint, exu.InspectType.OutputVariables)
-            mbs.Inspect(oSpringDamper) #all that apply
-        """
-        ...
-    @overload
-    def ComputeItem(self, itemIndex: Any, what: ComputeItemType=None, localPosition: Vector3D=[0.,0.,0.], vector: Any=None) -> Any: 
-        """Compute a function of an item at the current state of the system - for tests and the debugging of items: for the typed index of an object, node or marker and a what of type exu.ComputeItemType, a numpy array (a dict for the kinematics of a marker), in the coordinates of the item; localPosition is the position in a body, vector the force and torque of a Jacobian derivative; with what=None the list of what applies to the item; a what that does not apply raises with that list; the system must be assembled; exudyn.systemUtilities.NumericalJacobian gives the numerical derivative to compare with.
-        
-        Examples:
-            mbs.ComputeItem(oBody, exu.ComputeItemType.PositionJacobian, localPosition=[0.1,0,0])
-            mbs.ComputeItem(oBody) #what applies
-        """
         ...
     @overload
     def GetObjectOutputBody(self, objectNumber: ObjectIndex, variableType: OutputVariableType, localPosition: [float,float,float]=[0,0,0], configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
@@ -4710,7 +4710,7 @@ class Renderer:
         ...
     @overload
     def Detach(self) -> bool: 
-        """DEPRECATED; Releases the SystemContainer from the render engine; return True if successfully released, False if no GLFW available or detaching failed; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Releases the SystemContainer from the render engine; return True if successfully released, False if no GLFW available or detaching failed."""
         ...
     @overload
     def StopSimulation(self, forceQuit: bool=True) -> None: 
@@ -5028,39 +5028,39 @@ class SystemContainer:
         ...
     @overload
     def GetRenderState(self) -> dict: 
-        """DEPRECATED; Get dictionary with current render state (openGL zoom, modelview, etc.); will have no effect if GLFW_GRAPHICS is deactivated; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Get dictionary with current render state (openGL zoom, modelview, etc.); will have no effect if GLFW_GRAPHICS is deactivated."""
         ...
     @overload
     def SetRenderState(self, renderState: dict, waitForRendererFullStartup: bool=True) -> None: 
-        """DEPRECATED; Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; will have no effect if GLFW_GRAPHICS is deactivated; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; will have no effect if GLFW_GRAPHICS is deactivated."""
         ...
     @overload
     def RedrawAndSaveImage(self) -> None: 
-        """DEPRECATED; Redraw openGL scene and save image (command waits until process is finished); removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Redraw openGL scene and save image (command waits until process is finished)."""
         ...
     @overload
     def WaitForRenderEngineStopFlag(self) -> bool: 
-        """DEPRECTED; Wait for user to stop render engine (Press 'Q' or Escape-key); this command is used to have active response of the render window, e.g., to open the visualization dialog or use the right-mouse-button; behaves similar as mbs.WaitForUserToContinue(); removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): DEPRECTED; Wait for user to stop render engine (Press 'Q' or Escape-key); this command is used to have active response of the render window, e.g., to open the visualization dialog or use the right-mouse-button; behaves similar as mbs.WaitForUserToContinue()."""
         ...
     @overload
     def RenderEngineZoomAll(self) -> None: 
-        """DEPRECATED; Send zoom all signal, which will perform zoom all at next redraw request; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Send zoom all signal, which will perform zoom all at next redraw request."""
         ...
     @overload
     def AttachToRenderEngine(self) -> bool: 
-        """DEPRECATED; Links the SystemContainer to the render engine, such that the changes in the graphics structure drawn upon updates, etc.; done automatically on creation of SystemContainer; return False, if no renderer exists (e.g., compiled without GLFW) or cannot be linked (if other SystemContainer already linked); removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Links the SystemContainer to the render engine, such that the changes in the graphics structure drawn upon updates, etc.; done automatically on creation of SystemContainer; return False, if no renderer exists (e.g., compiled without GLFW) or cannot be linked (if other SystemContainer already linked)."""
         ...
     @overload
     def DetachFromRenderEngine(self) -> bool: 
-        """DEPRECATED; Releases the SystemContainer from the render engine; return True if successfully released, False if no GLFW available or detaching failed; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Releases the SystemContainer from the render engine; return True if successfully released, False if no GLFW available or detaching failed."""
         ...
     @overload
     def SendRedrawSignal(self) -> None: 
-        """DEPRECATED; This function is used to send a signal to the renderer that all MainSystems (mbs) shall be redrawn; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): This function is used to send a signal to the renderer that all MainSystems (mbs) shall be redrawn."""
         ...
     @overload
     def GetCurrentMouseCoordinates(self, useOpenGLcoordinates: bool=False) -> [float,float]: 
-        """DEPRECATED; Get current mouse coordinates as list [x, y]; x and y being floats, as returned by GLFW, measured from top left corner of window; use GetCurrentMouseCoordinates(useOpenGLcoordinates=True) to obtain OpenGLcoordinates of projected plane; removed in 2029."""
+        """DEPRECATED (since 1.11.0, removed in 2029): Get current mouse coordinates as list [x, y]; x and y being floats, as returned by GLFW, measured from top left corner of window; use GetCurrentMouseCoordinates(useOpenGLcoordinates=True) to obtain OpenGLcoordinates of projected plane."""
         ...
     renderer:Renderer
     """The substructure in SystemContainer responsible for rendering (except visualizationSettings)."""
@@ -5162,7 +5162,7 @@ class SpecialSolver:
     throwErrorWithCtrlC:bool
     """CTRL-C in a console, or the interrupt of an IPython kernel (Spyder), during a simulation: the solver stops after the current step, closes its files and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; if False (default), the solve returns normally, if True, it then raises KeyboardInterrupt; a second CTRL-C during the same simulation raises KeyboardInterrupt at once, also inside a user function; this holds in the main thread of Python, elsewhere CTRL-C raises KeyboardInterrupt as Python does."""
     multiThreadingLoadBalancing:bool
-    """deprecated, removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting."""
+    """every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting."""
     multithreading:SpecialSolverMultithreading
     """the threads of the solvers, which outlive a simulation: where they run, how they wait, and the persistent threads; the number of threads of a simulation is simulationSettings.parallel.numberOfThreads."""
     eigenSparse:SpecialSolverEigenSparse
@@ -5208,9 +5208,9 @@ class SpecialDeprecations:
     warnOnce:bool
     """if True (=default), each deprecated name warns once per session; if False, every use warns, e.g. to find all places in a script that use it."""
     userFunctionListArguments:bool
-    """if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them; deprecated, removed in 2031 (#3008)."""
+    """if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them."""
     symbolicStarProduct:bool
-    """if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; deprecated, removed when * becomes the product of the components, as in numpy (#3015, #3016)."""
+    """if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; removed when * becomes the product of the components, as in numpy (#3015, #3016)."""
     @overload
     def Reset(self) -> None: 
         """Forget which names were warned about in this session, so that each one warns once more."""

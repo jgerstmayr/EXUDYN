@@ -101,6 +101,8 @@ def _Load(modules, parseInfoTemplate, lineDefinition, source):
                 value = 'True' if value else 'False'
             elif key == 'outputVariables':
                 value = _OutputVariables(value)
+            elif key == 'deprecatedValues': #{parameter: {value: Deprecated(...)}}, marked in the parameter table (#3860)
+                pass
             else:
                 value = _Mangle(str(value), key, source)
             parseInfo[key] = value

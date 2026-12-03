@@ -508,9 +508,10 @@ def ParsePythonFile(fileName):
     [functionList, classList] = _ParseDocstrings(fileName)
     return [functionList, classList, _ParseModuleHeader(fileName)]
 
-def Tags2Markdown(itemDict, tags):
+def Tags2Markdown(itemDict, tags, argumentNotes={}):
     """the documented tags of a function or of a class, as Markdown;
-    an example is a fenced code block, everything else a bullet"""
+    an example is a fenced code block, everything else a bullet; argumentNotes: {argument: the Markdown note of
+    a deprecated argument}, which opens its description and replaces one that only says 'deprecated name of ...'"""
     text = ''
     for tag in tags:
         if tag not in itemDict or tag in ['belongsTo']:
@@ -539,9 +540,11 @@ def Tags2Markdown(itemDict, tags):
                 #of text (maintainer, 2026-09-26, #2665)
                 text += '- **' + name + '**:' + chr(10)
                 for (argument, description) in arguments:
-                    text += ('  - `' + argument + '`: '
-                             + LatexText2Markdown(description).replace(chr(10), ' ').strip()
-                             + chr(10))
+                    description = LatexText2Markdown(description).replace(chr(10), ' ').strip()
+                    if argument in argumentNotes:
+                        description = argumentNotes[argument] + ('' if description.lower().startswith('deprecated name of')
+                                                                 else '. ' + description)
+                    text += '  - `' + argument + '`: ' + description + chr(10)
                 continue
 
         text += '- **' + name + '**: ' + LatexText2Markdown(content).replace(chr(10), ' ') + chr(10)
@@ -604,7 +607,20 @@ def FunctionDescription2Markdown(functionDict, moduleNamePython, pythonFileName,
                             + functionName, headingLevel) + '\n\n'
     text += '[`' + signature + '`](' + url + ')\n\n'
 
-    text += Tags2Markdown(functionDict, docuTags)
+    #a deprecated function or argument says so first, from its declaration in the code (#3860)
+    import deprecationModel                                                     # noqa: PLC0415
+    notes = deprecationModel.LibraryNotes().get(('python/exudyn/' + functionDict.get('sourceFile', pythonFileName),
+                                                 functionDict['lineNumber'] + 1), {'function': None, 'arguments': {}})
+    if notes['function'] is not None:
+        text += '- ' + deprecationModel.EntryNote(notes['function'], markdown=True) + '\n'
+        functionDict = dict(functionDict)
+        for tag in ['function', 'classFunction']: #the hand-written DEPRECATED of the docstring is said by the note
+            if tag in functionDict:
+                functionDict[tag] = re.sub(r'^(\s*)DEPRECATED\s*[:;]\s*', r'\1', functionDict[tag])
+    argumentNotes = {argument: deprecationModel.EntryNote(entry, markdown=True)
+                     for (argument, entry) in notes['arguments'].items()}
+
+    text += Tags2Markdown(functionDict, docuTags, argumentNotes)
     return text + '\n'
 
 

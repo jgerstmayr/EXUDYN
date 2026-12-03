@@ -2,21 +2,22 @@
 
 **The regular module**, Windows, Python 3.13, AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads):
 
-| model, time [s] | 1.9.0 | 1.10.0 | 1.11.0 | 1.13.6 | 1.14.6 |
-|---|---:|---:|---:|---:|---:|
-| `generalContactSpheresPerf.py` |  |  | 9.58 | 8.89 | 8.61 |
-| `generalContactSpheresTest.py` | 3.48 | 3.50 |  |  |  |
-| `perf3DRigidBodies.py` | 5.51 | 5.42 | 4.67 | 3.65 | 1.02 |
-| `perfAccessFunctionsAD.py` |  |  |  | 1.42 | 0.89 |
-| `perfConnectorInterface.py` |  |  | 2.63 | 1.28 | 0.96 |
-| `perfLargeMassSpringChain.py` |  |  | 10.50 | 12.29 | 9.53 |
-| `perfObjectFFRFreducedOrder.py` | 3.78 | 3.67 | 3.75 | 3.82 | 1.13 |
-| `perfRigidPendulum.py` | 4.99 | 5.10 | 5.07 | 4.60 | 4.36 |
-| `perfSolidFEM.py` |  |  |  |  | 0.93 |
-| `perfSpringDamperExplicit.py` | 3.37 | 3.38 | 4.45 | 4.37 | 5.43 |
-| `perfSpringDamperUserFunction.py` |  | 3.00 | 3.02 | 2.40 | 2.45 |
-| `perfUserFunctions.py` |  |  |  |  | 4.99 |
-| sum of the 4 models present in every column | 17.66 | 17.57 | 17.94 | 16.44 | 11.94 |
+| model, time [s] | 1.9.0 | 1.10.0 | 1.11.0 | 1.13.6 | 1.14.6 | 1.15* (1.14.83) |
+|---|---:|---:|---:|---:|---:|---:|
+| `generalContactSpheresPerf.py` |  |  | 9.58 | 8.89 | 8.61 | 8.80 |
+| `generalContactSpheresTest.py` | 3.48 | 3.50 |  |  |  |  |
+| `perf3DRigidBodies.py` | 5.51 | 5.42 | 4.67 | 3.65 | 1.02 | 1.04 |
+| `perfAccessFunctionsAD.py` |  |  |  | 1.42 | 0.89 | 0.91 |
+| `perfConnectorInterface.py` |  |  | 2.63 | 1.28 | 0.96 | 1.06 |
+| `perfLargeMassSpringChain.py` |  |  | 10.50 | 12.29 | 9.53 | 9.74 |
+| `perfObjectFFRFreducedOrder.py` | 3.78 | 3.67 | 3.75 | 3.82 | 1.13 | 1.19 |
+| `perfRigidPendulum.py` | 4.99 | 5.10 | 5.07 | 4.60 | 4.36 | 4.80 |
+| `perfSolidFEM.py` |  |  |  |  | 0.93 | 1.04 |
+| `perfSpringDamperExplicit.py` | 3.37 | 3.38 | 4.45 | 4.37 | 5.43 | 5.92 |
+| `perfSpringDamperUserFunction.py` |  | 3.00 | 3.02 | 2.40 | 2.45 | 2.18 |
+| `perfSymbolicSparseMatrix.py` |  |  |  |  |  | 2.31 |
+| `perfUserFunctions.py` |  |  |  |  | 4.99 | 5.44 |
+| sum of the 4 models present in every column | 17.66 | 17.57 | 17.94 | 16.44 | 11.94 | 12.94 |
 
 **The fast module (`exudynCPPfast`)**, Windows, Python 3.13, AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 threads):
 

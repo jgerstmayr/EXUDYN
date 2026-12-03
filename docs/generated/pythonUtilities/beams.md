@@ -14,7 +14,8 @@ Beam utility functions, e.g. for creation of sequences of straight or curved bea
 
 [`GenerateStraightLineANCFCable2D(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L33)
 
-- **function description**: DEPRECATED: generate 2D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
+- **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
+- **function description**: generate 2D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
 - **input**:
   - `mbs`: the system where ANCF cables are added
   - `positionOfNode0`: 3D position (list or np.array) for starting point of line
@@ -42,7 +43,8 @@ Beam utility functions, e.g. for creation of sequences of straight or curved bea
 
 [`GenerateStraightLineANCFCable(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0, 0,0,0], fixedConstraintsNode1 = [0,0,0, 0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L69)
 
-- **function description**: DEPRECATED: generate 3D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
+- **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
+- **function description**: generate 3D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
 - **input**:
   - `mbs`: the system where ANCF cables are added
   - `positionOfNode0`: 3D position (list or np.array) for starting point of line
@@ -169,7 +171,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 
 [`GenerateStraightBeam(mbs, positionOfNode0, positionOfNode1, numberOfElements, beamTemplate, gravity = [0,0,0], fixedConstraintsNode0 = None, fixedConstraintsNode1 = None, nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L436)
 
-- **function description**: DEPRECATED: generic function to create beam elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
+- **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
+- **function description**: generic function to create beam elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
 - **input**:
   - `mbs`: the system where beam elements are added
   - `positionOfNode0`: 3D position (list or np.array) for starting point of line

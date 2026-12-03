@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  13:23:41 (last modified)
+* @date         2026-12-03  16:05:57 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -117,7 +117,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "offsetUserFunctionParameters")) { EPyUtils::FromPython(d["offsetUserFunctionParameters"], cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); }
         if (EPyUtils::DictItemExists(d, "offsetUserFunction")) { cObjectJointGeneric->GetParameters().offsetUserFunction = d["offsetUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "offsetUserFunction_t")) { cObjectJointGeneric->GetParameters().offsetUserFunction_t = d["offsetUserFunction_t"]; }
-        if (EPyUtils::DictItemExists(d, "alternativeConstraints")) { EPyUtils::FromPython(d["alternativeConstraints"], cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); }
+        if (EPyUtils::DictItemExists(d, "alternativeConstraints")) { EPyUtils::FromPython(d["alternativeConstraints"], cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); if (!(cObjectJointGeneric->GetParameters().alternativeConstraints == false)) { PyDeprecated("items", "ObjectJointGeneric.alternativeConstraints", "ObjectJointGeneric: the parameter alternativeConstraints is deprecated since 1.13.755 and removed in 2031; leave it out; True is refused"); } }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectJointGeneric->GetShow(), "ObjectJointGeneric.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VaxesRadius")) { EPyUtils::FromPython(d["VaxesRadius"], visualizationObjectJointGeneric->GetAxesRadius(), "ObjectJointGeneric.VaxesRadius"); }
@@ -182,7 +182,7 @@ public: // AUTO:
         else if (parameterName.compare("offsetUserFunctionParameters") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); } //! AUTO: set parameter
         else if (parameterName.compare("offsetUserFunction") == 0) { cObjectJointGeneric->GetParameters().offsetUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("offsetUserFunction_t") == 0) { cObjectJointGeneric->GetParameters().offsetUserFunction_t = value; } //! AUTO: set parameter
-        else if (parameterName.compare("alternativeConstraints") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); } //! AUTO: set parameter
+        else if (parameterName.compare("alternativeConstraints") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); if (!(cObjectJointGeneric->GetParameters().alternativeConstraints == false)) { PyDeprecated("items", "ObjectJointGeneric.alternativeConstraints", "ObjectJointGeneric: the parameter alternativeConstraints is deprecated since 1.13.755 and removed in 2031; leave it out; True is refused"); } } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetShow(), "ObjectJointGeneric.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VaxesRadius") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesRadius(), "ObjectJointGeneric.VaxesRadius"); } //! AUTO: set parameter
         else if (parameterName.compare("VaxesLength") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesLength(), "ObjectJointGeneric.VaxesLength"); } //! AUTO: set parameter

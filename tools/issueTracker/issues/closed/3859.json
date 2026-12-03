@@ -1,0 +1,15 @@
+{
+  "number": 3859,
+  "title": "Inspect and ComputeItem in the general part of the MainSystem reference",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "mbs.Inspect and mbs.ComputeItem apply to objects, nodes, markers, loads and sensors, but are documented in the section of the objects of the MainSystem reference; they belong to the general functions, after Assemble.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 16:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "mbs.Inspect and mbs.ComputeItem are documented with the general functions of MainSystem, after Assemble.",
+  "resolvedInVersion": "1.14.85"
+}

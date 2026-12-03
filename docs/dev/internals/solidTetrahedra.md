@@ -38,7 +38,10 @@ $\Km_{ij} = \int_{V_0}(\nabla_X N_i\tp\Sm\nabla_X N_j\,\Im + \Bm_i\tp\mathbb{D}\
 yz, xz, xy, engineering shear strains). The elements compute with the displacements, not with differences of
 positions: the positions left a round-off residual of 5e-8 of the weight of a steel block, above the Newton tolerance.
 With `linearKinematics` the strain is $\mathrm{sym}(\nabla_X\uv)$ and the law the linear elasticity of its small-strain
-limit.
+limit. For a material without history and user law (`MaterialIsLinearForLinearStrain`) `CObjectSolidFEM` then computes
+$\Km_e$, $\Dm_e$ and the forces $\fv_{0,e}$ at $\uv = \dot\uv = 0$ of each element once in `PreCompute`
+(`PreComputeConstantStiffness`, serial, before the parallel loops) and evaluates $\fv_{0,e} + \Km_e\uv_e + \Dm_e\dot\uv_e$;
+`numericalJacobian` keeps the evaluation at the points.
 
 - **Rules** (`IntegrationRule`): forces with 1 point (TET4 default), 4 points of degree 2 (TET10 default, exact for the
   linear stiffness, as Abaqus C3D10), 5 points of degree 3; the mass with 4 points (TET4) or 14 points of degree 5

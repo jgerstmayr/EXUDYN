@@ -38,7 +38,13 @@ The parameters of the item; in a dictionary, its type is 'ANCFThinPlate':
 | **visualization** | VObjectANCFThinPlate |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsThickness` (deprecated since 1.12.258, removed in 2031): use `thickness`; `physicsDensity` (deprecated since 1.12.258, removed in 2031): use `density`; `physicsMassProportionalDamping` (deprecated since 1.12.258, removed in 2031): use `massProportionalDamping`; `physicsStrainCoefficients` (deprecated since 1.12.258, removed in 2031): use `strainCoefficients`; `physicsCurvatureCoefficients` (deprecated since 1.12.258, removed in 2031): use `curvatureCoefficients`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsThickness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `thickness`
+- `physicsDensity`: **DEPRECATED** (since 1.12.258, removed in 2031): use `density`
+- `physicsMassProportionalDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massProportionalDamping`
+- `physicsStrainCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `strainCoefficients`
+- `physicsCurvatureCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `curvatureCoefficients`
 
 ## Visualization parameters
 

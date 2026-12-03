@@ -32,7 +32,9 @@ The parameters of the item; in a dictionary, its type is 'ConnectorCoordinate':
 | **visualization** | VObjectConnectorCoordinate |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `factorValue1` (deprecated since 1.12.258, removed in 2031): use `factor1`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `factorValue1`: **DEPRECATED** (since 1.12.258, removed in 2031): use `factor1`
 
 ## Visualization parameters
 

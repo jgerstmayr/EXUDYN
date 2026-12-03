@@ -44,7 +44,9 @@ The parameters of the item; in a dictionary, its type is 'ConnectorRollingDiscPe
 | **visualization** | VObjectConnectorRollingDiscPenalty |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `rollingFrictionViscous` (deprecated since 1.12.258, removed in 2031): use `rollingViscousFriction`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `rollingFrictionViscous`: **DEPRECATED** (since 1.12.258, removed in 2031): use `rollingViscousFriction`
 
 ## Visualization parameters
 

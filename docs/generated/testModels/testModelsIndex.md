@@ -365,6 +365,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`smoothMeshSurfaceTest.py <smoothMeshSurfaceTest>` | MarkerSuperElementSurface with patchType = 1: smooth triangles over the faces of a mesh, the Gregory triangles of their ... |
 | {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
 | {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMinterface.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
+| {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
 | {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMinterface.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
 | {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure of ObjectSolidFEM (#3599): pressureFaces as rows (element, face), from ... |

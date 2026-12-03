@@ -1,0 +1,11 @@
+{
+  "number": 3863,
+  "title": "EigenSparse: the static solution of a clamped linear solid differs by 1e-6 to 1e-5 between equal systems",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Found with solidFEMLinearStiffnessTest (RG15.6): two systems with identical matrices and residuals (a clamped block of ObjectSolidFEM, linearKinematics, E = 7e10, constraint rows of unit size) gave static solutions differing by 2e-6 (TET4) to 3e-5 (TET10) relative with EigenSparse, while the Newton iteration reported convergence after one step; with EXUdense they agree to 1e-13. To check: the conditioning (stiffness against the unit constraint rows), the pivoting of SparseLU, whether the residual check of the static solver should have iterated further, and whether the reuse of the analysis (#3855) plays a role.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01"
+}

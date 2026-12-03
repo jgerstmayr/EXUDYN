@@ -370,7 +370,9 @@ A **function of the Python library** is decorated with `@Deprecated(since, expir
 `exudyn.misc.deprecation`, and its docstring starts with `DEPRECATED`; an **argument** is reported where the function sees
 it, with `DeprecatedArgument(name, since, expires, use='...')`. A **function of the C++ module** gets
 `deprecated=Deprecated(since, expires)` in its `DefPyFunctionAccess` of `definitions/pybind*.py`, beside the
-`PyDeprecated` call in C++. `expires` is a year, five years after the deprecation unless decided otherwise.
+`PyDeprecated` call in C++. The reference manual and the generated stubs and docstrings mark every declared deprecation with
+the same note, `DEPRECATED (since ..., removed in ...): ...`, which the generators write from the declaration
+(`definitions/README.md`, *Members*). `expires` is a year, five years after the deprecation unless decided otherwise.
 `tools/checkDeprecations.py` (in `exudev generate --all-checks`) fails for a deprecation whose year has come - it is
 removed then - and for one said in a text but not declared; the list of all of them is
 `docs/generated/deprecations.md` (#2807).

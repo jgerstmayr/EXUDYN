@@ -285,14 +285,15 @@ def ParameterChanges2Markdown(parameterChangesList):
     """the deprecated parameters of a structure, as a Markdown list"""
     if len(parameterChangesList) == 0:
         return ''
-    text = '\nThe following parameter changes have been made:\n\n'
+    from definitionTypes import DeprecationNote                         # noqa: PLC0415
+    text = ('\n**Deprecated settings**, which are not in the tables above; each still works and gives a '
+            '`DeprecationWarning` when it is used:\n\n')
     for parameter in parameterChangesList:
         if parameter[1].split('.')[-1] in ('dummy', 'dummyBool'): #a setting without a successor (#3205)
-            text += ('- `' + parameter[0] + '` has no effect (deprecated in version ' + parameter[2] + ', expires: '
-                     + parameter[3] + ')\n')
-            continue
-        text += ('- `' + parameter[0] + '` ' + chr(8594) + ' `' + parameter[1] + '` (changed in '
-                 'version ' + parameter[2] + ', expires: ' + parameter[3] + ')\n')
+            advice = 'has no effect'
+        else:
+            advice = 'use `' + parameter[1] + '`'
+        text += '- `' + parameter[0] + '`: ' + DeprecationNote(parameter[2], parameter[3], advice, markdown=True) + '\n'
     return text + '\n'
 
 

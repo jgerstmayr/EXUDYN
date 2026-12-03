@@ -135,4 +135,12 @@ inline Index MaterialNumberOfHistoryVariables(const CMaterial& material)
 	return n;
 }
 
+//! true if the material is linear in the linearized strain and its rate and has no state: no history (plasticity,
+//! Maxwell branches) and no user law; with the linearized strain its stress is that of the linear elasticity of the
+//! small-strain limit and of the Rayleigh damping, so that an element has a constant stiffness and damping (#3857)
+inline bool MaterialIsLinearForLinearStrain(const CMaterial& material)
+{
+	return material.solidLaw != MaterialSolidLaw::User && MaterialNumberOfHistoryVariables(material) == 0;
+}
+
 #endif

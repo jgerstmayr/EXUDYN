@@ -517,66 +517,66 @@ SimulationSettings has the following items:
 | `pauseAfterEachStep` | bool | False | pause after every time step or static load step(user press SPACE) |
 
 
-The following parameter changes have been made:
+**Deprecated settings**, which are not in the tables above; each still works and gives a `DeprecationWarning` when it is used:
 
-- `simulationSettings.solutionSettings.appendToFile` → `simulationSettings.solution.file.append` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.binarySolutionFile` → `simulationSettings.solution.file.binary` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.coordinatesSolutionFileName` → `simulationSettings.solution.file.name` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportAccelerations` → `simulationSettings.solution.file.export.accelerations` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportAlgebraicCoordinates` → `simulationSettings.solution.file.export.algebraicCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportDataCoordinates` → `simulationSettings.solution.file.export.dataCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportODE1Velocities` → `simulationSettings.solution.file.export.ODE1Velocities` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportVelocities` → `simulationSettings.solution.file.export.velocities` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.flushFilesDOF` → `simulationSettings.solution.file.flushAboveCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.flushFilesImmediately` → `simulationSettings.solution.flushFilesImmediately` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.outputPrecision` → `simulationSettings.solution.precision` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.recordImagesInterval` → `simulationSettings.solution.recordImagesInterval` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.restartFileName` → `simulationSettings.solution.restart.name` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.restartWritePeriod` → `simulationSettings.solution.restart.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsAppendToFile` → `simulationSettings.solution.sensors.append` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsStoreAndWriteFiles` → `simulationSettings.solution.sensors.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWriteFileFooter` → `simulationSettings.solution.sensors.writeFooter` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWriteFileHeader` → `simulationSettings.solution.sensors.writeHeader` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWritePeriod` → `simulationSettings.solution.sensors.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solutionInformation` → `simulationSettings.solution.file.information` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solutionWritePeriod` → `simulationSettings.solution.file.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solverInformationFileName` → `simulationSettings.solution.solverInformationFileName` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeFileFooter` → `simulationSettings.solution.file.writeFooter` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeFileHeader` → `simulationSettings.solution.file.writeHeader` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeInitialValues` → `simulationSettings.solution.file.writeInitialValues` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeRestartFile` → `simulationSettings.solution.restart.write` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeSolutionToFile` → `simulationSettings.solution.file.write` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.newtonResidualMode` → `simulationSettings.timeIntegration.newton.residualMode` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.newtonResidualMode` → `simulationSettings.staticSolver.newton.residualMode` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.useNewtonSolver` → `simulationSettings.timeIntegration.newton.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.useNewtonSolver` → `simulationSettings.staticSolver.newton.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations` → `simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody` → `simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType` → `simulationSettings.timeIntegration.solverType` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints` → `simulationSettings.timeIntegration.explicit.eliminateConstraints` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration` → `simulationSettings.timeIntegration.explicit.useLieGroupIntegration` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.realtimeFactor` → `simulationSettings.timeIntegration.realtime.factor` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.realtimeWaitMicroseconds` → `simulationSettings.timeIntegration.realtime.waitMicroseconds` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.simulateInRealtime` → `simulationSettings.timeIntegration.realtime.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.constrainODE1coordinates` → `simulationSettings.staticSolver.constrainODE1Coordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.ignoreSingularJacobian` → `simulationSettings.linearSolver.ignoreSingularJacobian` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.pivotThreshold` → `simulationSettings.linearSolver.pivotThreshold` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.reuseAnalyzedPattern` → `simulationSettings.linearSolver.reuseAnalyzedPattern` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.showCausingItems` → `simulationSettings.linearSolver.showCausingItems` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitJacobians` → `simulationSettings.parallel.multithreadedLowerLimitJacobians` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitLoads` → `simulationSettings.parallel.multithreadedLowerLimitLoads` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitMassMatrices` → `simulationSettings.parallel.multithreadedLowerLimitMassMatrices` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitResiduals` → `simulationSettings.parallel.multithreadedLowerLimitResiduals` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.displayComputationTime` → `simulationSettings.show.computationTime` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.displayGlobalTimers` → `simulationSettings.show.globalTimers` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.displayStatistics` → `simulationSettings.show.statistics` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverType` → `simulationSettings.linearSolver.solverType` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.outputPrecision` → `simulationSettings.consolePrecision` (changed in version 1.12.256, expires: 2031)
+- `simulationSettings.solutionSettings.appendToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.append`
+- `simulationSettings.solutionSettings.binarySolutionFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.binary`
+- `simulationSettings.solutionSettings.coordinatesSolutionFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.name`
+- `simulationSettings.solutionSettings.exportAccelerations`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.accelerations`
+- `simulationSettings.solutionSettings.exportAlgebraicCoordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.algebraicCoordinates`
+- `simulationSettings.solutionSettings.exportDataCoordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.dataCoordinates`
+- `simulationSettings.solutionSettings.exportODE1Velocities`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.ODE1Velocities`
+- `simulationSettings.solutionSettings.exportVelocities`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.velocities`
+- `simulationSettings.solutionSettings.flushFilesDOF`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.flushAboveCoordinates`
+- `simulationSettings.solutionSettings.flushFilesImmediately`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.flushFilesImmediately`
+- `simulationSettings.solutionSettings.outputPrecision`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.precision`
+- `simulationSettings.solutionSettings.recordImagesInterval`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.recordImagesInterval`
+- `simulationSettings.solutionSettings.restartFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.name`
+- `simulationSettings.solutionSettings.restartWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.writePeriod`
+- `simulationSettings.solutionSettings.sensorsAppendToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.append`
+- `simulationSettings.solutionSettings.sensorsStoreAndWriteFiles`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.active`
+- `simulationSettings.solutionSettings.sensorsWriteFileFooter`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writeFooter`
+- `simulationSettings.solutionSettings.sensorsWriteFileHeader`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writeHeader`
+- `simulationSettings.solutionSettings.sensorsWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writePeriod`
+- `simulationSettings.solutionSettings.solutionInformation`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.information`
+- `simulationSettings.solutionSettings.solutionWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writePeriod`
+- `simulationSettings.solutionSettings.solverInformationFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.solverInformationFileName`
+- `simulationSettings.solutionSettings.writeFileFooter`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeFooter`
+- `simulationSettings.solutionSettings.writeFileHeader`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeHeader`
+- `simulationSettings.solutionSettings.writeInitialValues`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeInitialValues`
+- `simulationSettings.solutionSettings.writeRestartFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.write`
+- `simulationSettings.solutionSettings.writeSolutionToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.write`
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forAE`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors`: **DEPRECATED** (since 1.12.256, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors`: **DEPRECATED** (since 1.12.256, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.newtonResidualMode`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.newton.residualMode`
+- `simulationSettings.staticSolver.newton.newtonResidualMode`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.newton.residualMode`
+- `simulationSettings.timeIntegration.newton.useNewtonSolver`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.newton.active`
+- `simulationSettings.staticSolver.newton.useNewtonSolver`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.newton.active`
+- `simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations`
+- `simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody`
+- `simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.solverType`
+- `simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.eliminateConstraints`
+- `simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.useLieGroupIntegration`
+- `simulationSettings.timeIntegration.realtimeFactor`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.factor`
+- `simulationSettings.timeIntegration.realtimeWaitMicroseconds`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.waitMicroseconds`
+- `simulationSettings.timeIntegration.simulateInRealtime`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.active`
+- `simulationSettings.staticSolver.constrainODE1coordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.constrainODE1Coordinates`
+- `simulationSettings.linearSolverSettings.ignoreSingularJacobian`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.ignoreSingularJacobian`
+- `simulationSettings.linearSolverSettings.pivotThreshold`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.pivotThreshold`
+- `simulationSettings.linearSolverSettings.reuseAnalyzedPattern`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.reuseAnalyzedPattern`
+- `simulationSettings.linearSolverSettings.showCausingItems`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.showCausingItems`
+- `simulationSettings.parallel.multithreadedLLimitJacobians`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitJacobians`
+- `simulationSettings.parallel.multithreadedLLimitLoads`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitLoads`
+- `simulationSettings.parallel.multithreadedLLimitMassMatrices`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitMassMatrices`
+- `simulationSettings.parallel.multithreadedLLimitResiduals`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitResiduals`
+- `simulationSettings.displayComputationTime`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.computationTime`
+- `simulationSettings.displayGlobalTimers`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.globalTimers`
+- `simulationSettings.displayStatistics`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.statistics`
+- `simulationSettings.linearSolverType`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.solverType`
+- `simulationSettings.outputPrecision`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.consolePrecision`

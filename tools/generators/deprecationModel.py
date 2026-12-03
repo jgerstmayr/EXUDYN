@@ -14,7 +14,8 @@
 #           Problems() what is inconsistent - a deprecation said in a text but not declared, a warning
 #           in C++ for a function, an item parameter or a setting that is not declared deprecated. tools/checkDeprecations.py checks
 #           the years, deprecationsEmitter.py writes the list into the developer documentation and
-#           tools/checkUserScripts.py reports the library's deprecations in a user's script.
+#           tools/checkUserScripts.py reports the library's deprecations in a user's script. LibraryNotes() gives the
+#           library's deprecations to its documentation, which marks them as the generators mark all others (#3860).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-03
@@ -170,6 +171,7 @@ def LibraryDeclarations():
                     (since, expires, use, _) = _Arguments(decorator)
                     found.append((Entry('library', moduleName + '.' + node.name, where + ':' + str(node.lineno),
                                         since=since, expires=expires, use=use), 'function', node.name, '', None))
+                    found[-1][0]['functionLine'] = node.lineno
             for inner in ast.walk(node):
                 if isinstance(inner, ast.Call) and getattr(inner.func, 'id', '') == 'DeprecatedArgument':
                     argument = _Literal(inner.args[0]) if inner.args else None
@@ -177,7 +179,33 @@ def LibraryDeclarations():
                     owner = function if function not in (None, '*') else moduleName + '.' + node.name
                     found.append((Entry('library', owner + '.' + str(argument), where + ':' + str(inner.lineno),
                                         since=since, expires=expires, use=use), 'argument', node.name, argument, function))
+                    found[-1][0]['functionLine'] = node.lineno
     return found
+
+
+_libraryNotes = None
+
+
+def LibraryNotes():
+    """the deprecations of the library by the function they belong to, for its documentation (#3860):
+    {(file relative to the repository, line of the def): {'function': entry or None, 'arguments': {argument: entry}}}"""
+    global _libraryNotes
+    if _libraryNotes is None:
+        _libraryNotes = {}
+        for (entry, kind, functionName, argument, function) in LibraryDeclarations():
+            notes = _libraryNotes.setdefault((entry['where'].split(':')[0], entry['functionLine']),
+                                             {'function': None, 'arguments': {}})
+            if kind == 'function':
+                notes['function'] = entry
+            else:
+                notes['arguments'][argument] = entry
+    return _libraryNotes
+
+
+def EntryNote(entry, markdown=False):
+    """the DeprecationNote of a deprecation of the library: 'DEPRECATED (since ..., removed in ...): use ...'"""
+    from definitionTypes import DeprecationNote                             # noqa: PLC0415
+    return DeprecationNote(entry['since'], entry['expires'], 'use ' + entry['use'] if entry['use'] else '', markdown)
 
 
 def Collect():

@@ -72,6 +72,8 @@ def TypeNames(definition):
 
 def Parameter(member):
     [description, mathSymbol] = ExtractMathSymbol(im.Description(member))
+    if im.DeprecatedUseAdvice(member): #a parameter that stays but is deprecated says so first (#3860)
+        description = member['deprecated'].Note() + '. ' + description
     typeName = im.TypeNameShown(member)
     return {'type': typeName,
             'size': im.Size(member),

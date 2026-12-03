@@ -35,7 +35,15 @@ The parameters of the item; in a dictionary, its type is 'ANCFCable':
 | **visualization** | VObjectANCFCable |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsLength` (deprecated since 1.12.258, removed in 2031): use `length`; `physicsMassPerLength` (deprecated since 1.12.258, removed in 2031): use `massPerLength`; `physicsBendingStiffness` (deprecated since 1.12.258, removed in 2031): use `bendingStiffness`; `physicsAxialStiffness` (deprecated since 1.12.258, removed in 2031): use `axialStiffness`; `physicsBendingDamping` (deprecated since 1.12.258, removed in 2031): use `bendingDamping`; `physicsAxialDamping` (deprecated since 1.12.258, removed in 2031): use `axialDamping`; `physicsReferenceAxialStrain` (deprecated since 1.12.258, removed in 2031): use `referenceAxialStrain`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- `physicsReferenceAxialStrain`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceAxialStrain`
 
 ## Visualization parameters
 

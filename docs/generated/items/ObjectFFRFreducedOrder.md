@@ -54,7 +54,12 @@ The parameters of the item; in a dictionary, its type is 'FFRFreducedOrder':
 | **visualization** | VObjectFFRFreducedOrder |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsMass` (deprecated since 1.12.258, removed in 2031): use `mass`; `physicsInertia` (deprecated since 1.12.258, removed in 2031): use `inertia`; `physicsCenterOfMass` (deprecated since 1.12.258, removed in 2031): use `centerOfMass`; `physicsCenterOfMassTilde` (deprecated since 1.12.258, removed in 2031): use `centerOfMassTilde`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`
+- `physicsCenterOfMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMass`
+- `physicsCenterOfMassTilde`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMassTilde`
 
 ## Visualization parameters
 

@@ -18,7 +18,7 @@ You can view and download this file on Github: [jointForce3DTest.py](https://git
 #           markers swapped -F and -T; the same after SolveStatic and generalized-alpha, and for a rotated body.
 #           HelicalJointZ with the pitch h couples the axial force and the torque, T_z = -h F_z. PrismaticJoint2D: a
 #           2D rigid body held by the joint, loaded by a torque M about z: Torque = (0, 0, M) on the ground.
-#           GenericJoint refuses alternativeConstraints (#3582). The spring-dampers give the same sign as the
+#           GenericJoint refuses alternativeConstraints (#3582; the test uses deprecated names on purpose). The spring-dampers give the same sign as the
 #           constraints (#3588): ObjectConnectorRigidBodySpringDamper as GenericJoint, and for a mass point hanging under
 #           gravity SpringDamper as DistanceConstraint (the tension) and CartesianSpringDamper as SphericalJoint. The
 #           result is the number of failed checks plus the sum of the components of the outputs of the first case.

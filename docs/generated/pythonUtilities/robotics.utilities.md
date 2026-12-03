@@ -44,7 +44,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 
 [`GetRoboticsToolboxInternalModel(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L89)
 
-- **function description**: DEPRECATED: moved to exudyn.robotics.urdfImport
+- **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.GetRoboticsToolboxInternalModel
+- **function description**: moved to exudyn.robotics.urdfImport
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex)
@@ -55,7 +56,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`LoadURDFrobot(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L94)
 
-- **function description**: DEPRECATED: moved to exudyn.robotics.urdfImport
+- **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.LoadURDFrobot
+- **function description**: moved to exudyn.robotics.urdfImport
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex)
@@ -66,7 +68,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`GetURDFrobotData(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L99)
 
-- **function description**: DEPRECATED: moved to exudyn.robotics.urdfImport
+- **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.GetURDFrobotData
+- **function description**: moved to exudyn.robotics.urdfImport
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex)

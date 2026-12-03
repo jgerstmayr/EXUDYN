@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  15:24:58 (last modified)
+* @date         2026-12-03  16:05:57 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [SI:m/s] up to which the friction force is proportional to the tangential velocity (regularization, against numerical oscillations); 0: no regularization
     Real contactStiffness;                        //!< AUTO: normal contact stiffness: per length of the curve [SI:N/(m*m)] for the integral model, of the point [SI:N/m] for the point model
     Real contactDamping;                          //!< AUTO: linear normal contact damping, per length of the curve [SI:N s/(m*m)] or of the point [SI:N s/m] as contactStiffness; this damping is a simplification of real contact dissipation and should be used with care; it does not pull, see [](#sec-contact-damping)
-    Index contactModel;                           //!< AUTO: must be >= 0; the contact model: 1, the integral model, the penetration integrated along the curve, \f$\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s\f$; 2, the point model, \f$(k_c \delta + d_c \dot\delta) \ev\f$ at the deepest point of each contact region; 0 is deprecated and computed as 1
+    Index contactModel;                           //!< AUTO: must be >= 0; the contact model: 1, the integral model, the penetration integrated along the curve, \f$\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s\f$; 2, the point model, \f$(k_c \delta + d_c \dot\delta) \ev\f$ at the deepest point of each contact region; 0 is computed as 1
     Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the Gauss points of the integral model per contact region and segment, 1 to 5
     Index maximumContactRegions;                  //!< AUTO: must be >= 0; the contact regions kept per circle in the data coordinates; a roller in a seat has one, a roller touching both flanks of a tooth gap two; if a circle has more, the deepest are kept, with a warning
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint

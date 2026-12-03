@@ -1617,7 +1617,7 @@ definitions.append(ItemDefinition(
             pythonName='rotationsExponentialMap',
             defaultValue=2,
             deprecated=Deprecated('1.13.796', 2031, advice='leave it out: the rotation is the exponential map and its angular velocity the rate of it'),
-            description=r'deprecated and to be removed: 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)'),
+            description=r'2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)'),
         ItemParameter(type=TSuperElementMarkerInterface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='markerInterface',
             defaultValue='SuperElementMarkerInterface()',

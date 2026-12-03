@@ -40,7 +40,7 @@ pb.DefPyFunctionAccess('', 'Help', 'PyHelp',
 
 pb.DefPyFunctionAccess(cClass='', pyName='StartRenderer', cName='PyStartOpenGLRenderer', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; Start OpenGL rendering engine (in separate thread) for visualization of rigid or flexible multibody system; use verbose=1 to output information during OpenGL window creation; verbose=2 produces more output and verbose=3 gives a debug level; some of the information will only be seen in windows command (powershell) windows or linux shell, but not inside iPython of e.g., Spyder",
+                        description="Start OpenGL rendering engine (in separate thread) for visualization of rigid or flexible multibody system; use verbose=1 to output information during OpenGL window creation; verbose=2 produces more output and verbose=3 gives a debug level; some of the information will only be seen in windows command (powershell) windows or linux shell, but not inside iPython of e.g., Spyder",
                                 argList=['verbose','deprecationWarning'],
                                 defaultArgs=['0','True'],
                                 returnType='bool',
@@ -50,7 +50,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='StartRenderer', cName='PyStartOpenGLRe
 #new, defined in C++ as lambda function:
 pb.DefPyFunctionAccess(cClass='', pyName='StopRenderer', cName='PyStopOpenGLRenderer',#'no direct link to C++ here', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; Stop OpenGL rendering engine",
+                        description="Stop OpenGL rendering engine",
                                 argList=['deprecationWarning'],
                                 defaultArgs=['True'],
                                 returnType='None', #the only declaration that had none, so it was
@@ -60,7 +60,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='StopRenderer', cName='PyStopOpenGLRend
 
 pb.DefPyFunctionAccess(cClass='', pyName='IsRendererActive', cName='PyIsRendererActive', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; returns True if GLFW renderer is available and running; otherwise False",
+                        description="returns True if GLFW renderer is available and running; otherwise False",
                                 argList=['deprecationWarning'],
                                 defaultArgs=['True'],
                                 returnType='bool',
@@ -69,7 +69,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='IsRendererActive', cName='PyIsRenderer
 
 pb.DefPyFunctionAccess(cClass='', pyName='DoRendererIdleTasks', cName='PyDoRendererIdleTasks', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; Call this function in order to interact with Renderer window; use waitSeconds in order to run this idle tasks while animating a model (e.g., waitSeconds=0.04), use waitSeconds=0 without waiting, or use waitSeconds=-1 (default) to wait until window is closed",
+                        description="Call this function in order to interact with Renderer window; use waitSeconds in order to run this idle tasks while animating a model (e.g., waitSeconds=0.04), use waitSeconds=0 without waiting, or use waitSeconds=-1 (default) to wait until window is closed",
                                 argList=['waitSeconds','deprecationWarning'],
                                 defaultArgs=['0','True'],
                                 returnType='None',
@@ -79,7 +79,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='DoRendererIdleTasks', cName='PyDoRende
 pb.BeginCppWrittenByHand()
 pb.DefPyFunctionAccess(cClass='', pyName='SolveStatic', cName='SolveDynamic', 
                                deprecated=Deprecated('1.11.0', 2029),
-                        description=r"""DEPRECATED; Static solver function, mapped from module `solver`, to solve static equations (without inertia terms) of constrained rigid or flexible multibody system; for details on the Python interface see [](#sec-mainsystemextensions-solvestatic); for background on solvers, see [](#sec-solvers)""",
+                        description=r"""Static solver function, mapped from module `solver`, to solve static equations (without inertia terms) of constrained rigid or flexible multibody system; for details on the Python interface see [](#sec-mainsystemextensions-solvestatic); for background on solvers, see [](#sec-solvers)""",
                                argList=['mbs', 'simulationSettings', 'updateInitialValues', 'storeSolver'],
                                defaultArgs=['','exudyn.SimulationSettings()','False','True'],
                                argTypes=['MainSystem','SimulationSettings', '', ''],
@@ -89,7 +89,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SolveStatic', cName='SolveDynamic',
                 
 pb.DefPyFunctionAccess(cClass='', pyName='SolveDynamic', cName='SolveDynamic', 
                                deprecated=Deprecated('1.11.0', 2029),
-                        description=r"""DEPRECATED; Dynamic solver function, mapped from module `solver`, to solve equations of motion of constrained rigid or flexible multibody system; for details on the Python interface see [](#sec-mainsystemextensions-solvedynamic); for background on solvers, see [](#sec-solvers)""",
+                        description=r"""Dynamic solver function, mapped from module `solver`, to solve equations of motion of constrained rigid or flexible multibody system; for details on the Python interface see [](#sec-mainsystemextensions-solvedynamic); for background on solvers, see [](#sec-solvers)""",
                                argList=['mbs', 'simulationSettings', 'solverType', 'updateInitialValues', 'storeSolver'],
                                defaultArgs=['','exudyn.SimulationSettings()','exudyn.DynamicSolverType.GeneralizedAlpha','False','True'],
                                argTypes=['MainSystem','SimulationSettings', 'DynamicSolverType', '', ''],
@@ -99,7 +99,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SolveDynamic', cName='SolveDynamic',
                 
 pb.DefPyFunctionAccess(cClass='', pyName='ComputeODE2Eigenvalues', cName='ComputeODE2Eigenvalues', 
                                deprecated=Deprecated('1.11.0', 2029),
-                        description=r"""DEPRECATED; Simple interface to scipy eigenvalue solver for eigenvalue analysis of the second order differential equations part in mbs, mapped from module `solver`; for details on the Python interface see [](#sec-mainsystemextensions-computeode2eigenvalues)""",
+                        description=r"""Simple interface to scipy eigenvalue solver for eigenvalue analysis of the second order differential equations part in mbs, mapped from module `solver`; for details on the Python interface see [](#sec-mainsystemextensions-computeode2eigenvalues)""",
                                argList=['mbs', 'simulationSettings', 'useSparseSolver', 'numberOfEigenvalues', 'setInitialValues', 'convert2Frequencies'],
                                defaultArgs=['','exudyn.SimulationSettings()','False','-1','True','False'],
                                #argTypes=['MainSystem','SimulationSettings', 'bool', 'int', 'bool', 'bool'],
@@ -146,7 +146,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='Print', cName='PyPrint',
 #DEPRECATED:
 pb.DefPyFunctionAccess(cClass='', pyName='SetOutputPrecision', cName='PySetOutputPrecisionOld', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; use set exudyn.config.precision instead",
+                        description="use set exudyn.config.precision instead",
                                 argList=['numberOfDigits'],
                                 argTypes=['int'],
                                 returnType='None',
@@ -155,7 +155,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SetOutputPrecision', cName='PySetOutpu
 
 pb.DefPyFunctionAccess(cClass='', pyName='SetLinalgOutputFormatPython', cName='PySetLinalgOutputFormatPython', 
                                 deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; True: use Python format for output of vectors and matrices; False: use Matlab format",
+                        description="True: use Python format for output of vectors and matrices; False: use Matlab format",
                                 argList=['flagPythonFormat'],
                                 argTypes=['bool'],
                                 returnType='None',
@@ -164,7 +164,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SetLinalgOutputFormatPython', cName='P
 
 pb.DefPyFunctionAccess('', 'GetVersionString', 'PyGetVersionString', 
                                deprecated=Deprecated('1.11.0', 2029),
-                        description='DEPRECATED; Get Exudyn built version as string (if addDetails=True, adds more information on compilation Python version, platform, etc.; the Python micro version may differ from that you are working with; AVX2 shows that you are running a AVX2 compiled version)',
+                        description='Get Exudyn built version as string (if addDetails=True, adds more information on compilation Python version, platform, etc.; the Python micro version may differ from that you are working with; AVX2 shows that you are running a AVX2 compiled version)',
                                argList=['addDetails'],
                                defaultArgs=['False'],
                                returnType='str',
@@ -173,7 +173,7 @@ pb.DefPyFunctionAccess('', 'GetVersionString', 'PyGetVersionString',
 
 pb.DefPyFunctionAccess(cClass='', pyName='SetPrintDelayMilliSeconds', cName='PySetPrintDelayMilliSeconds', 
                             deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; add some delay (in milliSeconds) to printing to console, in order to let Spyder process the output; default = 0",
+                        description="add some delay (in milliSeconds) to printing to console, in order to let Spyder process the output; default = 0",
                             argList=['delayMilliSeconds'],
                             argTypes=['int'],
                             returnType='None',
@@ -182,7 +182,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SetPrintDelayMilliSeconds', cName='PyS
 
 pb.DefPyFunctionAccess(cClass='', pyName='SuppressWarnings', cName='PySuppressWarningsOld', 
                             deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; set flag to suppress (=True) or enable (=False) warnings",
+                        description="set flag to suppress (=True) or enable (=False) warnings",
                             argList=['flag'],
                             argTypes=['bool'],
                             returnType='None',
@@ -191,7 +191,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='SuppressWarnings', cName='PySuppressWa
 
 pb.DefPyFunctionAccess(cClass='', pyName='InfoStat', cName='PythonInfoStatOld', 
                             deprecated=Deprecated('1.11.0', 2029),
-                        description='DEPRECATED; Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag',
+                        description='Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag',
                             argList=['writeOutput'],
                             defaultArgs=['True'],
                             argTypes=[''],
@@ -201,7 +201,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='InfoStat', cName='PythonInfoStatOld',
 
 pb.DefPyFunctionAccess(cClass='', pyName='SetWriteToConsole', cName='PySetWriteToConsole', 
                             deprecated=Deprecated('1.11.0', 2029),
-                        description="DEPRECATED; set flag to write (True) or not write to console; default = True",
+                        description="set flag to write (True) or not write to console; default = True",
                             argList=['flag'],
                             argTypes=['bool'],
                             returnType='None',
@@ -345,7 +345,7 @@ pb.DefDataAccess('special.solver.timeout','if >= 0, the solver stops after reach
                         dataType='float', isTopLevel = True)
 pb.DefDataAccess('special.solver.throwErrorWithCtrlC','CTRL-C in a console, or the interrupt of an IPython kernel (Spyder), during a simulation: the solver stops after the current step, closes its files and prints SIMULATION STOPPED BY USER (CTRL-C); a running Python user function completes; if False (default), the solve returns normally, if True, it then raises KeyboardInterrupt; a second CTRL-C during the same simulation raises KeyboardInterrupt at once, also inside a user function; this holds in the main thread of Python, elsewhere CTRL-C raises KeyboardInterrupt as Python does',
                         dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.multiThreadingLoadBalancing','deprecated, removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting',
+pb.DefDataAccess('special.solver.multiThreadingLoadBalancing','every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting',
                         dataType='bool', isTopLevel = True,
                         deprecated=Deprecated('1.13.812', 2031, advice='simulationSettings.parallel.useLoadBalancing'))
 pb.DefDataAccess('special.solver.multithreading','the threads of the solvers, which outlive a simulation: where they run, how they wait, and the persistent threads; the number of threads of a simulation is simulationSettings.parallel.numberOfThreads',
@@ -445,10 +445,10 @@ pb.DefDataAccess('special.deprecations','how a deprecated name - a setting, an i
                         dataType='SpecialDeprecations', isTopLevel = True)
 pb.DefDataAccess('special.deprecations.warnOnce','if True (=default), each deprecated name warns once per session; if False, every use warns, e.g. to find all places in a script that use it',
                         dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.deprecations.userFunctionListArguments','if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them; deprecated, removed in 2031 (#3008)',
+pb.DefDataAccess('special.deprecations.userFunctionListArguments','if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them',
                         dataType='bool', isTopLevel = True,
                         deprecated=Deprecated('1.13.104', 2031, advice='the read-only numpy arrays of the arguments; copy one to change it'))
-pb.DefDataAccess('special.deprecations.symbolicStarProduct','if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; deprecated, removed when * becomes the product of the components, as in numpy (#3015, #3016)',
+pb.DefDataAccess('special.deprecations.symbolicStarProduct','if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; removed when * becomes the product of the components, as in numpy (#3015, #3016)',
                         dataType='bool', isTopLevel = True,
                         deprecated=Deprecated('1.13.115', 2029, advice='dot() or @ for the products, multiply() for the product of the components'))
 

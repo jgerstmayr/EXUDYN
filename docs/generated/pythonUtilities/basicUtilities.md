@@ -185,7 +185,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTe
 
 [`AddSensorRecorder(mbs, sensorNumber, endTime, sensorsWritePeriod, sensorOutputSize = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L412)
 
-- **function description**: DEPRECATED: Add a SensorUserFunction object in order to record sensor output internally; this avoids creation of files for sensors, which can speedup and simplify evaluation in ParameterVariation and GeneticOptimization; values are stored internally in mbs.variables['sensorRecord'+str(sensorNumber)] where sensorNumber is the mbs sensor number
+- **DEPRECATED** (since 1.11.0, removed in 2029): use a sensor with storeInternal=True
+- **function description**: Add a SensorUserFunction object in order to record sensor output internally; this avoids creation of files for sensors, which can speedup and simplify evaluation in ParameterVariation and GeneticOptimization; values are stored internally in mbs.variables['sensorRecord'+str(sensorNumber)] where sensorNumber is the mbs sensor number
 - **input**:
   - `mbs`: mbs containing object
   - `sensorNumber`: integer sensor number to be recorded

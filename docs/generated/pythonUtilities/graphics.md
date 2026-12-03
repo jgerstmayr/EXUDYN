@@ -164,6 +164,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 
 [`BrickXYZ(xMin, yMin, zMin, xMax, yMax, zMax, color = [0.,0.,0.,1.], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L692)
 
+- **DEPRECATED** (since 1.11.0, removed in 2029): use graphics.Brick(centerPoint, size)
 - **function description**: generate graphics data for orthogonal 3D block with min and max dimensions
 - **input**: x/y/z/Min/Max: minimal and maximal cartesian coordinates for orthogonal cube color: list of 4 RGBA values addNormals: add face normals to triangle information addEdges: if True, edges are added in TriangleList of GraphicsData edgeColor: optional color for edges addFaces: if False, no faces are added (only edges)
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects

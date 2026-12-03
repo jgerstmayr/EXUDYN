@@ -83,7 +83,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (81)
+## Item parameters (82)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
@@ -151,6 +151,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectFFRFreducedOrder.physicsCenterOfMassTilde` | 1.12.258 | 2031 | centerOfMassTilde | definitions (ObjectFFRFreducedOrder) |
 | `ObjectFFRFreducedOrder.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectFFRFreducedOrder) |
 | `ObjectFFRFreducedOrder.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectFFRFreducedOrder) |
+| `ObjectJointGeneric.alternativeConstraints` | 1.13.755 | 2031 | leave it out; True is refused | definitions (ObjectJointGeneric) |
 | `ObjectJointGeneric.rotationMarker0` | 1.12.244 | 2031 | give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointGeneric) |
 | `ObjectJointGeneric.rotationMarker1` | 1.12.244 | 2031 | give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointGeneric) |
 | `ObjectJointPrismaticX.rotationMarker0` | 1.12.244 | 2031 | give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointPrismaticX) |

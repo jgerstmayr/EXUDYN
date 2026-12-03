@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.83.dev1
+- Exudyn version = 1.14.86.dev1
 - last change = 2026-12-03
-- Number of issues = 3859
-- Number of resolved issues = 3836 (83 in current version)
+- Number of issues = 3864
+- Number of resolved issues = 3839 (86 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once (#3857)
-  - description: With linearKinematics, ObjectSolidFEM evaluates the linearized strain and the small-strain limit of the material element by element at every evaluation of the forces and computes the Jacobian numerically, although forces and Jacobian are linear in the coordinates for a linear elastic material. For a linear material without temperature and history, the stiffness matrix (and a stiffness-proportional damping matrix) is assembled once, the forces are its product with the coordinates and the Jacobian is the matrix itself, as for ObjectGenericODE2 of a linear mesh. Materials with history (plasticity) or temperature keep the element-wise evaluation. \[2026-12-03, Claude-JG\]: Correction: the element Jacobian is analytic (numerical only with numericalJacobian=True); what a constant matrix saves is the evaluation of the strains, the material and the element Jacobians at the Gauss points of every element at every Newton step.
+- `CHECK` `LOW EFF` `raised by: Claude-JG` EigenSparse: the static solution of a clamped linear solid differs by 1e-6 to 1e-5 between equal systems (#3863)
+  - description: Found with solidFEMLinearStiffnessTest (RG15.6): two systems with identical matrices and residuals (a clamped block of ObjectSolidFEM, linearKinematics, E = 7e10, constraint rows of unit size) gave static solutions differing by 2e-6 (TET4) to 3e-5 (TET10) relative with EigenSparse, while the Newton iteration reported convergence after one step; with EXUdense they agree to 1e-13. To check: the conditioning (stiffness against the unit constraint rows), the pivoting of SparseLU, whether the residual check of the static solver should have iterated further, and whether the reuse of the analysis (\#3855) plays a role.
+  - date raised: 2026-12-03
+- `CHECK` `LOW EFF` `raised by: Claude-JG` Every declared deprecation warns when used; the deprecations stated only in text declared (#3862)
+  - description: Declared as deprecated but without a warning at use: SystemContainer.AttachToRenderEngine and DetachFromRenderEngine, renderer.Detach, MatrixContainer.SetWithSparseMatrixCSR, and exudyn.SolveStatic, SolveDynamic and ComputeODE2Eigenvalues (exudyn/\_\_init\_\_.py re-exports the functions of exudyn.solver without the deprecation). Deprecated only in their description: localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid, the enumeration value MarkerRotationMode.Standard. tools/checkDeprecations.py checks that every warning is declared, but not that every declaration warns.
+  - date raised: 2026-12-03
+- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` Constraints report whether they work at position and at velocity level; the solvers refuse a mismatch at initialization (#3861)
+  - description: At velocity level (useIndex2Constraints, TrapezoidalIndex2) ObjectJointGeneric ignores its offsetUserFunction, so a time-dependent offset is not followed, and its offsetUserFunction\_t raises NotImplementedError when evaluated; at position level the offsetUserFunction\_t of ObjectConnectorCoordinate is ignored. A member function of the constraints says which levels the item supports with its current parameters, and the implicit solvers check it at their initialization and raise with the item and what is missing (e.g. an offsetUserFunction\_t for velocity level). ObjectJointGeneric evaluates offsetUserFunction\_t at velocity level.
   - date raised: 2026-12-03
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)

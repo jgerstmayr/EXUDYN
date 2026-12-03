@@ -50,7 +50,9 @@ The parameters of the item; in a dictionary, its type is 'ContactSphereTriangle'
 | **visualization** | VObjectContactSphereTriangle |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `radiusSphere` (deprecated since 1.12.258, removed in 2031): use `sphereRadius`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `radiusSphere`: **DEPRECATED** (since 1.12.258, removed in 2031): use `sphereRadius`
 
 ## Visualization parameters
 

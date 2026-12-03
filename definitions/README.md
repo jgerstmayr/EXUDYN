@@ -76,7 +76,7 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   `exudev scripts` reports it (#2804, #2805).
 - **A deprecated item** - one that is removed after its expiry -
   gets `deprecated=Deprecated('<version>', <year>, advice='<what to use instead>')` in its `ItemDefinition(...)`;
-  `advice` is required. Its description starts with `DEPRECATED since <version>: <advice>`, creating or changing the
+  `advice` is required. Its description starts with the note below, creating or changing the
   item warns (`PyDeprecated`, source `items`), and the item is listed in `docs/generated/deprecations.md` (#3693).
 - **A deprecated value of a parameter** - a parameter that stays, but one of its values goes, as `contactModel = 0` of
   `ObjectContactCurveCircles` - is declared by `deprecatedValues={'<parameter>': {<value>: Deprecated('<version>', <year>,
@@ -84,6 +84,10 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   "<Item>.<parameter><value>", ...)`. A deprecated setting of the module (`exudyn.special.*`) is declared by
   `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. `tools/checkDeprecations.py` fails for a
   warning in C++ that is not declared (#3763).
+- **Where the reader meets a deprecated name** - the row of its table, the list below the table, the reference of a
+  function or a setting, the docstring - the generators put the note `DEPRECATED (since <version>, removed in <year>):
+  <advice>` first, from the declaration (`DeprecationNote` of `definitionTypes.py`); the description itself does not
+  say that the name is deprecated, nor when it goes (#3860).
 - A function with `implementation=None` is a declaration whose body is in the hand-written `.cpp`;
   `''` is an empty body. `isVirtual` defaults to `True`.
 

@@ -1124,8 +1124,7 @@ def ItemDefinition(className, members, **header):
     if deprecated is not None:
         if not deprecated.advice:
             raise ValueError(className + ': a deprecated item needs advice=, what to use instead')
-        header['overallDescription'] = ('DEPRECATED since ' + str(deprecated.since) + ': ' + deprecated.advice + '. '
-                                        + header.get('overallDescription', ''))
+        header['overallDescription'] = (deprecated.Note(markdown=True) + '. ' + header.get('overallDescription', ''))
     for member in members:
         if member.get('deriveAccess', False):
             _DeriveAccessFunctionTypes(member, members, header.get('cParentClass', ''))
@@ -1157,6 +1156,14 @@ SFNoPybind           = 'N'   #not in the Python interface (pybind11, stubs, dict
                              #without it are in the interface - the generators read that as 'P'
 SFDeprecated         = 'X'   #deprecated; the description links to the relocated value
 
+def DeprecationNote(since, expires, advice='', markdown=False):
+    """the one text that marks a deprecated name where the reader meets it - the table row of a parameter or a
+    setting, the reference of a function, a docstring: 'DEPRECATED (since 1.12.244, removed in 2031): advice',
+    DEPRECATED in bold in Markdown; the caller puts it first (#3860)"""
+    note = ('**DEPRECATED**' if markdown else 'DEPRECATED') + ' (since ' + str(since) + ', removed in ' + str(expires) + ')'
+    return note + (': ' + advice if advice else '')
+
+
 class Deprecated:
     """When a member was deprecated and when it is to be removed. This used to be stored in
     defaultValue as the string 'version;EXP=year' - a deprecated member has no default value, so
@@ -1172,6 +1179,10 @@ class Deprecated:
         self.since = since
         self.expires = expires
         self.advice = advice
+
+    def Note(self, advice=None, markdown=False):
+        """the DeprecationNote of this deprecation; advice: its own advice if None"""
+        return DeprecationNote(self.since, self.expires, self.advice if advice is None else advice, markdown)
 
     def ToCpp(self):
         """the single string the old format stored"""

@@ -46,7 +46,11 @@ The parameters of the item; in a dictionary, its type is 'ConnectorCoordinateSpr
 | **visualization** | VObjectConnectorCoordinateSpringDamperExt |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `fDynamicFriction` (deprecated since 1.12.258, removed in 2031): use `dynamicFrictionForce`; `fStaticFrictionOffset` (deprecated since 1.12.258, removed in 2031): use `staticFrictionOffsetForce`; `fViscousFriction` (deprecated since 1.12.258, removed in 2031): use `viscousFrictionFactor`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `fDynamicFriction`: **DEPRECATED** (since 1.12.258, removed in 2031): use `dynamicFrictionForce`
+- `fStaticFrictionOffset`: **DEPRECATED** (since 1.12.258, removed in 2031): use `staticFrictionOffsetForce`
+- `fViscousFriction`: **DEPRECATED** (since 1.12.258, removed in 2031): use `viscousFrictionFactor`
 
 ## Visualization parameters
 

@@ -37,7 +37,18 @@ The parameters of the item; in a dictionary, its type is 'BeamGeometricallyExact
 | **visualization** | VObjectBeamGeometricallyExact2D |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsLength` (deprecated since 1.12.258, removed in 2031): use `length`; `physicsMassPerLength` (deprecated since 1.12.258, removed in 2031): use `massPerLength`; `physicsCrossSectionInertia` (deprecated since 1.12.258, removed in 2031): use `crossSectionInertia`; `physicsBendingStiffness` (deprecated since 1.12.258, removed in 2031): use `bendingStiffness`; `physicsAxialStiffness` (deprecated since 1.12.258, removed in 2031): use `axialStiffness`; `physicsShearStiffness` (deprecated since 1.12.258, removed in 2031): use `shearStiffness`; `physicsBendingDamping` (deprecated since 1.12.258, removed in 2031): use `bendingDamping`; `physicsAxialDamping` (deprecated since 1.12.258, removed in 2031): use `axialDamping`; `physicsShearDamping` (deprecated since 1.12.258, removed in 2031): use `shearDamping`; `physicsReferenceCurvature` (deprecated since 1.12.258, removed in 2031): use `referenceCurvature`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `length`
+- `physicsMassPerLength`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massPerLength`
+- `physicsCrossSectionInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `crossSectionInertia`
+- `physicsBendingStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingStiffness`
+- `physicsAxialStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialStiffness`
+- `physicsShearStiffness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `shearStiffness`
+- `physicsBendingDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `bendingDamping`
+- `physicsAxialDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `axialDamping`
+- `physicsShearDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `shearDamping`
+- `physicsReferenceCurvature`: **DEPRECATED** (since 1.12.258, removed in 2031): use `referenceCurvature`
 
 ## Visualization parameters
 

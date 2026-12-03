@@ -120,6 +120,8 @@ void CObjectSolidFEM::PreCompute() const
 	std::vector<Index> nextFace(elementFacesStart.begin(), elementFacesStart.end() - 1);
 	for (Index k = 0; k < nFaces; k++) { elementFaces[nextFace[parameters.pressureFaces(k, 0)]++] = k; }
 
+	PreComputeConstantStiffness();
+
 	precomputedMaterial = parameters.materialNumber;
 	precomputedCounter = material.changeCounter;
 	precomputed = true;
@@ -150,13 +152,83 @@ static const Real* ElementInitialStress(const CObjectSolidFEM& object, Index ele
 	return S0.GetDataPointer() + element * nPoints * 6;
 }
 
+//! with linearKinematics and a material linear in the linearized strain and its rate, the forces of an element are
+//! f0 + K u + D v: K, D and f0 of each element once, by ElementForces at u = 0 and v = 0 (#3857); numericalJacobian
+//! keeps the evaluation at the integration points, as the check of the analytic Jacobian
+void CObjectSolidFEM::PreComputeConstantStiffness() const
+{
+	const CMaterial& material = GetMaterial();
+	constantStiffness = parameters.linearKinematics && !parameters.numericalJacobian && MaterialIsLinearForLinearStrain(material);
+	const bool damping = constantStiffness && MaterialIsGroupActive(material, MaterialGroup::Damping);
+	const Index nNodes = NodesPerElement();
+	const Index n = 3 * nNodes;
+	const size_t nElements = constantStiffness ? (size_t)NumberOfElements() : 0;
+	elementStiffness.assign(nElements * n * n, 0.);
+	elementDamping.assign(damping ? nElements * n * n : 0, 0.);
+	elementForces0.assign(nElements * n, 0.);
+	ElementVector zero, forces;
+	zero.SetNumberOfItems(n);
+	zero.SetAll(0.);
+	ElementMatrix jacobianX, jacobianV;
+	Real temperatureValues[maxNodes];
+	for (Index e = 0; e < (Index)nElements; e++)
+	{
+		ElementForces(material, nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
+			&nodalMass[e * nNodes * nNodes], true, false, zero, zero, ElementTemperatures(e, temperatureValues), forces, true,
+			jacobianX, jacobianV, nullptr, nullptr, 0., ElementInitialStress(*this, e, numberOfPoints));
+		const size_t offset = (size_t)e * n * n;
+		for (Index r = 0; r < n; r++)
+		{
+			elementForces0[(size_t)e * n + r] = forces[r];
+			for (Index c = 0; c < n; c++)
+			{
+				elementStiffness[offset + r * n + c] = jacobianX(r, c);
+				if (damping) { elementDamping[offset + r * n + c] = jacobianV(r, c); }
+			}
+		}
+	}
+}
+
 //! the forces of an element in a configuration and, with computeJacobian, their derivatives by the positions and the
-//! velocities; analytic, or with numericalJacobian by central differences; the history of the start of the step (#3550)
+//! velocities; f0 + K u + D v with constantStiffness, else analytic, or with numericalJacobian by central differences;
+//! the history of the start of the step (#3550)
 void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX,
 	ElementMatrix& jacobianV) const
 {
 	const Index nNodes = NodesPerElement();
 	ElementVector X, u, v;
+	if (constantStiffness) //(#3857)
+	{
+		const Index n = 3 * nNodes;
+		const size_t offset = (size_t)element * n * n;
+		const Real* K = &elementStiffness[offset];
+		const Real* D = elementDamping.size() ? &elementDamping[offset] : nullptr;
+		const Real* f0 = &elementForces0[(size_t)element * n];
+		GetElementCoordinates(element, X, u, D ? &v : nullptr, ConfigurationType::Current);
+		forces.SetNumberOfItems(n);
+		for (Index r = 0; r < n; r++)
+		{
+			Real value = f0[r];
+			for (Index c = 0; c < n; c++) { value += K[r * n + c] * u[c]; }
+			if (D) { for (Index c = 0; c < n; c++) { value += D[r * n + c] * v[c]; } }
+			forces[r] = value;
+		}
+		if (computeJacobian)
+		{
+			jacobianX.SetNumberOfRowsAndColumns(n, n);
+			jacobianV.SetNumberOfRowsAndColumns(n, n);
+			for (Index r = 0; r < n; r++)
+			{
+				for (Index c = 0; c < n; c++)
+				{
+					jacobianX(r, c) = K[r * n + c];
+					jacobianV(r, c) = D ? D[r * n + c] : 0.;
+				}
+			}
+		}
+		AddElementPressures(element, X, u, forces, computeJacobian ? &jacobianX : nullptr);
+		return;
+	}
 	GetElementCoordinates(element, X, u, &v, ConfigurationType::Current);
 	const Real* g = &gradients[element * numberOfPoints * nNodes * 3];
 	const Real* w = &weights[element * numberOfPoints];

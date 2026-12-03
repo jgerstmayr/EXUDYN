@@ -7600,6 +7600,10 @@ definitions.append(ItemDefinition(
     mutable std::vector<Index> elementFacesStart; //!< the pressure faces of element e are the rows elementFaces[elementFacesStart[e]] ... of pressureFaces (#3599)
     mutable std::vector<Index> elementFaces; //!< the rows of pressureFaces, ordered by element
     mutable Real volume = 0.; //!< the reference volume of the mesh
+    mutable bool constantStiffness = false; //!< linearKinematics with a material linear in the linearized strain: the element forces are f0 + K u + D v (#3857)
+    mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
+    mutable std::vector<Real> elementDamping; //!< with constantStiffness and a damping per element its damping matrix D, as K; empty otherwise
+    mutable std::vector<Real> elementForces0; //!< with constantStiffness per element its forces f0 at u = 0 and v = 0, of the initial stress and the thermal strain
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
@@ -7607,6 +7611,8 @@ definitions.append(ItemDefinition(
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! with linearKinematics and a material linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
+    void PreComputeConstantStiffness() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
@@ -7656,6 +7662,16 @@ definitions.append(ItemDefinition(
     The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
     `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
     summed over the elements.
+
+    With `linearKinematics = True` and a material without history and without a user law - the solid laws of
+    `MaterialSolidBasic`, `MaterialSolidNeoHooke` and `MaterialSolidMooneyRivlin` in their small-strain limit, with
+    Rayleigh damping and thermal expansion - the forces of an element are linear,
+    $\fv_e = \fv_{0,e} + \Km_e \uv_e + \Dm_e \dot \uv_e$: the stiffness and damping matrices $\Km_e$ and $\Dm_e$ and the
+    forces $\fv_{0,e}$ of the initial stress and the thermal strain are computed once per element, at the first
+    evaluation and again after a change of the parameters or of the material, and they are the Jacobian of the element.
+    They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity,
+    `MaterialSolidUser` and `numericalJacobian = True` evaluate the elements at their integration points in every
+    iteration.
 
     #### Its data
 
@@ -7746,7 +7762,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='linearKinematics',
             defaultValue=False,
-            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh'),
+            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='meanDilatation',
             defaultValue=False,
@@ -7754,7 +7770,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
-            description=r'True: the Jacobian of each element by central differences of its forces, a check of the analytic one'),
+            description=r'True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='temperature',
             defaultValue='Vector()',
@@ -8756,12 +8772,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
+            description=r'local rotation matrix for marker 0; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker0'),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
+            description=r'local rotation matrix for marker 1; stiffness, damping, etc. components are measured in local coordinates relative to rotationMarker1'),
         ItemParameter(type=TVectorND(6), destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue='Vector6D({0.,0.,0.,0.,0.,0.})',
@@ -9650,12 +9666,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 0; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
+            description=r'local rotation matrix for marker 0; transforms joint into marker coordinates'),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r'local rotation matrix for marker 1; transforms joint into marker coordinates; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame'),
+            description=r'local rotation matrix for marker 1; transforms joint into marker coordinates'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='offset',
             defaultValue=0.,
@@ -19680,7 +19696,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='contactModel',
             defaultValue=1,
-            description=r"""$m_\mathrm{contact}$the contact model: 1, the integral model, the penetration integrated along the curve, $\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s$; 2, the point model, $(k_c \delta + d_c \dot\delta) \ev$ at the deepest point of each contact region; 0 is deprecated and computed as 1"""),
+            description=r"""$m_\mathrm{contact}$the contact model: 1, the integral model, the penetration integrated along the curve, $\int (k_c \delta + d_c \dot\delta) \ev\, \mathrm{d}s$; 2, the point model, $(k_c \delta + d_c \dot\delta) \ev$ at the deepest point of each contact region; 0 is computed as 1"""),
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=4,
@@ -20027,12 +20043,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20060,7 +20076,8 @@ def UFoffset(mbs, t, itemNumber, offsetUserFunctionParameters):
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='alternativeConstraints',
             defaultValue=False,
-            description=r"""deprecated, refused when True: the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); the parameter will be removed"""),
+            deprecated=Deprecated('1.13.755', 2031, advice='leave it out; True is refused'),
+            description=r"""the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582)"""),
         ItemFunctionDef('HasUserFunction',
             implementation='return (parameters.offsetUserFunction!=0) || (parameters.offsetUserFunction_t!=0);'),
         ItemFunctionDef('GetMarkerNumbers',
@@ -20272,12 +20289,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20478,12 +20495,12 @@ definitions.append(ItemDefinition(
             pythonName='rotationMarker0',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m0,J0}{\Rot}$local rotation matrix for marker $m0$; translation and rotation axes for marker $m0$ are defined in the local body coordinate system and additionally transformed by rotationMarker0"""),
         ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
             pythonName='rotationMarker1',
             defaultValue='EXUmath::unitMatrix3D',
             deprecated=Deprecated('1.12.244', 2031, advice='give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))'),
-            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1; deprecated and to be removed: give the rotation of the marker frame by localHT of the rigid body marker (MarkerBodyRigid, MarkerNodeRigid, MarkerKinematicTreeRigid), which joints and connectors take as their frame"""),
+            description=r"""$\LU{m1,J1}{\Rot}$local rotation matrix for marker $m1$; translation and rotation axes for marker $m1$ are defined in the local body coordinate system and additionally transformed by rotationMarker1"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 84 | 1.14.83 |
+| 1.14 | Parker | 87 | 1.14.86 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.86** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Deprecated parameters, arguments, settings and functions clearly marked in the documentation and the docstrings (#3860)
+  - description: A deprecated item parameter appears in the parameter table with its plain description (e.g. rotationMarker0 of ObjectJointGeneric), and only a paragraph below the table names it as deprecated; the same for the arguments of the Create functions, the settings and the functions of the Python library. Every deprecated name is marked where the reader meets it: in the tables of the item and settings pages, in the docstrings of itemInterface and the stubs, and in the function references, with the version, the year of removal and what to use instead.
+  - **notes:** Deprecated parameters, settings, functions and arguments start their entry in the reference manual, the stubs and the docstrings with DEPRECATED (since ..., removed in ...) and what to use instead; ObjectJointGeneric.alternativeConstraints is deprecated (True is refused, as before).
+  - date resolved: **2026-12-03 16:13**, date raised: 2026-12-03
+- **1.14.85** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Inspect and ComputeItem in the general part of the MainSystem reference (#3859)
+  - description: mbs.Inspect and mbs.ComputeItem apply to objects, nodes, markers, loads and sensors, but are documented in the section of the objects of the MainSystem reference; they belong to the general functions, after Assemble.
+  - **notes:** mbs.Inspect and mbs.ComputeItem are documented with the general functions of MainSystem, after Assemble.
+  - date resolved: **2026-12-03 16:13**, date raised: 2026-12-03
+- **1.14.84** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once (#3857)
+  - description: With linearKinematics, ObjectSolidFEM evaluates the linearized strain and the small-strain limit of the material element by element at every evaluation of the forces and computes the Jacobian numerically, although forces and Jacobian are linear in the coordinates for a linear elastic material. For a linear material without temperature and history, the stiffness matrix (and a stiffness-proportional damping matrix) is assembled once, the forces are its product with the coordinates and the Jacobian is the matrix itself, as for ObjectGenericODE2 of a linear mesh. Materials with history (plasticity) or temperature keep the element-wise evaluation. \[2026-12-03, Claude-JG\]: Correction: the element Jacobian is analytic (numerical only with numericalJacobian=True); what a constant matrix saves is the evaluation of the strains, the material and the element Jacobians at the Gauss points of every element at every Newton step.
+  - **notes:** ObjectSolidFEM with linearKinematics=True and a material without plasticity, viscoelasticity or user law computes its element stiffness and damping matrices once (again after a change of a parameter or of the material); each iteration multiplies them with the displacements and velocities. Thermal expansion, initial stress and pressures are kept; numericalJacobian=True evaluates the integration points.
+  - date resolved: **2026-12-03 16:13**, date raised: 2026-12-03
 - **1.14.83** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The surface markers have no pointsPerPatch in their visualization (#3858)
   - description: MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface lose the visualization parameter pointsPerPatch, which has no effect since the contact items draw the surfaces (visualizationSettings.contact.show.surfaces); it was public for one week, so it is removed rather than deprecated.
   - **notes:** The visualization of MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface has no pointsPerPatch; the contact items draw the surfaces (visualizationSettings.contact.show.surfaces).

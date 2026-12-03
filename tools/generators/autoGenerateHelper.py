@@ -478,7 +478,11 @@ class DeclarationWriter:
 
     #one data member of a class; deprecated=Deprecated(since, expires, advice=...) is read by deprecationModel.py
     def DefDataAccess(self, name, description, dataType = '', isTopLevel = False, readOnly = False, deprecated = None):
-        self.sMarkdown += self.MarkdownEntry(name, description)
+        markdownDescription = description
+        if deprecated is not None: #the description says it first (#3860)
+            markdownDescription = deprecated.Note('', markdown=True) + ': ' + description
+            description = deprecated.Note('') + ': ' + description
+        self.sMarkdown += self.MarkdownEntry(name, markdownDescription)
 
         if dataType != '':
             pyiIndent = ''
@@ -528,9 +532,11 @@ class DeclarationWriter:
                             example='', options='', isLambdaFunction = False, 
                             argTypes=[], returnType = '', addDocu=True, deprecated=None): 
         
-        #a deprecated function says when it goes; tools/checkDeprecations.py reads the declaration (#2807)
+        #a deprecated function says so first, and when it goes; tools/checkDeprecations.py reads the declaration (#2807, #3860)
+        markdownDescription = description
         if deprecated is not None:
-            description = description.rstrip().rstrip('.') + '; removed in ' + str(deprecated.expires)
+            markdownDescription = deprecated.Note('', markdown=True) + ': ' + description
+            description = deprecated.Note('') + ': ' + description
 
         if pyName not in localListFunctionNames:
             localListFunctionNames.append(pyName)
@@ -622,7 +628,7 @@ class DeclarationWriter:
                 examplePyi = example.replace('\\\\', '\n').replace('\\#', '#').replace('\\TAB', '  ')
 
             signature = sLadd.strip().replace('\\_', '_') + ')'*addBraces
-            self.sMarkdown += self.MarkdownEntry(signature, description, example=example)
+            self.sMarkdown += self.MarkdownEntry(signature, markdownDescription, example=example)
     
         #the stub describes what the module HAS; addDocu only decides whether the function
         #is DOCUMENTED. Every deprecated function carries addDocu=False and was therefore
@@ -697,7 +703,7 @@ class DeclarationWriter:
                            + ' | ' + MarkdownCell(LatexText2Markdown(description)) + ' |\n')
 
     #one row of the parameter table of an item
-    def ItemInterfaceWriteRow(self, pythonName, typeName, sSize='', sDefaultVal='', sSymbol='', description=''):
+    def ItemInterfaceWriteRow(self, pythonName, typeName, sSize='', sDefaultVal='', sSymbol='', description='', note=''):
         #\tabnewline is a LaTeX line break for column widths and means nothing here
         def Cell(content):
             return MarkdownCell(LatexText2Markdown(content.replace('\\tabnewline', ' ')))
@@ -706,6 +712,8 @@ class DeclarationWriter:
         descriptionCell = Cell(description)
         if sSymbol.strip() != '':
             descriptionCell = MarkdownCell('(symbol: $' + sSymbol.strip().strip('$') + '$)') + ' ' + descriptionCell
+        if note != '': #a deprecated parameter: the Markdown note comes first (#3860)
+            descriptionCell = MarkdownCell(note) + ' ' + descriptionCell
         self.sMarkdown += ('| **' + pythonName + '** | ' + Cell(typeName) + ' | ' + Cell(sSize)
                            + ' | ' + Cell(sDefaultVal) + ' | ' + descriptionCell + ' |\n')
 

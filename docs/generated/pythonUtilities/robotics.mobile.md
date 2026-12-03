@@ -89,7 +89,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 
 [`MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L547)
 
-- **function description**: DEPRECATED: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics
+- **DEPRECATED** (since 1.11.0, removed in 2029): use MobileKinematics
+- **function description**: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM)
@@ -100,7 +101,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 
 [`MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L572)
 
-- **function description**: DEPRECATED: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics
+- **DEPRECATED** (since 1.11.0, removed in 2029): use MobileKinematics
+- **function description**: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics
 
 
 (sec-module-robotics.mobile-class-mobilekinematics)=
