@@ -1641,3 +1641,29 @@ RG4.60 to RG4.69.
   The index classes are boundary types only (the items store Index), so a handle can grow to about 32 bytes without
   touching the solver. ObjectJointGeneric: offsetUserFunction_t raises NotImplementedError at velocity level and
   offsetUserFunction is ignored there: #3861, RG4.74.
+
+<a id="rg4-73-2"></a>
+### RG4.73 (closed) — leggedRobot.py hops forward; the cylinder the recommended foot (2026-12-03, sub-agent)
+
+- Maintainer 2026-12-03: do RG4.73 - what remained: a forward hop and the cylinder as the recommended contact.
+- Five hops, the disc robot $25.8$ cm and the cylinder robot $27.9$ cm forward ($5.0$--$5.7$ cm per cycle), clearance
+  $7.1$--$7.5$ cm, body pitch $0.019$ at $2$ s after the last hop, at most $0.42$ during the gait. Kinematics: with
+  rolling and no slip, $y_f + r\varphi_1$ is constant on the ground, so between two crouches with the same $\varphi_1$
+  the progress is the change of $y_f + r\varphi_1$ in the flight; the rolling of the push and of the recovery cancels.
+  At lift-off $v_y = (L_c - p + m d v_z)/(m h)$: the knee push gives $L_c \approx -0.4$ and drifts backward; a forward
+  flight needs $p<0$, $d>0$ or $L_c>0$, and each leaves a body pitch error of $0.3$--$0.6$ and $p \neq 0$ at the
+  touchdown, which the LQR linearized in the crouch, tracking a line from the touchdown posture (not an equilibrium),
+  let drift to $0.8$: the cause of the earlier falls.
+- Now the stance reference moves along the postures of equilibrium $q_{eq}(q_k)$ from the landing knee angle to the
+  crouch, with the LQR gains scheduled by $q_k$ (15 knee angles from $0.3$ to $1.7$) and the feed-forward
+  $\partial q_{eq}/\partial q_k\,\dot q_k$; $Q = \mathrm{diag}(120,10,10,4) + 20\,s s^{\mathrm{T}}$, $s=[1,1,1,0]$, weights
+  the body pitch. A hop: $p_{ref}$ ramps to $-0.2$ in $0.25$ s, the knee pushes while the hip turns the body by $0.12$,
+  the flight places knee and hip for $p=-0.27$ at the touchdown. About 2400 runs (scans, random searches, rankings).
+- Robust with the controller at the nominal parameters: $h = 10^{-4}$ and $4\cdot10^{-4}$, foot radius and body mass
+  $\pm10\,\%$, bar length $+10\,\%$, servo stiffness $800$ and $1500$, friction $0.3$ and $0.5$, contact stiffness
+  $2\cdot10^4$ to $10^6$; fails at bar length $-10\,\%$. With the controller computed from the changed parameters (as
+  the example does): bar length $-20\,\%$ to $+25\,\%$, radius and mass $\pm10\,\%$, all upright.
+- The cylinder (ObjectContactCylinderTriangle) gives the same gait for $h$ up to $10^{-3}$ and contact stiffnesses
+  $2\cdot10^4$ to $10^6$ ($27.3$--$28.6$ cm); the disc robot falls standing for $h \ge 8\cdot10^{-4}$ and varies more with
+  the stiffness ($22.2$--$25.3$ cm): the header recommends the cylinder. Images at 0, 3.75 and 8.5 s looked at; the
+  example runs in 10 s.

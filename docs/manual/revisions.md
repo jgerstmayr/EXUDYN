@@ -239,6 +239,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Deprecated names are marked where they are documented** (#3860): a deprecated parameter, setting, function or
   argument starts its entry in the reference, the stubs and the docstrings with **DEPRECATED** (since ..., removed in
   ...) and what to use instead. `ObjectJointGeneric.alternativeConstraints` is deprecated (True is refused, as before).
+- **`leggedRobot.py` hops forward**, about 5 cm per hop, on the rolling disc and on the cylinder foot: the LQR of the
+  stance is scheduled along the postures of equilibrium and weights the body pitch; the cylinder
+  (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
 - **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
   (#3859).
 

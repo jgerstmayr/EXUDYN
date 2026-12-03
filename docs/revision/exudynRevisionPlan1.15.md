@@ -79,8 +79,7 @@ The title of each says what it does; the sentence after it, why it comes now. Th
 that they are cleaned up.
 
 1. **The contact problems found by the examples and demos of 2026-12-02**: the sphere on a soft solid (RG17.14),
-   after another approach is found, and the cylinder foot of leggedRobot.py (RG4.73); needed before the new demos
-   (RG11.18) go into python/Examples/demos.
+   after another approach is found; needed before the new demos (RG11.18) go into python/Examples/demos.
 2. **The cleanup review of group 17** (surfaces and curves; docs/dev/CODING_STYLE.md, *Working principles*): after
    its open steps of item 1; the review closes the group.
 3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
@@ -112,7 +111,6 @@ when there is more time; RG14 is done by someone else.
 - **RG2** Testing and verification
   - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG4** Implementation problems and bugs
-  - RG4.73 The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
   - RG4.74 Constraints report whether they work at position and at velocity level; the solvers check it at initialization
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
@@ -169,7 +167,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 6 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 5 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -406,7 +404,7 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 
 #3847. 2026-12-02: the friction of the pressing normal force only; found with the cylinder foot of leggedRobot.py; nine test models changed slightly. [log](exudynRevisionLog1.15.md#rg4-72)
 
-### **OPEN_RG4.73** The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
+### **CLOSED_RG4.73** The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
 
 #3846. 2026-12-02: after #3847 the foot is no longer thrown up, but at the take-off it slides back twice as far as the rolling disc and the robot falls; Hunt-Crossley, the bristle friction and a third of the stiffness do not change it. leggedRobot.py has both, footContact, the disc the default until resolved; then the cylinder recommended for contact and impact.
 
@@ -415,6 +413,8 @@ Real, reproducible problems that need a plan rather than a fix. Put off by a dec
 [log](exudynRevisionLog1.15.md#rg4-73)
 
 Done 2026-12-02 (#3850, maintainer: yes): the disc and the convex roll take the friction of the pressing force; leggedRobot.py moves forward without a hop and is upright at its end; parameter study: no hop and no tuned feedback keeps a robot on a round foot upright. [log](exudynRevisionLog1.15.md#rg4-73-done)
+
+Done 2026-12-03: leggedRobot.py hops forward five times, about 5 cm per hop on both feet, by an LQR scheduled along the postures of equilibrium with the body pitch weighted, a lean before the push and a landing with angular momentum; the cylinder recommended (the same gait for h up to 1e-3). [log](exudynRevisionLog1.15.md#rg4-73-2)
 
 #### **CLOSED_RG4.73.1** A balance control of leggedRobot.py: LQR of the linearized robot on its round foot, then a hop forward
 

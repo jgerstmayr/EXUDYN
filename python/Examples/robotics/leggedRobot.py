@@ -1,18 +1,22 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  two hopping robots side by side, each of a round foot, a leg, a femoral and a long body (a balancing bar),
-#           moving in the y-z plane: the foot of the first one is a rolling disc in contact with the ground
-#           (ObjectConnectorRollingDiscPenalty), the foot of the second one a cylinder on the plane of the ground
-#           (ObjectContactCylinderTriangle). A robot on a round foot without an ankle is an inverted pendulum; a
-#           controller balances it and lets it hop three times. On the ground it is an LQR of a planar model, linearized
-#           in the crouched posture, with the angular momentum about the contact point as a state and the rates of knee
-#           and hip as inputs. For a hop the knee stretches at an accelerating rate while the hip keeps the body angle.
-#           In the flight, knee and hip are placed such that the angular momentum about the contact point vanishes at
-#           the touchdown, predicted from the conserved angular momentum about the center of mass and the ballistic
-#           flight. Knee and hip are torsional spring-dampers whose offsets the PreStepUserFunction sets; a planar joint
-#           keeps each body in its plane. The sensors show the lift-off of the foot (normal force zero), the height and
-#           the pitch angle of the body; the Riccati equation of the LQR is solved with numpy.
+# Details:  two robots on a round foot hop forward, about 5 cm per hop, balanced by an LQR of a planar model.
+#           Each robot has a round foot, a leg, a femoral and a long body (a balancing bar) and moves in the y-z plane:
+#           the foot of the first one is a rolling disc (ObjectConnectorRollingDiscPenalty), the foot of the second one
+#           a cylinder on the plane of the ground (ObjectContactCylinderTriangle), the recommended contact for a foot:
+#           it gives the same gait for step sizes up to 1e-3 and contact stiffnesses from 2e4 to 1e6, while the robot
+#           on the disc falls already standing for step sizes from 8e-4. A robot on a round foot without an ankle is an
+#           inverted pendulum. On the ground, an LQR with the angular momentum about the contact point as a state and
+#           the rates of knee and hip as inputs balances it; its reference moves along the postures of equilibrium from
+#           the landing to the crouch, with the gains scheduled by the knee angle. A hop: the reference of the angular
+#           momentum moves to a forward value (the robot tips forward), then the knee stretches at an accelerating rate
+#           while the hip turns the body forward. In the flight, knee and hip are placed such that the angular momentum
+#           about the contact point has a forward value at the touchdown, predicted from the conserved angular momentum
+#           about the center of mass and the ballistic flight; the LQR of the stance catches the robot. Knee and hip are
+#           torsional spring-dampers whose offsets the PreStepUserFunction sets; a planar joint keeps each body in its
+#           plane. The sensors show the lift-off of the foot (normal force zero), the height and the pitch angle of the
+#           body; the Riccati equation of the LQR is solved with numpy.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2021-05-19
@@ -165,18 +169,35 @@ Ts = 0.001          #sampling time of the controller
 kneeCrouch = 1.4    #the knee angle of the crouched posture, in which the robot balances and starts a hop
 kneePush = 0.2      #the knee angle at the end of the push
 tPush = 0.15        #the duration of the push
-kneeLand = 0.8      #the knee angle of the landing posture
-tHold = 0.05        #after the touchdown the joints hold their angles
-tRecover = 1.0      #then the posture returns to the crouch
-tHops = [0.5, 2.0, 3.5] #the starts of the hops
+bodyPush = 0.12     #the body turns forward by this angle during the push
+tLean = 0.25        #before the push, the robot starts to tip forward within this time ...
+pLean = -0.2        #... to the angular momentum pLean about the contact point (negative: forward, in +y)
+pLand = -0.27       #the angular momentum about the contact point at the touchdown: the robot lands moving forward
+kneeLand = 1.0      #the knee angle of the landing posture
+tHold = 0.025       #after the touchdown the joints hold their angles
+tRecover = 0.7      #then the posture returns to the crouch, through the postures of equilibrium
+tHops = [0.5, 2.0, 3.5, 5.0, 6.5] #the starts of the hops
 vMax = 10           #limits of the joint rates on the ground and in the flight
 vMaxFlight = 20
 gapLiftOff = 0.0005 #the foot is in the air when its height above the ground exceeds this gap
 
+#the weights of the LQR: foot angle, knee, hip, angular momentum, and the pitch angle of the body phi1+knee+hip
+sBody = np.array([1,1,1,0])
+QLQR = np.diag([120,10,10,4]) + 20*np.outer(sBody, sBody)
 qCrouch = Equilibrium(kneeCrouch)
 tauCrouch = GravityTorques(qCrouch)
-A, B = MomentumModel(qCrouch)
-K = CARE(A, B, Q=np.diag([100,10,10,10]), R=np.eye(2))
+K = CARE(*MomentumModel(qCrouch), Q=QLQR, R=np.eye(2))
+
+#gain scheduling: the postures of equilibrium and their LQR gains for knee angles between the push and the crouch
+kneeTable = np.linspace(0.3, 1.7, 15)
+qTable = [Equilibrium(knee) for knee in kneeTable]
+KTable = [CARE(*MomentumModel(q), Q=QLQR, R=np.eye(2)) for q in qTable]
+def Scheduled(knee):
+    """the posture of equilibrium, the LQR gain and the derivative of the posture by the knee angle, interpolated"""
+    dKnee = kneeTable[1]-kneeTable[0]
+    i = min(int((np.clip(knee, kneeTable[0], kneeTable[-1])-kneeTable[0])/dKnee), len(kneeTable)-2)
+    w = np.clip((knee-kneeTable[i])/dKnee, 0, 1)
+    return (1-w)*qTable[i]+w*qTable[i+1], (1-w)*KTable[i]+w*KTable[i+1], (qTable[i+1]-qTable[i])/dKnee
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
 oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,0], size=4)])
@@ -260,8 +281,8 @@ robots = [CreateRobot(mbs, 'rollingDisc', -0.4, graphics.color.green),
           CreateRobot(mbs, 'cylinder', 0.4, graphics.color.orange)]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++
-#the controller: the phases 'stance', 'push' and 'flight' of each robot; the commanded joint angles qCmd of knee and
-#hip are the integrated joint rates v
+#the controller: the phases 'stance', 'lean', 'push' and 'flight' of each robot; the commanded joint angles qCmd of knee
+#and hip are the integrated joint rates v
 def SmoothStep01(x):
     """smooth step from 0 to 1 for x in [0,1], and its derivative"""
     x = min(max(x, 0), 1)
@@ -280,9 +301,9 @@ def AngularMomentum(positions, velocities, omegas, point, velocity):
                for p, v, w, m, I in zip(positions, velocities, omegas, masses, inertias))
 
 def FlightTarget(q, x, L, com, vCom):
-    """knee and hip x = [knee, hip] at the touchdown, such that the angular momentum about the contact point vanishes
-    after the impact, with the body upright and the knee close to kneeLand; the leg turns with the change of the
-    posture and with the conserved angular momentum L about the center of mass until the touchdown"""
+    """knee and hip x = [knee, hip] at the touchdown, such that the angular momentum about the contact point is pLand
+    after the impact, with the body close to upright and the knee close to kneeLand; the leg turns with the change of
+    the posture and with the conserved angular momentum L about the center of mass until the touchdown"""
     def Residuals(x):
         a = FlightMomentumCoefficients(np.array([q[0], x[0], x[1]]))
         qLand = np.array([q[0] - (a[1]*(x[0]-q[1]) + a[2]*(x[1]-q[2]))/a[0], x[0], x[1]])
@@ -290,8 +311,8 @@ def FlightTarget(q, x, L, com, vCom):
         tLand = (vCom[2] + np.sqrt(max(vCom[2]**2 + 2*gz*(com[2]-hCom), 0)))/gz
         qLand[0] += L/a[0]*tLand
         vzLand = min(vCom[2] - gz*tLand, -0.1)
-        yCom = np.clip((-L + mTotal*hCom*vCom[1])/(mTotal*vzLand), -0.1, 0.1) #the center of mass relative to the contact point
-        return np.array([(ComOffset(qLand) - yCom)/0.005, qLand.sum(), (x[0]-kneeLand)/0.5])
+        yCom = np.clip((pLand - L + mTotal*hCom*vCom[1])/(mTotal*vzLand), -0.1, 0.1) #the center of mass relative to the contact point
+        return np.array([(ComOffset(qLand) - yCom)/0.005, qLand.sum()/0.25, (x[0]-kneeLand)/0.5])
     for it in range(6): #Gauss-Newton
         f = Residuals(x)
         J = np.array([(Residuals(x+1e-5*e)-f)/1e-5 for e in np.eye(2)]).T
@@ -310,26 +331,36 @@ def PreStepControl(mbs, t):
         positions, velocities, omegas = BodyStates(robot)
         gap = positions[0][2] - rFoot
         phase = robot['phase']
-        if phase == 'stance' and any(abs(t-tHop) < 0.5*Ts for tHop in tHops):
-            robot.update({'phase':'push', 'tPhase':t, 'kneePush0':robot['qCmd'][0], 'bodyPush':q.sum()})
-        elif phase in ['stance', 'push'] and gap > gapLiftOff and t > 0.1:
+        if phase == 'stance' and any(abs(t-tHop+tLean) < 0.5*Ts for tHop in tHops):
+            robot.update({'phase':'lean', 'tPhase':t})
+        elif phase == 'lean' and t-robot['tPhase'] > tLean-0.5*Ts:
+            robot.update({'phase':'push', 'tPhase':t, 'kneePush0':robot['qCmd'][0], 'bodyAngle0':q.sum()})
+        elif phase in ['stance', 'lean', 'push'] and gap > gapLiftOff and t > 0.1:
             robot.update({'phase':'flight', 'tPhase':t, 'xFlight':q[1:].copy()})
         elif (phase == 'flight' and gap < 0) or (phase == 'push' and t-robot['tPhase'] > tPush+0.05):
             robot.update({'phase':'stance', 'tPhase':t, 'qTouchdown':q.copy()})
 
-        if robot['phase'] == 'stance':
-            #LQR about a reference posture, which moves from the posture at the touchdown to the crouch
+        if robot['phase'] in ['stance', 'lean']:
             p = AngularMomentum(positions, velocities, omegas, positions[0]-[0,0,rFoot], [0,0,0])
-            x, dx = SmoothStep01((t-robot['tPhase'])/tRecover)
-            qRef = robot['qTouchdown'] + x*(qCrouch - robot['qTouchdown'])
-            v = (qCrouch - robot['qTouchdown'])[1:]*dx/tRecover - K@(np.hstack([q, p]) - np.hstack([qRef, 0]))
+            x, dx = SmoothStep01((t-robot['tPhase'])/(tRecover if robot['phase'] == 'stance' else tLean))
+            if robot['phase'] == 'stance':
+                #LQR about a reference, which moves along the postures of equilibrium from the knee angle at the
+                #touchdown to the crouch, with the gains scheduled by the knee angle; the error of the posture at the
+                #touchdown and its angular momentum are caught by the feedback
+                kneeTouchdown = np.clip(robot['qTouchdown'][1], kneeTable[0], kneeTable[-1])
+                qRef, KRef, dqRef = Scheduled(kneeTouchdown + x*(kneeCrouch-kneeTouchdown))
+                v = dqRef[1:]*(kneeCrouch-kneeTouchdown)*dx/tRecover - KRef@(np.hstack([q, p]) - np.hstack([qRef, 0]))
+            else:
+                #the reference of the angular momentum moves to pLean: the robot starts to tip forward
+                qRef = qCrouch
+                v = -K@(np.hstack([q, p]) - np.hstack([qCrouch, pLean*x]))
             v = np.clip(v, -vMax, vMax)
-            if robot['tPhase'] > 0 and t-robot['tPhase'] < tHold: v = 0*v
+            if robot['phase'] == 'stance' and robot['tPhase'] > 0 and t-robot['tPhase'] < tHold: v = 0*v
             tau = GravityTorques(qRef)
         elif robot['phase'] == 'push':
-            #the knee stretches at an accelerating rate, the hip keeps the angle of the body
+            #the knee stretches at an accelerating rate, the hip turns the body forward by bodyPush
             s = min((t-robot['tPhase'])/tPush, 1)**2
-            qPush = np.array([robot['kneePush0'] + (kneePush-robot['kneePush0'])*s, robot['bodyPush'] - q[0] - q[1]])
+            qPush = np.array([robot['kneePush0'] + (kneePush-robot['kneePush0'])*s, robot['bodyAngle0'] + bodyPush*s - q[0] - q[1]])
             v = (qPush - robot['qCmd'])/Ts
             tau = tauCrouch*(1-s)
         else:
@@ -354,7 +385,7 @@ mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings() #takes currently set values or default values
 
-tEnd = 6
+tEnd = 8.5
 h = 0.0002  #small step size to resolve the contact
 
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
