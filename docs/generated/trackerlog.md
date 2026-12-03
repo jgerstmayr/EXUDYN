@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.78.dev1
+- Exudyn version = 1.14.83.dev1
 - last change = 2026-12-03
-- Number of issues = 3856
-- Number of resolved issues = 3831 (78 in current version)
+- Number of issues = 3859
+- Number of resolved issues = 3836 (83 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: keep the COLAMD analysis while the pattern of the Jacobian holds (#3855)
-  - description: The EigenSparse solver analyzes the pattern (COLAMD ordering, symbolic structure) at every factorization: sparseLUAnalyses equals factorizations on all models measured, and the analysis is 25-30 % of the factorization timer on chains, beams and ANCF cables. The analysis is kept and reused while the pattern of the system Jacobian is unchanged, and redone when it changes (contact switches, a new pattern). \[2026-12-03, Claude-JG\]: linearSolver.reuseAnalyzedPattern exists (default False; reanalyzes when the number of nonzeros changes or the factorization fails). To do: measure it on the performance models and decide whether it becomes the default or is switched on by the solver when the pattern is constant.
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once (#3857)
+  - description: With linearKinematics, ObjectSolidFEM evaluates the linearized strain and the small-strain limit of the material element by element at every evaluation of the forces and computes the Jacobian numerically, although forces and Jacobian are linear in the coordinates for a linear elastic material. For a linear material without temperature and history, the stiffness matrix (and a stiffness-proportional damping matrix) is assembled once, the forces are its product with the coordinates and the Jacobian is the matrix itself, as for ObjectGenericODE2 of a linear mesh. Materials with history (plasticity) or temperature keep the element-wise evaluation. \[2026-12-03, Claude-JG\]: Correction: the element Jacobian is analytic (numerical only with numericalJacobian=True); what a constant matrix saves is the evaluation of the strains, the material and the element Jacobians at the Gauss points of every element at every Newton step.
   - date raised: 2026-12-03
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
@@ -12621,9 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-02
 - `EXAMPLE` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Demos: a subfolder python/Examples/demos with showcase models (#3843)
   - description: A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.
-  - date raised: 2026-12-02
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectANCFThinPlate: the Jacobian by automatic differentiation dominates the computation time of models with plates (#3836)
-  - description: The Jacobian of ObjectANCFThinPlate is computed by automatic differentiation with DReal36 and takes about 3 ms per element and update, twice that with stiffnessProportionalDamping. In the example contactFlexiblePlate.py (16 elements, 1000 steps) it takes most of the 50 s; the contacts are not the bottleneck. To be measured and reduced: an analytic or partly analytic Jacobian, reuse between the stiffness and the damping pass, or fewer evaluations per step.
   - date raised: 2026-12-02
 - `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
   - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
@@ -12679,10 +12676,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
-- `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
-  - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque \[2026-12-02, Claude-JG\]: 2026-12-02, revision1.15 step RG9.20.1: SensorBody Force on ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D, from connectors, constraints and loads (forceSources); rigid bodies, FFRF bodies, kinematic trees and the GeneralContact follow in RG9.20.2-RG9.20.5. \[2026-12-03, Claude-JG\]: 2026-12-03, revision1.15 step RG9.20.4: SensorKinematicTree Force, Torque, ForceLocal, TorqueLocal of a link, the joint reaction (jointReaction=True, default) or the external force on the link.
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2025-04-15
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)
   - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)

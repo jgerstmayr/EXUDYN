@@ -1319,6 +1319,21 @@ RG4.60 to RG4.69.
   component against the joint forces, the external force, the local values and the torque about a point, $10^{-14}$;
   (b) a link held at its end by an ObjectJointGeneric, static: the joint carries $mg/2$, no torque. Images looked at.
 
+- The step as planned (the plan text):
+
+  The links of `ObjectKinematicTree`, through `SensorKinematicTree` with `Force` / `Torque` (and the local variants). If possible - the feasibility is the first part of the step, and if it fails the step records why and the tree is refused in the check.
+
+  Two quantities of a link $i$, both at the current state:
+
+  - **The external force on the link**: the loads and connectors on `MarkerKinematicTreeRigid` of link $i$, as the point forces and torques they apply before the projection into the joint coordinates, plus the link's own `linkForces` / `linkTorques` and gravity (selected by the sources as in RG9.20.1);
+  - **The joint reaction**: the force and torque the parent transmits to link $i$ through its joint, by the recursive Newton-Euler pass the tree already uses for its ODE2 LHS - for each link $\mathbf{f}_i = \mathbf{M}_i \mathbf{a}_i + \mathbf{v}_i \times^* \mathbf{M}_i \mathbf{v}_i - \mathbf{f}^{\mathrm{ext}}_i$, accumulated from the tips to the root, with the accelerations from the current `Coordinates_tt`. Its component along the joint axis is the joint force (driving plus `jointForceVector` plus control), the others the constraint reaction.
+
+  The sensor chooses between them by a parameter (default: the joint reaction, which is what a force sensor in a robot joint measures); the reference point is the joint frame of the link, the force in global or in the link frame.
+
+  Refused: a tree whose link markers carry items whose point force cannot be recovered (a user connector that gives only generalized forces), a `forceUserFunction` of the tree acting on the joint coordinates (counted only in the joint component, the check warns rather than refuses if that is the agreed meaning).
+
+  Test model: a two-link planar arm at rest under gravity (the base joint reaction equal to the weight of both links and its moment), and in motion against the same arm built of rigid bodies and revolute joints with the joint `Force` / `Torque` outputs.
+
 ### RG5.9.14 — the deep nested dissection on the performance models (2026-12-02, #3632)
 
 - Measured by a sub-agent (venvP312, 8 threads, default COLAMD against ND depth 12, fact / solve / total in s):
@@ -1372,6 +1387,36 @@ RG4.60 to RG4.69.
   mini examples, the parameter conversion record and the drawing settings of seven items updated. Images of the
   surface-surface block, the deformable surfaces, the cable contact and the surface neighbours looked at.
 
+- The step as planned, with the table of names the maintainer decided (the plan text):
+
+  Maintainer 2026-12-02: the contact drawing settings belong to visualizationSettings.contact, the switches to contact.show; the surfaces and curves of the contact items are drawn by the contact items under contact.show (default off, switchable in the renderer), the markers draw what they are based on (as MarkerSuperElement* draws its nodes); connectors.showContact is historic (the 2D cable contacts). Proposal for decision - the old names deprecated (Deprecated(version, 2031)), redirected to the new ones:
+
+  | now | proposed | what it switches / note |
+  |---|---|---|
+  | `connectors.showContact` | `contact.show.curves`, `contact.show.circles`, `contact.show.points` | the curve segments of ObjectContactCurveCircles and the cable segments of ObjectContactCircleCable2D / FrictionCircleCable2D; their circles; the two points of ObjectContactCoordinate and the contact points of the cable contacts. The deprecated flag sets all three |
+  | - (new) | `contact.show.curves` | also the curves of ObjectContactSphereCurve, CurveCurve, CurveSurface (the curve markers) |
+  | - (new) | `contact.show.surfaces` | the patches of the surface markers of ObjectContactSphereSurface, CurveSurface, SurfaceSurface, drawn by the contact item |
+  | `contact.showSurfaceNormals` | `contact.show.surfaceNormals` | the normals of those patches, drawn with them by the contact item |
+  | `contact.surfaceNormalsLength` | stays | default 0.1 m (done 2026-12-02); 0: a quarter of the patch |
+  | `contact.showContactForces` | `contact.show.forces` | the prefix contact is redundant inside contact |
+  | `contact.showContactForcesValues` | `contact.show.forceValues` | |
+  | `contact.contactForcesFactor` | `contact.forcesFactor` | length per force |
+  | `contact.contactForcesRadius` | `contact.forcesRadius` | |
+  | `contact.showSearchTree` | `contact.show.searchTree` | GeneralContact |
+  | `contact.showSearchTreeCells` | `contact.show.searchTreeCells` | |
+  | `contact.showBoundingBoxes` | `contact.show.boundingBoxes` | |
+  | `contact.colorSearchTree` | `contact.color.searchTree` | as the colors of the shapes |
+  | `contact.colorBoundingBoxes` | `contact.color.boundingBoxes` | |
+  | `contact.contactPointsDefaultSize` | `contact.pointsSize` | the radius of the points of show.points |
+  | `connectors.contactPointsDefaultSize` | removed (deprecated) | marked 'do not use' already |
+  | `contact.tilingSpheres`, `contact.tilingCurves` | stay | |
+
+  The surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) then draw with `show=True` their base - the body point, the shell, the mesh nodes of the faces (markers.showMarkerNodes as MarkerSuperElement*) - and no longer their patches; to be decided with the table. Test: a model drawing every switch, images; the renderer dialog lists contact.show.
+
+  Maintainer 2026-12-03: as proposed; the deprecated names until 2029 (Deprecated(version, 2029)). The tiling of the drawn patches: until now pointsPerPatch of the visualization of each surface marker; the contact items draw them subdivided by their curvature (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling), at least contact.surfaceMinTiling - as the contour of the curved triangles.
+
+  Issue #3852.
+
 <a id="rg4-73-1"></a>
 ### RG4.73.1 — leggedRobot.py balances by an LQR and hops (2026-12-03, #3853, sub-agent)
 
@@ -1420,3 +1465,96 @@ RG4.60 to RG4.69.
   Much of the gain is the COLAMD analysis repeated at every factorization (25--30 % of the factorization timer on
   chains, beams and cables): keeping the analysis while the pattern holds is the cheaper target. A real block solver
   (about 1000 lines) not pursued.
+
+<a id="rg11-17-1"></a>
+### RG11.17.1 — The html navigation shows the folders of the examples and test models (2026-12-03, #3856)
+
+- Maintainer 2026-12-03: the examples and test models are too many for the navigation bar, where the new subfolders
+  of the examples look like the files next to them; navigate by the page of the folder instead.
+- tools/generators/examplesDocsEmitter.py: an index page has the toctree of its subfolders only (maxdepth 1) and a
+  table of its files, each a `{doc}` link with the first sentence of the `# Details:` block of its header (at most 120
+  characters, the Markdown characters escaped). conf.py marks the source pages orphan in `doctree-read`
+  (`MarkSourcePagesOrphan`) rather than by front matter, which would move the generated banner off the first line.
+- The navigation of the built pages: Examples with demos, robotics and FurtherExamples, TestModels without children;
+  the source pages keep their labels and are reached from the tables, the item pages and the search. The strict
+  build has no warning; the PDF had the listings excluded already.
+
+<a id="rg9-20-5"></a>
+### RG9.20.5 — Documentation and examples of the body force sensors (2026-12-03, #1989)
+
+- The detailed descriptions of SensorBody and SensorKinematicTree were written with RG9.20.1--RG9.20.4; added: the
+  force test models to the examples of SensorBody, SensorSuperElement points to SensorBody for the forces of a
+  superelement, and the symbol of the joint force of SensorKinematicTree, `$\fv$`, which a heredoc of RG9.20.4 had
+  turned into a form feed (the only control character in the tracked text files).
+- docs/manual/introduction.md, section *The forces on a body* (`sec-overview-sensors-forces`): a table of the sensors,
+  bodies and outputs, the sources, what is not included; robotics.md points to it for the joint forces of a robot;
+  revisions.md links both.
+- New example python/Examples/robotics/serialRobotJointForces.py: the Puma560 as ObjectKinematicTree with a payload of
+  5 kg as a load at the tool, the dynamic compensation, a SensorKinematicTree with `jointReaction=True`, `ForceLocal`
+  and `TorqueLocal` on every link; the component about the joint axis equals the drive torque of Robot.AddSensors to
+  $8\cdot10^{-9}$ relative (the Newton tolerance of the accelerations); drive torques up to 142 Nm, radial bearing forces
+  up to 722 N, bending torques up to 141 Nm in the first joint; 0.05 s of solver time. Images at 0, 1 and 1.75 s looked
+  at.
+- Not done as planned: a mini example per output - an item has one mini example, and the force outputs are shown by
+  the four test models (sensorBodyForceMassPointTest, sensorBodyForceRigidBodyTest, sensorBodyForceFFRFTest,
+  kinematicTreeJointForceTest) and the example.
+
+<a id="rg5-19"></a>
+### RG5.19 — ObjectANCFThinPlate: the analytic Jacobian (2026-12-03, #3836, sub-agent)
+
+- Before: automatic differentiation with 36 directions (DReal36) of the whole routine of the internal forces, twice
+  with Kelvin-Voigt damping (seeded in $\mathbf{q}$ and in $\dot{\mathbf{q}}$): 1.27 ms per element and call with the
+  full integration ($5\times5$ points), 2.9 to 3.1 ms with damping, 65 times the evaluation of the forces; 62 % of the
+  34.6 s of contactFlexiblePlate.py.
+- Now analytic. At a point of weight $w$: $\mathbf{f} = w\,\mathbf{B}^T\boldsymbol{\sigma}$, with the strains or
+  curvatures $\mathbf{e}(\mathbf{p})$ of the local vectors $\mathbf{p} = \mathbf{S}\mathbf{q}$
+  ($\mathbf{r}_{,x}, \mathbf{r}_{,y}$; for the bending also $\mathbf{r}_{,xx}, \mathbf{r}_{,yy}, \mathbf{r}_{,xy}$),
+  $\mathbf{B} = \partial\mathbf{e}/\partial\mathbf{q}$, $\boldsymbol{\sigma} = \mathbf{D}(\mathbf{e}-\mathbf{e}_{ref}) +
+  \beta\,\mathbf{D}\mathbf{B}\dot{\mathbf{q}}$. As $\mathbf{B}\dot{\mathbf{q}}$ is the exact rate of $\mathbf{e}$:
+  $\partial\mathbf{f}/\partial\mathbf{q} = w[\mathbf{B}^T\mathbf{D}\mathbf{B} + \sum_k \sigma_k \mathbf{H}_k +
+  \beta\,\mathbf{B}^T\mathbf{D}\mathbf{G}]$, $\mathbf{G}_k = (\mathbf{H}_k\dot{\mathbf{q}})^T$,
+  $\partial\mathbf{f}/\partial\dot{\mathbf{q}} = w\beta\,\mathbf{B}^T\mathbf{D}\mathbf{B}$; both factors of the solver
+  go into one local tangent, expanded once as $\mathbf{S}^T\mathbf{K}_{loc}\mathbf{S}$. The Hessians of the membrane
+  strains are multiples of the unit matrix; for $\kappa = c\,(\mathbf{n}\cdot\mathbf{a})/(|\mathbf{n}|\rho)$,
+  $\mathbf{n} = \mathbf{r}_{,x}\times\mathbf{r}_{,y}$, with $f = \mathbf{n}\cdot\mathbf{a}$, $u = 1/(|\mathbf{n}|\rho)$,
+  $L = \ln|\mathbf{n}| + \ln\rho$: $\nabla\kappa = c\,u(\nabla f - f\nabla L)$, $\mathbf{H}_\kappa = c\,u(\mathbf{H}_f -
+  \nabla f\,\nabla L^T - \nabla L\,\nabla f^T + f(\nabla L\,\nabla L^T - \mathbf{H}_L))$. The AD path is removed.
+- Verification: against the automatic differentiation on 891 Jacobians (flat, skewed, warped; the three integration
+  modes; 1, 4, 12 thickness values; all damping options; deformed and moving states) within $7.5\cdot10^{-16}$
+  relative. New test model ANCFThinPlateJacobianTest.py: against the numerical Jacobian, 14 cases, below
+  $2\cdot10^{-7}$.
+- Time per element and call: 0.085 ms (full integration) and 0.022 ms (reduced), with or without damping - 13 to 35
+  times faster. contactFlexiblePlate.py 14 to 16 s instead of 34.6 s, the same 6636 Newton iterations and 377
+  Jacobians; the plate test models 3 to 7 times faster, the same Newton iterations, results within $1.9\cdot10^{-13}$
+  (contactSphereDeformableSurfaceTest 5363 instead of 5361 iterations, same result). ANCFThinPlateSlitAnnularPlateTest
+  is $3.7\cdot10^{-14}$ from its reference, the tolerance $5\cdot10^{-14}$.
+
+<a id="rg5-9-15"></a>
+### RG5.9.15 — EigenSparse keeps the analysis of the pattern by default (2026-12-03, #3855, sub-agent)
+
+- Earlier (#3434, revision2026c): the flag worked and gave the same results, but only 1.6 % on the sparse test
+  models and nothing on the performance models, so it stayed False; it re-analyzed when the number of nonzeros changed.
+- The analysis of SparseLU (the column permutation, COLAMD and the postorder of the elimination tree; the elimination
+  tree) is a function of the index arrays only; `factorize` repeats the symbolic factorization with partial pivoting
+  and uses the tree only to limit the panel width. A stale analysis of a different pattern with the same $n$ is
+  therefore correct, only with more fill: 2000 random pairs, equal $n$ and nnz, a third with a weak diagonal, no
+  failure, backward error $9.1\cdot10^{-16}$ (fresh $9.5\cdot10^{-16}$), $1.56\times$ the fill. The hazard of the old check
+  was a different $n$ with the same nnz.
+- Now: the analysis is kept while the index arrays equal those analyzed (`PatternIsAnalyzed`, a compare of 0.012 ms
+  against 8 ms of analysis at nnz $2\cdot10^5$), so the factors are the same to the bit; the repetition after a failed
+  factorization is removed (the same pattern gives the same analysis); the analysis is forgotten at a reset, a PARDISO
+  fallback, the parallel substitution and a failure. Default True.
+- Measured (venv P311, each model in its own process): 81 sparse test models, factorization timer $4.62\to3.89$ s
+  ($-16$ %), total $45.3\to44.3$ s; 9 contact examples $40.3\to30.5$ s ($-24$ %), total $466\to453$ s; chains up to
+  $-33$ % (rollerChainDriveTest total $-13$ %, chainDriveExample $83.2\to73.4$ s). The performance models factorize
+  only 4 to 52 times (modified Newton), and the spring chain, the solid FEM and the AD model change their pattern at
+  every factorization, hence the small gain there (perf3DRigidBodies $0.77\to0.73$ s). Contact switching and dropped
+  entries re-analyze at no extra cost (createSphereQuadContact 416 analyses for 928 factorizations).
+
+<a id="rg17-15-1"></a>
+### RG17.15.1 — The surface markers have no pointsPerPatch in their visualization (2026-12-03, #3858)
+
+- Maintainer 2026-12-03: remove it rather than deprecate it, it was public for one week (1.14.6 to 1.14.76) only.
+- `pointsPerPatch` removed from the visualization of MarkerRigidSurface, MarkerShellSurface and
+  MarkerSuperElementSurface, with its entries in the deprecations list; no model used it. The parameter of the same name
+  of ObjectContactSurfaceSurface, the Gauss points per patch, stays.

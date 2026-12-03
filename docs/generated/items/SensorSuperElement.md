@@ -50,6 +50,9 @@ coordinates (`ObjectFFRFreducedOrder`).
 its page lists them - the section on superelement output variables of `ObjectFFRFreducedOrder`, e.g.
 the displacement or position of the mesh node in the local or global frame.
 
+The forces on a superelement are measured by `SensorBody`: `ForceCoordinates`, the generalized forces on all its
+coordinates, and of an FFRF body the force and the torque on its reference frame.
+
 (miniexample-sensorsuperelement)=
 ## Mini example
 

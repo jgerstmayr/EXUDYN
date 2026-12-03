@@ -22,9 +22,6 @@ The parameters of the item; in a dictionary, its type is 'SuperElementSurface':
 | **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m] |
 | **visualization** | VMarkerSuperElementSurface |  |  | parameters for visualization of item |
 
-
-Deprecated parameters, which still work and give a `DeprecationWarning` when set other than their default: `pointsPerPatch` (deprecated since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling.
-
 ## Visualization parameters
 
 The parameters of `VMarkerSuperElementSurface`, given as `visualization`:
@@ -32,7 +29,6 @@ The parameters of `VMarkerSuperElementSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **pointsPerPatch** | PInt |  | 2 | has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing

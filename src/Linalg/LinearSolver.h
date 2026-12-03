@@ -514,8 +514,9 @@ private:
 	Index numberOfRows;				//!< as the triplet structure does not provide this information, it must be stored separately
 	Index numberOfColumns;			//!< as the triplet structure does not provide this information, it must be stored separately
 
-	Index analyzedPatternLastNNZ;   //!< number of non-zeros of last analyzedPattern computation
-	bool reuseAnalyzedPattern;      //!< True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; 
+	std::vector<int> analyzedOuterIndex; //!< the column starts of the matrix whose pattern SparseLU analyzed last; empty: none (#3855)
+	std::vector<int> analyzedInnerIndex; //!< the row indices of that matrix (#3855)
+	bool reuseAnalyzedPattern;      //!< True: SparseLU keeps its analysis while the pattern of the matrix is the same (#3855)
 	bool usePardiso;                //!< true: factorization and solve by MKL PARDISO, LinearSolverType::PardisoMKL (#3431)
 	bool pardisoFallenBack;         //!< true: PARDISO failed, SparseLU is used until the solver is initialized again (#3431)
 	bool pardisoMatrixBySparseLU;   //!< true: the current matrix fell back to SparseLU, the next one goes to PARDISO (#3538)
@@ -554,7 +555,6 @@ public:
 		SetMatrixBuiltFromTriplets(false);
 		numberOfRows = 0;
 		numberOfColumns = 0;
-		analyzedPatternLastNNZ = 0;
 		reuseAnalyzedPattern = false;
 		usePardiso = false;
 		pardisoFallenBack = false;
@@ -585,8 +585,8 @@ public:
 	}
 	virtual bool IsSymmetric() const override { return isSymmetric; }
 
-	//! reuse pattern for faster computation [experimental]
-	virtual void SetReuseAnalyzedPattern(bool flag) override { reuseAnalyzedPattern = flag; }
+	//! keep the analysis of SparseLU while the pattern is the same; as the analysis depends on the pattern only, the factors are the same (#3855)
+	virtual void SetReuseAnalyzedPattern(bool flag) override { reuseAnalyzedPattern = flag; ForgetAnalyzedPattern(); }
 	virtual void SetDropThreshold(Real threshold) override { dropThreshold = threshold; }
 	//! the settings read at each factorization and solve, so that a change during the simulation acts; they must live
 	//! while the matrix is factorized or solved; nullptr: the defaults (#3633)
@@ -678,6 +678,10 @@ public:
     virtual Index FactorizeNew() override; // bool ignoreRedundantEquation = false, Index redundantEquationsStart = 0);
 
 private:
+	//! true if the compressed matrix has the pattern SparseLU analyzed last (#3855)
+	bool PatternIsAnalyzed() const;
+	//! the next factorization analyzes the pattern again (#3855)
+	void ForgetAnalyzedPattern() { analyzedOuterIndex.clear(); analyzedInnerIndex.clear(); }
 	//! factorize with PARDISO; true on success, false after a fallback to SparseLU (#3431)
 	bool FactorizePardiso();
 	//! switch to SparseLU for the current matrix, or after linearSolver.pardiso.maximumFallbacks for the rest of the simulation,

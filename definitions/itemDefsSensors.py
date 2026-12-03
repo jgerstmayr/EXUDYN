@@ -240,7 +240,8 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sPoint)[1] #0.7
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1650230},
-    examples=['Examples/notebooks/tutorialSpringDamperCreate.py', 'Examples/notebooks/tutorialRigidBody.py', 'Examples/notebooks/tutorialRigidBodyCreate.py', 'Examples/fourBarMechanism3D.py'],
+    examples=['Examples/notebooks/tutorialSpringDamperCreate.py', 'Examples/notebooks/tutorialRigidBody.py', 'Examples/notebooks/tutorialRigidBodyCreate.py', 'Examples/fourBarMechanism3D.py',
+              'TestModels/sensorBodyForceMassPointTest.py', 'TestModels/sensorBodyForceRigidBodyTest.py', 'TestModels/sensorBodyForceFFRFTest.py'],
     detailedDescription=r"""    #### Attached to
 
     The body `bodyNumber`, at the point `localPosition` $\pLocB$. The local position is given in the
@@ -388,6 +389,9 @@ definitions.append(ItemDefinition(
     `outputVariableType` is one of the output variables the superelement provides for its mesh nodes, as
     its page lists them - the section on superelement output variables of `ObjectFFRFreducedOrder`, e.g.
     the displacement or position of the mesh node in the local or global frame.
+
+    The forces on a superelement are measured by `SensorBody`: `ForceCoordinates`, the generalized forces on all its
+    coordinates, and of an FFRF body the force and the torque on its reference frame.
     """,
     mainParentClass=MainParentClassMainSensor,
     visuParentClass=VisuParentClassVisualizationSensor,
@@ -484,7 +488,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sLink)[0] #0.75
     """,
     miniExamplePerformanceTest={'numberOfSteps': 628000},
-    examples=['TestModels/kinematicTreeConstraintTest.py', 'TestModels/kinematicTreeJointForceTest.py'],
+    examples=['TestModels/kinematicTreeConstraintTest.py', 'TestModels/kinematicTreeJointForceTest.py', 'Examples/robotics/serialRobotJointForces.py'],
     detailedDescription=r"""    #### Attached to
 
     The `ObjectKinematicTree` `objectNumber`, at its link `linkNumber` $n_l$ and the point
@@ -497,7 +501,7 @@ definitions.append(ItemDefinition(
     rotation of that point of the link.
 
     `Force` and `Torque`, global, and `ForceLocal` and `TorqueLocal`, in the frame of the link, measure with
-    `jointReaction=True` the force $v$ and the torque the parent link (or the ground) transmits to the link through
+    `jointReaction=True` the force $\fv$ and the torque the parent link (or the ground) transmits to the link through
     its joint - what a force sensor in the joint measures: the recursive Newton-Euler forces of the link and its
     descendants with the current accelerations, less the forces of the loads, connectors and constraints on their
     markers `MarkerKinematicTreeRigid`, each taken as a force and a torque by the Jacobians of a rigid motion of these

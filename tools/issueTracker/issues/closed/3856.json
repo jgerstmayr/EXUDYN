@@ -1,0 +1,16 @@
+{
+  "number": 3856,
+  "title": "The html navigation shows the folders of the examples and test models, not their several hundred files",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The navigation bar of the html documentation listed every example and test model page under its index, so that the subfolders of the examples (demos, robotics, ...) looked like the files next to them. The index pages list the files in a table with the first sentence of their header, and only the index pages of the folders are in the table of contents; the source pages are orphans for Sphinx.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 13:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/generators/examplesDocsEmitter.py",
+  "releaseNotes": "The html documentation lists the folders of the examples and test models in its navigation, not their files; the page of a folder has a table of its files with a short description of each.",
+  "resolvedInVersion": "1.14.82"
+}

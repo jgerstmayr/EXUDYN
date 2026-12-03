@@ -140,13 +140,13 @@ The development versions after 1.14.6, which lead to 1.15.
   cable contacts, of `ObjectContactCurveCircles` and `ObjectContactCoordinate`; the deprecated flag switches the curves
   only. The old names are deprecated until 2029. The surfaces of the surface markers are drawn by the contact items
   with `contact.show.surfaces` (default off), each patch subdivided by its curvature and at least
-  `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers has no effect, and the
+  `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers is removed, and the
   markers draw their point, the nodes of the plate elements or the mesh nodes of the faces. `contact.show.curves` also
   draws the curves of the curve markers of the contact items as lines.
 
 ### What is new to use
 
-- **The force on a mass point or a rigid body by SensorBody** (#1989): with the output `Force`, a `SensorBody` on
+- **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`
   acting on its coordinates, selected by `forceSources`; of a rigid body also `Torque` about its reference point, and
@@ -156,7 +156,8 @@ The development versions after 1.14.6, which lead to 1.15.
   `SensorKinematicTree` gives with `Force`, `Torque`, `ForceLocal` and `TorqueLocal` the force and torque on a link of
   `ObjectKinematicTree`: by default (`jointReaction=True`) what its parent transmits through the joint, as a force sensor
   in the joint measures it, else the external force of the loads, connectors and constraints on its markers, its
-  `linkForces`, `linkTorques` and weight.
+  `linkForces`, `linkTorques` and weight. An overview is in {ref}`sec-overview-sensors-forces`;
+  `Examples/robotics/serialRobotJointForces.py` measures the drive torques and the bearing loads of a serial robot.
 - **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
   --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
@@ -221,6 +222,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `totalJacobian`, so the sum of the timers stays below `timer.total`. The pivot threshold of the experimental
   parallel substitution, `exudyn.special.solver.eigenSparse.parallelSubstitutionPivotThreshold`, is $10^{-6}$ (was $10^{-3}$, which
   made nearly every factorization of ANCF cables fall back to the serial solve).
+- **The Jacobian of `ObjectANCFThinPlate` is analytic** (#3836): 15 to 35 times faster per element than the automatic
+  differentiation before, with damping at no extra cost; `contactFlexiblePlate.py` runs in less than half the time.
+  The results are the same up to the round-off of the Newton iteration.
+- **EigenSparse keeps the analysis of the pattern** (#3855): `linearSolver.reuseAnalyzedPattern` is True by default.
+  The column ordering of SparseLU is kept while the pattern of the Jacobian is identical and computed again when it
+  changes, so the results are the same to the bit; the factorizations are about 16 % shorter on average, up to a third
+  for chains, beams and cables.
+- **The html navigation shows the folders of the examples and the test models** (#3856): their pages are listed in a
+  table, with the first sentence of their header, on the page of their folder, and no longer each in the navigation.
 
 ### Errors that say more
 

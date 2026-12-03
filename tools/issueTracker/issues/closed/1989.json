@@ -2,11 +2,14 @@
   "number": 1989,
   "title": "Body force sensor",
   "author": "JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque [2026-12-02, Claude-JG]: 2026-12-02, revision1.15 step RG9.20.1: SensorBody Force on ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D, from connectors, constraints and loads (forceSources); rigid bodies, FFRF bodies, kinematic trees and the GeneralContact follow in RG9.20.2-RG9.20.5. [2026-12-03, Claude-JG]: 2026-12-03, revision1.15 step RG9.20.4: SensorKinematicTree Force, Torque, ForceLocal, TorqueLocal of a link, the joint reaction (jointReaction=True, default) or the external force on the link.",
   "dateRaised": "2025-04-15",
   "deadline": "2025-10-12",
-  "workingRemarks": "kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)"
+  "dateResolved": "2026-12-03 13:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "SensorBody gives the force (Force, ForceLocal) and, for rigid and FFRF bodies, the torque on mass points, rigid bodies and the reference frame of FFRF bodies, and ForceCoordinates of a superelement; SensorKinematicTree gives the joint reaction (jointReaction=True) or the external force and torque of a link. The force is computed from the connectors, constraints, loads and GeneralContact acting on the body, selected by forceSources, when the sensor is evaluated. Documented in the introduction (The forces on a body); example robotics/serialRobotJointForces.py.",
+  "resolvedInVersion": "1.14.79"
 }

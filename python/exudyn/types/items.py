@@ -2571,7 +2571,6 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '12', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
@@ -2588,7 +2587,6 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '4', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
@@ -2606,7 +2604,6 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '2', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },

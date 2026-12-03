@@ -127,8 +127,8 @@ $\Dm_b$ = `strainCoefficients[0]`/`thickness[0]`: a homogeneous isotropic plate.
 The mass matrix is constant (Gauss $5 \times 5$). Mass-proportional damping adds $\fv_d = \alpha \Mm \dot\qv$;
 Kelvin-Voigt damping adds $\beta_\varepsilon \Dm_\varepsilon \dot\teps$ to the membrane forces and
 $\beta_\kappa \Dm_\kappa \dot\tkappa$ to the moments, evaluated in the current configuration, so that it does not damp a
-rigid-body motion. The Jacobian is computed by automatic differentiation with respect to the coordinates and, for
-the damping, the velocities.
+rigid-body motion. The Jacobian is analytic: the tangent stiffness from the first and second derivatives of the
+strains and curvatures, together with the derivatives of the damping forces by the coordinates and the velocities.
 
 A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
 of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
@@ -159,7 +159,7 @@ the hemispherical shell with a hole under radial forces, also the linear case of
 (ANCFThinPlatePinchedCylinderTest.py), all of Sze et al. (2004); the static cantilever and the eigenfrequencies of the
 square plate of Schwab et al. (2007) (ANCFThinPlateSchwabPlateTest.py); a plate of linearly varying thickness falling
 under gravity (ANCFThinPlateFallingTaperedPlateTest.py); the frame of the slopes and torques
-(ANCFThinPlateRotationTest.py).
+(ANCFThinPlateRotationTest.py); the analytic Jacobian against a numerical one (ANCFThinPlateJacobianTest.py).
 
 ### Development
 

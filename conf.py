@@ -587,7 +587,21 @@ def TableWidths(app, doctree, docname):
         table["classes"].append("colwidths-given")
 
 
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#THE SOURCE PAGES OF THE EXAMPLES AND TEST MODELS OUT OF THE NAVIGATION
+#The several hundred pages of source listings would fill the navigation bar, where a file looks like a folder. Their
+#index pages list them in a table instead (tools/generators/examplesDocsEmitter.py), so they are in no toctree and are
+#marked orphan here - here rather than by front matter, as a generated page says in its first line who wrote it.
+sourcePageFolders = ('docs/generated/examples/', 'docs/generated/testModels/')
+
+def MarkSourcePagesOrphan(app, doctree):
+    docname = app.env.docname
+    if docname.startswith(sourcePageFolders) and not docname.endswith('Index'):
+        app.env.metadata[docname]['orphan'] = True
+
+
 def setup(app):
+    app.connect("doctree-read", MarkSourcePagesOrphan)
     app.connect("source-read", AppendCitationDefinitions)
     app.connect("doctree-resolved", BreakToNewline)
     app.connect("doctree-resolved", TableWidths)

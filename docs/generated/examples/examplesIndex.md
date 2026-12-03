@@ -5,168 +5,171 @@
 This section includes the examples of Exudyn, those of the subfolders on the pages below. They can also be found and downloaded at the [Examples folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples).
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 1
 
 demos/demosIndex
 robotics/roboticsIndex
 FurtherExamples/FurtherExamplesIndex
-3SpringsDistance
-addPrismaticJoint
-addRevoluteJoint
-ALEANCFpipe
-ANCFALEtest
-ANCFcableCantilevered
-ANCFcantileverTest
-ANCFcantileverTestDyn
-ANCFcontactCircle
-ANCFcontactCircle2
-ANCFmovingRigidbody
-ANCFrotatingCable2D
-ANCFslidingJoint
-ANCFslidingJoint2D
-ANCFslidingJoint2Drigid
-ANCFswitchingSlidingJoint2D
-ANCFtestHalfcircle
-ANCFtests2
-basicTutorial2024
-beltDriveALE
-beltDriveReevingSystem
-beltDrivesComparison
-bicycleIftommBenchmark
-bungeeJump
-camFollowerExample
-cartesianSpringDamper
-cartesianSpringDamperUserFunction
-chainDriveExample
-chatGPTupdate
-chatGPTupdate2
-CMSexampleCourse
-ComputeSensitivitiesExample
-contactCurvePolynomial
-contactCurveWithLongCurve
-contactFlexibleHalfPipe
-contactFlexiblePlate
-coordinateSpringDamper
-dispyParameterVariationExample
-doublePendulum2D
-finiteSegmentMethod
-flexibleBeamsFalling
-flexiblePendulumANCF
-flexibleRotor3Dtest
-fourBarMechanism3D
-geneticOptimizationSliderCrank
-graphicsCurvedShapes
-graphicsDataExample
-gyroStability
-homogeneousTransformationInterpolation
-HydraulicActuator2Arms
-HydraulicActuatorStaticInitialization
-HydraulicsUserFunction
-interactiveTutorial
-kinematicTreeAndMBS
-kinematicTreePendulum
-lavalRotor2Dtest
-lugreFrictionODE1
-lugreFrictionTest
-massSpringFrictionInteractive
-minimizeExample
-mouseInteractionExample
-mpi4pyExample
-multiMbsTest
-multiprocessingTest
-myFirstExample
-netgenSTLtest
-newtonsCradle
-NGsolveCMStutorial
-NGsolveCraigBampton
-NGsolveCreateFFRFreducedOrder
-NGsolveFFRF
-NGsolveFFRFSlidingJoint
-NGsolveGeometry
-NGsolveLinearFEM
-NGsolveModalAnalysis
-NGsolveOCCboundaries
-NGsolveOCCboundaries2
-NGsolveOCCgeometry
-NGsolvePistonEngine
-NGsolvePostProcessingStresses
-nMassOscillator
-nMassOscillatorEigenmodes
-nMassOscillatorInteractive
-ObjectFFRFconvergenceTestBeam
-ObjectFFRFconvergenceTestHinge
-objectFFRFreducedOrderNetgen
-openAIgymInterfaceTest
-openAIgymNLinkAdvanced
-openAIgymNLinkContinuous
-openAIgymTriplePendulum
-parameterVariationExample
-particleClusters
-particlesSilo
-particlesTest
-particlesTest3D
-particlesTest3D2
-pendulum
-pendulum2Dconstraint
-pendulumGeomExactBeam2D
-pendulumGeomExactBeam2Dsimple
-pendulumIftommBenchmark
-pendulumVerify
-performanceMultiThreadingNG
-plotSensorExamples
-pymeshlabFileImport
-reevingSystem
-reevingSystemOpen
-rendererNOGLFWexample
-renderWindowControls
-rigid3Dexample
-rigidBodyIMUtest
-rigidPendulum
-rigidRotor3DbasicBehaviour
-rigidRotor3DFWBW
-rigidRotor3Dnutation
-rigidRotor3Drunup
-rollerBearningModel
-ROSMassPoint
-scopeExample
-shapeOptimization
-simple4linkPendulumBing
-simulateInteractively
-SliderCrank
-sliderCrank3DwithANCFbeltDrive
-sliderCrank3DwithANCFbeltDrive2
-slidercrankWithMassSpring
-solidFEMCantilever
-solidFEMPlasticClip
-solutionViewerMultipleSimulations
-solutionViewerPreStepUserFunction
-solutionViewerTest
-solverFunctionsTestEigenvalues
-SpringDamperMasspointSystem
-SpringDamperMassUserFunction
-springDamperUserFunctionNumbaJIT
-springMassFriction
-springsDeactivateConnectors
-SpringWithConstraints
-stiffFlyballGovernor2
-stiffFlyballGovernorKT
-stlFileImport
-switchingConstraintsPendulum
-symbolicSystemExportRobot
-symbolicSystemRigidBodyPendulum
-symbolicSystemSpringDamper
-symbolicUserFunctionMasses
-TCPIPclientTest
-TCPIPexudynMatlab
-TCPIPserverTest
-testGymCartpole
-testGymCartpoleEnv
-testGymDoublePendulum
-testGymDoublePendulumEnv
-testHDF5loadSave
-texturesExample
-tippeTop
-tutorialNeuralNetwork
-universalJoint
-xExudynConfigSpecial
 ```
+
+| file | what it shows |
+|---|---|
+| {doc}`3SpringsDistance.py <3SpringsDistance>` | File to test ConnectorDistance and ConnectorSpringDamper with point mass |
+| {doc}`addPrismaticJoint.py <addPrismaticJoint>` | Create a chain of bodies connected with prismatic joints |
+| {doc}`addRevoluteJoint.py <addRevoluteJoint>` | Test for CreateRevoluteJoint utility function |
+| {doc}`ALEANCFpipe.py <ALEANCFpipe>` | ANCF ALE Cable2D test |
+| {doc}`ANCFALEtest.py <ANCFALEtest>` | ANCF ALE with under gravity |
+| {doc}`ANCFcableCantilevered.py <ANCFcableCantilevered>` | ANCFCable test with many cable elements |
+| {doc}`ANCFcantileverTest.py <ANCFcantileverTest>` | ANCF Cable2D cantilever test |
+| {doc}`ANCFcantileverTestDyn.py <ANCFcantileverTestDyn>` | Test with ANCF cantilever beam |
+| {doc}`ANCFcontactCircle.py <ANCFcontactCircle>` | ANCF Cable2D contact test |
+| {doc}`ANCFcontactCircle2.py <ANCFcontactCircle2>` | ANCF Cable2D contact test |
+| {doc}`ANCFmovingRigidbody.py <ANCFmovingRigidbody>` | ANCF ALE Cable2D test including a moving rigid body |
+| {doc}`ANCFrotatingCable2D.py <ANCFrotatingCable2D>` | ANCF Cable2D cantilever test |
+| {doc}`ANCFslidingJoint.py <ANCFslidingJoint>` | a rigid body hanging on a 3D ANCF cable by a sliding joint: ObjectJointCurve on a MarkerBeamCurve over the chain of ... |
+| {doc}`ANCFslidingJoint2D.py <ANCFslidingJoint2D>` | ANCF Cable2D element with sliding joint test |
+| {doc}`ANCFslidingJoint2Drigid.py <ANCFslidingJoint2Drigid>` | ANCF Cable2D element with sliding joint test |
+| {doc}`ANCFswitchingSlidingJoint2D.py <ANCFswitchingSlidingJoint2D>` | ANCF Cable2D element with SlidingJoint2D |
+| {doc}`ANCFtestHalfcircle.py <ANCFtestHalfcircle>` | ANCF Cable2D cantilever bent into a half circle |
+| {doc}`ANCFtests2.py <ANCFtests2>` | ANCF Cable2D further test file Example shows limitations of static solver: larger bending not possible |
+| {doc}`basicTutorial2024.py <basicTutorial2024>` |  |
+| {doc}`beltDriveALE.py <beltDriveALE>` | Model for belt drive |
+| {doc}`beltDriveReevingSystem.py <beltDriveReevingSystem>` | Model for belt drive |
+| {doc}`beltDrivesComparison.py <beltDrivesComparison>` | Comparison of functionality of different belt drives |
+| {doc}`bicycleIftommBenchmark.py <bicycleIftommBenchmark>` | bicycle Iftomm benchmark example https://www.iftomm-multibody.org/benchmark/problem/Uncontrolled_bicycle/ |
+| {doc}`bungeeJump.py <bungeeJump>` | Example to simulate a bungee jumper |
+| {doc}`camFollowerExample.py <camFollowerExample>` | Test for ObjectContactCurveCircles as Cam-follower We can either Cam with a curve (here |
+| {doc}`cartesianSpringDamper.py <cartesianSpringDamper>` | Example with CartesianSpringDamper and reference solution, to create simple system with mass point and spring-damper |
+| {doc}`cartesianSpringDamperUserFunction.py <cartesianSpringDamperUserFunction>` | Example with CartesianSpringDamper, using symbolic user function for definition of spring-damper force |
+| {doc}`chainDriveExample.py <chainDriveExample>` | A roller chain drive of chain 08B: a driver of 17 teeth, a driven sprocket of 25 teeth with a viscous load, and a ... |
+| {doc}`chatGPTupdate.py <chatGPTupdate>` | this file serves as a list of examples that shall be used by ChatGPT to update information on its internal knowledge of ... |
+| {doc}`chatGPTupdate2.py <chatGPTupdate2>` | this file serves as a documented example that shall be used by ChatGPT to update information on its internal knowledge ... |
+| {doc}`CMSexampleCourse.py <CMSexampleCourse>` | Create flexible multibody system |
+| {doc}`ComputeSensitivitiesExample.py <ComputeSensitivitiesExample>` | This example calculates the sensitivities of a mass-spring-damper-system by varying mass, spring,  |
+| {doc}`contactCurvePolynomial.py <contactCurvePolynomial>` | Test for ObjectContactCurveCircles with polynomial enhancement |
+| {doc}`contactCurveWithLongCurve.py <contactCurveWithLongCurve>` | Test for ObjectContactCurveCircles, curves generated from reeving system functionality |
+| {doc}`contactFlexibleHalfPipe.py <contactFlexibleHalfPipe>` | A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, a linear ObjectGenericODE2 whose outer face rests ... |
+| {doc}`contactFlexiblePlate.py <contactFlexiblePlate>` | A soft square plate of 4 x 4 ObjectANCFThinPlate elements, clamped at its edges, with a heavy ball and a rope on it: ... |
+| {doc}`coordinateSpringDamper.py <coordinateSpringDamper>` | Example with 1D spring-mass-damper system |
+| {doc}`dispyParameterVariationExample.py <dispyParameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |
+| {doc}`doublePendulum2D.py <doublePendulum2D>` | Simple double pendulum |
+| {doc}`finiteSegmentMethod.py <finiteSegmentMethod>` | Example of 2D finite segment method compared with ANCF cable elements |
+| {doc}`flexibleBeamsFalling.py <flexibleBeamsFalling>` | Flexible sticks falling onto two rods and onto each other: three beams of 3-node ObjectANCFBeam elements, dropped from ... |
+| {doc}`flexiblePendulumANCF.py <flexiblePendulumANCF>` | simple flexible pendulum using 2D ANCF elements |
+| {doc}`flexibleRotor3Dtest.py <flexibleRotor3Dtest>` | Flexible rotor test using two rigid bodies connected by 4 springs (corotating) This test shows the unstable behavior if ... |
+| {doc}`fourBarMechanism3D.py <fourBarMechanism3D>` | A simple 3D four bar mechanism #read full text output! 1) regular case does not work (redundant ... |
+| {doc}`geneticOptimizationSliderCrank.py <geneticOptimizationSliderCrank>` | Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a ... |
+| {doc}`graphicsCurvedShapes.py <graphicsCurvedShapes>` | The curved shapes of GraphicsData, for looking at them: 6-node (quadratic) triangles ('triangles6' of a TriangleList) ... |
+| {doc}`graphicsDataExample.py <graphicsDataExample>` | Example for graphicsData |
+| {doc}`gyroStability.py <gyroStability>` | Example showing stable and unstable rotation axes of gyros |
+| {doc}`homogeneousTransformationInterpolation.py <homogeneousTransformationInterpolation>` | Four rigid bodies driven along homogeneous transformations of exudyn.HT |
+| {doc}`HydraulicActuator2Arms.py <HydraulicActuator2Arms>` | A two arm mechanism is actuated by the HydraulicActuatorSimple |
+| {doc}`HydraulicActuatorStaticInitialization.py <HydraulicActuatorStaticInitialization>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
+| {doc}`HydraulicsUserFunction.py <HydraulicsUserFunction>` | A one arm mechanism is actuated by a hydraulics actuator |
+| {doc}`interactiveTutorial.py <interactiveTutorial>` | Example for interactive mode |
+| {doc}`kinematicTreeAndMBS.py <kinematicTreeAndMBS>` | Test for kinematicTree |
+| {doc}`kinematicTreePendulum.py <kinematicTreePendulum>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
+| {doc}`lavalRotor2Dtest.py <lavalRotor2Dtest>` | Example with 2D laval rotor |
+| {doc}`lugreFrictionODE1.py <lugreFrictionODE1>` | This model reproduces the results of Canudas de Wit et al |
+| {doc}`lugreFrictionTest.py <lugreFrictionTest>` | This model reproduces the results of Canudas de Wit et al |
+| {doc}`massSpringFrictionInteractive.py <massSpringFrictionInteractive>` | Example with 1D spring-mass-damper and friction system In renderer window you see a long band, where you need zoom into ... |
+| {doc}`minimizeExample.py <minimizeExample>` | This example performs an optimization using a simple mass-spring-damper system |
+| {doc}`mouseInteractionExample.py <mouseInteractionExample>` | This is the first interactive mouse motion example |
+| {doc}`mpi4pyExample.py <mpi4pyExample>` | This is an example for mpi4py |
+| {doc}`multiMbsTest.py <multiMbsTest>` | test with several mbs |
+| {doc}`multiprocessingTest.py <multiprocessingTest>` | Example to show how to use parallel computation of EXUDYN models |
+| {doc}`myFirstExample.py <myFirstExample>` | Micro example from documentation |
+| {doc}`netgenSTLtest.py <netgenSTLtest>` | Example to import .stl mesh, mesh with Netgen, create FEM model, reduced order CMS and simulate under gravity |
+| {doc}`newtonsCradle.py <newtonsCradle>` | Several models of Newton's cradle with different coefficients of restitution |
+| {doc}`NGsolveCMStutorial.py <NGsolveCMStutorial>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`NGsolveCraigBampton.py <NGsolveCraigBampton>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`NGsolveCreateFFRFreducedOrder.py <NGsolveCreateFFRFreducedOrder>` | New CreateFFRFReducedOrderObject function using NGsolve and ObjectGenericODE2 |
+| {doc}`NGsolveFFRF.py <NGsolveFFRF>` | Test for FFRF with Netgen/NGsolve, using OpenCascade (OCC) geometry |
+| {doc}`NGsolveFFRFSlidingJoint.py <NGsolveFFRFSlidingJoint>` | Test for sliding joint and beam attached to FEM mesh |
+| {doc}`NGsolveGeometry.py <NGsolveGeometry>` | Example to show how to create CSG-geometry in Netgen and import as STL into exudyn |
+| {doc}`NGsolveLinearFEM.py <NGsolveLinearFEM>` | Linear FEM model using NGsolve and ObjectGenericODE2 |
+| {doc}`NGsolveModalAnalysis.py <NGsolveModalAnalysis>` | Example for linear modal analysis with Hurty-Craig-Bampton modes |
+| {doc}`NGsolveOCCboundaries.py <NGsolveOCCboundaries>` | Test for NGsolve interface with fem, using OCC Extrude() and interface names |
+| {doc}`NGsolveOCCboundaries2.py <NGsolveOCCboundaries2>` | Test for NGsolve interface with fem, using OCC Extrude() and Revolve() |
+| {doc}`NGsolveOCCgeometry.py <NGsolveOCCgeometry>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`NGsolvePistonEngine.py <NGsolvePistonEngine>` | generate a piston engine with finite element mesh created with NGsolve and with variable number of pistons |
+| {doc}`NGsolvePostProcessingStresses.py <NGsolvePostProcessingStresses>` | Test for meshing with NETGEN and import of FEM model |
+| {doc}`nMassOscillator.py <nMassOscillator>` | Nonlinear oscillations interactive simulation |
+| {doc}`nMassOscillatorEigenmodes.py <nMassOscillatorEigenmodes>` | Nonlinear oscillations interactive simulation |
+| {doc}`nMassOscillatorInteractive.py <nMassOscillatorInteractive>` | Nonlinear oscillations interactive simulation |
+| {doc}`ObjectFFRFconvergenceTestBeam.py <ObjectFFRFconvergenceTestBeam>` | Test for meshing with NETGEN and import of FEM model |
+| {doc}`ObjectFFRFconvergenceTestHinge.py <ObjectFFRFconvergenceTestHinge>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`objectFFRFreducedOrderNetgen.py <objectFFRFreducedOrderNetgen>` | Test for meshing with NETGEN and import of FEM model |
+| {doc}`openAIgymInterfaceTest.py <openAIgymInterfaceTest>` | This file shows integration with OpenAI gym by testing a double pendulum example |
+| {doc}`openAIgymNLinkAdvanced.py <openAIgymNLinkAdvanced>` | This file shows integration with OpenAI gym by testing a inverted quintuple pendulum example |
+| {doc}`openAIgymNLinkContinuous.py <openAIgymNLinkContinuous>` | This file shows integration with OpenAI gym by testing a inverted quadruple pendulum example |
+| {doc}`openAIgymTriplePendulum.py <openAIgymTriplePendulum>` | This file shows integration with OpenAI gym by testing a triple pendulum example |
+| {doc}`parameterVariationExample.py <parameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |
+| {doc}`particleClusters.py <particleClusters>` | test with clusters of spheres attached to rigid body |
+| {doc}`particlesSilo.py <particlesSilo>` | test with parallel computation and particles |
+| {doc}`particlesTest.py <particlesTest>` | test with parallel computation and particles |
+| {doc}`particlesTest3D.py <particlesTest3D>` | test with parallel computation and particles |
+| {doc}`particlesTest3D2.py <particlesTest3D2>` | test with parallel computation and particles |
+| {doc}`pendulum.py <pendulum>` | Mathematical pendulum with constraint or spring-damper |
+| {doc}`pendulum2Dconstraint.py <pendulum2Dconstraint>` | Mathematical pendulum with constraint |
+| {doc}`pendulumGeomExactBeam2D.py <pendulumGeomExactBeam2D>` | Example for GeometricallyExactBeam2D, connected with 2D revolute joint |
+| {doc}`pendulumGeomExactBeam2Dsimple.py <pendulumGeomExactBeam2Dsimple>` | Example for GeometricallyExactBeam2D, connected with 2D revolute joint |
+| {doc}`pendulumIftommBenchmark.py <pendulumIftommBenchmark>` | Pendulum according to IFToMM multibody benchmarks ... |
+| {doc}`pendulumVerify.py <pendulumVerify>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`performanceMultiThreadingNG.py <performanceMultiThreadingNG>` | Test performance of unconstrained bodies Uses NGsolve multi-threading tools |
+| {doc}`plotSensorExamples.py <plotSensorExamples>` | This example serves as demonstration for PlotSensor |
+| {doc}`pymeshlabFileImport.py <pymeshlabFileImport>` | demo showing import of simple .obj file using specialized interface functions |
+| {doc}`reevingSystem.py <reevingSystem>` | Example to calculate rope line of reeving system |
+| {doc}`reevingSystemOpen.py <reevingSystemOpen>` | Example to calculate rope line of reeving system |
+| {doc}`rendererNOGLFWexample.py <rendererNOGLFWexample>` | An example for offline rendering and merging of images with a ball jumping on ground |
+| {doc}`renderWindowControls.py <renderWindowControls>` | Buttons and sliders in the render window (#3400): a mass hanging on a spring-damper, whose stiffness and damping are ... |
+| {doc}`rigid3Dexample.py <rigid3Dexample>` | A chain of 3D rigid bodies is simulated rigid bodies are connected via spring-dampers (no joints!) |
+| {doc}`rigidBodyIMUtest.py <rigidBodyIMUtest>` | Rigid body example, which generates test data for IMU (local angular velocity and accelerations) |
+| {doc}`rigidPendulum.py <rigidPendulum>` | Example 2D rigid pendulum |
+| {doc}`rigidRotor3DbasicBehaviour.py <rigidRotor3DbasicBehaviour>` | Example with 3D rotor, showing basic behaviour of rotor show COM, unbalance for low, critical and high rotation speeds |
+| {doc}`rigidRotor3DFWBW.py <rigidRotor3DFWBW>` | Example with 3D rotor |
+| {doc}`rigidRotor3Dnutation.py <rigidRotor3Dnutation>` | Example with 3D rotor, test nutation with point force |
+| {doc}`rigidRotor3Drunup.py <rigidRotor3Drunup>` | Example with 3D rotor, showing runup |
+| {doc}`rollerBearningModel.py <rollerBearningModel>` | Test for SphereSphereContact |
+| {doc}`ROSMassPoint.py <ROSMassPoint>` | This example shows how to communicate between an exudyn simulation and ROS publisher and subscriber from bash To make ... |
+| {doc}`scopeExample.py <scopeExample>` | The scopes of the render window (#3237): a double pendulum of two mass points, its heights over the last 5 seconds, the ... |
+| {doc}`shapeOptimization.py <shapeOptimization>` | Example for simple shape optimization with NGsolve/Netgen |
+| {doc}`simple4linkPendulumBing.py <simple4linkPendulumBing>` | 4-link pendulum |
+| {doc}`simulateInteractively.py <simulateInteractively>` | Nonlinear oscillations interactive simulation |
+| {doc}`SliderCrank.py <SliderCrank>` | Slider crank test model |
+| {doc}`sliderCrank3DwithANCFbeltDrive.py <sliderCrank3DwithANCFbeltDrive>` | Create slider-crank mechanism with belt drive modeled with ANCF cable elements |
+| {doc}`sliderCrank3DwithANCFbeltDrive2.py <sliderCrank3DwithANCFbeltDrive2>` | Create slider-crank mechanism with belt drive modeled with ANCF cable elements |
+| {doc}`slidercrankWithMassSpring.py <slidercrankWithMassSpring>` | Slider crank with additional mass and spring (flexible slidercrank) |
+| {doc}`solidFEMCantilever.py <solidFEMCantilever>` | A cantilever of nonlinear tetrahedra, ObjectSolidFEM (#3531), against a geometrically exact beam: a bar 2 x 0.2 x 0.2 ... |
+| {doc}`solidFEMPlasticClip.py <solidFEMPlasticClip>` | Two C-shaped clips of steel bent open beyond the yield stress and released, side by side in one system: the left one ... |
+| {doc}`solutionViewerMultipleSimulations.py <solutionViewerMultipleSimulations>` | Test for multiple static solutions merged into one solution file |
+| {doc}`solutionViewerPreStepUserFunction.py <solutionViewerPreStepUserFunction>` | A ground object - a brick with its frame drawn - moves along a screw (a rotation about z and a translation along z), ... |
+| {doc}`solutionViewerTest.py <solutionViewerTest>` | A chain of 100 rigid bodies, each turned against the previous one, linked by revolute joints and falling under gravity |
+| {doc}`solverFunctionsTestEigenvalues.py <solverFunctionsTestEigenvalues>` | Test of static solver, computing eigenvalues and showing eigenmodes |
+| {doc}`SpringDamperMasspointSystem.py <SpringDamperMasspointSystem>` | The 3D movement of a point mass system is simulated |
+| {doc}`SpringDamperMassUserFunction.py <SpringDamperMassUserFunction>` | The 2D movement of a point mass system is simulated |
+| {doc}`springDamperUserFunctionNumbaJIT.py <springDamperUserFunctionNumbaJIT>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |
+| {doc}`springMassFriction.py <springMassFriction>` | A simple mass-spring system with friction |
+| {doc}`springsDeactivateConnectors.py <springsDeactivateConnectors>` | Test with spring dampers and 'activeConnector' |
+| {doc}`SpringWithConstraints.py <SpringWithConstraints>` | example of SpringDampers and CoordinateConstraints |
+| {doc}`stiffFlyballGovernor2.py <stiffFlyballGovernor2>` | Stiff flyball governor with rigid and compliant joints (IFToMM benchmark problem) |
+| {doc}`stiffFlyballGovernorKT.py <stiffFlyballGovernorKT>` | Stiff flyball governor built with kinematic tree (IFToMM benchmark problem) |
+| {doc}`stlFileImport.py <stlFileImport>` | demo showing import of simple STL file using specialized interface functions |
+| {doc}`switchingConstraintsPendulum.py <switchingConstraintsPendulum>` | Rigid pendulum with tip mass The functionality mbs.SetPreStepUserFunction is used to deactivate a constraint after a ... |
+| {doc}`symbolicSystemExportRobot.py <symbolicSystemExportRobot>` | The equations of motion of a robot exported as C++ and compiled (#3520): the Staubli TX2-90L as a user kinematic tree ... |
+| {doc}`symbolicSystemRigidBodyPendulum.py <symbolicSystemRigidBodyPendulum>` | The equations of motion of a coupled 3D system as symbolic expressions (#3130): a rigid bar (6 coordinates, Tait-Bryan ... |
+| {doc}`symbolicSystemSpringDamper.py <symbolicSystemSpringDamper>` | The equations of motion of a system as symbolic expressions (#3130): two masses on a line, coupled by a linear ... |
+| {doc}`symbolicUserFunctionMasses.py <symbolicUserFunctionMasses>` | car with wheels modeled by ObjectConnectorRollingDiscPenalty |
+| {doc}`TCPIPclientTest.py <TCPIPclientTest>` | Example for connecting two Python codes via TCP/IP See file TCPIPserverTest.py for running on the other Python instance |
+| {doc}`TCPIPexudynMatlab.py <TCPIPexudynMatlab>` | Example for connecting MATLAB with Exudyn/Python via TCP/IP See file TCPIPmatlab.slx for the according Simulink model |
+| {doc}`TCPIPserverTest.py <TCPIPserverTest>` | Example for connecting two Python codes via TCP/IP See file TCPIPclientTest.py for running on the other Python instance |
+| {doc}`testGymCartpole.py <testGymCartpole>` | This file shows integration with OpenAI gym by testing a cart-pole example Needs input file testGymCartpoleEnv.py which ... |
+| {doc}`testGymCartpoleEnv.py <testGymCartpoleEnv>` | This file serves as an input to testGymCartpole.py |
+| {doc}`testGymDoublePendulum.py <testGymDoublePendulum>` | This file shows integration with OpenAI gym by testing a double pendulum example Needs input file ... |
+| {doc}`testGymDoublePendulumEnv.py <testGymDoublePendulumEnv>` | This file serves as an input to testGymDoublePendulum.py |
+| {doc}`testHDF5loadSave.py <testHDF5loadSave>` | A test for HDF5 load and save functionality |
+| {doc}`texturesExample.py <texturesExample>` | Textures (#3033): a wooden floor from an image file and a spinning cylinder with a pattern painted by sin and cos |
+| {doc}`tippeTop.py <tippeTop>` | example of tippe top toy using GeneralContact, switching up-down after certain time |
+| {doc}`tutorialNeuralNetwork.py <tutorialNeuralNetwork>` | tutorial for machine learning with Exudyn |
+| {doc}`universalJoint.py <universalJoint>` | universal joint with rigid bodies and compared with analytical solution |
+| {doc}`xExudynConfigSpecial.py <xExudynConfigSpecial>` | A test for exudyn variables and functions, config, special,  |

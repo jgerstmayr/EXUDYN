@@ -88,7 +88,10 @@ rounds the corner between two lines in their plane.
 control follow the trajectory, in either model; `compensation='static'` adds the torques against gravity and
 `'dynamic'` those of the inverse dynamics. Several robots, or a trajectory repeated in cycles, call
 `robot.PreStepControl(mbs, t)` from one PreStepUserFunction of the script. `robot.AddSensors(mbs, [...])` measures the
-joint coordinates, velocities and torques, stored for `mbs.PlotSensor`.
+joint coordinates, velocities and torques, stored for `mbs.PlotSensor`. The full force and torque in a joint of the
+kinematic tree - the drive torque about the axis and the loads of the bearing - are measured by `SensorKinematicTree`
+with `jointReaction=True` and `ForceLocal`, `TorqueLocal` (see {ref}`sec-overview-sensors-forces` and the example
+`serialRobotJointForces.py`).
 
 A typical script, as the notebook below:
 

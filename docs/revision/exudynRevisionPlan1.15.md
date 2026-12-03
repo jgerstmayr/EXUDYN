@@ -89,9 +89,8 @@ that they are cleaned up.
    evaluation as for the other remarks.
 5. **ObjectJointGenericExt** (continuousRotation.md, section 4, not in the plan): only if a model needs several
    driven axes in one joint or the actuator outputs.
-6. **Smaller open steps**: the force sensor of bodies (RG9.20), the reused pattern of the sparse factorization (RG5.9.15),
-   the faster Jacobian of the thin plate (RG5.19), the user items of four objects (RG12.77), the ROS examples (RG11.15), the heat
-   equation of the solid (RG15.2).
+6. **Smaller open steps**: the constant stiffness matrix of the linear solid (RG15.6), the user items of four objects
+   (RG12.77), the ROS examples (RG11.15), the heat equation of the solid (RG15.2).
 7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*) - with each group that
    closes, its code, texts and tests read once more for dead or duplicated code and stale texts.
 
@@ -112,10 +111,9 @@ when there is more time; RG14 is done by someone else.
 - **RG4** Implementation problems and bugs
   - RG4.73 The cylinder foot of leggedRobot.py: the robot falls over in the hopping phase - cause found, the friction of the pulling damping force
 - **RG5** Performance
-  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
+  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
-  - RG5.19 ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -128,8 +126,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG9** Structural core improvements
-  - RG9.20 A force sensor of bodies, with the loads as GeneralContact collects them (1 open sub-step)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
   - RG11.18 Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
@@ -150,6 +146,7 @@ when there is more time; RG14 is done by someone else.
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
   - RG15.5 The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
+  - RG15.6 ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -170,15 +167,15 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
-| RG5 | OPEN | 6 | Performance |
+| RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 2 | Structural core improvements |
+| RG9 | CLOSED | 0 | Structural core improvements |
 | RG11 | OPEN | 2 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | OPEN | 1 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -438,9 +435,11 @@ Measured 2026-12-02 by a sub-agent (branch rg5-9-14-nd, venvP312, 8 threads, def
 
 Done 2026-12-03 (#3854): no automatic switch - the nested-dissection parallel substitution pays only for Tet4 meshes above about 8000 unknowns on 4 or more threads and stays experimental and off; its pivot threshold 1e-6; the initialization counted in the timers, massMatrix and python not twice; a structured block factorization from the mbs graph measured and not pursued; the repeated analysis became RG5.9.15. [log](exudynRevisionLog1.15.md#rg5-9-14-2)
 
-#### **OPEN_RG5.9.15** Reuse the analyzed pattern of EigenSparse by default where the pattern is constant
+#### **CLOSED_RG5.9.15** Reuse the analyzed pattern of EigenSparse by default where the pattern is constant
 
 #3855. The 1.15 measurements of RG5.9.14 showed the COLAMD analysis repeated at every factorization (sparseLUAnalyses equals factorizations), 25-30 % of the factorization timer on chains, beams and ANCF cables. linearSolver.reuseAnalyzedPattern exists, default False. To measure on the performance models (and with contact, where the pattern changes); then the default, or a switch by the solver when the number of nonzeros stays.
+
+Done 2026-12-03: the analysis is kept while the index arrays equal the analyzed ones (bit-identical factors), the retry after a failed factorization removed, default True; factorization -16 % on the sparse test models, -24 % on contact, up to -33 % on chains. [log](exudynRevisionLog1.15.md#rg5-9-15)
 
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
@@ -458,9 +457,11 @@ Its closed sub-steps are in revision2026c step RG5.10.
 
 #2746 (triage 2026-11-26): the measured performance step of revision2026c step RG11.7, with the numerical differentiation of the Jacobians; also what dv/dq of the superelement markers needs (#3215).
 
-### **OPEN_RG5.19** ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
+### **CLOSED_RG5.19** ObjectANCFThinPlate: a faster Jacobian than automatic differentiation
 
 #3836. Found 2026-12-02 with the example contactFlexiblePlate.py: about 3 ms per element and update, twice with damping, most of the 50 s of the example.
+
+Done 2026-12-03: the analytic Jacobian (membrane, bending, Kelvin-Voigt damping), the AD path removed; 13 to 35 times faster, contactFlexiblePlate.py 15 s instead of 35 s; new ANCFThinPlateJacobianTest. [log](exudynRevisionLog1.15.md#rg5-19)
 
 ### **OPEN_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 
@@ -582,14 +583,14 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **OPEN_RG9** Structural core improvements
+## **CLOSED_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
 inverse-dynamics solvers). This is where **2.0** comes from (decision D15). Put off: the energy of contact and
 special objects (#2202).
 
-### **OPEN_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
+### **CLOSED_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
 
 #1989 (triage 2026-11-26): an extension of SensorBody. The proposal accepted by the maintainer on 2026-12-02, with the kinematic tree added where possible; the sub-steps are the body types.
 
@@ -610,6 +611,8 @@ The idea: the force on a body is computed when the sensor is evaluated, not duri
 The sub-steps:
 
 Maintainer 2026-12-02, decided: the output variables Force and Torque (also for the mass point), ForceLocal and TorqueLocal for the bodies with a local frame; the generalized force of RG9.20.3 as the new output variable ForceCoordinates (more intuitive than ForceGeneralized, usable at other places); the other proposals accepted - RG9.20 is ready to start.
+
+Done 2026-12-03 with RG9.20.1 to RG9.20.5: SensorBody (mass points, rigid bodies, FFRF bodies, ForceCoordinates) and SensorKinematicTree (external force and joint reaction), documented in the introduction, *The forces on a body*. [log](exudynRevisionLog1.15.md#rg9-20-5)
 
 #### **CLOSED_RG9.20.1** The force sensor framework and the mass point
 
@@ -645,24 +648,15 @@ Done 2026-12-02: ForceCoordinates (bit 37), Force/Torque of the FFRF reference f
 
 #### **CLOSED_RG9.20.4** Force and torque of a link of a kinematic tree, external and joint reaction
 
-The links of `ObjectKinematicTree`, through `SensorKinematicTree` with `Force` / `Torque` (and the local variants). If possible - the feasibility is the first part of the step, and if it fails the step records why and the tree is refused in the check.
-
-Two quantities of a link $i$, both at the current state:
-
-- **The external force on the link**: the loads and connectors on `MarkerKinematicTreeRigid` of link $i$, as the point forces and torques they apply before the projection into the joint coordinates, plus the link's own `linkForces` / `linkTorques` and gravity (selected by the sources as in RG9.20.1);
-- **The joint reaction**: the force and torque the parent transmits to link $i$ through its joint, by the recursive Newton-Euler pass the tree already uses for its ODE2 LHS - for each link $\mathbf{f}_i = \mathbf{M}_i \mathbf{a}_i + \mathbf{v}_i \times^* \mathbf{M}_i \mathbf{v}_i - \mathbf{f}^{\mathrm{ext}}_i$, accumulated from the tips to the root, with the accelerations from the current `Coordinates_tt`. Its component along the joint axis is the joint force (driving plus `jointForceVector` plus control), the others the constraint reaction.
-
-The sensor chooses between them by a parameter (default: the joint reaction, which is what a force sensor in a robot joint measures); the reference point is the joint frame of the link, the force in global or in the link frame.
-
-Refused: a tree whose link markers carry items whose point force cannot be recovered (a user connector that gives only generalized forces), a `forceUserFunction` of the tree acting on the joint coordinates (counted only in the joint component, the check warns rather than refuses if that is the agreed meaning).
-
-Test model: a two-link planar arm at rest under gravity (the base joint reaction equal to the weight of both links and its moment), and in motion against the same arm built of rigid bodies and revolute joints with the joint `Force` / `Torque` outputs.
+The links of `ObjectKinematicTree`, through `SensorKinematicTree` with `Force` / `Torque` (and the local variants): the external force on a link and the joint reaction, chosen by a parameter (default: the joint reaction); the planned quantities, refusals and test in the [log](exudynRevisionLog1.15.md#rg9-20-4).
 
 Done 2026-12-03: SensorKinematicTree Force, Torque, ForceLocal, TorqueLocal with jointReaction (default True), the items on the markers by rigid-motion Jacobians of the links, the joint reaction by the Newton-Euler pass; test against Newton-Euler instead of rigid bodies. [log](exudynRevisionLog1.15.md#rg9-20-4)
 
-#### **OPEN_RG9.20.5** Documentation and examples of the body force sensors
+#### **CLOSED_RG9.20.5** Documentation and examples of the body force sensors
 
 The documentation and the example: the `detailedDescription` of `SensorBody`, `SensorSuperElement` and `SensorKinematicTree` (what is measured, the sources, the reference point, the refused cases), a section in the manual page of the sensors, `revisions.md`; a mini example per output; an example of a robot with joint force sensors. #1989 resolved with this sub-step.
+
+Done 2026-12-03: the section *The forces on a body* in the introduction, SensorSuperElement points to SensorBody, the example robotics/serialRobotJointForces.py; no mini example per output (one per item; the four force test models show the outputs). [log](exudynRevisionLog1.15.md#rg9-20-5)
 
 ### **CLOSED_RG9.21** Outputs with one component as float, with more as numpy array: the rule written once, GetMarkerOutput of the coordinate markers following it
 
@@ -716,6 +710,14 @@ Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 
 ### **CLOSED_RG11.17** The examples in the documentation: a sub-page for each subfolder of python/Examples
 
 #3838. 2026-12-02: exampleSubfolders of examplesDocsEmitter.py: robotics (21) and FurtherExamples (6, before not documented) as sub-pages of the Examples, their pages in folders of their own, the labels unchanged; the emitter removes its stale pages. [log](exudynRevisionLog1.15.md#rg11-17)
+
+Done 2026-12-03 with RG11.17.1. [log](exudynRevisionLog1.15.md#rg11-17-1)
+
+#### **CLOSED_RG11.17.1** The html navigation shows the folders of the examples and test models, not their files
+
+#3856. Maintainer 2026-12-03: the examples and test models are too many for the navigation bar of the html documentation, where the new subfolders of the examples (robotics, demos, ...) look the same as the files; the reader goes to the index page of the folder and selects a file there.
+
+Done 2026-12-03: the index pages have the toctree of their subfolders and a table of their files with the first sentence of each header; the source pages are orphans. [log](exudynRevisionLog1.15.md#rg11-17-1)
 
 ### **OPEN_RG11.18** Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
 
@@ -862,6 +864,10 @@ FEMredesign.md section 14: the C++ postprocessing modes and the surface (6.1, 6.
 
 #3844. Maintainer 2026-12-02, from contactFlexibleHalfPipe.py: ObjectGenericODE2 has no elements and no material, so the contour shows no stresses; inactive tetrahedra over the same nodes (no part in the system) could evaluate and draw them while the computation runs through ObjectGenericODE2. The form to be proposed: inactive ObjectSolidFEM elements, a visualization-only mode, or a postprocessing of the FEMinterface.
 
+### **OPEN_RG15.6** ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once
+
+#3857. Maintainer 2026-12-03, from the question why contactSurfaceSurfaceTest used a linear ObjectGenericODE2 instead of ObjectSolidFEM: linearKinematics evaluates the linearized strain and the material at every Gauss point at every Newton step; for a linear elastic material without temperature and history the stiffness matrix can be assembled once. Possibly a nonlinear or plastic material with linearKinematics keeps the element-wise evaluation.
+
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
 Nonlinear reduced FFRF bodies and rotors (docs/dev/design/nonlinearFFRF.md): the reduced FFRF data from Exudyn's own tetrahedra (A), speed-dependent stiffening (B), the geometric nonlinearity of the reduced body (C); its open decisions (section 7) first.
@@ -981,35 +987,17 @@ Done 2026-12-02 as proposed, with MarkerPlateSurface renamed MarkerShellSurface 
 
 ### **CLOSED_RG17.15** The contact drawing settings in visualizationSettings.contact.show, the surfaces and curves drawn by the contact items; names to decide
 
-Maintainer 2026-12-02: the contact drawing settings belong to visualizationSettings.contact, the switches to contact.show; the surfaces and curves of the contact items are drawn by the contact items under contact.show (default off, switchable in the renderer), the markers draw what they are based on (as MarkerSuperElement* draws its nodes); connectors.showContact is historic (the 2D cable contacts). Proposal for decision - the old names deprecated (Deprecated(version, 2031)), redirected to the new ones:
-
-| now | proposed | what it switches / note |
-|---|---|---|
-| `connectors.showContact` | `contact.show.curves`, `contact.show.circles`, `contact.show.points` | the curve segments of ObjectContactCurveCircles and the cable segments of ObjectContactCircleCable2D / FrictionCircleCable2D; their circles; the two points of ObjectContactCoordinate and the contact points of the cable contacts. The deprecated flag sets all three |
-| - (new) | `contact.show.curves` | also the curves of ObjectContactSphereCurve, CurveCurve, CurveSurface (the curve markers) |
-| - (new) | `contact.show.surfaces` | the patches of the surface markers of ObjectContactSphereSurface, CurveSurface, SurfaceSurface, drawn by the contact item |
-| `contact.showSurfaceNormals` | `contact.show.surfaceNormals` | the normals of those patches, drawn with them by the contact item |
-| `contact.surfaceNormalsLength` | stays | default 0.1 m (done 2026-12-02); 0: a quarter of the patch |
-| `contact.showContactForces` | `contact.show.forces` | the prefix contact is redundant inside contact |
-| `contact.showContactForcesValues` | `contact.show.forceValues` | |
-| `contact.contactForcesFactor` | `contact.forcesFactor` | length per force |
-| `contact.contactForcesRadius` | `contact.forcesRadius` | |
-| `contact.showSearchTree` | `contact.show.searchTree` | GeneralContact |
-| `contact.showSearchTreeCells` | `contact.show.searchTreeCells` | |
-| `contact.showBoundingBoxes` | `contact.show.boundingBoxes` | |
-| `contact.colorSearchTree` | `contact.color.searchTree` | as the colors of the shapes |
-| `contact.colorBoundingBoxes` | `contact.color.boundingBoxes` | |
-| `contact.contactPointsDefaultSize` | `contact.pointsSize` | the radius of the points of show.points |
-| `connectors.contactPointsDefaultSize` | removed (deprecated) | marked 'do not use' already |
-| `contact.tilingSpheres`, `contact.tilingCurves` | stay | |
-
-The surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) then draw with `show=True` their base - the body point, the shell, the mesh nodes of the faces (markers.showMarkerNodes as MarkerSuperElement*) - and no longer their patches; to be decided with the table. Test: a model drawing every switch, images; the renderer dialog lists contact.show.
-
-Maintainer 2026-12-03: as proposed; the deprecated names until 2029 (Deprecated(version, 2029)). The tiling of the drawn patches: until now pointsPerPatch of the visualization of each surface marker; the contact items draw them subdivided by their curvature (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling), at least contact.surfaceMinTiling - as the contour of the curved triangles.
+Maintainer 2026-12-02: the contact drawing settings belong to visualizationSettings.contact, the switches to contact.show; the surfaces and curves of the contact items are drawn by the contact items, the markers draw what they are based on. Maintainer 2026-12-03: the table of names as proposed (in the [log](exudynRevisionLog1.15.md#rg17-15)), the deprecated names until 2029; the drawn patches tiled by their curvature, at least contact.surfaceMinTiling.
 
 Issue #3852.
 
 Done 2026-12-03: contact.show, contact.color, the renamed settings deprecated until 2029 (connectors.showContact forwards to contact.show.curves only), the surfaces drawn by the contact items with curvature tiling and contact.surfaceMinTiling, the markers draw their base. [log](exudynRevisionLog1.15.md#rg17-15)
+
+#### **CLOSED_RG17.15.1** The surface markers have no pointsPerPatch in their visualization
+
+#3858. Maintainer 2026-12-03: remove pointsPerPatch rather than deprecate it, it was public for one week only.
+
+Done 2026-12-03: removed from MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface. [log](exudynRevisionLog1.15.md#rg17-15-1)
 
 ## **OPEN_RG18** MultiContact: the future contact module
 

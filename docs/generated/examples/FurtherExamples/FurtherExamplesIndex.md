@@ -4,13 +4,11 @@
 
 This section includes further examples: variants of the four-bar mechanism as a kinematic tree and a benchmark of the bicycle with marker-based joints. They can also be found and downloaded at the [Examples/FurtherExamples folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/FurtherExamples).
 
-```{toctree}
-:maxdepth: 2
-
-bicycleIftommBenchmarkMarkerBasedJoints
-fourBarKinematicTreeGravity
-fourBarKinematicTreeJointControl
-fourBarKinematicTreeLoadDep
-fourBarKinematicTreeRobot
-fourBarKinematicTreeUF
-```
+| file | what it shows |
+|---|---|
+| {doc}`bicycleIftommBenchmarkMarkerBasedJoints.py <bicycleIftommBenchmarkMarkerBasedJoints>` | bicycle Iftomm benchmark example https://www.iftomm-multibody.org/benchmark/problem/Uncontrolled_bicycle/ |
+| {doc}`fourBarKinematicTreeGravity.py <fourBarKinematicTreeGravity>` | A four bar mechanism under gravity (with some additional disturbance in x-direction) |
+| {doc}`fourBarKinematicTreeJointControl.py <fourBarKinematicTreeJointControl>` | A four bar mechanism with kinematic tree with joint control in kinematic tree |
+| {doc}`fourBarKinematicTreeLoadDep.py <fourBarKinematicTreeLoadDep>` | A four bar mechanism with controlled torque at support of first bar |
+| {doc}`fourBarKinematicTreeRobot.py <fourBarKinematicTreeRobot>` | Model of a four bar mechanism under gravity built on kinematicTreeConstraintTest.py example |
+| {doc}`fourBarKinematicTreeUF.py <fourBarKinematicTreeUF>` | A four bar mechanism under gravity (with some additional disturbance in x-direction) |

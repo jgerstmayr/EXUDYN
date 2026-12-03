@@ -4,18 +4,16 @@
 
 This section includes the demos: larger models that show what Exudyn can do - contact of primitives, curves and surfaces, flexible bodies, gears, bearings, a crane and a piston engine. They can also be found and downloaded at the [Examples/demos folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/demos).
 
-```{toctree}
-:maxdepth: 2
-
-ballBearningModel
-contactPrimitivesShowcase
-craneReevingSystem
-curveMarkersDemo
-flexBodyDemoPlasticCantilever
-flexBodyDemoSlidingRails
-flexBodyDemoTiedBodies
-involuteGearGraphics
-pistonEngine
-rollerCoaster
-rollerCoasterFlexible
-```
+| file | what it shows |
+|---|---|
+| {doc}`ballBearningModel.py <ballBearningModel>` | Test bearing model with two ball bearings on rigid shaft |
+| {doc}`contactPrimitivesShowcase.py <contactPrimitivesShowcase>` | The contacts between primitive shapes side by side, in six lanes on a floor: a ball rolling over a lying cylinder ... |
+| {doc}`craneReevingSystem.py <craneReevingSystem>` | A crane model using two objects ReevingSystemSprings for the rope and hoisting mechanism Tower as well as arm are ... |
+| {doc}`curveMarkersDemo.py <curveMarkersDemo>` | The curve markers in one model, and what to watch for with them: (a) two beads sliding through a valley on rigid wires ... |
+| {doc}`flexBodyDemoPlasticCantilever.py <flexBodyDemoPlasticCantilever>` | An elasto-plastic cantilever hit by a ball: an aluminium bar of TET10 elements (ObjectSolidFEM with LawPlasticityJ2), ... |
+| {doc}`flexBodyDemoSlidingRails.py <flexBodyDemoSlidingRails>` | A carriage sliding through a valley on two flexible rails: each rail is a bar of TET10 elements bent to a circular arc, ... |
+| {doc}`flexBodyDemoTiedBodies.py <flexBodyDemoTiedBodies>` | A flexible pendulum of three parts tied at their interfaces: a box-section bar of TET10 elements in three pieces, the ... |
+| {doc}`involuteGearGraphics.py <involuteGearGraphics>` | Test bearing model with two ball bearings on rigid shaft |
+| {doc}`pistonEngine.py <pistonEngine>` | Create piston engine with variable number of pistons, crank and piston angles |
+| {doc}`rollerCoaster.py <rollerCoaster>` | A roller coaster: a car, a rigid body, runs around a closed track with a drop, a vertical loop and two banked turns, ... |
+| {doc}`rollerCoasterFlexible.py <rollerCoasterFlexible>` | The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically exact beam ... |

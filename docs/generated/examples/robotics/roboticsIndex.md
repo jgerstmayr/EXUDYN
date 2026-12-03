@@ -4,28 +4,27 @@
 
 This section includes the robotics examples: serial robots, kinematic trees, mobile robots, path planning and reinforcement learning, with exudyn.robotics. They can also be found and downloaded at the [Examples/robotics folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/robotics).
 
-```{toctree}
-:maxdepth: 2
-
-humanRobotInteraction
-InverseKinematicsNumericalExample
-leggedRobot
-mobileMecanumWheelRobotWithLidar
-mobileRobotsNavigation
-pathPlanningUR5
-quadrupedsFloatingBase
-reinforcementLearningRobot
-ROSMobileManipulator
-ROSTurtle
-serialRobotFlexible
-serialRobotInteractiveLimits
-serialRobotInverseKinematics
-serialRobotKinematicTree
-serialRobotKinematicTreeDigging
-serialRobotTSD
-serialRobotUR5MultiTurn
-serialRobotURDF
-spotReinforcementLearning
-staubliTX2blending
-staubliTX2trajectories
-```
+| file | what it shows |
+|---|---|
+| {doc}`humanRobotInteraction.py <humanRobotInteraction>` | A Puma560 (exudyn.robotics.models) moves its tool against the hand of an articulated dummy, modelled as a second Robot ... |
+| {doc}`InverseKinematicsNumericalExample.py <InverseKinematicsNumericalExample>` | The numerical inverse kinematics of the UR5 of exudyn.robotics.models: KinematicChain.InverseKinematicsNumerical ... |
+| {doc}`leggedRobot.py <leggedRobot>` | two hopping robots side by side, each of a round foot, a leg, a femoral and a long body (a balancing bar), moving in ... |
+| {doc}`mobileMecanumWheelRobotWithLidar.py <mobileMecanumWheelRobotWithLidar>` | Simple vehicle model with Mecanum wheels and 'rotating' laser scanner (Lidar) Model supports simple trajectories, ... |
+| {doc}`mobileRobotsNavigation.py <mobileRobotsNavigation>` | A mecanum-wheeled robot with a cuboid body and a differential drive like a vacuum cleaner with a flat cylindrical body ... |
+| {doc}`pathPlanningUR5.py <pathPlanningUR5>` | Two UR5 plan and run collision-free motions |
+| {doc}`quadrupedsFloatingBase.py <quadrupedsFloatingBase>` | ANYmal B and Boston Dynamics Spot side by side in one model, each a kinematic tree on a floating base by ... |
+| {doc}`reinforcementLearningRobot.py <reinforcementLearningRobot>` | Reinforcement learning example with stable-baselines3 |
+| {doc}`ROSMobileManipulator.py <ROSMobileManipulator>` | This example shows how to communicate between an Exudyn simulation and ROS To make use of this example, you need to ... |
+| {doc}`ROSTurtle.py <ROSTurtle>` | This example shows how to communicate between an exudyn simulation and ROS To make use of this example, you need to ... |
+| {doc}`serialRobotFlexible.py <serialRobotFlexible>` | A serial robot (the geometry of the Puma560) in redundant coordinates on a rigid base or, with useFlexBody = True, on a ... |
+| {doc}`serialRobotInteractiveLimits.py <serialRobotInteractiveLimits>` | The Staeubli TX2-90L of exudyn.robotics.models with the meshes of its URDF, moved interactively by the buttons and ... |
+| {doc}`serialRobotInverseKinematics.py <serialRobotInverseKinematics>` | Example of a serial robot with minimal coordinates using the inverse kinematics Funcion of Exudyn |
+| {doc}`serialRobotJointForces.py <serialRobotJointForces>` | The forces in the joints of a serial robot: the Puma560 of exudyn.robotics.models as ObjectKinematicTree carries a ... |
+| {doc}`serialRobotKinematicTree.py <serialRobotKinematicTree>` | The Puma560 of exudyn.robotics.models as a serial robot in minimal coordinates (ObjectKinematicTree) or, with ... |
+| {doc}`serialRobotKinematicTreeDigging.py <serialRobotKinematicTreeDigging>` | The Puma560 of exudyn.robotics.models as kinematic tree digs in particles with a cup at its tool, repeating its ... |
+| {doc}`serialRobotTSD.py <serialRobotTSD>` | The Puma560 of exudyn.robotics.models in redundant coordinates: rigid bodies, revolute joints and a ... |
+| {doc}`serialRobotUR5MultiTurn.py <serialRobotUR5MultiTurn>` | Two UR5 robots in redundant coordinates (rigid bodies and joints, Robot.CreateRedundantCoordinateMBS), whose first axis ... |
+| {doc}`serialRobotURDF.py <serialRobotURDF>` | Robots of the URDF models of the Robotics Toolbox for Python 1.5 (RTB): read by GetRoboticsToolboxInternalModel, with ... |
+| {doc}`spotReinforcementLearning.py <spotReinforcementLearning>` | This file shows reinforcement learning of walking for the quadruped Spot, a kinematic tree on a floating base |
+| {doc}`staubliTX2blending.py <staubliTX2blending>` | A Staubli TX2-90L (exudyn.robotics.models.ManipulatorStaubliTX2_90L) with a simple gripper - a disk and two plates at ... |
+| {doc}`staubliTX2trajectories.py <staubliTX2trajectories>` | A Staubli TX2-90L (exudyn.robotics.models.ManipulatorStaubliTX2_90L) as a kinematic tree with PD control of its joints, ... |

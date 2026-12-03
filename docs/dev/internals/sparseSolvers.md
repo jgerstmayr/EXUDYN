@@ -31,7 +31,7 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | setting | default | what |
 |---|---|---|
 | `linearSolver.solverType` | `EXUdense` | `EigenSparse`, `PardisoMKL` (experimental), `EigenSparseSymmetric`; `PardisoMKL` assembles as `EigenSparse` |
-| `linearSolver.reuseAnalyzedPattern` | False | SparseLU keeps its analysis while the number of nonzeros is the same |
+| `linearSolver.reuseAnalyzedPattern` | True | SparseLU keeps its analysis (COLAMD ordering, elimination tree) while the index arrays of the matrix are the same; the factors are those of a new analysis |
 | `linearSolver.dropThreshold` | 0 | entries left out relative to the largest of their row and column (#3448) |
 | `special.solver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
 | `special.solver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
@@ -217,5 +217,5 @@ solver whose `parallel.numberOfThreads` is `n` and otherwise starts a task manag
 | residual check with a fallback to SparseLU | a wrong solve must not reach Newton unnoticed |
 | `PardisoMKL` and `parallelSubstitution` experimental | they pay only for some models (sections 3, 4.2) |
 | substitution by rows on by default | faster for every model measured (#3441) |
-| `reuseAnalyzedPattern` off by default | the performance models gain nothing, the sparse test models 1.6 % (at most 13 %) (#3434) |
+| `reuseAnalyzedPattern` on by default, kept while the pattern is identical | the analysis depends on the pattern only, so the results are the same to the bit; the factorization timer of the sparse test models 16 % shorter, the total 2 % (at most 13 %); a changed pattern costs one compare of the index arrays (#3855) |
 | no factorization of independent subsystems in the linear solver | realistic models are coupled; independent systems are systems of one SystemContainer, solved in parallel (#3433) |

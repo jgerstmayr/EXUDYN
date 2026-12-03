@@ -1,0 +1,12 @@
+{
+  "number": 3857,
+  "title": "ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "With linearKinematics, ObjectSolidFEM evaluates the linearized strain and the small-strain limit of the material element by element at every evaluation of the forces and computes the Jacobian numerically, although forces and Jacobian are linear in the coordinates for a linear elastic material. For a linear material without temperature and history, the stiffness matrix (and a stiffness-proportional damping matrix) is assembled once, the forces are its product with the coordinates and the Jacobian is the matrix itself, as for ObjectGenericODE2 of a linear mesh. Materials with history (plasticity) or temperature keep the element-wise evaluation. [2026-12-03, Claude-JG]: Correction: the element Jacobian is analytic (numerical only with numericalJacobian=True); what a constant matrix saves is the evaluation of the strains, the material and the element Jacobians at the Gauss points of every element at every Newton step.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "file": "src/ImplObjects/CObjectSolidFEM.cpp"
+}

@@ -161,6 +161,26 @@ Loads are used to apply forces and torques to the system. The load values are st
 Sensors are only used to measure output variables (values) in order to simpler generate the requested output quantities.
 They have a very weak influence on the system, because they are only evaluated after certain solver steps as requested by the user.
 
+(sec-overview-sensors-forces)=
+#### The forces on a body
+
+The force that acts on a body is measured, computed from the current state when the sensor is evaluated:
+
+| sensor | body | output variables | what is measured |
+|---|---|---|---|
+| `SensorBody` | `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D` | `Force` | the sum of the forces on the body |
+| `SensorBody` | `ObjectRigidBody`, `ObjectRigidBody2D` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal` | the sum of the forces and their moment about the reference point of the body, global or in the body frame |
+| `SensorBody` | `ObjectFFRF`, `ObjectFFRFreducedOrder` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal`, `ForceCoordinates` | the same for the reference frame; the generalized forces on all coordinates |
+| `SensorBody` | superelements, as `ObjectGenericODE2` | `ForceCoordinates` | the generalized forces on all coordinates |
+| `SensorKinematicTree` | a link of `ObjectKinematicTree` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal` | with `jointReaction=True` the force and the torque in the joint of the link, as a force sensor in the joint measures them; with `False` the external force on the link |
+
+The forces are those of the connectors, the constraints (with their current Lagrange multipliers), the loads and the
+contacts of a `GeneralContact` (except for a kinematic tree) on the coordinates of the body; `forceSources` of `SensorBody` selects them. The inertia
+forces, and the elastic forces of a flexible body, are not part of them. The joint force of a kinematic tree has the
+drive torque or force as its component along the joint axis and the bearing loads as the others; the example
+`serialRobotJointForces.py` of `Examples/robotics` plots both for a serial robot. The item pages of the sensors give
+the reference points, the frames and the cases that are refused.
+
 (sec-overview-items-coordinates)=
 ### Reference coordinates and displacements
 

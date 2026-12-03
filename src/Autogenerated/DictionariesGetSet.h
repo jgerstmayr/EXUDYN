@@ -1693,7 +1693,7 @@ inline py::dict GetDictionaryWithTypeInfo(const LinearSolverSettings& data) {
     d["value"] = data.reuseAnalyzedPattern;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "[ONLY available for sparse matrices] True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; however, if the matrix patterns heavily change between computations, this may even slow down performance; this flag is set for SparseMatrices in InitializeSolverData(...) and should be handled with care!";
+    d["description"] = "[ONLY for EigenSparse] True: the analysis of the pattern by SparseLU (the column ordering and the elimination tree, up to a third of the time of a factorization) is kept while the pattern of the Jacobian is the same, and computed again when it changes; as the analysis depends on the pattern only, the factors are the same as with a new analysis; False: every factorization analyzes the pattern";
     structureDict["reuseAnalyzedPattern"] = d;
 
     d = py::dict(); //reset local dict

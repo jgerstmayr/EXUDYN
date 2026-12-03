@@ -1,0 +1,15 @@
+{
+  "number": 3858,
+  "title": "The surface markers have no pointsPerPatch in their visualization",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface lose the visualization parameter pointsPerPatch, which has no effect since the contact items draw the surfaces (visualizationSettings.contact.show.surfaces); it was public for one week, so it is removed rather than deprecated.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 13:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The visualization of MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface has no pointsPerPatch; the contact items draw the surfaces (visualizationSettings.contact.show.surfaces).",
+  "resolvedInVersion": "1.14.83"
+}

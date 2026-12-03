@@ -440,6 +440,7 @@ def TestExamplesReferenceSolution():
         'ANCFThinPlateFallingTaperedPlateTest.py':-0.49296103517556966, #2026-11-18: the mass-proportional load from the mass matrix, exact for the variable thickness (#3567); before -0.49291946550832466; #new 2026-11-17: plate with linearly varying thickness falling under gravity, pinned at a corner (#3564)
         'ANCFThinPlatePinchedCylinderTest.py':0.11501650740872393, #new 2026-11-17: pinched cylinder with rigid diaphragms, octant, displacement control (Sze et al. 2004) (#3564)
         'ANCFThinPlateSchwabPlateTest.py':2.310471688007392, #new 2026-11-17: square plate of Schwab et al. 2007, static cantilever and eigenfrequencies (#3564)
+        'ANCFThinPlateJacobianTest.py':14, #new 2026-12-03: the analytic Jacobian of ObjectANCFThinPlate against a numerical one, full and reduced integration, Kelvin-Voigt and mass-proportional damping, the number of comparisons that pass (#3836)
         'contactSphereTriangleRollingTest.py':0.649634086275136, #new 2026-11-17: rolling resistance of ContactSphereTriangle, the velocity after 1 s (#3560)
         'contactCylinderTriangleRollingTest.py':0.6730120458883952, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 0.6730120458864391;new 2026-11-18: rolling resistance of ContactCylinderTriangle, the velocity after 1 s (#3546)
         'contactCylinderCylinderRollingTest.py':6.321297014927048, #new 2026-11-18: rolling resistance of ContactCylinderCylinder, the angular velocity after 0.5 s (#3548)

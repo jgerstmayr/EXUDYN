@@ -83,14 +83,11 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (84)
+## Item parameters (81)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
-| `MarkerRigidSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerRigidSurface) |
-| `MarkerShellSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerShellSurface) |
 | `MarkerSuperElementRigid.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementRigid) |
-| `MarkerSuperElementSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerSuperElementSurface) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |

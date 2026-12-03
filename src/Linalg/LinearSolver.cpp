@@ -162,7 +162,7 @@ void GeneralMatrixEigenSparse::Reset()
 {
 	SetAllZero();
 	triplets.Flush();
-	analyzedPatternLastNNZ = 0;
+	ForgetAnalyzedPattern();
 	if (pardisoSolver) { pardisoSolver->Release(); }
 //#ifdef useMatrixContainerTriplets
 //	SetAllZero();
@@ -516,7 +516,7 @@ void GeneralMatrixEigenSparse::PardisoFallBack(const std::string& reason)
 	pardisoMatrixBySparseLU = true;
 	pardisoCheckNextSolve = false;
 	parallelSubstitutionActive = false;
-	analyzedPatternLastNNZ = 0;
+	ForgetAnalyzedPattern();
 }
 
 bool GeneralMatrixEigenSparse::FactorizePardiso()
@@ -547,6 +547,14 @@ bool GeneralMatrixEigenSparse::FactorizePardiso()
 	pardisoCheckNextSolve = period > 0 && (pardisoFactorizations % period) == 0;
 	pardisoFactorizations++;
 	return true;
+}
+
+bool GeneralMatrixEigenSparse::PatternIsAnalyzed() const
+{
+	//a compare of the index arrays: a fraction of a percent of a factorization (#3855)
+	return analyzedOuterIndex.size() == (size_t)matrix.outerSize() + 1 && analyzedInnerIndex.size() == (size_t)matrix.nonZeros() &&
+		std::equal(analyzedOuterIndex.begin(), analyzedOuterIndex.end(), matrix.outerIndexPtr()) &&
+		std::equal(analyzedInnerIndex.begin(), analyzedInnerIndex.end(), matrix.innerIndexPtr());
 }
 
 void GeneralMatrixEigenSparse::SetStructuralGroups(const std::vector<std::vector<int>>& groups)
@@ -585,7 +593,7 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 		{
 			if (!solverParallel->Prepared()) { statistics.parallelSubstitutionSerial++; }
 			parallelSubstitutionActive = true;
-			analyzedPatternLastNNZ = 0;
+			ForgetAnalyzedPattern();
 			SetMatrixIsFactorized(true);
 			return -1;
 		}
@@ -595,29 +603,21 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 	Index rv = 0;
 	if (!IsSymmetric())
 	{
-		bool reuseFailed = false;
-		if (GetReuseAnalyzedPattern())
+		//the analysis (column ordering, elimination tree) depends on the pattern only: it is kept while the pattern is the
+		//same, which gives the same factors; a failed factorization would fail with a new analysis as well (#3855)
+		matrix.makeCompressed();
+		if (!GetReuseAnalyzedPattern() || !PatternIsAnalyzed())
 		{
-			if (analyzedPatternLastNNZ != matrix.nonZeros())
-			{
-				solver.analyzePattern(matrix);
-				statistics.sparseLUAnalyses++;
-			}
-
-			// Compute the numerical factorization 
-			solver.factorize(matrix);
-			statistics.sparseLUFactorizations++;
-			rv = solver.info();
-		}
-		//if factorize failed with reuced pattern, repeat step!
-		if (!GetReuseAnalyzedPattern() || (analyzedPatternLastNNZ == matrix.nonZeros() && rv > 0))
-		{
-			reuseFailed = true;
 			solver.analyzePattern(matrix);
-			solver.factorize(matrix);
 			statistics.sparseLUAnalyses++;
-			statistics.sparseLUFactorizations++;
+			if (GetReuseAnalyzedPattern())
+			{
+				analyzedOuterIndex.assign(matrix.outerIndexPtr(), matrix.outerIndexPtr() + matrix.outerSize() + 1);
+				analyzedInnerIndex.assign(matrix.innerIndexPtr(), matrix.innerIndexPtr() + matrix.nonZeros());
+			}
 		}
+		solver.factorize(matrix);
+		statistics.sparseLUFactorizations++;
 
 		//Eigen::ComputationInfo: 0=Success, 1=NumericalIssue, 2=NoConvergence, 3=InvalidInput.
 		//NOTE: this is a STATUS, not a row. The comment that stood here described SuperLU's 'info'
@@ -638,12 +638,10 @@ Index GeneralMatrixEigenSparse::FactorizeNew() //bool ignoreRedundantEquation, I
 					statistics.levelsBackward = solver.levelsBackward;
 				}
 			}
-			if (reuseFailed) { analyzedPatternLastNNZ = 0; } //for next iteration, do not repeat once if failed
-			else { analyzedPatternLastNNZ = (Index)matrix.nonZeros(); }
 			SetMatrixIsFactorized(true);
 			return -1;
 		}
-		analyzedPatternLastNNZ = 0;
+		ForgetAnalyzedPattern();
 		statistics.factorizationFailures++;
 		return NumberOfRows(); //failed, causing row unknown: the caller prints no row for this value
 

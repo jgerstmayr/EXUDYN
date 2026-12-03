@@ -12762,19 +12762,15 @@ class VMarkerRigidSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
-
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
-    def __init__(self, show = True, pointsPerPatch = 12, color = [-1.,-1.,-1.,-1.]):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
         self.show = show
-        self.pointsPerPatch = pointsPerPatch
         self.color = np.array(color)
 
     def __iter__(self):
         yield 'show', self.show
-        yield 'pointsPerPatch', self.pointsPerPatch
         yield 'color', self.color
 
     def __repr__(self):
@@ -12815,7 +12811,6 @@ class MarkerRigidSurface:
         yield 'twoSided', self.twoSided
         yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
-        yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):
@@ -12827,19 +12822,15 @@ class VMarkerShellSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
-
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
-    def __init__(self, show = True, pointsPerPatch = 4, color = [-1.,-1.,-1.,-1.]):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
         self.show = show
-        self.pointsPerPatch = pointsPerPatch
         self.color = np.array(color)
 
     def __iter__(self):
         yield 'show', self.show
-        yield 'pointsPerPatch', self.pointsPerPatch
         yield 'color', self.color
 
     def __repr__(self):
@@ -12880,7 +12871,6 @@ class MarkerShellSurface:
         yield 'twoSided', self.twoSided
         yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
-        yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):
@@ -12892,19 +12882,15 @@ class VMarkerSuperElementSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
-
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
-    def __init__(self, show = True, pointsPerPatch = 2, color = [-1.,-1.,-1.,-1.]):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
         self.show = show
-        self.pointsPerPatch = pointsPerPatch
         self.color = np.array(color)
 
     def __iter__(self):
         yield 'show', self.show
-        yield 'pointsPerPatch', self.pointsPerPatch
         yield 'color', self.color
 
     def __repr__(self):
@@ -12949,7 +12935,6 @@ class MarkerSuperElementSurface:
         yield 'twoSided', self.twoSided
         yield 'thickness', self.thickness
         yield 'Vshow', dict(self.visualization)["show"]
-        yield 'VpointsPerPatch', dict(self.visualization)["pointsPerPatch"]
         yield 'Vcolor', dict(self.visualization)["color"]
 
     def __repr__(self):

@@ -119,9 +119,39 @@ def RemoveStalePages(markdownDir, written):
     return removed
 
 
+def ShortDescription(source, maxLength=120):
+    """the first sentence of the '# Details:' block of a model header, shortened to maxLength, as plain text for a cell
+    of a Markdown table; empty if the header has none"""
+    lines = source.splitlines()
+    text = ''
+    for (i, line) in enumerate(lines):
+        if line.startswith('# Details:'):
+            text = line[len('# Details:'):].strip()
+            for following in lines[i+1:]:
+                following = following.lstrip('#').strip()
+                if not following or following.endswith(':') and ' ' not in following:
+                    break
+                if following.split(':')[0] in ('Author', 'Date', 'Copyright', 'Notes', 'Note', 'NOTE'):
+                    break
+                text += ' ' + following
+            break
+    for end in ('. ', '; '):                       #the first sentence, which says what the model is
+        if end in text:
+            text = text[:text.index(end)]
+    text = text.strip().rstrip('.;,')
+    if len(text) > maxLength:
+        text = text[:maxLength].rsplit(' ', 1)[0] + ' ...'
+    for (character, replacement) in (('\\', '/'), ('|', '/'), ('*', '\\*'), ('$', '\\$'), ('<', '&lt;'),
+                                     ('`', ''), ('{', '('), ('}', ')'), ('[', '('), (']', ')')):
+        text = text.replace(character, replacement)
+    return text
+
+
 def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, intro, subpages=[]):
     """one page per source file of python/folder into docs/generated/directoryName, plus the index that lists them and
-    the index pages of the subpages (paths relative to directoryName); the pages of files that are gone are removed"""
+    the index pages of the subpages (paths relative to directoryName); the pages of files that are gone are removed.
+    Only the index pages are in the table of contents: the source pages are linked from a table on their index and are
+    orphans for Sphinx (conf.py, MarkSourcePagesOrphan), so that the navigation shows the folders, not hundreds of files"""
     markdownDir = os.path.join(paths.repositoryRoot, 'docs', 'generated', directoryName)
     githubDir = paths.githubSourceURL.replace('/blob/', '/tree/') + folder
 
@@ -129,9 +159,10 @@ def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, 
              + '# ' + title + '\n\n'
              + 'This section includes ' + intro + '. They can also be found and '
              + 'downloaded at the [' + folder + ' folder of Exudyn on Github](' + githubDir
-             + ').\n\n'
-             + '```{toctree}\n:maxdepth: 2\n\n')
-    index += ''.join(subpage + '\n' for subpage in subpages)
+             + ').\n\n')
+    if subpages:
+        index += '```{toctree}\n:maxdepth: 1\n\n' + ''.join(subpage + '\n' for subpage in subpages) + '```\n\n'
+    index += '| file | what it shows |\n|---|---|\n'
 
     written = []
     for fileName in fileNames:
@@ -148,9 +179,9 @@ def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, 
                 + '```{code-block} python\n:linenos:\n\n' + source.rstrip() + '\n```\n')
         Write(markdownDir, pureName + '.md', page)
         written.append(pureName + '.md')
-        index += pureName + '\n'
+        index += '| {doc}`' + fileName + ' <' + pureName + '>` | ' + ShortDescription(source) + ' |\n'
 
-    Write(markdownDir, indexName + '.md', index + '```\n')
+    Write(markdownDir, indexName + '.md', index)
     written.append(indexName + '.md')
     RemoveStalePages(markdownDir, written)
     return len(written)
