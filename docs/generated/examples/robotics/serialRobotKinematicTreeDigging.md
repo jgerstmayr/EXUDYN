@@ -417,8 +417,8 @@ SC.visualizationSettings.markers.show = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
 SC.visualizationSettings.nodes.tiling = 8
 SC.visualizationSettings.openGL.light0.shadow = 0.4
-# SC.visualizationSettings.contact.showSearchTree = 1
-# SC.visualizationSettings.contact.showSearchTreeCells = 1
+# SC.visualizationSettings.contact.show.searchTree = 1
+# SC.visualizationSettings.contact.show.searchTreeCells = 1
 
 if useGraphics:
     SC.renderer.Start()

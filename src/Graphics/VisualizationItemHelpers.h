@@ -548,35 +548,35 @@ inline void VisualizationMarkerData(const CSystemData& systemData, const ArrayIn
 	}
 }
 
-//! true, if the contact forces of an item are drawn: contact.showContactForces, and no user function of the force,
+//! true, if the contact forces of an item are drawn: contact.show.forces, and no user function of the force,
 //! which the render thread cannot call (#3003, #3339)
 inline bool DrawContactForces(const VisualizationSettings& visualizationSettings, const UserFunctionBase& forceUserFunction)
 {
-	return visualizationSettings.contact.showContactForces && !forceUserFunction.IsValid();
+	return visualizationSettings.contact.show.forces && !forceUserFunction.IsValid();
 }
 
 //! true, if the contact forces of an item without a user function of the force are drawn (#3339)
 inline bool DrawContactForces(const VisualizationSettings& visualizationSettings)
 {
-	return visualizationSettings.contact.showContactForces;
+	return visualizationSettings.contact.show.forces;
 }
 
 //! the force on marker 0 at a contact point, drawn by the settings of contact (#3339)
 inline void DrawContactForce(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,
 	const Vector3D& contactPoint, const Vector3D& force0)
 {
-	EXUvis::DrawContactForce(contactPoint, force0, visualizationSettings.contact.contactForcesFactor,
-		visualizationSettings.contact.contactForcesRadius, vSystem->graphicsData, itemID, visualizationSettings.general.cylinderTiling);
+	EXUvis::DrawContactForce(contactPoint, force0, visualizationSettings.contact.forcesFactor,
+		visualizationSettings.contact.forcesRadius, vSystem->graphicsData, itemID, visualizationSettings.general.cylinderTiling);
 }
 
-//! with contact.showSurfaceNormals, the normal of a patch of a surface marker at its middle (u, v) = (0.5, 0.5) as a
+//! with contact.show.surfaceNormals, the normal of a patch of a surface marker at its middle (u, v) = (0.5, 0.5) as a
 //! blue arrow, on the side a contact acts on; of a two-sided surface from both faces of its layer outward; the length
 //! contact.surfaceNormalsLength, 0: a quarter of the distance of the corners (0, 0) and (1, 1) of the patch
 template<class TSurfaceMarker>
 void DrawSurfaceNormal(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,
 	const TSurfaceMarker& marker, Index patch)
 {
-	if (!visualizationSettings.contact.showSurfaceNormals) { return; }
+	if (!visualizationSettings.contact.show.surfaceNormals) { return; }
 	const CSystemData& cSystemData = *vSystem->systemData;
 	SurfaceMarkerData middle, corner0, corner1;
 	marker.ComputeSurfaceData(cSystemData, patch, 0.5, 0.5, false, middle, ConfigurationType::Visualization);
@@ -595,6 +595,111 @@ void DrawSurfaceNormal(const VisualizationSettings& visualizationSettings, Visua
 	{
 		EXUvis::DrawArrow(middle.position - h * middle.normal, -length * middle.normal, 0.04 * length, color, vSystem->graphicsData, itemID,
 			visualizationSettings.general.cylinderTiling);
+	}
+}
+
+//! the number of segments along u (direction 0) or v (direction 1) of a drawn patch of a surface marker: the angle of
+//! the normals across the patch, sampled at u, v = 0, 0.5, 1, by openGL.advanced.curvedTriangleTilingAngle, at least
+//! contact.surfaceMinTiling, at most openGL.advanced.curvedTriangleMaxTiling (if larger than the minimum)
+inline Index SurfacePatchTiling(const VisualizationSettings& visualizationSettings, const SurfaceMarkerData normals[3][3], Index direction)
+{
+	const Index minTiling = visualizationSettings.contact.surfaceMinTiling;
+	const Real tilingAngle = visualizationSettings.openGL.advanced.curvedTriangleTilingAngle * EXUstd::pi / 180.;
+	if (tilingAngle <= 0.) { return minTiling; }
+	Real angle = 0.;
+	for (Index k = 0; k < 3; k++)
+	{
+		Real a = 0.;
+		for (Index i = 0; i < 2; i++)
+		{
+			const Vector3D& n0 = direction == 0 ? normals[i][k].normal : normals[k][i].normal;
+			const Vector3D& n1 = direction == 0 ? normals[i + 1][k].normal : normals[k][i + 1].normal;
+			a += std::acos(EXUstd::Minimum(EXUstd::Maximum(n0 * n1, -1.), 1.));
+		}
+		angle = EXUstd::Maximum(angle, a);
+	}
+	const Index maxTiling = EXUstd::Maximum(visualizationSettings.openGL.advanced.curvedTriangleMaxTiling, minTiling);
+	return EXUstd::Minimum(EXUstd::Maximum((Index)std::ceil(angle / tilingAngle), minTiling), maxTiling);
+}
+
+//! with contact.show.surfaces, the patches of a surface marker of a contact item, each subdivided by SurfacePatchTiling
+//! into quadrilaterals - a triangle as a collapsed square, whose degenerate triangles are left out; with
+//! contact.show.surfaceNormals the normal of each patch
+inline void DrawContactSurface(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,
+	const CMarker& marker, const Float4& color)
+{
+	if (!(marker.GetType() & Marker::Surface)) { return; }
+	const CSystemData& cSystemData = *vSystem->systemData;
+	const Index nPatches = marker.NumberOfSurfacePatches();
+	if (visualizationSettings.contact.show.surfaces)
+	{
+		SurfaceMarkerData samples[3][3];
+		SurfaceMarkerData surfaceData;
+		std::vector<Vector3D> points, normals;
+		const std::array<Float4, 3> colors = { color, color, color };
+		for (Index patch = 0; patch < nPatches; patch++)
+		{
+			for (Index i = 0; i < 3; i++)
+			{
+				for (Index j = 0; j < 3; j++)
+				{
+					marker.ComputeSurfaceData(cSystemData, patch, 0.5 * i, 0.5 * j, false, samples[i][j], ConfigurationType::Visualization);
+				}
+			}
+			const Index nu = SurfacePatchTiling(visualizationSettings, samples, 0);
+			const Index nv = SurfacePatchTiling(visualizationSettings, samples, 1);
+			points.resize((nu + 1) * (nv + 1));
+			normals.resize((nu + 1) * (nv + 1));
+			for (Index i = 0; i <= nu; i++)
+			{
+				for (Index j = 0; j <= nv; j++)
+				{
+					marker.ComputeSurfaceData(cSystemData, patch, (Real)i / (Real)nu, (Real)j / (Real)nv, false, surfaceData, ConfigurationType::Visualization);
+					points[i * (nv + 1) + j] = surfaceData.position;
+					normals[i * (nv + 1) + j] = surfaceData.normal;
+				}
+			}
+			auto Collapsed = [&points](Index k, Index l) { return (points[k] - points[l]).GetL2NormSquared() < 1e-20; }; //the collapsed edge of a triangle
+			for (Index i = 0; i < nu; i++)
+			{
+				for (Index j = 0; j < nv; j++)
+				{
+					const Index k0 = i * (nv + 1) + j, k1 = (i + 1) * (nv + 1) + j, k2 = (i + 1) * (nv + 1) + j + 1, k3 = i * (nv + 1) + j + 1;
+					for (const std::array<Index, 3>& t : { std::array<Index, 3>({ k0, k1, k2 }), std::array<Index, 3>({ k0, k2, k3 }) })
+					{
+						if (Collapsed(t[0], t[1]) || Collapsed(t[1], t[2]) || Collapsed(t[2], t[0])) { continue; }
+						vSystem->graphicsData.AddTriangle({ points[t[0]], points[t[1]], points[t[2]] }, { normals[t[0]], normals[t[1]], normals[t[2]] },
+							colors, itemID);
+					}
+				}
+			}
+		}
+	}
+	for (Index patch = 0; patch < nPatches; patch++)
+	{
+		DrawSurfaceNormal(visualizationSettings, vSystem, itemID, marker, patch);
+	}
+}
+
+//! with contact.show.curves, the curve of a curve marker of a contact item as lines, contact.tilingCurves per segment
+inline void DrawContactCurve(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,
+	const CMarker& marker, const Float4& color)
+{
+	if (!visualizationSettings.contact.show.curves || !(marker.GetType() & Marker::Curve)) { return; }
+	const CSystemData& cSystemData = *vSystem->systemData;
+	Real sStart, sEnd;
+	Index numberOfSegments;
+	bool periodic;
+	marker.GetCurveRange(sStart, sEnd, numberOfSegments, periodic);
+	const Index numberOfPoints = numberOfSegments * EXUstd::Maximum(visualizationSettings.contact.tilingCurves, (Index)1);
+	CurveMarkerData curve;
+	Vector3D previous;
+	for (Index i = 0; i <= numberOfPoints; i++)
+	{
+		const Real s = sStart + (sEnd - sStart) * (Real)i / (Real)numberOfPoints;
+		marker.ComputeCurveData(cSystemData, marker.FindCurveSegment(s), s, false, curve, ConfigurationType::Visualization);
+		if (i > 0) { vSystem->graphicsData.AddLine(previous, curve.position[0], color, color, itemID); }
+		previous = curve.position[0];
 	}
 }
 

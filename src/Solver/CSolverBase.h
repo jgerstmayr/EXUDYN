@@ -71,6 +71,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 		std::vector<long long> sensorFileSizes; //!< per sensor, -1: no file
 		std::vector<Real> ODE2, ODE2_t, ODE2_tt, aAlgorithmic, ODE1, ODE1_t, AE, data;
 	} restart;
+	Real initializationComputationTime = 0.; //!< the computations of InitializeSolver, such as the factorization of the initial accelerations, which SolveSystem adds to timer.total
 	Index stepsSinceLastStepSizeReduction = 0; //!< steps since the step size was reduced; an increase waits for adaptiveStepRecoverySteps of them
 	Real pausedSeconds = 0.; //!< wall-clock time the simulation was paused (SPACE, pauseAfterEachStep), not counted by the real-time mode (#2905)
 	CSystemState outputEndOfStepState; //!< the state at the end of the step while the output within the step is written (#3286)

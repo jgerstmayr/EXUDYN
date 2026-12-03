@@ -205,7 +205,9 @@ SC.visualizationSettings.loads.drawSimplified=False
 SC.visualizationSettings.nodes.basisSize = radiusBalls*1.5
 #SC.visualizationSettings.nodes.tiling = 32
 SC.visualizationSettings.nodes.drawSimplified = False
-SC.visualizationSettings.connectors.showContact = False
+SC.visualizationSettings.contact.show.curves = False
+SC.visualizationSettings.contact.show.circles = False
+SC.visualizationSettings.contact.show.points = False
 #SC.visualizationSettings.general.sphereTiling = 32
 
 SC.visualizationSettings.sensors.traces.listOfPositionSensors = listContactSensors

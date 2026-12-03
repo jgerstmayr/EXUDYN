@@ -170,8 +170,10 @@ SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.nodes.defaultSize = 0.01
 SC.visualizationSettings.markers.defaultSize = 0.01
 SC.visualizationSettings.connectors.defaultSize = 0.01
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.005
-SC.visualizationSettings.connectors.showContact = 1
+SC.visualizationSettings.contact.pointsSize = 0.005
+SC.visualizationSettings.contact.show.curves = 1
+SC.visualizationSettings.contact.show.circles = 1
+SC.visualizationSettings.contact.show.points = 1
 
 simulationSettings.solution.file.information = "ANCF cable with imposed curvature or applied tip force/torque"
 

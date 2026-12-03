@@ -2066,8 +2066,6 @@ class VSettingsBodies:
 
 class VSettingsConnectors:
     """Visualization settings for connectors."""
-    contactPointsDefaultSize: float
-    """DEPRECATED: do not use! global contact points size; if -1.f, connector size is relative to maxSceneSize."""
     curveTiling: int
     """number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general."""
     defaultColor: Tuple[float,float,float,float]
@@ -2082,8 +2080,6 @@ class VSettingsConnectors:
     """global joint axes radius."""
     show: bool
     """flag to decide, whether the connectors are shown."""
-    showContact: bool
-    """flag to decide, whether contact points, lines, etc. are shown for special cable-circle contacts; for spheres, triangles, tori, see visualizationSettings.contact."""
     showJointAxes: bool
     """flag to decide, whether contact joint axes of 3D joints are shown."""
     showNumbers: bool
@@ -2218,12 +2214,32 @@ class VSettingsSensors:
 
 class VSettingsContactShow:
     """Which shapes of the contacts are drawn: of GeneralContact and of the contact items whose visualization has show=True."""
+    boundingBoxes: bool
+    """show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects."""
+    circles: bool
+    """show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True."""
     cones: bool
     """show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True."""
+    curves: bool
+    """show the curves of the contact items whose visualization has show=True: the segments of ObjectContactCurveCircles, the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCurveCurve and ObjectContactCurveSurface."""
     cylinders: bool
     """show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True."""
+    forces: bool
+    """show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor."""
+    forceValues: bool
+    """with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D."""
+    points: bool
+    """show the points of the contact items whose visualization has show=True, of the size contact.pointsSize: the two points of ObjectContactCoordinate (red: in contact), the points along the cable of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D, the ends of the segments of ObjectContactCurveCircles."""
+    searchTree: bool
+    """show the outer box of the search tree of every GeneralContact, in color.searchTree."""
+    searchTreeCells: bool
+    """show all cells of the search tree of every GeneralContact: the empty ones in color.searchTree, those with contact objects redder; avoid it for a large number of cells."""
     spheres: bool
     """show contact spheres (SpheresWithMarker, ...) and the spheres of the contact items (ObjectContactSphereSphere, ...) whose visualization has show=True."""
+    surfaceNormals: bool
+    """show the normal of each patch of the surfaces of show.surfaces at its middle as a blue arrow of the length contact.surfaceNormalsLength, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body."""
+    surfaces: bool
+    """show the patches of the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) of the contact items ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface whose visualization has show=True, in color.surfaces; each patch subdivided by its curvature as the curved triangles (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling times), at least contact.surfaceMinTiling times."""
     tori: bool
     """show the torus of each ObjectContactSphereTorus whose visualization has show=True."""
     triangles: bool
@@ -2234,12 +2250,18 @@ class VSettingsContactShow:
 
 class VSettingsContactColor:
     """The colors of the shapes of the contacts, of GeneralContact and of the contact items, unless an item has its own color; the default alpha value of 0.8 keeps the contact forces drawn inside the shapes visible."""
+    boundingBoxes: Tuple[float,float,float,float]
+    """RGBA color of the bounding boxes, see show.boundingBoxes."""
     cones: Tuple[float,float,float,float]
     """RGBA color of the contact cones, see show.cones."""
     cylinders: Tuple[float,float,float,float]
     """RGBA color of the contact cylinders, see show.cylinders."""
+    searchTree: Tuple[float,float,float,float]
+    """RGBA color of the search tree, see show.searchTree."""
     spheres: Tuple[float,float,float,float]
     """RGBA color of the contact spheres, see show.spheres."""
+    surfaces: Tuple[float,float,float,float]
+    """RGBA color of the surfaces of the contact items, see show.surfaces."""
     tori: Tuple[float,float,float,float]
     """RGBA color of the contact tori, see show.tori."""
     triangles: Tuple[float,float,float,float]
@@ -2251,33 +2273,19 @@ class VSettingsContactColor:
 class VSettingsContact:
     """Global visualization settings for GeneralContact. This allows to easily switch on/off during visualization; also used for contact objects, such as ObjectContactSphereSphere or ObjectContactSphereTriangle."""
     color: VSettingsContactColor
-    """the colors of the shapes of the contacts."""
+    """the colors of the shapes and surfaces of the contacts, the search tree and the bounding boxes."""
     show: VSettingsContactShow
-    """which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones."""
-    colorBoundingBoxes: Tuple[float,float,float,float]
-    """RGBA color for boudnding boxes, see showBoundingBoxes."""
-    colorSearchTree: Tuple[float,float,float,float]
-    """RGBA color for search tree, see showSearchTree."""
-    contactForcesFactor: float
-    """factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N]."""
-    contactForcesRadius: float
-    """radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow."""
-    contactPointsDefaultSize: float
-    """global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle."""
-    showBoundingBoxes: bool
-    """show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects!"""
-    showContactForces: bool
-    """if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339)."""
-    showContactForcesValues: bool
-    """if True and showContactForces=True, numerical values for  contact forces are shown at certain points."""
-    showSearchTree: bool
-    """show outer box of search tree for all GeneralContacts."""
-    showSearchTreeCells: bool
-    """show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells!"""
-    showSurfaceNormals: bool
-    """if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body."""
+    """what of the contacts is drawn: the shapes, the curves, circles, points and surfaces of the contact items, the forces, the search tree and the bounding boxes of GeneralContact."""
+    forcesFactor: float
+    """length of the arrows of show.forces per force [SI:m/N]."""
+    forcesRadius: float
+    """radius of the shaft of the arrows of show.forces [SI:m]; at most a tenth of the length of an arrow."""
+    pointsSize: float
+    """diameter of the points of show.points [SI:m]; the drawSize of an item, if not -1, takes precedence."""
+    surfaceMinTiling: int
+    """minimum number of segments along each edge of a patch drawn with show.surfaces; a curved patch is subdivided further by openGL.advanced.curvedTriangleTilingAngle, at most openGL.advanced.curvedTriangleMaxTiling times."""
     surfaceNormalsLength: float
-    """length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch."""
+    """length of the arrows of show.surfaceNormals [SI:m]; 0: a quarter of the size of the patch."""
     tilingCurves: int
     """tiling for nonlinear/polynomial curves; higher values give smoother curves."""
     tilingSpheres: int
@@ -2833,7 +2841,7 @@ class CSolverTimer:
     @overload
     def ToString() -> str: ...
     total: float
-    """total time measured between start and end of computation (static/dynamics)."""
+    """total time measured between start and end of computation (static/dynamics), with the computations of the initialization such as the factorization of the initial accelerations; without opening the files and allocating the data."""
     totalJacobian: float
     """time for all jacobian computations."""
     userFunctions: float
@@ -5137,7 +5145,7 @@ class SpecialSolverEigenSparse:
     parallelSubstitution:bool
     """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU; default=False."""
     parallelSubstitutionPivotThreshold:float
-    """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; default=1e-3."""
+    """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions; default=1e-6."""
     parallelSubstitutionTreeDepth:int
     """experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0 (=default): about two subtrees per thread."""
     solveByRows:bool

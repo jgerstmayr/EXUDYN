@@ -83,11 +83,14 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (81)
+## Item parameters (84)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `MarkerRigidSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerRigidSurface) |
+| `MarkerShellSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerShellSurface) |
 | `MarkerSuperElementRigid.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementRigid) |
+| `MarkerSuperElementSurface.pointsPerPatch` | 1.14.76 | 2029 | the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling | definitions (MarkerSuperElementSurface) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |
@@ -169,10 +172,23 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectRigidBody2D.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectRigidBody2D) |
 | `ObjectRotationalMass1D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRotationalMass1D) |
 
-## Settings (164)
+## Settings (177)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `VSettingsConnectors.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsConnectors) |
+| `VSettingsConnectors.showContact` | 1.14.76 | 2029 | contact.show.curves | definitions (VSettingsConnectors) |
+| `VSettingsContact.colorBoundingBoxes` | 1.14.76 | 2029 | contact.color.boundingBoxes | definitions (VSettingsContact) |
+| `VSettingsContact.colorSearchTree` | 1.14.76 | 2029 | contact.color.searchTree | definitions (VSettingsContact) |
+| `VSettingsContact.contactForcesFactor` | 1.14.76 | 2029 | contact.forcesFactor | definitions (VSettingsContact) |
+| `VSettingsContact.contactForcesRadius` | 1.14.76 | 2029 | contact.forcesRadius | definitions (VSettingsContact) |
+| `VSettingsContact.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsContact) |
+| `VSettingsContact.showBoundingBoxes` | 1.14.76 | 2029 | contact.show.boundingBoxes | definitions (VSettingsContact) |
+| `VSettingsContact.showContactForces` | 1.14.76 | 2029 | contact.show.forces | definitions (VSettingsContact) |
+| `VSettingsContact.showContactForcesValues` | 1.14.76 | 2029 | contact.show.forceValues | definitions (VSettingsContact) |
+| `VSettingsContact.showSearchTree` | 1.14.76 | 2029 | contact.show.searchTree | definitions (VSettingsContact) |
+| `VSettingsContact.showSearchTreeCells` | 1.14.76 | 2029 | contact.show.searchTreeCells | definitions (VSettingsContact) |
+| `VSettingsContact.showSurfaceNormals` | 1.14.76 | 2029 | contact.show.surfaceNormals | definitions (VSettingsContact) |
 | `exudyn.special.deprecations.symbolicStarProduct` | 1.13.115 | 2029 | dot() or @ for the products, multiply() for the product of the components | definitions/pybindModule.py |
 | `VSettingsContour.colorBarPrecision` | 1.10.80 | 2030 | contour.advanced.colorBarPrecision | definitions (VSettingsContour) |
 | `VSettingsContour.colorBarTiling` | 1.10.80 | 2030 | contour.advanced.colorBarTiling | definitions (VSettingsContour) |

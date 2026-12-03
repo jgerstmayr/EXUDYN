@@ -396,14 +396,16 @@ if True:
 
 
 #visualize contact:
-SC.visualizationSettings.connectors.showContact = True
-SC.visualizationSettings.contact.showContactForces = True
-SC.visualizationSettings.contact.contactForcesFactor = 0.025
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
+SC.visualizationSettings.contact.show.forces = True
+SC.visualizationSettings.contact.forcesFactor = 0.025
 
 if False:
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if useGraphics: 
     SC.renderer.Start()

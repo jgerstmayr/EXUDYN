@@ -311,9 +311,9 @@ SC.visualizationSettings.contour.outputVariable=exu.OutputVariableType.ForceLoca
 
 #visualize contact:
 if False:
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if not testIsActive:
     SC.visualizationSettings.openGL.light0.shadow = 0.3

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  18:22:38 (last modified)
+* @date         2026-12-03  09:32:18 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,7 +25,7 @@
 class VisualizationMarkerShellSurface: public VisualizationMarker // AUTO:
 {
 protected: // AUTO:
-    Index pointsPerPatch;                         //!< AUTO: must be > 0; the number of quadrilaterals along u and along v of a drawn patch
+    Index pointsPerPatch;                         //!< AUTO: must be > 0; has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
     Float4 color;                                 //!< AUTO: RGBA color of the surface; R=-1.f means, that the default color of the markers is used
 
 public: // AUTO:
@@ -38,11 +38,11 @@ public: // AUTO:
     };
 
     // AUTO: access functions
-    //! AUTO:  Write (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    //! AUTO:  Write (Reference) access to:has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
     void SetPointsPerPatch(const Index& value) { pointsPerPatch = value; }
-    //! AUTO:  Read (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    //! AUTO:  Read (Reference) access to:has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
     const Index& GetPointsPerPatch() const { return pointsPerPatch; }
-    //! AUTO:  Read (Reference) access to:the number of quadrilaterals along u and along v of a drawn patch
+    //! AUTO:  Read (Reference) access to:has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
     Index& GetPointsPerPatch() { return pointsPerPatch; }
 
     //! AUTO:  Write (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used

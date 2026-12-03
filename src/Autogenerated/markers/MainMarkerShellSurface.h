@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  18:22:38 (last modified)
+* @date         2026-12-03  09:32:18 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -108,7 +108,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "thickness")) { EPyUtils::FromPython(d["thickness"], cMarkerShellSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerShellSurface.thickness"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationMarkerShellSurface->GetShow(), "MarkerShellSurface.Vshow"); }
-        if (EPyUtils::DictItemExists(d, "VpointsPerPatch")) { EPyUtils::FromPython(d["VpointsPerPatch"], visualizationMarkerShellSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerShellSurface.VpointsPerPatch"); }
+        if (EPyUtils::DictItemExists(d, "VpointsPerPatch")) { EPyUtils::FromPython(d["VpointsPerPatch"], visualizationMarkerShellSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerShellSurface.VpointsPerPatch"); if (!(visualizationMarkerShellSurface->GetPointsPerPatch() == 4)) { PyDeprecated("items", "MarkerShellSurface.VpointsPerPatch", "MarkerShellSurface: the parameter VpointsPerPatch is deprecated since 1.14.76 and removed in 2029; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling"); } }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationMarkerShellSurface->GetColor(), "MarkerShellSurface.Vcolor"); }
         GetCMarker()->ParametersHaveChanged();
     }
@@ -154,7 +154,7 @@ public: // AUTO:
         else if (parameterName.compare("twoSided") == 0) { EPyUtils::FromPython(value, cMarkerShellSurface->GetParameters().twoSided, "MarkerShellSurface.twoSided"); } //! AUTO: set parameter
         else if (parameterName.compare("thickness") == 0) { EPyUtils::FromPython(value, cMarkerShellSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerShellSurface.thickness"); } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerShellSurface->GetShow(), "MarkerShellSurface.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerPatch") == 0) { EPyUtils::FromPython(value, visualizationMarkerShellSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerShellSurface.VpointsPerPatch"); } //! AUTO: set parameter
+        else if (parameterName.compare("VpointsPerPatch") == 0) { EPyUtils::FromPython(value, visualizationMarkerShellSurface->GetPointsPerPatch(), EPyUtils::RangeCheck::positive, "MarkerShellSurface.VpointsPerPatch"); if (!(visualizationMarkerShellSurface->GetPointsPerPatch() == 4)) { PyDeprecated("items", "MarkerShellSurface.VpointsPerPatch", "MarkerShellSurface: the parameter VpointsPerPatch is deprecated since 1.14.76 and removed in 2029; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling"); } } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerShellSurface->GetColor(), "MarkerShellSurface.Vcolor"); } //! AUTO: set parameter
         else {PyError(STDstring("MarkerShellSurface::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
         GetCMarker()->ParametersHaveChanged();

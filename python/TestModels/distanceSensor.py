@@ -210,9 +210,9 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
 simulationSettings.timeIntegration.endTime = tEnd
 
 if False: #show bounding boxes
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if not testIsActive:
     SC.visualizationSettings.general.autoFitScene = False

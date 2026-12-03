@@ -149,8 +149,10 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 
 simulationSettings.timeIntegration.verboseMode = 1
-SC.visualizationSettings.connectors.contactPointsDefaultSize = 0.0005
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.pointsSize = 0.0005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 SC.visualizationSettings.general.graphicsUpdateInterval = 0.02
 # SC.visualizationSettings.view0.scene.drawWorldBasis = True

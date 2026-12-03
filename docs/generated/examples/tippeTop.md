@@ -165,9 +165,9 @@ SC.visualizationSettings.view0.window.renderWindowSize=[1200,800]
 SC.visualizationSettings.openGL.multiSampling = 4
 
 showContact = False
-SC.visualizationSettings.contact.showSearchTreeCells = showContact
-SC.visualizationSettings.contact.showSearchTree = showContact
-SC.visualizationSettings.contact.showBoundingBoxes = showContact
+SC.visualizationSettings.contact.show.searchTreeCells = showContact
+SC.visualizationSettings.contact.show.searchTree = showContact
+SC.visualizationSettings.contact.show.boundingBoxes = showContact
 
 simulate=True
 if simulate:

@@ -48,9 +48,9 @@ The parameters of `VObjectContactCurveTriangle`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` (the curve marker draws the curve itself); with `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
+Drawn as [all contacts](#sec-drawing-objectscontact); the triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

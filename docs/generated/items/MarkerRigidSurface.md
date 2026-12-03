@@ -21,6 +21,9 @@ The parameters of the item; in a dictionary, its type is 'RigidSurface':
 | **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m] |
 | **visualization** | VMarkerRigidSurface |  |  | parameters for visualization of item |
 
+
+Deprecated parameters, which still work and give a `DeprecationWarning` when set other than their default: `pointsPerPatch` (deprecated since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling.
+
 ## Visualization parameters
 
 The parameters of `VMarkerRigidSurface`, given as `visualization`:
@@ -28,14 +31,14 @@ The parameters of `VMarkerRigidSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **pointsPerPatch** | PInt |  | 12 | the number of quadrilaterals along u and along v of a drawn patch |
+| **pointsPerPatch** | PInt |  | 12 | has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers); the patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.
+Drawn as [all markers](#sec-drawing-markers); the point of the marker underneath, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.
 
-Settings beyond those of all markers: [`contact.showSurfaceNormals`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all markers: [`markers.defaultSize`](#sec-vsettingsmarkers), [`markers.drawSimplified`](#sec-vsettingsmarkers), [`markers.showNumbers`](#sec-vsettingsmarkers).
 (description-markerrigidsurface)=
 ## Detailed description
 
@@ -61,8 +64,7 @@ angular velocity $\LU{0}{\tomega}_m$ and the Jacobians $\LU{0}{\Jm_{pos}}$, $\LU
 The closest point of a global point is found in the marker frame, on the patch of the user started at its last
 $(u, v)$, or over the patches whose boxes are in reach. The marker underneath must provide position and orientation
 and must not be a curve or surface marker; this is checked at Assemble. A connector on the surface marker has the
-coordinates of the marker underneath, and its marker data are those of that marker. The patches are drawn as
-surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+coordinates of the marker underneath, and its marker data are those of that marker.
 
 (miniexample-markerrigidsurface)=
 ## Mini example
@@ -83,4 +85,4 @@ exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #1.5
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDrawingSettingsTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)

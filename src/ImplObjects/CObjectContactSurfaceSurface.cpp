@@ -351,6 +351,10 @@ void VisualizationObjectContactSurfaceSurface::UpdateGraphics(const Visualizatio
 	const CSystemData& systemData = *vSystem->systemData;
 	CObjectContactSurfaceSurface* cItem = (CObjectContactSurfaceSurface*)systemData.GetCObjects()[itemNumber];
 	const CObjectContactSurfaceSurfaceParameters& parameters = cItem->GetParameters();
+	for (Index k = 0; k < 2; k++)
+	{
+		DrawContactSurface(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[k]], visualizationSettings.contact.color.surfaces);
+	}
 	if (cItem->GetCNode(0)->GetNumberOfDataCoordinates() != cItem->GetDataVariablesSize()) { return; } //a wrong data node is reported by the computation
 
 	LinkedDataVector data = cItem->GetCNode(0)->GetVisualizationCoordinateVector();

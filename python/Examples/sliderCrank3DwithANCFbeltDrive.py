@@ -456,8 +456,10 @@ SC.visualizationSettings.nodes.showNumbers = False
 SC.visualizationSettings.bodies.showNumbers = False
 SC.visualizationSettings.connectors.showNumbers = False
 SC.visualizationSettings.connectors.defaultSize = 0.005
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.01
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.pointsSize = 0.01
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 #create animation:
 if False:

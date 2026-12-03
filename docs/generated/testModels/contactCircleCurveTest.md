@@ -183,7 +183,7 @@ if not testIsActive:
     for (SCv, mbsv) in viewers:
         SCv.visualizationSettings.openGL.light0.shadow = 0.3
         SCv.visualizationSettings.nodes.show = False
-        SCv.visualizationSettings.contact.showContactForces = True
+        SCv.visualizationSettings.contact.show.forces = True
         mbsv.SolutionViewer()
 
 exu.Print('checks', checks)

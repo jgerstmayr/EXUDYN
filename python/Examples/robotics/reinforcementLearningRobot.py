@@ -305,7 +305,7 @@ def DifferentialDriveRobot(SC, mbs,
     SC.visualizationSettings.openGL.multiSampling = 4
     # SC.visualizationSettings.openGL.light0.shadow = 0.25
     #SC.visualizationSettings.openGL.light0.position = [-3,3,10,0]
-    # SC.visualizationSettings.contact.showBoundingBoxes = True
+    # SC.visualizationSettings.contact.show.boundingBoxes = True
     SC.visualizationSettings.contact.show.triangles = True
     SC.visualizationSettings.contact.show.spheres = True
 

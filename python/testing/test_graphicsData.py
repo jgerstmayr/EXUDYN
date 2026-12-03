@@ -346,7 +346,7 @@ def ArrowTriangles(data, color):
 
 
 def testTheContactForcesAreArrowsMeetingAtTheContactPoint():
-    """with contact.showContactForces, a contact item with visualization show=True draws the force on marker 0 in red and on marker 1 in green, of the
+    """with contact.show.forces, a contact item with visualization show=True draws the force on marker 0 in red and on marker 1 in green, of the
     length contactForcesFactor times the force, their heads at the contact point (#3339): two spheres 1 cm deep, a
     cube on a box on its 4 corners"""
     SC = exu.SystemContainer()
@@ -361,8 +361,8 @@ def testTheContactForcesAreArrowsMeetingAtTheContactPoint():
                                                 nodeNumber=nData, spheresRadii=[0.1, 0.1], contactStiffness=k,
                                                 visualization=items.VObjectContactSphereSphere(show=True)))
     mbs.Assemble()
-    SC.visualizationSettings.contact.showContactForces = True
-    SC.visualizationSettings.contact.contactForcesFactor = 1e-3
+    SC.visualizationSettings.contact.show.forces = True
+    SC.visualizationSettings.contact.forcesFactor = 1e-3
     data = SC.renderer.GetGraphicsData()
     red, green = ArrowTriangles(data, [0.9, 0.1, 0.1]), ArrowTriangles(data, [0.1, 0.75, 0.1])
     contactPoint, length = 0.095, 1e-3 * k * 0.01 #the middle of the overlap; 0.1 m for 100 N
@@ -372,7 +372,7 @@ def testTheContactForcesAreArrowsMeetingAtTheContactPoint():
     assert abs(green[:, 2].max() - contactPoint) < 1e-6 and abs(green[:, 2].min() - (contactPoint - length)) < 1e-6
     trianglesOfOneArrow = len(red)
 
-    SC.visualizationSettings.contact.showContactForces = False
+    SC.visualizationSettings.contact.show.forces = False
     assert len(ArrowTriangles(SC.renderer.GetGraphicsData(), [0.9, 0.1, 0.1])) == 0
 
     #a cube 1 mm deep in a box: the 4 corners
@@ -395,7 +395,7 @@ def testTheContactForcesAreArrowsMeetingAtTheContactPoint():
                                                 triangles1=triangles1, contactStiffness=k,
                                                 visualization=items.VObjectContactConvexConvex(show=True)))
     mbs.Assemble()
-    SC.visualizationSettings.contact.showContactForces = True
+    SC.visualizationSettings.contact.show.forces = True
     data = SC.renderer.GetGraphicsData()
     red, green = ArrowTriangles(data, [0.9, 0.1, 0.1]), ArrowTriangles(data, [0.1, 0.75, 0.1])
     assert len(red) == 4*trianglesOfOneArrow and len(green) == 4*trianglesOfOneArrow

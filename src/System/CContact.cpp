@@ -116,17 +116,17 @@ void VisuGeneralContact::DrawContacts(const GeneralContact& gContact, const Visu
 		}
 	}
 
-	if (visualizationSettings.contact.showSearchTree)
+	if (visualizationSettings.contact.show.searchTree)
 	{
 		Box3D box = gContact.GetSearchTree().GetBox();
-		EXUvis::DrawOrthoCube(box.Center(), box.PMax() - box.PMin(), visualizationSettings.contact.colorSearchTree,
+		EXUvis::DrawOrthoCube(box.Center(), box.PMax() - box.PMin(), visualizationSettings.contact.color.searchTree,
 			vSystem->graphicsData, 0, false, true);
 	}
-	if (visualizationSettings.contact.showSearchTreeCells)
+	if (visualizationSettings.contact.show.searchTreeCells)
 	{
 		const ContactSearchTree& ST = gContact.GetSearchTree();
-		Float4 color = 0.5*(visualizationSettings.contact.colorSearchTree + Float4({0.7f,0.7f,0.7f,1.f}));
-		Float4 colorFilled = 0.5*(visualizationSettings.contact.colorSearchTree + Float4({ 0.9f,0.1f,0.1f,1.f }));
+		Float4 color = 0.5*(visualizationSettings.contact.color.searchTree + Float4({0.7f,0.7f,0.7f,1.f}));
+		Float4 colorFilled = 0.5*(visualizationSettings.contact.color.searchTree + Float4({ 0.9f,0.1f,0.1f,1.f }));
 
 		Box3D box = gContact.GetSearchTree().GetBox();
 		Real sx = box.SizeX() / (Real)ST.SizeX();
@@ -162,9 +162,9 @@ void VisuGeneralContact::DrawContacts(const GeneralContact& gContact, const Visu
 		}
 
 	}
-	if (visualizationSettings.contact.showBoundingBoxes)
+	if (visualizationSettings.contact.show.boundingBoxes)
 	{
-		Float4 color = visualizationSettings.contact.colorBoundingBoxes;
+		Float4 color = visualizationSettings.contact.color.boundingBoxes;
 		for (const Box3D& box : gContact.GetAllBoundingBoxes())
 		{
 			//std::cout << "draw=" << box.Center() << "\n";

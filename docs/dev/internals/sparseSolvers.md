@@ -35,7 +35,7 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `linearSolver.dropThreshold` | 0 | entries left out relative to the largest of their row and column (#3448) |
 | `special.solver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
 | `special.solver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
-| `special.solver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
+| `special.solver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-6 | diagonal pivot threshold of that factorization |
 | `linearSolver.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
 | `linearSolver.residualCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
 | `linearSolver.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
@@ -164,7 +164,11 @@ chains from 1000-4500 to 40-100 at about twice the fill, a speedup bound of 18-6
 - **Row pivoting couples subtrees**: unknowns with a zero diagonal (the multipliers, the first Euler parameters at the
   reference rotation) are **lifted into the highest tree node of their neighbours with a nonzero diagonal** and ordered
   last in it - only the nodes of the dissection decide, lifting along lifted neighbours carried a whole chain into the
-  root -, and the pivot threshold is lowered to `parallelSubstitutionPivotThreshold`.
+  root -, and the pivot threshold is lowered to `parallelSubstitutionPivotThreshold` (1e-6). The threshold compares
+  unscaled entries: with 1e-3 the slopes of an ANCF cable of 1500 elements, whose diagonal is about the element length
+  times the entries of the positions, pivoted off the diagonal in 455 of 464 factorizations, each then solved serially
+  and ordered anew (4.3 instead of 1.4 s); a symmetric scaling $S A S$, $S = \mathrm{diag}(1/\sqrt{|a_{ii}|})$, removed
+  that, but made the factors of chains of rigid bodies with Euler parameters 20 % slower.
 - **The pattern changes** (section 2): an ordering of the pattern seen was crossed by new entries in 77 of 80
   factorizations. The solver passes the coordinates of each object (`GeneralMatrix::SetStructuralGroups`, from the
   local-to-global indices of ODE2, ODE1 and AE), and the ordering works on the union pattern joined with their cliques;

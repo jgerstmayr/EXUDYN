@@ -181,8 +181,8 @@ except Exception as e:
     Check('48' in str(e), 'the error names the size: ' + str(e)[:300])
 
 if not testIsActive: #the rope over the exact drum
-    SCview.visualizationSettings.contact.showContactForces = True
-    SCview.visualizationSettings.contact.contactForcesFactor = 0.01
+    SCview.visualizationSettings.contact.show.forces = True
+    SCview.visualizationSettings.contact.forcesFactor = 0.01
     SCview.visualizationSettings.openGL.light0.shadow = 0.3
     SCview.visualizationSettings.nodes.show = False
     mbsView.SolutionViewer()

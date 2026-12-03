@@ -247,6 +247,7 @@ void VisualizationObjectContactSphereSurface::UpdateGraphics(const Visualization
 	CObjectContactSphereSurface* cItem = (CObjectContactSphereSurface*)systemData.GetCObjects()[itemNumber];
 	const CObjectContactSphereSurfaceParameters& parameters = cItem->GetParameters();
 	const CMarker& sphereMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
+	DrawContactSurface(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[1]], visualizationSettings.contact.color.surfaces);
 
 	MarkerDataStructure markerData;
 	markerData.SetNumberOfMarkerData(2);

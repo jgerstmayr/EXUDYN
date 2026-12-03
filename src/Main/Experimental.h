@@ -113,7 +113,7 @@ public:
     void Initialize()
     {
         parallelSubstitution = false;
-        parallelSubstitutionPivotThreshold = 1e-3;
+        parallelSubstitutionPivotThreshold = 1e-6;
         parallelSubstitutionTreeDepth = 0;
         solveByRows = true;
         levelSubstitution = false;

@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -212,7 +212,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -295,7 +295,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -390,7 +390,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -472,7 +472,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -552,7 +552,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -629,7 +629,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -691,7 +691,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -765,7 +765,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -776,7 +776,6 @@ public: // AUTO:
 class VSettingsConnectors // AUTO: 
 {
 public: // AUTO: 
-  float contactPointsDefaultSize;                 //!< AUTO: DEPRECATED: do not use! global contact points size; if -1.f, connector size is relative to maxSceneSize
   Index curveTiling;                              //!< AUTO: must be > 0; number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general
   Float4 defaultColor;                            //!< AUTO: default RGBA color for connectors; 4th value is alpha-transparency
   float defaultSize;                              //!< AUTO: global connector size; if -1.f, connector size is relative to maxSceneSize
@@ -784,7 +783,6 @@ public: // AUTO:
   float jointAxesLength;                          //!< AUTO: global joint axes length
   float jointAxesRadius;                          //!< AUTO: global joint axes radius
   bool show;                                      //!< AUTO: flag to decide, whether the connectors are shown
-  bool showContact;                               //!< AUTO: flag to decide, whether contact points, lines, etc. are shown for special cable-circle contacts; for spheres, triangles, tori, see visualizationSettings.contact
   bool showJointAxes;                             //!< AUTO: flag to decide, whether contact joint axes of 3D joints are shown
   bool showNumbers;                               //!< AUTO: flag to decide, whether the connector(=object) number is shown
   Index springNumberOfWindings;                   //!< AUTO: must be > 0; number of windings for springs drawn as helical spring
@@ -798,7 +796,6 @@ public: // AUTO:
   VSettingsConnectors()
   {
     backlink=nullptr;
-    contactPointsDefaultSize = 0.02f;
     curveTiling = 32;
     defaultColor = Float4({0.2f,0.2f,1.f,1.f});
     defaultSize = 0.1f;
@@ -806,7 +803,6 @@ public: // AUTO:
     jointAxesLength = 0.2f;
     jointAxesRadius = 0.02f;
     show = true;
-    showContact = false;
     showJointAxes = false;
     showNumbers = false;
     springNumberOfWindings = 8;
@@ -817,11 +813,20 @@ public: // AUTO:
   }
 
   // AUTO: access functions
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.pointsSize
+  void PySetContactPointsDefaultSize(const float& pointsSizeInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.pointsSize
+  float PyGetContactPointsDefaultSize() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.curves
+  void PySetShowContact(const bool& curvesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.curves
+  bool PyGetShowContact() const ;
+
   //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsConnectors" << ":\n";
-    os << "  contactPointsDefaultSize = " << contactPointsDefaultSize << "\n";
     os << "  curveTiling = " << curveTiling << "\n";
     os << "  defaultColor = " << defaultColor << "\n";
     os << "  defaultSize = " << defaultSize << "\n";
@@ -829,7 +834,6 @@ public: // AUTO:
     os << "  jointAxesLength = " << jointAxesLength << "\n";
     os << "  jointAxesRadius = " << jointAxesRadius << "\n";
     os << "  show = " << show << "\n";
-    os << "  showContact = " << showContact << "\n";
     os << "  showJointAxes = " << showJointAxes << "\n";
     os << "  showNumbers = " << showNumbers << "\n";
     os << "  springNumberOfWindings = " << springNumberOfWindings << "\n";
@@ -851,7 +855,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -922,7 +926,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -999,7 +1003,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1108,7 +1112,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1173,7 +1177,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1244,7 +1248,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1255,9 +1259,19 @@ public: // AUTO:
 class VSettingsContactShow // AUTO: 
 {
 public: // AUTO: 
+  bool boundingBoxes;                             //!< AUTO: show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects
+  bool circles;                                   //!< AUTO: show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True
   bool cones;                                     //!< AUTO: show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True
+  bool curves;                                    //!< AUTO: show the curves of the contact items whose visualization has show=True: the segments of ObjectContactCurveCircles, the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCurveCurve and ObjectContactCurveSurface
   bool cylinders;                                 //!< AUTO: show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True
+  bool forces;                                    //!< AUTO: show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor
+  bool forceValues;                               //!< AUTO: with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D
+  bool points;                                    //!< AUTO: show the points of the contact items whose visualization has show=True, of the size contact.pointsSize: the two points of ObjectContactCoordinate (red: in contact), the points along the cable of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D, the ends of the segments of ObjectContactCurveCircles
+  bool searchTree;                                //!< AUTO: show the outer box of the search tree of every GeneralContact, in color.searchTree
+  bool searchTreeCells;                           //!< AUTO: show all cells of the search tree of every GeneralContact: the empty ones in color.searchTree, those with contact objects redder; avoid it for a large number of cells
   bool spheres;                                   //!< AUTO: show contact spheres (SpheresWithMarker, ...) and the spheres of the contact items (ObjectContactSphereSphere, ...) whose visualization has show=True
+  bool surfaceNormals;                            //!< AUTO: show the normal of each patch of the surfaces of show.surfaces at its middle as a blue arrow of the length contact.surfaceNormalsLength, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body
+  bool surfaces;                                  //!< AUTO: show the patches of the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) of the contact items ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface whose visualization has show=True, in color.surfaces; each patch subdivided by its curvature as the curved triangles (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling times), at least contact.surfaceMinTiling times
   bool tori;                                      //!< AUTO: show the torus of each ObjectContactSphereTorus whose visualization has show=True
   bool triangles;                                 //!< AUTO: show contact triangles (TrianglesRigidBodyBased, ...) and the triangles of the contact items (ObjectContactSphereTriangle, ObjectContactConvexConvex, ...) whose visualization has show=True
 
@@ -1270,9 +1284,19 @@ public: // AUTO:
   VSettingsContactShow()
   {
     backlink=nullptr;
+    boundingBoxes = false;
+    circles = false;
     cones = false;
+    curves = false;
     cylinders = false;
+    forces = false;
+    forceValues = false;
+    points = false;
+    searchTree = false;
+    searchTreeCells = false;
     spheres = false;
+    surfaceNormals = false;
+    surfaces = false;
     tori = false;
     triangles = false;
   };
@@ -1286,9 +1310,19 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContactShow" << ":\n";
+    os << "  boundingBoxes = " << boundingBoxes << "\n";
+    os << "  circles = " << circles << "\n";
     os << "  cones = " << cones << "\n";
+    os << "  curves = " << curves << "\n";
     os << "  cylinders = " << cylinders << "\n";
+    os << "  forces = " << forces << "\n";
+    os << "  forceValues = " << forceValues << "\n";
+    os << "  points = " << points << "\n";
+    os << "  searchTree = " << searchTree << "\n";
+    os << "  searchTreeCells = " << searchTreeCells << "\n";
     os << "  spheres = " << spheres << "\n";
+    os << "  surfaceNormals = " << surfaceNormals << "\n";
+    os << "  surfaces = " << surfaces << "\n";
     os << "  tori = " << tori << "\n";
     os << "  triangles = " << triangles << "\n";
     os << "\n";
@@ -1309,7 +1343,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1320,9 +1354,12 @@ public: // AUTO:
 class VSettingsContactColor // AUTO: 
 {
 public: // AUTO: 
+  Float4 boundingBoxes;                           //!< AUTO: RGBA color of the bounding boxes, see show.boundingBoxes
   Float4 cones;                                   //!< AUTO: RGBA color of the contact cones, see show.cones
   Float4 cylinders;                               //!< AUTO: RGBA color of the contact cylinders, see show.cylinders
+  Float4 searchTree;                              //!< AUTO: RGBA color of the search tree, see show.searchTree
   Float4 spheres;                                 //!< AUTO: RGBA color of the contact spheres, see show.spheres
+  Float4 surfaces;                                //!< AUTO: RGBA color of the surfaces of the contact items, see show.surfaces
   Float4 tori;                                    //!< AUTO: RGBA color of the contact tori, see show.tori
   Float4 triangles;                               //!< AUTO: RGBA color of the contact triangles, see show.triangles
 
@@ -1335,9 +1372,12 @@ public: // AUTO:
   VSettingsContactColor()
   {
     backlink=nullptr;
+    boundingBoxes = Float4({0.9f,0.1f,0.1f,1.f});
     cones = Float4({0.6f,0.5f,0.7f,0.8f});
     cylinders = Float4({0.5f,0.6f,0.7f,0.8f});
+    searchTree = Float4({0.1f,0.1f,0.9f,1.f});
     spheres = Float4({0.8f,0.5f,0.2f,0.8f});
+    surfaces = Float4({0.4f,0.6f,0.8f,0.8f});
     tori = Float4({0.8f,0.2f,0.8f,0.8f});
     triangles = Float4({0.5f,0.5f,0.5f,0.8f});
   };
@@ -1351,9 +1391,12 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContactColor" << ":\n";
+    os << "  boundingBoxes = " << boundingBoxes << "\n";
     os << "  cones = " << cones << "\n";
     os << "  cylinders = " << cylinders << "\n";
+    os << "  searchTree = " << searchTree << "\n";
     os << "  spheres = " << spheres << "\n";
+    os << "  surfaces = " << surfaces << "\n";
     os << "  tori = " << tori << "\n";
     os << "  triangles = " << triangles << "\n";
     os << "\n";
@@ -1374,7 +1417,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1385,20 +1428,13 @@ public: // AUTO:
 class VSettingsContact // AUTO: 
 {
 public: // AUTO: 
-  VSettingsContactColor color;                    //!< AUTO: the colors of the shapes of the contacts
-  VSettingsContactShow show;                      //!< AUTO: which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones
-  Float4 colorBoundingBoxes;                      //!< AUTO: RGBA color for boudnding boxes, see showBoundingBoxes
-  Float4 colorSearchTree;                         //!< AUTO: RGBA color for search tree, see showSearchTree
-  float contactForcesFactor;                      //!< AUTO: factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N]
-  float contactForcesRadius;                      //!< AUTO: must be >= 0; radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow
-  float contactPointsDefaultSize;                 //!< AUTO: global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle
-  bool showBoundingBoxes;                         //!< AUTO: show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects!
-  bool showContactForces;                         //!< AUTO: if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339)
-  bool showContactForcesValues;                   //!< AUTO: if True and showContactForces=True, numerical values for  contact forces are shown at certain points
-  bool showSearchTree;                            //!< AUTO: show outer box of search tree for all GeneralContacts
-  bool showSearchTreeCells;                       //!< AUTO: show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells!
-  bool showSurfaceNormals;                        //!< AUTO: if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body
-  float surfaceNormalsLength;                     //!< AUTO: must be >= 0; length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch
+  VSettingsContactColor color;                    //!< AUTO: the colors of the shapes and surfaces of the contacts, the search tree and the bounding boxes
+  VSettingsContactShow show;                      //!< AUTO: what of the contacts is drawn: the shapes, the curves, circles, points and surfaces of the contact items, the forces, the search tree and the bounding boxes of GeneralContact
+  float forcesFactor;                             //!< AUTO: length of the arrows of show.forces per force [SI:m/N]
+  float forcesRadius;                             //!< AUTO: must be >= 0; radius of the shaft of the arrows of show.forces [SI:m]; at most a tenth of the length of an arrow
+  float pointsSize;                               //!< AUTO: must be >= 0; diameter of the points of show.points [SI:m]; the drawSize of an item, if not -1, takes precedence
+  Index surfaceMinTiling;                         //!< AUTO: must be > 0; minimum number of segments along each edge of a patch drawn with show.surfaces; a curved patch is subdivided further by openGL.advanced.curvedTriangleTilingAngle, at most openGL.advanced.curvedTriangleMaxTiling times
+  float surfaceNormalsLength;                     //!< AUTO: must be >= 0; length of the arrows of show.surfaceNormals [SI:m]; 0: a quarter of the size of the patch
   Index tilingCurves;                             //!< AUTO: must be > 0; tiling for nonlinear/polynomial curves; higher values give smoother curves
   Index tilingSpheres;                            //!< AUTO: must be > 0; tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates
 
@@ -1411,17 +1447,10 @@ public: // AUTO:
   VSettingsContact()
   {
     backlink=nullptr;
-    colorBoundingBoxes = Float4({0.9f,0.1f,0.1f,1.f});
-    colorSearchTree = Float4({0.1f,0.1f,0.9f,1.f});
-    contactForcesFactor = 0.001f;
-    contactForcesRadius = 0.002f;
-    contactPointsDefaultSize = 0.001f;
-    showBoundingBoxes = false;
-    showContactForces = false;
-    showContactForcesValues = false;
-    showSearchTree = false;
-    showSearchTreeCells = false;
-    showSurfaceNormals = false;
+    forcesFactor = 0.001f;
+    forcesRadius = 0.002f;
+    pointsSize = 0.001f;
+    surfaceMinTiling = 2;
     surfaceNormalsLength = 0.1f;
     tilingCurves = 8;
     tilingSpheres = 4;
@@ -1434,6 +1463,16 @@ public: // AUTO:
   }
 
   // AUTO: access functions
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.color.boundingBoxes
+  void PySetColorBoundingBoxes(const std::array<float,4>& boundingBoxesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.color.boundingBoxes
+  std::array<float,4> PyGetColorBoundingBoxes() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.color.searchTree
+  void PySetColorSearchTree(const std::array<float,4>& searchTreeInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.color.searchTree
+  std::array<float,4> PyGetColorSearchTree() const ;
+
   //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.color.spheres
   void PySetColorSpheres(const std::array<float,4>& spheresInit) ;
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.color.spheres
@@ -1449,10 +1488,55 @@ public: // AUTO:
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.color.triangles
   std::array<float,4> PyGetColorTriangles() const ;
 
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.forcesFactor
+  void PySetContactForcesFactor(const float& forcesFactorInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.forcesFactor
+  float PyGetContactForcesFactor() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.forcesRadius
+  void PySetContactForcesRadius(const float& forcesRadiusInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.forcesRadius
+  float PyGetContactForcesRadius() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.pointsSize
+  void PySetContactPointsDefaultSize(const float& pointsSizeInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.pointsSize
+  float PyGetContactPointsDefaultSize() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.boundingBoxes
+  void PySetShowBoundingBoxes(const bool& boundingBoxesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.boundingBoxes
+  bool PyGetShowBoundingBoxes() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.forces
+  void PySetShowContactForces(const bool& forcesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.forces
+  bool PyGetShowContactForces() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.forceValues
+  void PySetShowContactForcesValues(const bool& forceValuesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.forceValues
+  bool PyGetShowContactForcesValues() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.searchTree
+  void PySetShowSearchTree(const bool& searchTreeInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.searchTree
+  bool PyGetShowSearchTree() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.searchTreeCells
+  void PySetShowSearchTreeCells(const bool& searchTreeCellsInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.searchTreeCells
+  bool PyGetShowSearchTreeCells() const ;
+
   //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.spheres
   void PySetShowSpheres(const bool& spheresInit) ;
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.spheres
   bool PyGetShowSpheres() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.surfaceNormals
+  void PySetShowSurfaceNormals(const bool& surfaceNormalsInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use contact.show.surfaceNormals
+  bool PyGetShowSurfaceNormals() const ;
 
   //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use contact.show.tori
   void PySetShowTori(const bool& toriInit) ;
@@ -1470,17 +1554,10 @@ public: // AUTO:
     os << "VSettingsContact" << ":\n";
     os << "  color = " << color << "\n";
     os << "  show = " << show << "\n";
-    os << "  colorBoundingBoxes = " << colorBoundingBoxes << "\n";
-    os << "  colorSearchTree = " << colorSearchTree << "\n";
-    os << "  contactForcesFactor = " << contactForcesFactor << "\n";
-    os << "  contactForcesRadius = " << contactForcesRadius << "\n";
-    os << "  contactPointsDefaultSize = " << contactPointsDefaultSize << "\n";
-    os << "  showBoundingBoxes = " << showBoundingBoxes << "\n";
-    os << "  showContactForces = " << showContactForces << "\n";
-    os << "  showContactForcesValues = " << showContactForcesValues << "\n";
-    os << "  showSearchTree = " << showSearchTree << "\n";
-    os << "  showSearchTreeCells = " << showSearchTreeCells << "\n";
-    os << "  showSurfaceNormals = " << showSurfaceNormals << "\n";
+    os << "  forcesFactor = " << forcesFactor << "\n";
+    os << "  forcesRadius = " << forcesRadius << "\n";
+    os << "  pointsSize = " << pointsSize << "\n";
+    os << "  surfaceMinTiling = " << surfaceMinTiling << "\n";
     os << "  surfaceNormalsLength = " << surfaceNormalsLength << "\n";
     os << "  tilingCurves = " << tilingCurves << "\n";
     os << "  tilingSpheres = " << tilingSpheres << "\n";
@@ -1502,7 +1579,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1585,7 +1662,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1665,7 +1742,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1744,7 +1821,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1847,7 +1924,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1906,7 +1983,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2009,7 +2086,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2091,7 +2168,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2168,7 +2245,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2248,7 +2325,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2469,7 +2546,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2584,7 +2661,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2664,7 +2741,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2995,7 +3072,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3066,7 +3143,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3161,7 +3238,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3340,7 +3417,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-02 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3609,6 +3686,50 @@ inline bool VSettingsNodes::PyGetDrawNodesAsPoint() const {
     return bool(drawSimplified); 
     }
 
+inline void VSettingsConnectors::PySetContactPointsDefaultSize(const float& pointsSizeInit) { 
+    PyDeprecated("visualizationSettings", "connectors.contactPointsDefaultSize", "VisualizationSettings parameter connectors.contactPointsDefaultSize is deprecated! use contact.pointsSize instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("connectors.contactPointsDefaultSize is deprecated and forwards to contact.pointsSize, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.pointsSize= (const float&)pointsSizeInit; 
+    }
+inline float VSettingsConnectors::PyGetContactPointsDefaultSize() const { 
+    PyDeprecated("visualizationSettings", "connectors.contactPointsDefaultSize", "VisualizationSettings parameter connectors.contactPointsDefaultSize is deprecated! use contact.pointsSize instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("connectors.contactPointsDefaultSize is deprecated and forwards to contact.pointsSize, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->contact.pointsSize); 
+    }
+
+inline void VSettingsConnectors::PySetShowContact(const bool& curvesInit) { 
+    PyDeprecated("visualizationSettings", "connectors.showContact", "VisualizationSettings parameter connectors.showContact is deprecated! use contact.show.curves instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("connectors.showContact is deprecated and forwards to contact.show.curves, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.curves= (const bool&)curvesInit; 
+    }
+inline bool VSettingsConnectors::PyGetShowContact() const { 
+    PyDeprecated("visualizationSettings", "connectors.showContact", "VisualizationSettings parameter connectors.showContact is deprecated! use contact.show.curves instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("connectors.showContact is deprecated and forwards to contact.show.curves, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.curves); 
+    }
+
+inline void VSettingsContact::PySetColorBoundingBoxes(const std::array<float,4>& boundingBoxesInit) { 
+    PyDeprecated("visualizationSettings", "contact.colorBoundingBoxes", "VisualizationSettings parameter contact.colorBoundingBoxes is deprecated! use contact.color.boundingBoxes instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.colorBoundingBoxes is deprecated and forwards to contact.color.boundingBoxes, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.color.boundingBoxes= (const Float4&)boundingBoxesInit; 
+    }
+inline std::array<float,4> VSettingsContact::PyGetColorBoundingBoxes() const { 
+    PyDeprecated("visualizationSettings", "contact.colorBoundingBoxes", "VisualizationSettings parameter contact.colorBoundingBoxes is deprecated! use contact.color.boundingBoxes instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.colorBoundingBoxes is deprecated and forwards to contact.color.boundingBoxes, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return std::array<float,4>(backlink->contact.color.boundingBoxes); 
+    }
+
+inline void VSettingsContact::PySetColorSearchTree(const std::array<float,4>& searchTreeInit) { 
+    PyDeprecated("visualizationSettings", "contact.colorSearchTree", "VisualizationSettings parameter contact.colorSearchTree is deprecated! use contact.color.searchTree instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.colorSearchTree is deprecated and forwards to contact.color.searchTree, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.color.searchTree= (const Float4&)searchTreeInit; 
+    }
+inline std::array<float,4> VSettingsContact::PyGetColorSearchTree() const { 
+    PyDeprecated("visualizationSettings", "contact.colorSearchTree", "VisualizationSettings parameter contact.colorSearchTree is deprecated! use contact.color.searchTree instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.colorSearchTree is deprecated and forwards to contact.color.searchTree, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return std::array<float,4>(backlink->contact.color.searchTree); 
+    }
+
 inline void VSettingsContact::PySetColorSpheres(const std::array<float,4>& spheresInit) { 
     PyDeprecated("visualizationSettings", "contact.colorSpheres", "VisualizationSettings parameter contact.colorSpheres is deprecated! use contact.color.spheres instead!");
     if (backlink == nullptr) { CHECKandTHROWstring("contact.colorSpheres is deprecated and forwards to contact.color.spheres, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
@@ -3642,6 +3763,94 @@ inline std::array<float,4> VSettingsContact::PyGetColorTriangles() const {
     return std::array<float,4>(backlink->contact.color.triangles); 
     }
 
+inline void VSettingsContact::PySetContactForcesFactor(const float& forcesFactorInit) { 
+    PyDeprecated("visualizationSettings", "contact.contactForcesFactor", "VisualizationSettings parameter contact.contactForcesFactor is deprecated! use contact.forcesFactor instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactForcesFactor is deprecated and forwards to contact.forcesFactor, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.forcesFactor= (const float&)forcesFactorInit; 
+    }
+inline float VSettingsContact::PyGetContactForcesFactor() const { 
+    PyDeprecated("visualizationSettings", "contact.contactForcesFactor", "VisualizationSettings parameter contact.contactForcesFactor is deprecated! use contact.forcesFactor instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactForcesFactor is deprecated and forwards to contact.forcesFactor, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->contact.forcesFactor); 
+    }
+
+inline void VSettingsContact::PySetContactForcesRadius(const float& forcesRadiusInit) { 
+    PyDeprecated("visualizationSettings", "contact.contactForcesRadius", "VisualizationSettings parameter contact.contactForcesRadius is deprecated! use contact.forcesRadius instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactForcesRadius is deprecated and forwards to contact.forcesRadius, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.forcesRadius= (const float&)forcesRadiusInit; 
+    }
+inline float VSettingsContact::PyGetContactForcesRadius() const { 
+    PyDeprecated("visualizationSettings", "contact.contactForcesRadius", "VisualizationSettings parameter contact.contactForcesRadius is deprecated! use contact.forcesRadius instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactForcesRadius is deprecated and forwards to contact.forcesRadius, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->contact.forcesRadius); 
+    }
+
+inline void VSettingsContact::PySetContactPointsDefaultSize(const float& pointsSizeInit) { 
+    PyDeprecated("visualizationSettings", "contact.contactPointsDefaultSize", "VisualizationSettings parameter contact.contactPointsDefaultSize is deprecated! use contact.pointsSize instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactPointsDefaultSize is deprecated and forwards to contact.pointsSize, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.pointsSize= (const float&)pointsSizeInit; 
+    }
+inline float VSettingsContact::PyGetContactPointsDefaultSize() const { 
+    PyDeprecated("visualizationSettings", "contact.contactPointsDefaultSize", "VisualizationSettings parameter contact.contactPointsDefaultSize is deprecated! use contact.pointsSize instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.contactPointsDefaultSize is deprecated and forwards to contact.pointsSize, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->contact.pointsSize); 
+    }
+
+inline void VSettingsContact::PySetShowBoundingBoxes(const bool& boundingBoxesInit) { 
+    PyDeprecated("visualizationSettings", "contact.showBoundingBoxes", "VisualizationSettings parameter contact.showBoundingBoxes is deprecated! use contact.show.boundingBoxes instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showBoundingBoxes is deprecated and forwards to contact.show.boundingBoxes, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.boundingBoxes= (const bool&)boundingBoxesInit; 
+    }
+inline bool VSettingsContact::PyGetShowBoundingBoxes() const { 
+    PyDeprecated("visualizationSettings", "contact.showBoundingBoxes", "VisualizationSettings parameter contact.showBoundingBoxes is deprecated! use contact.show.boundingBoxes instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showBoundingBoxes is deprecated and forwards to contact.show.boundingBoxes, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.boundingBoxes); 
+    }
+
+inline void VSettingsContact::PySetShowContactForces(const bool& forcesInit) { 
+    PyDeprecated("visualizationSettings", "contact.showContactForces", "VisualizationSettings parameter contact.showContactForces is deprecated! use contact.show.forces instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showContactForces is deprecated and forwards to contact.show.forces, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.forces= (const bool&)forcesInit; 
+    }
+inline bool VSettingsContact::PyGetShowContactForces() const { 
+    PyDeprecated("visualizationSettings", "contact.showContactForces", "VisualizationSettings parameter contact.showContactForces is deprecated! use contact.show.forces instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showContactForces is deprecated and forwards to contact.show.forces, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.forces); 
+    }
+
+inline void VSettingsContact::PySetShowContactForcesValues(const bool& forceValuesInit) { 
+    PyDeprecated("visualizationSettings", "contact.showContactForcesValues", "VisualizationSettings parameter contact.showContactForcesValues is deprecated! use contact.show.forceValues instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showContactForcesValues is deprecated and forwards to contact.show.forceValues, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.forceValues= (const bool&)forceValuesInit; 
+    }
+inline bool VSettingsContact::PyGetShowContactForcesValues() const { 
+    PyDeprecated("visualizationSettings", "contact.showContactForcesValues", "VisualizationSettings parameter contact.showContactForcesValues is deprecated! use contact.show.forceValues instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showContactForcesValues is deprecated and forwards to contact.show.forceValues, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.forceValues); 
+    }
+
+inline void VSettingsContact::PySetShowSearchTree(const bool& searchTreeInit) { 
+    PyDeprecated("visualizationSettings", "contact.showSearchTree", "VisualizationSettings parameter contact.showSearchTree is deprecated! use contact.show.searchTree instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSearchTree is deprecated and forwards to contact.show.searchTree, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.searchTree= (const bool&)searchTreeInit; 
+    }
+inline bool VSettingsContact::PyGetShowSearchTree() const { 
+    PyDeprecated("visualizationSettings", "contact.showSearchTree", "VisualizationSettings parameter contact.showSearchTree is deprecated! use contact.show.searchTree instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSearchTree is deprecated and forwards to contact.show.searchTree, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.searchTree); 
+    }
+
+inline void VSettingsContact::PySetShowSearchTreeCells(const bool& searchTreeCellsInit) { 
+    PyDeprecated("visualizationSettings", "contact.showSearchTreeCells", "VisualizationSettings parameter contact.showSearchTreeCells is deprecated! use contact.show.searchTreeCells instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSearchTreeCells is deprecated and forwards to contact.show.searchTreeCells, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.searchTreeCells= (const bool&)searchTreeCellsInit; 
+    }
+inline bool VSettingsContact::PyGetShowSearchTreeCells() const { 
+    PyDeprecated("visualizationSettings", "contact.showSearchTreeCells", "VisualizationSettings parameter contact.showSearchTreeCells is deprecated! use contact.show.searchTreeCells instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSearchTreeCells is deprecated and forwards to contact.show.searchTreeCells, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.searchTreeCells); 
+    }
+
 inline void VSettingsContact::PySetShowSpheres(const bool& spheresInit) { 
     PyDeprecated("visualizationSettings", "contact.showSpheres", "VisualizationSettings parameter contact.showSpheres is deprecated! use contact.show.spheres instead!");
     if (backlink == nullptr) { CHECKandTHROWstring("contact.showSpheres is deprecated and forwards to contact.show.spheres, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
@@ -3651,6 +3860,17 @@ inline bool VSettingsContact::PyGetShowSpheres() const {
     PyDeprecated("visualizationSettings", "contact.showSpheres", "VisualizationSettings parameter contact.showSpheres is deprecated! use contact.show.spheres instead!");
     if (backlink == nullptr) { CHECKandTHROWstring("contact.showSpheres is deprecated and forwards to contact.show.spheres, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
     return bool(backlink->contact.show.spheres); 
+    }
+
+inline void VSettingsContact::PySetShowSurfaceNormals(const bool& surfaceNormalsInit) { 
+    PyDeprecated("visualizationSettings", "contact.showSurfaceNormals", "VisualizationSettings parameter contact.showSurfaceNormals is deprecated! use contact.show.surfaceNormals instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSurfaceNormals is deprecated and forwards to contact.show.surfaceNormals, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->contact.show.surfaceNormals= (const bool&)surfaceNormalsInit; 
+    }
+inline bool VSettingsContact::PyGetShowSurfaceNormals() const { 
+    PyDeprecated("visualizationSettings", "contact.showSurfaceNormals", "VisualizationSettings parameter contact.showSurfaceNormals is deprecated! use contact.show.surfaceNormals instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("contact.showSurfaceNormals is deprecated and forwards to contact.show.surfaceNormals, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->contact.show.surfaceNormals); 
     }
 
 inline void VSettingsContact::PySetShowTori(const bool& toriInit) { 

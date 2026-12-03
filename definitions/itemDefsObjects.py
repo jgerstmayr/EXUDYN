@@ -2975,6 +2975,11 @@ definitions.append(ItemDefinition(
 class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     addPublicC=r"""    static constexpr Index noParent = -1;//AUTO: number which defines that this link has no parent
+    //! if set, ComputeRigidBodyMarkerDataKT gives a marker on a link marked here the 3 x 6 Jacobians of a rigid motion of the
+    //! link - the velocity of virtualJacobianPoint, then the angular velocity - and zero ones on the other links: the
+    //! generalized force of an item on the marker is then its force and its torque about that point, for the force of a link (#1989)
+    mutable const std::vector<bool>* virtualJacobianLinks = nullptr;
+    mutable Vector3D virtualJacobianPoint;
 """,
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""A special object to represent open kinematic trees using minimal coordinate formulation. The kinematic tree is defined by lists of joint types, parents, inertia parameters (w.r.t. COM), etc. per link (body) and given joint (pre) transformations from the previous joint. Every joint / link is defined by the position and orientation of the previous joint and a coordinate transformation (incl. translation) from the previous link's to this link's joint coordinates. The joint can be combined with a marker, which allows to attach connectors as well as joints to represent closed loop mechanisms. Efficient models can be created by using tree structures in combination with constraints and very long chains should be avoided and replaced by (smaller) jointed chains if possible. The class Robot from exudyn.robotics can also be used to create kinematic trees, which are then exported as KinematicTree or as redundant multibody system. Use specialized settings in VisualizationSettings.bodies.kinematicTree for showing joint frames and other properties.""",
@@ -2988,7 +2993,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     <!-- -->
     The following output variables are available with `SensorKinematicTree` for a specific link.
     Within the link $n_i$, a local position $\LU{n_i}{\pv_{n_i}}$ is required. All output variables are available for different
-    configurations. Furthermore, $\LU{0,n_i}{\Tm}$ is the homogeneous transformation from link $n_i$ coordinates to global coordinates.
+    configurations, the forces for the current configuration only. Furthermore, $\LU{0,n_i}{\Tm}$ is the homogeneous transformation from link $n_i$ coordinates to global coordinates.
 
     | Kinematic tree output variables | symbol | description |
     |---|---|---|
@@ -3005,6 +3010,10 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     | AngularVelocityLocal | $\LU{n_i}{\tomega_{n_i}}$ | local angular velocity of local position at link $n_i$ |
     | AngularAcceleration | $\LU{0}{\talpha_{n_i}}$ | global angular acceleration of local position at link $n_i$ |
     | AngularAccelerationLocal | $\LU{n_i}{\talpha_{n_i}}$ | local angular acceleration of local position at link $n_i$ |
+    | Force | $\LU{0}{\fv_{n_i}}$ | global force on link $n_i$: through its joint (`jointReaction=True`) or the external force (`jointReaction=False`) |
+    | ForceLocal | $\LU{n_i}{\fv_{n_i}}$ | the force on link $n_i$ in its frame |
+    | Torque | $\LU{0}{\tau_{n_i}}$ | global torque on link $n_i$ about the local position, of the same force |
+    | TorqueLocal | $\LU{n_i}{\tau_{n_i}}$ | the torque on link $n_i$ about the local position, in its frame |
 
     <!-- -->
 
@@ -13245,8 +13254,8 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCoordinate',
-    drawing=r'With `connectors.showContact`, a circle at each marker of diameter `drawSize` (or `contact.contactPointsDefaultSize`), red while in contact.',
-    drawingSettings=['connectors.showContact', 'contact.contactPointsDefaultSize'],
+    drawing=r'With `contact.show.points`, a circle at each marker of diameter `drawSize` (or `contact.pointsSize`), red while in contact.',
+    drawingSettings=['contact.pointsSize', 'contact.show.points'],
     addPublicC=r"""    static constexpr Index dataIndexImpactVelocity = 1; //!< index in the data node of the last impact velocity (#2750)
 """,
     cParentClass=ParentClassCObjectConnector,
@@ -13436,8 +13445,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCircleCable2D',
-    drawing=r'With `connectors.showContact`, the circle (`showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable, and lines where it penetrates.',
-    drawingSettings=['connectors.showContact', 'contact.contactPointsDefaultSize', 'general.circleTiling'],
+    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, and lines where it penetrates with `contact.show.curves`.',
+    drawingSettings=['contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'general.circleTiling'],
     addIncludesC=r"""constexpr Index CObjectContactCircleCable2DmaxNumberOfSegments = 12; //maximum number of contact segments
 """,
     cParentClass=ParentClassCObjectConnector,
@@ -13599,8 +13608,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactFrictionCircleCable2D',
-    drawing=r'With `connectors.showContact`, the circle (`showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable, colored by stick and slip, and with `contact.showContactForces` the contact forces.',
-    drawingSettings=['connectors.showContact', 'contact.contactForcesFactor', 'contact.contactPointsDefaultSize', 'contact.showContactForces', 'contact.showContactForcesValues', 'general.circleTiling', 'general.rendererPrecision'],
+    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, the segments in contact with `contact.show.curves`, colored by stick and slip, and with `contact.show.forces` the contact forces.',
+    drawingSettings=['contact.forcesFactor', 'contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.forces', 'contact.show.forceValues', 'contact.show.points', 'general.circleTiling', 'general.rendererPrecision'],
     addIncludesC=r"""constexpr Index CObjectContactFrictionCircleCable2DmaxNumberOfSegments = 12; //maximum number of contact segments
 """,
     addPublicC=r"""    static const Index isStickCase = 0; //AUTO: value which represents stick
@@ -14212,8 +14221,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereSphere',
-    drawing=r'The two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.tilingSpheres', 'general.cylinderTiling'],
+    drawing=r'The two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.spheres', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.spheres', 'contact.tilingSpheres', 'general.cylinderTiling'],
     image='itemImages/ObjectContactSphereSphere.png', #the representative image of the page (#2830)
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
@@ -14600,8 +14609,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereTorus',
-    drawing=r'The sphere with `contact.show.spheres` and the center circle of the torus with `contact.show.tori`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.spheres', 'contact.color.tori', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.show.tori', 'contact.tilingSpheres', 'general.circleTiling', 'general.cylinderTiling'],
+    drawing=r'The sphere with `contact.show.spheres` and the center circle of the torus with `contact.show.tori`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.spheres', 'contact.color.tori', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.spheres', 'contact.show.tori', 'contact.tilingSpheres', 'general.circleTiling', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
     static constexpr Index dataIndexVtangent = 1; //!< index in data node representing tangent velocity
@@ -14921,8 +14930,8 @@ def ObjectContactSphereTriangle_contactForceUserFunction(mbs: MainSystem, t: Rea
 
 definitions.append(ItemDefinition(
     className='ObjectContactSphereTriangle',
-    drawing=r'The sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.spheres', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'contact.show.triangles', 'general.cylinderTiling', 'general.sphereTiling'],
+    drawing=r'The sphere with `contact.show.spheres` and the triangle with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.spheres', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.spheres', 'contact.show.triangles', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 4; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
     static constexpr Index dataIndexVtangent = 1; //!< index in data node representing tangent velocity
@@ -15271,8 +15280,8 @@ def ObjectContactSphereCylinder_contactForceUserFunction(mbs: MainSystem, t: Rea
 definitions.append(ItemDefinition(
     className='ObjectContactSphereCylinder',
     createFunctions=['CreateSphereCylinderContact'],
-    drawing=r'The sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
+    drawing=r'The sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 3; //number of data variables for tangential and normal contact
     static constexpr Index dataIndexGap = 0; //!< index in data node representing gap
     static constexpr Index dataIndexVtangent = 1; //!< index in data node representing tangent velocity
@@ -15512,8 +15521,8 @@ mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mGround], nodeNu
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereCurve',
-    drawing=r'The sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` (the curve marker draws the curve itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
+    drawing=r'The sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.spheres', 'contact.tilingCurves', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
     static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
     static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
@@ -15775,8 +15784,8 @@ mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereSurface',
-    drawing=r'The sphere with `contact.show.spheres` (the surface marker draws the surface itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
-    drawingSettings=['contact.color.spheres', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.spheres', 'general.cylinderTiling', 'general.sphereTiling'],
+    drawing=r'The sphere with `contact.show.spheres`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.spheres', 'contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.spheres', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'general.cylinderTiling', 'general.sphereTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 6; //!< the data variables of the node
     static constexpr Index dataIndexPatch = 0; //!< the active patch of the surface
     static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
@@ -16020,8 +16029,8 @@ mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNu
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCircleCurve',
-    drawing=r'With `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve (the curve marker draws the curve itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
-    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    drawing=r'With `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve, and with `contact.show.curves` the curve as lines; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
     static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
     static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
@@ -16295,8 +16304,8 @@ mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumbe
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCurveTriangle',
-    drawing=r'The triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` (the curve marker draws the curve itself); with `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
+    drawing=r'The triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.triangles', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
     static constexpr Index nDataPerPoint = 3; //!< the data variables of a point: the gap, the norm of the tangential velocity, the impact velocity
     static constexpr Index dataIndexGap = 0;
@@ -16540,8 +16549,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCurveSurface',
-    drawing=r'The tube along the curve with `contact.show.cylinders` (the curve and the surface markers draw the curve and the surface themselves); with `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
-    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    drawing=r'The tube along the curve with `contact.show.cylinders`, the curve as lines with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'contact.tilingCurves', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addIncludesC=r"""#include <unordered_map>
 """,
     addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
@@ -16808,8 +16817,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSurfaceSurface',
-    drawing=r'With `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; the surface markers draw the surfaces themselves.',
-    drawingSettings=['contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'general.cylinderTiling'],
+    drawing=r'With `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; with `contact.show.surfaces` the surfaces and with `contact.show.surfaceNormals` their normals.',
+    drawingSettings=['contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addIncludesC=r"""#include <unordered_map>
 """,
     addProtectedC=r"""    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
@@ -17079,8 +17088,8 @@ def ObjectContactCurveCurve_contactForceUserFunction(mbs: MainSystem, t: Real, i
 
 definitions.append(ItemDefinition(
     className='ObjectContactCurveCurve',
-    drawing=r'The two tubes along the curves with `contact.show.cylinders` (the curve markers draw the curves themselves); with `contact.showContactForces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.',
-    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    drawing=r'The two tubes along the curves with `contact.show.cylinders` and the curves as lines with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.',
+    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 7; //!< the data variables of the node
     static constexpr Index dataIndexSegment0 = 0; //!< the active segment of curve 0
     static constexpr Index dataIndexCurveParameter0 = 1; //!< the curve parameter of the closest point on curve 0
@@ -17424,8 +17433,8 @@ def ObjectContactCylinderCylinder_contactForceUserFunction(mbs: MainSystem, t: R
 definitions.append(ItemDefinition(
     className='ObjectContactCylinderCylinder',
     createFunctions=['CreateCylinderCylinderContact'],
-    drawing=r'Both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    drawing=r'Both cylinders with `contact.show.cylinders`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
     //! the effective radius of the rolling resistance: r0 r1/(r0 + r1), inside the hollow cylinder 1 r0 r1/(r1 - r0) (#3548)
     Real RollingRadius() const
@@ -17780,8 +17789,8 @@ def ObjectContactConeCone_contactForceUserFunction(mbs: MainSystem, t: Real, ite
 definitions.append(ItemDefinition(
     className='ObjectContactConeCone',
     createFunctions=['CreateConeConeContact'],
-    drawing=r'Both truncated cones with `contact.show.cones`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cones', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.show.cones', 'contact.showContactForces', 'general.cylinderTiling'],
+    drawing=r'Both truncated cones with `contact.show.cones`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cones', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.cones', 'contact.show.forces', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
     author=r'Gerstmayr Johannes',
@@ -18065,8 +18074,8 @@ def ObjectContactConeTriangle_contactForceUserFunction(mbs: MainSystem, t: Real,
 definitions.append(ItemDefinition(
     className='ObjectContactConeTriangle',
     createFunctions=['CreateConeTriangleContact'],
-    drawing=r'The cone with `contact.show.cones` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cones', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.show.cones', 'contact.showContactForces', 'contact.show.triangles', 'general.cylinderTiling'],
+    drawing=r'The cone with `contact.show.cones` and the triangle with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cones', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.cones', 'contact.show.forces', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
     author=r'Gerstmayr Johannes',
@@ -18355,8 +18364,8 @@ def ObjectContactConvexConvex_contactForceUserFunction(mbs: MainSystem, t: Real,
 definitions.append(ItemDefinition(
     className='ObjectContactConvexConvex',
     createFunctions=['CreateConvexConvexContact'],
-    drawing=r'The triangles of both shapes with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.triangles', 'general.cylinderTiling'],
+    drawing=r'The triangles of both shapes with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 24; //!< a block of 3 per contact point (8): gap, tangential velocity, impact velocity
 """,
     author=r'Gerstmayr Johannes',
@@ -18676,8 +18685,8 @@ def ObjectContactPrimitiveConvex_contactForceUserFunction(mbs: MainSystem, t: Re
 definitions.append(ItemDefinition(
     className='ObjectContactPrimitiveConvex',
     createFunctions=['CreatePrimitiveConvexContact'],
-    drawing=r'The primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
+    drawing=r'The primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
 """,
     author=r'Gerstmayr Johannes',
@@ -18961,8 +18970,8 @@ def ObjectContactCylinderTriangle_contactForceUserFunction(mbs: MainSystem, t: R
 definitions.append(ItemDefinition(
     className='ObjectContactCylinderTriangle',
     createFunctions=['CreateCylinderTriangleContact'],
-    drawing=r'The cylinder with `contact.show.cylinders` and the triangle with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
+    drawing=r'The cylinder with `contact.show.cylinders` and the triangle with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'contact.show.triangles', 'general.cylinderTiling'],
     addPublicC=r"""    static constexpr Index nDataVariables = 12; //!< a block of 3 per contact point (4): gap, tangential velocity, impact velocity
     //! the data coordinates of a contact point: 3, 4 with the plastic overlap, 4 more with the bristle (#3546)
     Index DataBlockSize() const { return (parameters.contactPlasticityRatio != 0. ? 4 : 3) + (parameters.frictionStiffness != 0. ? 4 : 0); }
@@ -19296,8 +19305,8 @@ def ObjectJournalBearing_forceUserFunction(mbs: MainSystem, t: Real, itemNumber:
 
 definitions.append(ItemDefinition(
     className='ObjectJournalBearing',
-    drawing=r'The bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
-    drawingSettings=['contact.color.cylinders', 'contact.contactForcesFactor', 'contact.contactForcesRadius', 'contact.showContactForces', 'contact.show.cylinders', 'general.cylinderTiling'],
+    drawing=r'The bearing as a tube and the journal as a cylinder with `contact.show.cylinders`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.',
+    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'general.cylinderTiling'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
     overallDescription=r'A lubricated journal bearing, a revolute joint with clearance between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models.',
@@ -19506,8 +19515,8 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
 definitions.append(ItemDefinition(
     className='ObjectContactCurveCircles',
     deprecatedValues={'contactModel': {0: Deprecated('1.13.815', 2031, advice='contactModel = 1, the integral model, as which 0 is computed, or 2, the point model')}},
-    drawing=r'With `connectors.showContact`, the curve as lines with points at its segments, and the circles of the markers with `general.circleTiling` segments.',
-    drawingSettings=['connectors.showContact', 'contact.contactPointsDefaultSize', 'contact.tilingCurves', 'general.circleTiling', 'general.sphereTiling'],
+    drawing=r'The curve as lines with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.',
+    drawingSettings=['contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'contact.tilingCurves', 'general.circleTiling', 'general.sphereTiling'],
     addIncludesC=r"""#include "Pymodules/PyMatrixContainer.h"//for data matrices
 constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number of markers upon which arrays do not require memory allocation
 """,

@@ -160,22 +160,19 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 
 	CObjectContactCircleCable2D* cItem = (CObjectContactCircleCable2D*)vSystem->systemData->GetCObjects()[itemNumber];
 
-	//V, showContactForces, , , bool, false, , P, "if True, contact forces are drawn for certain contact models"
-	//	V, contactForcesFactor, , , float, "0.001f", , P, "factor used for scaling of contact forces is showContactForces=True"
-
 	Vector3D pos[2];
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[0]]->GetPosition(*vSystem->systemData, pos[0], ConfigurationType::Visualization);
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetPosition(*vSystem->systemData, pos[1], ConfigurationType::Visualization);
 
-	if (visualizationSettings.connectors.showContact)
+	if (visualizationSettings.contact.show.curves || visualizationSettings.contact.show.circles || visualizationSettings.contact.show.points)
 	{
 		if (color[0] != -1.f) { currentColor = color; }
 
 		float r = 0.5f*drawSize; //radius of contact points
-		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.contactPointsDefaultSize; } //use default size
+		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.pointsSize; } //use default size
 
 		//draw contact circle of first object:
-		if (showContactCircle)
+		if (showContactCircle && visualizationSettings.contact.show.circles)
 		{
 			vSystem->graphicsData.AddCircleXY(pos[0], (float)cItem->GetParameters().circleRadius, currentColor, visualizationSettings.general.circleTiling*4, itemID);
 		}
@@ -190,9 +187,9 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 		{
 			Real locPos = (Real)i / (Real)nSeg * lCable;
 			Vector3D pContact = vSystem->systemData->GetCObjectBody(objectNum).GetPosition(Vector3D({ locPos, 0, 0 }), ConfigurationType::Visualization);
-			vSystem->graphicsData.AddCircleXY(pContact, r, currentColor, 0, itemID);
+			if (visualizationSettings.contact.show.points) { vSystem->graphicsData.AddCircleXY(pContact, r, currentColor, 0, itemID); }
 
-			if (i > 0)
+			if (i > 0 && visualizationSettings.contact.show.curves)
 			{
 				Float4 contactColor = currentColor;
 				//draw the two according points; change color to red, if contact:
@@ -202,14 +199,14 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 					vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
 
 					//test and adapt
-					//if (visualizationSettings.contact.showContactForces)
+					//if (visualizationSettings.contact.show.forces)
 					//{
 					//	Vector3D pMid = 0.5*(pContact + pContactLast); //segment midpoint
 					//	Vector3D n = pMid - pos[0];
 					//	Real norm = n.GetL2Norm();
 					//	if (norm != 0.) { n *= 1. / norm; }
 					//
-					//	Real val = -visualizationSettings.contact.contactForcesFactor * cItem->GetCNode(0)->GetVisualizationCoordinateVector()[i - 1];
+					//	Real val = -visualizationSettings.contact.forcesFactor * cItem->GetCNode(0)->GetVisualizationCoordinateVector()[i - 1];
 					//	const Float4 forceColor = Float4({ 1.,0.,0.,1. });
 					//	vSystem->graphicsData.AddLine(pMid, pMid + n*val, forceColor, forceColor, itemID);
 					//

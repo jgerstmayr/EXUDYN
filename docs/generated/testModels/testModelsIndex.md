@@ -80,6 +80,7 @@ contactCurveTriangleTest
 contactCylinderCylinderRollingTest
 contactCylinderTriangleRollingTest
 contactDistanceOutputTest
+contactDrawingSettingsTest
 contactFrictionCircleCable2DnoFrictionTest
 contactPlasticityTest
 contactPrimitivesTableTest
@@ -222,6 +223,7 @@ kinematicChainTest
 kinematicTreeAndMBStest
 kinematicTreeConstraintTest
 kinematicTreeFloatingBaseTest
+kinematicTreeJointForceTest
 kinematicTreeLinkForcesTest
 kinematicTreeMarkerCacheTest
 kinematicTreePrismaticJacobianTest

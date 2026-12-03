@@ -415,10 +415,12 @@ SC.visualizationSettings.openGL.multiSampling = 4
 SC.visualizationSettings.openGL.lineWidth = 2
 SC.visualizationSettings.view0.window.renderWindowSize = [1920,1080]
 
-SC.visualizationSettings.connectors.showContact = True
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.0002
-SC.visualizationSettings.contact.showContactForces = True
-SC.visualizationSettings.contact.contactForcesFactor = 0.005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
+SC.visualizationSettings.contact.pointsSize = 0.0002
+SC.visualizationSettings.contact.show.forces = True
+SC.visualizationSettings.contact.forcesFactor = 0.005
 
 
 if True:

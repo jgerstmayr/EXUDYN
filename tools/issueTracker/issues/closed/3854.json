@@ -1,0 +1,16 @@
+{
+  "number": 3854,
+  "title": "Solver timers: timer.total misses the initialization, massMatrix and python counted twice",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The timers were reset after InitializeSolver, so the factorization and the solves of the initial accelerations (with the ordering of the factorization) and PostInitializeSolverSpecific (the constant mass matrix of the explicit solvers and its factorization) were outside every timer and timer.total. massMatrix and python ran inside totalJacobian and were added again in timer.Sum(), the PostNewton user function inside postNewton and python. The timers count the computations of the initialization, timer.total includes them, and the inner timers pause the enclosing one.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverBase.cpp",
+  "releaseNotes": "The solver timers and timer.total include the computations of the initialization (the factorization and the solves of the initial accelerations, the constant mass matrix of the explicit solvers); massMatrix and python are no longer also counted in totalJacobian, nor the PostNewton user function in postNewton. The pivot threshold of the experimental parallel substitution is 1e-6.",
+  "resolvedInVersion": "1.14.78"
+}

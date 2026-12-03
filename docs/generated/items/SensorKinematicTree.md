@@ -22,6 +22,7 @@ The parameters of the item; in a dictionary, its type is 'KinematicTree':
 | **fileName** | String |  | '' | directory and file name for sensor file output; empty: no file is written; a relative name is placed in `exudyn.config.outputDirectory` if that is set; the directory is created if it does not exist |
 | **outputVariableType** | OutputVariableType |  | OutputVariableType::_None | OutputVariableType for sensor |
 | **storeInternal** | Bool |  | False | true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available |
+| **jointReaction** | Bool |  | True | for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity |
 | **visualization** | VSensorKinematicTree |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -48,6 +49,18 @@ The `ObjectKinematicTree` `objectNumber`, at its link `linkNumber` $n_l$ and the
 `outputVariableType` is one of the output variables the kinematic tree provides for a link, as its
 page lists them under the output variables of `SensorKinematicTree` - e.g. the position, velocity or
 rotation of that point of the link.
+
+`Force` and `Torque`, global, and `ForceLocal` and `TorqueLocal`, in the frame of the link, measure with
+`jointReaction=True` the force $v$ and the torque the parent link (or the ground) transmits to the link through
+its joint - what a force sensor in the joint measures: the recursive Newton-Euler forces of the link and its
+descendants with the current accelerations, less the forces of the loads, connectors and constraints on their
+markers `MarkerKinematicTreeRigid`, each taken as a force and a torque by the Jacobians of a rigid motion of these
+links. Its component along the joint axis is the joint force - the control, `jointForceVector`, the
+`forceUserFunction` -, the others are the reaction of the joint. With `jointReaction=False` they measure the
+external force on the link: the items on its markers, its `linkForces` and `linkTorques` and its weight. The torque
+is taken about the point `localPosition`, by default the origin of the link on its joint axis. A tree with a
+floating base has no joint reaction, and an item with a marker of the tree between its first and its last marker,
+whose part of the force is not known, is refused; a `GeneralContact` is not included.
 
 (miniexample-sensorkinematictree)=
 ## Mini example
@@ -76,4 +89,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sLink)[0] #0.75
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py) (TM), [`kinematicTreeJointForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeJointForceTest.py) (TM)

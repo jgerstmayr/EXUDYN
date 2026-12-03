@@ -223,16 +223,22 @@ bool MainSensorKinematicTree::CheckPreAssembleConsistency(const MainSystem& main
 		return false;
 	}
 
-	//meshnodenumber not available/used in KinematicTree
-	if (!EXUstd::IsOfTypeAndNotNone(cObjectKinematicTree->GetOutputVariableTypesSuperElement(0),
+	//meshnodenumber not available/used in KinematicTree; the force of a link of the sensor itself (#1989)
+	const OutputVariableType forces = (OutputVariableType)((Index64)OutputVariableType::Force + (Index64)OutputVariableType::Torque +
+		(Index64)OutputVariableType::ForceLocal + (Index64)OutputVariableType::TorqueLocal);
+	if (!EXUstd::IsOfTypeAndNotNone((OutputVariableType)((Index64)cObjectKinematicTree->GetOutputVariableTypesSuperElement(0) + (Index64)forces),
 		ItemOutputVariable(cSensor->GetOutputVariableType())))
 	{
 		errorString = STDstring("SensorKinematicTree: OutputVariableType '") + GetOutputVariableTypeString(GetCSensor()->GetOutputVariableType()) +
 			"' is not available";
 		return false;
 	}
-
-
+	if (cSensor->GetParameters().jointReaction && cObjectKinematicTree->HasFloatingBase() &&
+		EXUstd::IsOfTypeAndNotNone(forces, ItemOutputVariable(cSensor->GetOutputVariableType())))
+	{
+		errorString = "SensorKinematicTree: the joint reaction of a kinematic tree with a floating base is not available; use jointReaction=False for the external force on the link";
+		return false;
+	}
 
 	return true;
 }

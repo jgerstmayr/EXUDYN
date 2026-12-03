@@ -182,9 +182,9 @@ simulationSettings.solution.file.writePeriod = 0.01
 mbs.SolveDynamic(simulationSettings)
 
 v = SC.visualizationSettings
-v.contact.showContactForces = True
-v.contact.contactForcesFactor = 0.005   #0.5 m per 100 N
-v.contact.contactForcesRadius = 0.004
+v.contact.show.forces = True
+v.contact.forcesFactor = 0.005   #0.5 m per 100 N
+v.contact.forcesRadius = 0.004
 v.view0.scene.drawWorldBasis = False
 v.view0.scene.drawCoordinateSystem = False
 v.general.showSolverInformation = False

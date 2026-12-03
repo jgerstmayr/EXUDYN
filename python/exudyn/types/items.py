@@ -2571,7 +2571,7 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '12', 'mustBeGiven': False, 'description': 'the number of quadrilaterals along u and along v of a drawn patch'},
+      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '12', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
@@ -2588,7 +2588,7 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '4', 'mustBeGiven': False, 'description': 'the number of quadrilaterals along u and along v of a drawn patch'},
+      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '4', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
@@ -2606,7 +2606,7 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
-      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '2', 'mustBeGiven': False, 'description': 'the number of quadrilaterals along u and along v of a drawn triangle'},
+      'pointsPerPatch': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '2', 'mustBeGiven': False, 'description': 'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'},
     },
   },
@@ -2809,6 +2809,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'jointReaction': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},

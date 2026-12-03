@@ -339,6 +339,8 @@ void VisualizationObjectContactCurveSurface::UpdateGraphics(const VisualizationS
 	const CObjectContactCurveSurfaceParameters& parameters = cItem->GetParameters();
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
 	CurveMarkerData curve;
+	DrawContactSurface(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[1]], visualizationSettings.contact.color.surfaces);
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
 
 	if (visualizationSettings.contact.show.cylinders && parameters.curveRadius > 0.)
 	{

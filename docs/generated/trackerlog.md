@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.75.dev1
-- last change = 2026-12-02
-- Number of issues = 3851
-- Number of resolved issues = 3828 (75 in current version)
+- Exudyn version = 1.14.78.dev1
+- last change = 2026-12-03
+- Number of issues = 3856
+- Number of resolved issues = 3831 (78 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: keep the COLAMD analysis while the pattern of the Jacobian holds (#3855)
+  - description: The EigenSparse solver analyzes the pattern (COLAMD ordering, symbolic structure) at every factorization: sparseLUAnalyses equals factorizations on all models measured, and the analysis is 25-30 % of the factorization timer on chains, beams and ANCF cables. The analysis is kept and reused while the pattern of the system Jacobian is unchanged, and redone when it changes (contact switches, a new pattern). \[2026-12-03, Claude-JG\]: linearSolver.reuseAnalyzedPattern exists (default False; reanalyzes when the number of nonzeros changes or the factorization fails). To do: measure it on the performance models and decide whether it becomes the default or is switched on by the solver when the pattern is constant.
+  - date raised: 2026-12-03
+- `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
+  - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
+  - date raised: 2026-12-03
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The stresses of a linear FE mesh computed as ObjectGenericODE2: visualized by inactive solid elements over the same nodes (#3844)
   - description: A FE mesh created by FEMinterface.CreateLinearFEMObjectGenericODE2 shows its displacements but no stresses or strains in the contour plot, as ObjectGenericODE2 knows neither elements nor material (example contactFlexibleHalfPipe.py). The elements of the mesh, e.g. inactive Tet4 or Tet10 objects of ObjectSolidFEM type over the same nodes, which take no part in the computation (no mass, no stiffness in the system), could evaluate and draw the stresses from the node coordinates, while the computation runs through ObjectGenericODE2. To be decided: inactive elements, a visualization-only mode of ObjectSolidFEM, or a postprocessing function of the FEMinterface; and a test of the contour of such a mesh.
   - date raised: 2026-12-02
@@ -12674,7 +12680,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
 - `EXTENSION` `MEDIUM EFF` Body force sensor (#1989)
-  - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque \[2026-12-02, Claude-JG\]: 2026-12-02, revision1.15 step RG9.20.1: SensorBody Force on ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D, from connectors, constraints and loads (forceSources); rigid bodies, FFRF bodies, kinematic trees and the GeneralContact follow in RG9.20.2-RG9.20.5.
+  - description: add force sensor option for single-noded bodies and bodies which do not share nodes (mass points, rigid bodies, ffrf); for rigid bodies, obtains force and torque; for FFRF, it is generalized force; implement in a way that the contributions of loads are computed like in GeneralContact - based on a flag -, as soon as a BodySensor measures a force or torque \[2026-12-02, Claude-JG\]: 2026-12-02, revision1.15 step RG9.20.1: SensorBody Force on ObjectMassPoint, ObjectMassPoint2D and ObjectMass1D, from connectors, constraints and loads (forceSources); rigid bodies, FFRF bodies, kinematic trees and the GeneralContact follow in RG9.20.2-RG9.20.5. \[2026-12-03, Claude-JG\]: 2026-12-03, revision1.15 step RG9.20.4: SensorKinematicTree Force, Torque, ForceLocal, TorqueLocal of a link, the joint reaction (jointReaction=True, default) or the external force on the link.
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-04-15
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)

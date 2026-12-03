@@ -5,7 +5,7 @@
 #           (1) a rigid cube, given by its six faces, dropped onto a plane patch, at rest at the penetration of the
 #           pressure m g/a^2 over the stiffness per area, the force the weight, only the bottom face in contact; (2)
 #           the cube sliding with friction stops after v0^2/(2 mu g); (3) the same slide over the top faces of a
-#           linear FEM block (MarkerSuperElementSurface on ObjectGenericODE2), the points switching their patches and
+#           FEM block (MarkerSuperElementSurface on ObjectSolidFEM), the points switching their patches and
 #           with them the coordinates of the item; (4) patches0 out of range is refused; (5) a plate as two-sided
 #           surface 0, its mid-surface with the normal away from the plane, rests on its lower face, one-sided it falls
 #           through. The result is the number of failed checks plus the sliding distance of (2).
@@ -24,10 +24,11 @@ import exudyn.surfaces as surfaces
 from exudyn.FEM import FEMinterface
 from exudyn import cMath
 import numpy as np
+from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the slides
 
-showSurfaceMarkers = True
+showSurfaces = True #the contact items draw the surfaces of their markers (contact.show.surfaces)
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -64,8 +65,7 @@ def Cube(mbs, position, velocity, mSurface1, numberOfPoints=None, **parameters):
     """the cube as a rigid body with its faces as surface 0 of a contact against mSurface1"""
     oCube = mbs.CreateRigidBody(referencePosition=position, initialVelocity=velocity, inertia=InertiaCuboid(m/a**3, [a, a, a]),
                                 gravity=[0, 0, -g], graphicsDataList=[graphics.Brick(size=[a]*3, color=graphics.color.orange, roundness=0.05)])
-    mFaces = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCube)), patches=CubeFaces(),
-                                              visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
+    mFaces = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCube)), patches=CubeFaces()))
     n = 6*nP**2 if numberOfPoints is None else numberOfPoints
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*n, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*n))
     oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mFaces, mSurface1], nodeNumber=nData, **law, **parameters))
@@ -74,8 +74,7 @@ def Cube(mbs, position, velocity, mSurface1, numberOfPoints=None, **parameters):
 def Ground(mbs):
     oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.0005], size=2)])
     return mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
-                                            patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-1, -1, 0], [2, 0, 0], [0, 2, 0])]),
-                                            visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
+                                            patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-1, -1, 0], [2, 0, 0], [0, 2, 0])])))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the cube dropped onto the plane
@@ -110,13 +109,12 @@ Check(abs(slide - slideExpected) < 1e-2*slideExpected, 'the sliding distance on 
 SCview, mbsView = SC, mbs
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(3) the same slide over the top faces of a linear FEM block of Tet4, its bottom held by springs
+#(3) the same slide over the top faces of an ObjectSolidFEM block of Tet4, its bottom held by springs
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 fem = FEMinterface()
 fem.CreateTetrahedralBlockMesh(size=[1., 0.4, 0.1], divisions=[6, 2, 1], position=[-0.5, -0.2, -0.1])
-fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3))
-[oBlock, nodes] = fem.CreateLinearFEMObjectGenericODE2(mbs, color=[0.6, 0.6, 0.8, 1])
+[oBlock, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3), color=[0.6, 0.6, 0.8, 1])
 positions = fem.GetNodePositionsAsArray()
 triangles = np.array(fem.GetSurfaceTriangles(), dtype=int)
 top = triangles[[np.all(np.abs(positions[t, 2]) < 1e-12) for t in triangles]]
@@ -125,7 +123,7 @@ for i in np.nonzero(np.abs(positions[:, 2] + 0.1) < 1e-12)[0]: #the bottom held 
     mNode = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBlock, meshNodeNumbers=[int(i)], weightingFactors=[1]))
     mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, mNode], offset=positions[i], stiffness=[1e8]*3, damping=[1e4]*3,
                                         visualization=VCartesianSpringDamper(show=False)))
-mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oBlock, faces=top, visualization=VMarkerSuperElementSurface(show=showSurfaceMarkers)))
+mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oBlock, faces=top))
 (oCube, oContact, nData) = Cube(mbs, [x0, 0, 0.5*a - penetration], [v0, 0, 0], mTop, dynamicFriction=mu, frictionProportionalZone=1e-3)
 patchesUsed = set()
 def PreStepUserFunction(mbs, t):
@@ -154,8 +152,7 @@ for twoSided in [True, False]:
                                  graphicsDataList=[graphics.Brick(size=[a, a, hP], color=graphics.color.orange)])
     mMid = mbs.AddMarker(MarkerRigidSurface(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPlate)), twoSided=twoSided,
                                             thickness=hP if twoSided else 0.,
-                                            patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-0.5*a, -0.5*a, 0], [a, 0, 0], [0, a, 0])]),
-                                            visualization=VMarkerRigidSurface(show=showSurfaceMarkers)))
+                                            patches=surfaces.SurfaceMatrix([surfaces.PlanePatch([-0.5*a, -0.5*a, 0], [a, 0, 0], [0, a, 0])])))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6*nP**2, initialCoordinates=[-1, 0.5, 0.5, 1, 0, 0]*nP**2))
     oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mMid, Ground(mbs)], nodeNumber=nData, **law))
     mbs.Assemble()
@@ -183,11 +180,13 @@ except Exception as e:
 
 if not testIsActive:
     for (SCshow, mbsShow) in [(SCview, mbsView), (SCblock, mbsBlock)]: #the cube sliding on the plane, on the FEM block
-        SCshow.visualizationSettings.contact.showContactForces = True
-        SCshow.visualizationSettings.contact.contactForcesFactor = 0.02
+        SCshow.visualizationSettings.contact.show.forces = True
+        SCshow.visualizationSettings.contact.forcesFactor = 0.02
         SCshow.visualizationSettings.openGL.light0.shadow = 0.3
+        SCshow.visualizationSettings.contact.show.surfaces = showSurfaces
         mbsShow.SolutionViewer()
     SCplate.visualizationSettings.openGL.light0.shadow = 0.3
+    SCplate.visualizationSettings.contact.show.surfaces = showSurfaces
     mbsPlate.SolutionViewer() #the two-sided plate falling onto the plane
 
 exu.Print('contactSurfaceSurfaceTest: failed checks:', failed)

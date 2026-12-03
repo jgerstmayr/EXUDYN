@@ -173,7 +173,7 @@ checks += [cMath.norm(traces[0] - traces[1]) < 1e-10, traces[0][0] > -0.45]
 if not testIsActive:
     for (SCv, mbsv) in viewers:
         SCv.visualizationSettings.openGL.light0.shadow = 0.3
-        SCv.visualizationSettings.contact.showContactForces = True
+        SCv.visualizationSettings.contact.show.forces = True
         mbsv.SolutionViewer()
 
 exu.Print('checks', checks)

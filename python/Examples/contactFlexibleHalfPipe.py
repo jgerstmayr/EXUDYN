@@ -94,8 +94,8 @@ SC.visualizationSettings.nodes.show = False
 SC.visualizationSettings.markers.show = False
 SC.visualizationSettings.loads.show = False #the gravity of the ball and the cube
 SC.visualizationSettings.openGL.light0.shadow = 0.3
-SC.visualizationSettings.contact.showContactForces = True
-SC.visualizationSettings.contact.contactForcesFactor = 0.005
+SC.visualizationSettings.contact.show.forces = True
+SC.visualizationSettings.contact.forcesFactor = 0.005
 SC.visualizationSettings.openGL.advanced.initialModelRotation = (RotationMatrixX(-1.2)@RotationMatrixZ(-0.3)).T.tolist()
 
 SC.renderer.Start()         #the render window shows the simulation while it runs

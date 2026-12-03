@@ -57,9 +57,9 @@ The parameters of `VObjectContactSphereSphere`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
+Drawn as [all contacts](#sec-drawing-objectscontact); the two spheres with `contact.show.spheres`, in `contact.color.spheres`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
-Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.tilingSpheres`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.tilingSpheres`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

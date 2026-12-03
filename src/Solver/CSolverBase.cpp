@@ -108,6 +108,7 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
 	//keep the following order!
     //output.initializationSuccessful set in InitCSolverBase
 	InitCSolverBase(); //reset all data in structure output, such that multiple calls to SolveSystem give same results
+	initializationComputationTime = 0.;
 	pyDiagnostics.eventsAtStartOfSolve = pyDiagnostics.NumberOfEvents();
 	computationalSystem.GetSystemData().GetCData().visualizationStateFromUser = false; //a solve draws its own states (#3661)
 
@@ -123,7 +124,9 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
 		InitializeSolverData(computationalSystem, simulationSettings);
 		InitializeSolverInitialConditions(computationalSystem, simulationSettings);
 
+		Real startPostInitialize = EXUstd::GetTimeInSeconds();
 		PostInitializeSolverSpecific(computationalSystem, simulationSettings); //do solver specific things
+		initializationComputationTime += EXUstd::GetTimeInSeconds() - startPostInitialize; //e.g. the constant mass matrix and its factorization
 		if (restart.active) { ApplyRestartState(computationalSystem, simulationSettings); } //after the initial values (#2850)
         output.initializationSuccessful = true;
         return true;
@@ -705,17 +708,19 @@ bool CSolverBase::SolveSystem(CSystem& computationalSystem, const SimulationSett
 	output.simulationStoppedByCtrlC = false;
 	try
 	{
+		//before the initialization: its computations, such as the factorization of the initial accelerations, are
+		//counted by the timers and in timer.total; the files and the data structures are not
+		timer.Reset(simulationSettings.show.computationTime);
 		SolverExceptionHandling([&]
 		{
 			success = InitializeSolver(computationalSystem, simulationSettings);
 		}, "CSolverBase::InitializeSolver");
 
 		globalTimers.Reset();
-		timer.Reset(simulationSettings.show.computationTime);
 		UserFunctionTimer::time = 0.; //(#2007)
 		UserFunctionTimer::active = timer.useTimer;
-		timer.total = -EXUstd::GetTimeInSeconds();
-		output.cpuSolverStartTime = -timer.total; //exactly the same!
+		output.cpuSolverStartTime = EXUstd::GetTimeInSeconds();
+		timer.total = initializationComputationTime - output.cpuSolverStartTime;
 		pausedSeconds = 0.;
 		output.cpuLastTimePrinted = output.cpuSolverStartTime; //this should be close to start of first step
 
@@ -1422,11 +1427,7 @@ bool CSolverBase::DiscontinuousIteration(CSystem& computationalSystem, const Sim
 			FinalizeNewton(computationalSystem, simulationSettings);
 			//conv.discontinuousIterationError = computationalSystem.PostNewtonStep(data.tempCompData);
 			
-			if (computationalSystem.GetSystemData().listDiscontinuousIteration.NumberOfItems() != 0)
-			{ STARTTIMER(timer.postNewton); }
 			conv.discontinuousIterationError = PostNewton(computationalSystem, simulationSettings);
-			if (computationalSystem.GetSystemData().listDiscontinuousIteration.NumberOfItems() != 0)
-			{ STOPTIMER(timer.postNewton); }
 
 
 			if (IsVerbose(2))
@@ -1973,7 +1974,11 @@ Real CSolverBase::PostNewton(CSystem& computationalSystem, const SimulationSetti
 	}
 
 	bool jacobianUpdate = false;
+	//without the Python function, which is counted in timer.python
+	bool timePostNewton = computationalSystem.GetSystemData().listDiscontinuousIteration.NumberOfItems() != 0;
+	if (timePostNewton) { STARTTIMER(timer.postNewton); }
 	discontinuousError += computationalSystem.PostNewtonStep(data.tempCompDataArray, it.recommendedStepSize, &jacobianUpdate);
+	if (timePostNewton) { STOPTIMER(timer.postNewton); }
 	if (jacobianUpdate && discontinuous.updateJacobianAfterSwitch) { conv.jacobianUpdateRequested = true; } //a switch of a state (#3574)
 	if (!simulationSettings.timeIntegration.discontinuous.useRecommendedStepSize)
 	{

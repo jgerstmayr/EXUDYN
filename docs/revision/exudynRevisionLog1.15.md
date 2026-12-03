@@ -1294,6 +1294,31 @@ RG4.60 to RG4.69.
   node: ForceCoordinates the load on its three coordinates, 0 elsewhere; (d) a mass point on a node of the block
   refused. Image of the bent beam looked at.
 
+<a id="rg9-20-4"></a>
+### RG9.20.4 — Force and torque of a link of a kinematic tree (2026-12-03, #1989)
+
+- SensorKinematicTree with `Force`, `Torque`, `ForceLocal`, `TorqueLocal`, a new parameter `jointReaction` (default
+  True). The forces of the items on `MarkerKinematicTreeRigid` as point forces: all of them reach the tree through
+  `ComputeMarkerData`, so the sensor sets a mode of the tree (`virtualJacobianLinks`, `virtualJacobianPoint`) in which
+  the Jacobians of the markers of the selected links are those of one rigid motion of these links about a point,
+  $[\mathbf{I} \,|\, -\tilde{\mathbf{r}}]$ and $[\mathbf{0} \,|\, \mathbf{I}]$; the generalized force of each item is
+  then its force and its torque about the point. Connectors by `ComputeObjectODE2LHS`, constraints by
+  `ComputeReactionForcesConnector` or $\mathbf{C}_q^{\mathrm{T}}\boldsymbol{\lambda}$, loads by `ComputeODE2SingleLoad`.
+  An item with a marker of the tree between its first and its last marker is refused at evaluation (its part of the
+  local vector is not known); the GeneralContact is not included.
+- Joint reaction: the recursive Newton-Euler pass with the current `Coordinates_tt` gives the forces of the subtree at
+  the origin of the link in its frame (gravity as an acceleration of the base, `linkForces`/`linkTorques` already
+  subtracted); less the items on the markers of the link and its descendants. The component along the joint axis is
+  the joint force: `jointForceVector`, the control and the `forceUserFunction` - so the function is not refused, as
+  the plan had considered. External force: the items on the markers of the link, its `linkForces`, `linkTorques` and
+  weight. The torque about `localPosition`. A floating base is refused for the joint reaction in the check.
+- kinematicTreeJointForceTest, instead of the comparison with rigid bodies and joints of the plan: (a) the tree of five
+  links of kinematicTreeLinkForcesTest with gravity, joint forces, link forces, a force and a torque load and a
+  CartesianSpringDamper, after 0.2 s of RK44, with $\ddot{\mathbf{q}} = \mathbf{M}^{-1}\mathbf{f}$: the joint reaction
+  of every link against Newton-Euler of its subtree from the sensor kinematics, $10^{-15}$ relative; the axial
+  component against the joint forces, the external force, the local values and the torque about a point, $10^{-14}$;
+  (b) a link held at its end by an ObjectJointGeneric, static: the joint carries $mg/2$, no torque. Images looked at.
+
 ### RG5.9.14 — the deep nested dissection on the performance models (2026-12-02, #3632)
 
 - Measured by a sub-agent (venvP312, 8 threads, default COLAMD against ND depth 12, fact / solve / total in s):
@@ -1319,3 +1344,79 @@ RG4.60 to RG4.69.
 - Recommendation: no automatic switch by size; at most a trial ND factorization above 5000-10000 unknowns, 4 threads
   and about 30 solves per factorization, kept when the saved substitution outweighs it. Found: the untimed initial
   factorization; the sub-timers of models with a mass matrix exceed timer.total (massMatrix counted twice?).
+
+<a id="rg17-15"></a>
+### RG17.15 — The contact drawing settings in contact.show; surfaces and curves drawn by the contact items (2026-12-03, #3852)
+
+- `VSettingsContactShow` gains `curves`, `circles`, `points`, `surfaces`, `surfaceNormals`, `forces`, `forceValues`,
+  `searchTree`, `searchTreeCells`, `boundingBoxes`; `VSettingsContactColor` gains `surfaces`, `searchTree`,
+  `boundingBoxes`; `contact` gains `pointsSize`, `forcesFactor`, `forcesRadius` and `surfaceMinTiling` (2). The old
+  names of the table are deprecated until 2029 and forward to the new ones. Deviation from the table:
+  `connectors.showContact` forwards to `contact.show.curves` only - the generated forward is one-to-one; the old
+  models that set it are changed to set the three flags. `connectors.contactPointsDefaultSize` forwards to
+  `contact.pointsSize`.
+- The contact items draw the surfaces of their surface markers (`DrawContactSurface`): each patch subdivided in both
+  directions by the angle of its normals on a $3 \times 3$ grid, $\lceil \varphi / \varphi_{\mathrm{tiling}} \rceil$
+  with `openGL.advanced.curvedTriangleTilingAngle`, at least `contact.surfaceMinTiling`, at most
+  `curvedTriangleMaxTiling`; collapsed triangles at a pole left out; the normals with them. `DrawContactCurve` draws the
+  curve markers of CircleCurve, SphereCurve, CurveTriangle, CurveCurve, CurveSurface by `contact.tilingCurves` lines
+  per segment. The surface markers draw their base: the point of the underlying marker, the plate nodes, the mesh
+  nodes of the faces; `pointsPerPatch` deprecated with advice (no effect).
+- The cable contacts, CurveCircles and ContactCoordinate split their drawing into curves, circles and points. Local
+  aliases of `contact.show` replaced by the full name, as tools/itemDrawingReport.py reads the settings by name.
+- About 50 examples, test models and pages changed to the new names by a script (the tracker files it touched
+  restored). contactDrawingSettingsTest: the triangles of a plane and a spherical patch by the tiling angle and the
+  minimum, the normals, a curve by tilingCurves, the points of ContactCoordinate, the forwards.
+  contactSurfaceSurfaceTest shows the surfaces by `contact.show.surfaces`; its case (3) with ObjectSolidFEM instead of
+  the linear ObjectGenericODE2 (same result, 0.60 s instead of 0.75 s). Graphics references of the six surface
+  mini examples, the parameter conversion record and the drawing settings of seven items updated. Images of the
+  surface-surface block, the deformable surfaces, the cable contact and the surface neighbours looked at.
+
+<a id="rg4-73-1"></a>
+### RG4.73.1 — leggedRobot.py balances by an LQR and hops (2026-12-03, #3853, sub-agent)
+
+- The robot (foot, leg, femoral and a long body, a bar $0.2\times0.8\times0.1$ m of 4 kg, kept in its plane by an
+  ObjectJointGeneric with `constrainedAxes=[1,0,0,0,1,1]`; without it the thin disc topples sideways) balances with an
+  LQR of the planar model, linearized in the crouch ($q_k=1.4$), state $z=[\varphi_1,q_k,q_h,p]$ with $p$ the angular
+  momentum about the contact point, the joint rates $v$ as inputs: $\dot\varphi_1=(p-M_{01}v_k-M_{02}v_h)/M_{00}$,
+  $\dot q=v$, $\dot p=-\partial^2V/\partial\varphi_1\partial q\,\delta q$. $Q=\mathrm{diag}(100,10,10,10)$, $R=I$;
+  closed loop $-2.18$, $-3.74\pm1.04i$, $-5.99$ against the open loop $\pm3.24$; the Riccati equation by the stable
+  eigenvectors of the Hamiltonian (numpy only). A full-state LQR on angles and rates diverged: its rate gains cancel
+  fast modes the compliant contact does not reproduce. The pitch inertia of the long body is essential (a cube fails).
+- Hop: the knee stretches from 1.4 to 0.2 in 0.15 s along $s^2$ (a smooth step ends with zero rate and does not lift
+  off) while the hip holds the body angle. Flight: knee and hip by Gauss--Newton such that $p=0$ after the touchdown,
+  $y_c=(-L_c+m h_c v_y)/(m v_{z,\mathrm{td}})$ with $L_c$ conserved about the center of mass. Lift-off detected by the
+  foot height, as the linear contact damping pulls just before (-7.6 N disc, -11.9 N cylinder).
+- Both robots: three flights of 0.2 s, 6.5--6.9 cm clearance, normal force zero in the air, upright at the end (pitch
+  $<0.03$ at 6 s, $10^{-3}$ at 7.5 s); robust to $\pm10\,\%$ foot radius, $\pm12\,\%$ body mass, $\pm25\,\%$ bar
+  length, servo stiffness 800--1500; fails at $\pm20\,\%$ foot radius. The hops are in place (about $-1$ cm per hop):
+  a knee push gives $L_c\approx-0.4$, $v_y\approx-0.1$ m/s; lean phases, a shifted reference and body-angle profiles in
+  the push made the robot fall. A forward hop needs a landing with nonzero $p$ or a planned push. Images at 0, 0.75 and
+  6 s looked at.
+
+<a id="rg5-9-14-2"></a>
+### RG5.9.14 (continued) — the timers of the initialization, the pivot threshold, the structured factorization (2026-12-03, #3854, #3632, sub-agent)
+
+- Venv P311, 8 threads. The initial-accelerations factorization was outside every timer because `timer.Reset` came
+  after `InitializeSolver`; the computations of the initialization (`PostInitializeSolverSpecific`, the initial
+  accelerations with their factorization and solves) are now in the sub-timers and in `timer.total`. Wall time minus
+  `timer.total` of the FEM blocks 0.18 $\to$ 0.002 s; perfSolidFEM tet4 0.115 $\to$ 0.135 s (the performance history
+  rises for models with constraints). `massMatrix` and `python` ran inside `totalJacobian` and were added again in
+  `Sum()`, the PostNewton user function inside `postNewton`; they now pause the enclosing timer.
+- Pivot threshold $\tau$: the diagonal is taken if $|a_{jj}| \ge \tau \max_i |a_{ij}|$ on the unscaled column; ANCF
+  slopes have the ratio $\approx h$ ($8.9\cdot10^{-4}$ for 1500 elements), so with $\tau=10^{-3}$ 455 of 464
+  factorizations fell back to the serial solve (4.95 s against 2.09 s COLAMD); $\tau=10^{-6}$, now the default: 3 of
+  449, 1.88 s. A scaling $SAS$, $S=\mathrm{diag}(1/\sqrt{|a_{ii}|})$, made $\tau$ unit-independent but
+  perf3DRigidBodies 20 % slower; dropped.
+- ND on the performance models (total, COLAMD $\to$ ND): Tet4 15609 unknowns 2.27 $\to$ 1.38 s (8 threads), 3.54
+  $\to$ 3.21 s (1 thread); perf3DRigidBodies 0.97 $\to$ 0.86 s; Tet10 1.83 $\to$ 2.62 s, revolute chains 0.88 $\to$
+  1.09 s, spring chains and models below 2000 unknowns even or slower. It stays experimental and off.
+- A prototype block LU on the mbs graph (dense blocks per node with its own AE and per constraint, ND of the block
+  graph, partial pivoting only inside blocks, the elimination tree on OpenMP threads; scratchpad, not in the
+  repository): per Jacobian against COLAMD analysis plus factorization, ANCF 6006: 2.2 $\to$ 0.43 ms, beam 6012: 1.9
+  $\to$ 0.51 ms, spring chain 15000: 3.5 $\to$ 1.05 ms on 8 threads; rigid chains with joints lose 4--6 digits
+  (relative residual $10^{-4}$ for 1000, $5\cdot10^{-2}$ for 5000 bodies; the Schur complement of the constraints
+  needs pivoting between blocks); FEM meshes 481 ms against 23 ms. The solve is not faster than the row substitution.
+  Much of the gain is the COLAMD analysis repeated at every factorization (25--30 % of the factorization timer on
+  chains, beams and cables): keeping the analysis while the pattern holds is the cheaper target. A real block solver
+  (about 1000 lines) not pursued.

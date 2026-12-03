@@ -167,7 +167,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 
 simulationSettings.timeIntegration.verboseMode = 1
-SC.visualizationSettings.connectors.contactPointsDefaultSize = 0
+SC.visualizationSettings.contact.pointsSize = 0
 
 SC.visualizationSettings.general.graphicsUpdateInterval = 0.02
 SC.visualizationSettings.view0.scene.drawWorldBasis = True
@@ -177,7 +177,9 @@ SC.visualizationSettings.openGL.multiSampling=4
 SC.visualizationSettings.openGL.light0.shadow=0.3*useGraphics
 SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.raytracer.lightRadiusVariations = 25
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 SC.renderer.Start()              #start graphics visualization
 SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue

@@ -235,7 +235,7 @@ about the axis; tilt is not considered.
   `AddPrimitiveContact`.
 - **Drawing**: the shapes of an item with `show=True` by the switches of `contact.show` in the colors of
   `contact.color` (#3340), whose default alpha 0.8 keeps the force arrows inside the shapes visible (#3376); with
-  `contact.showContactForces` two arrows per point meeting at the contact point, from the visualization state with the
+  `contact.show.forces` two arrows per point meeting at the contact point, from the visualization state with the
   contact state from the gaps (`ContactPoints::DrawForces`, #3339). An item with a force user function draws no forces:
   the render thread cannot call a Python function. Cylinders and cones by `EXUvis::DrawCylinder` with `radiusEnd`
   (#3330), a hollow shape as a tube 0.2 of its radii thick; `graphics.Capsule` is one `SolidOfRevolution` (#3366).

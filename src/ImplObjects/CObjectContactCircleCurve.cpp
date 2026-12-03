@@ -490,6 +490,7 @@ void VisualizationObjectContactCircleCurve::UpdateGraphics(const VisualizationSe
 	const CObjectContactCircleCurveParameters& parameters = cItem->GetParameters();
 	const CMarker& circleMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[1]];
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
 
 	//the marker data of the circle; the curve marker has no position of its own
 	MarkerDataStructure markerData;

@@ -22,6 +22,9 @@ The parameters of the item; in a dictionary, its type is 'SuperElementSurface':
 | **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m] |
 | **visualization** | VMarkerSuperElementSurface |  |  | parameters for visualization of item |
 
+
+Deprecated parameters, which still work and give a `DeprecationWarning` when set other than their default: `pointsPerPatch` (deprecated since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling.
+
 ## Visualization parameters
 
 The parameters of `VMarkerSuperElementSurface`, given as `visualization`:
@@ -29,14 +32,14 @@ The parameters of `VMarkerSuperElementSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **pointsPerPatch** | PInt |  | 2 | the number of quadrilaterals along u and along v of a drawn triangle |
+| **pointsPerPatch** | PInt |  | 2 | has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers); the patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.
+Drawn as [all markers](#sec-drawing-markers); the mesh nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.
 
-Settings beyond those of all markers: [`contact.showSurfaceNormals`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all markers: [`bodies.deformationScaleFactor`](#sec-vsettingsbodies), [`markers.defaultSize`](#sec-vsettingsmarkers), [`markers.drawSimplified`](#sec-vsettingsmarkers), [`markers.showNumbers`](#sec-vsettingsmarkers).
 (description-markersuperelementsurface)=
 ## Detailed description
 
@@ -88,8 +91,7 @@ the positions of these nodes, for the Jacobians and the velocity, are computed b
 A force at the point $\rv + \delta \nv$ - the contact point of a contact - acts by the position and the rotation
 Jacobian as for a rigid surface. The coordinates of a patch are those of the reference frame and of the mesh nodes
 of its triangle (of its 1-ring on smooth triangles) where the mesh nodes are nodes, as on ObjectSolidFEM: a user takes the coordinates of its patch and
-updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body. The
-triangles are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body.
 
 (miniexample-markersuperelementsurface)=
 ## Mini example

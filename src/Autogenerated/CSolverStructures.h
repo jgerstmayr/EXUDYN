@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -43,7 +43,7 @@ public: // AUTO:
   Real python;                                    //!< AUTO: time spent for Python functions
   Real reactionForces;                            //!< AUTO: CqT * lambda
   Real realtimeIdleCPU;                           //!< AUTO: time waited for next frame to compute and draw if timeIntegration.realtime.active is True
-  Real total;                                     //!< AUTO: total time measured between start and end of computation (static/dynamics)
+  Real total;                                     //!< AUTO: total time measured between start and end of computation (static/dynamics), with the computations of the initialization such as the factorization of the initial accelerations; without opening the files and allocating the data
   Real totalJacobian;                             //!< AUTO: time for all jacobian computations
   Real userFunctions;                             //!< AUTO: time spent in user functions of items and of the system (e.g. preStep), called in the computation thread; within the other timers (not counted in sum)
   bool useTimer;                                  //!< AUTO: flag to decide, whether the timer is used (true) or not
@@ -145,7 +145,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -267,7 +267,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -374,7 +374,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -463,7 +463,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -606,7 +606,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-11-26 (last modfied)
+* @date         AUTO: 2026-12-03 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

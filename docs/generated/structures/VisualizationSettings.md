@@ -254,7 +254,6 @@ VSettingsConnectors has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `contactPointsDefaultSize` | float | 0.02 | DEPRECATED: do not use! global contact points size; if -1.f, connector size is relative to maxSceneSize |
 | `curveTiling` | PInt | 32 | number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general |
 | `defaultColor` | Float4 | [0.2,0.2,1.,1.] | default RGBA color for connectors; 4th value is alpha-transparency |
 | `defaultSize` | float | 0.1 | global connector size; if -1.f, connector size is relative to maxSceneSize |
@@ -262,7 +261,6 @@ VSettingsConnectors has the following items:
 | `jointAxesLength` | float | 0.2 | global joint axes length |
 | `jointAxesRadius` | float | 0.02 | global joint axes radius |
 | `show` | bool | True | flag to decide, whether the connectors are shown |
-| `showContact` | bool | False | flag to decide, whether contact points, lines, etc. are shown for special cable-circle contacts; for spheres, triangles, tori, see visualizationSettings.contact |
 | `showJointAxes` | bool | False | flag to decide, whether contact joint axes of 3D joints are shown |
 | `showNumbers` | bool | False | flag to decide, whether the connector(=object) number is shown |
 | `springNumberOfWindings` | PInt | 8 | number of windings for springs drawn as helical spring |
@@ -414,9 +412,19 @@ VSettingsContactShow has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `boundingBoxes` | bool | False | show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects |
+| `circles` | bool | False | show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True |
 | `cones` | bool | False | show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True |
+| `curves` | bool | False | show the curves of the contact items whose visualization has show=True: the segments of ObjectContactCurveCircles, the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCurveCurve and ObjectContactCurveSurface |
 | `cylinders` | bool | False | show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True |
+| `forces` | bool | False | show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor |
+| `forceValues` | bool | False | with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D |
+| `points` | bool | False | show the points of the contact items whose visualization has show=True, of the size contact.pointsSize: the two points of ObjectContactCoordinate (red: in contact), the points along the cable of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D, the ends of the segments of ObjectContactCurveCircles |
+| `searchTree` | bool | False | show the outer box of the search tree of every GeneralContact, in color.searchTree |
+| `searchTreeCells` | bool | False | show all cells of the search tree of every GeneralContact: the empty ones in color.searchTree, those with contact objects redder; avoid it for a large number of cells |
 | `spheres` | bool | False | show contact spheres (SpheresWithMarker, ...) and the spheres of the contact items (ObjectContactSphereSphere, ...) whose visualization has show=True |
+| `surfaceNormals` | bool | False | show the normal of each patch of the surfaces of show.surfaces at its middle as a blue arrow of the length contact.surfaceNormalsLength, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body |
+| `surfaces` | bool | False | show the patches of the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) of the contact items ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface whose visualization has show=True, in color.surfaces; each patch subdivided by its curvature as the curved triangles (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling times), at least contact.surfaceMinTiling times |
 | `tori` | bool | False | show the torus of each ObjectContactSphereTorus whose visualization has show=True |
 | `triangles` | bool | False | show contact triangles (TrianglesRigidBodyBased, ...) and the triangles of the contact items (ObjectContactSphereTriangle, ObjectContactConvexConvex, ...) whose visualization has show=True |
 
@@ -436,9 +444,12 @@ VSettingsContactColor has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `boundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color of the bounding boxes, see show.boundingBoxes |
 | `cones` | Float4 | [0.6,0.5,0.7,0.8] | RGBA color of the contact cones, see show.cones |
 | `cylinders` | Float4 | [0.5,0.6,0.7,0.8] | RGBA color of the contact cylinders, see show.cylinders |
+| `searchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color of the search tree, see show.searchTree |
 | `spheres` | Float4 | [0.8,0.5,0.2,0.8] | RGBA color of the contact spheres, see show.spheres |
+| `surfaces` | Float4 | [0.4,0.6,0.8,0.8] | RGBA color of the surfaces of the contact items, see show.surfaces |
 | `tori` | Float4 | [0.8,0.2,0.8,0.8] | RGBA color of the contact tori, see show.tori |
 | `triangles` | Float4 | [0.5,0.5,0.5,0.8] | RGBA color of the contact triangles, see show.triangles |
 
@@ -458,20 +469,13 @@ VSettingsContact has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `color` | VSettingsContactColor |  | the colors of the shapes of the contacts |
-| `show` | VSettingsContactShow |  | which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones |
-| `colorBoundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for boudnding boxes, see showBoundingBoxes |
-| `colorSearchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color for search tree, see showSearchTree |
-| `contactForcesFactor` | float | 0.001 | factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N] |
-| `contactForcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow |
-| `contactPointsDefaultSize` | float | 0.001 | global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle |
-| `showBoundingBoxes` | bool | False | show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects! |
-| `showContactForces` | bool | False | if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339) |
-| `showContactForcesValues` | bool | False | if True and showContactForces=True, numerical values for contact forces are shown at certain points |
-| `showSearchTree` | bool | False | show outer box of search tree for all GeneralContacts |
-| `showSearchTreeCells` | bool | False | show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells! |
-| `showSurfaceNormals` | bool | False | if True, the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) whose visualization has show=True draw the normal of each patch at its middle as a blue arrow, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body |
-| `surfaceNormalsLength` | UFloat | 0.1 | length of the arrows of showSurfaceNormals [SI:m]; 0: a quarter of the size of the patch |
+| `color` | VSettingsContactColor |  | the colors of the shapes and surfaces of the contacts, the search tree and the bounding boxes |
+| `show` | VSettingsContactShow |  | what of the contacts is drawn: the shapes, the curves, circles, points and surfaces of the contact items, the forces, the search tree and the bounding boxes of GeneralContact |
+| `forcesFactor` | float | 0.001 | length of the arrows of show.forces per force [SI:m/N] |
+| `forcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of show.forces [SI:m]; at most a tenth of the length of an arrow |
+| `pointsSize` | UFloat | 0.001 | diameter of the points of show.points [SI:m]; the drawSize of an item, if not -1, takes precedence |
+| `surfaceMinTiling` | PInt | 2 | minimum number of segments along each edge of a patch drawn with show.surfaces; a curved patch is subdivided further by openGL.advanced.curvedTriangleTilingAngle, at most openGL.advanced.curvedTriangleMaxTiling times |
+| `surfaceNormalsLength` | UFloat | 0.1 | length of the arrows of show.surfaceNormals [SI:m]; 0: a quarter of the size of the patch |
 | `tilingCurves` | PInt | 8 | tiling for nonlinear/polynomial curves; higher values give smoother curves |
 | `tilingSpheres` | PInt | 4 | tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates |
 
@@ -973,10 +977,23 @@ The following parameter changes have been made:
 - `visualizationSettings.contour.colorBarTiling` → `visualizationSettings.contour.advanced.colorBarTiling` (changed in version 1.10.80, expires: 2030)
 - `visualizationSettings.contour.showColorBar` → `visualizationSettings.contour.advanced.showColorBar` (changed in version 1.10.80, expires: 2030)
 - `visualizationSettings.nodes.drawNodesAsPoint` → `visualizationSettings.nodes.drawSimplified` (changed in version 1.14.23, expires: 2031)
+- `visualizationSettings.connectors.contactPointsDefaultSize` → `visualizationSettings.contact.pointsSize` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.connectors.showContact` → `visualizationSettings.contact.show.curves` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.colorBoundingBoxes` → `visualizationSettings.contact.color.boundingBoxes` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.colorSearchTree` → `visualizationSettings.contact.color.searchTree` (changed in version 1.14.76, expires: 2029)
 - `visualizationSettings.contact.colorSpheres` → `visualizationSettings.contact.color.spheres` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.contact.colorTori` → `visualizationSettings.contact.color.tori` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.contact.colorTriangles` → `visualizationSettings.contact.color.triangles` (changed in version 1.13.454, expires: 2031)
+- `visualizationSettings.contact.contactForcesFactor` → `visualizationSettings.contact.forcesFactor` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.contactForcesRadius` → `visualizationSettings.contact.forcesRadius` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.contactPointsDefaultSize` → `visualizationSettings.contact.pointsSize` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.showBoundingBoxes` → `visualizationSettings.contact.show.boundingBoxes` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.showContactForces` → `visualizationSettings.contact.show.forces` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.showContactForcesValues` → `visualizationSettings.contact.show.forceValues` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.showSearchTree` → `visualizationSettings.contact.show.searchTree` (changed in version 1.14.76, expires: 2029)
+- `visualizationSettings.contact.showSearchTreeCells` → `visualizationSettings.contact.show.searchTreeCells` (changed in version 1.14.76, expires: 2029)
 - `visualizationSettings.contact.showSpheres` → `visualizationSettings.contact.show.spheres` (changed in version 1.13.454, expires: 2031)
+- `visualizationSettings.contact.showSurfaceNormals` → `visualizationSettings.contact.show.surfaceNormals` (changed in version 1.14.76, expires: 2029)
 - `visualizationSettings.contact.showTori` → `visualizationSettings.contact.show.tori` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.contact.showTriangles` → `visualizationSettings.contact.show.triangles` (changed in version 1.13.454, expires: 2031)
 - `visualizationSettings.window.alwaysOnTop` → `visualizationSettings.view0.window.alwaysOnTop` (changed in version 1.10.80, expires: 2030)

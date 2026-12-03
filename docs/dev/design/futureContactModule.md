@@ -206,7 +206,7 @@ mbs.AddSensor(SensorContact(contactModule=0, outputVariableType=exu.OutputVariab
 
 - Arrays in, arrays out: adding many shapes is one call with numpy arrays; the contacts come back as arrays.
 - Contact forces summed per body and per pair group as sensor outputs.
-- Visualization: contact points, normals and force arrows scaled by `contact.contactForcesFactor` (#937), bounding
+- Visualization: contact points, normals and force arrows scaled by `contact.forcesFactor` (#937), bounding
   boxes and the tree for debugging.
 - Serialization: the module's input (shapes, materials, settings) as a dict for pickling and copying of the system
   (#1764); the state (active contacts, bristles) as arrays, stored with the solver state, so a run can be continued.

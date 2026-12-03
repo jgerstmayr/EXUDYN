@@ -52,9 +52,9 @@ The parameters of `VObjectContactCircleCurve`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); with `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve (the curve marker draws the curve itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
+Drawn as [all contacts](#sec-drawing-objectscontact); with `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve, and with `contact.show.curves` the curve as lines; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

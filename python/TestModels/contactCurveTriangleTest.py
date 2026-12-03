@@ -138,8 +138,8 @@ except Exception as e:
     Check('48' in str(e), 'the error names the size: ' + str(e)[:300])
 
 if not testIsActive: #the beam dropped onto the floor
-    SCview.visualizationSettings.contact.showContactForces = True
-    SCview.visualizationSettings.contact.contactForcesFactor = 0.05
+    SCview.visualizationSettings.contact.show.forces = True
+    SCview.visualizationSettings.contact.forcesFactor = 0.05
     mbsView.SolutionViewer()
 
 exu.Print('contactCurveTriangleTest: failed checks:', failed)

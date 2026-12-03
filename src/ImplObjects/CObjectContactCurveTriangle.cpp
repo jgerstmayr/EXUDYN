@@ -309,6 +309,7 @@ void VisualizationObjectContactCurveTriangle::UpdateGraphics(const Visualization
 	CObjectContactCurveTriangle* cItem = (CObjectContactCurveTriangle*)systemData.GetCObjects()[itemNumber];
 	const CObjectContactCurveTriangleParameters& parameters = cItem->GetParameters();
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
 
 	//the marker data of the face; the curve marker has no position of its own
 	MarkerDataStructure markerData;

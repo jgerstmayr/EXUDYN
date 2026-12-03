@@ -291,16 +291,20 @@ Index CSolverImplicitSecondOrderTimeInt::FactorizeInitialSystemJacobian(CSystem&
 	bool velocityLevel = false;
 
 	//Jacobian of algebraic equations
+	STARTTIMER(timer.totalJacobian);
 	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), factorAE_ODE2, factorAE_ODE2_t, factorAE_ODE1, velocityLevel,
 		1., 0.);
+	STOPTIMER(timer.totalJacobian);
 
 	//Mass matrix - may also be directly filled into data.systemJacobian?
+	STARTTIMER(timer.massMatrix);
 	if (!hasConstantMassMatrix) //not yet set at this point, done in PostInitializeSolverSpecific; default=false
 	{
 		data.systemMassMatrix->SetAllZero();
 		computationalSystem.ComputeMassMatrix(data.tempCompDataArray, *(data.systemMassMatrix));
 	}
 	data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix));
+	STOPTIMER(timer.massMatrix);
 
 	//add unit matrix for ODE1 components (nothing to be solved for)
 	ConstSizeVector<1> unit(1, 1.);
@@ -313,8 +317,11 @@ Index CSolverImplicitSecondOrderTimeInt::FactorizeInitialSystemJacobian(CSystem&
 
 	if (IsVerbose(3)) { Verbose(3, "    initial system Jacobian: Jac  =\n" + EXUstd::ToString(*(data.systemJacobian)) + "\n"); }
 
+	STARTTIMER(timer.factorization);
 	data.systemJacobian->FinalizeMatrix();
-	return data.systemJacobian->FactorizeNew();
+	Index factorizeOutput = data.systemJacobian->FactorizeNew();
+	STOPTIMER(timer.factorization);
+	return factorizeOutput;
 }
 
 bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
@@ -390,7 +397,9 @@ bool CSolverImplicitSecondOrderTimeInt::CheckInitialConstraints(CSystem& computa
 			for (Index k = 0; k < data.nAE; k++) { systemRHS[data.startAE + k] = -residualVelocity[k]; }
 			Vector solution(data.nSys);
 			solution.SetAll(0.);
+			STARTTIMER(timer.newtonIncrement);
 			data.systemJacobian->Solve(systemRHS, solution);
+			STOPTIMER(timer.newtonIncrement);
 			for (Index k = 0; k < data.nODE2; k++) { velocities[k] += solution[k]; }
 			output.initialVelocitiesProjected = true;
 			limitVelocity = tolerance * (1. + MaxAbsAndIndex(velocities, dummy));
@@ -457,6 +466,7 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 
 	//call base class for general tasks
 	CSolverBase::InitializeSolverInitialConditions(computationalSystem, simulationSettings); //set currentState = initialState
+	Real startComputation = EXUstd::GetTimeInSeconds(); //the computations below are counted in timer.total
 
 	constraintDriftWarned = false; //once per run (#565)
 
@@ -560,7 +570,9 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 		{
 			Vector systemInitialValues(data.nSys);
 			systemInitialValues.SetAll(0.);
+			STARTTIMER(timer.newtonIncrement);
 			data.systemJacobian->Solve(systemRHS, systemInitialValues);
+			STOPTIMER(timer.newtonIncrement);
 
 			LinkedDataVector ode2InitialValues(systemInitialValues, 0, data.nODE2);
 			solutionODE2_tt.CopyFrom(ode2InitialValues);
@@ -604,6 +616,8 @@ void CSolverImplicitSecondOrderTimeInt::InitializeSolverInitialConditions(CSyste
 		computationalSystem.ComputeSystemODE1RHS(data.tempCompData, solutionODE1_t);
 		computationalSystem.ComputeODE1ProjectedReactionTerms(data.tempCompDataArray, initialMultipliers, solutionODE1_t, -1.);
 	}
+
+	initializationComputationTime += EXUstd::GetTimeInSeconds() - startComputation;
 
 	if (IsVerbose(3)) { Verbose(3, STDstring("initial accelerations     = ")+ EXUstd::ToString(solutionODE2_tt) + "\n"); }
 	if (IsVerbose(3)) { Verbose(3, STDstring("initial constraint forces = ") + EXUstd::ToString(solutionAE) + "\n"); }
@@ -1274,6 +1288,7 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 		{
 			data.systemJacobian->MultiplyWithFactor(1. / (betaPrime * scalODE2)); //NOT NICE; HACK!!!
 		}
+		STOPTIMER(timer.totalJacobian); //the mass matrix in its own timer, not counted twice in timer.Sum()
 		STARTTIMER(timer.massMatrix);
 		if (massTimesAccelerationPerBody) //the residual computes no mass matrix (#3500)
 		{
@@ -1284,10 +1299,12 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix)); //systemMassMatrix used from initial step or from previous step; 
 		data.systemJacobian->MultiplyWithFactor(betaPrime * scalODE2);
 		STOPTIMER(timer.massMatrix);
+		STARTTIMER(timer.totalJacobian);
 
 	}
 	else
 	{
+		STOPTIMER(timer.totalJacobian); //the mass matrix in its own timer, not counted twice in timer.Sum()
 		STARTTIMER(timer.massMatrix);
 		if (massTimesAccelerationPerBody) //the residual computes no mass matrix (#3500)
 		{
@@ -1298,6 +1315,7 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix)); //systemMassMatrix used from initial step or from previous step; 
 		data.systemJacobian->MultiplyWithFactor(betaPrime * scalODE2);
 		STOPTIMER(timer.massMatrix);
+		STARTTIMER(timer.totalJacobian);
 
 		//+++++++++++++++++++++++++++++
 		//compute jacobian (w.r.t. U ==> also add V)
@@ -1347,6 +1365,7 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 	}
 
 	//+++++++++++++++++++++++++++++++++++++++
+	STOPTIMER(timer.totalJacobian); //the Python function in timer.python, not counted twice in timer.Sum()
 	STARTTIMER(timer.python);
 	if (computationalSystem.GetPythonUserFunctions().systemJacobianFunction.IsValid())
 	{
@@ -1369,7 +1388,6 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 	if (IsVerbose(3)) { Verbose(3, "    update Jacobian: Jac    = " + EXUstd::ToString(*(data.systemJacobian)) + "\n"); }
 	else if (IsVerbose(2)) { Verbose(2, "    update Jacobian\n"); }
 
-	STOPTIMER(timer.totalJacobian);
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

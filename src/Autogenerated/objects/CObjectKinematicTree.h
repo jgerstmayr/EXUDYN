@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  23:28:38 (last modified)
+* @date         2026-12-03  09:52:33 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -126,6 +126,11 @@ protected: // AUTO:
 
 public: // AUTO:
     static constexpr Index noParent = -1;//AUTO: number which defines that this link has no parent
+    //! if set, ComputeRigidBodyMarkerDataKT gives a marker on a link marked here the 3 x 6 Jacobians of a rigid motion of the
+    //! link - the velocity of virtualJacobianPoint, then the angular velocity - and zero ones on the other links: the
+    //! generalized force of an item on the marker is then its force and its torque about that point, for the force of a link (#1989)
+    mutable const std::vector<bool>* virtualJacobianLinks = nullptr;
+    mutable Vector3D virtualJacobianPoint;
     //! AUTO: default constructor with parameter initialization
     CObjectKinematicTree()
     {

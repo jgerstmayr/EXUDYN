@@ -47,9 +47,9 @@ The parameters of `VObjectContactSurfaceSurface`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); with `contact.showContactForces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; the surface markers draw the surfaces themselves.
+Drawn as [all contacts](#sec-drawing-objectscontact); with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; with `contact.show.surfaces` the surfaces and with `contact.show.surfaceNormals` their normals.
 
-Settings beyond those of all contacts: [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.surfaces`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.surfaceNormals`](#sec-vsettingscontactshow), [`contact.show.surfaces`](#sec-vsettingscontactshow), [`contact.surfaceMinTiling`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`openGL.advanced.curvedTriangleMaxTiling`](#sec-vsettingsopengladvanced), [`openGL.advanced.curvedTriangleTilingAngle`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 

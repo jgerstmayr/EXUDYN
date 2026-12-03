@@ -312,9 +312,6 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 - **output**: returns d/dx(f(x))
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py) (Ex)
-
-
 (sec-advancedutilities-indexfromvalue)=
 ## Function: IndexFromValue
 

@@ -49,9 +49,9 @@ The parameters of `VObjectContactCurveCircles`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); with `connectors.showContact`, the curve as lines with points at its segments, and the circles of the markers with `general.circleTiling` segments.
+Drawn as [all contacts](#sec-drawing-objectscontact); the curve as lines with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.
 
-Settings beyond those of all contacts: [`connectors.showContact`](#sec-vsettingsconnectors), [`contact.contactPointsDefaultSize`](#sec-vsettingscontact), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.circleTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.pointsSize`](#sec-vsettingscontact), [`contact.show.circles`](#sec-vsettingscontactshow), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.points`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.circleTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

@@ -121,7 +121,9 @@ simulationSettings.timeIntegration.verboseMode = 1
 SC.visualizationSettings.openGL.lineWidth = 2
 SC.visualizationSettings.view0.scene.drawCoordinateSystem = False
 SC.visualizationSettings.general.showSolverInformation = False
-SC.visualizationSettings.connectors.showContact = False
+SC.visualizationSettings.contact.show.curves = False
+SC.visualizationSettings.contact.show.circles = False
+SC.visualizationSettings.contact.show.points = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 1.25*radius
 

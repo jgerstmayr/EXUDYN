@@ -27,10 +27,10 @@
 
 import exudyn as exu
 import exudyn.graphics as graphics
-from exudyn.itemInterface import (ObjectGround, MarkerBodyRigid, NodePointGround, MarkerNodeCoordinate,
+from exudyn.itemInterface import (ObjectGround, VObjectGround, MarkerBodyRigid, NodePointGround, MarkerNodeCoordinate,
                                   ObjectConnectorCoordinateSpringDamper, VCoordinateSpringDamper, LoadCoordinate,
                                   SensorObject, SensorMarker, SensorUserFunction)
-from exudyn.robotics import Robot, RobotBase, VRobotBase, VRobotLink
+from exudyn.robotics import Robot, RobotBase, RobotTool, VRobotBase, VRobotLink, VRobotTool
 from exudyn.robotics.models import ManipulatorUR5, LinkDict2Robot
 from exudyn.robotics.motion import Trajectory, ProfileConstantAcceleration
 from exudyn.advancedUtilities import LoadDictFromHDF5
@@ -68,22 +68,33 @@ def CreateUR5(offset, colorFactor):
             color = list(np.array(graphics.colorList[i][:3])*colorFactor) + [1]
             link.visualization = VRobotLink(jointRadius=0.05, jointWidth=0.11, showMBSjoint=False, linkWidth=0.08,
                                             linkColor=color, showCOM=False)
+    robot.tool = RobotTool(HT=exu.HT(translation=[0,0.08,0]),
+                           visualization = VRobotTool(graphicsData=[graphics.Basis(length=0.2, radius=0.01)]))
+
     return robot
 
 #the trajectory: axis 1 turns three times, axis 6 five times, and back by one and two turns; the other axes by up to 25 degrees
-robotA = CreateUR5([0,-0.7,0], 1.)
-robotB = CreateUR5([0, 0.7,0], 0.6)
-small = 25/180*pi
+robotPy=0.7
+robotA = CreateUR5([0,-robotPy,0], 1.)
+robotB = CreateUR5([0, robotPy,0], 0.6)
+small = 45/180*pi
 q0 = np.array(robotA.q0)
-q1 = q0 + np.array([3*pi, small, -0.6*small, 0.8*small, -small, 5*pi])
-q2 = q0 + np.array([6*pi, -0.5*small, small, -small, 0.6*small, 10*pi])
+q1 = q0 + np.array([3*pi,-2*small,-2*small, 0.5*small, 0.5*small, 5*pi])
+q2 = q0 + np.array([6*pi,-1*small, 1*small,-0.5*small,-0.5*small, 10*pi])
 q3 = q0 + np.array([4*pi, 0, 0, 0, 0, 6*pi])
 trajectory = Trajectory(initialCoordinates=list(q0), initialTime=0)
 trajectory.Add(ProfileConstantAcceleration(list(q1), 0.3*tEnd))
 trajectory.Add(ProfileConstantAcceleration(list(q2), 0.3*tEnd))
 trajectory.Add(ProfileConstantAcceleration(list(q3), 0.4*tEnd))
 
-objectGround = mbs.AddObject(ObjectGround(referencePosition=[0,0,0]))
+groundOffZ = 0.4
+groundGraphics = [graphics.CheckerBoard([0,0,-groundOffZ], size=3)]
+groundGraphics += [graphics.Cylinder(pAxis=[0, robotPy,-groundOffZ],vAxis=[0,0,groundOffZ],
+                                     radius=0.08,color=graphics.color.grey)]
+groundGraphics += [graphics.Cylinder(pAxis=[0,-robotPy,-groundOffZ],vAxis=[0,0,groundOffZ],
+                                     radius=0.08,color=graphics.color.grey)]
+objectGround = mbs.AddObject(ObjectGround(referencePosition=[0,0,0],
+                                          visualization=VObjectGround(graphicsData=groundGraphics)))
 def BaseMarker(robot): #the base frame of the robot on the ground
     return mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=robot.base.HT.translation))
 

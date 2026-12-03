@@ -128,43 +128,18 @@ bool CMarkerRigidSurface::ClosestSurfacePoint(const CSystemData& cSystemData, co
 	return surface.ClosestPoint(xLocal, patch, u, v) >= 0;
 }
 
-//! the patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals, in the frame of the marker underneath
+//! the point of the marker underneath; the contact items draw the surface (contact.show.surfaces)
 void VisualizationMarkerRigidSurface::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Marker, vSystem->GetSystemID());
 	Float4 currentColor = (color[0] == -1.f) ? visualizationSettings.markers.defaultColor : color;
 	const CMarkerRigidSurface* cMarker = (const CMarkerRigidSurface*)vSystem->systemData->GetCMarkers()[itemNumber];
 	const CSystemData& cSystemData = *vSystem->systemData;
-	const EGeometry::Surface& surface = cMarker->GetSurface();
-	if (surface.NumberOfPatches() == 0) { return; }
-	const Index n = pointsPerPatch;
-	SurfaceMarkerData surfaceData;
-	std::vector<Vector3D> points((n + 1) * (n + 1)), normals((n + 1) * (n + 1));
-	const std::array<Float4, 3> colors = { currentColor, currentColor, currentColor };
-	for (Index patch = 0; patch < surface.NumberOfPatches(); patch++)
-	{
-		for (Index i = 0; i <= n; i++)
-		{
-			for (Index j = 0; j <= n; j++)
-			{
-				cMarker->ComputeSurfaceData(cSystemData, patch, (Real)i / (Real)n, (Real)j / (Real)n, false, surfaceData, ConfigurationType::Visualization);
-				points[i * (n + 1) + j] = surfaceData.position;
-				normals[i * (n + 1) + j] = surfaceData.normal;
-			}
-		}
-		for (Index i = 0; i < n; i++)
-		{
-			for (Index j = 0; j < n; j++)
-			{
-				Index k0 = i * (n + 1) + j, k1 = (i + 1) * (n + 1) + j, k2 = (i + 1) * (n + 1) + j + 1, k3 = i * (n + 1) + j + 1;
-				vSystem->graphicsData.AddTriangle({ points[k0], points[k1], points[k2] }, { normals[k0], normals[k1], normals[k2] }, colors, itemID);
-				vSystem->graphicsData.AddTriangle({ points[k0], points[k2], points[k3] }, { normals[k0], normals[k2], normals[k3] }, colors, itemID);
-			}
-		}
-		DrawSurfaceNormal(visualizationSettings, vSystem, itemID, *cMarker, patch);
-	}
-	if (visualizationSettings.markers.showNumbers)
-	{
-		EXUvis::DrawItemNumber(points[0], vSystem, itemID, "M", currentColor);
-	}
+	float radius = 0.5f * visualizationSettings.markers.defaultSize;
+	if (visualizationSettings.markers.defaultSize == -1.f) { radius = 0.5f * visualizationSettings.openGL.advanced.initialMaxSceneSize * 0.002f; }
+	const bool withFaces = !visualizationSettings.markers.drawSimplified && drawNodesMarkersLoadsWithFaces;
+	Vector3D position;
+	cSystemData.GetCMarkers()[cMarker->GetParameters().markerNumber]->GetPosition(cSystemData, position, ConfigurationType::Visualization);
+	EXUvis::DrawMarker(position, radius, currentColor, vSystem->graphicsData, itemID, withFaces);
+	if (visualizationSettings.markers.showNumbers) { EXUvis::DrawItemNumber(position, vSystem, itemID, "M", currentColor); }
 }

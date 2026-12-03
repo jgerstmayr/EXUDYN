@@ -1,0 +1,16 @@
+{
+  "number": 3853,
+  "title": "leggedRobot.py: the robots balance on their round foot by an LQR and hop",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "The two robots of leggedRobot.py (rolling disc and cylinder foot) are inverted pendulums on a round foot without an ankle; a PD control of the desired angles does not keep them upright. An LQR of the planar model, linearized in the crouched posture with the angular momentum about the contact point as a state and the knee and hip rates as inputs, balances them on the ground; a push of the knee lets them hop, and in the flight knee and hip are placed such that the angular momentum about the contact point vanishes at the touchdown.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/robotics/leggedRobot.py",
+  "releaseNotes": "leggedRobot.py: both robots are balanced on their round foot by an LQR of the planar model, with the angular momentum about the contact point as a state, and hop three times; in the flight knee and hip are placed for a landing without angular momentum about the contact point.",
+  "resolvedInVersion": "1.14.77"
+}

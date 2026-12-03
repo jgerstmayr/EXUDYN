@@ -484,7 +484,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sLink)[0] #0.75
     """,
     miniExamplePerformanceTest={'numberOfSteps': 628000},
-    examples=['TestModels/kinematicTreeConstraintTest.py'],
+    examples=['TestModels/kinematicTreeConstraintTest.py', 'TestModels/kinematicTreeJointForceTest.py'],
     detailedDescription=r"""    #### Attached to
 
     The `ObjectKinematicTree` `objectNumber`, at its link `linkNumber` $n_l$ and the point
@@ -495,6 +495,18 @@ definitions.append(ItemDefinition(
     `outputVariableType` is one of the output variables the kinematic tree provides for a link, as its
     page lists them under the output variables of `SensorKinematicTree` - e.g. the position, velocity or
     rotation of that point of the link.
+
+    `Force` and `Torque`, global, and `ForceLocal` and `TorqueLocal`, in the frame of the link, measure with
+    `jointReaction=True` the force $v$ and the torque the parent link (or the ground) transmits to the link through
+    its joint - what a force sensor in the joint measures: the recursive Newton-Euler forces of the link and its
+    descendants with the current accelerations, less the forces of the loads, connectors and constraints on their
+    markers `MarkerKinematicTreeRigid`, each taken as a force and a torque by the Jacobians of a rigid motion of these
+    links. Its component along the joint axis is the joint force - the control, `jointForceVector`, the
+    `forceUserFunction` -, the others are the reaction of the joint. With `jointReaction=False` they measure the
+    external force on the link: the items on its markers, its `linkForces` and `linkTorques` and its weight. The torque
+    is taken about the point `localPosition`, by default the origin of the link on its joint axis. A tree with a
+    floating base has no joint reaction, and an item with a marker of the tree between its first and its last marker,
+    whose part of the force is not known, is refused; a `GeneralContact` is not included.
     """,
     mainParentClass=MainParentClassMainSensor,
     visuParentClass=VisuParentClassVisualizationSensor,
@@ -531,6 +543,10 @@ definitions.append(ItemDefinition(
             pythonName='storeInternal',
             defaultValue=False,
             description=r'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='jointReaction',
+            defaultValue=True,
+            description=r'for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity'),
         ItemFunctionDef('GetObjectNumber',
             implementation='return parameters.objectNumber;'),
         ItemFunctionDef('SetObjectNumber',

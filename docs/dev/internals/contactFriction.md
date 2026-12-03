@@ -95,7 +95,7 @@ for the cylinder contacts, with the same factor function.
 - Marker 0 must give the orientation where rolling or drilling is set: the requested marker type of the item is
   generated from the declared conditions, which may name several parameters for one type. For the triangle or plane,
   marker 1, the angular velocity of its body enters $\boldsymbol{\omega}_r$.
-- The output Torque of the items includes $\boldsymbol{\tau}$; `contact.showContactForces` draws the forces only.
+- The output Torque of the items includes $\boldsymbol{\tau}$; `contact.show.forces` draws the forces only.
 
 ## 4. The bristle
 

@@ -29,9 +29,12 @@ materialIndex
 
 The item parameters that were renamed or are deprecated; each still works and gives a `DeprecationWarning`, and the page of the item lists it below its parameters:
 
+- [MarkerRigidSurface](#sec-item-markerrigidsurface): `visualization.pointsPerPatch` is deprecated (since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
+- [MarkerShellSurface](#sec-item-markershellsurface): `visualization.pointsPerPatch` is deprecated (since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
 - [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `offset` is deprecated (since 1.13.802, removed in 2031): use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface
 - [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `rotationsExponentialMap` is deprecated (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it
 - [MarkerSuperElementRigid](#sec-item-markersuperelementrigid): `useAlternativeApproach` → `rotationMode` (changed in version 1.13.796, removed in 2031)
+- [MarkerSuperElementSurface](#sec-item-markersuperelementsurface): `visualization.pointsPerPatch` is deprecated (since 1.14.76, removed in 2029): the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAddALEvariation` → `addALEvariation` (changed in version 1.12.258, removed in 2031)
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialDamping` → `axialDamping` (changed in version 1.12.258, removed in 2031)
 - [ObjectALEANCFCable2D](#sec-item-objectaleancfcable2d): `physicsAxialStiffness` → `axialStiffness` (changed in version 1.12.258, removed in 2031)

@@ -130,6 +130,19 @@ The development versions after 1.14.6, which lead to 1.15.
   inconsistent ones, and `projectInitialVelocities` moves the velocities to the offset velocity instead of to zero.
 - **The values of `OutputVariableType.UserType0` to `UserType3`** are the bits 43 to 46 (#3824), the last ones of
   the enum, after the new `RotationVector`; their names and the names a script gives them are unchanged.
+- **The contact drawing settings are in `visualizationSettings.contact.show` and `contact.color`** (#3852): the
+  switches `showContactForces`, `showContactForcesValues`, `showSurfaceNormals`, `showSearchTree`,
+  `showSearchTreeCells` and `showBoundingBoxes` of `contact` are `contact.show.forces`, `forceValues`,
+  `surfaceNormals`, `searchTree`, `searchTreeCells` and `boundingBoxes`; `colorSearchTree` and `colorBoundingBoxes` are
+  `contact.color.searchTree` and `boundingBoxes`; `contactForcesFactor`, `contactForcesRadius` and
+  `contactPointsDefaultSize` are `contact.forcesFactor`, `forcesRadius` and `pointsSize`. `connectors.showContact` is
+  `contact.show.curves`, with the new `contact.show.circles` and `contact.show.points` for the circles and points of the
+  cable contacts, of `ObjectContactCurveCircles` and `ObjectContactCoordinate`; the deprecated flag switches the curves
+  only. The old names are deprecated until 2029. The surfaces of the surface markers are drawn by the contact items
+  with `contact.show.surfaces` (default off), each patch subdivided by its curvature and at least
+  `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers has no effect, and the
+  markers draw their point, the nodes of the plate elements or the mesh nodes of the faces. `contact.show.curves` also
+  draws the curves of the curve markers of the contact items as lines.
 
 ### What is new to use
 
@@ -139,8 +152,11 @@ The development versions after 1.14.6, which lead to 1.15.
   acting on its coordinates, selected by `forceSources`; of a rigid body also `Torque` about its reference point, and
   `ForceLocal`, `TorqueLocal` in its frame, the same for the reference frame of `ObjectFFRF` and
   `ObjectFFRFreducedOrder`; the new output variable `ForceCoordinates` is the vector of the generalized forces on all
-  coordinates of these bodies and of every superelement; computed only when the sensor is evaluated. Kinematic trees
-  follow.
+  coordinates of these bodies and of every superelement; computed only when the sensor is evaluated.
+  `SensorKinematicTree` gives with `Force`, `Torque`, `ForceLocal` and `TorqueLocal` the force and torque on a link of
+  `ObjectKinematicTree`: by default (`jointReaction=True`) what its parent transmits through the joint, as a force sensor
+  in the joint measures it, else the external force of the loads, connectors and constraints on its markers, its
+  `linkForces`, `linkTorques` and weight.
 - **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
   --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
@@ -196,6 +212,15 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,
   {ref}`sec-performanceerrors-massless` (#3820); a load that jumps, and the state that `PreStepUserFunction` sees,
   {ref}`sec-solver-stagetimes` (#3823).
+- **`leggedRobot.py` balances and hops** (#3853): both robots on their round foot are balanced by an LQR of the planar
+  model, with the angular momentum about the contact point as a state, and hop three times, placing the leg in the
+  flight for a landing without angular momentum about the contact point.
+- **The solver timers count the initialization** (#3854): the factorization and the solves of the initial
+  accelerations and the constant mass matrix of the explicit solvers are in the timers and in `timer.total`, which is
+  larger for models with constraints than before; `massMatrix` and `python` are no longer counted also in
+  `totalJacobian`, so the sum of the timers stays below `timer.total`. The pivot threshold of the experimental
+  parallel substitution, `exudyn.special.solver.eigenSparse.parallelSubstitutionPivotThreshold`, is $10^{-6}$ (was $10^{-3}$, which
+  made nearly every factorization of ANCF cables fall back to the serial solve).
 
 ### Errors that say more
 

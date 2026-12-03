@@ -99,8 +99,13 @@ $|d| - t/2 - r$ for the signed distance $d$ of the point along the normal and th
 or 0 for a point, and the contact pushes to the side the point is on. A point passes to the other side only if it
 penetrates by more than $t/2 + r$ within a step. `MarkerShellSurface` is two-sided by default, with the thickness of
 its elements, the other surface markers one-sided; a two-sided surface needs $t > 0$, as a point of the surface-surface
-contact would otherwise never penetrate it. `visualizationSettings.contact.showSurfaceNormals` draws the normals of
-the patches, so that a surface whose normals point into the body shows.
+contact would otherwise never penetrate it.
+
+The contact items draw the surfaces of their markers: `visualizationSettings.contact.show.surfaces` the patches, each
+subdivided by its curvature as the curved triangles (`openGL.advanced.curvedTriangleTilingAngle`, at most
+`curvedTriangleMaxTiling` times) and at least `contact.surfaceMinTiling` times, and `contact.show.surfaceNormals` the
+normals of the patches, so that a surface whose normals point into the body shows. The surface markers themselves draw
+what they are based on: the point of the marker underneath, the nodes of the plate elements, the mesh nodes of the faces.
 
 ## The closest point and the active patch
 

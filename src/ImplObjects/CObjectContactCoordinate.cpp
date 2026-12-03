@@ -163,12 +163,12 @@ void VisualizationObjectContactCoordinate::UpdateGraphics(const VisualizationSet
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetPosition(*vSystem->systemData, pos[1], ConfigurationType::Visualization);
 
 
-	if (visualizationSettings.connectors.showContact)
+	if (visualizationSettings.contact.show.points)
 	{
 		if (color[0] != -1.f) { currentColor = color; }
 
 		float r = 0.5f*drawSize; //radius ContactCoordinate
-		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.contactPointsDefaultSize; } //use default size
+		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.pointsSize; } //use default size
 
 		//draw the two according points; change color to red, if contact:
 		if (cItem->GetCNode(0)->GetVisualizationCoordinateVector()[0] < 0) //this is the gap at the end of the discontinuous iteration

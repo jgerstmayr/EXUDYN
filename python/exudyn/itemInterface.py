@@ -12762,7 +12762,7 @@ class VMarkerRigidSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: the number of quadrilaterals along u and along v of a drawn patch; type: int
+        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
 
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
@@ -12827,7 +12827,7 @@ class VMarkerShellSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: the number of quadrilaterals along u and along v of a drawn patch; type: int
+        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
 
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
@@ -12892,7 +12892,7 @@ class VMarkerSuperElementSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        pointsPerPatch: the number of quadrilaterals along u and along v of a drawn triangle; type: int
+        pointsPerPatch: has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling; type: int; deprecated since 1.14.76, removed in 2029: the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling
 
         color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
@@ -13675,10 +13675,12 @@ class SensorKinematicTree:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        jointReaction: for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity; type: bool
+
         visualization: visualization data, see VSensorKinematicTree
 
     """
-    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, jointReaction = True, visualization = None):
         self.name = name
         self.objectNumber = objectNumber
         self.linkNumber = linkNumber
@@ -13687,6 +13689,7 @@ class SensorKinematicTree:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.jointReaction = jointReaction
         self.visualization = _ItemVisualization(visualization, VSensorKinematicTree)
 
     def __iter__(self):
@@ -13699,6 +13702,7 @@ class SensorKinematicTree:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'jointReaction', self.jointReaction
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):

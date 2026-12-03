@@ -995,7 +995,7 @@ void VisualizationObjectContactCurveCircles::UpdateGraphics(const VisualizationS
 	const ResizableMatrix& polyData = cItem->GetParameters().polynomialData.GetInternalDenseMatrix();
 
 	Float4 contactColor = Float4({ 1.,0.,0.,1. });//red color means contact ...
-	Real rDraw = 0.5f * visualizationSettings.contact.contactPointsDefaultSize; //the setting the deprecated connectors.contactPointsDefaultSize points to (#2846)
+	Real rDraw = 0.5f * visualizationSettings.contact.pointsSize;
 	Vector3D firstItemPos({ 0,0,0 });
 
 	LinkedDataVector data = ((CNodeData*)cItem->GetCNode(0))->GetVisualizationCoordinateVector();
@@ -1016,7 +1016,7 @@ void VisualizationObjectContactCurveCircles::UpdateGraphics(const VisualizationS
 		return false;
 	};
 
-	if (visualizationSettings.connectors.showContact)
+	if (visualizationSettings.contact.show.curves || visualizationSettings.contact.show.points)
 	{
 		for (Index jSeg = 0; jSeg < nSegments; jSeg++)
 		{
@@ -1026,22 +1026,24 @@ void VisualizationObjectContactCurveCircles::UpdateGraphics(const VisualizationS
 			Vector3D p0 = refPos + refRot * Vector3D({ s.p0[0], s.p0[1], 0. });
 			Vector3D p1 = refPos + refRot * Vector3D({ s.p1[0], s.p1[1], 0. });
 			Vector3D pLast = p0;
-			for (Index i = 0; i < nTile; i++)
+			for (Index i = 0; i < nTile && visualizationSettings.contact.show.curves; i++)
 			{
 				Vector2D p2D = s.Point((Real)(i + 1) / (Real)nTile);
 				Vector3D p = refPos + refRot * Vector3D({ p2D[0], p2D[1], 0. });
 				vSystem->graphicsData.AddLine(pLast, p, *lineColor, *lineColor, itemID);
 				pLast = p;
 			}
-			EXUvis::DrawSphere(p0, rDraw, currentColor, vSystem->graphicsData, itemID, visualizationSettings.general.sphereTiling);
+			if (visualizationSettings.contact.show.points) { EXUvis::DrawSphere(p0, rDraw, currentColor, vSystem->graphicsData, itemID, visualizationSettings.general.sphereTiling); }
 
 			if (jSeg == 0) { firstItemPos = p0; }
-			if (jSeg == 0 || jSeg == nSegments - 1)
+			if (visualizationSettings.contact.show.points && (jSeg == 0 || jSeg == nSegments - 1))
 			{
 				EXUvis::DrawSphere(p1, rDraw, currentColor, vSystem->graphicsData, itemID, visualizationSettings.general.sphereTiling);
 			}
 		}
-
+	}
+	if (visualizationSettings.contact.show.circles)
+	{
 		for (Index jCircle = 0; jCircle < cItem->GetNumberOfCircles(); jCircle++)
 		{
 			Vector3D pMarker;

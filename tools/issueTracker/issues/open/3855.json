@@ -1,0 +1,12 @@
+{
+  "number": 3855,
+  "title": "EigenSparse: keep the COLAMD analysis while the pattern of the Jacobian holds",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The EigenSparse solver analyzes the pattern (COLAMD ordering, symbolic structure) at every factorization: sparseLUAnalyses equals factorizations on all models measured, and the analysis is 25-30 % of the factorization timer on chains, beams and ANCF cables. The analysis is kept and reused while the pattern of the system Jacobian is unchanged, and redone when it changes (contact switches, a new pattern). [2026-12-03, Claude-JG]: linearSolver.reuseAnalyzedPattern exists (default False; reanalyzes when the number of nonzeros changes or the factorization fails). To do: measure it on the performance models and decide whether it becomes the default or is switched on by the solver when the pattern is constant.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "file": "src/Linalg/LinearSolver.cpp"
+}

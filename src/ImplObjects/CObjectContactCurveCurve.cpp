@@ -353,6 +353,10 @@ void VisualizationObjectContactCurveCurve::UpdateGraphics(const VisualizationSet
 	const CSystemData& systemData = *vSystem->systemData;
 	CObjectContactCurveCurve* cItem = (CObjectContactCurveCurve*)systemData.GetCObjects()[itemNumber];
 	const CObjectContactCurveCurveParameters& parameters = cItem->GetParameters();
+	for (Index k = 0; k < 2; k++)
+	{
+		DrawContactCurve(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[k]], (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
+	}
 
 	if (visualizationSettings.contact.show.cylinders)
 	{

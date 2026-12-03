@@ -188,7 +188,9 @@ SC.visualizationSettings.openGL.multiSampling=4
 #SC.visualizationSettings.view0.scene.facesTransparent=True
 SC.visualizationSettings.openGL.light0.shadow=0.3*(not testIsActive)
 SC.visualizationSettings.loads.show = False
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 
 mbs.SolveDynamic(simulationSettings)

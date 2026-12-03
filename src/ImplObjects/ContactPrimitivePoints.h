@@ -373,7 +373,7 @@ namespace ContactPoints {
 		}
 	}
 
-	//! the forces of the contact points in the visualization configuration, drawn with contact.showContactForces: the
+	//! the forces of the contact points in the visualization configuration, drawn with contact.show.forces: the
 	//! contact state from the gaps, the data of the visualization state (#3339)
 	template<class TItem, class TPoints>
 	void DrawForces(const TItem& item, const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemID,

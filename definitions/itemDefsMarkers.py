@@ -2723,8 +2723,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerRigidSurface',
     cParentClass=ParentClassCMarker,
-    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
-    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
+    drawing=r'The point of the marker underneath, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.',
+    drawingSettings=['markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
     overallDescription=r"""A surface in 3D on a rigid marker: the surface, of patches - planes, parts of cylinders, spheres and ellipsoids, Bezier patches, the smooth triangles of a mesh - as exudyn.cUtilities.Surface and the functions of exudyn.surfaces give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a sphere of radius 0.5 in the frame of a rigid body at [1, 0, 0]; its poles turned to the x-axis
@@ -2761,8 +2761,7 @@ definitions.append(ItemDefinition(
     The closest point of a global point is found in the marker frame, on the patch of the user started at its last
     $(u, v)$, or over the patches whose boxes are in reach. The marker underneath must provide position and orientation
     and must not be a curve or surface marker; this is checked at Assemble. A connector on the surface marker has the
-    coordinates of the marker underneath, and its marker data are those of that marker. The patches are drawn as
-    surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    coordinates of the marker underneath, and its marker data are those of that marker.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
@@ -2815,7 +2814,8 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
             pythonName='pointsPerPatch',
             defaultValue=12,
-            description=r'the number of quadrilaterals along u and along v of a drawn patch'),
+            deprecated=Deprecated('1.14.76', 2029, advice='the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
+            description=r'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
@@ -2830,8 +2830,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerShellSurface',
     cParentClass=ParentClassCMarker,
-    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
-    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
+    drawing=r'The nodes of its plate elements, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.',
+    drawingSettings=['markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
     overallDescription=r"""A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a square plate of 2x2 elements in the plane z = 0, of thickness 0.02; the surface two-sided, its faces at z = +-0.01
@@ -2878,7 +2878,7 @@ definitions.append(ItemDefinition(
     A force at the point $\rv_S + \delta \nv$ - the contact point of a contact - then acts on the coordinates as
     $\Sm + (c + \delta) \Jm_n$, by the position and the rotation Jacobian as for a rigid surface. The coordinates of
     patch $i$ are those of the four nodes of its element; a user takes the coordinates of its patch and updates them
-    when it switches the patch. The patches are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    when it switches the patch.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
@@ -2929,7 +2929,8 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
             pythonName='pointsPerPatch',
             defaultValue=4,
-            description=r'the number of quadrilaterals along u and along v of a drawn patch'),
+            deprecated=Deprecated('1.14.76', 2029, advice='the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
+            description=r'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
@@ -2944,8 +2945,8 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerSuperElementSurface',
     cParentClass=ParentClassCMarker,
-    drawing=r'The patches as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals; with `contact.showSurfaceNormals` the normal of each patch at its middle as a blue arrow, of the length `contact.surfaceNormalsLength` (0: a quarter of the patch), from both faces of a two-sided surface.',
-    drawingSettings=['contact.showSurfaceNormals', 'contact.surfaceNormalsLength', 'general.cylinderTiling'],
+    drawing=r'The mesh nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.',
+    drawingSettings=['bodies.deformationScaleFactor', 'markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
     overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
@@ -3011,8 +3012,7 @@ definitions.append(ItemDefinition(
     A force at the point $\rv + \delta \nv$ - the contact point of a contact - acts by the position and the rotation
     Jacobian as for a rigid surface. The coordinates of a patch are those of the reference frame and of the mesh nodes
     of its triangle (of its 1-ring on smooth triangles) where the mesh nodes are nodes, as on ObjectSolidFEM: a user takes the coordinates of its patch and
-    updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body. The
-    triangles are drawn as surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+    updates them when it switches the patch; on ObjectFFRFreducedOrder they are all coordinates of the body.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
@@ -3080,7 +3080,8 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(greaterThan=0), destination=DestVisu,
             pythonName='pointsPerPatch',
             defaultValue=2,
-            description=r'the number of quadrilaterals along u and along v of a drawn triangle'),
+            deprecated=Deprecated('1.14.76', 2029, advice='the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
+            description=r'has no effect; the contact items draw the surface, with visualizationSettings.contact.show.surfaces, subdivided by its curvature and at least contact.surfaceMinTiling'),
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,

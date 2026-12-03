@@ -1,0 +1,11 @@
+{
+  "number": 3851,
+  "title": "macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open",
+  "author": "SW",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to #3829. (proposed 2026-12-02 by SW)",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01"
+}

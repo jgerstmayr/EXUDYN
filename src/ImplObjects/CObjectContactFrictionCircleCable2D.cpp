@@ -551,15 +551,15 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[0]]->GetPosition(*vSystem->systemData, pos[0], ConfigurationType::Visualization);
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetPosition(*vSystem->systemData, pos[1], ConfigurationType::Visualization);
 
-	if (visualizationSettings.connectors.showContact)
+	if (visualizationSettings.contact.show.curves || visualizationSettings.contact.show.circles || visualizationSettings.contact.show.points || visualizationSettings.contact.show.forces)
 	{
 		if (color[0] != -1.f) { currentColor = color; }
 
 		float r = 0.5f*drawSize; //radius of contact points
-		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.contactPointsDefaultSize; } //use default size
+		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.pointsSize; } //use default size
 
 		//draw contact circle of first object:
-		if (showContactCircle)
+		if (showContactCircle && visualizationSettings.contact.show.circles)
 		{
 			vSystem->graphicsData.AddCircleXY(pos[0], (float)cItem->GetParameters().circleRadius, currentColor, 
 				visualizationSettings.general.circleTiling * 4, itemID);
@@ -579,7 +579,7 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 		{
 			Real locPos = (Real)i / (Real)nSeg * lCable;
 			Vector3D pContact = vSystem->systemData->GetCObjectBody(objectNum).GetPosition(Vector3D({ locPos, 0, 0 }), ConfigurationType::Visualization);
-			vSystem->graphicsData.AddCircleXY(pContact, r, currentColor, 0, itemID);
+			if (visualizationSettings.contact.show.points) { vSystem->graphicsData.AddCircleXY(pContact, r, currentColor, 0, itemID); }
 
 			if (i > 0)
 			{
@@ -593,9 +593,9 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 					contactColor = Float4({ 1.,valGreen,0.,1. }); //red color means contact + stick
 					if (visualizationState[i - 1 + nSeg] == CObjectContactFrictionCircleCable2D::isUndefinedCase) 
 						{ contactColor[2] = 1.f; contactColor[1] = 0; }
-					vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
+					if (visualizationSettings.contact.show.curves) { vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID); }
 
-					if (visualizationSettings.contact.showContactForces)
+					if (visualizationSettings.contact.show.forces)
 					{
 						Vector3D pMid = 0.5*(pContact + pContactLast); //segment midpoint
 						Vector3D n = pMid - pos[0];
@@ -605,8 +605,8 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 						
 						//computes force purely depending on stiffness; damping NEGLECTED!
 						Real force = cItem->GetParameters().contactStiffness * visualizationState[i - 1];
-						Real val = -force * visualizationSettings.contact.contactForcesFactor;
-						if (visualizationSettings.contact.showContactForcesValues && i == nSeg/2+1)
+						Real val = -force * visualizationSettings.contact.forcesFactor;
+						if (visualizationSettings.contact.show.forceValues && i == nSeg/2+1)
 						{
 							//const Index sizeChar = 24;
 							//char temp[sizeChar];

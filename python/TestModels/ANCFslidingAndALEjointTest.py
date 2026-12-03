@@ -208,8 +208,10 @@ SC.visualizationSettings.general.circleTiling = 64
 SC.visualizationSettings.nodes.defaultSize=0.125
 SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
 SC.visualizationSettings.contour.outputVariableComponent = 1 # plot y-component
-SC.visualizationSettings.contact.contactPointsDefaultSize = .005
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.pointsSize = .005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 
 if not testIsActive: 

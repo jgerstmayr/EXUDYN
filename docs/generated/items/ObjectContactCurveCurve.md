@@ -56,9 +56,9 @@ The parameters of `VObjectContactCurveCurve`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the two tubes along the curves with `contact.show.cylinders` (the curve markers draw the curves themselves); with `contact.showContactForces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.
+Drawn as [all contacts](#sec-drawing-objectscontact); the two tubes along the curves with `contact.show.cylinders` and the curves as lines with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

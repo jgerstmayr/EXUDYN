@@ -188,8 +188,8 @@ if not testIsActive: #at rest at the end
     checks += [velocity < 0.05] #spheres and cylinders roll on without a rolling resistance
 
 if not testIsActive:
-    SC.visualizationSettings.contact.showContactForces = True
-    SC.visualizationSettings.contact.contactForcesFactor = 0.01
+    SC.visualizationSettings.contact.show.forces = True
+    SC.visualizationSettings.contact.forcesFactor = 0.01
     SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 

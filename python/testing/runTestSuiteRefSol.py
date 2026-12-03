@@ -371,6 +371,7 @@ def TestExamplesReferenceSolution():
         'sensorBodyForceRigidBodyTest.py':71.83373990667846, #new 2026-12-02: SensorBody Force, Torque, ForceLocal, TorqueLocal of rigid bodies, the GeneralContact as a source (#1989)
         'sensorBodyForceFFRFTest.py':404.40000000000003, #new 2026-12-02: SensorBody Force, Torque of the reference frame of ObjectFFRFreducedOrder, ForceCoordinates of FFRF bodies and superelements (#1989)
         'contactSurfaceSurfaceTest.py':0.16979, #2026-12-02: no friction of a pulling normal force (#3847), before 0.16989; 2026-12-01: ObjectContactSurfaceSurface, a cube at rest on a plane, sliding with friction on a plane and on the faces of a linear solid block (#3834)
+        'contactDrawingSettingsTest.py':0.099902, #new 2026-12-03: the contact items draw the surfaces of their markers by their curvature, the curves, the points; the deprecated names (#3852)
         'coordinateVectorInterfaceMarkerTest.py':1.150496061452247, #new 2026-12-01: ObjectConnectorCoordinateVector on MarkerSuperElementInterface, the scaling matrix, the jacobianUserFunction and the differences agree (#3815)
         'rigidBody2DcenterOfMassTest.py':-0.7627449037533292, #new 2026-12-01: CreateRigidBody(create2D=True) with a center of mass against the 3D body (#3816), the joints of 3D bodies refused between planar items (#3817)
         'springDamperUserForceOutputTest.py':7.677524792751855, #new 2026-12-01: the outputs of the spring-dampers with a user function, coincident points (#3818), the messages of the sensors (#3819)
@@ -476,6 +477,7 @@ def TestExamplesReferenceSolution():
         'userNodeMarkerTest.py':0.4647887105261809, #new 2026-11-14: MarkerNodeUser, a coordinate marker on several nodes by user functions (#3236)
         'explicitEulerParametersTest.py':2.3286083, #new 2026-11-14: the explicit solvers with NodeRigidBodyEP, the constraint on the acceleration level and the projection, against generalized-alpha (#3507)
         'userKinematicTreeTest.py':1.43516409, #2026-11-29: shorter (#3798), before 1.76153993; new 2026-11-14: UserItemCreator.CreateKinematicTree against mbs.CreateKinematicTree (#3508)
+        'kinematicTreeJointForceTest.py':61.25700339940642, #new 2026-12-03: the joint reaction and the external force of the links of a kinematic tree by SensorKinematicTree against Newton-Euler (#1989)
         'kinematicTreeLinkForcesTest.py':2.188611459222069, #new 2026-11-14: linkForces and linkTorques of ObjectKinematicTree against loads on MarkerKinematicTreeRigid, the arguments of mbs.CreateKinematicTree (#3509, #3510)
         'vectorListsTest.py':3735.0, #new 2026-11-14: Vector2D/3D/6DList and Matrix3D/6DList iterate, raise IndexError and copy a list of their own type (#3512)
         'userKinematicTreeFloatingBaseTest.py':1.40790132,#2026-11-29: shorter (#3798), before 4.01166858; 

@@ -283,6 +283,7 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 		Real currentODE2stabilizer = (1. - EM::Pow(ComputeLoadFactor(simulationSettings), 2))*simulationSettings.staticSolver.stabilizerODE2term;
 		//TemporaryComputationData tempCompData;
 
+		STOPTIMER(timer.totalJacobian); //the mass matrix in its own timer, not counted twice in timer.Sum()
 		STARTTIMER(timer.massMatrix);
 		data.systemMassMatrix->SetNumberOfRowsAndColumns(data.nODE2, data.nODE2);
 		data.systemMassMatrix->SetAllZero();
@@ -291,9 +292,11 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 
 		data.systemJacobian->AddSubmatrix(*(data.systemMassMatrix));
 		STOPTIMER(timer.massMatrix);
+		STARTTIMER(timer.totalJacobian);
 	}
 
 	//+++++++++++++++++++++++++++++++++++++++
+	STOPTIMER(timer.totalJacobian); //the Python function in timer.python, not counted twice in timer.Sum()
 	STARTTIMER(timer.python);
 	if (computationalSystem.GetPythonUserFunctions().systemJacobianFunction.IsValid())
 	{
@@ -315,9 +318,6 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
 
 	if (IsVerbose(3)) { Verbose(3, "    update Jacobian: Jac    = " + EXUstd::ToString(*(data.systemJacobian)) + "\n"); }
 	//done in Newton: else if (IsVerbose(2)) { Verbose(2,"    update Jacobian\n"); }
-
-	STOPTIMER(timer.totalJacobian);
-
 }
 
 

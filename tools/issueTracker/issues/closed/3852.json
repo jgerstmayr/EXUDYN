@@ -1,0 +1,15 @@
+{
+  "number": 3852,
+  "title": "The contact drawing settings in visualizationSettings.contact.show; the contact items draw the surfaces and curves of their markers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The switches of the contact drawing move to visualizationSettings.contact.show, the colors to contact.color: searchTree, searchTreeCells, boundingBoxes, forces (showContactForces), forceValues, surfaceNormals; contact.forcesFactor, contact.forcesRadius, contact.pointsSize (contactPointsDefaultSize); connectors.showContact becomes contact.show.curves, with the new contact.show.circles and contact.show.points for the cable and coordinate contacts. New contact.show.surfaces: the contact items on surface markers draw the patches of their surfaces, subdivided by the curvature (openGL.advanced.curvedTriangleTilingAngle) and at least contact.surfaceMinTiling; the surface markers draw what they are based on. The old names are deprecated until 2029.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 10:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The contact drawing switches are in visualizationSettings.contact.show (curves, circles, points, surfaces, surfaceNormals, forces, forceValues, searchTree, searchTreeCells, boundingBoxes) and the colors in contact.color; contact.forcesFactor, contact.forcesRadius and contact.pointsSize replace the longer names, which are deprecated until 2029 (connectors.showContact switches the curves). The contact items draw the surfaces of their surface markers, subdivided by their curvature and at least contact.surfaceMinTiling times, and the curves of their curve markers; the surface markers draw their base, and pointsPerPatch has no effect.",
+  "resolvedInVersion": "1.14.76"
+}

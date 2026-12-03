@@ -55,7 +55,7 @@ There is plenty of possibilities to interact with the solvers, being it the extr
         StructureParameter(type=TReal, 
             pythonName='total',
             defaultValue=0.,
-            description=r'total time measured between start and end of computation (static/dynamics)'),
+            description=r'total time measured between start and end of computation (static/dynamics), with the computations of the initialization such as the factorization of the initial accelerations; without opening the files and allocating the data'),
         StructureParameter(type=TReal, 
             pythonName='factorization',
             defaultValue=0.,
