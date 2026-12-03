@@ -245,5 +245,5 @@ The sphere, circle and tube-tube contacts take the coordinates of their active s
 `markerSuperElementCurveTest.py` (a cantilever of tetrahedra against the beam), `jointCurveTest.py`,
 `jointCurveTracksTest.py` (closed tracks of C1, C2 and C4, the jumps of the angular velocity and acceleration),
 `jointCurve2DTest.py`, `contactSphereCurveTest.py`, `contactCurveCurveTest.py`, `contactCurveCurveFrictionTest.py`,
-`contactCircleCurveTest.py`, `contactCurveTriangleTest.py`; the examples `curveMarkersDemo.py`, `rollerCoaster.py`,
-`rollerCoasterFlexible.py`, `flexibleBeamsFalling.py`.
+`contactCircleCurveTest.py`, `contactCurveTriangleTest.py`; the examples `demos/curveMarkersDemo.py`, `demos/rollerCoaster.py`,
+`demos/rollerCoasterFlexible.py`, `flexibleBeamsFalling.py`.

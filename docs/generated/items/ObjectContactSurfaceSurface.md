@@ -149,4 +149,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(cube, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM)

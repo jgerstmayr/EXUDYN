@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 92 | 1.14.91 |
+| 1.14 | Parker | 95 | 1.14.95 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.95** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Create functions of the library create MarkerBodyRigid with the deprecated localPosition (#3866)
+  - description: ItemMarker of mainSystemExtensions creates MarkerBodyRigid(localPosition=...) for a body with a rigid marker, so CreateSphereSphereContact with friction, CreateRigidBodySpringDamper and the other functions using it warn of the deprecated localPosition. The marker takes localHT=exu.HT(translation=localPosition).
+  - **notes:** The Create functions of the library give their rigid body markers localHT instead of the deprecated localPosition, so they no longer warn.
+  - date resolved: **2026-12-03 22:46**, date raised: 2026-12-03
+- **1.14.94** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Performance history: a comparable mean of the test files over the versions (#3865)
+  - description: The report of python/testing/performanceHistory.py shows the time of each test file per version, but the totals cannot be compared, as test files were added over time. A comparable mean of the test files of the newest version - a file missing in an earlier version counted with its nearest earlier time, or its first time if it did not exist yet - as a row of the table and as a thick line in the plot.
+  - **notes:** The performance history shows a comparable mean of the test files of the newest version over all versions, as a row of the tables and as a thick line in the plots.
+  - date resolved: **2026-12-03 22:46**, date raised: 2026-12-03
+- **1.14.93** `EXAMPLE` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Demos: a subfolder python/Examples/demos with showcase models (#3843)
+  - description: A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.
+  - **notes:** Five demos in python/Examples/demos: hydraulicTipper.py (polytope crates tipped by a hydraulic bed), marbleSpiral.py (marbles on a spiral track into a bowl), robotsDrawing.py (two UR5 with static and dynamic compensation), ballOnRubberMat.py (a steel ball rolling on a Neo-Hooke mat, the contact distributed by ObjectContactSurfaceSurface against a SpherePatch) and flexibleBoomNGsolve.py (an NGsolve-meshed aluminium boom with Hurty-Craig-Bampton modes); eleven larger examples moved there.
+  - date resolved: **2026-12-03 22:46**, date raised: 2026-12-02
 - **1.14.91** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` contactFlexibleHalfPipe.py: the half-pipe as ObjectSolidFEM with linearKinematics, its stresses as contour (#3864)
   - description: The half-pipe of the example is a linear ObjectGenericODE2, which has no elements and shows no stresses; as ObjectSolidFEM with linearKinematics (CreateSolidFEM), which computes its element matrices once, it gives the same results to round-off, runs about 2.6 times faster and shows the von Mises stress under the ball and the cube.
   - **notes:** contactFlexibleHalfPipe.py computes the half-pipe as ObjectSolidFEM with linearKinematics, about 2.6 times faster, and shows the von Mises stress as contour.

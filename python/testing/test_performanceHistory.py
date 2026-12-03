@@ -76,3 +76,7 @@ def test_history(tmp_path, monkeypatch):
     assert '| | 1.10.0 | 1.13.183.dev1 |' in report
     assert '| perfC.py |  | 4.000 |' in report         #a test that did not exist yet is an empty cell
     assert '| perfC:n10 | 3.500 | 2.000 |' in report    #the sub-timers of the newest run with timers
+    #the comparable mean of perfA and perfC: perfC did not exist in 1.10.0 and counts with its first time, 4
+    assert '| *comparable mean* | 3.250 | 2.900 |' in report
+    assert performanceHistory.ComparableMean([{'files': {'a': 1.}}, {'files': {'b': 2.}}, {'files': {'a': 3., 'b': 4.}}]) \
+        == [1.5, 1.5, 3.5]                              #a gap filled by the nearest earlier time

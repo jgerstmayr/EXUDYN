@@ -1,0 +1,15 @@
+{
+  "number": 3865,
+  "title": "Performance history: a comparable mean of the test files over the versions",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The report of python/testing/performanceHistory.py shows the time of each test file per version, but the totals cannot be compared, as test files were added over time. A comparable mean of the test files of the newest version - a file missing in an earlier version counted with its nearest earlier time, or its first time if it did not exist yet - as a row of the table and as a thick line in the plot.",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 22:46",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The performance history shows a comparable mean of the test files of the newest version over all versions, as a row of the tables and as a thick line in the plots.",
+  "resolvedInVersion": "1.14.94"
+}

@@ -28,7 +28,7 @@ The parameters of `VMarkerShellSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the drawn nodes of the plate elements; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing
 

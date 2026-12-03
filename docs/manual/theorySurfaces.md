@@ -115,7 +115,7 @@ parameter at the edge of the patch stays there while the distance would decrease
 point beyond an edge is on the edge. Far from the point, where the Hessian of the squared distance is not positive,
 the iteration takes the Gauss-Newton matrix of the tangents; where it still fails, it starts again from the best of
 $9 \times 9$ points of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
-patch, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
+patch or a Gregory triangle, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
 patches whose boxes are in reach. Each surface marker knows the neighbour of each patch across each of its four
 edges $u = 0$, $u = 1$, $v = 0$, $v = 1$: on a rigid surface the patch whose edge has the same end and middle points,
 on a plate the element that shares the two nodes of the edge, on a mesh the face that shares its two corners;
@@ -143,8 +143,9 @@ symmetric.
 
 ## Limits
 
-- The deformable surfaces are the shapes of the elements: the normal of the triangles of a mesh jumps at their edges,
-  which a sliding contact feels on a curved mesh.
+- The deformable surfaces are the shapes of the elements: with `patchType=0` the normal of the triangles of a mesh
+  jumps at their edges, which a sliding contact feels on a curved mesh; `patchType=1` makes them tangent plane
+  continuous.
 - The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
   the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
   first step gives.

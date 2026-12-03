@@ -127,19 +127,8 @@ void CObjectContactSphereSurface::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDa
 	//on the surface in the columns of the patch of the closest point: the force acts at the contact point, not at the
 	//surface point; the moment of the normal force about it vanishes inside the patch, the friction force and an edge
 	//contact give one
-	const std::vector<Index>& columns = SurfacePatchColumns(*cSystemData->GetCMarkers()[parameters.markerNumbers[1]], patchColumns, patch);
-	const bool rotation = surface.rotationJacobian.NumberOfColumns() == surface.positionJacobian.NumberOfColumns();
-	const Vector3D torque = (contactPoint - surface.position).CrossProduct(fVec);
-	for (Index c = 0; c < (Index)columns.size(); c++)
-	{
-		Real value = 0.;
-		for (Index a = 0; a < 3; a++)
-		{
-			value += surface.positionJacobian(a, c) * fVec[a];
-			if (rotation) { value += surface.rotationJacobian(a, c) * torque[a]; }
-		}
-		ode2Lhs[columns0 + columns[c]] += value;
-	}
+	AddSurfaceForce(ode2Lhs, columns0, SurfacePatchColumns(*cSystemData->GetCMarkers()[parameters.markerNumbers[1]], patchColumns, patch),
+		surface, contactPoint, fVec, 1.);
 }
 
 void CObjectContactSphereSurface::GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const
@@ -200,34 +189,15 @@ Real CObjectContactSphereSurface::PostNewtonStep(const MarkerDataStructure& mark
 	data[dataIndexU] = u;
 	data[dataIndexV] = v;
 
-	Real vGap = normal * deltaV; //the rate of the gap
-	Real startofStepGap = dataStartofStepState[dataIndexGap];
-	Real lastVtangent = data[dataIndexVtangent];
-	data[dataIndexGap] = currentGap;
-	data[dataIndexVtangent] = (deltaV - vGap * normal).GetL2Norm();
-
-	//the error of the gap: the contact state switched
-	if ((currentGap > 0 && lastGap <= 0) || (currentGap <= 0 && lastGap > 0))
+	const Real vGap = normal * deltaV; //the rate of the gap
+	const Real startofStepGap = dataStartofStepState[dataIndexGap];
+	//the contact state switched: the step size to the instant of the switch
+	if (((currentGap > 0 && lastGap <= 0) || (currentGap <= 0 && lastGap > 0)) && vGap != 0 && startofStepGap != 0)
 	{
-		discontinuousError += fabs(currentGap * parameters.contactStiffness);
-		if (vGap != 0 && startofStepGap != 0) { recommendedStepSize = fabs(startofStepGap / vGap); }
-		flags = (PostNewtonFlags::Type)(flags | PostNewtonFlags::UpdateJacobian);
+		recommendedStepSize = fabs(startofStepGap / vGap);
 	}
-
-	//the error of the friction: switching between stick and slip
-	if (currentGap < 0 && parameters.frictionProportionalZone != 0.)
-	{
-		if ((data[dataIndexVtangent] < parameters.frictionProportionalZone && lastVtangent > parameters.frictionProportionalZone) ||
-			(data[dataIndexVtangent] > parameters.frictionProportionalZone && lastVtangent < parameters.frictionProportionalZone))
-		{
-			discontinuousError += fabs((parameters.dynamicFriction * (fVec * normal) / parameters.frictionProportionalZone) * (data[dataIndexVtangent] - parameters.frictionProportionalZone));
-		}
-	}
-
-	//the impact velocity, if an impact occured; else that of the start of the step
-	if (startofStepGap > 0 && currentGap <= 0) { data[dataIndexImpactVel] = -vGap; }
-	else { data[dataIndexImpactVel] = dataStartofStepState[dataIndexImpactVel]; }
-
+	discontinuousError += UpdateContactPointState(parameters, 1., currentGap, vGap, (deltaV - vGap * normal).GetL2Norm(), fVec * normal,
+		data, dataStartofStepState, dataIndexGap, flags);
 	return discontinuousError;
 }
 

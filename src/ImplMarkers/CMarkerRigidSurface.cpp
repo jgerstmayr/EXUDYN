@@ -119,11 +119,12 @@ bool CMarkerRigidSurface::ClosestSurfacePoint(const CSystemData& cSystemData, co
 	{
 		Index found;
 		Real uFound = u, vFound = v;
-		if (surface.FindClosestPoint(xLocal, searchDistance, found, uFound, vFound) < 0.) { return false; }
+		bool converged;
+		if (surface.FindClosestPoint(xLocal, searchDistance, found, uFound, vFound, converged) < 0.) { return false; }
 		patch = found;
 		u = uFound;
 		v = vFound;
-		return true;
+		return converged;
 	}
 	return surface.ClosestPoint(xLocal, patch, u, v) >= 0;
 }

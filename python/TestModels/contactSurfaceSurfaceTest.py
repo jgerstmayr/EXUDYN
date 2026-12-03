@@ -6,9 +6,9 @@
 #           pressure m g/a^2 over the stiffness per area, the force the weight, only the bottom face in contact; (2)
 #           the cube sliding with friction stops after v0^2/(2 mu g); (3) the same slide over the top faces of a
 #           FEM block (MarkerSuperElementSurface on ObjectSolidFEM), the points switching their patches and
-#           with them the coordinates of the item; (4) patches0 out of range is refused; (5) a plate as two-sided
-#           surface 0, its mid-surface with the normal away from the plane, rests on its lower face, one-sided it falls
-#           through. The result is the number of failed checks plus the sliding distance of (2).
+#           with them the coordinates of the item; (4) a plate as two-sided surface 0, its mid-surface with the normal
+#           away from the plane, rests on its lower face, with few Newton iterations, one-sided it falls through; (5)
+#           patches0 out of range is refused. The result is the number of failed checks plus the sliding distance of (2).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-01
@@ -141,10 +141,11 @@ Check(len(patchesUsed - {-1}) > nP**2, 'the points switch their patches: ' + str
 SCblock, mbsBlock = SC, mbs
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) a plate of thickness hP as surface 0, its mid-surface with the normal upwards, away from the plane: two-sided it
-#    rests on its lower face, its middle hP/2 above the plane; one-sided its points do not face the plane, and it
-#    falls through
+#(4) a plate of thickness hP as surface 0, its mid-surface with the normal upwards, away from the plane: two-sided it
+#    rests on its lower face, its middle hP/2 above the plane, the Jacobian of the contact that of the lower face, so
+#    that Newton converges in few iterations; one-sided its points do not face the plane, and it falls through
 hP = 0.02
+stepsPlate = 300 #the steps of 0.3 s at 1 ms
 for twoSided in [True, False]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -157,18 +158,20 @@ for twoSided in [True, False]:
     oContact = mbs.AddObject(ObjectContactSurfaceSurface(markerNumbers=[mMid, Ground(mbs)], nodeNumber=nData, **law))
     mbs.Assemble()
     mbs.SolveDynamic(Settings(0.3, 1e-3))
+    iterations = mbs.sys['dynamicSolver'].it.newtonStepsCount
     z = mbs.GetObjectOutputBody(oPlate, exu.OutputVariableType.Position)[2]
     force = mbs.GetObjectOutput(oContact, exu.OutputVariableType.Force)
-    exu.Print('(5) the plate, twoSided =', twoSided, ': its middle at z =', z, ', the force', force)
+    exu.Print('(4) the plate, twoSided =', twoSided, ': its middle at z =', z, ', the force', force, ', Newton iterations', iterations)
     if twoSided:
         Check(abs(z - (0.5*hP - penetration)) < 1e-9, 'the two-sided plate at rest on its lower face: ' + str(z - (0.5*hP - penetration)))
         Check(cMath.norm(force - np.array([0, 0, m*g])) < 1e-6*m*g, 'the force on the two-sided plate: ' + str(force))
+        Check(iterations < 2*stepsPlate, 'the two-sided plate with few Newton iterations: ' + str(iterations))
         SCplate, mbsPlate = SC, mbs
     else:
         Check(z < -0.1, 'the one-sided plate falls through the plane: ' + str(z))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(4) patches0 out of range
+#(5) patches0 out of range
 try:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()

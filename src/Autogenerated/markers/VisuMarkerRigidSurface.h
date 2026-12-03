@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  13:39:04 (last modified)
+* @date         2026-12-03  22:33:43 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,7 +25,7 @@
 class VisualizationMarkerRigidSurface: public VisualizationMarker // AUTO:
 {
 protected: // AUTO:
-    Float4 color;                                 //!< AUTO: RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    Float4 color;                                 //!< AUTO: RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
@@ -36,11 +36,11 @@ public: // AUTO:
     };
 
     // AUTO: access functions
-    //! AUTO:  Write (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    //! AUTO:  Write (Reference) access to:RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used
     void SetColor(const Float4& value) { color = value; }
-    //! AUTO:  Read (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    //! AUTO:  Read (Reference) access to:RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used
     const Float4& GetColor() const { return color; }
-    //! AUTO:  Read (Reference) access to:RGBA color of the surface; R=-1.f means, that the default color of the markers is used
+    //! AUTO:  Read (Reference) access to:RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used
     Float4& GetColor() { return color; }
 
     //! AUTO:  Update visualizationSystem -> graphicsData for item; index shows item Number in CData

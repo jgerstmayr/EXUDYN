@@ -1761,3 +1761,107 @@ RG4.60 to RG4.69.
 - Maintainer 2026-12-03: yes, use ObjectSolidFEM. CreateSolidFEM with linearKinematics instead of the linear
   ObjectGenericODE2: the same results to $10^{-13}$, 24.5 s instead of 64 s (machine shared); the von Mises stress as
   contour, 0 to 1500 Pa. Raytraced images at 0, 0.3 and 2 s looked at. For this example RG15.5 is no longer needed.
+
+<a id="rg5-21"></a>
+### RG5.21 — The performance history shows a comparable mean of the test files (2026-12-03, #3865)
+
+- Maintainer 2026-12-03: as the performance tests grow, a line of all tests of the last run; for earlier measurements a
+  test that did not exist yet with its first time, averaged so that it lies in the range of the other tests, slightly
+  thicker, possibly red.
+- `performanceHistory.ComparableMean`: the mean over the test files of the newest entry of a series, a file missing in an
+  entry counted with its nearest earlier time, before its first appearance with its first time; a row *comparable
+  mean* of each table and a thick black line on top of the plots (red is a color of the 20 test files). Regular module,
+  Windows P3.13: 4.53 s at 1.9.0, 3.70 s at 1.14.83.dev1. test_performanceHistory.py checks both fills.
+
+<a id="rg15-5"></a>
+### RG15.5 — Closed: the stresses of a mesh as ObjectGenericODE2 (2026-12-03, #3844)
+
+- Maintainer 2026-12-03: close it - contactFlexibleHalfPipe.py, for which it was raised, is an ObjectSolidFEM with
+  linearKinematics now (RG15.6.1) and draws its stresses.
+
+<a id="rg2-13-f"></a>
+### RG2.13 — The AVX2 references after RG17.14, RG5.9.16 and RG4.74 (2026-12-03)
+
+- `exudev build --fast`, `exudev test --fast`: 19 of 491 test models failed. 18 were the moved references (the slip
+  friction of #3841 up to $4.8\cdot10^{-3}$ in generalContactFrictionTests, the others $10^{-13}$ to $10^{-3}$), recorded by
+  recordAVX2References.py: 8 added, 2 removed (createSphereQuadContact2 and generalContactTriangleMomentumTest agree with
+  their regular references again). rigidBody2DcenterOfMassTest counted its refusals, which the fast module does not
+  check (`exudyn.__useExudynFast`, as in the other tests of refusals); now only without it. The second run: all 491
+  and the 128 mini examples pass.
+
+<a id="rg11-18"></a>
+### RG11.18 — Five demos in python/Examples/demos (2026-12-03, #3843, sub-agent)
+
+- The five demos of 1.14 (tmp/ExudynDemos) as examples with the standard header, self-contained (no demoTools), the
+  current API (MarkerBodyRigid with localHT, `itemNumbers`, SolutionViewer), CheckerBoard and shadows 0.3:
+  hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRubberMat.py, flexibleBoomNGsolve.py. Each prints the
+  quantity of its check. The examples that compute longer than a few seconds start the render window before the solve.
+- hydraulicTipper.py: the corner spheres replaced by the crates as polytopes (`CreateConvexConvexContact` with
+  friction) against the bed, the quay and the pit floor (RG4.70). The implicit solver with a revolute joint still fails
+  at $t = 5.61$ s, where crates 2 and 3 tip over the rear edge of the bed, also without the crate-crate contacts: the
+  explicit RK44 stays, the hinge a rigid-body spring-damper, $h = 5\cdot10^{-4}$ (was $2\cdot10^{-4}$). Crates slide at
+  18.3 and 18.5 deg (friction angle 19.3), all four in the pit, head pressure 119 bar; 20 s. From about 4.5 s the
+  explicit solver warns of memory allocations in every step, from the convex contacts (also in repro1 with RK44).
+- marbleSpiral.py: the contact of the bowl active from the start - the one-sided surface of RG17.12 leaves the marbles
+  on the track alone. With the poles vertical (RG17.13) marbles 0 and 2 cross the bottom pole 1.4 mm beside it at 2.1
+  m/s while colliding and fall through the bowl, Newton fails at 7.65 s; a single ball crossing the pole 0.5 to 3 mm
+  beside it, or dropped onto it, stays. The poles stay horizontal, on the rim. Distance center-rail 0.0408 to 0.0427
+  ($r_S + r_T = 0.041$), all five at 0.3650 from the center of the bowl ($R_b - r_S = 0.365$); 9 s.
+- robotsDrawing.py: `SetNodeParameter(..., 'initialCoordinates', q0)` removed, `robot.q0` before `CreateKinematicTree`
+  sets the start (with RG4.71 either alone is enough); no jump at the start. The URDF copy with the collision STL
+  meshes stays, as `LoadURDFgraphics` reads no Collada; scipy's cKDTree replaced by numpy. Tracking error static 5.39
+  mm (rms 0.73), dynamic 0.04 mm (rms 0.00; before 0.08 and 0.01, now with the compensation at $t = 0$); 2 s.
+- ballOnRubberMat.py: as RG17.14 recommends, `ObjectContactSurfaceSurface` with $3\times3$ Gauss points on each top
+  face of the mat against a SpherePatch of the ball, poles on the axis of rolling. $E = 1$ MPa, $16\times4\times2$
+  blocks of Tet10, $h = 2\cdot10^{-3}$, modified Newton, `frictionProportionalZone` 0.2: 47 s. With 0.02 the same
+  motion in 113 s (step reductions); full Newton 3 times slower; $E = 0.2$ MPa 92 s; a finer mesh not tried, as the
+  FE solid alone costs 77 ms per Newton iteration (1485 nodes; Jacobian and factorization half each). The ball rolls
+  without slip, $v = 0.232$, $\omega r = 0.229$ m/s at 1.2 s, slowed from 0.5 m/s - more than with one closest point
+  (0.458), the mat now dents over the contact area; dent 1.14 mm against the Hertz estimate 2.27 mm (before 0.65 mm).
+- flexibleBoomNGsolve.py: the payload 300 kg (the source had 1500), maxh 0.04 (6201 nodes, 24 modes, first
+  fixed-interface frequency 70.8 Hz), sigma_xx, deformation 30 times. The joints at the weighted centers of the bores
+  (the initial constraint error of 1.3e-5 m gone). Boom from -8.6 to 31.4 deg, static tip deflection 1.60 mm against
+  1.68 mm of a cantilever of the mean height; 2.6 s.
+- All five pass the parallel runner of runTestExamples.py (60 s, solver timeout 1 s). Raytraced images at the start,
+  the middle and the end of each looked at.
+- Found: `ItemMarker` of mainSystemExtensions created `MarkerBodyRigid(localPosition=...)`, deprecated - every
+  `CreateSphereSphereContact` with friction and `CreateRigidBodySpringDamper` warned; fixed by #3866 (RG1.9.6).
+
+<a id="rg1-9-6"></a>
+### RG1.9.6 — The Create functions use localHT for their rigid body markers (2026-12-03, #3866)
+
+- Maintainer 2026-12-03: the deprecation of localPosition (RG1.9.5) is accepted for this version; the warning can be
+  switched off.
+- Found by RG11.18: `ItemMarker` of mainSystemExtensions created `MarkerBodyRigid(localPosition=...)`, so
+  `CreateSphereSphereContact` with friction, `CreateRigidBodySpringDamper` and the joints on a body warned
+  (marbleSpiral.py 20 times). Now `localHT=exu.HT(translation=...)`; the results unchanged.
+
+<a id="rg17-cleanup"></a>
+### RG17 closed — the cleanup review of the group (2026-12-03, sub-agents)
+
+- The surfaces, the surface markers and the contacts on them read once more (a review by an agent, each finding checked
+  in the code, the fixes by a second agent, built and tested here). Changed:
+  - ObjectContactSurfaceSurface: the Jacobian of a point of a two-sided surface 0 takes its layer (`twoSided`, $h_0$);
+    it was zero where the mid-surface faces away from surface 1, so the two-sided plate of contactSurfaceSurfaceTest
+    had no contact Jacobian. The test checks its Newton iterations now (301 for 300 steps), its sections renumbered in
+    the order of the header.
+  - ObjectContactSphereSurface updates its contact state by `UpdateContactPointState`, as the line and area contacts
+    (it repeated the body; the step size to the switch stays).
+  - Shared in SurfaceContact.h: the generalized force of a point (`AddPointForce`, `AddSurfaceForce`, three copies
+    before), the segment count and the Gauss point of a curve (`CurveSegmentCount`, `CurveGaussPoint`, two copies in
+    CurveSurface and CurveTriangle); `EGeometry::ClosestPointOverPatches`, the search over the patches of the rigid
+    and the deformable surfaces in one template - `MarkerRigidSurface` with `allPatches` now reports a closest point
+    that did not converge, as the deformable markers do. All references unchanged, regular and fast module.
+  - Texts: who draws the surfaces (the contact items, not the markers) in a comment and in the `color` of the three
+    surface markers; theorySurfaces.md the limit of the mesh normal with `patchType=0` and the Gregory triangle among
+    the boxes; internals/surfaces.md the reasons of #3840 and #3841 instead of their history, its tests and examples
+    completed; internals/curves.md the demos with their folder; theoryContact.md typos, and the deformable meshes
+    pointing to the curve and surface contacts.
+  - design/surfaceMarkers.md reduced from 321 to 49 lines, to what is open: the analytic Jacobian of the sphere contact
+    by the shared contact-point Jacobian (`ContactForceDerivatives`, `AddContactPointJacobian`), the point-on-surface
+    joint, friction and opening of the interface layer, `ObjectFFRF` interfaces, many pairs; the choice of the Gregory
+    triangles a row of the decisions of internals/surfaces.md. design/curveMarkers.md without its served section on
+    #2980.
+- Proposed as issues, not raised yet: the analytic Jacobian of ObjectContactSphereSurface; one per-point skeleton of
+  CurveSurface and SurfaceSurface (with their different recording of failed closest points); `contact.color.curves`;
+  the empty `PostDiscontinuousIterationStep` overrides of all items.

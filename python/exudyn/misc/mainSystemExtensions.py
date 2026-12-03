@@ -239,8 +239,9 @@ def ItemMarker(mbs, name, i, item, localPosition, useRigidMarker):
     markerName = 'Marker'+str(i)+':'+name if name != '' else ''
     kind = ItemKind(item)
     if kind == 'body':
-        MarkerBodyType = eii.MarkerBodyRigid if useRigidMarker else eii.MarkerBodyPosition
-        return mbs.AddMarker(MarkerBodyType(name=markerName, bodyNumber=item, localPosition=localPosition))
+        if useRigidMarker:
+            return mbs.AddMarker(eii.MarkerBodyRigid(name=markerName, bodyNumber=item, localHT=exu.HT(translation=list(localPosition))))
+        return mbs.AddMarker(eii.MarkerBodyPosition(name=markerName, bodyNumber=item, localPosition=localPosition))
     if kind == 'node':
         MarkerNodeType = eii.MarkerNodeRigid if useRigidMarker else eii.MarkerNodePosition
         return mbs.AddMarker(MarkerNodeType(name=markerName, nodeNumber=item))

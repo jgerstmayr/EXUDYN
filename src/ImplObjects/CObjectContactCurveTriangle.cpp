@@ -26,15 +26,7 @@
 
 Index CObjectContactCurveTriangle::NumberOfCurveSegments() const
 {
-	if (cSystemData == nullptr) { return 0; } //before the system is assembled
-	const ResizableArray<CMarker*>& markers = cSystemData->GetCMarkers();
-	const Index m = parameters.markerNumbers[0];
-	if (!EXUstd::IndexIsInRange(m, 0, markers.NumberOfItems()) || !(markers[m]->GetType() & Marker::Curve)) { return 0; }
-	Real sStart, sEnd;
-	Index numberOfSegments;
-	bool periodic;
-	markers[m]->GetCurveRange(sStart, sEnd, numberOfSegments, periodic);
-	return numberOfSegments;
+	return CurveSegmentCount(cSystemData, parameters.markerNumbers[0]);
 }
 
 Index CObjectContactCurveTriangle::FacePoints(const MarkerData& faceMarker, Vector3D* points, Vector3D& normal) const
@@ -77,12 +69,7 @@ bool CObjectContactCurveTriangle::ComputePointContact(const MarkerData& faceMark
 	CurveMarkerData& curve, Real& gap, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, Real& weight, bool contactFromData,
 	Real time) const
 {
-	const CMarker& curveMarker = *cSystemData->GetCMarkers()[parameters.markerNumbers[0]];
-	Real s0, s1;
-	curveMarker.GetCurveSegmentRange(segment, s0, s1);
-	const Real s = 0.5 * (s0 + s1) + 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Points[g];
-	curveMarker.ComputeCurveData(*cSystemData, segment, s, computeJacobian, curve, configuration);
-	weight = 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Weights[g] * curve.position[1].GetL2Norm();
+	CurveGaussPoint(*cSystemData, *cSystemData->GetCMarkers()[parameters.markerNumbers[0]], segment, g, computeJacobian, configuration, curve, weight);
 	fVec.SetAll(0.);
 
 	const Vector3D& r = curve.position[0];

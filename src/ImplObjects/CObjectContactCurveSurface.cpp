@@ -28,15 +28,7 @@
 
 Index CObjectContactCurveSurface::NumberOfCurveSegments() const
 {
-	if (cSystemData == nullptr) { return 0; } //before the system is assembled
-	const ResizableArray<CMarker*>& markers = cSystemData->GetCMarkers();
-	const Index m = parameters.markerNumbers[0];
-	if (!EXUstd::IndexIsInRange(m, 0, markers.NumberOfItems()) || !(markers[m]->GetType() & Marker::Curve)) { return 0; }
-	Real sStart, sEnd;
-	Index numberOfSegments;
-	bool periodic;
-	markers[m]->GetCurveRange(sStart, sEnd, numberOfSegments, periodic);
-	return numberOfSegments;
+	return CurveSegmentCount(cSystemData, parameters.markerNumbers[0]);
 }
 
 void CObjectContactCurveSurface::CurveColumns() const
@@ -69,14 +61,8 @@ static void CheckDataSize(const CObjectContactCurveSurface& item)
 
 void CObjectContactCurveSurface::CurvePoint(Index i, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& weight) const
 {
-	const CMarker& curveMarker = *cSystemData->GetCMarkers()[parameters.markerNumbers[0]];
-	const Index segment = i / gaussPointsPerSegment;
-	const Index g = i % gaussPointsPerSegment;
-	Real s0, s1;
-	curveMarker.GetCurveSegmentRange(segment, s0, s1);
-	const Real s = 0.5 * (s0 + s1) + 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Points[g];
-	curveMarker.ComputeCurveData(*cSystemData, segment, s, computeJacobian, curve, configuration);
-	weight = 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Weights[g] * curve.position[1].GetL2Norm();
+	CurveGaussPoint(*cSystemData, *cSystemData->GetCMarkers()[parameters.markerNumbers[0]], i / gaussPointsPerSegment, i % gaussPointsPerSegment,
+		computeJacobian, configuration, curve, weight);
 }
 
 bool CObjectContactCurveSurface::GetMarkerODE2Coordinates(Index localMarker, ArrayIndex& ltgListODE2) const
@@ -164,31 +150,9 @@ void CObjectContactCurveSurface::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDat
 		fVec *= weight;
 
 		//the left-hand side: the negative of the generalized forces; fVec on the curve, its negative on the surface
-		const std::vector<Index>& columns = segmentColumns[i / gaussPointsPerSegment];
-		const Vector3D torqueCurve = (contactPoint - curve.position[0]).CrossProduct(fVec);
-		for (Index c = 0; c < (Index)columns.size(); c++)
-		{
-			Real value = 0.;
-			for (Index a = 0; a < 3; a++)
-			{
-				value += curve.positionJacobian(a, c) * fVec[a];
-				if (friction) { value += curve.rotationJacobian(a, c) * torqueCurve[a]; }
-			}
-			ode2Lhs[columns[c]] -= value;
-		}
-		const std::vector<Index>& columnsSurface = SurfacePatchColumns(surfaceMarker, patchColumns, patch);
-		const bool rotation = surface.rotationJacobian.NumberOfColumns() == surface.positionJacobian.NumberOfColumns();
-		const Vector3D torqueSurface = (contactPoint - surface.position).CrossProduct(fVec);
-		for (Index c = 0; c < (Index)columnsSurface.size(); c++)
-		{
-			Real value = 0.;
-			for (Index a = 0; a < 3; a++)
-			{
-				value += surface.positionJacobian(a, c) * fVec[a];
-				if (rotation) { value += surface.rotationJacobian(a, c) * torqueSurface[a]; }
-			}
-			ode2Lhs[columns0 + columnsSurface[c]] += value;
-		}
+		AddPointForce(ode2Lhs, 0, segmentColumns[i / gaussPointsPerSegment], curve.positionJacobian, curve.rotationJacobian, curve.position[0],
+			friction, contactPoint, fVec, -1.);
+		AddSurfaceForce(ode2Lhs, columns0, SurfacePatchColumns(surfaceMarker, patchColumns, patch), surface, contactPoint, fVec, 1.);
 	}
 }
 

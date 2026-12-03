@@ -153,25 +153,6 @@ bool CObjectContactSurfaceSurface::PointContact(const SurfaceMarkerData& surface
 	return true;
 }
 
-//! adds the generalized force of fVec acting at contactPoint on the surface point of a patch into lhs: J^T f, and with the
-//! rotation Jacobian the torque about the surface point; sign -1 for the left-hand side of the force on surface 0
-static void AddSurfaceForce(Vector& lhs, Index offset, const std::vector<Index>& columns, const SurfaceMarkerData& surface,
-	const Vector3D& contactPoint, const Vector3D& fVec, Real sign)
-{
-	const bool rotation = surface.rotationJacobian.NumberOfColumns() == surface.positionJacobian.NumberOfColumns();
-	const Vector3D torque = (contactPoint - surface.position).CrossProduct(fVec);
-	for (Index c = 0; c < (Index)columns.size(); c++)
-	{
-		Real value = 0.;
-		for (Index a = 0; a < 3; a++)
-		{
-			value += surface.positionJacobian(a, c) * fVec[a];
-			if (rotation) { value += surface.rotationJacobian(a, c) * torque[a]; }
-		}
-		lhs[offset + columns[c]] += sign * value;
-	}
-}
-
 //! the forces of the points in contact on surface 0, by its Jacobians at the points, and their negatives on surface 1 at
 //! the closest points, by its Jacobians there, each in the columns of the coordinates of its patch
 void CObjectContactSurfaceSurface::ComputeODE2LHS(Vector& ode2Lhs, const MarkerDataStructure& markerData) const
@@ -240,11 +221,13 @@ bool CObjectContactSurfaceSurface::ComputeLocalJacobianODE2(const CSystemData& s
 		//the force of the point for a perturbed position and velocity on surface 0, its closest point from the converged one
 		auto Force = [&](const Vector3D& x, const Vector3D& vel, Vector3D& f)
 		{
-			SurfaceMarkerData point0; //only the position, the velocity, the angular velocity and the normal are used
+			SurfaceMarkerData point0; //only the position, the velocity, the angular velocity, the normal and the layer are used
 			point0.position = x;
 			point0.velocity = vel;
 			point0.angularVelocity = surface0.angularVelocity;
 			point0.normal = surface0.normal;
+			point0.twoSided = surface0.twoSided;
+			point0.halfThickness = surface0.halfThickness;
 			Index patchP = patch;
 			Real uP = u, vP = v, gapP;
 			SurfaceMarkerData surfaceP;
@@ -344,7 +327,7 @@ void CObjectContactSurfaceSurface::PostDiscontinuousIterationStep()
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-//! the contact force of each point; the surface markers draw the surfaces
+//! the surfaces of both markers (contact.show.surfaces) and the contact force of each point
 void VisualizationObjectContactSurfaceSurface::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());

@@ -29,7 +29,7 @@ The parameters of `VMarkerSuperElementSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the drawn mesh nodes; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing
 
@@ -111,4 +111,4 @@ exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #2
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)

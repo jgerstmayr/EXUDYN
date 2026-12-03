@@ -2,12 +2,16 @@
   "number": 3844,
   "title": "The stresses of a linear FE mesh computed as ObjectGenericODE2: visualized by inactive solid elements over the same nodes",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "CLOSED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "A FE mesh created by FEMinterface.CreateLinearFEMObjectGenericODE2 shows its displacements but no stresses or strains in the contour plot, as ObjectGenericODE2 knows neither elements nor material (example contactFlexibleHalfPipe.py). The elements of the mesh, e.g. inactive Tet4 or Tet10 objects of ObjectSolidFEM type over the same nodes, which take no part in the computation (no mass, no stiffness in the system), could evaluate and draw the stresses from the node coordinates, while the computation runs through ObjectGenericODE2. To be decided: inactive elements, a visualization-only mode of ObjectSolidFEM, or a postprocessing function of the FEMinterface; and a test of the contour of such a mesh.",
   "dateRaised": "2026-12-02",
   "deadline": "2027-05-31",
-  "file": "python/exudyn/FEM/__init__.py"
+  "dateResolved": "2026-12-03 22:46",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/__init__.py",
+  "releaseNotes": "no longer applies: contactFlexibleHalfPipe.py, for which it was raised, is an ObjectSolidFEM with linearKinematics now and draws its stresses",
+  "resolvedInVersion": "1.14.92"
 }

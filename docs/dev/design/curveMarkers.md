@@ -2,7 +2,7 @@
 
 The curve, the three curve markers, the curve joints and the tube contacts are built; how they work is in
 [docs/dev/internals/curves.md](../internals/curves.md), the user side in the manual (`theoryCurves.md`). This note keeps
-what is not built.
+what is not built; what is open for the surfaces is in [surfaceMarkers.md](surfaceMarkers.md).
 
 ## 1. A curve on a plate
 
@@ -29,15 +29,7 @@ cable contacts, would serve the planar curves of `MarkerBeamCurve` (`ObjectANCFC
 `ObjectBeamGeometricallyExact2D`); deferred, without a step. `ObjectJointALEMoving2D` and the contacts on ALE cables
 cannot move to the curve markers, which have no ALE velocity.
 
-## 5. What remains of the general shape markers (#2980)
-
-The curves are served on rigid bodies, beams and superelements, the surfaces on rigid bodies, plates and meshes
-(`surfaceMarkers.md` for what is open there); the 2D cable markers are kept. Whether volume markers - a point at
-varying local coordinates inside a body, with its Jacobians - are needed: none (`surfaceMarkers.md`, section 6); a
-point at fixed local coordinates inside a mesh is `MarkerSuperElementPosition` with the weights of
-`FEMinterface.GetEmbeddedPoint`, and the issue is closed.
-
-## 6. Possible, not planned
+## 4. Possible, not planned
 
 - The arc length as parameter of the splines: on `SplineCurve` $s$ is the chord length, $|\mathbf{r}'|$ differs from 1 by
   up to $6.4 \cdot 10^{-3}$ at 16 points of a circle; it matters only where $s$ is read as arc length (a prescribed $s$, a

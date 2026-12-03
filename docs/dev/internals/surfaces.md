@@ -18,7 +18,7 @@ the neighbours of its patches, the patch a state of its user, from which the clo
 | `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch`, `SurfacePatchNeighbours` |
 | `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches, the neighbours from shared nodes |
 | `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerShellSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
-| `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the state of a contact point after a step, the Jacobian of a contact point |
+| `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the generalized force of a point, the Gauss points of a curve, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
 | `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker |
 
@@ -72,14 +72,15 @@ surfaces): Newton on $(\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,u} = 0$, $(\mat
 the last $(u, v)$, bounded to $[0, 1]^2$ - a parameter at a bound whose gradient points outward is kept there, so the
 closest point of a point beyond an edge is on the edge -, the step limited to a quarter of the patch; a parameter on
 which $\mathbf{r}$ does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept, except that at
-the first such point $u$ is taken from the closest of 17 points next to it - from a start on the far side of a pole
-the iteration stayed at the pole, and a ball beside it fell through a bowl (#3840) -; where the Hessian
+the first such point $u$ is taken from the closest of 17 points next to it, as else a start on the far side stays at
+the pole (#3840); where the Hessian
 is not positive, far from the point, the Gauss-Newton matrix of the tangents $[\mathbf{r}_{,u}, \mathbf{r}_{,v}]^{\mathrm{T}}
 [\mathbf{r}_{,u}, \mathbf{r}_{,v}]$ replaces it (from the middle of a Gregory triangle the Newton step for a far point is
 often not positive, and the restart cost most of the search over the patches); where both are not positive or there
 is no convergence, a restart from the closest of $9 \times 9$ points. **Over the surface**
-(`FindClosestPoint(x, searchDistance)`): the closest point of each patch whose box is closer than `searchDistance`,
-started in its middle.
+(`FindClosestPoint(x, searchDistance)`, by `ClosestPointOverPatches`, a template shared with the deformable surfaces):
+the closest point of each patch whose box is closer than `searchDistance`, started in its middle, the nearest box
+first, until a box is farther than the best point; the convergence is that of the iteration of the best point.
 
 ## 3. The marker interface
 
@@ -156,10 +157,9 @@ patch and of its neighbours, as in section 6).
   at an edge $|\mathbf{x} - \mathbf{r}| - h - R$ (`SurfaceGap`); in the surface-surface contact a point of a two-sided
   surface 0 is a sphere of radius $h_0$ and always faces surface 1. The contact point is in the middle of the gap, the
   surface velocity there with the angular velocity of the surface. Inside by the parameters of the point, not only by
-  the direction of the distance vector: a point that has passed the surface by $10^{-6}$ m has a tangential part of
-  the round-off of the closest point, $10^{-10}$ m, above the $10^{-8}$ of the distance, and counted as an edge its
-  gap took the distance with the wrong sign - a point of `ObjectContactSurfaceSurface` in contact with a sphere pulled
-  instead of pushing, and the Newton iteration went in circles (#3841).
+  the direction of the distance vector, as the distance vector of a point that has passed the surface by $10^{-6}$ m
+  has a tangential part of the round-off of the closest point, $10^{-10}$ m, above the $10^{-8}$ of the distance, which
+  would count as an edge and give the gap the wrong sign (#3841).
 - **The force**: the law of the primitive contacts (`ContactPrimitiveForce`, [contactPrimitives.md](contactPrimitives.md))
   with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
   and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
@@ -171,7 +171,8 @@ patch and of its neighbours, as in section 6).
   the active one, with the error of the distance times the stiffness in contact. The patch of the walk becomes the
   active one without an error; `UpdateLTGLists` where the coordinates depend on the patch (the lists of the numerical
   differentiation are rebuilt with them, #3757); then the contact state, the friction regime and the impact velocity
-  as the tube contacts ([curves.md](curves.md), section 7).
+  by `UpdateContactPointState`, as the tube contacts ([curves.md](curves.md), section 7), and the step size to the
+  switch of the contact.
 
 A failure of the closest point is recorded as `closestPoint` in `exudyn.diagnostics.localIterations`.
 
@@ -196,7 +197,7 @@ of a `SpherePatch` (`contactSoftSolidSphereTest.py`).
 Each Gauss point is the sphere of section 5 (of the tube radius, or 0 for the points of a surface) with the functions of
 `SurfaceContact.h`: `SurfaceClosestPoint`, `SurfaceGap`, `SwitchSurfacePatch` after the step and
 `UpdateContactPointState` for the gap, the friction regime and the impact velocity of the point (shared with
-`ObjectContactCurveTriangle`). The data node has 6 values per point, as that of the sphere; the active patches are the
+`ObjectContactSphereSurface` and `ObjectContactCurveTriangle`). The data node has 6 values per point, as that of the sphere; the active patches are the
 member `activePatches`, taken from the initial values of the data node in `CheckPreAssembleConsistency` and, where they
 are -1, found over all patches with the reference configuration when the lists of the coordinates are built.
 
@@ -227,6 +228,7 @@ are -1, found over all patches with the reference configuration when the lists o
 | rectangular patches; a triangle is the collapsed square, a patch type of a marker, not a marker of its own | one closest-point iteration and one evaluation interface for all patches |
 | the analytic patches exact (cylinder, sphere, ellipsoid) | a cylinder stays a cylinder: bearings, press fits, balls in bores |
 | the deformable patches are the shapes of the elements | compatible with the elements; the smooth patches over mesh nodes are a further type |
+| the smooth mesh surface: Gregory triangles with the normals at the mesh nodes weighted by the angles, not Nagata patches, PN triangles or a Loop subdivision surface | G1 also at irregular vertices, which the surface meshes of `FEMinterface` have in many places; Nagata and PN keep a kink at the edges, Loop needs the eigen decomposition at irregular vertices |
 | the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerShellSurface`, `MarkerSuperElementSurface`) | as the curve markers |
 
 ## 8. Tests
@@ -244,4 +246,8 @@ a smooth triangle mesh), `contactSurfaceSurfaceTest.py` (a cube at rest on a pla
 of a linear solid block, switching their patches and the coordinates), `surfaceNeighboursTest.py` (the neighbours of a
 cube of six plane patches, of a `SmoothTriangleMesh`, of the faces of a Tet4 block and of the elements of a plate),
 `contactSoftSolidSphereTest.py` (the gap of a point inside a sphere at 90 positions; a steel ball rolling with friction
-over a soft mat of Tet10, the contact distributed over the points of the mat against a `SpherePatch`, #3841).
+over a soft mat of Tet10, the contact distributed over the points of the mat against a `SpherePatch`, #3841),
+`contactDrawingSettingsTest.py` (the surfaces and their normals drawn by the contact items, the marker drawing its
+point only). The examples `contactFlexiblePlate.py` (a ball and a rope on a two-sided plate) and
+`contactFlexibleHalfPipe.py` (a ball and a sliding cube on the smooth inner face of a solid half-pipe) run them on
+deformable surfaces.

@@ -325,4 +325,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 - **class function description**: the position, the frame and the second derivative by the arc length at the current end of the curve
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionGeneratorsTest.py) (TM), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`beamSectionGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionGeneratorsTest.py) (TM), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM)

@@ -165,6 +165,50 @@ namespace EGeometry {
 		return iterations >= 0 ? iterations + maxIterations : -1;
 	}
 
+	//! the distance of x to the box [pMin, pMax], 0 inside
+	inline Real BoxDistance(const Vector3D& x, const Vector3D& pMin, const Vector3D& pMax)
+	{
+		Real d2 = 0.;
+		for (Index k = 0; k < 3; k++)
+		{
+			Real d = EXUstd::Maximum(0., EXUstd::Maximum(pMin[k] - x[k], x[k] - pMax[k]));
+			d2 += d * d;
+		}
+		return sqrt(d2);
+	}
+
+	//! the closest point to x over the patches whose boxes (Box(patch, pMin, pMax)) are closer to x than searchDistance:
+	//! nearest box first, the closest point of each patch by OnPatch(patch, u, v) (true if it converged) from its middle,
+	//! until a box is farther than the best point; Distance(patch, u, v) is the distance of the point at (u, v) to x;
+	//! returns the distance and the patch, u, v of the best point - converged that of its iteration -, or -1 and patch,
+	//! u, v unchanged if no box is in reach
+	template<class TOnPatch, class TDistance, class TBox>
+	Real ClosestPointOverPatches(const TOnPatch& OnPatch, const TDistance& Distance, const TBox& Box, Index numberOfPatches,
+		const Vector3D& x, Real searchDistance, Index& patch, Real& u, Real& v, bool& converged)
+	{
+		Real best = -1.;
+		converged = true;
+		std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
+		for (Index i = 0; i < numberOfPatches; i++)
+		{
+			Vector3D pMin, pMax;
+			Box(i, pMin, pMax);
+			const Real boxDistance = BoxDistance(x, pMin, pMax);
+			if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
+		}
+		std::sort(candidates.begin(), candidates.end());
+		for (const std::pair<Real, Index>& candidate : candidates)
+		{
+			if (best >= 0. && candidate.first > best) { break; } //the box, and the patch in it, is farther than the best point
+			const Index i = candidate.second;
+			Real ui = 0.5, vi = 0.5;
+			const bool ok = OnPatch(i, ui, vi);
+			const Real distance = Distance(i, ui, vi);
+			if (best < 0. || distance < best) { best = distance; patch = i; u = ui; v = vi; converged = ok; }
+		}
+		return best;
+	}
+
 	//! a value with its first and second derivatives by two variables (x, y), for the rational weights of the Gregory
 	//! triangle
 	struct Jet2
@@ -771,43 +815,18 @@ namespace EGeometry {
 				x, u, v, tolerance, maxIterations, samples);
 		}
 
-		//! the distance of x to the box [pMin, pMax], 0 inside
-		static Real BoxDistance(const Vector3D& x, const Vector3D& pMin, const Vector3D& pMax)
-		{
-			Real d2 = 0.;
-			for (Index k = 0; k < 3; k++)
-			{
-				Real d = EXUstd::Maximum(0., EXUstd::Maximum(pMin[k] - x[k], x[k] - pMax[k]));
-				d2 += d * d;
-			}
-			return sqrt(d2);
-		}
-
-		//! the closest point of the surface to x among the patches whose boxes are closer to x than searchDistance:
-		//! the closest point of each, started in the middle; returns the distance and the patch, u, v of the point,
-		//! or -1 and patch -1 if no box is in reach
-		Real FindClosestPoint(const Vector3D& x, Real searchDistance, Index& patchIndex, Real& u, Real& v,
+		//! the closest point of the surface to x among the patches whose boxes are closer to x than searchDistance
+		//! (ClosestPointOverPatches): the closest point of each, started in the middle; returns the distance and the patch,
+		//! u, v of the point, converged that of its iteration, or -1 and patch -1 if no box is in reach
+		Real FindClosestPoint(const Vector3D& x, Real searchDistance, Index& patchIndex, Real& u, Real& v, bool& converged,
 			Real tolerance = 1e-12, Index maxIterations = 20) const
 		{
-			Real best = -1.;
 			patchIndex = -1;
-			std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
-			for (Index i = 0; i < NumberOfPatches(); i++)
-			{
-				const Real boxDistance = BoxDistance(x, boxes[i][0], boxes[i][1]);
-				if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
-			}
-			std::sort(candidates.begin(), candidates.end());
-			for (const std::pair<Real, Index>& candidate : candidates)
-			{
-				if (best >= 0. && candidate.first > best) { break; } //the box, and the patch in it, is farther than the best point
-				const Index i = candidate.second;
-				Real ui = 0.5, vi = 0.5;
-				ClosestPoint(x, i, ui, vi, tolerance, maxIterations);
-				Real distance = (Position(i, ui, vi) - x).GetL2Norm();
-				if (best < 0. || distance < best) { best = distance; patchIndex = i; u = ui; v = vi; }
-			}
-			return best;
+			return ClosestPointOverPatches(
+				[&](Index i, Real& ui, Real& vi) { return ClosestPoint(x, i, ui, vi, tolerance, maxIterations) >= 0; },
+				[&](Index i, Real ui, Real vi) { return (Position(i, ui, vi) - x).GetL2Norm(); },
+				[&](Index i, Vector3D& pMin, Vector3D& pMax) { pMin = boxes[i][0]; pMax = boxes[i][1]; },
+				NumberOfPatches(), x, searchDistance, patchIndex, u, v, converged);
 		}
 
 	};

@@ -1,8 +1,8 @@
 /** ***********************************************************************************************
 * @brief		The parts shared by the contacts with surface markers and by the line contacts of curves: the closest
 *				point, continued across the edges of the patches, and its gap, the switch of the patch after a step, the
-*				coordinates of several patches, the state of a contact point after a step and the Jacobian of a contact
-*				point
+*				coordinates of several patches, the generalized force of a point, the Gauss points of a curve, the state
+*				of a contact point after a step and the Jacobian of a contact point
 * @details		Details:
 *				- ObjectContactSphereSurface, ObjectContactCurveSurface, ObjectContactSurfaceSurface and
 *				  ObjectContactCurveTriangle (internals/surfaces.md sections 5 and 6)
@@ -217,6 +217,59 @@ inline const std::vector<Index>& SurfacePatchColumns(const CMarker& surfaceMarke
 	auto it = patchColumns.find(surfaceMarker.SurfaceCoordinatesDependOnPatch() ? patch : -1);
 	if (it == patchColumns.end()) { SysError("SurfacePatchColumns: the coordinates of patch " + EXUstd::ToString(patch) + " are not in the lists of the connector"); }
 	return it->second;
+}
+
+//! adds the generalized force of fVec acting at contactPoint on a point of a surface or a curve into lhs, in the columns
+//! of its coordinates plus offset: J^T f, and with the rotation Jacobian (if rotation) the torque about the point; sign
+//! -1 for the left-hand side of the force on the point, +1 for that of its reaction
+inline void AddPointForce(Vector& lhs, Index offset, const std::vector<Index>& columns, const ResizableMatrix& positionJacobian,
+	const ResizableMatrix& rotationJacobian, const Vector3D& point, bool rotation, const Vector3D& contactPoint, const Vector3D& fVec, Real sign)
+{
+	const Vector3D torque = (contactPoint - point).CrossProduct(fVec);
+	for (Index c = 0; c < (Index)columns.size(); c++)
+	{
+		Real value = 0.;
+		for (Index a = 0; a < 3; a++)
+		{
+			value += positionJacobian(a, c) * fVec[a];
+			if (rotation) { value += rotationJacobian(a, c) * torque[a]; }
+		}
+		lhs[offset + columns[c]] += sign * value;
+	}
+}
+
+//! AddPointForce for the point of a surface, with its torque where the surface has a rotation Jacobian
+inline void AddSurfaceForce(Vector& lhs, Index offset, const std::vector<Index>& columns, const SurfaceMarkerData& surface,
+	const Vector3D& contactPoint, const Vector3D& fVec, Real sign)
+{
+	AddPointForce(lhs, offset, columns, surface.positionJacobian, surface.rotationJacobian, surface.position,
+		surface.rotationJacobian.NumberOfColumns() == surface.positionJacobian.NumberOfColumns(), contactPoint, fVec, sign);
+}
+
+//! the number of segments of the curve of the marker markerNumber; 0 before the system is assembled or if it is not a
+//! curve marker
+inline Index CurveSegmentCount(const CSystemData* systemData, Index markerNumber)
+{
+	if (systemData == nullptr) { return 0; }
+	const ResizableArray<CMarker*>& markers = systemData->GetCMarkers();
+	if (!EXUstd::IndexIsInRange(markerNumber, 0, markers.NumberOfItems()) || !(markers[markerNumber]->GetType() & Marker::Curve)) { return 0; }
+	Real sStart, sEnd;
+	Index numberOfSegments;
+	bool periodic;
+	markers[markerNumber]->GetCurveRange(sStart, sEnd, numberOfSegments, periodic);
+	return numberOfSegments;
+}
+
+//! the curve data at the Gauss point g of the 4 of a segment of the curve marker and its weight 0.5 (s1 - s0) w_g |r'|,
+//! the length of the curve the point stands for
+inline void CurveGaussPoint(const CSystemData& systemData, const CMarker& curveMarker, Index segment, Index g, bool computeJacobian,
+	ConfigurationType configuration, CurveMarkerData& curve, Real& weight)
+{
+	Real s0, s1;
+	curveMarker.GetCurveSegmentRange(segment, s0, s1);
+	const Real s = 0.5 * (s0 + s1) + 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Points[g];
+	curveMarker.ComputeCurveData(systemData, segment, s, computeJacobian, curve, configuration);
+	weight = 0.5 * (s1 - s0) * EXUmath::gaussRuleOrder7Weights[g] * curve.position[1].GetL2Norm();
 }
 
 //! the coordinates of a curve marker, all of them, and per segment the columns of its coordinates among them

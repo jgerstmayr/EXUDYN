@@ -8,7 +8,8 @@
 #           sub-timers of the newest runs that have them, and a plot of the file times over the versions.
 #           A log of runPerformanceTests.py is read from its JSON section (#3078); an older log without
 #           one from its text: the CPU TIME of each test file and, from 1.12 on, the table of the single
-#           runs. Tests that appear or disappear between versions are empty cells.
+#           runs. Tests that appear or disappear between versions are empty cells; the comparable mean (the
+#           thick black line) averages the test files of the newest version over all versions.
 #
 # Usage:    python performanceHistory.py add LOG [LOG ...]    #adds or replaces the entries of these logs
 #           python performanceHistory.py report               #writes performanceHistory.md and its plots
@@ -148,8 +149,25 @@ def Table(rowNames, entries, labels, Value):
     return '\n'.join(lines)
 
 
+def ComparableMean(entries):
+    """the mean time of the test files of the newest entry, comparable over the versions: a test file missing in an
+    entry counts with its nearest earlier time, or with its first time if it did not exist yet; [] without entries"""
+    if not entries:
+        return []
+    names = list(entries[-1]['files'])
+    times = {}
+    for name in names: #the time of each entry, filled forward and, before the first one, backward
+        values = [entry['files'].get(name) for entry in entries]
+        last = next(value for value in values if value is not None)
+        for (i, value) in enumerate(values):
+            last = value if value is not None else last
+            values[i] = last
+        times[name] = values
+    return [sum(times[name][i] for name in names)/len(names) for i in range(len(entries))] if names else []
+
+
 def Plot(entries, title, path):
-    """the time of each test file over the versions; False without matplotlib"""
+    """the time of each test file over the versions and their comparable mean; False without matplotlib"""
     try:
         import matplotlib
         matplotlib.use('Agg')
@@ -162,6 +180,10 @@ def Plot(entries, title, path):
     for (i, name) in enumerate(names): #20 colors, so that no two test files share one
         axes.plot(x, [entry['files'].get(name, float('nan')) for entry in entries], marker='o', color=plt.cm.tab20(i % 20),
                   label=name.replace('.py', ''))
+    mean = ComparableMean(entries)
+    if mean:
+        axes.plot(x, mean, marker='o', color='black', linewidth=3, zorder=3, label='mean of the ' + str(len(entries[-1]['files']))
+                  + ' files of ' + entries[-1]['version'])
     axes.set_xticks(x)
     axes.set_xticklabels([entry['version'] for entry in entries], rotation=45, ha='right')
     axes.set_ylabel('time of the test file [s]')
@@ -186,7 +208,10 @@ def Report():
             'The performance runs added to `performanceHistory.json` (#3079), per series of machine, system, Python and\n'
             'module. Times in seconds: of each test file the wall-clock time, of each single run the solver time\n'
             '(solver.timer.total). A version whose CPU load before the tests was above '
-            + str(int(loadWarning)) + ' % is marked with *.\n')
+            + str(int(loadWarning)) + ' % is marked with *.\n'
+            'The *comparable mean* (the thick black line) is the mean time of the test files of the newest version; a\n'
+            'file missing in an earlier version counts with its nearest earlier time, or its first time if it did not\n'
+            'exist yet.\n')
     for (number, (key, entries)) in enumerate(sorted(series.items())):
         entries.sort(key=lambda entry: VersionKey(entry['version']))
         title = 'machine ' + key[0] + ', ' + key[1] + ', Python ' + key[2] + ', ' + key[3] + ' module'
@@ -198,8 +223,10 @@ def Report():
             #the plots are not committed, they are written again by every report: the alt text says how
             text += '![create figure with exudev.bat perf --history-report](' + plotName + ')\n\n'
         fileNames = sorted(set(name for entry in entries for name in entry['files']), key=str.lower)
-        text += '### Test files\n\n' + Table(fileNames + ["total"], entries, labels,
-            lambda entry, name: entry['totals'].get('total') if name == 'total' else entry['files'].get(name)) + '\n'
+        mean = dict(zip([id(entry) for entry in entries], ComparableMean(entries)))
+        text += ('### Test files\n\n' + Table(fileNames + ['total', '*comparable mean*'], entries, labels,
+                         lambda entry, name: entry['totals'].get('total') if name == 'total' else
+                         mean.get(id(entry)) if name == '*comparable mean*' else entry['files'].get(name)) + '\n')
         runNames = sorted(set(name for entry in entries for name in entry['runs']), key=str.lower)
         if len(runNames):
             text += '\n### Single runs, solver time\n\n' + Table(runNames, entries, labels,

@@ -3,9 +3,9 @@
 
 The `GeneralContact` module, see {ref}`sec-generalcontact`,  which is
 
-- **still under developement, consider with care!**
+- **still under development, consider with care!**
 
-provides a simple, efficient and versatile interface to a general contact module. The movivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact, as well as contact between deformable meshes (not yet available).
+provides a simple, efficient and versatile interface to a general contact module. The motivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact. `GeneralContact` does not provide contact between deformable meshes; the contact items on curves and surfaces do, see {ref}`sec-theory-curves` and {ref}`sec-theory-surfaces`.
 
 Note that there are currently only simplistic contact models, such as linear contact and simple damping, which are not representing realistic Hertzian contact (which will be implemented in near future). Furthermore, read the notes in `GeneralContact` carefully, how stiffness and damping is realized -- e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.
 
@@ -28,7 +28,7 @@ In all use cases, explicit integrators are much faster and they are recommended,
 
 ## Contact of meshed rigid bodies
 
-Case 4) is more involved and needs further explanations (which more or less also applies to case 4). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
+The contact between arbitrarily shaped rigid bodies is more involved and needs further explanations (which more or less also applies to the contact of spheres with triangular meshes). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
 In order to realize contact between meshed rigid bodies, both body-attached meshes are added via the `GeneralContact` function
 
 - `AddTrianglesRigidBodyBased(...)`
@@ -37,7 +37,7 @@ In addition, all mesh vertices are added as spheres with markers using
 
 - `AddSphereWithMarker(...)`
 
-However, as we need a certain finite radius of the spheres, the mesh must be shrinked for this purpuse (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of `exudyn.graphicsDataUtilities`
+However, as we need a certain finite radius of the spheres, the mesh must be shrunk for this purpose (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of `exudyn.graphicsDataUtilities`
 
 - ` ShrinkMeshNormalToSurface(...)`;
 - in order to reduce artifacts at object edges, it is recommended to refine the mesh, using the utility function `RefineMesh(...)`

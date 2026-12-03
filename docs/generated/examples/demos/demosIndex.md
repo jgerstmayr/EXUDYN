@@ -7,13 +7,18 @@ This section includes the demos: larger models that show what Exudyn can do - co
 | file | what it shows |
 |---|---|
 | {doc}`ballBearningModel.py <ballBearningModel>` | Test bearing model with two ball bearings on rigid shaft |
+| {doc}`ballOnRubberMat.py <ballOnRubberMat>` | A steel ball rolls across a soft rubber mat and presses a moving dent into it |
 | {doc}`contactPrimitivesShowcase.py <contactPrimitivesShowcase>` | The contacts between primitive shapes side by side, in six lanes on a floor: a ball rolling over a lying cylinder ... |
 | {doc}`craneReevingSystem.py <craneReevingSystem>` | A crane model using two objects ReevingSystemSprings for the rope and hoisting mechanism Tower as well as arm are ... |
 | {doc}`curveMarkersDemo.py <curveMarkersDemo>` | The curve markers in one model, and what to watch for with them: (a) two beads sliding through a valley on rigid wires ... |
 | {doc}`flexBodyDemoPlasticCantilever.py <flexBodyDemoPlasticCantilever>` | An elasto-plastic cantilever hit by a ball: an aluminium bar of TET10 elements (ObjectSolidFEM with LawPlasticityJ2), ... |
 | {doc}`flexBodyDemoSlidingRails.py <flexBodyDemoSlidingRails>` | A carriage sliding through a valley on two flexible rails: each rail is a bar of TET10 elements bent to a circular arc, ... |
 | {doc}`flexBodyDemoTiedBodies.py <flexBodyDemoTiedBodies>` | A flexible pendulum of three parts tied at their interfaces: a box-section bar of TET10 elements in three pieces, the ... |
+| {doc}`flexibleBoomNGsolve.py <flexibleBoomNGsolve>` | A hydraulic crane boom: a slender aluminium plate of 2 m - tapered, with rounded ends, a lug for the cylinder and ... |
+| {doc}`hydraulicTipper.py <hydraulicTipper>` | A truck on a quay tilts its bed with a hydraulic cylinder and tips four crates into a pit, then lowers the bed |
 | {doc}`involuteGearGraphics.py <involuteGearGraphics>` | Test bearing model with two ball bearings on rigid shaft |
+| {doc}`marbleSpiral.py <marbleSpiral>` | Five glass marbles roll down a banked spiral track of two helical rails (two turns), leave it on a short exit and drop ... |
 | {doc}`pistonEngine.py <pistonEngine>` | Create piston engine with variable number of pistons, crank and piston angles |
+| {doc}`robotsDrawing.py <robotsDrawing>` | Two UR5 robots draw the same figure on their tables at the same time: a square with rounded corners and a circle inside ... |
 | {doc}`rollerCoaster.py <rollerCoaster>` | A roller coaster: a car, a rigid body, runs around a closed track with a drop, a vertical loop and two banked turns, ... |
 | {doc}`rollerCoasterFlexible.py <rollerCoasterFlexible>` | The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically exact beam ... |

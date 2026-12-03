@@ -12767,7 +12767,7 @@ class VMarkerRigidSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+        color: RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
@@ -12827,7 +12827,7 @@ class VMarkerShellSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+        color: RGBA color of the drawn nodes of the plate elements; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
@@ -12887,7 +12887,7 @@ class VMarkerSuperElementSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        color: RGBA color of the surface; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
+        color: RGBA color of the drawn mesh nodes; R=-1.f means, that the default color of the markers is used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):

@@ -128,8 +128,9 @@ namespace DeformableSurface {
 	}
 
 	//! the closest point to x over the patches: on patch from (u, v), or with allPatches over the patches whose boxes
-	//! (Box(patch, pMin, pMax)) are closer to x than searchDistance, each from the middle; Evaluate(patch, u, v,
-	//! SurfacePoint&) evaluates a patch; returns false if no patch is in reach or the iteration did not converge
+	//! (Box(patch, pMin, pMax)) are closer to x than searchDistance, each from the middle (EGeometry::ClosestPointOverPatches);
+	//! Evaluate(patch, u, v, SurfacePoint&) evaluates a patch; returns false if no patch is in reach or the iteration did
+	//! not converge
 	template<class TEvaluate, class TBox>
 	bool ClosestPoint(const TEvaluate& Evaluate, const TBox& Box, Index numberOfPatches, const Vector3D& x, Index& patch,
 		Real& u, Real& v, bool allPatches, Real searchDistance)
@@ -137,32 +138,18 @@ namespace DeformableSurface {
 		auto OnPatch = [&](Index i, Real& ui, Real& vi)
 		{
 			return EGeometry::ClosestPointOnPatch([&](Real uj, Real vj, EGeometry::SurfacePoint& point) { Evaluate(i, uj, vj, point); },
-				x, ui, vi);
+				x, ui, vi) >= 0;
 		};
-		if (!allPatches) { return OnPatch(patch, u, v) >= 0; }
+		if (!allPatches) { return OnPatch(patch, u, v); }
 
-		Real best = -1.;
-		bool converged = true;
-		std::vector<std::pair<Real, Index>> candidates; //the box distance and the patch, nearest first
-		for (Index i = 0; i < numberOfPatches; i++)
+		auto Distance = [&](Index i, Real ui, Real vi)
 		{
-			Vector3D pMin, pMax;
-			Box(i, pMin, pMax);
-			const Real boxDistance = EGeometry::Surface::BoxDistance(x, pMin, pMax);
-			if (boxDistance <= searchDistance) { candidates.push_back({ boxDistance, i }); }
-		}
-		std::sort(candidates.begin(), candidates.end());
-		for (const std::pair<Real, Index>& candidate : candidates)
-		{
-			if (best >= 0. && candidate.first > best) { break; } //the box, and the patch in it, is farther than the best point
-			const Index i = candidate.second;
-			Real ui = 0.5, vi = 0.5;
-			bool ok = OnPatch(i, ui, vi) >= 0;
 			EGeometry::SurfacePoint point;
 			Evaluate(i, ui, vi, point);
-			Real distance = (point.position - x).GetL2Norm();
-			if (best < 0. || distance < best) { best = distance; patch = i; u = ui; v = vi; converged = ok; }
-		}
+			return (point.position - x).GetL2Norm();
+		};
+		bool converged;
+		const Real best = EGeometry::ClosestPointOverPatches(OnPatch, Distance, Box, numberOfPatches, x, searchDistance, patch, u, v, converged);
 		return best >= 0. && converged;
 	}
 

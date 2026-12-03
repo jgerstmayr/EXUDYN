@@ -104,7 +104,8 @@ public:
 		Vector3D x = PyCUtilities::GetVector<3>(point, "Surface.FindClosestPoint", "point");
 		Index patch;
 		Real u = 0., v = 0.;
-		Real distance = FindClosestPoint(x, searchDistance, patch, u, v);
+		bool converged;
+		Real distance = FindClosestPoint(x, searchDistance, patch, u, v, converged);
 		return py::make_tuple(patch, u, v, distance);
 	}
 

@@ -78,10 +78,11 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The new demos into python/Examples/demos** (RG11.18): the contact problems found by them are solved; the ball on
-   the rubber mat as ObjectContactSurfaceSurface against a SpherePatch.
-2. **The cleanup review of group 17** (surfaces and curves; docs/dev/CODING_STYLE.md, *Working principles*): its steps
-   are closed; the review closes the group.
+1. **The issues proposed by the cleanup review of group 17 and by the demos** (exudynRevisionLog1.15.md, rg17-cleanup and rg11-18): the analytic
+   Jacobian of the sphere contact, one skeleton of the per-point contacts, the implicit solver at a polytope edge, the
+   ball at the pole of a vertical bowl - the decision of the maintainer which become steps.
+2. **Backlash in ObjectConnectorCoordinateSpringDamperExt** (docs/dev/design/connectorBacklash.md, section 7): the
+   decisions of the maintainer, before a step.
 3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
 4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
@@ -127,7 +128,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
-  - RG11.18 Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -144,7 +144,6 @@ when there is more time; RG14 is done by someone else.
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
-  - RG15.5 The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -167,11 +166,11 @@ when there is more time; RG14 is done by someone else.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
-| RG11 | OPEN | 2 | Misc |
+| RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -224,6 +223,12 @@ Done 2026-12-03: one note **DEPRECATED** (since, removed in): advice, from Depre
 
 Done 2026-12-03: the seven warn; localPosition of MarkerBodyRigid and MarkerKinematicTreeRigid declared (warns; about 520 uses migrated to localHT - against the decision of 2026-10-31 of no warning yet, asked), MarkerRotationMode.Standard as a deprecated enum value; checkDeprecations checks both directions. [log](exudynRevisionLog1.15.md#rg1-9-5)
 
+Maintainer 2026-12-03: the deprecation warning of localPosition accepted for this version (the warning can be switched off).
+
+#### **CLOSED_RG1.9.6** The Create functions use localHT for their rigid body markers
+
+#3866. Found by RG11.18: the rigid body markers of ItemMarker still with the deprecated localPosition. Done 2026-12-03. [log](exudynRevisionLog1.15.md#rg1-9-6)
+
 ### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
 
 As revision2026c step RG1.6: a short list of what is new to use in 1.15, each with one line and a link to its manual section, and the GIFs of new examples.
@@ -261,6 +266,8 @@ What the test suite, the examples and pytest do not cover.
 2026-11-29: the Linux matrix cp311-cp314 passes (about 85 s each, numpy 2.4.6/scipy 1.17.1 and numpy 2.5.5/scipy 1.18.1); cp315 not built, the local manylinux image has no Python 3.15 (a docker pull). The fast module: the AVX2 references recorded again on Windows; on Linux four models differ from them by 5e-11 to 6e-9, in UnresolvedOnLinuxFastModule(); see [log](exudynRevisionLog1.15.md#rg2-13-d).
 
 2026-11-29: cp315 on Linux passes with the updated manylinux image, the whole matrix again; #3784 resolved, see [log](exudynRevisionLog1.15.md#rg2-13-e). Open: .3, .4.
+
+2026-12-03: the AVX2 references after RG17.14, RG5.9.16 and RG4.74 recorded; rigidBody2DcenterOfMassTest checks its refusals only without the fast module; see [log](exudynRevisionLog1.15.md#rg2-13-f).
 
 #### **CLOSED_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
 
@@ -509,6 +516,10 @@ Done 2026-12-02: exudynCPPfastmath, /fp:fast and the std math functions; General
 
 Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
+### **CLOSED_RG5.21** The performance history shows a comparable mean of the test files of the newest version over all versions
+
+#3865. Maintainer 2026-12-03: a line of all tests of the last run, earlier versions with the first time of a test that did not exist yet, averaged, slightly thicker. Done 2026-12-03: a row of the tables and a thick black line in the plots (red is taken by a test file). [log](exudynRevisionLog1.15.md#rg5-21)
+
 ## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
@@ -749,11 +760,13 @@ Done 2026-12-03 with RG11.17.1. [log](exudynRevisionLog1.15.md#rg11-17-1)
 
 Done 2026-12-03: the index pages have the toctree of their subfolders and a table of their files with the first sentence of each header; the source pages are orphans. [log](exudynRevisionLog1.15.md#rg11-17-1)
 
-### **OPEN_RG11.18** Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
+### **CLOSED_RG11.18** Demos: python/Examples/demos with showcase models, checked and brought to the standards of the examples
 
 #3843. Five demos built with 1.14 outside the repository (hydraulic tipper with crates, marble on a spiral track, robot drawing, ball on a rubber mat, flexible boom with NGsolve), with their reproducers of #3839-#3842; after the check and the fixes they go into python/Examples/demos, with suitable existing examples moved there (asked before moving), in the example test run and the documentation.
 
 Maintainer 2026-12-02: the move approved. Proposed to move (git mv, the references updated - 0 to 9 each, docs/manual, tests, item descriptions): contactPrimitivesShowcase, contactFlexiblePlate, contactFlexibleHalfPipe, curveMarkersDemo, flexBodyDemoPlasticCantilever, flexBodyDemoSlidingRails, flexBodyDemoTiedBodies, newtonsCradle, rollerCoaster, rollerCoasterFlexible, particlesSilo, tippeTop, chainDriveExample, craneReevingSystem, bungeeJump, involuteGearGraphics, ballBearningModel, rollerBearningModel, pistonEngine; the demos subfolder one line of exampleSubfolders (RG11.17). The five new demos after RG17.12 and RG17.14.
+
+Done 2026-12-03: hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRubberMat.py (ObjectContactSurfaceSurface against a SpherePatch) and flexibleBoomNGsolve.py in python/Examples/demos; the workarounds no longer needed removed, two kept (the explicit solver of the tipper, the horizontal poles of the bowl). [log](exudynRevisionLog1.15.md#rg11-18)
 
 #### **CLOSED_RG11.18.1** Eleven examples moved to python/Examples/demos, leggedRobot.py to robotics with its control as spring-dampers
 
@@ -890,9 +903,11 @@ FEMredesign.md section 14: the C++ postprocessing modes and the surface (6.1, 6.
 
 2026-11-29: the nodes on a line or at one point refused by the Craig-Bampton modes and MarkerSuperElementRigid, see [log](exudynRevisionLog1.15.md#rg15-4-b).
 
-### **OPEN_RG15.5** The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
+### **CLOSED_RG15.5** The stresses of a linear FE mesh computed as ObjectGenericODE2, drawn by inactive solid elements
 
 #3844. Maintainer 2026-12-02, from contactFlexibleHalfPipe.py: ObjectGenericODE2 has no elements and no material, so the contour shows no stresses; inactive tetrahedra over the same nodes (no part in the system) could evaluate and draw them while the computation runs through ObjectGenericODE2. The form to be proposed: inactive ObjectSolidFEM elements, a visualization-only mode, or a postprocessing of the FEMinterface.
+
+Maintainer 2026-12-03: closed, not done - contactFlexibleHalfPipe.py is an ObjectSolidFEM with linearKinematics now (RG15.6.1), which draws its stresses; #3844 closed.
 
 ### **CLOSED_RG15.6** ObjectSolidFEM with linearKinematics: a constant stiffness matrix computed once
 
@@ -927,6 +942,8 @@ nonlinearFFRF.md section 5, work packages C0-C5.
 ## **CLOSED_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
 
 From revision2026c group RG23, revision2026c group RG24 and revision2026c step RG9.7: the markers and contacts of 3D curves and surfaces (docs/dev/design/curveMarkers.md, surfaceMarkers.md).
+
+2026-12-03: the cleanup review of the group done; four findings proposed as issues. [log](exudynRevisionLog1.15.md#rg17-cleanup)
 
 ### **CLOSED_RG17.6** The removal of ObjectJointSliding and MarkerBodyBeamShape in 1.15
 

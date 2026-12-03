@@ -4,7 +4,7 @@ A design note of the work on `exudyn.FEM` planned for 1.14.x in a later revision
 modules, the mixins of `FEMinterface`, the rules of the dependencies, the material arguments, the matrices from
 `ObjectSolidFEM`, the weights of TET10 interfaces, the two ways to add a reduced body, the decisions D1-D12 - is in
 [internals/femPackage.md](../internals/femPackage.md). Companions: [nonlinearFFRF.md](nonlinearFFRF.md) (nonlinear
-reduced bodies and rotors), [materials.md](materials.md), [surfaceMarkers.md](surfaceMarkers.md) (the surfaces),
+reduced bodies and rotors), [materials.md](materials.md), [internals/surfaces.md](../internals/surfaces.md) (the surfaces),
 internals/superElements.md and internals/solidTetrahedra.md.
 
 ## 1. Performance hot spots in Python

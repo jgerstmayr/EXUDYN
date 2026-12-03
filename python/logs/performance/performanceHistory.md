@@ -4,6 +4,9 @@
 The performance runs added to `performanceHistory.json` (#3079), per series of machine, system, Python and
 module. Times in seconds: of each test file the wall-clock time, of each single run the solver time
 (solver.timer.total). A version whose CPU load before the tests was above 20 % is marked with *.
+The *comparable mean* (the thick black line) is the mean time of the test files of the newest version; a
+file missing in an earlier version counts with its nearest earlier time, or its first time if it did not
+exist yet.
 
 ## machine AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD, win32, Python 3.13, fast module
 
@@ -25,6 +28,7 @@ module. Times in seconds: of each test file the wall-clock time, of each single 
 | perfSpringDamperUserFunction.py | 2.003 | 1.527 | 1.573 | 1.723 | 1.651 | 1.633 | 1.616 | 2.026 |
 | perfUserFunctions.py |  | 5.183 | 5.258 | 5.578 | 5.543 | 4.106 | 4.077 | 4.109 |
 | total | 33.913 | 36.484 | 36.396 | 38.995 | 37.969 | 35.511 | 31.955 | 33.562 |
+| *comparable mean* | 3.634 | 3.397 | 3.389 | 3.625 | 3.532 | 3.308 | 2.985 | 3.051 |
 
 ### Single runs, solver time
 
@@ -102,6 +106,7 @@ module. Times in seconds: of each test file the wall-clock time, of each single 
 | perfSymbolicSparseMatrix.py |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2.306 |
 | perfUserFunctions.py |  |  |  |  |  |  |  | 4.108 | 4.603 | 3.691 | 4.391 | 4.501 | 4.375 | 4.380 | 7.513 | 6.853 | 5.628 | 6.055 | 6.505 | 6.187 | 6.176 | 6.150 | 6.094 | 6.266 | 6.726 | 6.891 | 6.917 | 6.544 | 6.177 | 6.224 | 6.747 | 6.360 | 6.572 | 6.603 | 4.982 | 4.889 | 5.024 | 4.986 | 5.438 |
 | total | 21.141 | 24.073 | 45.278 | 46.555 | 42.719 | 52.228 | 51.899 | 56.983 | 50.971 | 56.219 | 57.031 | 57.969 | 55.169 | 57.056 | 60.388 | 57.518 | 47.345 | 50.052 | 56.746 | 45.588 | 45.247 | 48.899 | 44.485 | 46.268 | 48.560 | 50.022 | 47.147 | 46.441 | 45.160 | 46.030 | 47.860 | 46.742 | 47.339 | 46.350 | 43.691 | 38.180 | 42.397 | 40.296 | 44.409 |
+| *comparable mean* | 4.531 | 4.524 | 4.557 | 4.664 | 4.358 | 5.151 | 5.123 | 5.205 | 4.704 | 5.141 | 5.209 | 5.287 | 5.054 | 5.211 | 5.489 | 5.249 | 4.402 | 4.627 | 5.185 | 4.255 | 4.227 | 4.531 | 4.163 | 4.312 | 4.503 | 4.625 | 4.385 | 4.333 | 4.220 | 4.292 | 4.445 | 4.351 | 4.401 | 4.319 | 4.097 | 3.638 | 3.725 | 3.550 | 3.701 |
 
 ### Single runs, solver time
 
@@ -285,6 +290,7 @@ module. Times in seconds: of each test file the wall-clock time, of each single 
 | perfSpringDamperUserFunction.py | 1.176 | 1.204 | 1.642 | 1.589 |
 | perfUserFunctions.py | 3.063 | 3.125 | 3.214 | 3.157 |
 | total | 22.559 | 24.021 | 26.887 | 24.528 |
+| *comparable mean* | 2.331 | 2.386 | 2.444 | 2.230 |
 
 ### Single runs, solver time
 
@@ -361,6 +367,7 @@ module. Times in seconds: of each test file the wall-clock time, of each single 
 | perfSpringDamperUserFunction.py | 2.184 | 2.463 | 2.015 | 1.920 |
 | perfUserFunctions.py |  |  | 3.995 | 3.862 |
 | total | 20.105 | 20.118 | 32.995 | 29.763 |
+| *comparable mean* | 3.559 | 3.545 | 3.000 | 2.706 |
 
 ### Single runs, solver time
 

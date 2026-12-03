@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.91.dev1
+- Exudyn version = 1.14.95.dev1
 - last change = 2026-12-03
-- Number of issues = 3865
-- Number of resolved issues = 3844 (91 in current version)
+- Number of issues = 3867
+- Number of resolved issues = 3848 (95 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,12 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The stresses of a linear FE mesh computed as ObjectGenericODE2: visualized by inactive solid elements over the same nodes (#3844)
-  - description: A FE mesh created by FEMinterface.CreateLinearFEMObjectGenericODE2 shows its displacements but no stresses or strains in the contour plot, as ObjectGenericODE2 knows neither elements nor material (example contactFlexibleHalfPipe.py). The elements of the mesh, e.g. inactive Tet4 or Tet10 objects of ObjectSolidFEM type over the same nodes, which take no part in the computation (no mass, no stiffness in the system), could evaluate and draw the stresses from the node coordinates, while the computation runs through ObjectGenericODE2. To be decided: inactive elements, a visualization-only mode of ObjectSolidFEM, or a postprocessing function of the FEMinterface; and a test of the contour of such a mesh.
-  - date raised: 2026-12-02
-- `EXAMPLE` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Demos: a subfolder python/Examples/demos with showcase models (#3843)
-  - description: A set of showcase models (a hydraulic tipper with crates, a marble on a spiral track, a robot drawing, a ball on a rubber mat, a flexible boom with NGsolve) was built with 1.14 outside the repository. After a check, improvements and the adaptation to the standards of the examples, they go into a new subfolder python/Examples/demos, together with suitable existing examples moved there; the example test run and the documentation pages include the subfolder.
-  - date raised: 2026-12-02
 - `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
   - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
   - date raised: 2026-12-01

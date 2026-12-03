@@ -1,0 +1,15 @@
+{
+  "number": 3866,
+  "title": "The Create functions of the library create MarkerBodyRigid with the deprecated localPosition",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "ItemMarker of mainSystemExtensions creates MarkerBodyRigid(localPosition=...) for a body with a rigid marker, so CreateSphereSphereContact with friction, CreateRigidBodySpringDamper and the other functions using it warn of the deprecated localPosition. The marker takes localHT=exu.HT(translation=localPosition).",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-03 22:46",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The Create functions of the library give their rigid body markers localHT instead of the deprecated localPosition, so they no longer warn.",
+  "resolvedInVersion": "1.14.95"
+}

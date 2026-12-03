@@ -157,6 +157,13 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **Five demos in `python/Examples/demos`** (#3843), each a larger model that combines new features with established
+  ones and prints the quantity it checks: `hydraulicTipper.py` (a hydraulic cylinder tips crates, convex polytopes
+  with friction, into a pit), `marbleSpiral.py` (marbles on a spiral of curves of `curves.CurveBuilder` drop into a
+  bowl of a sphere patch), `robotsDrawing.py` (two UR5 robots draw a figure with static and with dynamic
+  compensation), `ballOnRubberMat.py` (a ball rolls over a Neo-Hooke mat of `ObjectSolidFEM`, the contact
+  distributed by `ObjectContactSurfaceSurface`) and `flexibleBoomNGsolve.py` (a crane boom meshed by NGsolve, reduced
+  by Hurty-Craig-Bampton modes, lifted by a hydraulic cylinder with a swinging payload).
 - **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`

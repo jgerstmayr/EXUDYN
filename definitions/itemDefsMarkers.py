@@ -2817,7 +2817,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+            description=r'RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used'),
         ItemFunctionDef('UpdateGraphics'),
         ],
     ))
@@ -2927,7 +2927,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+            description=r'RGBA color of the drawn nodes of the plate elements; R=-1.f means, that the default color of the markers is used'),
         ItemFunctionDef('UpdateGraphics'),
         ],
     ))
@@ -3073,7 +3073,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the surface; R=-1.f means, that the default color of the markers is used'),
+            description=r'RGBA color of the drawn mesh nodes; R=-1.f means, that the default color of the markers is used'),
         ItemFunctionDef('UpdateGraphics'),
         ],
     ))

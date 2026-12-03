@@ -87,19 +87,20 @@ oGround = mbs.CreateGround()
 oPlanar = mbs.CreateRigidBody(inertia=inertia, create2D=True)
 oPoint = mbs.CreateMassPoint(referencePosition=[1, 0, 0], mass=1, create2D=True)
 oBody3D = mbs.CreateRigidBody(inertia=inertia, referencePosition=[2, 0, 0])
-messages = {'center of mass': Message(lambda: mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [1, 0.1, 0.1]).Translated([0, 0, 0.1]), create2D=True)),
-            'revolute': Message(lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oPlanar], position=[0, 0, 0], axis=[0, 0, 1])),
-            'prismatic': Message(lambda: mbs.CreatePrismaticJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0], axis=[1, 0, 0])),
-            'spherical': Message(lambda: mbs.CreateSphericalJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0]))}
-for (case, message) in messages.items():
-    exu.Print(case + ':', message)
-Check('plane of motion' in messages['center of mass'], 'a center of mass out of the plane')
-Check('ObjectJointRevolute2D' in messages['revolute'] and 'constrainedAxes=[1,1,0,0,0,0]' in messages['revolute'], 'the revolute joint of planar bodies')
-Check('ObjectJointPrismatic2D' in messages['prismatic'], 'the prismatic joint of planar bodies')
-Check('constrainedAxes=[1,1,0]' in messages['spherical'], 'the spherical joint of planar bodies')
-#allowed: a spherical joint free in z, and a revolute joint between 3D bodies
-Check(Message(lambda: mbs.CreateSphericalJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0], constrainedAxes=[1, 1, 0])) == '', 'the planar spherical joint')
-Check(Message(lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody3D], position=[2, 0, 0], axis=[0, 0, 1])) == '', 'the revolute joint of a 3D body')
+if not exu.__useExudynFast: #the fast module does not check arguments
+    messages = {'center of mass': Message(lambda: mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [1, 0.1, 0.1]).Translated([0, 0, 0.1]), create2D=True)),
+                'revolute': Message(lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oPlanar], position=[0, 0, 0], axis=[0, 0, 1])),
+                'prismatic': Message(lambda: mbs.CreatePrismaticJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0], axis=[1, 0, 0])),
+                'spherical': Message(lambda: mbs.CreateSphericalJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0]))}
+    for (case, message) in messages.items():
+        exu.Print(case + ':', message)
+    Check('plane of motion' in messages['center of mass'], 'a center of mass out of the plane')
+    Check('ObjectJointRevolute2D' in messages['revolute'] and 'constrainedAxes=[1,1,0,0,0,0]' in messages['revolute'], 'the revolute joint of planar bodies')
+    Check('ObjectJointPrismatic2D' in messages['prismatic'], 'the prismatic joint of planar bodies')
+    Check('constrainedAxes=[1,1,0]' in messages['spherical'], 'the spherical joint of planar bodies')
+    #allowed: a spherical joint free in z, and a revolute joint between 3D bodies
+    Check(Message(lambda: mbs.CreateSphericalJoint(itemNumbers=[oPlanar, oPoint], position=[1, 0, 0], constrainedAxes=[1, 1, 0])) == '', 'the planar spherical joint')
+    Check(Message(lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody3D], position=[2, 0, 0], axis=[0, 0, 1])) == '', 'the revolute joint of a 3D body')
 
 exu.Print('failed checks:', failed)
 u = pointPlanar[0] + failed
