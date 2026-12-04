@@ -172,6 +172,7 @@ class Replay:
 #because the LaTeX sections inside it start one level below the chapter
 markdownPageTitles = {
     'GeneralInformation': 'General information',
+    'ItemIndices': 'Item indices and handles',
     'Exudyn': 'Exudyn module functions',
     'SystemContainer': 'SystemContainer',
     'Renderer': 'Renderer',
@@ -274,7 +275,8 @@ def main():
             stubsOfSubmodules[submoduleName] = re.sub(r'^[ ]*@overload\n', '', writerSubmodule.sPyi, flags=re.M)
     replay.submodulesHook = ReplaySubmodules
 
-    for name in ['pybindModule', 'pybindSystemContainer', 'pybindRenderer', 'pybindMainSystem', 'pybindSystemData']:
+    #the item indices and handles follow the general information; their declarations only write documentation
+    for name in ['pybindItemIndices', 'pybindModule', 'pybindSystemContainer', 'pybindRenderer', 'pybindMainSystem', 'pybindSystemData']:
         replay(Declarations(name).pb.calls, writer)
 
     #the symbolic submodule: its stubs go into a separate file, its documentation into writer

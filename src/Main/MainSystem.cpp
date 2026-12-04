@@ -75,6 +75,14 @@ void MainSystem::Reset()
 	interactiveMode = false;
 	symbolicVariables = py::none(); //a new, empty scope when used next (#3208)
 	handleToken.Renew(); //the item handles of the system expire
+	ClearCreateInfo();
+}
+
+//! forget what the Create functions added (createInfo of the handles, stored in systemVariables by mainSystemExtensions.py):
+//! at a reset and at a deletion, which moves the numbers of the items
+void MainSystem::ClearCreateInfo()
+{
+	if (systemVariables.contains("createInfo")) { systemVariables.attr("pop")("createInfo"); }
 }
 
 //! the scope of the named symbolic variables of the model (#3208): an exudyn.symbolic.VariableSet, created when first used
@@ -516,6 +524,7 @@ void MainSystem::PyDeleteNode(const py::object& nodeNumber, bool suppressWarning
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true); //the render thread does not read the items meanwhile (#3239)
 	Index deleteItemNumber = EPyUtils::ItemIndexFromPython<NodeIndex>(nodeNumber);
 	SystemHasChanged();
+	ClearCreateInfo();
 	DeleteNode(deleteItemNumber, suppressWarnings);
 	InteractiveModeActions();
 }
@@ -954,6 +963,7 @@ void MainSystem::PyDeleteObject(const py::object& objectNumber, bool deleteDepen
 	if (EXUstd::IndexIsInRange(deleteItemNumber, 0, mainSystemData.GetMainObjects().NumberOfItems()))
 	{
 		SystemHasChanged();
+		ClearCreateInfo();
 		//if deleteDependentItems
 		//collect nodes
 		ArrayIndex dependentNodes;
@@ -1787,6 +1797,7 @@ void MainSystem::PyDeleteMarker(const py::object& markerNumber, bool suppressWar
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true); //the render thread does not read the items meanwhile (#3239)
 	Index deleteItemNumber = EPyUtils::ItemIndexFromPython<MarkerIndex>(markerNumber);
 	SystemHasChanged();
+	ClearCreateInfo();
 	DeleteMarker(deleteItemNumber, suppressWarnings);
 	InteractiveModeActions();
 }
@@ -2199,6 +2210,7 @@ void MainSystem::PyDeleteLoad(const py::object& loadNumber, bool deleteDependent
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true); //the render thread does not read the items meanwhile (#3239)
 	Index deleteItemNumber = EPyUtils::ItemIndexFromPython<LoadIndex>(loadNumber);
 	SystemHasChanged();
+	ClearCreateInfo();
 	DeleteLoad(deleteItemNumber, deleteDependentMarkers, suppressWarnings);
 	InteractiveModeActions();
 }
@@ -2456,6 +2468,7 @@ void MainSystem::PyDeleteSensor(const py::object& sensorNumber, bool suppressWar
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true); //the render thread does not read the items meanwhile (#3239)
 	Index deleteItemNumber = EPyUtils::ItemIndexFromPython<SensorIndex>(sensorNumber);
 	SystemHasChanged();
+	ClearCreateInfo();
 	DeleteSensor(deleteItemNumber, suppressWarnings);
 	InteractiveModeActions();
 }

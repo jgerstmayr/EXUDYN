@@ -4,9 +4,9 @@
 # Details:  The functions of the item handles: an index that a MainSystem returns (mbs.AddObject(...),
 #           mbs.GetObjectNumber(...), mbs.Create...(...), an index in a parameter) knows its system and gives
 #           access to its item. The parameters are attributes of the handle (oBody.mass, in C++,
-#           src/Main/ItemHandles.cpp); this module adds the functions that call MainSystem - GetDict, GetOutput,
-#           Inspect, ... - and the attributes visualization and createInfo. They are bound to the index classes
-#           by @extends, installed in mainSystemExtensions.py.
+#           src/Main/ItemHandles.cpp); this module adds the functions that call MainSystem - GetItemDict, GetOutput,
+#           Inspect, ... - the attributes visualization and createInfo, and the iteration of dict(oBody). They are
+#           bound to the index classes by @extends, installed in mainSystemExtensions.py.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04 (created)
@@ -23,7 +23,7 @@ from exudyn.misc.extensionRegistry import extends
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ItemVisualization', 'HandleGetDict', 'HandleGetOutput', 'HandleGetOutputBody', 'HandleGetValues',
+    'ItemVisualization', 'StoreCreateInfo', 'HandleGetItemDict', 'HandleGetOutput', 'HandleGetOutputBody', 'HandleGetValues',
     'HandleGetStoredData', 'HandleInspect', 'HandleComputeItem',
     ]
 
@@ -34,7 +34,8 @@ _kinds = {exu.NodeIndex: 'Node', exu.ObjectIndex: 'Object', exu.MarkerIndex: 'Ma
 
 class ItemVisualization:
     """The visualization parameters of an item handle as attributes: oBody.visualization.show is the parameter
-    'Vshow' of mbs.GetObjectParameter; an unknown name raises AttributeError with the names of the item."""
+    'Vshow' of mbs.GetObjectParameter; an unknown name raises AttributeError with the names of the item;
+    dict(oBody.visualization) gives the visualization parameters without their prefix V."""
     __slots__ = ('_handle', '_ids', '_get', '_set')
 
     def __init__(self, handle):
@@ -61,12 +62,12 @@ class ItemVisualization:
     def __setattr__(self, name, value):
         self._set(self._handle, self._ID(name), value)
 
-    def GetDict(self):
-        """the visualization parameters as a dict, without their prefix V"""
-        return {name: self._get(self._handle, self._ID(name)) for name in self._Names()}
+    def __iter__(self):
+        for name in self._Names():
+            yield (name, self._get(self._handle, self._ID(name)))
 
     def __repr__(self):
-        return str(self.GetDict())
+        return str(dict(self))
 
 
 def _Visualization(self):
@@ -75,8 +76,27 @@ def _Visualization(self):
 
 
 def _CreateInfo(self):
-    """what the Create function that made the item added besides it; None for an item no Create function made"""
-    return None
+    """the items that the Create function of this item added besides it, a dict of handles (oBody.createInfo['loadNumber']);
+    None for an item that no Create function made, made with returnDict=True, or after mbs.Reset() or a deletion"""
+    store = self.mainSystem.sys.get('createInfo')
+    entry = store.get((type(self).__name__, int(self))) if store else None
+    if entry is None:
+        return None
+    mbs = self.mainSystem
+    return {key: ([item._WithSystem(mbs) for item in value] if isinstance(value, list) else value._WithSystem(mbs))
+            for (key, value) in entry.items()}
+
+
+def _Iterate(self):
+    """the attributes of the handle as (name, value), so that dict(oBody) gives typeName, the parameters, the visualization
+    parameters as a dict and createInfo"""
+    kind = _kinds[type(self)]
+    yield ('typeName', self.typeName)
+    for name in getattr(self.mainSystem, 'Get' + kind)(self):
+        if name != kind.lower() + 'Type' and not name.startswith('V'):
+            yield (name, getattr(self, name))
+    yield ('visualization', dict(self.visualization))
+    yield ('createInfo', self.createInfo)
 
 
 #the attributes: properties of the index classes, set here, since the registry binds functions
@@ -85,15 +105,36 @@ for _indexClass in _kinds:
         if not isinstance(getattr(_indexClass, _name, None), (property, type(None))):
             raise AttributeError('itemHandles: ' + _indexClass.__name__ + '.' + _name + ' already exists')
         setattr(_indexClass, _name, property(_function))
+    _indexClass.__iter__ = _Iterate
 
 
-@extends(exu.NodeIndex, 'GetDict')
-@extends(exu.ObjectIndex, 'GetDict')
-@extends(exu.MarkerIndex, 'GetDict')
-@extends(exu.LoadIndex, 'GetDict')
-@extends(exu.SensorIndex, 'GetDict')
-def HandleGetDict(self, addGraphicsData=False) -> dict:
-    """the dictionary of the item, as mbs.GetObject(oBody), mbs.GetNode(...), ...
+def StoreCreateInfo(mbs, mainItem, info):
+    """store what a Create function added besides its main item, read as mainItem.createInfo; called by the Create
+    functions of mainSystemExtensions.py
+
+    Args:
+        mbs: the MainSystem
+        mainItem: the index of the main item, which the Create function returns
+        info: a dict of the added items, an index or a list of indices each; the entries with None are left out
+    """
+    entry = {}
+    for (key, value) in info.items():
+        if value is None or (not isinstance(value, list) and int(value) < 0): #not added, or an invalid index
+            continue
+        #plain numbers: a handle in the dict of the system would keep the system of a copy (mbs.GetDictionary)
+        entry[key] = [type(item)(int(item)) for item in value] if isinstance(value, list) else type(value)(int(value))
+    if len(entry):
+        mbs.sys.setdefault('createInfo', {})[(type(mainItem).__name__, int(mainItem))] = entry
+
+
+@extends(exu.NodeIndex, 'GetItemDict')
+@extends(exu.ObjectIndex, 'GetItemDict')
+@extends(exu.MarkerIndex, 'GetItemDict')
+@extends(exu.LoadIndex, 'GetItemDict')
+@extends(exu.SensorIndex, 'GetItemDict')
+def HandleGetItemDict(self, addGraphicsData=False) -> dict:
+    """the dictionary of the item, as mbs.GetObject(oBody), mbs.GetNode(...), ...; dict(oBody) gives the attributes of
+    the handle instead, with createInfo
 
     Args:
         addGraphicsData: only for objects: if True, the graphicsData of the visualization is added

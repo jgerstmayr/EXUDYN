@@ -23,7 +23,7 @@ from exudyn.misc.extensionRegistry import extends, install
 import exudyn.plot
 import exudyn.solver
 import exudyn.systemUtilities #its @extends functions: mbs.ComputeConstraintResiduals, mbs.DrawSystemGraph
-import exudyn.misc.itemHandles #its @extends functions: the functions of the item handles, oBody.GetDict(), ...
+import exudyn.misc.itemHandles #its @extends functions: the functions of the item handles, oBody.GetItemDict(), ...
 import exudyn.interactive
 import exudyn.graphics
 from exudyn.basicUtilities import Normalize
@@ -86,6 +86,14 @@ __all__ = [
 #pattern appears elsewhere in the package (exudyn.FEM, kinematicTree.py); those are not touched here
 #because nothing measured makes them matter, and a public utility would be new API.
 @docmeta(public=False)
+def _StoreCreateInfo(mbs, mainItem, info, given=[]):
+    """store the items a Create function added besides its main item, read as mainItem.createInfo; a marker given by the
+    caller (in given, e.g. itemNumbers) and an entry None or invalid are left out"""
+    givenMarkers = [int(item) for item in given if isinstance(item, exudyn.MarkerIndex)]
+    exudyn.misc.itemHandles.StoreCreateInfo(mbs, mainItem, {key: value for (key, value) in info.items()
+        if not (isinstance(value, exudyn.MarkerIndex) and int(value) in givenMarkers)})
+
+
 def _MatVec3(A, v):
     """A @ v for 3x3 by 3, with a summation order fixed by this source; see the note above."""
     return np.array([A[i][0]*v[0] + A[i][1]*v[1] + A[i][2]*v[2] for i in range(3)])
@@ -503,6 +511,7 @@ def MainSystemCreateMassPoint(mbs,
     if returnDict:
         rDict = {'nodeNumber':nodeNumber, 'bodyNumber': bodyNumber}
     
+    (markerNumber, loadNumber) = (None, None)
     if list(gravity) != [0.,0.,0.]: #        if np.linalg.norm(gravity) != 0.:
         markerNumber = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=bodyNumber))
         loadNumber = mbs.AddLoad(eii.LoadMassProportional(markerNumber=markerNumber, loadVector=gravity))
@@ -512,8 +521,8 @@ def MainSystemCreateMassPoint(mbs,
 
     if returnDict:
         return rDict
-    else:
-        return bodyNumber
+    _StoreCreateInfo(mbs, bodyNumber, {'nodeNumber': nodeNumber, 'markerBodyMass': markerNumber, 'loadNumber': loadNumber})
+    return bodyNumber
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -757,6 +766,7 @@ def MainSystemCreateRigidBody(mbs,
     if returnDict:
         rDict = {'nodeNumber':nodeNumber, 'bodyNumber': bodyNumber}
 
+    (markerNumber, loadNumber) = (None, None)
     if cMath.norm(gravity) != 0.:
         markerNumber = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=bodyNumber))
         loadNumber = mbs.AddLoad(eii.LoadMassProportional(markerNumber=markerNumber, loadVector=gravity))
@@ -767,8 +777,8 @@ def MainSystemCreateRigidBody(mbs,
 
     if returnDict:
         return rDict
-    else:
-        return bodyNumber
+    _StoreCreateInfo(mbs, bodyNumber, {'nodeNumber': nodeNumber, 'markerBodyMass': markerNumber, 'loadNumber': loadNumber})
+    return bodyNumber
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -882,6 +892,7 @@ def MainSystemCreateSpringDamper(mbs,
                                                                                                       color=color)
                                                                       ))
 
+    _StoreCreateInfo(mbs, oConnector, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oConnector
 
 
@@ -979,6 +990,7 @@ def MainSystemCreateCartesianSpringDamper(mbs,
                                                                                       drawSize=drawSize, color=color)
                                                                       ))
 
+    _StoreCreateInfo(mbs, oConnector, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oConnector
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1121,6 +1133,7 @@ def MainSystemCreateRigidBodySpringDamper(mbs,
                                                                                       drawSize=drawSize, color=color)
                                                                       ))
 
+    _StoreCreateInfo(mbs, oConnector, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oConnector
 
 
@@ -1294,6 +1307,7 @@ def MainSystemCreateTorsionalSpringDamper(mbs,
                                                                       ))
 
     
+    _StoreCreateInfo(mbs, oConnector, {'markerNumber0': mBody0, 'markerNumber1': mBody1, 'nodeNumber': nGeneric}, itemNumbers)
     return oConnector
 
 
@@ -1401,6 +1415,7 @@ def MainSystemCreateLinearSpringDamper(mbs,
                                                                      visualization=eii.VLinearSpringDamper(show=show,
                                                                                    drawSize=drawSize, color=color)
                                                                      ))
+    _StoreCreateInfo(mbs, oConnector, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oConnector
 
 
@@ -1436,7 +1451,9 @@ def _CheckJointAxisFeatures(where, mbs, itemNumbers, features, argumentName):
 def _AddJointAxisItems(mbs, jointName, suffix, bodies, pJ0, pJ1, MR0, MR1, axisIndex, features):
     """the items of the JointAxisFeatures features of the axis axisIndex of a joint (0-2 translation along, 3-5
     rotation about x, y, z of the joint frame, whose rotation relative to body 0 and 1 is MR0, MR1, at the local
-    positions pJ0, pJ1); the names are <item><suffix>:<jointName>; returns the marker of the joint coordinate"""
+    positions pJ0, pJ1); the names are <item><suffix>:<jointName>; returns the added items for createInfo, keyed
+    axisMarkerNumber, axisNodeNumber, axisConnectorNumber, axisConnectorNodeNumber, axisServoNumber with the suffix"""
+    nAngle = None
     e = [0., 0., 0.]
     e[axisIndex % 3] = 1.
     coordinateArgs = {'name': 'AxisCoordinate' + suffix + ':' + jointName, 'bodyNumbers': list(bodies),
@@ -1450,21 +1467,24 @@ def _AddJointAxisItems(mbs, jointName, suffix, bodies, pJ0, pJ1, MR0, MR1, axisI
         mAxis = mbs.AddMarker(eii.MarkerBodiesRelativeTranslationCoordinate(**coordinateArgs, axis0=list(_MatVec3(MR0, e))))
 
     mGround = _JointAxisGroundMarker(mbs)
+    (oConnector, oServo) = (None, None)
     if features.HasConnector():
         parameters = features.ConnectorParameters()
         nData = features.NumberOfDataCoordinates()
         if nData != 0:
             parameters['nodeNumber'] = mbs.AddNode(eii.NodeGenericData(name='AxisConnectorData' + suffix + ':' + jointName,
                                                    numberOfDataCoordinates=nData, initialCoordinates=[0.]*nData))
-        mbs.AddObject(eii.ObjectConnectorCoordinateSpringDamperExt(name='AxisConnector' + suffix + ':' + jointName,
+        oConnector = mbs.AddObject(eii.ObjectConnectorCoordinateSpringDamperExt(name='AxisConnector' + suffix + ':' + jointName,
                       markerNumbers=[mGround, mAxis], **parameters,
                       visualization=eii.VObjectConnectorCoordinateSpringDamperExt(show=False)))
     if features.HasServo():
         offset_t = features.servoOffsetUserFunction_t
-        mbs.AddObject(eii.ObjectConnectorCoordinate(name='AxisServo' + suffix + ':' + jointName, markerNumbers=[mGround, mAxis],
+        oServo = mbs.AddObject(eii.ObjectConnectorCoordinate(name='AxisServo' + suffix + ':' + jointName, markerNumbers=[mGround, mAxis],
                       offsetUserFunction=features.servoOffsetUserFunction, offsetUserFunction_t=0 if offset_t is None else offset_t,
                       visualization=eii.VObjectConnectorCoordinate(show=False)))
-    return mAxis
+    items = {'axisMarkerNumber': mAxis, 'axisNodeNumber': nAngle, 'axisConnectorNumber': oConnector,
+             'axisConnectorNodeNumber': parameters.get('nodeNumber') if oConnector is not None else None, 'axisServoNumber': oServo}
+    return {key + suffix: value for (key, value) in items.items()}
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1578,9 +1598,11 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
     oJoint = mbs.AddObject(eii.ObjectJointRevoluteZ(name=name,markerNumbers=[mBody0,mBody1],
                                                 **_RotationMarkerArgs(MR0, MR1), #only a rotation a marker cannot take (#2820)
              visualization=eii.VRevoluteJointZ(show=show, axisRadius=axisRadius, axisLength=axisLength, color=color) ))
+    axisItems = {}
     if axisFeatures is not None: #the rotation about z of the joint frame
-        _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 5, axisFeatures)
+        axisItems = _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 5, axisFeatures)
 
+    _StoreCreateInfo(mbs, oJoint, {**{'markerNumber0': mBody0, 'markerNumber1': mBody1}, **axisItems}, itemNumbers)
     return oJoint
 
 
@@ -1689,6 +1711,7 @@ def MainSystemCreateHelicalJoint(mbs, name='', itemNumbers=[None, None],
                                                    constrainedAxes=list(constrainedAxes),
              visualization=eii.VHelicalJointZ(show=show, axisRadius=axisRadius, axisLength=axisLength, color=color) ))
 
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oJoint
 
 
@@ -1797,9 +1820,11 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
     oJoint = mbs.AddObject(eii.ObjectJointPrismaticX(name=name,markerNumbers=[mBody0,mBody1],
                                                 **_RotationMarkerArgs(MR0, MR1), #only a rotation a marker cannot take (#2820)
              visualization=eii.VPrismaticJointX(show=show, axisRadius=axisRadius, axisLength=axisLength, color=color) ))
+    axisItems = {}
     if axisFeatures is not None: #the translation along x of the joint frame
-        _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 0, axisFeatures)
+        axisItems = _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 0, axisFeatures)
 
+    _StoreCreateInfo(mbs, oJoint, {**{'markerNumber0': mBody0, 'markerNumber1': mBody1}, **axisItems}, itemNumbers)
     return oJoint
 
 
@@ -1885,6 +1910,7 @@ def MainSystemCreateSphericalJoint(mbs, name='', itemNumbers=[None, None],
                                                     constrainedAxes=constrainedAxes,
              visualization=eii.VObjectJointSpherical(show=show, jointRadius=jointRadius, color=color) ))
 
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oJoint
 
 
@@ -2016,11 +2042,13 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
                                                   offsetUserFunction=offsetUserFunction,
                                                   offsetUserFunction_t=offsetUserFunction_t,
              visualization=eii.VObjectJointGeneric(show=show, axesRadius=axesRadius, axesLength=axesLength, color=color) ))
+    axisItems = {}
     if axisFeatures is not None:
         for axisIndex in sorted(axisFeatures):
-            _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], str(axisIndex), itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1,
-                               axisIndex, axisFeatures[axisIndex])
+            axisItems.update(_AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], str(axisIndex), itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1,
+                               axisIndex, axisFeatures[axisIndex]))
 
+    _StoreCreateInfo(mbs, oJoint, {**{'markerNumber0': mBody0, 'markerNumber1': mBody1}, **axisItems}, itemNumbers)
     return oJoint
 
 
@@ -2128,6 +2156,7 @@ def MainSystemCreateDistanceConstraint(mbs, name='',
                                                   visualization=eii.VSphericalJoint(show=show, jointRadius=0.5*drawSize, color=color) ))
         
 
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, itemNumbers)
     return oJoint
 
 
@@ -2228,11 +2257,13 @@ def MainSystemCreateCoordinateConstraint(mbs, name='',
         raise ValueError(errStr+'one of the two items must be a body or a node, but received: '+str(itemNumbers))
 
     markerNumbers = [None,None]
+    groundNodes = [None,None]
     for (i, item, kind) in zip(range(2), itemNumbers, kinds):
         markerName = 'Marker'+str(i)+':'+name if name != '' else ''
         coordinate = coordinates[i]
         if kind == 'ground':
             nPointGround = mbs.AddNode(eii.NodePointGround(visualization=eii.VNodePointGround(show=False)))
+            groundNodes[i] = nPointGround
             markerNumbers[i] = mbs.AddMarker(eii.MarkerNodeCoordinate(name=markerName, nodeNumber=nPointGround, coordinate=0,
                                                                       includeReferenceCoordinate=bool(includeReferenceCoordinates[i])))
             continue
@@ -2267,6 +2298,7 @@ def MainSystemCreateCoordinateConstraint(mbs, name='',
                            visualization=eii.VObjectConnectorCoordinate(show=show, drawSize=drawSize, color=color) ))
        
 
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': markerNumbers[0], 'markerNumber1': markerNumbers[1], 'groundNodeNumber0': groundNodes[0], 'groundNodeNumber1': groundNodes[1]}, itemNumbers)
     return oJoint
 
 
@@ -2370,6 +2402,7 @@ def MainSystemCreateRollingDisc(mbs, name='', bodyNumbers=[None, None],
                                                                                                   discWidth=discWidth, 
                                                                                                   color=color) ))
 
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': mBody0, 'markerNumber1': mBody1}, bodyNumbers)
     return oJoint
 
 
@@ -2509,6 +2542,7 @@ def MainSystemCreateRollingDiscPenalty(mbs, name='', bodyNumbers=[None, None],
                                                                  visualization = eii.VObjectConnectorRollingDiscPenalty(show=show, discWidth=discWidth, 
                                                                                                                         color=color) ))
                            
+    _StoreCreateInfo(mbs, oJoint, {'markerNumber0': mBody0, 'markerNumber1': mBody1, 'nodeNumber': nGeneric}, bodyNumbers)
     return oJoint
 
 
@@ -2643,7 +2677,7 @@ def MainSystemCreateSphereSphereContact(mbs, name='', itemNumbers=[None, None],
 
     nGeneric = mbs.AddNode(eii.NodeGenericData(initialCoordinates=dataInitialCoordinates,
                                          numberOfDataCoordinates=len(dataInitialCoordinates)))
-    oContact = mbs.AddObject(eii.ObjectContactSphereSphere(markerNumbers=[mBody0, mBody1],
+    oContact = mbs.AddObject(eii.ObjectContactSphereSphere(name=name, markerNumbers=[mBody0, mBody1],
                                                     nodeNumber=nGeneric,
                                                     spheresRadii=spheresRadii,
                                                     isHollowSphere1 = isHollowSphere1,
@@ -2663,7 +2697,8 @@ def MainSystemCreateSphereSphereContact(mbs, name='', itemNumbers=[None, None],
                                                     visualization=eii.VObjectContactSphereSphere(show=show, color=color),
                                                     ))
     
-    return oContact #nGeneric can be retrieved from oJoint easily via mbs.GetObject(oJoint)['nodeNumber']!
+    _StoreCreateInfo(mbs, oContact, {'markerNumber0': mBody0, 'markerNumber1': mBody1, 'nodeNumber': nGeneric}, itemNumbers)
+    return oContact
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2920,7 +2955,7 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
 
     nGeneric = mbs.AddNode(eii.NodeGenericData(initialCoordinates=dataInitialCoordinates,
                                          numberOfDataCoordinates=len(dataInitialCoordinates)))
-    oContact = mbs.AddObject(eii.ObjectContactSphereTriangle(markerNumbers=[mBody0, mBody1],
+    oContact = mbs.AddObject(eii.ObjectContactSphereTriangle(name=name, markerNumbers=[mBody0, mBody1],
                                                     nodeNumber=nGeneric,
                                                     sphereRadius=sphereRadius,
                                                     trianglePoints=TrianglePointsArgument(where, trianglePoints), #a list as well (#3347)
@@ -2945,7 +2980,8 @@ def MainSystemCreateSphereTriangleContact(mbs, name='', itemNumbers=[None, None]
                                                     visualization=eii.VObjectContactSphereTriangle(show=show, color=color),
                                                     ))
     
-    return oContact #nGeneric can be retrieved from oJoint easily via mbs.GetObject(oJoint)['nodeNumber']!
+    _StoreCreateInfo(mbs, oContact, {'markerNumber0': mBody0, 'markerNumber1': mBody1, 'nodeNumber': nGeneric}, itemNumbers)
+    return oContact
 
 
 
@@ -3023,14 +3059,16 @@ def CheckPrimitiveContact(where, name, itemNumbers, localPositions, localAxes, p
         RaiseTypeError(where=where, argumentName='color', received = color, expectedType = ExpectedType.Vector, dim=4)
 
 @docmeta(public=False)
-def AddPrimitiveContact(mbs, ItemType, VisuType, markers, numberOfPoints, law, show, color, shape):
+def AddPrimitiveContact(mbs, name, itemNumbers, ItemType, VisuType, markers, numberOfPoints, law, show, color, shape):
     """the data node of numberOfPoints contact points - blocks of 3 coordinates, of 4 with contactPlasticityRatio > 0,
-    4 more with frictionStiffness (#3546), apart at the start - and the contact item"""
+    4 more with frictionStiffness (#3546), apart at the start - and the contact item, named name; its createInfo"""
     blockSize = (4 if law.get('contactPlasticityRatio', 0) != 0 else 3) + (4 if law.get('frictionStiffness', 0) != 0 else 0)
     nData = mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=numberOfPoints*blockSize,
                                             initialCoordinates=([1] + [0]*(blockSize - 1))*numberOfPoints))
-    return mbs.AddObject(ItemType(markerNumbers=markers, nodeNumber=nData, visualization=VisuType(show=show, color=color),
-                                  **shape, **law))
+    oContact = mbs.AddObject(ItemType(name=name, markerNumbers=markers, nodeNumber=nData, visualization=VisuType(show=show, color=color),
+                                      **shape, **law))
+    _StoreCreateInfo(mbs, oContact, {'markerNumber0': markers[0], 'markerNumber1': markers[1], 'nodeNumber': nData}, itemNumbers)
+    return oContact
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @extends(exudyn.MainSystem)
@@ -3093,7 +3131,7 @@ def MainSystemCreateSphereCylinderContact(mbs, name='', itemNumbers=[None, None]
                           {'sphereRadius': sphereRadius, 'cylinderRadius': cylinderRadius, 'cylinderLength': cylinderLength}, law, show, color)
     markers = [ItemMarker(mbs, name, 0, itemNumbers[0], localPosition0, useRigidMarker=dynamicFriction != 0),
                ShapeMarker(mbs, name, 1, itemNumbers[1], AxisHT(localPosition1, localAxis1))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactSphereCylinder, eii.VObjectContactSphereCylinder, markers, 1, law, show, color,
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactSphereCylinder, eii.VObjectContactSphereCylinder, markers, 1, law, show, color,
                                dict(sphereRadius=sphereRadius, cylinderRadius=cylinderRadius, cylinderLength=cylinderLength))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3178,7 +3216,7 @@ def MainSystemCreateCylinderCylinderContact(mbs, name='', itemNumbers=[None, Non
                           {'cylindersRadii': cylindersRadii, 'cylindersLengths': cylindersLengths}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], AxisHT(localPosition0, localAxis0)),
                ShapeMarker(mbs, name, 1, itemNumbers[1], AxisHT(localPosition1, localAxis1))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactCylinderCylinder, eii.VObjectContactCylinderCylinder, markers,
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactCylinderCylinder, eii.VObjectContactCylinderCylinder, markers,
                                8 if isHollowCylinder1 else 4, law, show, color,
                                dict(cylindersRadii=cylindersRadii, cylindersLengths=cylindersLengths, isHollowCylinder1=isHollowCylinder1,
                                     isCapsule0=isCapsule0, isCapsule1=isCapsule1))
@@ -3262,7 +3300,7 @@ def MainSystemCreateCylinderTriangleContact(mbs, name='', itemNumbers=[None, Non
                           {'cylinderRadius': cylinderRadius, 'cylinderLength': cylinderLength}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], AxisHT(localPosition0, localAxis0)),
                ShapeMarker(mbs, name, 1, itemNumbers[1], AxisHT(localPosition1, [0, 0, 1]))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactCylinderTriangle, eii.VObjectContactCylinderTriangle, markers, 4, law, show, color,
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactCylinderTriangle, eii.VObjectContactCylinderTriangle, markers, 4, law, show, color,
                                dict(cylinderRadius=cylinderRadius, cylinderLength=cylinderLength, trianglePoints=points, infinitePlane=infinitePlane))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3340,7 +3378,7 @@ def MainSystemCreateConeConeContact(mbs, name='', itemNumbers=[None, None],
                           {'conesLengths': conesLengths}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], AxisHT(localPosition0, localAxis0)),
                ShapeMarker(mbs, name, 1, itemNumbers[1], AxisHT(localPosition1, localAxis1))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactConeCone, eii.VObjectContactConeCone, markers, 8 if isHollowCone1 else 4, law, show, color,
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactConeCone, eii.VObjectContactConeCone, markers, 8 if isHollowCone1 else 4, law, show, color,
                                dict(conesRadii0=conesRadii0, conesRadii1=conesRadii1, conesLengths=conesLengths, isHollowCone1=isHollowCone1))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3418,7 +3456,7 @@ def MainSystemCreateConeTriangleContact(mbs, name='', itemNumbers=[None, None],
                           {'coneLength': coneLength}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], AxisHT(localPosition0, localAxis0)),
                ShapeMarker(mbs, name, 1, itemNumbers[1], AxisHT(localPosition1, [0, 0, 1]))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactConeTriangle, eii.VObjectContactConeTriangle, markers, 4, law, show, color,
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactConeTriangle, eii.VObjectContactConeTriangle, markers, 4, law, show, color,
                                dict(coneRadii=coneRadii, coneLength=coneLength, trianglePoints=points, infinitePlane=infinitePlane))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3501,7 +3539,7 @@ def MainSystemCreateConvexConvexContact(mbs, name='', itemNumbers=[None, None],
         shape[key] = array if columns == 'int' else array + np.array(localPosition0 if key == 'points0' else localPosition1)
     CheckPrimitiveContact(where, name, itemNumbers, [localPosition0, localPosition1], {}, {}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], np.eye(4)), ShapeMarker(mbs, name, 1, itemNumbers[1], np.eye(4))]
-    return AddPrimitiveContact(mbs, eii.ObjectContactConvexConvex, eii.VObjectContactConvexConvex, markers, 8, law, show, color, shape)
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactConvexConvex, eii.VObjectContactConvexConvex, markers, 8, law, show, color, shape)
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3570,7 +3608,7 @@ def MainSystemCreatePrimitiveConvexContact(mbs, name='', itemNumbers=[None, None
     CheckPrimitiveContact(where, name, itemNumbers, [localPosition0, localPosition1], {0: localAxis0}, {'radius': [radius if int(primitiveType) != 3 else max(radius, radius1)]}, law, show, color)
     markers = [ShapeMarker(mbs, name, 0, itemNumbers[0], AxisHT(localPosition0, localAxis0)), ShapeMarker(mbs, name, 1, itemNumbers[1], np.eye(4))]
     shape.update(primitiveType=primitiveType, radius=radius, radius1=radius1, length=length)
-    return AddPrimitiveContact(mbs, eii.ObjectContactPrimitiveConvex, eii.VObjectContactPrimitiveConvex, markers, 4, law, show, color, shape)
+    return AddPrimitiveContact(mbs, name, itemNumbers, eii.ObjectContactPrimitiveConvex, eii.VObjectContactPrimitiveConvex, markers, 4, law, show, color, shape)
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3853,8 +3891,9 @@ def MainSystemCreateKinematicTree(mbs,
         data['nLinks'], data['referenceCoordinates'], data['initialCoordinates'], data['initialCoordinates_t'], data['jointForceVector'], data['jointPositionOffsetVector'], data['jointVelocityOffsetVector'], data['linkMasses'], data['linkCOMs'], data['linkInertiasCOM'], data['jointTypes'], data['jointHTs'], data['graphicsDataList'], data['baseGraphicsDataList0'], data['jointPControlVector'], data['jointDControlVector'], data['linkParents'], data['hasPDcontrol'])
 
 
+    oBaseGround = None
     if len(baseGraphicsDataList0) != 0:
-        mbs.CreateGround(referencePosition=baseOffset,
+        oBaseGround = mbs.CreateGround(referencePosition=baseOffset,
                          graphicsDataList=baseGraphicsDataList0)
 
     #create node for unknowns of KinematicTree
@@ -3886,6 +3925,7 @@ def MainSystemCreateKinematicTree(mbs,
                                                 visualization=eii.VObjectKinematicTree(show = show, graphicsDataList = graphicsDataList)
                                                 ))
 
+    _StoreCreateInfo(mbs, oKT, {'nodeNumber': nGeneric, 'groundNumber': oBaseGround}, [])
     return oKT
 
 
@@ -4165,6 +4205,7 @@ def MainSystemCreateForce(mbs,
                                                  bodyFixed=bodyFixed, 
                                                  loadVectorUserFunction=loadVectorUserFunction))
 
+    _StoreCreateInfo(mbs, loadNumber, {'markerNumber': markerNumber}, [itemNumber])
     return loadNumber
 
 
@@ -4249,6 +4290,7 @@ def MainSystemCreateTorque(mbs,
                                                   bodyFixed=bodyFixed,
                                                   loadVectorUserFunction=loadVectorUserFunction))
 
+    _StoreCreateInfo(mbs, loadNumber, {'markerNumber': markerNumber}, [itemNumber])
     return loadNumber
 
 
@@ -4428,6 +4470,7 @@ def CreateDistanceSensor(mbs, generalContactIndex,
                                               fileName=fileName,
                                               sensorUserFunction=__UFsensorDistance))
 
+    _StoreCreateInfo(mbs, sUF, {'groundNumber': graphicsObject}, [])
     return sUF
 
 

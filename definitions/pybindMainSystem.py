@@ -35,7 +35,7 @@ pb = PybindInterface()
 pb.CreateNewRSTfile('MainSystem')
 classStr = 'MainSystem'
 pb.DefPyStartClass(classStr, classStr, 
-                    r"""MainSystem is the class which defines a (multibody) system and it's instance if usually called `mbs`. Interactions with the system are done via MainSystem, either through, e.g., `mbs.AddObject(...)` or with create functions, such as `mbs.CreateRigidBody(...)`; States are accessible via `mbs.systemData`. The MainSystem shall only be created from a SystemContainer `SC` using `SC.AddSystem()`; do not use `exu.MainSystem()`, as the latter one would not be linked to a SystemContainer. Having already a valid `mbs`, you may use `SC.AppendSystem(mbs)`. """,
+                    r"""MainSystem is the class which defines a (multibody) system and it's instance if usually called `mbs`. Interactions with the system are done via MainSystem, either through, e.g., `mbs.AddObject(...)` or with create functions, such as `mbs.CreateRigidBody(...)`; States are accessible via `mbs.systemData`. The MainSystem shall only be created from a SystemContainer `SC` using `SC.AddSystem()`; do not use `exu.MainSystem()`, as the latter one would not be linked to a SystemContainer. Having already a valid `mbs`, you may use `SC.AppendSystem(mbs)`. The index that `mbs.Add...` returns is a handle of the item, `oMass.mass = 2`, see {ref}`sec-itemindex`.""",
                     forbidPythonConstructor=False)
 
 pb.AddDocu(
@@ -357,7 +357,7 @@ pb.DefFinishTable()#only finalize latex table
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #create extensions
-pb.DefStartClass('MainSystem extensions (create)',r"""This section represents extensions to MainSystem, which are direct calls to Python functions; the 'create' extensions to simplify the creation of multibody systems, such as CreateMassPoint(...); these extensions allow a more intuitive interaction with the MainSystem class, see the following example. For activation, import `exudyn.misc.mainSystemExtensions` or `exudyn.utilities`""", subSection=True,labelName='sec:mainsystem:pythonExtensionsCreate')
+pb.DefStartClass('MainSystem extensions (create)',r"""This section represents extensions to MainSystem, which are direct calls to Python functions; the 'create' extensions to simplify the creation of multibody systems, such as CreateMassPoint(...); these extensions allow a more intuitive interaction with the MainSystem class, see the following example. For activation, import `exudyn.misc.mainSystemExtensions` or `exudyn.utilities`. A Create function returns the handle of its main item; the items it added besides it are in `createInfo` of the handle, see {ref}`sec-createinfo`.""", subSection=True,labelName='sec:mainsystem:pythonExtensionsCreate')
 
 pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='create')
 

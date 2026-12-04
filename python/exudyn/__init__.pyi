@@ -3901,7 +3901,8 @@ class MainSystem:
 
     Interactions with the system are done via MainSystem, either through, e.g., ``mbs.AddObject(...)`` or with create functions, such as ``mbs.CreateRigidBody(...)``; States are accessible via ``mbs.systemData``
     The MainSystem shall only be created from a SystemContainer ``SC`` using ``SC.AddSystem()``; do not use ``exu.MainSystem()``, as the latter one would not be linked to a SystemContainer
-    Having already a valid ``mbs``, you may use ``SC.AppendSystem(mbs)``.
+    Having already a valid ``mbs``, you may use ``SC.AppendSystem(mbs)``
+    The index that ``mbs.Add...`` returns is a handle of the item, ``oMass.mass = 2``, see {ref}``sec-itemindex``.
     """
     @overload
     def Assemble(self) -> None: 

@@ -60,27 +60,8 @@ pb.AddDocu(r"""Understanding the usage of functions for python object `SystemCon
 pb.AddDocuNotebook('python/Notebooks/reference/generalInformation.ipynb', part='containers')
 pb.AddDocu(r"""If you run a parameter variation (check `Examples/parameterVariationExample.py`), you may reset or delete the created `MainSystem` `mbs` and the `SystemContainer` `SC` before creating new instances in order to avoid memory growth.""")
 
-#+++++++++++++++++++++++++++++++++++
-#ITEMINDEX
-pb.AddDocu(r"""Many functions will work with node numbers (`NodeIndex`), object numbers (`ObjectIndex`),marker numbers (`MarkerIndex`) and others. These numbers are special Python objects, which have been introduced in order to avoid mixing up, e.g., node and object numbers. 
-
-For example, the command `mbs.AddNode(...)` returns a `NodeIndex`. For these indices, the following rules apply:""",
-                section='Item index', sectionLevel=2,sectionLabel='sec:itemIndex')
-pb.AddDocuList(itemList=[
-r"""`mbs.Add[Node|Object|...](...)` returns a specific `NodeIndex`, `ObjectIndex`, ...""",
-r"""You can create any item index, e.g., using `ni = NodeIndex(42)` or `oi = ObjectIndex(42)`""",
-'The benefit of these indices comes as they may not be mixed up, e.g., using an object index instead of a node index.',
-r"""You can convert any item index, e.g., NodeIndex `ni` into an integer number using `int(ni)` of `ni.GetIndex()`""",
-r"""Still, you can use integers as initialization for item numbers, e.g.:
-
-`mbs.AddObject(MassPoint(nodeNumber=13, ...))`
-
-However, it must be a pure integer type.""",
-r"""You can make integer calculations with such indices, e.g., `oi = 2*ObjectIndex(42)+1` restricing to addition, subtraction and multiplication. Currently, the result of such calculations is a `int` type andoperating on mixed indices is not checked (but may raise exceptions in future).""",
-r"""You can also print item indices, e.g., `print(ni)` as it converts to string by default.""",
-r"""If you are unsure about the type of an index, use `ni.GetTypeString()` to show the index type.""",
-r"""An index that the system returns (`mbs.Add...`, `mbs.Create...`, `mbs.Get...Number`, an index in a parameter) is a handle of its item: its parameters are attributes, `oMass.mass = 2`, see {ref}`sec-overview-items-handles`; an index created by the user is a number only."""
-    ], itemText='[]')
+pb.AddDocu(r"""The items of a system are given by their typed indices, `NodeIndex`, `ObjectIndex`, ..., and the index that
+the system returns is a handle of its item, `oMass.mass = 2`: see {ref}`sec-itemindex`.""")
 
 pb.AddDocu(r"""As a key concept to working with Exudyn , most data which is retrieved by C++ interface functions is copied.
 Experienced Python users may know that it is a key concept to Python to often use references instead of copying, which is

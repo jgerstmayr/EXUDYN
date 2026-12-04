@@ -185,33 +185,24 @@ the reference points, the frames and the cases that are refused.
 ### Item numbers and handles
 
 Every item has a number, counted from 0 for each kind. `mbs.AddObject(...)` returns it as an `ObjectIndex`
-(`NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex` for the other kinds), and a function that expects an object
-number takes this index or a plain `int`. The index that the system returns - from `mbs.Add...`, the `mbs.Create...`
-functions, `mbs.Get...Number` and the parameters that hold indices - is in addition a **handle**: it knows its
-system and gives access to the item:
+(`NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex`, `MaterialIndex` for the other kinds), and a function that
+expects an object number takes this index or a plain `int`. The index that the system returns - from `mbs.Add...`,
+the `mbs.Create...` functions, `mbs.Get...Number` and the parameters that hold indices - is in addition a **handle**:
+it knows its system and gives access to the item:
 
 ```python
-oMass = mbs.CreateMassPoint(referencePosition=[1,0,0], mass=1)
+oMass = mbs.CreateMassPoint(referencePosition=[1,0,0], mass=1, gravity=[0,-9.81,0])
 oSpring = mbs.CreateSpringDamper(itemNumbers=[oGround, oMass], stiffness=400)
 oMass.mass = 2                     #the same as mbs.SetObjectParameter(oMass, 'mass', 2)
 print(oSpring.stiffness)           #mbs.GetObjectParameter(oSpring, 'stiffness')
 m1 = oSpring.markerNumbers[1]      #the indices in a parameter are handles as well
-print(m1.typeName, m1.bodyNumber)  #'MarkerBodyPosition' 1
 oSpring.visualization.show = False #the visualization parameters, 'Vshow' of mbs.SetObjectParameter
-print(oMass.GetDict())             #mbs.GetObject(oMass); also GetOutput, GetOutputBody, Inspect, ComputeItem
+print(dict(oMass))                 #the attributes of the handle; oMass.GetItemDict() is mbs.GetObject(oMass)
+print(oMass.createInfo)            #what CreateMassPoint added besides the body: node, marker and load of gravity
 ```
 
-The parameters of the item are the attributes of its handle, the visualization parameters those of `.visualization`;
-`typeName` is the class name in `exudyn.itemInterface` and `mainSystem` the system. A sensor handle gives
-`GetValues()` and `GetStoredData()`, a load handle `GetValues()`. A handle is still the number of the item: it works
-in arithmetic, as a list index and with `int()`, it is pickled as the number, and two indices are compared by
-`int()`. An index made by the user, `exu.ObjectIndex(3)`, is a number only and raises an `AttributeError` for an
-attribute. After `mbs.Reset()`, or when the system is deleted, its handles raise an `ExudynValueError`; after
-`mbs.DeleteObject(...)` a handle is the item that has its number now, as the numbers of the items behind it move.
-
-A parameter is also given by its **parameter ID**, an integer of the class in `exudyn.itemInterface`:
-`mbs.GetObjectParameter(oMass, ObjectMassPoint.parameterIDs.mass)` is the same as `'mass'` and saves the search of the
-name, e.g. in a user function called in every step. An ID of another item type raises an `ExudynValueError`.
+The functions of the handle, the parameter IDs (`ObjectMassPoint.parameterIDs.mass`), `createInfo` of each Create
+function, and what happens to a handle after `mbs.Reset()` or a deletion: {ref}`sec-itemindex`.
 
 (sec-overview-items-coordinates)=
 ### Reference coordinates and displacements

@@ -165,11 +165,14 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,
-  `oMass.GetDict()`, `oMass.GetOutputBody(...)`, `sensor.GetValues()`, `sensor.GetStoredData()`. It is still the
+  `dict(oMass)`, `oMass.GetItemDict()`, `oMass.GetOutputBody(...)`, `sensor.GetValues()`, `sensor.GetStoredData()`. It is still the
   number of the item; an index made by the user (`exu.ObjectIndex(3)`) is a number only, and the handles of a reset
   system raise an error. `mbs.Get/Set...Parameter` take the parameter by its name or by its ID,
   `ObjectMassPoint.parameterIDs.mass` of `exudyn.itemInterface`, which saves the search of the name
-  ({ref}`sec-overview-items-handles`, [itemHandlesTest.py](../../python/TestModels/itemHandlesTest.py)).
+  ({ref}`sec-itemindex`, [itemHandlesTest.py](../../python/TestModels/itemHandlesTest.py)).
+- **createInfo** (#3882): the handle that a `mbs.Create...` function returns gives the items it added besides its main
+  item, `oBody.createInfo['loadNumber']`, `oJoint.createInfo['markerNumber0']` ({ref}`sec-createinfo`). The contact
+  Create functions name the contact by `name`, as the joints, so that `mbs.GetObjectNumber(name)` finds it.
 - **Five demos in `python/Examples/demos`** (#3843), each a larger model that combines new features with established
   ones and prints the quantity it checks: `hydraulicTipper.py` (a hydraulic cylinder tips crates, convex polytopes
   with friction, into a pit), `marbleSpiral.py` (marbles on a spiral of curves of `curves.CurveBuilder` drop into a

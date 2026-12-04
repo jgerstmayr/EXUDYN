@@ -13,8 +13,9 @@ You can view and download this file on Github: [itemHandlesTest.py](https://gith
 # Details:  The item handles: the index that mbs.Add..., mbs.Create... and mbs.Get...Number return knows its system.
 #           The parameters of the item are its attributes (oMass.mass, oMass.name = ...), the visualization
 #           parameters those of oMass.visualization, and the functions of the system are those of the handle
-#           (GetDict, GetOutput, GetValues, GetStoredData); an index in a parameter is a handle as well. The parameter
-#           IDs of itemInterface (ObjectMassPoint.parameterIDs.mass) read and write a parameter like its name.
+#           (GetItemDict, GetOutput, GetValues, GetStoredData); an index in a parameter is a handle as well; dict(oMass)
+#           gives the attributes; createInfo the items that a Create function added besides its main item. The
+#           parameter IDs of itemInterface (ObjectMassPoint.parameterIDs.mass) read and write a parameter like its name.
 #           A plain index, an unknown name and a handle of a reset system are refused with clear errors.
 #           A mass on a spring is simulated, its mass set through the handle; the result is the sum of the coordinates of the mass
 #           at the end plus the number of failed checks.
@@ -81,10 +82,25 @@ Check(nodeNumber.typeName == 'NodePoint' and list(nodeNumber.referenceCoordinate
 #the visualization parameters, and the dictionary of the item
 Check(oSpring.visualization.show == True, 'visualization.show')
 oSpring.visualization.show = False
-Check(mbs.GetObjectParameter(oSpring, 'Vshow') == False and 'drawSize' in oSpring.visualization.GetDict(), 'visualization set')
-d = oMass.GetDict()
-Check(d['objectType'] == 'MassPoint' and d['mass'] == 2, 'GetDict')
-Check(oMass.createInfo is None, 'createInfo')
+Check(mbs.GetObjectParameter(oSpring, 'Vshow') == False and dict(oSpring.visualization)['show'] == False, 'visualization set')
+d = oMass.GetItemDict()
+Check(d['objectType'] == 'MassPoint' and d['mass'] == 2 and list(d) == list(mbs.GetObject(oMass)), 'GetItemDict')
+d = dict(oMass) #the attributes of the handle
+Check(d['typeName'] == 'ObjectMassPoint' and d['mass'] == 2 and 'show' in d['visualization'] and 'Vshow' not in d
+      and list(d['createInfo']) == list(oMass.createInfo), 'dict of the handle')
+
+#createInfo: what the Create function added besides the main item
+info = oMass.createInfo
+Check(sorted(info) == ['loadNumber', 'markerBodyMass', 'nodeNumber'] and info['loadNumber'].typeName == 'LoadMassProportional'
+      and int(info['nodeNumber']) == int(oMass.nodeNumber), 'createInfo of a body with gravity')
+Check(sorted(oSpring.createInfo) == ['markerNumber0', 'markerNumber1'] and int(oSpring.createInfo['markerNumber1'].bodyNumber) == 1,
+      'createInfo of a connector')
+mGiven = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oMass))
+oSpring2 = mbs.CreateSpringDamper(itemNumbers=[oGround, mGiven], referenceLength=1, stiffness=0)
+Check(list(oSpring2.createInfo) == ['markerNumber0'], 'a marker given to a Create function is not in createInfo')
+Check(oGround.createInfo is None and mbs.AddObject(ObjectGround()).createInfo is None, 'createInfo None: nothing added')
+Check(mbs.CreateMassPoint(referencePosition=[5, 0, 0], mass=1, returnDict=True)['bodyNumber'].createInfo is None,
+      'returnDict: no createInfo')
 
 #the handle is still the number of the item; two indices compare by int(), as before
 Check(int(oMass) == 1 and oMass + 1 == 2 and int(pickle.loads(pickle.dumps(oMass))) == 1, 'the number')

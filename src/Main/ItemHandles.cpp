@@ -120,6 +120,8 @@ namespace
 		auto c = py::reinterpret_borrow<py::class_<TItemIndex>>(m.attr(className));
 		c.def("__getattr__", &HandleGetAttribute<TItemIndex>, "a parameter of the item, oBody.mass; only for an index the system returned (a handle)")
 		 .def("__setattr__", &HandleSetAttribute<TItemIndex>, "set a parameter of the item, oBody.mass = 2")
+		 .def("_WithSystem", [](const TItemIndex& self, MainSystem& mainSystem) { TItemIndex handle(self.GetIndex()); handle.SetMainSystem(&mainSystem, mainSystem.handleToken.Get()); return handle; },
+			"internal: the handle of this number in the system, for createInfo (python/exudyn/misc/itemHandles.py)")
 		 .def_property_readonly("mainSystem", [](const TItemIndex& self) { return py::cast(&HandleSystem(self), py::return_value_policy::reference); },
 			"the MainSystem of the item")
 		 .def_property_readonly("typeName", [](const TItemIndex& self) { return STDstring(HandleItem(self)->GetParameterIDTable().typeName); },

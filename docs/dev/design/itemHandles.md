@@ -151,13 +151,14 @@ k = oSpring.stiffness                      #GetObjectParameter
 oBody.visualization.show = False           #'Vshow'
 oJoint.markerNumbers[1].localHT            #an index returned by a getter is a handle, too
 
-oJoint.GetDict()                           #mbs.GetObject(oJoint)
+oJoint.GetItemDict()                       #mbs.GetObject(oJoint)
+dict(oJoint)                               #the attributes: typeName, parameters, visualization, createInfo
 oJoint.GetOutput(exu.OutputVariableType.ForceLocal)  #mbs.GetObjectOutput; GetOutputBody for bodies
 oJoint.Inspect()                           #mbs.Inspect(oJoint)
 oBody.ComputeItem(exu.ComputeItemType.MassMatrix)
 oJoint.name, oJoint.typeName               #the name, 'ObjectJointRevoluteZ'
 oJoint.mainSystem                          #the MainSystem
-oJoint.createInfo.markers                  #section 4
+oJoint.createInfo['markerNumber0']         #section 4
 sensor.GetStoredData(), sensor.GetValues() #for a SensorIndex
 ```
 
@@ -180,7 +181,13 @@ through the table of 2.1, the result is cached per (type, name). An attribute th
 (`__init__.pyi`) cannot list the parameters per item, as all objects share `ObjectIndex`; the completion of an IDE comes
 from `parameterIDs` (2.2).
 
-**A material handle** is the proposal of section 3.4 (RG9.26.3).
+**`dict(o)` and `GetItemDict()`.** The handle and `.visualization` are iterable over (name, value), so that `dict(o)`
+gives the attributes of the handle - `typeName`, the parameters, `visualization` as the dict of the visualization
+parameters without `V`, and `createInfo` - and `dict(o.visualization)` the visualization parameters; no `GetDict()` on
+the substructures. `o.GetItemDict()` is the dict of the item, `mbs.GetObject(o)`, without `createInfo`. The iteration
+makes `hasattr(o, '__iter__')` true for an index; a single index is told from a list by `isinstance(x, list)`.
+
+**A material handle**: section 3.4 (RG9.26.3).
 
 Not on the handle: what needs the solver or the settings (`SolveDynamic`, `Assemble`), the functions of several items
 (`DrawSystemGraph`), and the system data of coordinates (`mbs.systemData`, which has its own LTG access).
@@ -258,25 +265,26 @@ hides the difference: `oBody.visualization.show` reaches `'Vshow'`, `mSteel.damp
 
 ## 4. What a Create function added: `createInfo`
 
-A Create function stores what it added in the `MainSystem`, keyed by the main item it returns: the name of the function
-and a dict of the added items, e.g. for `CreateRigidBody` the node, the marker of the mass and the load of gravity, for
-`CreateRevoluteJoint` the two markers, for a contact its data node. The handle reads them as `oJoint.createInfo.markers`
-(an object over the dict, `AttributeError` with the keys that exist); `oJoint.createInfo` is `None` for an item that no
-Create function made. The name `createInfo` says what it is - the information of the creation - and leaves room for
-more than the added items (the name of the Create function, `createInfo.function`, later perhaps its arguments).
+A Create function stores what it added besides its main item, and `createInfo` of the handle of the main item reads it:
+a plain dict of handles (`oBody.createInfo['loadNumber']`), checked as a dict (`'loadNumber' in oBody.createInfo`), or
+`None` for an item that no Create function made. **Every item the function added is a key; a key is there only if the
+function added the item**: a marker given in `itemNumbers` is not in it, the gravity items only with gravity, the
+ground nodes of CreateCoordinateConstraint only for a side on ground. The main item is not in its own `createInfo`
+(no `bodyNumber` of a body). The keys are the parameter names of the main item where one refers to the item
+(`nodeNumber`), per side with the index of the side (`markerNumber0`, `markerNumber1`), and names of their own for the
+rest (`markerBodyMass`, `loadNumber`, `groundNumber`, `groundNodeNumber0`, the `axis...Number` of JointAxisFeatures,
+followed by the axis index for the generic joint). The table of the keys is in the reference,
+`docs/generated/cInterface/ItemIndices.md` (`pybindItemIndices.py`).
 
-Stored in the system rather than in the handle, so that a handle made later (`mbs.GetObjectNumber('joint1')`, a loop
-over the objects) sees it too; it is copied with the system and can be saved by the export of the system
-(systemExport.md); a handle stays a fixed-size object. Only the Create functions write it; `mbs.Reset()` clears it.
+Stored in `mbs.sys['createInfo']`, keyed by (index class, number), as plain indices (a handle in the dict would keep
+the system of a copy made by `GetDictionary`); `createInfo` makes the handles of its system when read (`_WithSystem`).
+So a handle made later (`mbs.GetObjectNumber('joint1')`) sees it, and a copy of the system has it. `mbs.Reset()` and
+any deletion of a node, object, marker, load or sensor clear it, as the numbers move.
 
-**Which items each Create function exposes**, and under which keys, is decided in RG9.26.2 from the table of
-appendix A: every Create function returns the index (the handle) of its main item, the others are in `createInfo`
-under names that follow the parameters of the main item. Until RG9.26.2, `createInfo` of every handle is `None`.
-
-**`returnDict`** stays for `CreateMassPoint` and `CreateRigidBody`, where it is widely used; its dict is the same
-information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow those of `returnDict`:
-`nodeNumber`, `bodyNumber`, `markerBodyMass`, `loadNumber`), built from it. No other Create function gets a
-`returnDict`: they return the handle of their main item and expose the rest through `createInfo`.
+**What has no `createInfo`**: the functions that return a dict or a list (CreateSphereQuadContact,
+CreateFFRFReducedOrderObject) and CreateDistanceSensorGeometry stay as they are, and so do the library functions that
+build an assembly (robots, machines, FEM, beams). With `returnDict=True`, CreateMassPoint and CreateRigidBody return
+their dict as before and store no `createInfo`. The symbolic user items (`UserItemCreator`) have no `createInfo`.
 
 ## 5. Steps
 
@@ -287,9 +295,7 @@ information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow
 - **Handles**: the members of 3.1, the token in `MainSystem`, the handles from all functions that return indices,
   `__getattr__`/`__setattr__` by the IDs, the functions of 3.2; test model for the handle API and the stale-handle
   errors. Medium to high (pybind, all returns of indices).
-- **`createInfo`** (RG9.26.2): the storage in `MainSystem`, `createInfo` on the handle, every Create function
-  returning the handle of its main item and its other items under the keys of appendix A; `returnDict` of the bodies
-  built from it. Medium.
+- **`createInfo`** (RG9.26.2): section 4; `dict(o)` and `GetItemDict()`; the reference page of the item indices.
 - **Material handles** (RG9.26.3): section 3.4, the IDs of the material paths. Medium.
 - **Symbolic `ItemParameter`** (2.3): after the IDs, with RG12/RG14.
 - **JointAxisFeatures**: RG9.29, [connectorBacklash.md](connectorBacklash.md).
@@ -302,17 +308,21 @@ information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow
    (`CreateSphereQuadContact`); the other items are in `createInfo`. The table of all Create functions (appendix A) is
    decided first, in RG9.26.2.
 3. **`returnDict`** stays for 1.15; whether it is declared deprecated is decided once `createInfo` is in the examples.
-4. **Materials** get a hierarchical dict interface like the items: section 3.4 with its questions, RG9.26.3.
+   With `returnDict=True` the returned indices have no `createInfo`.
+4. **Materials** get a hierarchical dict interface like the items: section 3.4, RG9.26.3.
+5. **The table of appendix A** (RG9.26.2): the dicts and lists stay - a function with no main item (SphereQuad, a list
+   of beams) keeps its dict, a function with both forms (`returnDict`) keeps both, no second form is added to a function
+   that returns only a dict or a list, the library functions are not changed; new functions return their main item
+   where they have one. `createInfo` holds every item the function added, the main item not; *less is better*.
+6. **`dict(handle)` instead of `GetDict()`**: the handle and its substructures are iterable, `dict(o)` gives the
+   attributes with `createInfo`; `GetItemDict()` the dict of the item as `mbs.GetObject(o)`.
+7. **The contacts** take `name` as the joints do (anomaly 7).
 
-## Appendix A. The Create functions (for the decision of RG9.26.2)
+## Appendix A. The Create functions (the survey of RG9.26.2)
 
-What each Create function returns and adds (2026-12-04), its proposed main item, returned as its handle, and the
-proposed keys of `createInfo`. **The rule of the keys**: a key is the name of the parameter of the main item that
-refers to the added item (`markerNumbers`, `nodeNumber`, `nodeNumbers`, `dataNodeNumbers`, `nodeNumbersAE`,
-`materialNumber`); only items the main item does not refer to get a name of their own (`markerBodyMass`,
-`loadNumber`, `groundNumber`, ...). `markerNumbers` holds the markers the item uses, whether the function added them
-or they were given. A key is present only if the function added the item (gravity, an option). Line numbers refer to
-`python/exudyn/misc/mainSystemExtensions.py`.
+What each Create function returns and adds (2026-12-04), with the main item and the keys of `createInfo` as they
+were proposed; the decision is section 6, item 5, the keys as implemented are those of section 4 and of the reference
+page (per side `markerNumber0`, `markerNumber1` instead of `markerNumbers`; the dicts and lists unchanged).
 
 **`mbs.Create...`** (python/exudyn/misc/mainSystemExtensions.py, bound by `@extends(exu.MainSystem)`):
 
@@ -365,7 +375,7 @@ Not counted, as they add no items: CreateDirectoryForFile, CreateTCPIPconnection
 `ResultsMonitor.Create`, CreateTetrahedralBlockMesh, CreateReevingCurve, CreateSymbolicUserFunction,
 CreateNGsolveBoundaryNodeSets, CreateParticlesInBox (points and radii, no mbs).
 
-**Anomalies, for the decision:**
+**Anomalies** (decided in section 6, item 5; implemented as section 4 says):
 
 1. **A dict or list instead of an index**: CreateSphereQuadContact, CreateFFRFReducedOrderObject (markers keyed by
    names the user chooses), the robotics and machines functions, the FEM functions, the beam generators. *Proposal*:

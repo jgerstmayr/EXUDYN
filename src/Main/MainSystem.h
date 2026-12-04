@@ -129,6 +129,7 @@ public:
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   SYSTEM FUNCTIONS
 	void Reset();
+	void ClearCreateInfo();
 	bool GetFlagSystemIsConsistent() const { return GetCSystem().IsSystemConsistent(); }
 	void SetFlagSystemIsConsistent(bool flag) { GetCSystem().SetSystemIsConsistent(flag); }
 
