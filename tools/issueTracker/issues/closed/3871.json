@@ -1,0 +1,15 @@
+{
+  "number": 3871,
+  "title": "The implicit solver warns of memory allocations in every step in ballOnRubberMat.py",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "python/Examples/demos/ballOnRubberMat.py (ObjectContactSurfaceSurface against a SpherePatch) warns: implicit second order time integration detected large amount (108443) of memory allocations, which seem to occur in every time step. The allocations are found and removed.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The memory allocation counters count per thread, so the solver no longer counts the graphics data built by the render thread and warns of allocations that are not its own; exu.special.InfoStat counts the calling thread. MarkerSuperElementSurface and MarkerSuperElementCurve no longer allocate when the contact changes to a patch of another size.",
+  "resolvedInVersion": "1.14.100"
+}

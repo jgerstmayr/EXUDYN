@@ -278,9 +278,13 @@ The development versions after 1.14.6, which lead to 1.15.
   (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
 - **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
   (#3859).
-- **The static solver with a sparse linear solver scales the constraint equations** and the Lagrange multipliers in its
-  Jacobian (#3863): the constraints of stiff models, as a clamped solid, hold to round-off instead of $10^{-8}$, and the
-  displacements are no longer off by $10^{-5}$ relative; the Jacobian of a stored static solver contains the factors.
+- **The implicit solvers scale the constraint equations by the stiffness of the coordinates** (#3863, #3867): the
+  static solver, generalized-alpha, Newmark, the trapezoidal rule and the implicit Runge-Kutta solvers scale the
+  algebraic equations and the Lagrange multipliers in their Jacobian by the power of 2 of its largest diagonal entry of
+  the ODE2 rows, with every linear solver, on top of the scaling by the step size. The constraints of stiff models, as a
+  clamped solid, hold to round-off instead of $10^{-8}$, and the displacements are no longer off by $10^{-5}$
+  relative; results of other models change at the round-off level; the Jacobian of a stored solver contains the
+  factors. A Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it. `simulationSettings.linearSolver.scaleConstraints = False` switches it off.
 - **`contactFlexibleHalfPipe.py`** computes its half-pipe as `ObjectSolidFEM` with `linearKinematics`, 2.6 times
   faster than as `ObjectGenericODE2`, and shows the von Mises stress under the ball and the cube.
 - **Backlash in `ObjectConnectorCoordinateSpringDamperExt`** (#3872): `backlash` is the width of a play about the

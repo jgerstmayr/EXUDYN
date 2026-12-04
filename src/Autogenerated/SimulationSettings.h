@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -82,7 +82,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -164,7 +164,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -229,7 +229,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -291,7 +291,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -368,7 +368,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -551,7 +551,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -642,7 +642,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -707,7 +707,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -815,7 +815,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -913,7 +913,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -975,7 +975,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1048,7 +1048,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1107,7 +1107,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1256,7 +1256,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1371,7 +1371,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1430,7 +1430,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1450,6 +1450,7 @@ public: // AUTO:
   Index residualCheckPeriod;                      //!< AUTO: must be >= 0; [ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization
   Real residualTolerance;                         //!< AUTO: must be >= 0; [ONLY used by PardisoMKL so far] the relative residual |A x - b| / |b| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks)
   bool reuseAnalyzedPattern;                      //!< AUTO: [ONLY for EigenSparse] True: the analysis of the pattern by SparseLU (the column ordering and the elimination tree, up to a third of the time of a factorization) is kept while the pattern of the Jacobian is the same, and computed again when it changes; as the analysis depends on the pattern only, the factors are the same as with a new analysis; False: every factorization analyzes the pattern
+  bool scaleConstraints;                          //!< AUTO: True: the implicit solvers (static solver, generalized-alpha, Newmark, trapezoidal rule, implicit Runge-Kutta) scale the algebraic equations and the Lagrange multipliers in the Newton Jacobian by \f$s = 2^{\lfloor \log_2 \max_i |J_{ii}| \rfloor}\f$, the power of 2 of the largest diagonal entry of the ODE2 rows (the stiffness; in the dynamic solvers about \f$\mathbf{M} + \f[ta h^2 \mathbf{K}\f$), on top of the scaling by the step size, as constraint rows of order 1 against a stiffness of \f$10^{10}\f$ are otherwise met only to the round-off of the stiffness rows; the residual and the increment are scaled with it in the solve, exactly, as \f$s\f$ is a power of 2, so the Newton iteration solves the same equations; MainSolver.GetSystemJacobian() returns the scaled Jacobian; not applied with a system Jacobian user function; a Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it for the rest of the run, as the unscaled factorization may still pass on round-off; False: the constraints are scaled by the step size only
   bool showCausingItems;                          //!< AUTO: False: no output, if solver fails; True: if redundant equations appear, they are resolved such that according solution variables are set to zero; in case of redundant constraints, this may help, but it may lead to erroneous behaviour; for static problems, this may suppress static motion or resolve problems in case of instabilities, but should in general be considered with care!
   LinearSolverType solverType;                    //!< AUTO: selection of numerical linear solver: exu.LinearSolverType.EXUdense (dense matrix inverse), exu.LinearSolverType.EigenSparse (sparse matrix LU-factorization), ... (enumeration type)
 
@@ -1470,6 +1471,7 @@ public: // AUTO:
     residualCheckPeriod = 1;
     residualTolerance = 1e-6;
     reuseAnalyzedPattern = true;
+    scaleConstraints = true;
     showCausingItems = true;
     solverType = LinearSolverType::EXUdense;
   };
@@ -1493,6 +1495,7 @@ public: // AUTO:
     os << "  residualCheckPeriod = " << residualCheckPeriod << "\n";
     os << "  residualTolerance = " << residualTolerance << "\n";
     os << "  reuseAnalyzedPattern = " << reuseAnalyzedPattern << "\n";
+    os << "  scaleConstraints = " << scaleConstraints << "\n";
     os << "  showCausingItems = " << showCausingItems << "\n";
     os << "  solverType = " << solverType << "\n";
     os << "\n";
@@ -1513,7 +1516,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1581,7 +1584,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1681,7 +1684,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1740,7 +1743,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-03 (last modfied)
+* @date         AUTO: 2026-12-04 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

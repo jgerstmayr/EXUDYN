@@ -1865,3 +1865,118 @@ RG4.60 to RG4.69.
 - Proposed as issues, not raised yet: the analytic Jacobian of ObjectContactSphereSurface; one per-point skeleton of
   CurveSurface and SurfaceSurface (with their different recording of failed closest points); `contact.color.curves`;
   the empty `PostDiscontinuousIterationStep` overrides of all items.
+
+<a id="rg9-27"></a>
+### RG9.27 — Backlash in ObjectConnectorCoordinateSpringDamperExt (2026-12-04, #3872)
+
+- Maintainer 2026-12-04: variant V2 of connectorBacklash.md - three parameters, `stiffness` and `damping` the remaining
+  stiffness and damping inside the play; the count of the data coordinates depending on the backlash checked first
+  against the symbolic user functions; a step of its own.
+- `backlash`, `backlashStiffness`, `backlashDamping`: a play of width $b$ about the offset (flanks at
+  $x_{off} \pm b/2$); `stiffness` and `damping` act everywhere, the backlash stiffness and damping are added at the
+  flanks, as at the limit stops; limits and play in one item.
+- The check first: nothing depends on the count of the data coordinates - `GetDataVariablesSize` only in messages, the
+  spring force user function gets scalars, the symbolic functions take vectors of run-time size, the end stops of the
+  robots build 3 coordinates, outputs and solvers are generic. So: 3 data coordinates, 4 with backlash (the flank
+  state), checked before Assemble (more only with a postNewtonStepUserFunction); a backlash switched on later on a node
+  with 3 is refused.
+- The flanks switch in PostNewtonStep with a frozen state as the limit stops, with the recommended step to the
+  closing; the numerical Jacobian as before.
+- Tests: coordinateSpringDamperExtBacklashTest (the force law exact over the play, the play moving with the offset,
+  limits with play), ...BacklashOscillationTest (the period $2b/v_0 + 2\pi\sqrt{m/k}$ to 0.99982), ...BacklashGearTest
+  (ratio 4, stick-slip of the load: the width of the hysteresis 1.0000004, the lost motion 1.006, within a step).
+  Example gearBacklash.py: two gear stages with and without play, a PD servo swings an arm from -60 to 60 degrees; the
+  stage with play stops short by about $b/2$; raytraced at the start and the end.
+- connectorBacklash.md rewritten with the decisions and the check; JointAxisFeatures in it as a later step (RG9.29).
+
+<a id="rg9-27-1"></a>
+### RG9.27.1 — The limit stops and the flanks do not pull (2026-12-04, #3873)
+
+- The force of a stop, stiffness and damping, clamped to $\max(0,\cdot)$ at the upper and $\min(0,\cdot)$ at the
+  lower stop, without a parameter; a damped stop releases where its force vanishes.
+- References changed: coordinateSpringDamperExt 16.84514113668389 to 17.498302805512257 (damping 10 at 10 m/s, and the
+  step sequence), coordinateSpringDamperExtLimitStopStepTest 2.5393927868327086 to 2.5393952763347305,
+  robotFrictionEndStopsTest 11.671115042375213 to 11.67096506298602. coordinateSpringDamperExtStopsNoPullTest: the
+  rebound velocity against the Kelvin-Voigt release 1.0025 at a stop and at a flank, the force never below 0.
+
+<a id="rg9-27-2"></a>
+### RG9.27.2 — A postNewtonStepUserFunction of ObjectConnectorCoordinateSpringDamperExt (2026-12-04, #3874)
+
+- `postNewtonStepUserFunction(mbs, t, itemNumber, displacement, velocity, offset, velocityOffset, dataCoordinates,
+  dataCoordinatesStartOfStep)` returns the discontinuous error, the recommended step size and the new data
+  coordinates; it replaces the built-in switching; Python and symbolic; the size of the return checked.
+- coordinateSpringDamperExtPostNewtonUserFunctionTest: stops written as user function, Python and symbolic, equal the
+  built-in ones (difference 0, three impacts); symbolicUserFunctionSignaturesTest with one more signature.
+
+<a id="rg9-27-3"></a>
+### RG9.27.3 — The descriptions and checks of ObjectConnectorCoordinateSpringDamperExt (2026-12-04, #3875)
+
+- Friction CASE 2 reads `frictionProportionalZone == 0`; the messages of the force computation and of the consistency
+  check name the right friction force; the descriptions of nodeNumber, dynamicFrictionForce, the stiffness and damping
+  of the stops, useLimitStops and the 14 arguments of springForceUserFunction corrected. Checks added: limitStopsLower
+  not above limitStopsUpper, backlash not negative; stickingStiffness needed only by the bristle friction.
+
+<a id="rg9-25"></a>
+### RG9.25 — The empty PostDiscontinuousIterationStep overrides removed (2026-12-04, #3870)
+
+- 26 empty overrides in 22 objects and their 29 ItemFunctionDef entries removed; the override of
+  ObjectContactFrictionCircleCable2D, which threw "called without intention", was never reached either.
+- Found: no solver calls `CSystem::PostDiscontinuousIterationStep` - the mechanism is unused; its base functions in
+  CObjectConnector and CSystem and its ItemFunctionLib entry are kept.
+
+<a id="rg6-41"></a>
+### RG6.41 — visualizationSettings.contact.color.curves (2026-12-04, #3869)
+
+- Default [0.2,0.2,1,1], the default color of the connectors, so the look stays; the curves of CurveCircles,
+  CircleCurve, CurveCurve, CurveSurface, CurveTriangle and SphereCurve in it unless the item has a color. The red
+  segments in contact and the stick and slip colors of the cable contacts stay: they show the contact state.
+- Found: ObjectContactFrictionCircleCable2D draws its segments without contact regardless of `contact.show.curves`.
+
+<a id="rg5-23"></a>
+### RG5.23 — An analytic Jacobian of ObjectContactSphereSurface (2026-12-04, #3868)
+
+- By ContactForceDerivatives (the force by the centre and the velocity of the sphere, the closest point found again
+  from the current patch) and AddContactPointJacobian, without the change of the marker Jacobians, as the line and area
+  contacts; numerical with a contactForceUserFunction.
+- contactSphereDeformableSurfaceTest compares it with NumericalJacobian: $4.8\cdot10^{-6}$, $4.5\cdot10^{-5}$,
+  $1.1\cdot10^{-5}$ (coordinates), $3.4\cdot10^{-11}$ (velocities); the results to Newton round-off, references
+  unchanged except the 4 new checks. marbleSpiral 11.35 to 9.20 s, contactFlexiblePlate 20.3 to 17.1 s,
+  contactFlexibleHalfPipe 37.4 to 32.6 s; a few more Newton steps on deformable surfaces.
+
+<a id="rg5-24"></a>
+### RG5.24 — The allocation warning of ballOnRubberMat.py: the render thread counted (2026-12-04, #3871)
+
+- The warning of 108443 allocations was not reproduced without the renderer (no window in the runs of Claude):
+  allocations [68 58 35 20 31 5] in 1.2 s and no warning. The counters of the allocations were global, and the render
+  thread builds the graphics data of the items (`UpdateGraphicsData` in the render loop) with the same arrays - with
+  the renderer open, its allocations were taken for those of the solver. The counters are thread_local now (also no
+  race any more); `exu.special.InfoStat` counts the calling thread. Checked: a solve in a Python thread leaves the
+  counters of the main thread unchanged. The warning with the renderer open: to be confirmed by the maintainer.
+- Found on the way: MarkerSuperElementSurface and MarkerSuperElementCurve reallocated their node Jacobians at every
+  switch to a patch of another size (Matrix to ResizableMatrix), BuildSurfaceColumns its patch list (thread_local):
+  contactFlexibleHalfPipe 42397 to 49 matrix allocations, 37.4 to 24.9 s with RG5.23; SphereSurface and CurveSurface
+  have no allocations per step.
+
+<a id="rg5-22"></a>
+### RG5.22 — The implicit solvers scale the constraint equations by the stiffness of the coordinates (2026-12-04, #3867)
+
+- Maintainer 2026-12-04: option B, with a setting to switch it off.
+- One place in CSolverBase (ScalesConstraints, ScalingAEofDiagonal, ComputeScalingAE): $s = 2^{\lfloor\log_2\max_i|J_{ii}|\rfloor}$
+  of the ODE2 rows of the Jacobian as assembled (static: $\mathbf{K}$; generalized-alpha: about
+  $\mathbf{M}+\beta h^2\mathbf{K}$; implicit Runge-Kutta: the acceleration rows of the stage matrix), on top of the
+  step-size scaling, for the static solver, generalized-alpha, Newmark, trapezoidal and the implicit Runge-Kutta
+  solvers, with every linear solver; the sparse-only static code of RG5.9.16 folded in.
+  `linearSolver.scaleConstraints` (default True) switches it off; not with a system Jacobian user function.
+- constraintScalingStiffTest, a clamped TET10 steel block: the constraint error relative to max|q| static EigenSparse
+  $10^{-4}$ to 0, generalized-alpha ($h=0.01$) EigenSparse $5.6\cdot10^{-7}$ to 0, EXUdense $6.2\cdot10^{-8}$ to 0,
+  Radau5 $3\cdot10^{-9}$ to $3\cdot10^{-13}$; scaled EigenSparse and EXUdense agree to $4.5\cdot10^{-12}$ (static) and
+  $9\cdot10^{-10}$ (generalized-alpha).
+- Redundant constraints (generateBeamElementsAlongLineTest GE-EP, ANCFslidingAndALEjointTest,
+  beamSectionGeneratorsTest; static EXUdense, rank 78 of 79) passed the unscaled partial pivoting on round-off and gave
+  an exactly zero pivot when scaled: a Jacobian singular with the scaling is factorized again without it, and the run
+  continues unscaled (SuspendScalingAE).
+- 22 test references and perfRigidPendulum moved: below $10^{-10}$ in 14, the others at the Newton tolerance
+  (ObjectJointSpherical $4.8\cdot10^{-9}$, $3.6\cdot10^{-12}$ at tolerance $10^{-12}$; userANCFBeam3DTest) or in
+  contact models (contactPrimitivesTableTest $6.9\cdot10^{-5}$, convexEdgeContactTest, rollingDiscTangentialForces);
+  the performance models with and without within the noise. Not scaled: the initial accelerations and the velocity
+  projection. The AVX2 references not re-recorded.

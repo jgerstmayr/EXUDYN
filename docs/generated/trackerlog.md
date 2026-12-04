@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.95.dev1
+- Exudyn version = 1.14.105.dev1
 - last change = 2026-12-04
 - Number of issues = 3880
-- Number of resolved issues = 3848 (95 in current version)
+- Number of resolved issues = 3858 (105 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `FIX` `LOW EFF` `raised by: Claude-JG` CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber (#3879)
-  - description: The docstring of CreateRigidBody says returnDict=True returns a dict with 'objectNumber'; the function returns 'bodyNumber', as CreateMassPoint.
-  - date raised: 2026-12-04
 - `EXTENSION` `HUGE EFF` `raised by: Claude-JG` Item handles with parameter IDs (#3878)
   - description: Items and their parameters as attributes of the index classes (oJoint.activeConnector, oJoint.visualization.show), parameter IDs per item type, the information of the Create functions at the handle. Design: docs/dev/design/itemHandles.md.
   - date raised: 2026-12-04
@@ -12621,30 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-04
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash (#3876)
   - description: The limit stops and the flanks of the backlash with the same contact laws as the other contacts (contactModel) and a restitution coefficient, instead of the linear spring-damper.
-  - date raised: 2026-12-04
-- `FIX` `LOW EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: the description of friction CASE 2 and the check messages (#3875)
-  - description: The description of friction CASE 2 reads frictionProportionalZone != 0 where the code means == 0, as does the message of the check in ComputeSpringForceRelative; the consistency check names dynamicFriction for the static friction. Also the other errors found in connectorBacklash.md.
-  - date raised: 2026-12-04
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: a PostNewtonStep user function (#3874)
-  - description: Beside springForceUserFunction, a postNewtonStepUserFunction for custom limit stops, play or switching laws that need a state in the data coordinates, as the built-in limits and friction do.
-  - date raised: 2026-12-04
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: the limit stops do not pull (#3873)
-  - description: The force of a limit stop, stiffness and damping, is clamped so that it never pulls at opening, as in the contacts; before, the damping of the stop pulled the coordinate back at opening.
-  - date raised: 2026-12-04
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: backlash (#3872)
-  - description: A backlash (play) of a gear or a drive in ObjectConnectorCoordinateSpringDamperExt: the parameters backlash (the width of the play, 0 = none), backlashStiffness and backlashDamping (added at the contact of the flanks, as the limit stops), the play about the offset, a 4th data coordinate for the flank state only when there is play; stiffness and damping act everywhere, also inside the play. Design: docs/dev/design/connectorBacklash.md.
-  - date raised: 2026-12-04
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` The empty PostDiscontinuousIterationStep overrides of the items removed (#3870)
-  - description: Many items override PostDiscontinuousIterationStep with an empty body, which the base class already provides; they are removed where empty.
-  - date raised: 2026-12-04
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` visualizationSettings.contact.color.curves for the curves of the contact items (#3869)
-  - description: contact.show.curves draws the curves of the contact items, but contact.color has only surfaces; the curves get their own color setting.
-  - date raised: 2026-12-04
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactSphereSurface: an analytic Jacobian (#3868)
-  - description: ObjectContactSphereSurface computes its Jacobian numerically, while the curve and surface contacts use the shared contact-point Jacobian (ContactForceDerivatives, AddContactPointJacobian); the sphere contact uses the same, if it fits without changes of the results beyond round-off.
-  - date raised: 2026-12-04
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The implicit solvers scale the constraint equations by the stiffness of the coordinates (#3867)
-  - description: The static solver scales the algebraic equations of the sparse LU by a power of 2 of the largest diagonal entry of the ODE2 Jacobian; the dynamic solvers scale them only by the step size (generalized alpha by beta h^2, implicit Runge-Kutta by 1/h^2 or 1/h). Stiff models with large steps have the same mismatch of the constraint rows against the stiffness rows. One scaling of the constraint rows and of the multipliers in the solver base, for the static and all implicit dynamic solvers and every linear solver, on top of the step-size scaling, switched off by a setting of linearSolver for comparison.
   - date raised: 2026-12-04
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
@@ -12714,6 +12687,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The implicit solver warns of memory allocations in every step in ballOnRubberMat.py (#3871)
-  - description: python/Examples/demos/ballOnRubberMat.py (ObjectContactSurfaceSurface against a SpherePatch) warns: implicit second order time integration detected large amount (108443) of memory allocations, which seem to occur in every time step. The allocations are found and removed.
-  - date raised: 2026-12-04

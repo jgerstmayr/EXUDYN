@@ -1350,9 +1350,11 @@ void CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(CSystem& computati
 	} 
 
 	STARTTIMER(timer.jacobianAE);
+	//the algebraic rows and the multiplier columns scaled by the stiffness of the coordinates as well (#3867)
+	scalingAE = ComputeScalingAE(computationalSystem, simulationSettings, *(data.systemJacobian));
 	//add jacobian algebraic equations part to system jacobian:
-	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), factorAE_ODE2, factorAE_ODE2_t, factorAE_ODE1, false, 
-		factorODE2_AE, factorODE1_AE, factorAE_AE);
+	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), scalingAE * factorAE_ODE2, scalingAE * factorAE_ODE2_t, scalingAE * factorAE_ODE1, false, 
+		scalingAE * factorODE2_AE, scalingAE * factorODE1_AE, scalingAE * scalingAE * factorAE_AE);
 	STOPTIMER(timer.jacobianAE);
 
 	if (useLieGroupIntegration && lieGroupAddTangentOperator)
@@ -1449,7 +1451,11 @@ void CSolverImplicitSecondOrderTimeIntUserFunction::ComputeNewtonUpdate(CSystem&
 void CSolverImplicitSecondOrderTimeIntUserFunction::ComputeNewtonJacobian(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	if (userFunctionComputeNewtonJacobian == 0) { CSolverImplicitSecondOrderTimeInt::ComputeNewtonJacobian(computationalSystem, simulationSettings); }
-	else { userFunctionComputeNewtonJacobian(*mainSolver, *mainSystem, simulationSettings); }
+	else
+	{
+		scalingAE = 1.; //a Jacobian of the user function is not scaled, unless it calls ComputeNewtonJacobian
+		userFunctionComputeNewtonJacobian(*mainSolver, *mainSystem, simulationSettings);
+	}
 }
 
 Real CSolverImplicitSecondOrderTimeIntUserFunction::PostNewton(CSystem& computationalSystem, const SimulationSettings& simulationSettings)

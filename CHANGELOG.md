@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 95 | 1.14.95 |
+| 1.14 | Parker | 105 | 1.14.105 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,46 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.105** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber (#3879)
+  - description: The docstring of CreateRigidBody says returnDict=True returns a dict with 'objectNumber'; the function returns 'bodyNumber', as CreateMassPoint.
+  - **notes:** The docstring of CreateRigidBody names the key bodyNumber of returnDict.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.104** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: the description of friction CASE 2 and the check messages (#3875)
+  - description: The description of friction CASE 2 reads frictionProportionalZone != 0 where the code means == 0, as does the message of the check in ComputeSpringForceRelative; the consistency check names dynamicFriction for the static friction. Also the other errors found in connectorBacklash.md.
+  - **notes:** ObjectConnectorCoordinateSpringDamperExt: friction CASE 2 described for frictionProportionalZone == 0, the messages name the right friction force, several descriptions corrected; limitStopsLower above limitStopsUpper and a negative backlash refused.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.103** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: a PostNewtonStep user function (#3874)
+  - description: Beside springForceUserFunction, a postNewtonStepUserFunction for custom limit stops, play or switching laws that need a state in the data coordinates, as the built-in limits and friction do.
+  - **notes:** ObjectConnectorCoordinateSpringDamperExt: postNewtonStepUserFunction(mbs, t, itemNumber, displacement, velocity, offset, velocityOffset, dataCoordinates, dataCoordinatesStartOfStep) returns the discontinuous error, the recommended step size and the new data coordinates and replaces the built-in switching; Python or symbolic.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.102** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: the limit stops do not pull (#3873)
+  - description: The force of a limit stop, stiffness and damping, is clamped so that it never pulls at opening, as in the contacts; before, the damping of the stop pulled the coordinate back at opening.
+  - **notes:** The limit stops (and the backlash flanks) of ObjectConnectorCoordinateSpringDamperExt never pull: their stiffness and damping force is clamped at opening. Results of models with damped limit stops change.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.101** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: backlash (#3872)
+  - description: A backlash (play) of a gear or a drive in ObjectConnectorCoordinateSpringDamperExt: the parameters backlash (the width of the play, 0 = none), backlashStiffness and backlashDamping (added at the contact of the flanks, as the limit stops), the play about the offset, a 4th data coordinate for the flank state only when there is play; stiffness and damping act everywhere, also inside the play. Design: docs/dev/design/connectorBacklash.md.
+  - **notes:** ObjectConnectorCoordinateSpringDamperExt has a backlash: backlash (the width of the play about the offset), backlashStiffness and backlashDamping added at the contact of the flanks, as the limit stops; stiffness and damping act everywhere. The data node has 4 coordinates with backlash, 3 without; limits and play in one item. Example gearBacklash.py.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.100** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The implicit solver warns of memory allocations in every step in ballOnRubberMat.py (#3871)
+  - description: python/Examples/demos/ballOnRubberMat.py (ObjectContactSurfaceSurface against a SpherePatch) warns: implicit second order time integration detected large amount (108443) of memory allocations, which seem to occur in every time step. The allocations are found and removed.
+  - **notes:** The memory allocation counters count per thread, so the solver no longer counts the graphics data built by the render thread and warns of allocations that are not its own; exu.special.InfoStat counts the calling thread. MarkerSuperElementSurface and MarkerSuperElementCurve no longer allocate when the contact changes to a patch of another size.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.99** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The empty PostDiscontinuousIterationStep overrides of the items removed (#3870)
+  - description: Many items override PostDiscontinuousIterationStep with an empty body, which the base class already provides; they are removed where empty.
+  - **notes:** The empty PostDiscontinuousIterationStep functions of the objects removed.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.98** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings.contact.color.curves for the curves of the contact items (#3869)
+  - description: contact.show.curves draws the curves of the contact items, but contact.color has only surfaces; the curves get their own color setting.
+  - **notes:** visualizationSettings.contact.color.curves: the color of the curves of the contact items drawn with contact.show.curves; default the color of the connectors.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.97** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactSphereSurface: an analytic Jacobian (#3868)
+  - description: ObjectContactSphereSurface computes its Jacobian numerically, while the curve and surface contacts use the shared contact-point Jacobian (ContactForceDerivatives, AddContactPointJacobian); the sphere contact uses the same, if it fits without changes of the results beyond round-off.
+  - **notes:** ObjectContactSphereSurface computes its Jacobian analytically, by the contact-point Jacobian of the curve and surface contacts; numerically only with a contactForceUserFunction. Results unchanged to round-off, the surface contacts 10 to 20 percent faster.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
+- **1.14.96** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The implicit solvers scale the constraint equations by the stiffness of the coordinates (#3867)
+  - description: The static solver scales the algebraic equations of the sparse LU by a power of 2 of the largest diagonal entry of the ODE2 Jacobian; the dynamic solvers scale them only by the step size (generalized alpha by beta h^2, implicit Runge-Kutta by 1/h^2 or 1/h). Stiff models with large steps have the same mismatch of the constraint rows against the stiffness rows. One scaling of the constraint rows and of the multipliers in the solver base, for the static and all implicit dynamic solvers and every linear solver, on top of the step-size scaling, switched off by a setting of linearSolver for comparison.
+  - **notes:** The static and the implicit dynamic solvers (generalized-alpha, Newmark, trapezoidal, implicit Runge-Kutta) scale the constraint equations and the multipliers by a power of 2 of the largest diagonal entry of the ODE2 Jacobian, on top of the step-size scaling, with every linear solver; the constraints of stiff models hold to round-off also in dynamic runs. simulationSettings.linearSolver.scaleConstraints (default True) switches it off; a Jacobian that is singular with the scaling (redundant constraints) is factorized again without it.
+  - date resolved: **2026-12-04 01:59**, date raised: 2026-12-04
 - **1.14.95** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Create functions of the library create MarkerBodyRigid with the deprecated localPosition (#3866)
   - description: ItemMarker of mainSystemExtensions creates MarkerBodyRigid(localPosition=...) for a body with a rigid marker, so CreateSphereSphereContact with friction, CreateRigidBodySpringDamper and the other functions using it warn of the deprecated localPosition. The marker takes localHT=exu.HT(translation=localPosition).
   - **notes:** The Create functions of the library give their rigid body markers localHT instead of the deprecated localPosition, so they no longer warn.

@@ -2,10 +2,14 @@
   "number": 3872,
   "title": "ObjectConnectorCoordinateSpringDamperExt: backlash",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "A backlash (play) of a gear or a drive in ObjectConnectorCoordinateSpringDamperExt: the parameters backlash (the width of the play, 0 = none), backlashStiffness and backlashDamping (added at the contact of the flanks, as the limit stops), the play about the offset, a 4th data coordinate for the flank state only when there is play; stiffness and damping act everywhere, also inside the play. Design: docs/dev/design/connectorBacklash.md.",
   "dateRaised": "2026-12-04",
-  "deadline": "2027-06-02"
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectConnectorCoordinateSpringDamperExt has a backlash: backlash (the width of the play about the offset), backlashStiffness and backlashDamping added at the contact of the flanks, as the limit stops; stiffness and damping act everywhere. The data node has 4 coordinates with backlash, 3 without; limits and play in one item. Example gearBacklash.py.",
+  "resolvedInVersion": "1.14.101"
 }

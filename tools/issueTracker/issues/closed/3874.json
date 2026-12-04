@@ -1,0 +1,15 @@
+{
+  "number": 3874,
+  "title": "ObjectConnectorCoordinateSpringDamperExt: a PostNewtonStep user function",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Beside springForceUserFunction, a postNewtonStepUserFunction for custom limit stops, play or switching laws that need a state in the data coordinates, as the built-in limits and friction do.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectConnectorCoordinateSpringDamperExt: postNewtonStepUserFunction(mbs, t, itemNumber, displacement, velocity, offset, velocityOffset, dataCoordinates, dataCoordinatesStartOfStep) returns the discontinuous error, the recommended step size and the new data coordinates and replaces the built-in switching; Python or symbolic.",
+  "resolvedInVersion": "1.14.103"
+}

@@ -2,10 +2,14 @@
   "number": 3870,
   "title": "The empty PostDiscontinuousIterationStep overrides of the items removed",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "Many items override PostDiscontinuousIterationStep with an empty body, which the base class already provides; they are removed where empty.",
   "dateRaised": "2026-12-04",
-  "deadline": "2027-06-02"
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The empty PostDiscontinuousIterationStep functions of the objects removed.",
+  "resolvedInVersion": "1.14.99"
 }

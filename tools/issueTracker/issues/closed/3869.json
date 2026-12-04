@@ -2,10 +2,14 @@
   "number": 3869,
   "title": "visualizationSettings.contact.color.curves for the curves of the contact items",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "LOW",
   "description": "contact.show.curves draws the curves of the contact items, but contact.color has only surfaces; the curves get their own color setting.",
   "dateRaised": "2026-12-04",
-  "deadline": "2027-06-02"
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "visualizationSettings.contact.color.curves: the color of the curves of the contact items drawn with contact.show.curves; default the color of the connectors.",
+  "resolvedInVersion": "1.14.98"
 }

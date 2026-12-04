@@ -336,7 +336,8 @@ Real CSolverImplicitRungeKutta::ComputeResidual(CSolverImplicitSecondOrderTimeIn
 
 //! the factors of the rows of the residual for the step size h, for a matrix of entries of order 1: the ODE2 and ODE1
 //! equations 1, the constraints 1/h^2, the velocity constraints and velocity-level constraints 1/h, the equations of
-//! a multiplier 1, the equations mu = 0 1/h^2 (mu is h^2 times its unknown)
+//! a multiplier 1, the equations mu = 0 1/h^2 (mu is h^2 times its unknown); the rows of the constraints also times
+//! solver.scalingAE
 void CSolverImplicitRungeKutta::ComputeRowScale(const CSolverImplicitSecondOrderTimeInt& solver, Real h)
 {
 	const Index na = solver.data.nAE;
@@ -364,6 +365,17 @@ void CSolverImplicitRungeKutta::ComputeRowScale(const CSolverImplicitSecondOrder
 		{
 			rowScale[offZ[0] + j] = RowScaleAE(j, false);
 			rowScale[offZ[1] + j] = RowScaleAE(j, true);
+		}
+	}
+	if (solver.scalingAE != 1.) //the constraints scaled by the stiffness of the coordinates, as in the other implicit solvers (#3867)
+	{
+		for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
+		{
+			for (Index j = 0; j < na; j++)
+			{
+				rowScale[offZ[k] + j] *= solver.scalingAE;
+				if (method.ggl) { rowScale[offMu[k] + j] *= solver.scalingAE; }
+			}
 		}
 	}
 }
@@ -550,6 +562,7 @@ void CSolverImplicitRungeKutta::ComputeJacobian(CSolverImplicitSecondOrderTimeIn
 	for (size_t k = 0; k < values.size(); k++) { if (values[k] != 0.) { blockM.Add(rows[k], columns[k], values[k]); } }
 
 	//the stage matrix: the derivatives of the equations, each row times its factor of rowScale; mu is h^2 times its unknown
+	solver.scalingAE = 1.;
 	ComputeRowScale(solver, h);
 	tripletRows.clear(); tripletColumns.clear(); tripletValues.clear();
 	const Real h2 = h * h;
@@ -636,6 +649,35 @@ void CSolverImplicitRungeKutta::ComputeJacobian(CSolverImplicitSecondOrderTimeIn
 		}
 	}
 	for (size_t k = 0; k < tripletValues.size(); k++) { tripletValues[k] *= rowScale[tripletRows[k]]; }
+
+	//the rows of the constraints and the columns of the multipliers and mu scaled by the power of 2 of the largest
+	//diagonal entry of the rows of the accelerations, M + h^2 a_ii K + ..., as in the other implicit solvers (#3867)
+	unknownScale.SetNumberOfItems(nUnknowns);
+	unknownScale.SetAll(1.);
+	if (solver.ScalesConstraints(computationalSystem, simulationSettings))
+	{
+		Vector& diagonal = increment; //as work array; the increment is computed after the factorization
+		diagonal.SetNumberOfItems(nUnknowns);
+		diagonal.SetAll(0.);
+		for (size_t k = 0; k < tripletValues.size(); k++) { if (tripletRows[k] == tripletColumns[k]) { diagonal[tripletRows[k]] += tripletValues[k]; } }
+		Real maximum = 0.;
+		for (Index k = 0; k < nImplicit; k++) { for (Index j = 0; j < n2; j++) { maximum = EXUstd::Maximum(maximum, fabs(diagonal[offA[k] + j])); } }
+		solver.scalingAE = CSolverBase::ScalingAEofDiagonal(maximum);
+		if (solver.IsVerboseCheck(3)) { solver.VerboseWrite(3, "    scaling of the algebraic equations = " + EXUstd::ToString(solver.scalingAE) + "\n"); }
+	}
+	if (solver.scalingAE != 1.)
+	{
+		for (Index k = 0; k < nImplicit; k++)
+		{
+			for (Index j = 0; j < na; j++)
+			{
+				unknownScale[offZ[k] + j] = solver.scalingAE;
+				if (method.ggl) { unknownScale[offMu[k] + j] = solver.scalingAE; }
+			}
+		}
+		for (size_t k = 0; k < tripletValues.size(); k++) { tripletValues[k] *= unknownScale[tripletRows[k]] * unknownScale[tripletColumns[k]]; }
+		ComputeRowScale(solver, h); //the residual of the constraints with the factor as well
+	}
 	stageMatrix->SetAllZero();
 	stageTriplets.SetNumberOfItems(0);
 	for (size_t k = 0; k < tripletValues.size(); k++) { stageTriplets.Append(EXUmath::Triplet(tripletRows[k], tripletColumns[k], tripletValues[k])); }
@@ -787,7 +829,7 @@ void CSolverImplicitRungeKutta::CheckJacobian(CSolverImplicitSecondOrderTimeInt&
 		Real x0 = x;
 		bool isMu = false;
 		for (Index k = 0; k < implicitStages.NumberOfItems(); k++) { if (method.ggl && c >= offMu[k] && c < offMu[k] + na) { isMu = true; } }
-		Real scale = isMu ? h * h : 1.; //mu is h^2 times its unknown
+		Real scale = (isMu ? h * h : 1.) * unknownScale[c]; //mu is h^2 times its unknown; the multipliers scaled by scalingAE
 		Real eps = 1e-3 * EXUstd::Maximum(1., fabs(x0 / scale)); //large: the constraints at the end change by h^2 times it
 		x = x0 + eps * scale;
 		ComputeResidual(solver, computationalSystem, simulationSettings, t0, h);
@@ -858,7 +900,14 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			ComputeJacobian(solver, computationalSystem, simulationSettings, t0, h);
 			solver.it.newtonJacobiCount++;
 			if (solver.IsVerboseCheck(4)) { CheckJacobian(solver, computationalSystem, simulationSettings, t0, h); } //before the factorization
-			if (stageMatrix->FactorizeNew() != -1) { solver.conv.linearSolverFailed = true; break; } //singular: as not converged
+			Index factorizeOutput = stageMatrix->FactorizeNew();
+			if (factorizeOutput != -1 && solver.scalingAE != 1.) //singular with the scaling: redundant constraints, see SuspendScalingAE
+			{
+				solver.SuspendScalingAE();
+				ComputeJacobian(solver, computationalSystem, simulationSettings, t0, h);
+				factorizeOutput = stageMatrix->FactorizeNew();
+			}
+			if (factorizeOutput != -1) { solver.conv.linearSolverFailed = true; break; } //singular: as not converged
 			factorized = true;
 			ComputeRowScale(solver, h); //the special rows of the multipliers are known now
 		}
@@ -874,8 +923,8 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			Index i = implicitStages[k];
 			for (Index j = 0; j < n2; j++) { stageA[i][j] -= increment[offA[k] + j]; }
 			for (Index j = 0; j < n1; j++) { stageYd[i][j] -= increment[offY[k] + j]; }
-			for (Index j = 0; j < na; j++) { stageZ[i][j] -= increment[offZ[k] + j]; }
-			if (method.ggl) { for (Index j = 0; j < na; j++) { stageMu[i][j] -= (h * h) * increment[offMu[k] + j]; } }
+			for (Index j = 0; j < na; j++) { stageZ[i][j] -= unknownScale[offZ[k] + j] * increment[offZ[k] + j]; }
+			if (method.ggl) { for (Index j = 0; j < na; j++) { stageMu[i][j] -= (h * h) * unknownScale[offMu[k] + j] * increment[offMu[k] + j]; } }
 		}
 		solver.it.newtonSteps++;
 		solver.it.newtonStepsCount++;

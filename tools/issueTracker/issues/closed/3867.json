@@ -2,10 +2,14 @@
   "number": 3867,
   "title": "The implicit solvers scale the constraint equations by the stiffness of the coordinates",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "The static solver scales the algebraic equations of the sparse LU by a power of 2 of the largest diagonal entry of the ODE2 Jacobian; the dynamic solvers scale them only by the step size (generalized alpha by beta h^2, implicit Runge-Kutta by 1/h^2 or 1/h). Stiff models with large steps have the same mismatch of the constraint rows against the stiffness rows. One scaling of the constraint rows and of the multipliers in the solver base, for the static and all implicit dynamic solvers and every linear solver, on top of the step-size scaling, switched off by a setting of linearSolver for comparison.",
   "dateRaised": "2026-12-04",
-  "deadline": "2027-06-02"
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 01:59",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The static and the implicit dynamic solvers (generalized-alpha, Newmark, trapezoidal, implicit Runge-Kutta) scale the constraint equations and the multipliers by a power of 2 of the largest diagonal entry of the ODE2 Jacobian, on top of the step-size scaling, with every linear solver; the constraints of stiff models hold to round-off also in dynamic runs. simulationSettings.linearSolver.scaleConstraints (default True) switches it off; a Jacobian that is singular with the scaling (redundant constraints) is factorized again without it.",
+  "resolvedInVersion": "1.14.96"
 }

@@ -1266,7 +1266,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   SensorSuperElement: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorUserFunction: storeInternal(class,dict,set) writeToFile(class,dict,set)
   SimulationSettings: cleanUpMemory(attribute,dict) pauseAfterEachStep(attribute,dict)
-  SimulationSettings.linearSolver: ignoreSingularJacobian(attribute,dict) reuseAnalyzedPattern(attribute,dict) showCausingItems(attribute,dict)
+  SimulationSettings.linearSolver: ignoreSingularJacobian(attribute,dict) reuseAnalyzedPattern(attribute,dict) scaleConstraints(attribute,dict) showCausingItems(attribute,dict)
   SimulationSettings.linearSolver.pardiso: fallback(attribute,dict)
   SimulationSettings.parallel: suspendWorkersDuringFactorization(attribute,dict) useLoadBalancing(attribute,dict)
   SimulationSettings.show: computationTime(attribute,dict) globalTimers(attribute,dict) statistics(attribute,dict)
