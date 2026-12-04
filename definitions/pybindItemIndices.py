@@ -79,6 +79,27 @@ numbers in the same way.
 `mbs.GetObjectParameter(oMass, ObjectMassPoint.parameterIDs.mass)` is the same as `'mass'`; an IDE completes the names
 of `parameterIDs`, and an ID of another item type raises an `ExudynValueError`.""")
 
+pb.AddDocu(r"""The index that `mbs.AddMaterial` and `mbs.GetMaterialNumber` return, and the `materialNumber` of a solid, is a
+handle of the material. Its parameters are attributes, and each group (`damping`, `thermalExpansion`, `plasticity`,
+`viscoelasticity`) is an attribute object with the parameters of its law. Reading and writing go through
+`mbs.GetMaterialParameter` and `mbs.SetMaterialParameter`, so a change acts in the next evaluation, also during a
+simulation. A group is not assigned as a whole: set its parameters, or give its dict to
+`mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. `dict(mSteel)` and `dict(mSteel.damping)` give
+the attributes with `typeName`; `mSteel.GetItemDict()` gives the dict of `mbs.GetMaterial`. The parameter IDs have a
+nested class per group, and `group` is the ID of the whole group.""",
+           section='Material handles', sectionLevel=2, sectionLabel='sec:materialHandles')
+
+pb.AddDocu(r"""```python
+mSteel = mbs.AddMaterial(MaterialSolidBasic(name='steel', density=7850, youngsModulus=2.1e11,
+                                            poissonsRatio=0.3, damping=LawDampingRayleigh(beta=1e-4)))
+mSteel.youngsModulus = 2e11          #mbs.SetMaterialParameter(mSteel, 'youngsModulus', 2e11)
+mSteel.damping.beta = 2e-4           #the path 'damping.beta'
+print(mSteel.typeName, mSteel.damping.typeName)  #MaterialSolidBasic LawDampingRayleigh
+print(dict(mSteel.damping))          #{'typeName': 'LawDampingRayleigh', 'alpha': 0.0, 'beta': 0.0002}
+pBeta = MaterialSolidBasic.parameterIDs.damping.beta
+beta = mbs.GetMaterialParameter(mSteel, pBeta)   #the same as 'damping.beta'
+```""")
+
 pb.AddDocu(r"""A `mbs.Create...` function adds a main item, which it returns, and the items that the main item needs: the
 node of a body, the markers of a joint, the data node of a contact. `createInfo` of the returned handle is a dict of
 the items that the function added besides the main item, as handles; a key is there only if the function added the

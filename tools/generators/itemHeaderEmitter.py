@@ -1349,6 +1349,8 @@ bool Main{itemType}{classNamePure}IsRegistered = ClassFactoryItemsSystemData<Mai
 
     with open(directoryString + 'ItemParameterTypes.h', 'w', encoding='utf8') as f:
         f.write(ParameterTypeNamesHeader())
+    with open(directoryString + 'MaterialParameterIDs.h', 'w', encoding='utf8') as f:
+        f.write(materialEmitter.MaterialParameterIDsHeader())
 
     fileAutoReg = directoryString+'objectFactoryAutoReg.h'
     with open(fileAutoReg,'w',encoding='utf8') as f:

@@ -2754,7 +2754,7 @@ MaterialIndex MainSystem::PyAddMaterial(const py::object& pyObject)
 	GetCSystem().GetSystemData().GetCMaterials().Append(cMaterial);
 	mainSystemData.GetMainMaterials().Append(mainMaterial);
 	InteractiveModeActions();
-	return MaterialIndex(n);
+	return Handle<MaterialIndex>(n);
 }
 
 //! the material number, checked
@@ -2808,9 +2808,11 @@ void MainSystem::PyDeleteMaterial(const py::object& materialNumber)
 	InteractiveModeActions();
 }
 
-MaterialIndex MainSystem::PyGetMaterialNumber(STDstring materialName) const
+MaterialIndex MainSystem::PyGetMaterialNumber(STDstring materialName)
 {
-	return MaterialIndex(EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), materialName));
+	Index n = EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), materialName);
+	if (n == EXUstd::InvalidIndex) { return MaterialIndex(n); }
+	return Handle<MaterialIndex>(n);
 }
 
 py::dict MainSystem::PyGetMaterial(const py::object& materialNumber) const
@@ -2930,22 +2932,30 @@ py::dict MainSystem::PyGetSolutionData(const STDstring& source)
 	return solution;
 }
 
-py::object MainSystem::PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const
+py::object MainSystem::PyGetMaterialParameter(const py::object& materialNumber, const py::object& parameter) const
 {
-	return mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, "MainSystem::GetMaterialParameter")]->GetParameter(parameterName);
+	const char* where = "MainSystem::GetMaterialParameter";
+	const MainMaterial* material = mainSystemData.GetMainMaterials()[MaterialNumber(materialNumber, where)];
+	return material->GetParameterByNumber(ParameterNumber(material->GetParameterIDTable(), parameter, where));
 }
 
-void MainSystem::PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value)
+void MainSystem::PySetMaterialParameter(const py::object& materialNumber, const py::object& parameter, const py::object& value)
+{
+	const char* where = "MainSystem::SetMaterialParameter";
+	Index n = MaterialNumber(materialNumber, where);
+	SetMaterialParameterByNumber(n, ParameterNumber(mainSystemData.GetMainMaterials()[n]->GetParameterIDTable(), parameter, where), value, where);
+}
+
+void MainSystem::SetMaterialParameterByNumber(Index n, Index number, const py::object& value, const char* where)
 {
 	SystemAccessGuard systemAccess(*GetCSystem().GetPostProcessData(), true);
-	Index n = MaterialNumber(materialNumber, "MainSystem::SetMaterialParameter");
-	if (parameterName == "name")
+	if (number == 0) //the name
 	{
 		Index other = EXUstd::GetIndexByName(mainSystemData.GetMainMaterials(), py::cast<STDstring>(value));
-		CHECKandTHROW(other == EXUstd::InvalidIndex || other == n, ("MainSystem::SetMaterialParameter: a material named '"
+		CHECKandTHROW(other == EXUstd::InvalidIndex || other == n, (STDstring(where) + ": a material named '"
 			+ py::cast<STDstring>(value) + "' exists already").c_str(), ExudynValueError);
 	}
-	mainSystemData.GetMainMaterials()[n]->SetParameter(parameterName, value); //no SystemHasChanged: the change counter (M5)
+	mainSystemData.GetMainMaterials()[n]->SetParameterByNumber(number, value); //no SystemHasChanged: the change counter (M5)
 }
 
 

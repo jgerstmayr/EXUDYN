@@ -1,5 +1,5 @@
 /** ***********************************************************************************************
-* @brief		The item handles: an index of a node, object, marker, load or sensor that knows its system
+* @brief		The item handles: an index of a node, object, marker, load, sensor or material that knows its system
 * @details		Details:
 				- docs/dev/design/itemHandles.md, section 3
 				- the index classes (System/ItemIndices.h) carry the system and its token
@@ -49,6 +49,11 @@ template<> struct ItemKind<SensorIndex>
 {
 	static constexpr const char* word = "sensor";
 	static ResizableArray<MainSensor*>& Items(MainSystem& mainSystem) { return mainSystem.GetMainSystemData().GetMainSensors(); }
+};
+template<> struct ItemKind<MaterialIndex>
+{
+	static constexpr const char* word = "material";
+	static ResizableArray<MainMaterial*>& Items(MainSystem& mainSystem) { return mainSystem.GetMainSystemData().GetMainMaterials(); }
 };
 
 //! set the parameter of this number of an item to value; a visualization parameter is written while the render thread

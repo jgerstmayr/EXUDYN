@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.110.dev1
+- Exudyn version = 1.14.112.dev1
 - last change = 2026-12-04
 - Number of issues = 3885
-- Number of resolved issues = 3863 (110 in current version)
+- Number of resolved issues = 3865 (112 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,12 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `IDEA` `MEDIUM EFF` `raised by: Claude-JG` Robot joints built with the JointAxisFeatures function: one connector per joint for spring, stops and friction (#3884)
   - description: Robot.\_AddJointConnectors adds a second connector for the end stops; with stops, friction and backlash in one ObjectConnectorCoordinateSpringDamperExt, the joints of a robot with redundant coordinates can be built by the same function as JointAxisFeatures, one connector per joint.
-  - date raised: 2026-12-04
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Material handles with a hierarchical dict interface (#3883)
-  - description: A MaterialIndex as handle like the item indices: its parameters as attributes, a group of parameters (damping, plasticity, ...) as an attribute object reached by its path (mSteel.damping.beta), GetDict() giving the hierarchical dict, a group assignable as dict or law; the parameter IDs of the material types by path.
-  - date raised: 2026-12-04
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` createInfo: what a Create function added, and the Create functions returning the handle of their main item (#3882)
-  - description: Section 4 of itemHandles.md: a Create function stores the items it added in the MainSystem, keyed by its main item, read as oJoint.createInfo; every Create function returns the index of its main item; returnDict of CreateMassPoint and CreateRigidBody built from it. First a table of all Create functions with their main item and the items they add, to be decided; then the attributes per Create function.
   - date raised: 2026-12-04
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)

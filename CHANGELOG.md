@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 110 | 1.14.110 |
+| 1.14 | Parker | 112 | 1.14.112 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.112** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Material handles with a hierarchical dict interface (#3883)
+  - description: A MaterialIndex as handle like the item indices: its parameters as attributes, a group of parameters (damping, plasticity, ...) as an attribute object reached by its path (mSteel.damping.beta), GetDict() giving the hierarchical dict, a group assignable as dict or law; the parameter IDs of the material types by path.
+  - **notes:** The index of a material is a handle: its parameters are attributes and its groups attribute objects (mSteel.damping.beta = 2e-4), dict(mSteel) and GetItemDict(); Get/SetMaterialParameter take a path or a parameter ID (MaterialSolidBasic.parameterIDs.damping.beta).
+  - date resolved: **2026-12-04 15:00**, date raised: 2026-12-04
+- **1.14.111** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` createInfo: what a Create function added, and the Create functions returning the handle of their main item (#3882)
+  - description: Section 4 of itemHandles.md: a Create function stores the items it added in the MainSystem, keyed by its main item, read as oJoint.createInfo; every Create function returns the index of its main item; returnDict of CreateMassPoint and CreateRigidBody built from it. First a table of all Create functions with their main item and the items they add, to be decided; then the attributes per Create function.
+  - **notes:** The handle that a mbs.Create... function returns has createInfo, a dict of the items the function added besides its main item (oBody.createInfo\['loadNumber'\], oJoint.createInfo\['markerNumber0'\]); dict(handle) gives the attributes of a handle, GetItemDict() the dict of the item; the contact Create functions name the contact by name; a reference page 'Item indices and handles'.
+  - date resolved: **2026-12-04 15:00**, date raised: 2026-12-04
 - **1.14.110** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveSurface and ObjectContactSurfaceSurface share one loop over their contact points (#3881)
   - description: Both items run the same loop over the integration points of curve or surface 0: the closest point on surface 1, the gap, the contact state, the force and the Jacobian contribution, each in its own copy; they differ in the source of the points and in how a closest-point search that does not converge is recorded. One shared function, with the source of the points as the only difference, holds the loop once; the results stay unchanged.
   - **notes:** ObjectContactCurveSurface and ObjectContactSurfaceSurface share one implementation of the loop over their contact points; results unchanged up to round-off

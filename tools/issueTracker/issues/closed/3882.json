@@ -2,11 +2,15 @@
   "number": 3882,
   "title": "createInfo: what a Create function added, and the Create functions returning the handle of their main item",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Section 4 of itemHandles.md: a Create function stores the items it added in the MainSystem, keyed by its main item, read as oJoint.createInfo; every Create function returns the index of its main item; returnDict of CreateMassPoint and CreateRigidBody built from it. First a table of all Create functions with their main item and the items they add, to be decided; then the attributes per Create function.",
   "dateRaised": "2026-12-04",
   "deadline": "2027-06-02",
-  "file": "docs/dev/design/itemHandles.md"
+  "dateResolved": "2026-12-04 15:00",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/design/itemHandles.md",
+  "releaseNotes": "The handle that a mbs.Create... function returns has createInfo, a dict of the items the function added besides its main item (oBody.createInfo['loadNumber'], oJoint.createInfo['markerNumber0']); dict(handle) gives the attributes of a handle, GetItemDict() the dict of the item; the contact Create functions name the contact by name; a reference page 'Item indices and handles'.",
+  "resolvedInVersion": "1.14.111"
 }

@@ -265,6 +265,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`markerSuperElementRigidSolidTest.py <markerSuperElementRigidSolidTest>` | Which rotationMode of MarkerSuperElementRigid fits a superelement without a reference frame (#3451, #3613): a ... |
 | {doc}`masslessBodiesTest.py <masslessBodiesTest>` | Bodies without mass (#3820): mass and inertia 0 are allowed, and the implicit solvers need every coordinate without ... |
 | {doc}`massPointNodesTest.py <massPointNodesTest>` | Mass points on nodes with more coordinates than the position: MassPoint2D on NodePoint2D, NodePoint2DSlope1 and ... |
+| {doc}`materialHandlesTest.py <materialHandlesTest>` | The material handles: the index that mbs.AddMaterial and mbs.GetMaterialNumber return, and the materialNumber of an ... |
 | {doc}`materialItemsTest.py <materialItemsTest>` | Materials as items (#3522): mbs.AddMaterial with the dictionary of a material type - SolidBasic, SolidNeoHooke, ... |
 | {doc}`materialSolidUserHistoryTest.py <materialSolidUserHistoryTest>` | The history of the user material law MaterialSolidUser: numberOfHistoryVariables per integration point, h0 of the start ... |
 | {doc}`materialSolidUserPostNewtonTest.py <materialSolidUserPostNewtonTest>` | The postNewtonUserFunction of the user material law MaterialSolidUser: a switch in the history of each integration ... |

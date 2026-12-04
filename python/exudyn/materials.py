@@ -286,9 +286,13 @@ def PlateSectionFromMaterial(material, thickness):
                                stiffnessProportionalDamping=values['beta'], bendingStiffnessProportionalDamping=values['beta'])
 
 def _MaterialValues(material, functionName):
-    """density, youngsModulus, poissonsRatio and the Rayleigh alpha, beta of a MaterialSolidBasic or its dict"""
+    """density, youngsModulus, poissonsRatio and the Rayleigh alpha, beta of a MaterialSolidBasic, its dict or the
+    handle of an added material"""
     try:
-        values = material if isinstance(material, dict) else dict(material)
+        if isinstance(material, exudyn.MaterialIndex):
+            values = material.GetItemDict() #dict(handle) has the typeName, not the materialType
+        else:
+            values = material if isinstance(material, dict) else dict(material)
     except (TypeError, ValueError):
         raise ValueError(functionName + ': the material must be a material item such as MaterialSolidBasic(...) or its dict, but is ' + str(material)) from None
     if values.get('materialType', 'SolidBasic') != 'SolidBasic':

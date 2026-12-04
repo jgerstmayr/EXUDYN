@@ -45,7 +45,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexi
 - **output**: an exudyn.BeamSectionGeometry with the four corners as polygonalPoints
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`materialHandlesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialHandlesTest.py) (TM)
 
 
 (sec-materials-circularsection)=
@@ -99,7 +99,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py) (TM), [`materialHandlesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialHandlesTest.py) (TM)
 
 
 (sec-materials-planestressmatrix)=

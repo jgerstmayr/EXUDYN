@@ -16,13 +16,14 @@
 *
 ************************************************************************************************ */
 
+#include <cstring>
 #include "Main/ItemHandles.h"
 #include "Utilities/BasicFunctions.h"
 
 namespace
 {
-	//! the Python types of the five index classes, looked up once
-	PyTypeObject* indexTypes[5] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	//! the Python types of the index classes, looked up once
+	PyTypeObject* indexTypes[6] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
 	void InitIndexTypes()
 	{
@@ -32,9 +33,10 @@ namespace
 		indexTypes[2] = (PyTypeObject*)py::type::of<MarkerIndex>().ptr();
 		indexTypes[3] = (PyTypeObject*)py::type::of<LoadIndex>().ptr();
 		indexTypes[4] = (PyTypeObject*)py::type::of<SensorIndex>().ptr();
+		indexTypes[5] = (PyTypeObject*)py::type::of<MaterialIndex>().ptr();
 	}
 
-	//! makes item a handle of mainSystem if it is an index of the five kinds; true if it was one
+	//! makes item a handle of mainSystem if it is an index of one of the kinds; true if it was one
 	bool AttachToIndex(const py::handle& item, MainSystem& mainSystem)
 	{
 		PyTypeObject* type = Py_TYPE(item.ptr());
@@ -44,6 +46,7 @@ namespace
 		else if (type == indexTypes[2]) { handle = &item.cast<MarkerIndex&>(); }
 		else if (type == indexTypes[3]) { handle = &item.cast<LoadIndex&>(); }
 		else if (type == indexTypes[4]) { handle = &item.cast<SensorIndex&>(); }
+		else if (type == indexTypes[5]) { handle = &item.cast<MaterialIndex&>(); }
 		if (handle == nullptr) { return false; }
 		handle->SetMainSystem(&mainSystem, mainSystem.handleToken.Get());
 		return true;
@@ -129,6 +132,76 @@ namespace
 	}
 }
 
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//the material handles (docs/dev/design/itemHandles.md, section 3.4): the parameters of the material as attributes,
+//a group as an attribute object, MaterialGroup of exudyn.misc.materialHandles, which reads and writes the paths of
+//the group by their IDs; the functions GetItemDict and __iter__ are in that module as well
+namespace
+{
+	//! the number of a parameter or a group of the material, by the attribute name; AttributeError for another name
+	Index MaterialAttributeNumber(const MainMaterial* material, const STDstring& name)
+	{
+		const ParameterIDTable& table = material->GetParameterIDTable();
+		Index number = (name.find('.') == STDstring::npos) ? ParameterNumberFromName(table, name) : -1;
+		if (number < 0)
+		{
+			STDstring names;
+			for (Index i = 0; i < table.numberOfParameters; i++)
+			{
+				const char* path = ParameterName(table, i);
+				if (std::strchr(path, '.') == nullptr) { names += (names.size() ? ", " : "") + STDstring(path); }
+			}
+			throw py::attribute_error(STDstring(table.typeName) + " has no parameter '" + name + "'; its parameters are: " + names +
+				"; the parameters of a group are attributes of the group, mSteel.damping.beta");
+		}
+		return number;
+	}
+
+	//! a parameter of the material, mSteel.youngsModulus, or a group as a MaterialGroup, mSteel.damping
+	py::object MaterialGetAttribute(const py::object& self, const STDstring& name)
+	{
+		const MaterialIndex& handle = self.cast<const MaterialIndex&>();
+		if (name.size() == 0 || name[0] == '_') //__array__, ... which Python and numpy look for
+		{
+			throw py::attribute_error("'MaterialIndex' object has no attribute '" + name + "'");
+		}
+		const MainMaterial* material = HandleItem(handle);
+		Index number = MaterialAttributeNumber(material, name);
+		if (material->IsGroup(number))
+		{
+			//the class, kept to the end of the interpreter
+			static py::object* groupClass = new py::object(py::module_::import("exudyn.misc.materialHandles").attr("MaterialGroup"));
+			return (*groupClass)(self, name, parameterIDFactor * material->GetParameterIDTable().typeNumber + number);
+		}
+		return material->GetParameterByNumber(number);
+	}
+
+	//! set a parameter of the material, mSteel.youngsModulus = 2e11; a group is not assigned as a whole
+	void MaterialSetAttribute(const MaterialIndex& handle, const STDstring& name, const py::object& value)
+	{
+		const MainMaterial* material = HandleItem(handle);
+		Index number = MaterialAttributeNumber(material, name);
+		if (material->IsGroup(number))
+		{
+			throw py::attribute_error(STDstring(material->GetParameterIDTable().typeName) + ": the group '" + name +
+				"' is not assigned as a whole; set its parameters (material." + name + ".<parameter> = ...), or give its dict to " +
+				"mbs.SetMaterialParameter(material, '" + name + "', {...}) or mbs.ModifyMaterial");
+		}
+		handle.mainSystem->SetMaterialParameterByNumber(handle.GetIndex(), number, value, "MaterialIndex");
+	}
+
+	void DefineMaterialHandle(py::module& m)
+	{
+		auto c = py::reinterpret_borrow<py::class_<MaterialIndex>>(m.attr("MaterialIndex"));
+		c.def("__getattr__", &MaterialGetAttribute, "a parameter of the material, mSteel.youngsModulus, or a group, mSteel.damping; only for an index the system returned (a handle)")
+		 .def("__setattr__", &MaterialSetAttribute, "set a parameter of the material, mSteel.youngsModulus = 2e11")
+		 .def_property_readonly("mainSystem", [](const MaterialIndex& self) { return py::cast(&HandleSystem(self), py::return_value_policy::reference); },
+			"the MainSystem of the material")
+		 .def_property_readonly("typeName", [](const MaterialIndex& self) { return STDstring(HandleItem(self)->GetParameterIDTable().typeName); },
+			"the class name of the material in exudyn.itemInterface, e.g. 'MaterialSolidBasic'");
+	}
+}
+
 py::object AttachMainSystem(const py::object& value, MainSystem& mainSystem)
 {
 	InitIndexTypes();
@@ -153,4 +226,5 @@ void InitItemHandles(py::module& m)
 	DefineHandle<MarkerIndex>(m, "MarkerIndex");
 	DefineHandle<LoadIndex>(m, "LoadIndex");
 	DefineHandle<SensorIndex>(m, "SensorIndex");
+	DefineMaterialHandle(m);
 }

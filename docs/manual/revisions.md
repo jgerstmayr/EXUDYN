@@ -170,6 +170,10 @@ The development versions after 1.14.6, which lead to 1.15.
   system raise an error. `mbs.Get/Set...Parameter` take the parameter by its name or by its ID,
   `ObjectMassPoint.parameterIDs.mass` of `exudyn.itemInterface`, which saves the search of the name
   ({ref}`sec-itemindex`, [itemHandlesTest.py](../../python/TestModels/itemHandlesTest.py)).
+- **Material handles** (#3883): the index of a material is a handle as well, `mSteel.youngsModulus = 2e11`,
+  `mSteel.damping.beta = 2e-4`, `dict(mSteel)`; `Get/SetMaterialParameter` take a path or its ID,
+  `MaterialSolidBasic.parameterIDs.damping.beta` ({ref}`sec-materialhandles`). `'materialType'` is no parameter path
+  any more, as `'objectType'` is none of an object.
 - **createInfo** (#3882): the handle that a `mbs.Create...` function returns gives the items it added besides its main
   item, `oBody.createInfo['loadNumber']`, `oJoint.createInfo['markerNumber0']` ({ref}`sec-createinfo`). The contact
   Create functions name the contact by `name`, as the joints, so that `mbs.GetObjectNumber(name)` finds it.

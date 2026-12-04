@@ -2,11 +2,15 @@
   "number": 3883,
   "title": "Material handles with a hierarchical dict interface",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "A MaterialIndex as handle like the item indices: its parameters as attributes, a group of parameters (damping, plasticity, ...) as an attribute object reached by its path (mSteel.damping.beta), GetDict() giving the hierarchical dict, a group assignable as dict or law; the parameter IDs of the material types by path.",
   "dateRaised": "2026-12-04",
   "deadline": "2027-06-02",
-  "file": "docs/dev/design/itemHandles.md"
+  "dateResolved": "2026-12-04 15:00",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/design/itemHandles.md",
+  "releaseNotes": "The index of a material is a handle: its parameters are attributes and its groups attribute objects (mSteel.damping.beta = 2e-4), dict(mSteel) and GetItemDict(); Get/SetMaterialParameter take a path or a parameter ID (MaterialSolidBasic.parameterIDs.damping.beta).",
+  "resolvedInVersion": "1.14.112"
 }

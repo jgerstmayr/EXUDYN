@@ -2061,3 +2061,48 @@ RG4.60 to RG4.69.
   a stale handle raises ExudynValueError. The index object grows from 4 to 32 bytes in C++.
 - Found: two indices of the same number are not equal by `==` (identity), as before; documented.
 - itemHandlesTest.py; test_itemParameterIDs.py (1532 parameters of 132 types by name and by ID).
+
+<a id="rg9-26-2"></a>
+### RG9.26.2 — createInfo, dict(handle) and the page of the item indices (2026-12-04, #3882)
+
+- Maintainer 2026-12-04: the dicts and lists of the Create functions stay (SphereQuad, FFRF, the library functions);
+  both forms stay with `returnDict`, whose indices get no `createInfo`; `createInfo` holds every item the function
+  added, the main item not, a key only for what was added; *less is better*; `dict(handle)` instead of `GetDict()`,
+  `GetItemDict()` the dict of the item; the contacts named like the joints.
+- `createInfo` is a plain dict of handles, stored in `mbs.sys['createInfo']` as plain indices keyed by (index class,
+  number) and made into handles of the system when read (`_WithSystem`), so that a copy by `GetDictionary` has its
+  own; `mbs.Reset()` and every deletion of an item clear it (C++, `MainSystem::ClearCreateInfo`), as the numbers move.
+- Keys: `nodeNumber`, `markerBodyMass`, `loadNumber` of the bodies; `markerNumber0`, `markerNumber1` per side (a
+  marker given in `itemNumbers` is left out); `nodeNumber` of the data nodes; `groundNodeNumber0/1` of
+  CreateCoordinateConstraint; `groundNumber` of CreateKinematicTree and CreateDistanceSensor; `markerNumber` of
+  CreateForce, CreateTorque; the `axis...Number` items of JointAxisFeatures. 22 Create functions.
+- The contact Create functions (SphereSphere, SphereTriangle, the seven primitive contacts) give `name` to the contact.
+- `dict(o)` iterates the handle: `typeName`, the parameters, `visualization` as a dict without `V`, `createInfo`;
+  `dict(o.visualization)`; `GetDict()` of RG9.26 renamed `GetItemDict()`, unreleased.
+- A page of its own in the Python-C++ interface, *Item indices and handles* (definitions/pybindItemIndices.py): the
+  index as a number, the handles with a table of their attributes, the parameter IDs, `createInfo` with the table of
+  the keys; the item index section of the general information and the introduction point to it, and so do the
+  MainSystem and its Create extensions.
+- itemHandlesTest.py: createInfo of a body, a connector, a given marker, `returnDict`, `dict(o)`, `GetItemDict()`;
+  its result unchanged.
+
+<a id="rg9-26-3"></a>
+### RG9.26.3 — Material handles with a hierarchical dict interface (2026-12-04, #3883)
+
+- Maintainer 2026-12-04: the group an attribute object; no assignment of a whole group (kept simple); no `GetDict()`
+  on the substructures, `dict()` instead; the table of the paths generated, the switch in MainMaterial by hand.
+- `MaterialIndex` derives from ItemHandleBase; AddMaterial, GetMaterialNumber and `materialNumber` of a solid return
+  handles. Parameters are attributes, a group (`damping`, `thermalExpansion`, `plasticity`, `viscoelasticity`) a
+  `MaterialGroup` (materialHandles.py) with the parameters of its law; `mSteel.damping = ...` raises AttributeError
+  naming the ways that work. `dict(mSteel)`, `dict(mSteel.damping)` with `typeName` (the law class for a group);
+  `GetItemDict()` the dict of GetMaterial.
+- IDs: generated MaterialParameterIDs.h and `parameterIDs` with a nested class per group, `group` the ID of the whole
+  group; the hand-written switch in MainMaterial (`SolidParameter`, `GroupParameter`) is now the one place that
+  names the members of CMaterial: GetDictionary, SetWithDictionary and the paths go through it; the string-path
+  functions are gone. `'materialType'` and `'damping.lawType'` are no paths any more.
+- Timing (venvP314): `mSteel.youngsModulus` 0.35 us against 0.69 us of GetMaterialParameter (0.66 us by ID);
+  `mSteel.damping.beta` 2.45 us, as it makes the group object.
+- materialHandlesTest.py; test_materialParameterIDs.py: every path of every material type by name and by ID against
+  GetMaterial with a distinct value per parameter, the paths against the C++ table, the IDs unique over items and
+  materials, the wrong IDs refused.
+- Found: a group object kept over mbs.Reset() has no token check of its own (the handle has).

@@ -398,7 +398,7 @@ public:
 	//materials (#3522): the dictionary interface of MainMaterial
 	MaterialIndex PyAddMaterial(const py::object& pyObject);
 	void PyDeleteMaterial(const py::object& materialNumber);
-	MaterialIndex PyGetMaterialNumber(STDstring materialName) const;
+	MaterialIndex PyGetMaterialNumber(STDstring materialName);
 	py::dict PyGetMaterial(const py::object& materialNumber) const;
 	void PyModifyMaterial(const py::object& materialNumber, const py::object& materialDict);
 	py::dict PyGetMaterialDefaults(STDstring typeName) const;
@@ -407,8 +407,11 @@ public:
 	py::dict PyGetSolutionData(const STDstring& source);
 	//! remove the rows of the solution kept in memory and free the memory
 	void PyResetSolutionData() { GetCSystem().GetSystemData().GetSolutionStorage().Reset(); }
-	py::object PyGetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName) const;
-	void PySetMaterialParameter(const py::object& materialNumber, const STDstring& parameterName, const py::object& value);
+	//! a parameter of a material by its path ('damping.beta') or its ID (MaterialSolidBasic.parameterIDs.damping.beta)
+	py::object PyGetMaterialParameter(const py::object& materialNumber, const py::object& parameter) const;
+	void PySetMaterialParameter(const py::object& materialNumber, const py::object& parameter, const py::object& value);
+	//! set the parameter of this number of material n (checked by the caller): a unique name, the change counter
+	void SetMaterialParameterByNumber(Index n, Index number, const py::object& value, const char* where);
 	//! the material number of a Python index, checked
 	Index MaterialNumber(const py::object& materialNumber, const char* where) const;
 
