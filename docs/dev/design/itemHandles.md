@@ -1,9 +1,10 @@
-# Item handles: parameter IDs, indices that know their system, and joints with drives, limits and friction
+# Item handles: parameter IDs and indices that know their system
 
-A design note, 2026-12-03, a concept for the maintainer - not yet steps or issues. It covers three requests of
-2026-12-03 that depend on each other: parameter IDs for `Get/SetParameter` (section 2), item indices that carry their
-system and give access to the item (section 3), and Create functions of joints that add a drive, limits and friction
-and return what they added (section 4). Section 5 lists the decisions to take, section 6 the steps it would become.
+A design note: the decided concept (2026-12-04) of issue #3878, step RG9.26 of revision1.15. It covers parameter IDs
+for `Get/SetParameter` (section 2), item indices that carry their system and give access to the item (section 3),
+and what a Create function added (section 4). Section 5 lists the steps, section 6 the questions still open.
+The drives, limits, friction and backlash of a joint axis in the Create functions (`JointAxisFeatures`) are a step of
+their own, RG9.29, described in [connectorBacklash.md](connectorBacklash.md).
 
 ## 1. What exists
 
@@ -28,24 +29,34 @@ conversion of the result. **Parameter IDs alone make a Python call at most 10-20
 Python is involved: a caller in C++ (symbolic expressions, compiled user items of RG8, the solver reading a parameter of
 another item), and the handles of section 3, which save the index conversion and the method lookup on `mbs`.
 
-**Earlier attempt.** #1722 (`exudyn.Parameter`, one global enum of all parameter names) was closed on 2026-11-03: the
-maintainer wants it done differently. A global enum mixes the items: `Parameter.mass` would have to mean the mass of a
-mass point and of a rigid body, with one number for both, so a switch in an item cannot be a jump table and a wrong
-item is not detected.
+**Earlier attempt.** #1722 (`exudyn.Parameter`, one global enum of all parameter names) was closed on 2026-11-03: a
+global enum mixes the items - `Parameter.mass` would mean the mass of a mass point and of a rigid body with one number,
+so a switch in an item cannot be a jump table and a wrong item is not detected.
 
-**Indices.** `ObjectIndex`, `NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex` (src/System/ItemIndices.h) are
-plain integers with a type: the C++ items store `Index` (`ArrayIndex` for marker numbers); the index classes are used
-only at the Python boundary (the generated `GetDictionary`/`SetWithDictionary`/`GetParameter`, `MainSystem`, the
-symbolic user functions, `PyConversion.h`). An index does not know its system: `mbs.GetObject(o)` needs both.
+**Indices.** `ObjectIndex`, `NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex` and `MaterialIndex`
+(src/System/ItemIndices.h, bound in src/Pymodules/PybindModule.cpp) are plain integers with a type: the C++ items store
+`Index` (`ArrayIndex` for marker numbers); the index classes are used only at the Python boundary (the generated
+`GetDictionary`/`SetWithDictionary`/`GetParameter`, `MainSystem`, the symbolic user functions, `PyConversion.h`). An
+index does not know its system: `mbs.GetObject(o)` needs both.
+
+**Materials** (#3522, docs/dev/internals/materials.md) are a kind of their own beside the items: `mbs.AddMaterial`
+returns a `MaterialIndex`, `GetMaterial`, `ModifyMaterial`, `DeleteMaterial`, `GetMaterialNumber` and
+`Get/SetMaterialParameter` mirror the functions of the items, the dict has `'materialType': 'SolidBasic'` as an object
+has `'objectType'`. They differ in four points: the C++ side (`MainMaterial`, one `CMaterial` for all types) is
+written by hand and only the Python classes are generated; the parameters of the four groups are nested dicts, reached
+by a path (`'damping.beta'`); a material has no visualization, no output variables and no markers; a change goes
+through a change counter, not through `SystemHasChanged`.
 
 **Create functions.** `mbs.CreateRevoluteJoint(...)` adds two markers and the joint and returns the `ObjectIndex` of the
-joint; the markers are found again only by name or by `mbs.GetObject(oJoint)['markerNumbers']`.
-`CreateMassPoint` and `CreateRigidBody` return a dict with `returnDict=True` (node, object, load, the marker of the
-gravity), `CreateSphereQuadContact` a dict, the other contacts the index of the contact with its data node in the item.
-A model that needs the added items has three ways to get them, depending on the function.
+joint (until 2025 the joints returned `[oJoint, mBody0, mBody1]`; that list was dropped, the joints have no
+`returnDict`); the markers are found again only by name or by `mbs.GetObject(oJoint)['markerNumbers']`. `returnDict`
+exists only in `CreateMassPoint` and `CreateRigidBody` (and in the Create functions of the symbolic user items that
+pass it on): with `returnDict=True` they return `{'nodeNumber', 'bodyNumber', 'markerBodyMass', 'loadNumber'}`, the last
+two with gravity only. `CreateSphereQuadContact` returns a dict of its two contacts, the other contacts the index of
+the contact with its data node in the item.
 
-**Inspect and ComputeItem** (`mbs.Inspect(item, what)`, `mbs.ComputeItem(item, what, ...)`) take any typed index and
-report what the item provides and computes.
+**Inspect and ComputeItem** (`mbs.Inspect(item, what)`, `mbs.ComputeItem(item, what, ...)`) take any typed index of an
+item and report what the item provides and computes.
 
 ## 2. Parameter IDs
 
@@ -57,11 +68,18 @@ The ID carries the item type, so that an ID of the wrong item is refused, and th
 
 $$\mathrm{id} = 1024\, t + i, \qquad t = \text{the number of the item type}, \quad i = 0, 1, \ldots$$
 
-(1024 is far above the largest item, about 40 parameters with the visualization; the settings structures, if they get
-IDs, use their own range of $t$). `GetParameter(id)` checks $\lfloor \mathrm{id}/1024 \rfloor = t$ (one compare) and
-switches on $i$, which the compiler turns into a jump table. The string form stays the documented one and is converted
-in one place: a generated sorted table of (name, id) per item type, binary search (or a `std::unordered_map`); the
-string chain of today goes away, so the generated code is not longer than now.
+$t$ numbers the types of all kinds - nodes, objects, markers, loads, sensors and the material types - in one generated
+sequence, so that an ID of a node given to an object is refused as well. (1024 is far above the largest item, about 40
+parameters with the visualization; the settings structures, if they get IDs, use their own range of $t$.)
+`GetParameter(id)` checks $\lfloor \mathrm{id}/1024 \rfloor = t$ (one compare) and switches on $i$, which the compiler
+turns into a jump table. The string form stays the documented one and is converted in one place: a generated sorted
+table of (name, id) per type, binary search (or a `std::unordered_map`); the string chain of today goes away, so the
+generated code is not longer than now.
+
+A material type numbers its paths: the name, the density, the parameters of its solid law, then each group (the whole
+dict, `'damping'`) followed by the parameters of its law (`'damping.alpha'`, `'damping.beta'`). The table of a
+material type is generated from `definitions/itemDefsMaterials.py` like those of the items; the switch on $i$ is written
+in `MainMaterial` by hand, checked by `materialItemsTest.py` against the table.
 
 The IDs are numbers of the build, like the enumeration values: they change when a parameter is added in the middle of
 a definition. They are not stored in files - the solution files, the pickled systems and the exported systems keep the
@@ -72,16 +90,17 @@ names.
 In `exudyn.itemInterface`, generated, beside the class of the item:
 
 ```python
-from exudyn.itemInterface import ObjectMassPoint
+from exudyn.itemInterface import ObjectMassPoint, MaterialSolidBasic
 pMass = ObjectMassPoint.parameterIDs.mass      #an int, e.g. 1024*17+1
 m = mbs.GetObjectParameter(oMassPoint, pMass)  #the same as 'mass'
 mbs.SetObjectParameter(oMassPoint, pMass, 2.5)
+pBeta = MaterialSolidBasic.parameterIDs.damping.beta   #the path 'damping.beta'
 ```
 
-`Get/SetObjectParameter` (and `...NodeParameter`, ...) accept an `int` or a `str`; an ID of another item type raises
-`ExudynValueError` naming both types. `parameterIDs` is a small generated class with one `int` attribute per name, so
-that an IDE completes the names and a typo is an `AttributeError` at the line that has it. The short names of the
-classes (`MassPoint`) have it as well.
+`Get/SetObjectParameter` (and `...NodeParameter`, ..., `...MaterialParameter`) accept an `int` or a `str`; an ID of
+another type raises `ExudynValueError` naming both types. `parameterIDs` is a small generated class with one `int`
+attribute per name (a nested class per group of a material), so that an IDE completes the names and a typo is an
+`AttributeError` at the line that has it. The short names of the classes (`MassPoint`) have it as well.
 
 ### 2.3 Where the IDs pay off
 
@@ -92,13 +111,16 @@ classes (`MassPoint`) have it as well.
   of the attribute lookup), then calls `GetParameter(id)` directly.
 - **Python loops** over many items (`for o in springs: mbs.SetObjectParameter(o, pStiffness, k)`): 10-20 %.
 
+The settings structures (`simulationSettings.timeIntegration.numberOfSteps`) are attributes already; they get IDs only
+if the symbolic expressions or RG14 need them.
+
 ## 3. Item handles: an index that knows its system
 
 ### 3.1 The layout
 
-The Python classes `exu.ObjectIndex`, `NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex` stay the types the user
-sees and that every check (`isinstance(o, exu.ObjectIndex)`, the dict conversion of the items, pickling) uses. Their
-C++ class (bound by pybind11) gets two members beside the index:
+The Python classes `exu.ObjectIndex`, `NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex`, `MaterialIndex` stay the
+types the user sees and that every check (`isinstance(o, exu.ObjectIndex)`, the dict conversion of the items,
+pickling) uses; nothing changes for the users. Their C++ class (bound by pybind11) gets two members beside the index:
 
 | member | size | content |
 |---|---|---|
@@ -110,14 +132,14 @@ About 32 bytes instead of 4, only in the Python objects: the C++ items keep thei
 solver changes. Every access checks the token (`expired()`, a few ns) and that `index` is below the number of items,
 and raises "the system of this index was reset or deleted" instead of reading a stale or freed system. Copying,
 pickling (the index only; a loaded handle has no system) and `int(o)`, `o + 1`, `range` arithmetic stay as now.
-Handles are made by `AddObject`, ..., the `Create` functions, `mbs.GetObjectNumber(name)`, the
-parameter getters that return indices (`markerNumbers`, `bodyNumbers`, `nodeNumber`), and `mbs.ObjectIndex(i)` /
-`mbs.objects[i]` for an index of a loop.
+Handles are made by `AddObject`, ..., `AddMaterial`, the Create functions, `mbs.GetObjectNumber(name)`, ...,
+the parameter getters that return indices (`markerNumbers`, `bodyNumbers`, `nodeNumber`, `materialNumber`), and
+`mbs.ObjectIndex(i)` / `mbs.objects[i]` for an index of a loop.
 
 ### 3.2 What a handle gives
 
-The names follow the Exudyn rule - functions capitalized, parameters in camelCase - so a parameter of an item can never
-clash with a function of the handle:
+Functions are capitalized and parameters in camelCase, so a parameter can never clash with a function of the
+handle. The parameters are attributes of the handle directly, the visualization parameters under `.visualization`:
 
 ```python
 oJoint = mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody], position=[0,0,0], axis=[0,0,1])
@@ -128,43 +150,43 @@ oBody.visualization.show = False           #'Vshow'
 oJoint.markerNumbers[1].localHT            #an index returned by a getter is a handle, too
 
 oJoint.GetDict()                           #mbs.GetObject(oJoint)
-oJoint.Modify(dict(activeConnector=False)) #mbs.ModifyObject
 oJoint.GetOutput(exu.OutputVariableType.ForceLocal)  #mbs.GetObjectOutput; GetOutputBody for bodies
 oJoint.Inspect()                           #mbs.Inspect(oJoint)
 oBody.ComputeItem(exu.ComputeItemType.MassMatrix)
-oJoint.typeName, oJoint.name               #'JointRevoluteZ', the name
-oJoint.system                              #the MainSystem
-oJoint.create.markers                      #section 3.3
+oJoint.name, oJoint.typeName               #the name, 'ObjectJointRevoluteZ'
+oJoint.mainSystem                          #the MainSystem
+oJoint.createInfo.markers                  #section 4
 sensor.GetStoredData(), sensor.GetValues() #for a SensorIndex
 ```
 
+Several parameters at once are set by `mbs.ModifyObject` as now; the handle has no `Modify`, since an assignment per
+parameter is simpler. The attribute names `name`, `typeName`, `mainSystem`, `visualization` and `createInfo` are
+reserved: the generator refuses a parameter of that name (`name` is a parameter of every item and means the same).
+
+**`typeName`** is the class name of `exudyn.itemInterface`, `'ObjectJointRevoluteZ'`, `'MarkerBodyRigid'`,
+`'MaterialSolidBasic'` - the name of the reference page, of `exudyn.types` (`types.MarkersForObject('ObjectRigidBody')`)
+and of the error messages. The dict keeps `'objectType': 'JointRevoluteZ'` (`'nodeType'`, `'markerType'`, `'loadType'`,
+`'sensorType'`, `'materialType'` alike): it is the key the factory dispatches on (`RegisterClass("JointRevoluteZ",
+...)` in `objectFactoryAutoReg.h`), the kind is given by the name of the key, and it is stored in the solution files,
+the pickled and the exported systems. The rule: **a name the user reads or passes is the class name; the type key of a
+dict is the class name without the prefix of its kind** - `typeName == 'Object' + d['objectType']`, as
+`advancedUtilities.py` builds it today.
+
 The attributes of the parameters are resolved by `__getattr__`/`__setattr__` of the bound class: the name goes once
-through the table of 2.1, the result is cached per (item type, name). An attribute that is no parameter raises
+through the table of 2.1, the result is cached per (type, name). An attribute that is no parameter raises
 `AttributeError` with the list of the parameters of the item (the message of `GetObjectParameter` today). The stubs
 (`__init__.pyi`) cannot list the parameters per item, as all objects share `ObjectIndex`; the completion of an IDE comes
-from `parameterIDs` (2.2). Typed handles per item (`ObjectMassPointIndex`) would give the completion, but every type
-check of the library and of the users would have to accept them - not proposed.
+from `parameterIDs` (2.2).
+
+**A material handle** gives what a material has: its parameters (`mSteel.youngsModulus = 2.1e11`), a group as an
+attribute object like `.visualization` (`mSteel.damping.beta = 1e-3`, the path `'damping.beta'`), `GetDict()`,
+`name`, `typeName`, `mainSystem`. It has no `visualization`, no `GetOutput`, no `Inspect`/`ComputeItem` and no
+`createInfo`; a setter goes through the change counter as `SetMaterialParameter` does.
 
 Not on the handle: what needs the solver or the settings (`SolveDynamic`, `Assemble`), the functions of several items
 (`DrawSystemGraph`), and the system data of coordinates (`mbs.systemData`, which has its own LTG access).
 
-### 3.3 What a Create function added: the annotations
-
-A Create function stores what it added in the `MainSystem`, keyed by the main item it returns: the name of the function
-and a dict of the added items, e.g. for `CreateRigidBody` `{'node': n, 'marker': mBodyMass, 'load': lGravity}`, for
-`CreateRevoluteJoint` `{'markers': [m0, m1]}`, for a contact `{'dataNode': nData}`, for a joint with an axis (section 4)
-`{'markers': [...], 'axisMarker': ..., 'axisConnector': ..., 'dataNodes': [...], 'servo': ...}`. The handle reads them
-as `oJoint.create.markers` (an object over the dict, `AttributeError` with the keys that exist); `oJoint.create` is
-`None` for an item that no Create function made.
-
-Stored in the system rather than in the handle, so that a handle made later (`mbs.GetObjectNumber('joint1')`, a loop
-over the objects) sees them too, they are copied with the system and can be saved by the export of the system
-(systemExport.md); a handle stays a fixed-size object. Only the Create functions write them; `mbs.Reset()` clears them.
-With them `returnDict=True` of `CreateMassPoint` and `CreateRigidBody` and the dict of `CreateSphereQuadContact` are no
-longer needed: every Create function returns a handle of its main item, the dict is
-`oBody.create` (`returnDict` deprecated, its dict built from the annotations until its removal).
-
-### 3.4 Cost and risk
+### 3.3 Cost and risk
 
 - Memory: 28 bytes more per Python index object; nothing in C++ items. A model with $10^5$ items keeps a few MB of
   handles if it keeps them all in Python lists.
@@ -175,86 +197,56 @@ longer needed: every Create function returns a handle of its main item, the dict
 - The parallel evaluation of user functions (several threads calling Python is not done; the GIL holds) is not
   affected.
 
-## 4. Joints with a drive, limits and friction, by their Create functions
+## 4. What a Create function added: `createInfo`
 
-### 4.1 What the ensemble is
+A Create function stores what it added in the `MainSystem`, keyed by the main item it returns: the name of the function
+and a dict of the added items, e.g. for `CreateRigidBody` the node, the marker of the mass and the load of gravity, for
+`CreateRevoluteJoint` the two markers, for a contact its data node. The handle reads them as `oJoint.createInfo.markers`
+(an object over the dict, `AttributeError` with the keys that exist); `oJoint.createInfo` is `None` for an item that no
+Create function made. The name `createInfo` says what it is - the information of the creation - and leaves room for
+more than the added items (the name of the Create function, `createInfo.function`, later perhaps its arguments).
 
-The ideal joints (`ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointGeneric`) stay as they are: constraints
-without drives or friction. A Create function adds, on request, for the free coordinate of the joint:
+Stored in the system rather than in the handle, so that a handle made later (`mbs.GetObjectNumber('joint1')`, a loop
+over the objects) sees it too; it is copied with the system and can be saved by the export of the system
+(systemExport.md); a handle stays a fixed-size object. Only the Create functions write it; `mbs.Reset()` clears it.
 
-| feature | items added | remarks |
-|---|---|---|
-| the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` (revolute) or `...TranslationCoordinate` (prismatic), with a `NodeGenericData` of 1 coordinate for the continuation of the angle | continuous over many turns |
-| spring-damper, soft servo (PD) | `ObjectConnectorCoordinateSpringDamperExt` on that marker and a ground coordinate marker; `offset`, `velocityOffset` the set values | its `Force` is the drive torque or force |
-| limits | the same connector, `useLimitStops`, `limitStopsLower/Upper/Stiffness/Damping`, with its data node of 3 coordinates | |
-| friction | the same connector, `dynamicFrictionForce`, `staticFrictionOffsetForce`, `stickingStiffness`, `viscousFrictionFactor`, `frictionProportionalZone` | a constant normal force; the load-dependent friction of a bearing is not in it |
-| servo constraint | `ObjectConnectorCoordinate` on the marker, `offset` and `offsetUserFunction`(`_t`) | its Lagrange multiplier is the drive torque; with velocity-level solvers the `_t` function (RG4.74) |
+**Which items each Create function exposes**, and under which keys, is defined in a step of its own, to be proposed
+after the handles: it goes through all Create functions (bodies, joints, connectors, contacts, the FFRF and robotics
+helpers) and names their attributes consistently.
 
-One `ObjectConnectorCoordinateSpringDamperExt` carries spring, damper, limits and friction together, so one item per
-axis in most cases.
+**`returnDict`** stays for `CreateMassPoint` and `CreateRigidBody`, where it is widely used; its dict is the same
+information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow those of `returnDict`:
+`nodeNumber`, `bodyNumber`, `markerBodyMass`, `loadNumber`), built from it. No other Create function gets a
+`returnDict`: they return the handle of their main item and expose the rest through `createInfo`.
 
-### 4.2 One structure for all joints
+## 5. Steps
 
-```python
-from exudyn.joints import JointAxis, Limits, Friction, Servo   #a new small module (or exudyn.utilities)
-
-axis = JointAxis(springDamper=(0, 2.),                        #stiffness, damping
-                 limits=Limits(lower=-0.5*pi, upper=0.5*pi, stiffness=1e5, damping=1e2),
-                 friction=Friction(static=2., dynamic=1.5, viscous=0.1, stickingStiffness=1e4),
-                 servo=Servo(offsetUserFunction=UFangle, offsetUserFunction_t=UFangle_t))
-oJoint = mbs.CreateRevoluteJoint(itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
-
-oJoint.create.axisConnector    #the connector: its Force is the friction, limit and spring torque
-oJoint.create.servo            #the constraint of the servo: its Force the drive torque
-oJoint.create.axisMarker       #the joint angle, continuous: a SensorMarker or mbs.GetMarkerOutput
-```
-
-`JointAxis` and its parts are dataclasses with validated fields (the same checks as the items: `UReal`, `PReal`),
-one function `_AddJointAxisItems(mbs, joint, bodies, frame, axisType, features)` adds the items for every joint;
-`CreatePrismaticJoint(..., axisFeatures=...)`, `CreateRevoluteJoint` and `CreateGenericJoint(...,
-axisFeatures={5: JointAxis(...)})` (per free axis, only where one rotation axis is free - else the relative rotation
-coordinate is not defined) use it. Without `axisFeatures` nothing changes. A robot of `exudyn.robotics` (redundant
-coordinates) could build its joints with the same function; `ObjectKinematicTree` has minimal coordinates and is not
-covered.
-
-### 4.3 Limits of the ensemble
-
-- `MarkerBodiesRelativeRotationCoordinate` needs two rigid bodies (not node markers, not FFRF bodies - an
-  intermediate rigid body), and it assumes the joint lets only that axis turn; the Create function knows both and
-  refuses the other cases.
-- A servo constraint and limits on the same axis fight at the limit; the Create function refuses the combination of a
-  servo constraint with limits (a PD servo with limits is fine).
-- The ensemble has 2-4 more items per joint and 1-4 data coordinates; the cost of the evaluation is that of the
-  connector. If many such joints are needed, or several driven axes in one joint, `ObjectJointGenericExt`
-  (continuousRotation.md, section 4) does it in one item; the `JointAxis` structure would then be its parameter, so the
-  user code stays the same.
-
-## 5. Decisions for the maintainer
-
-1. **IDs**: per item type with the type in the ID ($1024\,t + i$) as in 2.1, accepted as `int` beside `str` - or
-   per item from 0 without the type (smaller, but a wrong item is not detected)?
-2. **Handles**: extend the existing index classes (3.1, recommended: no change for the users) - or new handle classes
-   beside the indices (`mbs.objects[i]`), leaving the indices as they are?
-3. **Attribute syntax**: `oJoint.activeConnector` directly (3.2, the naming rule avoids clashes) - or a namespace
-   `oJoint.parameters.activeConnector`? Visualization as `oJoint.visualization.show` or `oJoint.Vshow` (the name of
-   `GetObjectParameter`)?
-4. **Annotations**: in the system (3.3, recommended) - or in the handle? `returnDict` deprecated in favour of
-   `oBody.create`?
-5. **Joint axes**: the ensemble by the Create functions with `JointAxis` (section 4) now, `ObjectJointGenericExt`
-   only if needed - or the item first?
-6. The settings structures (`simulationSettings.timeIntegration.numberOfSteps`) are attributes already; IDs for them
-   only if the symbolic expressions or RG14 need them.
-
-## 6. Possible steps (after the decisions)
-
-- **Parameter IDs**: the generator writes the ID tables, `GetParameter(id)`/`SetParameter(id, value)` with the switch,
-  the string form through the table; `parameterIDs` in itemInterface; `Get/Set...Parameter` take `int`; test: every
-  parameter of every item by name and by ID gives the same (a loop over `exudyn.types`), a wrong-item ID raises;
-  measure. Medium; generated code mostly.
+- **Parameter IDs**: the generator writes the ID tables of all item types and material types,
+  `GetParameter(id)`/`SetParameter(id, value)` with the switch, the string form through the table; `parameterIDs` in
+  itemInterface; `Get/Set...Parameter` take `int`; test: every parameter of every item and material by name and by ID
+  gives the same (a loop over `exudyn.types`), a wrong-type ID raises; measure. Medium; generated code mostly.
 - **Handles**: the members of 3.1, the token in `MainSystem`, the handles from all functions that return indices,
-  `__getattr__`/`__setattr__` by the IDs, the functions of 3.2; test model for the handle API and the stale-handle
-  errors. Medium to high (pybind, all returns of indices).
-- **Annotations** and the Create functions returning handles with `create`; `returnDict` deprecated. Medium.
-- **Joint axes**: `JointAxis`, `_AddJointAxisItems`, the three Create functions, a test model per feature (spring,
-  limits, friction, servo) against a reference by hand-made items, an example. Medium.
+  `__getattr__`/`__setattr__` by the IDs, the functions of 3.2, the material handle; test model for the handle API and
+  the stale-handle errors. Medium to high (pybind, all returns of indices).
+- **`createInfo`**: the storage in `MainSystem`, `createInfo` on the handle, the Create functions returning handles;
+  `returnDict` of the bodies built from it. Medium.
+- **The attributes of the Create functions** (section 4): to be proposed as a step of its own.
 - **Symbolic `ItemParameter`** (2.3): after the IDs, with RG12/RG14.
+- **JointAxisFeatures**: RG9.29, [connectorBacklash.md](connectorBacklash.md).
+
+## 6. Questions and proposals
+
+1. **Deleting an item.** `DeleteObject`, ..., `DeleteMaterial` renumber the items after the deleted one, so a handle
+   kept in a list then points to the next item (as an index does today) or fails the range check. *Proposal*: keep it
+   so and document it; a handle is its number. Expiring all handles of the kind at a deletion would also break the
+   handles that are still right, and deletion is rare.
+2. **The returned type of a Create function with several main items** (`CreateSphereQuadContact`, two contacts in a
+   dict). *Proposal*: decide it in the step of the attributes of the Create functions - return the first contact as
+   the main item and the others in its `createInfo`, the dict kept until then.
+3. **`returnDict` in the long run.** With `createInfo`, `returnDict=True` is a second way to the same information.
+   *Proposal*: keep it for 1.15 as decided; once `createInfo` is in the examples, decide whether it is declared
+   deprecated, with the usual warning and advice (`oBody.createInfo`).
+4. **Material groups as attributes.** `mSteel.damping` could return the group dict (as `GetMaterialParameter(m,
+   'damping')` does) or an attribute object. *Proposal*: an attribute object, as `.visualization`, so that
+   `mSteel.damping.beta = ...` sets one parameter through the path; `mSteel.damping = LawDampingRayleigh(...)` assigns
+   the whole law.

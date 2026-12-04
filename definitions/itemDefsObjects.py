@@ -10052,6 +10052,27 @@ def ObjectConnectorCoordinateSpringDamperExt_springForceUserFunction(mbs: MainSy
         scalar value of computed force
     """
 
+def ObjectConnectorCoordinateSpringDamperExt_postNewtonStepUserFunction(mbs: MainSystem, t: Real, itemNumber: Index,
+                                                                        displacement: Real, velocity: Real,
+                                                                        offset: Real, velocityOffset: Real,
+                                                                        dataCoordinates: Vector,
+                                                                        dataCoordinatesStartOfStep: Vector) -> Vector:
+    r"""A user function, which updates the data coordinates of the connector after each Newton iteration of a step and measures the error of the switch, for custom limit stops, play or switching laws with a state in the data coordinates; it replaces the built-in switching of the friction, the limit stops and the backlash; also as symbolic user function.
+
+    Args:
+        mbs: provides MainSystem mbs in which underlying item is defined
+        t: current time in mbs
+        itemNumber: integer number $i_N$ of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+        displacement: $q$, the relative coordinate
+        velocity: $v$, the relative velocity
+        offset: copied from object
+        velocityOffset: copied from object
+        dataCoordinates: $\dv^{k-1}$ the data coordinates of the previous iteration of the step
+        dataCoordinatesStartOfStep: $\dv^{0}$ the data coordinates at the start of the step
+    Returns:
+        $[\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]$, as list or numpy array of $2 + n_d$ values: $\varepsilon_{PN}$ an error of the switch in units of a force, 0 if nothing switched; $\Delta t_{recom}$ a step size the solver should reduce to, or a value < 0 for none; $\dv^{k}$ the new data coordinates
+    """
+
 definitions.append(ItemDefinition(
     className='ObjectConnectorCoordinateSpringDamperExt',
     drawing=r'A spring of diameter `drawSize` between the positions of the markers, if they have one, drawn as the spring of ObjectConnectorSpringDamper.',
@@ -10059,7 +10080,11 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r"""A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features, such as limit stop and improved friction. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot or similar machine modelled with a KinematicTree, as it can add friction and limits based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.""",
+    examples=['Examples/gearBacklash.py', 'TestModels/coordinateSpringDamperExtBacklashTest.py',
+              'TestModels/coordinateSpringDamperExtBacklashOscillationTest.py', 'TestModels/coordinateSpringDamperExtBacklashGearTest.py',
+              'TestModels/coordinateSpringDamperExtStopsNoPullTest.py', 'TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py',
+              'TestModels/coordinateSpringDamperExtLimitStopStepTest.py'],
+    overallDescription=r"""A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features: friction, limit stops and a backlash (play), whose switching states are kept in a data node. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot, a drive or a gear stage, also modelled with a KinematicTree, as it can add friction, limits and play based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a coordinate spring with a limit stop; the stop's state is kept in a data node
     node = mbs.AddNode(Node1D(referenceCoordinates=[0]))
@@ -10103,35 +10128,36 @@ definitions.append(ItemDefinition(
                         $$
 
     The friction force is computed from given friction 'force' parameters, as there is no normal force in this model.
-    This means, that `dynamicFrictionForce` represents $\mu_d \cdot F_N$ in which $\mu_d$ is the friction parameter and 
+    This means, that `dynamicFrictionForce` represents $\mu_d \cdot F_N$ in which $\mu_d$ is the friction parameter and
     $F_N$ is an according normal force.
-    
+
     The friction force is computed for different cases:
-    
+
     - CASE 1: `frictionProportionalZone != 0` ($v_\mathrm{reg} \neq 0$):
 
       This case works well for explicit integrators and represents simplified friction. It is suited best, e.g., for drives if considered for a specific velocity, but not for the velocity=0 (at which no friction force is produced). If $f_{\mu,\mathrm{d}} > 0$ or $f_{\mu,\mathrm{so}} > 0$ or $f_{\mu,\mathrm{v}} != 0$, the Stribeck friction model is used, with
 
       $$
-                                    f_\mathrm{friction} = \begin{cases} 
-                                               (f_{\mu,\mathrm{d}} + f_{\mu,\mathrm{so}}) \frac{\Delta v}{v_\mathrm{reg}}, \quad \mathrm{if} \quad |v| <= v_\mathrm{reg} 
+                                    f_\mathrm{friction} = \begin{cases}
+                                               (f_{\mu,\mathrm{d}} + f_{\mu,\mathrm{so}}) \frac{\Delta v}{v_\mathrm{reg}}, \quad \mathrm{if} \quad |v| <= v_\mathrm{reg}
                                                      \quad \mathrm{and} \quad v_\mathrm{reg} \neq 0 \\
-                                               \mathrm{Sign}(v)\left(f_{\mu,\mathrm{d}} + f_{\mu,\mathrm{so}} \mathrm{e}^{-(|v|-v_{reg})/v_{exp}} + 
+                                               \mathrm{Sign}(v)\left(f_{\mu,\mathrm{d}} + f_{\mu,\mathrm{so}} \mathrm{e}^{-(|v|-v_{reg})/v_{exp}} +
                                                f_{\mu,\mathrm{v}} (|v|-v_\mathrm{reg}) \right), \quad \mathrm{else}
                                                \end{cases}
                                     $$
     This case does not use a PostNewton iteration (which may be advantageous in constant step size explicit integration,
     but may be problematic in implicit integration).
 
+    - CASE 2: `frictionProportionalZone == 0` ($v_\mathrm{reg} = 0$):
 
+      This case is perfectly suited for implicit integration, as it includes special switching variables that help to avoid numerical problems due to switching (e.g., between stick and slip) during a Newton iteration. In this case, a so-called bristle model is used, which requires the nodeNumber (data node) to be defined by a NodeGenericData. In case of sticking, the sticking force results from a spring-damper model with the parameters $k_\mu$ (`stickingStiffness`) and $d_\mu$ (`stickingDamping`), which resolves sticking very well. The last sticking position is tracked, which allows to change between stick and slip; however, transition means a reduction of accuracy and requires additional computation of system Jacobians and Newton or discontinuous iterations. This case includes a PostNewton iteration to switch between stick and slip.
 
+    #### Data coordinates
 
-    - CASE 2: `frictionProportionalZone != 0` (or `useLimitStops=True`):
+    The bristle friction, the limit stops and the backlash keep their switching states in the data node, a
+    NodeGenericData with 3 data coordinates (friction mode, last sticking position, limit stop state), or 4 with a
+    backlash (and the flank state):
 
-      This case is perfectly suited for implicit integration, as it includes special switching variables that help to avoid numerical problems due to switching (e.g., between stick and slip) during a Newton iteration. In this case, a so-called bristle model is used, which requires the nodeNumber (data node) to be defined by a GenericDataNode, which must contain 3 data variables. In case of sticking, the sticking force results from a spring-damper model with parameters $k_\mathrm{limits}$ and $d_\mathrm{limits}$, which resolves sticking very well. The last sticking position is tracked, which allows to change between stick and slip; however, transition means a reduction of accuracy and requires additional computation of system Jacobians and Newton or discontinuous iterations. This case includes a PostNewton iteration to switch between stick and slip.
-
-    In CASE 2, the GenericDataNode has the 3 data variables (friction mode, last sticking position, limit stop state):
-    
     - friction mode  $d_{\mu}$:
     - $d_{\mu}=0$: stick,
     - $d_{\mu}=\pm f_\mathrm{slip}$: slip (in according positive or negative direction); $f_\mathrm{slip}$ representing the slipping force <!--not possible $d_{\mu}=-2$: undefined; solver should determine -->
@@ -10142,53 +10168,96 @@ definitions.append(ItemDefinition(
                                                     $$
 
 
-    - limit stop state $d_{ls}$: $d_{ls} = 0$: no limit reached (no contact, $d_{ls}<0$: limitStopsLower surpassed, $d_{ls}>0$: limitStopsUpper surpassed; $|d_{ls}|$ contains the penetration value of the soft contact model
+    - limit stop state $d_{ls}$: $d_{ls} = 0$: no limit reached (no contact), $d_{ls}<0$: limitStopsLower surpassed, $d_{ls}>0$: limitStopsUpper surpassed; $|d_{ls}|$ contains the penetration value of the soft contact model
+    - flank state $d_{bl}$ of the backlash, only with `backlash` $\neq 0$: $d_{bl} = 0$: inside the play, $d_{bl}<0$: contact with the lower flank, $d_{bl}>0$: with the upper flank; $|d_{bl}|$ the penetration
 
-    Initialization of the GenericDataNode should be done such that the initial state (e.g. stick) is already set within this variable.
+    The states are frozen during the Newton iterations of a step, so that the force is smooth within an iteration; the
+    PostNewton step switches them and returns the error of the switch, and the Jacobian is computed numerically with
+    the frozen states.
+    Initialization of the NodeGenericData should be done such that the initial state (e.g. stick) is already set within this variable.
     Not doing so may change results (as the solver assumes that the model is already slipping) and requires additional iterations.
     NOTE, that in particular, if $d_{\mu}$ is initilized with 0 (stick) and $x_{lsp}$ (last sticking position) differs largely
-    from the current $q$, a large initial force may result. 
+    from the current $q$, a large initial force may result.
     <!--not possible: In this case $d_{\mu}=-2$ is advantageous. -->
-    
-    The contact force $f_\mathrm{contact}$ is computed if limit stops are reached. 
+
+    #### Limit stops
+
+    The contact force $f_\mathrm{limits}$ is computed if limit stops are reached (`useLimitStops = True`).
     The contact is represented by a spring-damper, which is activated as soon as the limit is reached and deactivated, if the limit is left again.
     Contact forces are computed from stiffness $k_\mathrm{limits}$ and damping $d_\mathrm{limits}$, penetration into stop and velocity,
 
     $$
-                        f_\mathrm{contact} = 
-                                  \begin{cases} 
-                                       k_\mathrm{limits} \cdot (q-s_\mathrm{upper}) +  d_\mathrm{limits} \cdot v \quad \mathrm{if} \quad q > s_\mathrm{upper}\\
-                                       k_\mathrm{limits} \cdot (q-s_\mathrm{lower}) +  d_\mathrm{limits} \cdot v \quad \mathrm{if} \quad q < s_\mathrm{lower}
+                        f_\mathrm{limits} =
+                                  \begin{cases}
+                                       \max\left(0,\; k_\mathrm{limits} \cdot (q-s_\mathrm{upper}) +  d_\mathrm{limits} \cdot v\right) \quad \mathrm{if} \quad d_{ls} > 0\\
+                                       \min\left(0,\; k_\mathrm{limits} \cdot (q-s_\mathrm{lower}) +  d_\mathrm{limits} \cdot v\right) \quad \mathrm{if} \quad d_{ls} < 0\\
+                                       0 \quad \mathrm{else}
                                        \end{cases}
                         $$
+
+    A stop pushes and never pulls: the damping cannot hold the coordinate at the stop when it leaves it, as for the
+    contact items. The limits are values of the relative coordinate $q$; stiffness and damping of the stop are added to
+    the spring-damper of the connector.
 
     A step in which a limit stop is reached or left recommends the step to the switch, as the contact items do: the
     penetration at the start of the step over the velocity when the stop is left, the step size less the current
     penetration over the velocity when it is reached; the solver repeats the step with it if
     `timeIntegration.discontinuous.useRecommendedStepSize` is True.
 
+    #### Backlash
+
+    With `backlash` $b > 0$, the connector has a play of width $b$ about the offset: the flanks are at
+    $q = x_\mathrm{off} \pm b/2$, and with $e = q - x_\mathrm{off}$, the flank contact adds
+
+    $$
+                        f_\mathrm{backlash} =
+                                  \begin{cases}
+                                       \max\left(0,\; k_b \cdot (e - b/2) +  d_b \cdot (v - v_\mathrm{off})\right) \quad \mathrm{if} \quad d_{bl} > 0\\
+                                       \min\left(0,\; k_b \cdot (e + b/2) +  d_b \cdot (v - v_\mathrm{off})\right) \quad \mathrm{if} \quad d_{bl} < 0\\
+                                       0 \quad \mathrm{else}
+                                       \end{cases}
+                        $$
+
+    with $k_b$ = `backlashStiffness` and $d_b$ = `backlashDamping`, which never pulls, as the limit stops. The
+    stiffness $k$ and damping $d$ of the connector act everywhere: inside the play they are the remaining stiffness and
+    damping (0 for a free play, small for a softening), in contact the stiffness is $k + k_b$ - the mesh stiffness of a
+    gear or the stiffness of a drive. The switching, the error and the recommended step are those of the limit stops,
+    with the velocity $v - v_\mathrm{off}$ relative to the flanks; limit stops and backlash act together in one connector.
+
+    - Gear stage between two shafts: for a motor angle $\varphi_0$ (marker 0) and a load angle $\varphi_1$ (marker 1)
+      with the ratio $n$, $\varphi_1 = \varphi_0 / n$ without play, use `factor0` $= 1/n$ and `factor1` $= 1$; then $q$,
+      $b$ and the offset (normally 0) are in load units, a circumferential backlash $j_t$ on the pitch circle of radius
+      $r_1$ of the load gear gives $b = j_t / r_1$, the force is the load torque and the motor gets $1/n$ of it.
+    - Massless drive: the connector between the ground and the load, with the set value of the motor as `offset` and
+      its rate as `velocityOffset`, e.g. set in a PreStepUserFunction; the play moves with the set value. With
+      `stiffness` $= 0$ and `damping` $= 0$, the drive acts only in contact, as a motor behind a play does.
+
+    With $k = 0$ and no mass on one side of the play (e.g. an intermediate shaft without inertia), the system is
+    singular inside the play; give that coordinate a mass or $k > 0$.
+
     <!-- -->
-    NOTE: while a combination of friction and limit stop is possible, it may be wanted to put a friction with 
-    `frictionProportionalZone != 0` and a limit stop into two different objects, as the combined behavior 
-    would switch to a PostNewton method for the regularized friction model.
-    
+    NOTE: the regularized friction (`frictionProportionalZone != 0`) has no switching state; together with limit
+    stops or backlash, only these are switched in the PostNewton step.
+
+    #### The force and its virtual work
+
     If `activeConnector = True`, the scalar spring force vector is computed as
 
     $$
                         f_{SD} = k \cdot \left( q - x_\mathrm{off} \right) + d \cdot \left( v - v_\mathrm{off} \right)
-                              + f_\mathrm{friction} + f_\mathrm{contact}
+                              + f_\mathrm{friction} + f_\mathrm{limits} + f_\mathrm{backlash}
                         $$
 
-    If the springForceUserFunction $\mathrm{UF}$ is defined, $\fv_{SD}$ instead becomes ($t$ is current time)
+    If the springForceUserFunction $\mathrm{UF}$ is defined, $f_{SD}$ instead becomes ($t$ is current time)
 
     $$
-                        f_{SD} = \mathrm{UF}(mbs, t, i_N, q, v, k, d, x_\mathrm{off}, v_\mathrm{off}, 
+                        f_{SD} = \mathrm{UF}(mbs, t, i_N, q, v, k, d, x_\mathrm{off}, v_\mathrm{off},
                                        f_{\mu,\mathrm{d}}, f_{\mu,\mathrm{so}}, v_\mathrm{exp}, f_{\mu,\mathrm{v}}, v_\mathrm{reg})
                         $$
 
     and `iN` represents the itemNumber (=objectNumber).
 
-    The virtual work of the connector force is computed from the virtual displacement 
+    The virtual work of the connector force is computed from the virtual displacement
 
     $$
                         \delta q = f_1 \cdot \delta q_{m1} - f_0 \cdot \delta q_{m0} \, ,
@@ -10205,15 +10274,29 @@ definitions.append(ItemDefinition(
     The generalized (elastic) forces thus read for the markers $m0$ and $m1$,
 
     $$
-                        \Qm_{SD, m0} 
+                        \Qm_{SD, m0}
                               = -f_{SD} \cdot f_0 \cdot \Jm_{coord,m0} \, , \quad
-                              \Qm_{SD, m1} 
+                              \Qm_{SD, m1}
                               = f_{SD} \cdot f_1 \cdot \Jm_{coord,m1} \, ,
                         $$
 
     in which $\Jm_{coord,m0}$ and $\Jm_{coord,m1}$ represent the coordinate Jacobians of the respective markers.
-    As can be seen in generalized force $\Qm$, the factors $f_0$ and $f_1$ are added accordingly which increase the 
+    As can be seen in generalized force $\Qm$, the factors $f_0$ and $f_1$ are added accordingly which increase the
     force on 'slower' coordinates for certain gear ratios.
+
+    #### Post Newton Step
+
+    The `postNewtonStepUserFunction(mbs, t, itemNumber, displacement, velocity, offset, velocityOffset,
+    dataCoordinates, dataCoordinatesStartOfStep)` replaces the built-in switching of the friction, the limit stops and
+    the backlash, for custom stops, a play or a switching law with a state in the data coordinates. It gets $q$, $v$,
+    $x_\mathrm{off}$, $v_\mathrm{off}$, the data coordinates $\dv^{k-1}$ of the previous iteration and $\dv^{0}$ of the
+    start of the step, and returns $[\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]$: the error of the switch (0 if
+    nothing switched), a recommended step size ($< 0$ for none) and the new data coordinates, which are stored; the
+    step is iterated again while the error is above `discontinuous.iterationTolerance`. The force of such a state comes
+    from the springForceUserFunction, which reads the state by `mbs.GetNodeOutput(nodeNumber,
+    exu.OutputVariableType.Coordinates)`, in Python and as symbolic user function; without springForceUserFunction,
+    the built-in law reads the data coordinates as described above. With both user functions, the data node may have
+    any number of data coordinates; with the built-in law, it has at least those of the built-in law.
 
     If `activeConnector = False`, $f_{SD}$ is set to zero.
 
@@ -10239,7 +10322,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), see description for details; must exist in case of bristle friction model or limit stops'),
+            description=r'node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='stiffness',
             defaultValue=0.,
@@ -10267,7 +10350,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='dynamicFrictionForce',
             defaultValue=0.,
-            description=r"""$f_{\mu,\mathrm{d}}$dynamic (viscous) friction force [SI:N] against relative velocity when sliding; assuming a normal force $f_N$, the friction force can be interpreted as $f_\mu = \mu f_N$"""),
+            description=r"""$f_{\mu,\mathrm{d}}$dynamic (dry, Coulomb) friction force [SI:N] against relative velocity when sliding; assuming a normal force $f_N$, the friction force can be interpreted as $f_\mu = \mu f_N$"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='fDynamicFriction',
             deprecated=Deprecated('1.12.258', 2031),
@@ -10318,15 +10401,15 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='limitStopsStiffness',
             defaultValue=0.,
-            description=r"""$k_\mathrm{limits}$stiffness [SI:N/m] of limit stop (contact stiffness); following a linear contact model"""),
+            description=r"""$k_\mathrm{limits}$stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; following a linear contact model, which never pulls"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='limitStopsDamping',
             defaultValue=0.,
-            description=r"""$d_\mathrm{limits}$damping [SI:N/(m/s)] of limit stop (contact damping); following a linear contact model"""),
+            description=r"""$d_\mathrm{limits}$damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; following a linear contact model, which never pulls"""),
         ItemParameter(type=Tbool, destination=DestComp+DestParam,
             pythonName='useLimitStops',
             defaultValue=False,
-            description=r'if True, limit stops are considered and parameters must be set accordingly; furthermore, the NodeGenericData must have 3 data coordinates'),
+            description=r'if True, limit stops are considered and parameters must be set accordingly; furthermore, the data node is needed'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -10334,7 +10417,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='springForceUserFunction',
             defaultValue=0,
-            description=r"""$\mathrm{UF} \in \Rcal$A Python function which defines the spring force with 8 parameters, see equations section / see description below""",
+            description=r"""$\mathrm{UF} \in \Rcal$A Python function which defines the spring force with 14 arguments, replacing the built-in law with its friction, limit stops and backlash, see equations section / see description below""",
             userFunction=ObjectConnectorCoordinateSpringDamperExt_springForceUserFunction,
             userFunctionExample=r'''
 #see also mini example! 
@@ -10342,6 +10425,31 @@ definitions.append(ItemDefinition(
 #  e.g. mbs.GetObjectParameter(itemNumber, 'limitStopsUpper')
 def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStaticOffset, muExpVel, muViscous, muRegVel):
     return k*(u-offset) + d*v
+'''),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='backlash',
+            defaultValue=0.,
+            description=r"""$b$width [SI:m] of the play about the offset, between the flanks at $x_\mathrm{off} \pm b/2$; 0 means no backlash; with backlash, the data node has 4 data coordinates"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='backlashStiffness',
+            defaultValue=0.,
+            description=r"""$k_b$stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); a linear contact, which never pulls"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='backlashDamping',
+            defaultValue=0.,
+            description=r"""$d_b$damping [SI:N/(m/s)] of the flank contact of the backlash, added to damping in contact; it acts on the velocity relative to the flanks, $v - v_\mathrm{off}$"""),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='postNewtonStepUserFunction',
+            defaultValue=0,
+            description=r"""A Python function which updates the data coordinates after each Newton iteration and returns the error of the switch and a recommended step size, replacing the built-in switching of friction, limit stops and backlash; needs nodeNumber; see the section on the Post Newton Step""",
+            userFunction=ObjectConnectorCoordinateSpringDamperExt_postNewtonStepUserFunction,
+            userFunctionExample=r'''
+#a custom upper limit stop at 0.1 with stiffness 1e4; its state, the penetration, in data coordinate 0
+#the springForceUserFunction reads it: mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates)[0]
+def UFpostNewton(mbs, t, itemNumber, u, v, offset, vOffset, data, data0):
+    penetration = max(0, u - 0.1)
+    error = 1e4*abs(penetration - data[0]) if (penetration > 0) != (data[0] > 0) else 0
+    return [error, -1, penetration]
 '''),
         ItemFunctionDef('GetNodeNumber',
             implementation="""CHECKandTHROW(localIndex == 0, __EXUDYN_invalid_local_node);
@@ -10351,11 +10459,11 @@ def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStatic
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return (parameters.nodeNumber==EXUstd::InvalidIndex) ? 0 : 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return 3;',
+            implementation='return (parameters.backlash != 0) ? 4 : 3;',
             description='needed in order to create ltg-lists for data variable of connector'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('HasUserFunction',
-            implementation='return (parameters.springForceUserFunction!=0);'),
+            implementation='return (parameters.springForceUserFunction!=0) || (parameters.postNewtonStepUserFunction!=0);'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),
@@ -10374,7 +10482,7 @@ def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStatic
             pythonName='ComputeSpringForceRelative', args='Real relPos, Real relVel, Real t, Real& force',
             description=r'the force of the connector from relative position and velocity (#2745)'),
         ItemFunctionDef('HasDiscontinuousIteration',
-            implementation='return (( (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0) && parameters.frictionProportionalZone == 0) || parameters.useLimitStops);'),
+            implementation='return (( (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0) && parameters.frictionProportionalZone == 0) || parameters.useLimitStops || parameters.backlash != 0 || parameters.postNewtonStepUserFunction != 0);'),
         ItemFunctionDef('PostNewtonStep'),
         ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -10398,6 +10506,10 @@ def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStatic
             pythonName='EvaluateUserFunctionForce',
             args='Real& force, const MainSystemBase& mainSystem, Real t, Real relPos, Real relVel',
             description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='EvaluateUserFunctionPostNewtonStep',
+            args='Real t, Real relPos, Real relVel, Vector& dataCoordinates, Real& recommendedStepSize',
+            description=r'call of postNewtonStepUserFunction; writes the new data coordinates into dataCoordinates and returns the error; implemented in evaluateUserFunctions.cpp'),
         ItemFunctionDef('UpdateGraphics'),
         ItemFunctionDef('IsConnector',
             implementation='return true;'),

@@ -1,0 +1,11 @@
+{
+  "number": 3875,
+  "title": "ObjectConnectorCoordinateSpringDamperExt: the description of friction CASE 2 and the check messages",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The description of friction CASE 2 reads frictionProportionalZone != 0 where the code means == 0, as does the message of the check in ComputeSpringForceRelative; the consistency check names dynamicFriction for the static friction. Also the other errors found in connectorBacklash.md.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

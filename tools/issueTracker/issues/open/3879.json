@@ -1,0 +1,11 @@
+{
+  "number": 3879,
+  "title": "CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The docstring of CreateRigidBody says returnDict=True returns a dict with 'objectNumber'; the function returns 'bodyNumber', as CreateMassPoint.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

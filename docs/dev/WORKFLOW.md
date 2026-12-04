@@ -160,6 +160,10 @@ date resolved, resolved author, file, line, releaseNotes, workingRemarks, effort
 > worthless once the issue closes, so `ResolveIssue` and `CloseIssue` **clear** it, and
 > `RaiseIssue` refuses a release note: there is nothing to release yet.
 
+> **Issue texts carry the description and the effective decision**, never "maintainer DATE: ..."
+> or a quote - the same holds for the release notes and the commit messages. Who decided what and
+> when goes into the plan and the log.
+
 > **`effort` sorts the backlog**, in human working hours without AI assistance:
 > `LOW` within 2, `MEDIUM` within 16, `HIGH` within 40, `HUGE` above 40. It is a classification
 > and not an estimate anyone is held to; empty means not classified. `priority` is a separate
@@ -407,6 +411,11 @@ exu.sys['testResult'] = testResult
   drawn already, the contact items draw their shapes with the `contact.show...` settings if their visualization has `show=True`
   (default False, #3326), a sphere with
   `addEdges=True` shows its rotation. A reader sees what the model does and checks the result by eye.
+  A contact test model or example shows a `graphics.CheckerBoard` ground, in the graphics of the existing ground
+  (never a new item), and shadows (`SC.visualizationSettings.openGL.light0.shadow = 0.2` to `0.3`).
+- **An example that computes for more than a few seconds starts the render window before the solver**
+  (`SC.renderer.Start()`, `SC.renderer.DoIdleTasks()`, `mbs.SolveDynamic(...)`, `SC.renderer.DoIdleTasks()`,
+  `SC.renderer.Stop()`), so that the user sees it run instead of a frozen console.
 - **The result is the model's own number, and the reference lives in
   `python/testing/runTestSuiteRefSol.py`** - not in the model. Print it with a name: that is what
   lets a reference be recomputed without running the suite.

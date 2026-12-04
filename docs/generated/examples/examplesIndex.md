@@ -58,6 +58,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`flexiblePendulumANCF.py <flexiblePendulumANCF>` | simple flexible pendulum using 2D ANCF elements |
 | {doc}`flexibleRotor3Dtest.py <flexibleRotor3Dtest>` | Flexible rotor test using two rigid bodies connected by 4 springs (corotating) This test shows the unstable behavior if ... |
 | {doc}`fourBarMechanism3D.py <fourBarMechanism3D>` | A simple 3D four bar mechanism #read full text output! 1) regular case does not work (redundant ... |
+| {doc}`gearBacklash.py <gearBacklash>` | A gear stage with backlash: a pinion, driven by a PD servo, turns a gear wheel with a pendulum arm through ratio 3 |
 | {doc}`geneticOptimizationSliderCrank.py <geneticOptimizationSliderCrank>` | Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a ... |
 | {doc}`graphicsCurvedShapes.py <graphicsCurvedShapes>` | The curved shapes of GraphicsData, for looking at them: 6-node (quadratic) triangles ('triangles6' of a TriangleList) ... |
 | {doc}`graphicsDataExample.py <graphicsDataExample>` | Example for graphicsData |

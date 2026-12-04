@@ -1,0 +1,11 @@
+{
+  "number": 3869,
+  "title": "visualizationSettings.contact.color.curves for the curves of the contact items",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "contact.show.curves draws the curves of the contact items, but contact.color has only surfaces; the curves get their own color setting.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

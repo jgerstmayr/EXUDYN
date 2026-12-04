@@ -102,54 +102,86 @@ Real ComputeFrictionForce(Real relPos, Real relVel, Real lastStickPos, Real last
     return frictionForce;
 }
 
-//! compute limit stop forces as well as updates for PostNewton
-//! to only compute forces, set currentStateLS to current data variable and ignore newContactState and forceError
-Real ComputeLimitStops(Real relPos, Real relVel, Real currentStateLS, const CObjectConnectorCoordinateSpringDamperExtParameters& parameters,
-    Real& newContactState, Real& forceError)
+//! the contact force of a stop that is in contact: the spring-damper of the stop, which pushes and never pulls - it is
+//! clamped to the side of the stop, as the contacts do; side < 0 for the lower stop, > 0 for the upper one
+inline Real StopContactForce(Real side, Real penetration, Real velocity, Real stiffness, Real damping)
 {
-    Real forceLS;
-    newContactState = currentStateLS; //if nothing happens ... prolong current state
-    if (currentStateLS < 0)
+    Real force = stiffness * penetration + damping * velocity;
+    return (side > 0) ? EXUstd::Maximum(0., force) : EXUstd::Minimum(0., force);
+}
+
+//! the two stops of a coordinate x with velocity v at lower and upper - the limit stops, or the flanks of the backlash:
+//! the force of the frozen state currentState (< 0 lower stop, > 0 upper stop, 0 free), and for the PostNewton step the
+//! new state (the signed penetration, 0 if free) and the force error of a switch, added to forceError
+Real ComputeStops(Real x, Real v, Real lower, Real upper, Real stiffness, Real damping, Real currentState,
+    Real& newState, Real& forceError)
+{
+    Real force = 0;
+    newState = currentState; //if nothing happens ... prolong current state
+    if (currentState < 0)
     {
-        forceLS = (relPos - parameters.limitStopsLower)*parameters.limitStopsStiffness + relVel * parameters.limitStopsDamping;
-        if (relPos > parameters.limitStopsLower)
+        force = StopContactForce(-1., x - lower, v, stiffness, damping);
+        if (x > lower)
         {
-            newContactState = 0;
-            forceError += fabs(currentStateLS * parameters.limitStopsStiffness);
+            newState = 0;
+            forceError += fabs(currentState * stiffness);
         }
-        else
+        else { newState = x - lower; }
+    }
+    else if (currentState > 0)
+    {
+        force = StopContactForce(1., x - upper, v, stiffness, damping);
+        if (x < upper)
         {
-            newContactState = relPos - parameters.limitStopsLower;
+            newState = 0;
+            forceError += fabs(currentState * stiffness);
+        }
+        else { newState = x - upper; }
+    }
+    else //free: no force in the frozen state
+    {
+        if (x > upper) { newState = x - upper; }
+        else if (x < lower) { newState = x - lower; }
+        forceError += fabs(newState * stiffness);
+    }
+    return force;
+}
+
+//! a stop reached or left in the step: the step to the switch, as the contacts recommend it - from the penetration at
+//! the start of the step when leaving, from the current one when reaching the stop; v the velocity relative to the stop
+inline void RecommendStepToSwitch(Real startOfStepState, Real newState, Real v, Real stepSize, Real& recommendedStepSize)
+{
+    if ((newState == 0) != (startOfStepState == 0) && v != 0)
+    {
+        Real stepToSwitch = (startOfStepState != 0) ? fabs(startOfStepState / v) :
+            EXUstd::Maximum(0., stepSize - fabs(newState / v));
+        if (stepToSwitch < stepSize && (recommendedStepSize < 0 || stepToSwitch < recommendedStepSize))
+        {
+            recommendedStepSize = stepToSwitch;
         }
     }
-    else if (currentStateLS > 0)
-    {
-        forceLS = (relPos - parameters.limitStopsUpper)*parameters.limitStopsStiffness + relVel * parameters.limitStopsDamping;
-        if (relPos < parameters.limitStopsUpper)
-        {
-            newContactState = 0;
-            forceError += fabs(currentStateLS * parameters.limitStopsStiffness);
-        }
-        else
-        {
-            newContactState = relPos - parameters.limitStopsUpper;
-        }
-    }
-    else //last state was not in limit
-    {
-        forceLS = 0; //in compute case, the currentStateLS says so
-        if (relPos > parameters.limitStopsUpper)
-        {
-            newContactState = relPos - parameters.limitStopsUpper;
-            forceError += fabs(newContactState * parameters.limitStopsStiffness);
-        }
-        else if (relPos < parameters.limitStopsLower)
-        {
-            newContactState = relPos - parameters.limitStopsLower;
-            forceError += fabs(newContactState * parameters.limitStopsStiffness);
-        }
-    }
-    return forceLS;
+}
+
+//! the limit stops, at fixed values of the relative coordinate
+inline Real ComputeLimitStops(Real relPos, Real relVel, Real currentState, const CObjectConnectorCoordinateSpringDamperExtParameters& parameters,
+    Real& newState, Real& forceError)
+{
+    return ComputeStops(relPos, relVel, parameters.limitStopsLower, parameters.limitStopsUpper,
+        parameters.limitStopsStiffness, parameters.limitStopsDamping, currentState, newState, forceError);
+}
+
+//! the flanks of the backlash, at offset -/+ backlash/2: the play moves with the offset, the velocity is relative to it
+inline Real ComputeBacklash(Real relPos, Real relVel, Real currentState, const CObjectConnectorCoordinateSpringDamperExtParameters& parameters,
+    Real& newState, Real& forceError)
+{
+    return ComputeStops(relPos - parameters.offset, relVel - parameters.velocityOffset, -0.5 * parameters.backlash, 0.5 * parameters.backlash,
+        parameters.backlashStiffness, parameters.backlashDamping, currentState, newState, forceError);
+}
+
+//! true, if the bristle model of the friction is used, whose state is in the data coordinates 0 and 1
+inline bool UsesBristleFriction(const CObjectConnectorCoordinateSpringDamperExtParameters& parameters)
+{
+    return parameters.frictionProportionalZone == 0 && (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0);
 }
 
 inline void ComputePosVel(const MarkerDataStructure& markerData, const CObjectConnectorCoordinateSpringDamperExtParameters& parameters, 
@@ -189,31 +221,37 @@ void CObjectConnectorCoordinateSpringDamperExt::ComputeSpringForceRelative(Real 
                     parameters.staticFrictionOffsetForce, parameters.viscousFrictionFactor, 
                     parameters.exponentialDecayStatic, parameters.frictionProportionalZone);  
             }
-            else
+            else if (UsesBristleFriction(parameters))
             {
-                if (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0)
-                {
-                    CHECKandTHROW(parameters.nodeNumber != EXUstd::InvalidIndex, "CObjectConnectorCoordinateSpringDamperExt: needs valid data node for frictionProportionalZone != 0", ExudynModelError);
-                    Real& currentStateFriction = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[0];
-                    Real& currentStateLastStick = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[1];
+                CHECKandTHROW(parameters.nodeNumber != EXUstd::InvalidIndex, "ObjectConnectorCoordinateSpringDamperExt: the bristle friction model (frictionProportionalZone = 0) needs a valid data node", ExudynModelError);
+                LinkedDataVector data = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current);
+                Real currentStateFriction = data[0];
+                Real currentStateLastStick = data[1];
 
-                    Real newStateFriction;  //not used here
-                    Real newStickPos;       //not used here
-                    Real forceError;        //not used here
-                    force += ComputeFrictionForce(relPos, relVel, currentStateLastStick, currentStateFriction,
-                        currentStateLastStick, currentStateFriction, parameters, false,
-                        newStateFriction, newStickPos, forceError); //these values are updated, only frictionForce used
-                }
+                Real newStateFriction;  //not used here
+                Real newStickPos;       //not used here
+                Real forceError;        //not used here
+                force += ComputeFrictionForce(relPos, relVel, currentStateLastStick, currentStateFriction,
+                    currentStateLastStick, currentStateFriction, parameters, false,
+                    newStateFriction, newStickPos, forceError); //these values are updated, only frictionForce used
             }
 
-            //limit stops:
-            if (parameters.useLimitStops)
+            //limit stops and backlash, with the frozen states of the data coordinates 2 and 3:
+            if (parameters.useLimitStops || parameters.backlash != 0)
             {
-                CHECKandTHROW(parameters.nodeNumber != EXUstd::InvalidIndex, "CObjectConnectorCoordinateSpringDamperExt: needs valid data node for useLimitStops=True", ExudynModelError);
-                Real newContactState = 0; //unused
+                CHECKandTHROW(parameters.nodeNumber != EXUstd::InvalidIndex, "ObjectConnectorCoordinateSpringDamperExt: useLimitStops=True or a backlash needs a valid data node", ExudynModelError);
+                LinkedDataVector data = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current);
+                Real newState = 0;           //unused
                 Real discontinuousError = 0; //unused
-                Real currentStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[2];
-                force += ComputeLimitStops(relPos, relVel, currentStateLS, parameters, newContactState, discontinuousError);
+                if (parameters.useLimitStops)
+                {
+                    force += ComputeLimitStops(relPos, relVel, data[2], parameters, newState, discontinuousError);
+                }
+                if (parameters.backlash != 0)
+                {
+                    CHECKandTHROW(data.NumberOfItems() >= 4, "ObjectConnectorCoordinateSpringDamperExt: a backlash needs a data node with 4 data coordinates", ExudynModelError);
+                    force += ComputeBacklash(relPos, relVel, data[3], parameters, newState, discontinuousError);
+                }
             }
         }
 		else
@@ -262,7 +300,8 @@ void CObjectConnectorCoordinateSpringDamperExt::GetOutputVariableConnector(Outpu
 
 }
 
-//! function called after Newton method; returns a residual error (force)
+//! function called after Newton method: switches the states of the friction, the limit stops and the backlash in the
+//! data coordinates, or calls the postNewtonStepUserFunction instead; returns the error of the switches (a force)
 Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize)
 {
     Real discontinuousError = 0;
@@ -270,54 +309,57 @@ Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataS
 
     CHECKandTHROW(parameters.nodeNumber != EXUstd::InvalidIndex, "CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep: invalid node number for PostNewton; report to Exudyn on github", ExudynModelError);
 
-    Real startofStepStateFriction = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[0];
-    Real& currentStateFriction = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[0];
-    Real startofStepStateLastStick = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[1];
-    Real& currentStateLastStick = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[1];
-    Real& currentStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current)[2];
+    Real relPos, relVel;
+    ComputePosVel(markerDataCurrent, parameters, relPos, relVel);
+    LinkedDataVector data = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current);
 
-	Real relPos, relVel;
-	ComputePosVel(markerDataCurrent, parameters, relPos, relVel);
+    if (parameters.postNewtonStepUserFunction)
+    {
+        Vector newData;
+        discontinuousError = EvaluateUserFunctionPostNewtonStep(markerDataCurrent.GetTime(), relPos, relVel, newData, recommendedStepSize);
+        data.CopyFrom(newData);
+        if (discontinuousError != 0) { flags = PostNewtonFlags::UpdateJacobian; }
+        return discontinuousError;
+    }
 
-    //this does not work as currentStateFriction contains +/forces: if (currentStateFriction == -2) { discontinuousError += parameters.stickingStiffness; } //to mark that iteration should be repeated!
-
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    //friction:
-    Real newStateFriction;
-    Real newStickPos;
-    ComputeFrictionForce(relPos, relVel, currentStateLastStick, currentStateFriction, startofStepStateLastStick, startofStepStateFriction, 
-        parameters, true,
-        newStateFriction, newStickPos, discontinuousError); //these values are updated
-
-    currentStateLastStick = newStickPos;
-    currentStateFriction = newStateFriction;
+    LinkedDataVector dataStartOfStep = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep);
+    Real stepSize = markerDataCurrent.GetTime() - cSystemData->GetConfigurationTime(ConfigurationType::StartOfStep);
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    //limit stops:
-    Real newContactState = 0; //current contact: 0=no contact, (<0)=contact with lower limit stop, (>0)=contact with upper limit stop
+    //friction, only the bristle model has a state:
+    if (UsesBristleFriction(parameters))
+    {
+        Real newStateFriction;
+        Real newStickPos;
+        ComputeFrictionForce(relPos, relVel, data[1], data[0], dataStartOfStep[1], dataStartOfStep[0],
+            parameters, true,
+            newStateFriction, newStickPos, discontinuousError); //these values are updated
+
+        data[1] = newStickPos;
+        data[0] = newStateFriction;
+    }
+
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //limit stops and backlash: the state is 0 = no contact, < 0 = contact with the lower stop or flank, > 0 = with the
+    //upper one; the step to a switch is recommended, with the velocity relative to the stop
+    Real newState = 0;
     if (parameters.useLimitStops)
     {
-        ComputeLimitStops(relPos, relVel, currentStateLS, parameters, newContactState, discontinuousError);
-        //a stop reached or left in the step: the step to the switch, as the contacts recommend it - from the penetration
-        //at the start of the step when leaving, from the current one when reaching the stop
-        Real startofStepStateLS = ((CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep)[2];
-        if ((newContactState == 0) != (startofStepStateLS == 0) && relVel != 0)
-        {
-            Real stepSize = markerDataCurrent.GetTime() - cSystemData->GetConfigurationTime(ConfigurationType::StartOfStep);
-            Real stepToSwitch = (startofStepStateLS != 0) ? fabs(startofStepStateLS / relVel) :
-                EXUstd::Maximum(0., stepSize - fabs(newContactState / relVel));
-            if (stepToSwitch < stepSize) { recommendedStepSize = stepToSwitch; }
-        }
+        ComputeLimitStops(relPos, relVel, data[2], parameters, newState, discontinuousError);
+        RecommendStepToSwitch(dataStartOfStep[2], newState, relVel, stepSize, recommendedStepSize);
     }
-    currentStateLS = newContactState;
+    data[2] = newState;
+
+    if (parameters.backlash != 0)
+    {
+        ComputeBacklash(relPos, relVel, data[3], parameters, newState, discontinuousError);
+        RecommendStepToSwitch(dataStartOfStep[3], newState, relVel - parameters.velocityOffset, stepSize, recommendedStepSize);
+        data[3] = newState;
+    }
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     if (discontinuousError != 0) { flags = PostNewtonFlags::UpdateJacobian; }
-
-    //pout << "PNS: t:" << markerDataCurrent.GetTime() << ", limit stop=" << currentStateLS << ", frictionState=" << newStateFriction <<
-    //    ", stickPos=" << newStickPos << ", error=" << discontinuousError << "\n";
     return discontinuousError;
-
 }
 
 //! AUTO:  function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)

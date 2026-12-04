@@ -1,0 +1,11 @@
+{
+  "number": 3870,
+  "title": "The empty PostDiscontinuousIterationStep overrides of the items removed",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Many items override PostDiscontinuousIterationStep with an empty body, which the base class already provides; they are removed where empty.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

@@ -443,6 +443,34 @@ void CObjectConnectorCoordinateSpringDamperExt::EvaluateUserFunctionForce(Real& 
     //def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStaticOffset, muExpVel, muViscous, muRegVel) :
 }
 
+//! the postNewtonStepUserFunction of the relative coordinate and velocity: the new data coordinates into dataCoordinates,
+//! the recommended step size; returns the error of the switch
+Real CObjectConnectorCoordinateSpringDamperExt::EvaluateUserFunctionPostNewtonStep(Real t, Real relPos, Real relVel,
+    Vector& dataCoordinates, Real& recommendedStepSize) const
+{
+    LinkedDataVector current = ((const CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::Current);
+    LinkedDataVector startOfStep = ((const CNodeData*)GetCNode(0))->GetCoordinateVector(ConfigurationType::StartOfStep);
+    StdVector data(current.begin(), current.end());
+    StdVector dataStartOfStep(startOfStep.begin(), startOfStep.end());
+    Vector result;
+    UserFunctionExceptionHandling([&] //lambda function to add consistent try{..} catch(...) block
+    {
+        EvaluateUserFunctionIntoVector(parameters.postNewtonStepUserFunction, result, (const MainSystem&)cSystemData->GetMainSystemBacklink(),
+            t, GetObjectNumber(), relPos, relVel, parameters.offset, parameters.velocityOffset, data, dataStartOfStep);
+    }, "ObjectConnectorCoordinateSpringDamperExt::postNewtonStepUserFunction");
+    Index nData = current.NumberOfItems();
+    if (result.NumberOfItems() != 2 + nData)
+    {
+        PyError("ObjectConnectorCoordinateSpringDamperExt::postNewtonStepUserFunction: returned " + EXUstd::ToString(result.NumberOfItems())
+            + " values, but [discontinuousError, recommendedStepSize] and the " + EXUstd::ToString(nData)
+            + " data coordinates of the data node, " + EXUstd::ToString(2 + nData) + " values, are needed", PyErrorType::valueError);
+    }
+    recommendedStepSize = result[1];
+    dataCoordinates.SetNumberOfItems(nData);
+    for (Index i = 0; i < nData; i++) { dataCoordinates[i] = result[2 + i]; }
+    return result[0];
+}
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
 void CObjectJointGeneric::EvaluateUserFunctionOffset(Vector6D& offset, const MainSystemBase& mainSystem, Real t) const

@@ -1,0 +1,11 @@
+{
+  "number": 3872,
+  "title": "ObjectConnectorCoordinateSpringDamperExt: backlash",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A backlash (play) of a gear or a drive in ObjectConnectorCoordinateSpringDamperExt: the parameters backlash (the width of the play, 0 = none), backlashStiffness and backlashDamping (added at the contact of the flanks, as the limit stops), the play about the offset, a 4th data coordinate for the flank state only when there is play; stiffness and damping act everywhere, also inside the play. Design: docs/dev/design/connectorBacklash.md.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

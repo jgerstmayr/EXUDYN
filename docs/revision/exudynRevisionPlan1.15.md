@@ -115,6 +115,11 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+  - RG5.22 The implicit solvers scale the constraint equations by the stiffness of the coordinates
+  - RG5.23 ObjectContactSphereSurface: an analytic Jacobian
+  - RG5.24 The implicit solver warns of memory allocations in every step in ballOnRubberMat.py
+- **RG6** Graphics and rendering
+  - RG6.41 visualizationSettings.contact.color.curves for the curves of the contact items
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -126,6 +131,12 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
+- **RG9** Structural core improvements
+  - RG9.25 The empty PostDiscontinuousIterationStep overrides of the items removed
+  - RG9.26 Item handles with parameter IDs
+  - RG9.27 ObjectConnectorCoordinateSpringDamperExt: backlash (3 open sub-steps)
+  - RG9.28 ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash
+  - RG9.29 JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -162,10 +173,10 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 4 | Performance |
-| RG6 | CLOSED | 0 | Graphics and rendering |
+| RG5 | OPEN | 7 | Performance |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | CLOSED | 0 | Structural core improvements |
+| RG9 | OPEN | 8 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -184,7 +195,7 @@ when there is more time; RG14 is done by someone else.
 
 ### **OPEN_RG1.9** Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
 
-As revision2026c step RG1.5: after the last feature commit, before the README (RG1.10) and the closing of the plan; what is found is fixed or raised as an issue, nothing new. The deprecations with a removal date up to the release done (`git grep` the dates); #3361 is done (RG1.9.1).
+As revision2026c step RG1.5: after the last feature commit, before the README (RG1.10) and the closing of the plan; what is found is fixed or raised as an issue, nothing new. The deprecations with a removal date up to the release done (`git grep` the dates); #3361 is done (RG1.9.1). CLAUDE.md and the maintainer's untracked CLAUDE.local.md read once more: what is outdated or wrong goes, what a session learned and kept elsewhere is moved there (maintainer 2026-12-04: the automatic memory of Claude Code was moved into them and is not used any more).
 
 #### **CLOSED_RG1.9.1** The deprecated joint torque loads of CreateRedundantCoordinateMBS removed, Robot.SetControl replaces them
 
@@ -520,7 +531,19 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3865. Maintainer 2026-12-03: a line of all tests of the last run, earlier versions with the first time of a test that did not exist yet, averaged, slightly thicker. Done 2026-12-03: a row of the tables and a thick black line in the plots (red is taken by a test file). [log](exudynRevisionLog1.15.md#rg5-21)
 
-## **CLOSED_RG6** Graphics and rendering
+### **OPEN_RG5.22** The implicit solvers scale the constraint equations by the stiffness of the coordinates
+
+#3867. Maintainer 2026-12-04: option B of the evaluation of 2026-12-03 - the power-of-2 scaling of the constraint rows that the static solver has for the sparse LU (RG5.9.16), taken from the diagonal of the ODE2 Jacobian, in one place of the solver base for the static and the implicit dynamic solvers and every linear solver, on top of the step-size scaling; a setting of linearSolver switches it off. Not chosen: a full row and column equilibration of the system matrix (option C), only if a model with badly scaled ODE coordinates comes up.
+
+### **OPEN_RG5.23** ObjectContactSphereSurface: an analytic Jacobian
+
+#3868. From the cleanup review of group 17 ([log](exudynRevisionLog1.15.md#rg17-cleanup)); maintainer 2026-12-04: if straightforward, by the shared contact-point Jacobian of the curve and surface contacts.
+
+### **OPEN_RG5.24** The implicit solver warns of memory allocations in every step in ballOnRubberMat.py
+
+#3871. Maintainer 2026-12-04: the warning of 108443 allocations, ObjectContactSurfaceSurface against a SpherePatch.
+
+## **OPEN_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -562,6 +585,10 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **CLOSED_RG6.40** interactive.advanced.selectionDoubleClick switches the selection with the left mouse button between a double and a single click
 
 #3812, maintainer 2026-11-30: the double click may be annoying for users who check many items; a flag in interactive.advanced lets them select with a single click. 2026-11-30: done, default True (double click); GUI check R5b. [log](exudynRevisionLog1.15.md#rg6-40)
+
+### **OPEN_RG6.41** visualizationSettings.contact.color.curves for the curves of the contact items
+
+#3869. From the cleanup review of group 17; maintainer 2026-12-04: yes, it is missing.
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -622,7 +649,7 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **CLOSED_RG9** Structural core improvements
+## **OPEN_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
@@ -726,6 +753,38 @@ Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with tw
 Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built like serialRobotTSD.
 
 2026-12-01: done (#3825) - serialRobotUR5MultiTurn.py with two robots, one per control route, and serialRobotMultiTurnTest, see [log](exudynRevisionLog1.15.md#rg9-24).
+
+### **OPEN_RG9.25** The empty PostDiscontinuousIterationStep overrides of the items removed
+
+#3870. From the cleanup review of group 17; maintainer 2026-12-04: yes, it seems unused.
+
+### **OPEN_RG9.26** Item handles with parameter IDs
+
+#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. Open: the questions of the revised note, then the implementation steps.
+
+### **OPEN_RG9.27** ObjectConnectorCoordinateSpringDamperExt: backlash
+
+#3872. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md). Maintainer 2026-12-04: variant V2 - `backlash`, `backlashStiffness`, `backlashDamping`, added at the contact of the flanks as the limit stops, `stiffness` and `damping` the remaining stiffness and damping inside the play (many applications have a softening rather than free play); a 4th data coordinate only with backlash, checked first against the symbolic user functions (decisive); a step of its own, as item handles (RG9.26) and the joint axes (RG9.29).
+
+#### **OPEN_RG9.27.1** The limit stops do not pull
+
+#3873. Maintainer 2026-12-04: the stop that does not pull, without a parameter or a deprecation; also the flanks of the backlash.
+
+#### **OPEN_RG9.27.2** A PostNewtonStep user function of the item
+
+#3874. Maintainer 2026-12-04: beside the force user function, for custom limit stops.
+
+#### **OPEN_RG9.27.3** The description of friction CASE 2 and the check messages
+
+#3875. Found by the backlash evaluation (connectorBacklash.md, section 3); maintainer 2026-12-04: fix all issues found on the way.
+
+### **OPEN_RG9.28** ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash
+
+#3876. Maintainer 2026-12-04, optional: the same contact laws for both, by `contactModel` as in the other contacts, and a restitution coefficient. After RG9.27.
+
+### **OPEN_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
+
+#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27.
 
 ## **OPEN_RG11** Misc
 

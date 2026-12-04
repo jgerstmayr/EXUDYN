@@ -1,0 +1,11 @@
+{
+  "number": 3868,
+  "title": "ObjectContactSphereSurface: an analytic Jacobian",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "ObjectContactSphereSurface computes its Jacobian numerically, while the curve and surface contacts use the shared contact-point Jacobian (ContactForceDerivatives, AddContactPointJacobian); the sphere contact uses the same, if it fits without changes of the results beyond round-off.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

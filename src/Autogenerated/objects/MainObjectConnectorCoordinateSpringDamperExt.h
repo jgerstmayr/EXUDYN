@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  01:00:22 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,7 +39,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainObjectConnectorCoordinateSpringDamperExt
-* @brief        A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features, such as limit stop and improved friction. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot or similar machine modelled with a KinematicTree, as it can add friction and limits based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.
+* @brief        A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features: friction, limit stops and a backlash (play), whose switching states are kept in a data node. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot, a drive or a gear stage, also modelled with a KinematicTree, as it can add friction, limits and play based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -137,6 +137,10 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "useLimitStops")) { EPyUtils::FromPython(d["useLimitStops"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops, "ObjectConnectorCoordinateSpringDamperExt.useLimitStops"); }
         if (EPyUtils::DictItemExists(d, "activeConnector")) { EPyUtils::FromPython(d["activeConnector"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector, "ObjectConnectorCoordinateSpringDamperExt.activeConnector"); }
         if (EPyUtils::DictItemExists(d, "springForceUserFunction")) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction = d["springForceUserFunction"]; }
+        if (EPyUtils::DictItemExists(d, "backlash")) { EPyUtils::FromPython(d["backlash"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); }
+        if (EPyUtils::DictItemExists(d, "backlashStiffness")) { EPyUtils::FromPython(d["backlashStiffness"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); }
+        if (EPyUtils::DictItemExists(d, "backlashDamping")) { EPyUtils::FromPython(d["backlashDamping"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); }
+        if (EPyUtils::DictItemExists(d, "postNewtonStepUserFunction")) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = d["postNewtonStepUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); }
         if (EPyUtils::DictItemExists(d, "VdrawSize")) { EPyUtils::FromPython(d["VdrawSize"], visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize(), "ObjectConnectorCoordinateSpringDamperExt.VdrawSize"); }
@@ -174,6 +178,10 @@ public: // AUTO:
         d["useLimitStops"] = (bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops;
         d["activeConnector"] = (bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector;
         d["springForceUserFunction"] = (py::object)cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction;
+        d["backlash"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash;
+        d["backlashStiffness"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness;
+        d["backlashDamping"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping;
+        d["postNewtonStepUserFunction"] = (py::object)cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow();
         d["VdrawSize"] = (float)visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize();
@@ -207,6 +215,10 @@ public: // AUTO:
         else if (parameterName.compare("useLimitStops") == 0) { return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops); } //! AUTO: get parameter
         else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector); } //! AUTO: get parameter
         else if (parameterName.compare("springForceUserFunction") == 0) { return cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
+        else if (parameterName.compare("backlash") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash); } //! AUTO: get parameter
+        else if (parameterName.compare("backlashStiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness); } //! AUTO: get parameter
+        else if (parameterName.compare("backlashDamping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping); } //! AUTO: get parameter
+        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { return cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize()); } //! AUTO: get parameter
         else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorCoordinateSpringDamperExt->GetColor())); } //! AUTO: get parameter
@@ -244,6 +256,10 @@ public: // AUTO:
         else if (parameterName.compare("useLimitStops") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops, "ObjectConnectorCoordinateSpringDamperExt.useLimitStops"); } //! AUTO: set parameter
         else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector, "ObjectConnectorCoordinateSpringDamperExt.activeConnector"); } //! AUTO: set parameter
         else if (parameterName.compare("springForceUserFunction") == 0) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction = value; } //! AUTO: set parameter
+        else if (parameterName.compare("backlash") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); } //! AUTO: set parameter
+        else if (parameterName.compare("backlashStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); } //! AUTO: set parameter
+        else if (parameterName.compare("backlashDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); } //! AUTO: set parameter
+        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize(), "ObjectConnectorCoordinateSpringDamperExt.VdrawSize"); } //! AUTO: set parameter
         else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetColor(), "ObjectConnectorCoordinateSpringDamperExt.Vcolor"); } //! AUTO: set parameter

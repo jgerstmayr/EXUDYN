@@ -245,7 +245,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 - **output**: numpy array of shape (n, 2) representing the gear outline; [x,y] coordinates are in rows of 2D numpy array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex)
 
 
 (sec-module-machines-class-rollerchain)=

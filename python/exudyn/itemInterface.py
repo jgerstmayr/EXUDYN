@@ -43,6 +43,7 @@ __all__ = [
     'ObjectConnectorTorsionalSpringDamperSpringTorqueUserFunction',
     'ObjectConnectorCoordinateSpringDamperSpringForceUserFunction',
     'ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction',
+    'ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction',
     'ObjectConnectorUserForceUserFunction', 'ObjectConnectorUserMarkerAccessUserFunction',
     'ObjectConnectorUserPostNewtonStepUserFunction', 'ObjectConnectorUserGraphicsDataUserFunction',
     'ObjectJointUserConstraintUserFunction', 'ObjectJointUserJacobianUserFunction',
@@ -336,6 +337,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectConnectorTorsionalSpringDamper,springTorqueUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'rotation', 'angularVelocity', 'stiffness', 'damping', 'offset'], ['Real'], ['ObjectConnectorTorsionalSpringDamperSpringTorqueUserFunction']],
         'ObjectConnectorCoordinateSpringDamper,springForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'stiffness', 'damping', 'offset'], ['Real'], ['ObjectConnectorCoordinateSpringDamperSpringForceUserFunction']],
         'ObjectConnectorCoordinateSpringDamperExt,springForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real', 'Real'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'stiffness', 'damping', 'offset', 'velocityOffset', 'dynamicFrictionForce', 'staticFrictionOffsetForce', 'exponentialDecayStatic', 'viscousFrictionFactor', 'frictionProportionalZone'], ['Real'], ['ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction']],
+        'ObjectConnectorCoordinateSpringDamperExt,postNewtonStepUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'Real', 'Real', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'displacement', 'velocity', 'offset', 'velocityOffset', 'dataCoordinates', 'dataCoordinatesStartOfStep'], ['StdVector'], ['ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction']],
         'ObjectConnectorUser,forceUserFunction': [['MainSystem', 'Real', 'Index', 'HomogeneousTransformation', 'Twist', 'HomogeneousTransformation', 'Twist', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'HT0', 'twist0', 'HT1', 'twist1', 'dataCoordinates', 'parameters'], ['StdVector'], ['ObjectConnectorUserForceUserFunction']],
         'ObjectConnectorUser,markerAccessUserFunction': [['MainSystem', 'Real', 'Index', 'py::object', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'markers', 'dataCoordinates', 'parameters'], ['void'], ['ObjectConnectorUserMarkerAccessUserFunction']],
         'ObjectConnectorUser,postNewtonStepUserFunction': [['MainSystem', 'Real', 'Index', 'HomogeneousTransformation', 'Twist', 'HomogeneousTransformation', 'Twist', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'HT0', 'twist0', 'HT1', 'twist1', 'dataCoordinates', 'dataCoordinatesStartOfStep', 'parameters'], ['StdVector'], ['ObjectConnectorUserPostNewtonStepUserFunction']],
@@ -1516,6 +1518,33 @@ class ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction(Protocol):
         float: scalar value of computed force
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, displacement: float, velocity: float, stiffness: float, damping: float, offset: float, velocityOffset: float, dynamicFrictionForce: float, staticFrictionOffsetForce: float, exponentialDecayStatic: float, viscousFrictionFactor: float, frictionProportionalZone: float) -> float: ...
+
+class ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction(Protocol):
+    r"""A user function, which updates the data coordinates of the connector after each Newton iteration of a step and measures the error of the switch, for custom limit stops, play or switching laws with a state in the data coordinates; it replaces the built-in switching of the friction, the limit stops and the backlash; also as symbolic user function.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
+
+        t (float): current time in mbs
+
+        itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
+
+        displacement (float): :math:`q`, the relative coordinate
+
+        velocity (float): :math:`v`, the relative velocity
+
+        offset (float): copied from object
+
+        velocityOffset (float): copied from object
+
+        dataCoordinates (np.ndarray): :math:`\dv^{k-1}` the data coordinates of the previous iteration of the step
+
+        dataCoordinatesStartOfStep (np.ndarray): :math:`\dv^{0}` the data coordinates at the start of the step
+
+    Returns:
+        np.ndarray: :math:`[\varepsilon_{PN},\, \Delta t_{recom},\, \dv^{k}]`, as list or numpy array of :math:`2 + n_d` values: :math:`\varepsilon_{PN}` an error of the switch in units of a force, 0 if nothing switched; :math:`\Delta t_{recom}` a step size the solver should reduce to, or a value < 0 for none; :math:`\dv^{k}` the new data coordinates
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, displacement: float, velocity: float, offset: float, velocityOffset: float, dataCoordinates: np.ndarray, dataCoordinatesStartOfStep: np.ndarray) -> np.ndarray: ...
 
 class ObjectConnectorUserForceUserFunction(Protocol):
     r"""A user function, which computes the forces of the connector on its two markers from their frames and twists.
@@ -6863,16 +6892,16 @@ class VObjectConnectorCoordinateSpringDamperExt:
         return str(dict(self))
 
 class ObjectConnectorCoordinateSpringDamperExt:
-    r"""A 1D (scalar) spring-damper element acting on single ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features, such as limit stop and improved friction.
+    r"""A 1D (scalar) spring-damper element acting on single ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features: friction, limit stops and a backlash (play), whose switching states are kept in a data node.
     
-    It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot or similar machine modelled with a KinematicTree, as it can add friction and limits based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.
+    It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot, a drive or a gear stage, also modelled with a KinematicTree, as it can add friction, limits and play based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.
     
     Args:
         name: connector's unique name; type: str
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), see description for details; must exist in case of bristle friction model or limit stops; type: NodeIndex
+        nodeNumber: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction; type: NodeIndex
 
         stiffness: stiffness [SI:N/m] of spring; acts against relative value of coordinates; type: float
 
@@ -6886,7 +6915,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         factor1: marker 1 coordinate is multiplied with factor1; type: float
 
-        dynamicFrictionForce: dynamic (viscous) friction force [SI:N] against relative velocity when sliding; assuming a normal force :math:`f_N`, the friction force can be interpreted as :math:`f_\mu = \mu f_N`; type: float
+        dynamicFrictionForce: dynamic (dry, Coulomb) friction force [SI:N] against relative velocity when sliding; assuming a normal force :math:`f_N`, the friction force can be interpreted as :math:`f_\mu = \mu f_N`; type: float
 
         staticFrictionOffsetForce: static (dry) friction offset force [SI:N]; assuming a normal force :math:`f_N`, the friction force is limited by :math:`f_\mu \le (\mu_{so} + \mu_d) f_N = f_{\mu_d} + f_{\mu_{so}}`; type: float
 
@@ -6904,15 +6933,23 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         limitStopsLower: lower (minimum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates; type: float
 
-        limitStopsStiffness: stiffness [SI:N/m] of limit stop (contact stiffness); following a linear contact model; type: float
+        limitStopsStiffness: stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; following a linear contact model, which never pulls; type: float
 
-        limitStopsDamping: damping [SI:N/(m/s)] of limit stop (contact damping); following a linear contact model; type: float
+        limitStopsDamping: damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; following a linear contact model, which never pulls; type: float
 
-        useLimitStops: if True, limit stops are considered and parameters must be set accordingly; furthermore, the NodeGenericData must have 3 data coordinates; type: bool
+        useLimitStops: if True, limit stops are considered and parameters must be set accordingly; furthermore, the data node is needed; type: bool
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        springForceUserFunction: A Python function which defines the spring force with 8 parameters, see equations section / see description below; type: ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction
+        springForceUserFunction: A Python function which defines the spring force with 14 arguments, replacing the built-in law with its friction, limit stops and backlash, see equations section / see description below; type: ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction
+
+        backlash: width [SI:m] of the play about the offset, between the flanks at :math:`x_\mathrm{off} \pm b/2`; 0 means no backlash; with backlash, the data node has 4 data coordinates; type: float
+
+        backlashStiffness: stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); a linear contact, which never pulls; type: float
+
+        backlashDamping: damping [SI:N/(m/s)] of the flank contact of the backlash, added to damping in contact; it acts on the velocity relative to the flanks, :math:`v - v_\mathrm{off}`; type: float
+
+        postNewtonStepUserFunction: A Python function which updates the data coordinates after each Newton iteration and returns the error of the switch and a recommended step size, replacing the built-in switching of friction, limit stops and backlash; needs nodeNumber; see the section on the Post Newton Step; type: ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction
 
         fDynamicFriction: DEPRECATED (since 1.12.258, removed in 2031): use dynamicFrictionForce
 
@@ -6930,7 +6967,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., factor0 = 1., factor1 = 1., dynamicFrictionForce = 0., staticFrictionOffsetForce = 0., stickingStiffness = 0., stickingDamping = 0., exponentialDecayStatic = 0.001, viscousFrictionFactor = 0., frictionProportionalZone = 0., limitStopsUpper = 0., limitStopsLower = 0., limitStopsStiffness = 0., limitStopsDamping = 0., useLimitStops = False, activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction, int] = 0, fDynamicFriction = None, fStaticFrictionOffset = None, fViscousFriction = None, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., factor0 = 1., factor1 = 1., dynamicFrictionForce = 0., staticFrictionOffsetForce = 0., stickingStiffness = 0., stickingDamping = 0., exponentialDecayStatic = 0.001, viscousFrictionFactor = 0., frictionProportionalZone = 0., limitStopsUpper = 0., limitStopsLower = 0., limitStopsStiffness = 0., limitStopsDamping = 0., useLimitStops = False, activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction, int] = 0, backlash = 0., backlashStiffness = 0., backlashDamping = 0., postNewtonStepUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction, int] = 0, fDynamicFriction = None, fStaticFrictionOffset = None, fViscousFriction = None, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -6954,6 +6991,10 @@ class ObjectConnectorCoordinateSpringDamperExt:
         self.useLimitStops = useLimitStops
         self.activeConnector = activeConnector
         self.springForceUserFunction = springForceUserFunction
+        self.backlash = backlash
+        self.backlashStiffness = backlashStiffness
+        self.backlashDamping = backlashDamping
+        self.postNewtonStepUserFunction = postNewtonStepUserFunction
         self.fDynamicFriction = fDynamicFriction
         self.fStaticFrictionOffset = fStaticFrictionOffset
         self.fViscousFriction = fViscousFriction
@@ -6984,6 +7025,10 @@ class ObjectConnectorCoordinateSpringDamperExt:
         yield 'useLimitStops', self.useLimitStops
         yield 'activeConnector', self.activeConnector
         yield 'springForceUserFunction', self.springForceUserFunction
+        yield 'backlash', self.backlash
+        yield 'backlashStiffness', self.backlashStiffness
+        yield 'backlashDamping', self.backlashDamping
+        yield 'postNewtonStepUserFunction', self.postNewtonStepUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VdrawSize', dict(self.visualization)["drawSize"]
         yield 'Vcolor', dict(self.visualization)["color"]

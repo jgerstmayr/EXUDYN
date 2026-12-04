@@ -1,0 +1,11 @@
+{
+  "number": 3873,
+  "title": "ObjectConnectorCoordinateSpringDamperExt: the limit stops do not pull",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The force of a limit stop, stiffness and damping, is clamped so that it never pulls at opening, as in the contacts; before, the damping of the stop pulled the coordinate back at opening.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

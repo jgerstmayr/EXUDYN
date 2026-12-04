@@ -187,6 +187,12 @@ model or an example, a figure caption — and it is the rule the maintainer gave
 - What changed between releases is said **once**, for users, in
   {ref}`sec-revisions`. That is where a restructuring belongs, not in the pages it restructured.
 
+### Formulas in the unpublished notes
+
+The design notes (`docs/dev/design/`), the revision plans and the logs write formulas in plain LaTeX
+(`\mathbf{q}`); the Exudyn macros (`\qv`) are for the published documentation only - the Markdown preview
+of VS Code and GitHub knows none of them.
+
 ## 7. File headers
 
 **C++** — Doxygen-style block at the top of the file:

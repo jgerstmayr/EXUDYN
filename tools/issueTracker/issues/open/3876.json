@@ -1,0 +1,11 @@
+{
+  "number": 3876,
+  "title": "ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The limit stops and the flanks of the backlash with the same contact laws as the other contacts (contactModel) and a restitution coefficient, instead of the linear spring-damper.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

@@ -103,7 +103,12 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`convexEdgeContactTest.py <convexEdgeContactTest>` | ObjectContactConvexConvex across the edge of a face: a box slides down a tilted plate, both polytopes of ... |
 | {doc}`coordinateConstraintForceTest.py <coordinateConstraintForceTest>` | The output Force of CoordinateConstraint and CoordinateVectorConstraint (#3552, #3553): the Lagrange multiplier lambda ... |
 | {doc}`coordinateSpringDamperExt.py <coordinateSpringDamperExt>` | Test model for CoordinateSpringDamperExt, which allows to model contact, friction and limit stops |
+| {doc}`coordinateSpringDamperExtBacklashGearTest.py <coordinateSpringDamperExtBacklashGearTest>` | A gear stage with backlash by ObjectConnectorCoordinateSpringDamperExt between two shafts: the motor angle phi0 is ... |
+| {doc}`coordinateSpringDamperExtBacklashOscillationTest.py <coordinateSpringDamperExtBacklashOscillationTest>` | A free play of ObjectConnectorCoordinateSpringDamperExt: a mass of 1 kg moves at 1 m/s inside a backlash of width b = ... |
+| {doc}`coordinateSpringDamperExtBacklashTest.py <coordinateSpringDamperExtBacklashTest>` | The backlash of ObjectConnectorCoordinateSpringDamperExt |
 | {doc}`coordinateSpringDamperExtLimitStopStepTest.py <coordinateSpringDamperExtLimitStopStepTest>` | The recommended step size of ObjectConnectorCoordinateSpringDamperExt at its limit stops: a mass of 1 kg at 1 m/s hits ... |
+| {doc}`coordinateSpringDamperExtPostNewtonUserFunctionTest.py <coordinateSpringDamperExtPostNewtonUserFunctionTest>` | The postNewtonStepUserFunction of ObjectConnectorCoordinateSpringDamperExt: custom limit stops, whose state - the ... |
+| {doc}`coordinateSpringDamperExtStopsNoPullTest.py <coordinateSpringDamperExtStopsNoPullTest>` | The limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt push and never pull: a mass ... |
 | {doc}`coordinateSpringDamperExtVelocityOffsetTest.py <coordinateSpringDamperExtVelocityOffsetTest>` | The velocityOffset of ObjectConnectorCoordinateSpringDamperExt in the built-in force law k\*(q - x_off) + d\*(v - v_off) ... |
 | {doc}`CoordinateSpringDamperTest.py <CoordinateSpringDamperTest>` | The same mass point as CartesianSpringDamperTest, held by three CoordinateSpringDamper connectors instead - one per ... |
 | {doc}`coordinateVectorConstraint.py <coordinateVectorConstraint>` | Example of double pendulum with Mass points and CoordinateVectorConstraint |

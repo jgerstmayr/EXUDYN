@@ -1,0 +1,11 @@
+{
+  "number": 3877,
+  "title": "JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A structure JointAxisFeatures in exudyn.utilities that the Create functions of the joints take to add the connectors of a joint axis: stiffness and damping, a servo, limits, friction and backlash, with unique argument names and no sub-structures. Design: docs/dev/design/connectorBacklash.md.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02"
+}

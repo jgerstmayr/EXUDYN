@@ -562,7 +562,7 @@ def MainSystemCreateRigidBody(mbs,
         initialHT: initialRotationMatrix and initialDisplacement at once, the transformation added to the reference (the rotation superimposed to the reference rotation, the displacement added to the reference position); an exu.HT, a 4x4 matrix or its 16 values; None: not given; it raises if given together with initialDisplacement or initialRotationMatrix
 
     Returns:
-        :Union[dict, ObjectIndex]: returns rigid body object index (or dict with 'nodeNumber', 'objectNumber' and possibly 'loadNumber' and 'markerBodyMass' if returnDict=True)
+        :Union[dict, ObjectIndex]: returns rigid body object index (or dict with 'nodeNumber', 'bodyNumber' and possibly 'loadNumber' and 'markerBodyMass' if returnDict=True)
 
     Example:
         import exudyn as exu

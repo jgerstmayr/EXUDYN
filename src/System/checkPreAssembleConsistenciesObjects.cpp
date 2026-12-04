@@ -299,42 +299,74 @@ bool MainObjectConnectorLinearSpringDamper::CheckPreAssembleConsistency(const Ma
 bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
     CObjectConnectorCoordinateSpringDamperExt* cObject = (CObjectConnectorCoordinateSpringDamperExt*)GetCObject();
+    const CObjectConnectorCoordinateSpringDamperExtParameters& parameters = cObject->GetParameters();
 
-    bool needsDataNode = cObject->GetParameters().useLimitStops ||
-        ((cObject->GetParameters().dynamicFrictionForce != 0 || cObject->GetParameters().staticFrictionOffsetForce != 0)
-            && cObject->GetParameters().frictionProportionalZone == 0);
-    //pout << "needsDataNode=" << needsDataNode << "\n";
+    bool bristleFriction = (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0)
+        && parameters.frictionProportionalZone == 0;
+    bool hasBacklash = parameters.backlash != 0;
+    bool postNewtonUF = (parameters.postNewtonStepUserFunction != 0);
+    bool needsDataNode = parameters.useLimitStops || bristleFriction || hasBacklash || postNewtonUF;
 
-    if (needsDataNode && cObject->GetParameters().nodeNumber == EXUstd::InvalidIndex)
+    if (needsDataNode && parameters.nodeNumber == EXUstd::InvalidIndex)
     {
-        STDstring str = "CObjectConnectorCoordinateSpringDamperExt: because of ";
-        if (cObject->GetParameters().useLimitStops) { str += "useLimitStops is True, "; }
-        else if (cObject->GetParameters().frictionProportionalZone == 0)
+        STDstring str = "ObjectConnectorCoordinateSpringDamperExt: because ";
+        if (parameters.useLimitStops) { str += "useLimitStops is True, "; }
+        else if (hasBacklash) { str += "backlash is non-zero, "; }
+        else if (postNewtonUF) { str += "a postNewtonStepUserFunction is given, "; }
+        else
         {
             str += "frictionProportionalZone is zero and ";
-            if (cObject->GetParameters().dynamicFrictionForce != 0) { str += "dynamicFriction is non-zero"; }
-            else if (cObject->GetParameters().staticFrictionOffsetForce != 0) { str += "dynamicFriction is non-zero"; }
+            if (parameters.dynamicFrictionForce != 0) { str += "dynamicFrictionForce is non-zero, "; }
+            else { str += "staticFrictionOffsetForce is non-zero, "; }
         }
-        errorString = str + " the nodeNumber must contain a valid number of a data node (NodeGenericData)";
+        errorString = str + "the nodeNumber must contain a valid number of a data node (NodeGenericData)";
         return false;
     }
-    if (!needsDataNode && cObject->GetParameters().nodeNumber != EXUstd::InvalidIndex)
+    if (!needsDataNode && parameters.nodeNumber != EXUstd::InvalidIndex)
     {
         PyWarning("item.dataNodeNotNeeded", "ObjectConnectorCoordinateSpringDamperExt: a data node is supplied, but not needed in this configuration; data values will be ignored");
     }
 
-    //remove when implemented:
-    if (cObject->GetParameters().frictionProportionalZone == 0 || cObject->GetParameters().useLimitStops)
+    if (needsDataNode)
     {
-        //errorString = "CObjectConnectorCoordinateSpringDamperExt: case frictionProportionalZone = 0 not implemented";
-        //return false;
-
-        if ((cObject->GetParameters().dynamicFrictionForce != 0 || cObject->GetParameters().staticFrictionOffsetForce != 0) 
-            && (cObject->GetParameters().stickingStiffness == 0) )
+        //the built-in law: 3 data coordinates, 4 with backlash; more only for a postNewtonStepUserFunction, which
+        //writes all of them; with springForceUserFunction and postNewtonStepUserFunction the data node is theirs
+        Index nc = cObject->GetCNode(0)->GetNumberOfDataCoordinates();
+        Index nBuiltIn = cObject->GetDataVariablesSize();
+        bool builtInLaw = (parameters.springForceUserFunction == 0) && (parameters.useLimitStops || bristleFriction || hasBacklash);
+        if ((builtInLaw || !postNewtonUF) && (nc < nBuiltIn || (nc > nBuiltIn && !postNewtonUF)))
         {
-            errorString = "CObjectConnectorCoordinateSpringDamperExt: in case frictionProportionalZone = 0 or useLimitStops=True, and friction parameters != 0, stickingStiffness may not be zero";
+            errorString = "ObjectConnectorCoordinateSpringDamperExt: the data node (NodeGenericData " + EXUstd::ToString(parameters.nodeNumber)
+                + ") must have " + EXUstd::ToString(nBuiltIn) + " data coordinates (friction mode, last sticking position, limit stop state"
+                + (hasBacklash ? STDstring(", flank state of the backlash)") : STDstring(")"))
+                + (postNewtonUF ? STDstring(" or more") : STDstring("")) + ", but has " + EXUstd::ToString(nc);
             return false;
         }
+        if (nc == 0)
+        {
+            errorString = "ObjectConnectorCoordinateSpringDamperExt: the data node (NodeGenericData " + EXUstd::ToString(parameters.nodeNumber)
+                + ") of the postNewtonStepUserFunction has no data coordinates";
+            return false;
+        }
+    }
+
+    if (bristleFriction && parameters.stickingStiffness == 0)
+    {
+        errorString = "ObjectConnectorCoordinateSpringDamperExt: the bristle friction model (frictionProportionalZone = 0 and dynamicFrictionForce or staticFrictionOffsetForce non-zero) needs a non-zero stickingStiffness";
+        return false;
+    }
+
+    if (parameters.backlash < 0)
+    {
+        errorString = "ObjectConnectorCoordinateSpringDamperExt: backlash must be zero or positive, but is " + EXUstd::ToString(parameters.backlash);
+        return false;
+    }
+
+    if (parameters.useLimitStops && parameters.limitStopsLower > parameters.limitStopsUpper)
+    {
+        errorString = "ObjectConnectorCoordinateSpringDamperExt: limitStopsLower (" + EXUstd::ToString(parameters.limitStopsLower)
+            + ") must not be larger than limitStopsUpper (" + EXUstd::ToString(parameters.limitStopsUpper) + ")";
+        return false;
     }
 
 	if (cObject->GetParameters().factor0 == 0)

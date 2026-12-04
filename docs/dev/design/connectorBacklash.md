@@ -1,185 +1,192 @@
-# Backlash in ObjectConnectorCoordinateSpringDamperExt: gears and drives with play
+# Backlash in ObjectConnectorCoordinateSpringDamperExt, and the joint axes
 
-A design note, 2026-12-03, a concept for the maintainer - not yet a step or an issue. The question: is
-`ObjectConnectorCoordinateSpringDamperExt` suitable for a backlash (play) in a gear or a drive, which parameters it
-would need, whether the data coordinates and the PostNewton switching of its limit stops can be reused, and which
-alternatives exist. Section 1 lists the uses of today, 2 the model, 3 what the item does already, 4 the proposal, 5
-the alternatives, 6 the recommendation, 7 the decisions, 8 the tests. It complements the joint axes of itemHandles.md,
-section 4, where the same item carries the spring-damper, the PD servo, the limits and the friction of a joint axis.
+A design note, 2026-12-03, decided by the maintainer on 2026-12-04 and implemented as #3872 (backlash), #3873 (stops
+that never pull), #3874 (PostNewton user function) and #3875 (the friction texts). Section 1 is the model as built,
+2 the check of the data coordinates that decided the variant, 3 the stops, 4 the user function, 5 what is left for
+later, 6 the alternatives still worth knowing, 7 the tests, 8 the joint axes (`JointAxisFeatures`), a step of its own.
 
-## 1. The item and its uses today
+## 1. The model (variant V2)
 
-The item acts on the relative coordinate and velocity of two coordinate markers,
+The connector acts on $q = f_1 q_{m1} - f_0 q_{m0}$, $v = f_1 v_{m1} - f_0 v_{m0}$ with
 
-$$q = f_1 q_{m1} - f_0 q_{m0}, \qquad v = f_1 v_{m1} - f_0 v_{m0},$$
+$$f = k\,(q - x_{off}) + d\,(v - v_{off}) + f_{friction} + f_{limits} + f_{backlash}.$$
 
-with the force (without user function)
+Three parameters: `backlash` $b$ (width of the play, 0 = none), `backlashStiffness` $k_b$, `backlashDamping` $d_b$.
+The play lies about the offset, the flanks at $e = q - x_{off} = \pm b/2$:
 
-$$f = k\,(q - x_{off}) + d\,(v - v_{off}) + f_{friction}(v, \ldots) + f_{limits}(q, v),$$
+$$f_{backlash} = \begin{cases} \max\big(0,\; k_b (e - b/2) + d_b (v - v_{off})\big) & d_{bl} > 0 \\
+\min\big(0,\; k_b (e + b/2) + d_b (v - v_{off})\big) & d_{bl} < 0 \\ 0 & d_{bl} = 0 \end{cases}$$
 
-$$f_{limits} = \begin{cases} k_{ls}(q - s_{upper}) + d_{ls} v & d_{ls,state} > 0 \\
-k_{ls}(q - s_{lower}) + d_{ls} v & d_{ls,state} < 0 \\ 0 & \text{else} \end{cases}$$
+- `stiffness` and `damping` act everywhere: inside the play they are the remaining stiffness and damping (a softening;
+  0 for a free play); $k_b$, $d_b$ are added at the flanks, exactly as `limitStopsStiffness`/`Damping` at the stops, so
+  the mesh stiffness is $k + k_b$.
+- The play moves with the offset: a massless drive (connector between ground and load, `offset` the set value,
+  `velocityOffset` its rate) has its play between motor and load; the flank damping and the step to the flank use
+  $v - v_{off}$, the speed relative to the flanks.
+- Gear stage between two shafts: `factor0` $= 1/n$, `factor1` $= 1$, so $q$ and $b$ are load angles; a circumferential
+  backlash $j_t$ on the pitch circle $r_1$ of the load gear gives $b = j_t / r_1$ (`exudyn.machines.InvoluteGear` has
+  $j_t$ as `backlash`); an external mesh has `factor0` $= -1/n$.
+- Limit stops (absolute values of $q$) and play coexist in one connector.
+- The data node has 3 data coordinates, 4 with backlash; the 4th is the flank state $d_{bl}$ (signed penetration, 0
+  inside the play). The switching shares the code of the limit stops (`ComputeStops`, `RecommendStepToSwitch` in
+  CObjectConnectorCoordinateSpringDamperExt.cpp): the state is frozen during the Newton iterations, the PostNewton step
+  switches it with the force error of the switch and recommends the step to the switch; the Jacobian is the local
+  numerical one with the frozen state, as before.
+- With $k = 0$ and no mass on one side of the play the system is singular inside the play; documented.
 
-(src/ImplObjects/CObjectConnectorCoordinateSpringDamperExt.cpp, `ComputeSpringForceRelative`, `ComputeLimitStops`).
-The data node (`NodeGenericData`, 3 coordinates) holds the friction mode, the last sticking position and the limit
-state $d_{ls,state}$ (the signed penetration, 0 = free). The state is frozen during the Newton iteration, so the force is
-piecewise linear and smooth within an iteration; `PostNewtonStep` switches the state, returns the force error of the
-switch and recommends the step to the switch (RG4.52); the Jacobian is the local numerical one of the
-coordinate connectors (`ConnectorJacobianODE2CoordinateMarkersNumerical`, #3201) with the frozen state, so it is
-exact for each branch. The markers can be node coordinates or the joint coordinates of
-`MarkerBodiesRelativeRotationCoordinate`/`...TranslationCoordinate` and of `ObjectKinematicTree` nodes.
+Implementation: definitions/itemDefsObjects.py (parameters, description with a section *Backlash*, the user
+function), src/ImplObjects/CObjectConnectorCoordinateSpringDamperExt.cpp, the consistency check in
+src/System/checkPreAssembleConsistenciesObjects.cpp, the call of the user function in
+src/System/evaluateUserFunctions.cpp; example python/Examples/gearBacklash.py.
 
-| use | parameters | files |
-|---|---|---|
-| spring-damper, offset | `stiffness`, `damping`, `offset`, `velocityOffset` | Examples/coordinateSpringDamper.py, TestModels/coordinateSpringDamperExtVelocityOffsetTest.py |
-| PD servo, massless drive | `offset` = set value, `velocityOffset` = set rate, set in a PreStepUserFunction | itemHandles.md 4.1 |
-| gear stiffness between two shafts | `factor1` = ratio, `stiffness`, `damping` | Examples/demos/involuteGearGraphics.py |
-| regularized friction (explicit solvers, no data node) | `frictionProportionalZone` > 0 | `Robot._AddJointConnectors` (python/exudyn/robotics/roboticsCore.py), Examples/lugreFrictionTest.py |
-| bristle stick-slip friction | `frictionProportionalZone` = 0, `stickingStiffness/Damping`, data node | TestModels/coordinateSpringDamperExt.py, explicitSolversPostNewtonTest.py, Examples/massSpringFrictionInteractive.py |
-| joint limits | `useLimitStops`, `limitStopsLower/Upper/Stiffness/Damping`, data node | `Robot._AddJointConnectors` (a second item), TestModels/coordinateSpringDamperExtLimitStopStepTest.py, the mini example |
-| anything else | `springForceUserFunction` (Python or symbolic) | replaces the whole built-in law, friction and limits included |
+## 2. The number of data coordinates (step 1, decisive)
 
-## 2. The backlash model
+Checked before the implementation: does anything depend on a fixed count of 3 data coordinates of this item?
 
-A gear pair or a drive with play of width $b$ (in units of $q$) about a centre $c$: inside the play the teeth do not
-touch and only a reduced stiffness $k_b$ acts (0 for free play; a soft preload or the shaft stiffness of a split gear
-otherwise); outside, the mesh stiffness $k$. With the gap coordinate $e = q - c$ and the saturation
-$\mathrm{sat}(e) = \min(\max(e, -b/2), b/2)$,
-
-$$f_{spring} = k_b\,\mathrm{sat}(e) + k\,\big(e - \mathrm{sat}(e)\big),$$
-
-continuous, piecewise linear, slope $k_b$ inside and $k$ outside; $e - \mathrm{sat}(e)$ is the dead zone. The damping
-is $d_b v$ inside and $d v$ outside, or $d_b v$ everywhere plus a contact damping $d_c v$ outside. A force jump
-$(d - d_b) v$ at closing is the impact; with $d_c$ linear, the force can pull at opening (the damper sticks),
-unless it is clamped so that the contact part never changes sign.
-
-**Gear ratio.** For a motor shaft $\varphi_0$ and a load shaft $\varphi_1$ with ratio $n$
-($\varphi_1 = \varphi_0 / n$ without play): $f_0 = 1/n$, $f_1 = 1$, so $q$ and $b$ are load angles; a circumferential
-backlash $j_t$ on the pitch circle of radius $r_1$ of the load gear gives $b = j_t / r_1$ (the backlash of
-`exudyn.machines.InvoluteGear` is $j_t$). The force is the load torque; the motor sees $f_0 f$, as for every use of
-the factors.
-
-**Centre.** Between two shafts, $c$ is constant (normally 0). In a **massless drive** - the item between the ground
-and the load, $x_{off}(t)$ the set value of the motor, the stiffness the series of controller and gear - the play
-sits between the motor and the load and moves with the set value: $c = x_{off}(t)$.
-
-**Impact at closing.** With the linear contact the coefficient of restitution follows from $k$, $d$ and the reduced
-mass; with $d = 0$ the closing is elastic. Hunt-Crossley-like laws (damping proportional to the penetration, no jump,
-no pulling) exist in `ObjectContactCoordinate` (`impactModel`, `restitutionCoefficient`), not in this item.
-
-## 3. What the item does already
-
-The limit stops are this model, for a fixed centre: with
-
-| backlash | item parameter |
+| place | finding |
 |---|---|
-| $k_b$ | `stiffness` (and `offset` $= c$) |
-| $k - k_b$ | `limitStopsStiffness` |
-| $c \mp b/2$ | `limitStopsLower`, `limitStopsUpper` |
-| $d_b$, $d_c$ | `damping`, `limitStopsDamping` |
+| `GetDataVariablesSize` | used only in consistency messages of other items, not for the LTG lists (those take the node's `GetNumberOfDataCoordinates`); now `backlash != 0 ? 4 : 3` |
+| consistency check | did not check the count at all (a smaller node failed only at the index access); now: 3, or 4 with backlash; more only with a postNewtonStepUserFunction; with both user functions any count |
+| springForceUserFunction, Python and symbolic | gets only scalars, no data coordinates - unaffected |
+| symbolic user functions in general (Symbolic.cpp, PySymbolicUserFunctionSet.h) | the generator writes a variadic wrapper per signature; a vector argument of run-time size is recorded through its components, so a data vector of 3 or 4 is fine; a recording reads `mbs.GetNodeOutput` and `mbs.systemData.GetTime` live (`_ItemOutput`, `_ContextValue`) |
+| symbolic user items of RG12 | no use of this item |
+| Python library | `Robot._AddJointConnectors` (roboticsCore.py) creates the end-stop connector with a node of 3, no backlash - unchanged; the other `numberOfDataCoordinates=3` sites belong to `ObjectConnectorRollingDiscPenalty` |
+| output variables, sensors | Displacement, Velocity, Force - no data; a SensorNode on the data node has the node's size |
+| solution file, assembly, explicit solvers | sized by the nodes; the PostNewton switching of the explicit solvers is generic |
+| MiniExamples, tests | nodes of 3 without backlash - unchanged |
+| run-time change of `backlash` | the check runs at Assemble, `HasDiscontinuousIteration` is evaluated there too; a backlash set later on a node of 3 is caught by a check in the force computation |
 
-the force of section 1 equals $f_{spring}$ of section 2 exactly, with the data coordinate 2 as the contact state of the
-flanks (left $<0$, right $>0$), the switching in `PostNewtonStep`, the force error at the switch, the recommended step
-to the closing and the frozen-state Jacobian. No new data coordinate and no new code are needed for a gear stage
-between two shafts. What is missing:
+Result: no real problem; the count depending on the backlash is safe, V2 was implemented as decided.
 
-1. **The play does not move with the offset.** `limitStopsLower/Upper` are absolute values of $q$; for the massless
-   drive the user would have to shift them with the set value in the PreStepUserFunction, which is constant during a
-   step (MainSystem.md, `SetPreStepUserFunction`) and does not reach the step recommendation.
-2. **The limit slot is taken.** Joint limits and play on the same item are not possible; in practice they are on
-   different coordinates or in different items anyway (`Robot._AddJointConnectors` already uses a second item for the
-   end stops), but the joint axis of itemHandles.md 4.1 then needs two connectors.
-3. **The stop damping pulls at opening** ($k_{ls}(q - s) + d_{ls}v$ is not clamped), which makes a closing with high
-   damping sticky.
-4. **Nobody finds it**: the item page says "limit stop", not "backlash"; there is no example or test of play.
+## 3. Stops that push and never pull
 
-Not suitable today: `springForceUserFunction` replaces the built-in law with friction and limits, so play with
-friction needs the built-in law. The description of CASE 2 of the friction reads `frictionProportionalZone != 0`
-where the code means `== 0` (also the message of the `CHECKandTHROW` in `ComputeSpringForceRelative`, and the
-consistency check reports "dynamicFriction" for the static one) - an issue of its own, independent of the backlash.
+The contact part of a stop or flank (its stiffness and damping) is clamped to the side of the stop -
+$\max(0,\cdot)$ at the upper, $\min(0,\cdot)$ at the lower - as the contacts do, for the existing limit stops too,
+without a parameter (#3873). A damped stop now releases when its force is zero, before the penetration is zero
+(coordinateSpringDamperExtStopsNoPullTest.py: the rebound velocity of the Kelvin-Voigt contact released at zero force,
+0.25 % with steps of $10^{-4}$; a pulling damper gives 12 % less). The clamp is a kink inside the frozen state, handled
+by the numerical Jacobian.
 
-## 4. Proposal: the limit stops about the offset (variant V1)
+On the way, the PostNewton step no longer switches the regularized friction (`frictionProportionalZone` $\neq 0$, no
+state) when the item has limit stops; the friction CASE 2 reads `frictionProportionalZone == 0`, its sticking
+spring-damper is $k_\mu$, $d_\mu$, `dynamicFrictionForce` is the dry friction, the messages name the right parameter
+(#3875).
 
-One parameter, default unchanged:
+Changed reference values: coordinateSpringDamperExt.py (a mass at 10 m/s between stops with damping 10: the damper
+pulled at each opening), coordinateSpringDamperExtLimitStopStepTest.py (no damping: only the iterations in the frozen
+contact state, $2.5\cdot 10^{-6}$), robotFrictionEndStopsTest.py (the end stops of the robots).
 
-| parameter | type, default | meaning |
+## 4. The PostNewton user function
+
+`postNewtonStepUserFunction(mbs, t, itemNumber, displacement, velocity, offset, velocityOffset, dataCoordinates,
+dataCoordinatesStartOfStep)` returns $[\varepsilon_{PN}, \Delta t_{recom}, d^k]$ ($2 + n_d$ values), the convention of
+`ObjectConnectorUser` and `ObjectGenericDAE`; a wrong size is refused with a message. It replaces the built-in switching
+(friction, stops, backlash), as `springForceUserFunction` replaces the built-in law; the force of a custom state comes
+from the springForceUserFunction, which reads the state by `mbs.GetNodeOutput(nodeNumber, Coordinates)`. Symbolic
+support came from the generator without new machinery (the signature test counts it, symbolic = Python);
+coordinateSpringDamperExtPostNewtonUserFunctionTest.py reproduces the built-in limit stops bit for bit in Python and
+as recording. The data node of the two user functions may have any number of coordinates.
+
+## 5. Later: the contact law of stops and flanks
+
+A contact law (`contactModel`, a restitution coefficient, Hunt-Crossley-like damping proportional to the penetration,
+as `ObjectContactCoordinate` has) is an optional later step. The code is prepared: every stop and flank force goes
+through `StopContactForce(side, penetration, velocity, stiffness, damping)`; a law needs the impact velocity, which
+would be one more data coordinate per stop set (or the start-of-step state), and a parameter selecting the law.
+
+## 6. Alternatives (not taken, for reference)
+
+- V1, `limitStopsRelativeToOffset` on the existing stops: one flag, but joint limits and play not in one item.
+- A `springForceUserFunction` with a regularized dead zone: no state and no step recommendation; still the way for
+  explicit solvers that should not switch.
+- Two `ObjectContactCoordinate` (one per flank): impact models, but no gear ratio and no moving centre.
+- A dedicated `ObjectConnectorGear` (mesh friction, efficiency, varying mesh stiffness): only if mesh friction is
+  requested.
+- Switching parameters in a PreStepUserFunction: one step late, no error control - discouraged.
+- Measured remark: sensors written within a step (the multiples of the write period, #3286) interpolate the
+  coordinates but take the data coordinates of the end of the step, so a sensor of the connector force sampled inside
+  a step that switched a flank shows the force of the new state; the tests sample at the ends of the steps.
+
+## 7. Tests (python/TestModels)
+
+| test | what |
+|---|---|
+| coordinateSpringDamperExtBacklashTest.py | the force law swept across the play for $k = 0$ and $k > 0$ (exact); the play about a ramped offset, a load at rest on the flank, $e = -(\tau + k_b b/2)/(k + k_b)$; limits and play in one connector (round-off) |
+| coordinateSpringDamperExtBacklashOscillationTest.py | free play, $T = 2b/v_0 + 2\pi\sqrt{m/k_b}$: $2\cdot 10^{-4}$ with, $2\cdot 10^{-3}$ without the recommended step |
+| coordinateSpringDamperExtBacklashGearTest.py | gear stage $n = 4$ with a stick-slip load: hysteresis $b + 2 f_d/k_b$ ($4\cdot 10^{-7}$), lost motion of the motor (within one step) |
+| coordinateSpringDamperExtStopsNoPullTest.py | the no-pull of a stop and a flank |
+| coordinateSpringDamperExtPostNewtonUserFunctionTest.py | custom stops by the two user functions, Python and symbolic, equal to the built-in ones |
+
+## 8. The joint axes: JointAxisFeatures (a step of its own, later)
+
+Moved here from itemHandles.md (its section 4, 2026-12-03). Decided (2026-12-04): a step of its own, after the backlash;
+a structure `JointAxisFeatures` in `exudyn.utilities` (no `exudyn.joints` module); stiffness and damping as two
+parameters as in most items; limits, friction, servo and backlash with unique argument names and no sub-structures,
+as the parameters of `ObjectConnectorCoordinateSpringDamperExt`.
+
+### 8.1 What the ensemble is
+
+The ideal joints (`ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointGeneric`) stay as they are:
+constraints without drives or friction. A Create function adds, on request, for the free coordinate of the joint:
+
+| feature | items added | remarks |
 |---|---|---|
-| `limitStopsRelativeToOffset` | bool, False | if True, the stops are at $x_{off} + s_{lower}$ and $x_{off} + s_{upper}$; the play moves with the set value |
+| the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` (revolute) or `...TranslationCoordinate` (prismatic), with a `NodeGenericData` of 1 coordinate for the continuation of the angle | continuous over many turns |
+| spring-damper, soft servo (PD) | `ObjectConnectorCoordinateSpringDamperExt` on that marker and a ground coordinate marker; `offset`, `velocityOffset` the set values | its `Force` is the drive torque or force |
+| limits | the same connector, `useLimitStops`, `limitStopsLower/Upper/Stiffness/Damping`; data node of 3 coordinates | stops never pull |
+| backlash | the same connector, `backlash`, `backlashStiffness`, `backlashDamping`; data node of 4 coordinates | the play about the set value, between motor and load |
+| friction | the same connector, `dynamicFrictionForce`, `staticFrictionOffsetForce`, `stickingStiffness`, `viscousFrictionFactor`, `frictionProportionalZone` | a constant normal force; the load-dependent friction of a bearing is not in it |
+| servo constraint | `ObjectConnectorCoordinate` on the marker, `offset` and `offsetUserFunction`(`_t`) | its Lagrange multiplier is the drive torque; with velocity-level solvers the `_t` function |
 
-and in the description a section *Backlash* with the table of section 3 (the play $b$, $k_b$, $k$, the gear ratio by
-the factors). The code changes: `ComputeLimitStops` adds `offset` to both limits when the flag is set; the step to the
-switch in `PostNewtonStep` uses $v - v_{off}$ instead of $v$ in that case (the speed relative to the moving stop, if
-`velocityOffset` is the rate of the offset). The data node, its 3 coordinates, the consistency check and the Jacobian
-stay as they are. Optional, a decision (7.3): `limitStopsNoTension` - the contact part of the force is clamped to the
-sign of the penetration ($\max(0, \cdot)$ at the upper stop, $\min(0, \cdot)$ at the lower), as the contacts do.
+One `ObjectConnectorCoordinateSpringDamperExt` carries spring, damper, limits, backlash and friction together, so one
+connector per axis.
 
-**Variant V2, dedicated parameters.** `backlash` ($b$, default 0 = off), `backlashStiffness` ($k_b$),
-`backlashDamping` ($d_b$), with `stiffness`/`damping` the mesh values, the play always about `offset`, and a 4th data
-coordinate (the flank state) so that play and limits coexist in one item; the check accepts 3 data coordinates without
-play and requires 4 with it. Clearer names for the gear user, but 3 more parameters on an item with 23 already (and 3 deprecated names), a
-second switching branch in `PostNewtonStep` nearly identical to the limits, and the interplay of two dead zones on one
-coordinate to document.
+### 8.2 The structure (decided concept)
 
-**Interplay** (both variants):
+```python
+from exudyn.utilities import JointAxisFeatures
 
-- *PD terms*: `stiffness` and `damping` are $k_b$, $d_b$ inside and act everywhere; in contact the P gain is
-  `stiffness + limitStopsStiffness`. For the massless drive with free play ($k_b = 0$) the controller acts only in
-  contact - which is the physics of a motor behind play; a D term inside the play (`damping`) damps the load against
-  the set rate, which a real motor does not, so `damping` = 0 and `limitStopsDamping` = $d$ is the faithful setting.
-- *Friction*: independent of the flank state (coordinates 0 and 1, a bearing friction of the load); stick-slip and
-  play switch in the same `PostNewtonStep`, their errors add. Inside free play only friction holds the load.
-- *Limits*: V1 needs a second item for the joint limits (fixed, not about the offset); V2 one item.
-- *Singular inside the play*: with $k_b = 0$ a coordinate without mass on one side (an intermediate shaft modelled
-  without inertia) is singular in the play; documented, $k_b > 0$ small or an inertia.
-- *Explicit solvers*: the PostNewton switching runs after the step (explicitSolversPostNewtonTest.py), as for the
-  limits.
+axis = JointAxisFeatures(stiffness=0, damping=2.,
+                         limitsLower=-0.5*pi, limitsUpper=0.5*pi, limitsStiffness=1e5, limitsDamping=1e2,
+                         backlash=0.01, backlashStiffness=1e4, backlashDamping=10,
+                         staticFriction=2., dynamicFriction=1.5, viscousFriction=0.1, stickingStiffness=1e4,
+                         servoOffsetUserFunction=UFangle, servoOffsetUserFunction_t=UFangle_t)
+oJoint = mbs.CreateRevoluteJoint(itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
+```
 
-## 5. Alternatives
+`JointAxisFeatures` is a dataclass with validated fields (the checks of the items, `UReal`, `PReal`); one function
+`_AddJointAxisItems(mbs, joint, bodies, frame, axisType, features)` adds the items for every joint;
+`CreatePrismaticJoint(..., axisFeatures=...)`, `CreateRevoluteJoint` and `CreateGenericJoint(...,
+axisFeatures={5: JointAxisFeatures(...)})` (per free axis, only where one rotation axis is free - else the relative
+rotation coordinate is not defined) use it. Without `axisFeatures` nothing changes. A robot of `exudyn.robotics`
+(redundant coordinates) could build its joints with the same function (today `Robot._AddJointConnectors` uses a
+second connector for the end stops; with stops and friction in one item it needs one); `ObjectKinematicTree` has
+minimal coordinates and is not covered.
 
-| approach | pros | cons |
-|---|---|---|
-| A. limits as they are (section 3), documentation and a test only | no code | play cannot follow a set value; the stop damping pulls |
-| B. `springForceUserFunction`, regularized dead zone, e.g. $e - \mathrm{sat}$ by softplus of width $\varepsilon$ | no code; symbolic user function is fast; no switching, fine for explicit solvers | no state, no step recommendation: the closing needs small steps or a large $\varepsilon$ (a false stiffness inside the play); friction and limits of the item are lost; a Python function is called several times per Jacobian |
-| C. two `ObjectContactCoordinate` (one per flank, markers swapped) + a `CoordinateSpringDamper` for $k_b$ | impact models (restitution, Hunt-Crossley), stiffness exponent, its own data node and step recommendation | no `factor0/1`, so no gear ratio between two shafts; the gap is fixed (no moving centre); three items |
-| D. a dedicated `ObjectConnectorGear` (ratio, mesh stiffness, backlash, mesh friction/efficiency, transmission error) | the right parameters for gear studies; a load-dependent mesh friction is possible | one more item that duplicates most of this one; worth it only with mesh friction or a varying mesh stiffness |
-| E. tooth contact of involute gears (`exudyn.machines.InvoluteGear`, contacts of curves) | the real geometry, the play from the tooth shape | far too expensive for a drive model; a gear study, not a joint |
-| F. switch parameters in a PreStepUserFunction | no code | one step late, constant in the step, no error control - discouraged |
-| G. `ObjectJointGenericExt` (continuousRotation.md section 4) | the play as one more feature of a driven axis | does not exist; would take over V1 or V2 through the `JointAxis` structure |
+### 8.3 Limits of the ensemble
 
-## 6. Recommendation
+- `MarkerBodiesRelativeRotationCoordinate` needs two rigid bodies (not node markers, not FFRF bodies - an
+  intermediate rigid body), and it assumes the joint lets only that axis turn; the Create function knows both and
+  refuses the other cases.
+- A servo constraint and limits on the same axis fight at the limit; the Create function refuses the combination of
+  a servo constraint with limits (a PD servo with limits is fine). A servo constraint with backlash is not possible
+  either: the play needs the PD servo (the play about its set value).
+- The ensemble has 2-4 more items per joint and 1-5 data coordinates; the cost of the evaluation is that of the
+  connector. If many such joints are needed, or several driven axes in one joint, `ObjectJointGenericExt`
+  (continuousRotation.md, section 4) does it in one item; `JointAxisFeatures` would then be its parameter, so the user
+  code stays the same.
 
-**V1**: reuse the limit stops, add `limitStopsRelativeToOffset`, document the backlash on the item page with the
-mapping of section 3, a test model and an example. It reuses data coordinate 2, the switching, the step recommendation
-and the Jacobian, costs one parameter and some ten lines of C++, and covers both the gear stage between two shafts
-(today already) and the massless drive with a set value. The `JointAxis` of itemHandles.md 4.2 gets a part
-`Backlash(width, stiffness, damping)` that maps to the stops of the drive connector and moves the joint limits to a
-second connector when both are given - the user code stays the same if V2 or `ObjectJointGenericExt` comes later.
-B stays the documented way for explicit solvers that should not switch; D only if mesh friction is requested.
+### 8.4 Open questions and proposals
 
-## 7. Decisions for the maintainer
-
-1. **V1** (the limits about the offset, one flag) - or **V2** (`backlash`, `backlashStiffness`, `backlashDamping`
-   with a 4th data coordinate, play and limits in one item)?
-2. The flag name `limitStopsRelativeToOffset` - or, for V1, a mode `limitStopsCentre` ('absolute', 'offset')?
-3. The stop that does not pull (`limitStopsNoTension`, or always for new models)? Or an impact model taken over from
-   `ObjectContactCoordinate` (`impactModel`, `restitutionCoefficient`) - more code, a closer impact?
-4. `JointAxis` with a `Backlash` part (itemHandles.md 4.2), and an example: a gear stage in
-   `Examples/demos/involuteGearGraphics.py` or a new drive model (motor, play, load) with a step response?
-5. The description errors of the friction CASE 2 and the check messages (section 3): raise as an issue now?
-6. Where the step goes: with the joint axes of itemHandles.md (after its decision 5), or as a step of its own.
-
-## 8. Tests (python/TestModels, each with a checked result)
-
-- **Force law**: a coordinate swept slowly across the play ($q$ prescribed by a `CoordinateConstraint` with offset
-  user function), the force output against $k_b\,\mathrm{sat}(e) + k(e - \mathrm{sat}(e))$ at points inside, at both
-  edges and outside, for $k_b = 0$ and $k_b > 0$.
-- **Free play oscillation**: a mass between the flanks, $k_b = 0$, no damping, initial velocity $v_0$: the period is
-  $T = 2b/v_0 + 2\pi\sqrt{m/k}$ and the speed after each closing is $v_0$; with and without the recommended step size
-  (as coordinateSpringDamperExtLimitStopStepTest.py).
-- **Gear ratio**: two inertias with $f_0 = 1/n$, a reversing motor torque: the lost motion of the load at reversal is
-  $b$ (a hysteresis of load angle over motor angle of width $b$).
-- **Moving play (V1 flag)**: a massless drive with ramp set value and a constant load torque $\tau$: in steady state
-  $e = b/2 + (\tau - k_b b/2)/k$; with the flag off and fixed stops the result differs (the regression of the default).
-- **With friction**: the stick-slip friction of the load inside the free play holds it until $|f| > f_{\mu,d} +
-  f_{\mu,so}$; switching of both in one step.
-- The existing tests of the item (coordinateSpringDamperExt*.py, explicitSolversPostNewtonTest.py) unchanged.
+1. **Names of the fields**: the item's names (`limitStopsLower`, `dynamicFrictionForce`, `staticFrictionOffsetForce`)
+   or shorter ones for a joint (`limitsLower`, `dynamicFriction`, `staticFriction`)? Proposal: the shorter ones, with
+   a table to the item parameters in the docstring; a joint user does not see the item.
+2. **What the Create function returns**: the joint index, with the added items reachable through the annotations of
+   itemHandles.md (`oJoint.create.axisConnector`, `.servo`, `.axisMarker`), or a dict with `returnDict=True` until the
+   handles exist? Depends on the decision on annotations in itemHandles.md.
+3. **The ground coordinate marker**: one per system (found by name) or one per joint? Proposal: one per system.
+4. **The servo**: `servoOffsetUserFunction` alone selects the constraint; a PD servo is `stiffness`/`damping` with the
+   set value in `offset`, set by the user in a PreStepUserFunction - or a field `setValueUserFunction` that the Create
+   function wires into a PreStepUserFunction of its own? Proposal: the former, documented with an example.
+5. **Robots**: `Robot._AddJointConnectors` with one connector (friction and stops together, bristle friction for
+   implicit solvers) - with or after this step?

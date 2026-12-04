@@ -92,6 +92,11 @@ The development versions after 1.14.6, which lead to 1.15.
   items do: a step in which a stop is reached or left is repeated with the step to the switch, if
   `timeIntegration.discontinuous.useRecommendedStepSize` is True (the default); a stiff stop that a constant step
   jumped over gets its penetration and its rebound, and results of models with limit stops change.
+- **The limit stops of `ObjectConnectorCoordinateSpringDamperExt` push and never pull** (#3873): the force of the
+  stiffness and damping of a stop is clamped to the side of the stop, as for the contacts, so that the damper no longer
+  holds a coordinate leaving the stop - it leaves when the force is zero. Results of models with damped limit stops
+  change, e.g. the end stops of the robots of `exudyn.robotics`. The regularized friction (`frictionProportionalZone`
+  $\neq 0$) is no longer switched in the post-Newton step of an item with limit stops, where it has no state.
 - **A click on the icons Contour and Display of the icon bar** opens the dialog of the visualization settings with only
   the group `contour`, or `camera`, `scene` and `window` of the view, expanded (#3797); a click on the icon View does
   nothing. The clicks no longer repeat the last choice of the second layer, which was not visible.
@@ -267,6 +272,18 @@ The development versions after 1.14.6, which lead to 1.15.
   displacements are no longer off by $10^{-5}$ relative; the Jacobian of a stored static solver contains the factors.
 - **`contactFlexibleHalfPipe.py`** computes its half-pipe as `ObjectSolidFEM` with `linearKinematics`, 2.6 times
   faster than as `ObjectGenericODE2`, and shows the von Mises stress under the ball and the cube.
+- **Backlash in `ObjectConnectorCoordinateSpringDamperExt`** (#3872): `backlash` is the width of a play about the
+  `offset`, `backlashStiffness` and `backlashDamping` act at its flanks in addition to `stiffness` and `damping`,
+  which act everywhere - the remaining stiffness inside the play, 0 for a free play. The play moves with the offset,
+  so a massless drive with a set value has its play between motor and load; between two shafts, `factor0` $= 1/n$
+  gives a gear stage of ratio $n$ with the play in load angles. Limit stops and backlash act in one connector, whose
+  data node has a 4th data coordinate for the flank state; the flanks recommend the step to their contact as the
+  limit stops do. `Examples/gearBacklash.py` swings a pendulum through a gear stage with and without play.
+- **A `postNewtonStepUserFunction` for `ObjectConnectorCoordinateSpringDamperExt`** (#3874), also as symbolic user
+  function: it gets the relative coordinate and velocity, the offsets and the data coordinates, and returns the error
+  of a switch, a recommended step size and the new data coordinates, for custom stops, play or switching laws; the
+  springForceUserFunction reads the state by `mbs.GetNodeOutput`
+  ([coordinateSpringDamperExtPostNewtonUserFunctionTest.py](../../python/TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)).
 
 ### Errors that say more
 
