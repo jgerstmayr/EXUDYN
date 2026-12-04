@@ -161,6 +161,7 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 	if (visualizationSettings.contact.show.curves || visualizationSettings.contact.show.circles || visualizationSettings.contact.show.points)
 	{
 		if (color[0] != -1.f) { currentColor = color; }
+		const Float4 curveColor = (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves;
 
 		float r = 0.5f*drawSize; //radius of contact points
 		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.pointsSize; } //use default size
@@ -185,12 +186,11 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 
 			if (i > 0 && visualizationSettings.contact.show.curves)
 			{
-				Float4 contactColor = currentColor;
+				Float4 contactColor = curveColor;
 				//draw the two according points; change color to red, if contact:
 				if (cItem->GetCNode(0)->GetVisualizationCoordinateVector()[i - 1] < 0) //this is the gap at the end of the discontinuous iteration
 				{
 					contactColor = Float4({ 1.,0.,0.,1. });//red color means contact ...
-					vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
 
 					//test and adapt
 					//if (visualizationSettings.contact.show.forces)
@@ -212,7 +212,7 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 					//
 					//}
 				} 
-
+				vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
 			}
 			pContactLast = pContact;
 		}

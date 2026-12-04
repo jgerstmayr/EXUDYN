@@ -13563,8 +13563,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCircleCable2D',
-    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, and lines where it penetrates with `contact.show.curves`.',
-    drawingSettings=['contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'general.circleTiling'],
+    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, and with `contact.show.curves` its segments as lines, in contact red, otherwise in `contact.color.curves`.',
+    drawingSettings=['contact.color.curves', 'contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'general.circleTiling'],
     addIncludesC=r"""constexpr Index CObjectContactCircleCable2DmaxNumberOfSegments = 12; //maximum number of contact segments
 """,
     cParentClass=ParentClassCObjectConnector,
@@ -13725,8 +13725,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactFrictionCircleCable2D',
-    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, the segments in contact with `contact.show.curves`, colored by stick and slip, and with `contact.show.forces` the contact forces.',
-    drawingSettings=['contact.forcesFactor', 'contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.forces', 'contact.show.forceValues', 'contact.show.points', 'general.circleTiling', 'general.rendererPrecision'],
+    drawing=r'The circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, with `contact.show.curves` its segments as lines, in contact red for stick and orange or yellow for slip, cyan in an undefined state, otherwise in `contact.color.curves`, and with `contact.show.forces` the contact forces.',
+    drawingSettings=['contact.color.curves', 'contact.forcesFactor', 'contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.forces', 'contact.show.forceValues', 'contact.show.points', 'general.circleTiling', 'general.rendererPrecision'],
     addIncludesC=r"""constexpr Index CObjectContactFrictionCircleCable2DmaxNumberOfSegments = 12; //maximum number of contact segments
 """,
     addPublicC=r"""    static const Index isStickCase = 0; //AUTO: value which represents stick
