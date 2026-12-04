@@ -78,10 +78,8 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The demo findings** (exudynRevisionLog1.15.md, rg11-18): the implicit solver at a polytope edge with friction, the
-   marbles through the pole of a vertical bowl, the allocations of the explicit solver with ObjectContactConvexConvex,
-   LoadURDFgraphics without the .dae meshes - the decision of the maintainer which become steps.
-2. **The joints of the robots by JointAxisFeatures** (RG9.29.1).
+1. **The implicit solver at a polytope edge** (RG13.16): the decision of the maintainer on the options of the analysis.
+2. **JointAxisFeatures with markers in itemNumbers** (RG9.29.3, low priority): the way proposed first.
 3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
 4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
@@ -132,6 +130,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
+  - RG13.16 The implicit solver fails at a polytope edge with friction
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -164,7 +163,7 @@ when there is more time; RG14 is done by someone else.
 | RG9 | OPEN | 2 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 5 | Advanced solvers |
+| RG13 | OPEN | 6 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -532,6 +531,10 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3881. From the cleanup review of group 17; maintainer 2026-12-04: yes, one shared function for the loop over the contact points, the source of the points the only difference. Done 2026-12-04: SurfacePointsContact.h; the SurfaceSurface models move at round-off (one order of a sum), references unchanged. [log](exudynRevisionLog1.15.md#rg5-25)
 
+### **CLOSED_RG5.26** Memory allocations of the explicit solver with ObjectContactConvexConvex
+
+#3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
+
 ## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
@@ -753,7 +756,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **CLOSED_RG9.26** Item handles with parameter IDs
 
-#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps. Done 2026-12-04: the parameter IDs and the handles of nodes, objects, markers, loads and sensors; the table of the Create functions in Appendix A and the material proposal in section 3.4 of the note; open: .2, .3. [log](exudynRevisionLog1.15.md#rg9-26) Done with .2 and .3 2026-12-04.
+#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps. Done 2026-12-04: the parameter IDs and the handles of nodes, objects, markers, loads and sensors; the table of the Create functions in Appendix A and the material proposal in section 3.4 of the note; open: .2, .3. [log](exudynRevisionLog1.15.md#rg9-26) Done with .2, .3 and .4 2026-12-04.
 
 #### **CLOSED_RG9.26.1** CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber
 
@@ -766,6 +769,10 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 #### **CLOSED_RG9.26.3** Material handles with a hierarchical dict interface
 
 #3883. Section 3.2 of itemHandles.md: the material handle like the item handles, its groups as attribute objects by path, GetDict() hierarchical. Maintainer 2026-12-04: groups as attribute objects, not assigned as a whole; `dict()` instead of `GetDict()`; the switch by hand, the table generated. Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-26-3)
+
+#### **CLOSED_RG9.26.4** createInfo as attributes, == of the indices by number and system
+
+#3885. Maintainer 2026-12-04: `oBody.createInfo.loadNumber` besides the dict access; `==` of two indices only for the same type, number and system, of an index and an int by the number, `oBody == None` False, everything else refused; the docs: a handle is not added again (a don't in the example), a group object of a material kept over `mbs.Reset()` is not checked (not needed, `GetItemDict()`). Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-26-4)
 
 ### **CLOSED_RG9.27** ObjectConnectorCoordinateSpringDamperExt: backlash
 
@@ -789,11 +796,23 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **OPEN_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
 
-#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; open: .1. [log](exudynRevisionLog1.15.md#rg9-29)
+#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; .1 and .2 done; open: .3. [log](exudynRevisionLog1.15.md#rg9-29)
 
-#### **OPEN_RG9.29.1** The joints of the robots built by the function of JointAxisFeatures
+#### **CLOSED_RG9.29.1** The joints of the robots built by the function of JointAxisFeatures
 
-#3884. Section 8.4 of connectorBacklash.md: one connector per joint for spring, stops and friction instead of a second one for the stops.
+#3884. Section 8.4 of connectorBacklash.md: one connector per joint for spring, stops and friction instead of a second one for the stops. Done 2026-12-04: the parameters by JointAxisFeatures. [log](exudynRevisionLog1.15.md#rg9-29-1)
+
+#### **CLOSED_RG9.29.2** JointAxisFeatures: a limit on one side, the universal joint, the function in exudyn.misc, an example
+
+#3886. Maintainer 2026-12-04: `limitsLower` or `limitsUpper` None for a limit on one side, by `exudyn.cMath.maxFloat` (with `epsFloat`), in sync with Exudyn's Real (which may be 32 bit); rotation features on a generic joint with two free rotations (the universal joint: the first free angle about an axis of marker 0, the last about one of marker 1), refused with three; translation features with free rotations; the function adding the axis items available in exudyn.misc, not as a Create function, the dict of `axisFeatures` the way of the joints; an example; the markers refused (RG9.29.3). Done 2026-12-04: `AddJointAxisFeatures`, Examples/jointAxisFeatures.py. [log](exudynRevisionLog1.15.md#rg9-29-2)
+
+#### **OPEN_RG9.29.3** JointAxisFeatures with markers in itemNumbers - low priority
+
+#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first.
+
+### **CLOSED_RG9.30** Marbles fall through the bowl at its vertical pole
+
+#3889. Found by the demos (RG11.18, marbleSpiral.py); maintainer 2026-12-04: a step. Two colliding marbles cross the bottom pole of the bowl 1.4 mm beside it at 2.1 m/s and fall through the surface, Newton fails at 7.65 s; a single ball stays. The demo keeps the poles horizontal. Done 2026-12-04: the seam of the patch, not the pole; the walk to the neighbour starts at the point of its edge; the demo with vertical poles. [log](exudynRevisionLog1.15.md#rg9-30)
 
 ## **OPEN_RG11** Misc
 
@@ -839,6 +858,10 @@ Done 2026-12-03: hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRu
 #### **CLOSED_RG11.18.1** Eleven examples moved to python/Examples/demos, leggedRobot.py to robotics with its control as spring-dampers
 
 #3843. 2026-12-02, the list of the maintainer: contactPrimitivesShowcase, curveMarkersDemo, flexBodyDemoPlasticCantilever, flexBodyDemoSlidingRails, flexBodyDemoTiedBodies, rollerCoaster, rollerCoasterFlexible, craneReevingSystem, involuteGearGraphics, ballBearningModel, pistonEngine; the documentation page Demos (exampleSubfolders) and the item pages' examples from demos/ as well; leggedRobot.py to robotics/. [log](exudynRevisionLog1.15.md#rg11-18-1)
+
+### **CLOSED_RG11.19** LoadURDFgraphics reads Collada (.dae) meshes
+
+#3891. Found by the demos (RG11.18, robotsDrawing.py, which carries a URDF copy with STL meshes); maintainer 2026-12-04: a step. The triangles of a Collada file read with the standard library and numpy. Done 2026-12-04: by ReadColladaMesh, with the colors of the materials; robotsDrawing.py without the workaround. [log](exudynRevisionLog1.15.md#rg11-19)
 
 ## **OPEN_RG12** Symbolic
 
@@ -915,6 +938,10 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 ### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
 
 #2110 (triage 2026-11-26): an evaluation first.
+
+### **OPEN_RG13.16** The implicit solver fails at a polytope edge with friction
+
+#3888. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. CreateConvexConvexContact with friction: the implicit solver fails at t = 5.61 s, where the crates tip over the rear edge of the bed, also without the crate-crate contacts; the demo uses RK44. 2026-12-04, analysis: not the contact (smooth there) - a switching contact point drives the step to `minimumStepSize` (1e-8), where Newton stalls on the round-off of the hydraulic pressure equations; passes with `minimumStepSize = 1e-6` (16 to 21 s against 23 to 29 s of RK44). Open: the decision of the maintainer - the demo implicit with that setting, or the solver accepting Newton at the minimum step size by a scaled residual, or a minimum step size relative to the step size. [log](exudynRevisionLog1.15.md#rg13-16)
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

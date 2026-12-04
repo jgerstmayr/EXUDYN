@@ -379,6 +379,8 @@
         m.def("pow", &Symbolic::SReal::pow<Symbolic::SReal, Real>, py::arg("x"), py::arg("y"));
         m.def("pow", &Symbolic::SReal::pow<Real, Symbolic::SReal>, py::arg("x"), py::arg("y"));
         m.def("pow", py::vectorize([](Real x, Real y) { return EM::Pow(x, y); }), "x to the power y; calls EM::Pow of the C++ code", py::arg("x"), py::arg("y"));
+        m.attr("maxFloat") = std::numeric_limits<Real>::max();
+        m.attr("epsFloat") = std::numeric_limits<Real>::epsilon();
         }
         }
         {

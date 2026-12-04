@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 112 | 1.14.112 |
+| 1.14 | Parker | 117 | 1.14.118 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.118** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadURDFgraphics reads Collada (.dae) meshes (#3891)
+  - description: robotsDrawing.py carries a URDF copy with STL meshes, as LoadURDFgraphics reads no .dae; a reader of the triangles of Collada files with the standard library and numpy
+  - **notes:** AddURDFgraphics and LoadURDFgraphics read Collada (.dae) visual meshes with the colors of their materials, besides STL; robotsDrawing.py draws the UR5 with its visual meshes.
+  - date resolved: **2026-12-04 17:10**, date raised: 2026-12-04
+- **1.14.117** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Memory allocations of the explicit solver with ObjectContactConvexConvex (#3890)
+  - description: hydraulicTipper.py and its reproducer: from about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts
+  - **notes:** The explicit solvers allocate no memory per step with rigid bodies on Euler parameters (the default node of CreateRigidBody); the warning of memory allocations in long explicit runs is gone. It came from the Euler-parameter term, not from the convex contacts.
+  - date resolved: **2026-12-04 17:10**, date raised: 2026-12-04
+- **1.14.116** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Marbles fall through the bowl at its vertical pole (#3889)
+  - description: marbleSpiral.py: with the poles of the bowl vertical, two colliding marbles cross the bottom pole 1.4 mm beside it at 2.1 m/s and fall through the surface; Newton fails at 7.65 s
+  - **notes:** Surface contacts: the closest point continues correctly across the seam of a sphere patch beside its pole, so a ball no longer falls through a bowl with its pole at the bottom; marbleSpiral.py has vertical poles.
+  - date resolved: **2026-12-04 17:10**, date raised: 2026-12-04
+- **1.14.115** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointAxisFeatures: a limit on one side, the universal joint, the function in exudyn.misc, an example (#3886)
+  - description: limitsLower or limitsUpper None for a limit on one side, by exudyn.cMath.maxFloat (and epsFloat), in sync with Real; rotation features on a generic joint with two free rotations; translation features with free rotations; the function adding the axis items available in exudyn.misc; an example of the joint axes
+  - **notes:** JointAxisFeatures: a limit on one side only (the other None); rotation features on both angles of a universal joint (CreateGenericJoint with two free rotations); AddJointAxisFeatures in exudyn.misc.mainSystemExtensions adds them to a joint built otherwise; exudyn.cMath.maxFloat and epsFloat, the limits of Exudyn's Real; Examples/jointAxisFeatures.py.
+  - date resolved: **2026-12-04 17:10**, date raised: 2026-12-04
+- **1.14.114** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` createInfo as attributes, == of the indices by number and system (#3885)
+  - description: oBody.createInfo.loadNumber besides the dict access, an empty createInfo instead of None; == of two indices: the same type, number and system, an index with an int by its number, with None False, everything else a TypeError; hash of the number; the docs: a handle is not added again, a group object of a material used at once
+  - **notes:** createInfo of a handle gives its items also as attributes, oBody.createInfo.loadNumber, and is empty for an item that no Create function made. == of two indices compares kind, number and system; an index equals an int of its number and is not equal to None; other comparisons raise a TypeError; the hash is that of the number.
+  - date resolved: **2026-12-04 17:10**, date raised: 2026-12-04
 - **1.14.112** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Material handles with a hierarchical dict interface (#3883)
   - description: A MaterialIndex as handle like the item indices: its parameters as attributes, a group of parameters (damping, plasticity, ...) as an attribute object reached by its path (mSteel.damping.beta), GetDict() giving the hierarchical dict, a group assignable as dict or law; the parameter IDs of the material types by path.
   - **notes:** The index of a material is a handle: its parameters are attributes and its groups attribute objects (mSteel.damping.beta = 2e-4), dict(mSteel) and GetItemDict(); Get/SetMaterialParameter take a path or a parameter ID (MaterialSolidBasic.parameterIDs.damping.beta).

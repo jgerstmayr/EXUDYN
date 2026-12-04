@@ -163,7 +163,7 @@ oJoint.Inspect()                           #mbs.Inspect(oJoint)
 oBody.ComputeItem(exu.ComputeItemType.MassMatrix)
 oJoint.name, oJoint.typeName               #the name, 'ObjectJointRevoluteZ'
 oJoint.mainSystem                          #the MainSystem
-oJoint.createInfo['markerNumber0']         #section 4
+oJoint.createInfo.markerNumber0            #section 4
 sensor.GetStoredData(), sensor.GetValues() #for a SensorIndex
 ```
 
@@ -191,6 +191,13 @@ gives the attributes of the handle - `typeName`, the parameters, `visualization`
 parameters without `V`, and `createInfo` - and `dict(o.visualization)` the visualization parameters; no `GetDict()` on
 the substructures. `o.GetItemDict()` is the dict of the item, `mbs.GetObject(o)`, without `createInfo`. The iteration
 makes `hasattr(o, '__iter__')` true for an index; a single index is told from a list by `isinstance(x, list)`.
+
+**`==` and `hash`.** Two indices of the same kind are equal if their numbers and their systems agree (the same
+`MainSystem` and its token, so not after a reset); two indices made by the user by their numbers. An index equals an
+`int` of its number and is not equal to `None`; everything else - another kind, a handle against an index made by the
+user, a float, a string - raises a `TypeError`, as such a comparison is a mistake. The hash is that of the number, as
+an index equals its `int`. The contents of two items are compared by `GetItemDict()`, with `np.array_equal` for the
+arrays.
 
 **A material handle** is described in section 3.4.
 
@@ -271,8 +278,9 @@ hides the difference: `oBody.visualization.show` reaches `'Vshow'`, `mSteel.damp
 ## 4. What a Create function added: `createInfo`
 
 A Create function stores what it added besides its main item, and `createInfo` of the handle of the main item reads it:
-a plain dict of handles (`oBody.createInfo['loadNumber']`), checked as a dict (`'loadNumber' in oBody.createInfo`), or
-`None` for an item that no Create function made. **Every item the function added is a key; a key is there only if the
+a dict of handles whose keys are also attributes (`CreateInfo`: `oBody.createInfo.loadNumber`,
+`oBody.createInfo['loadNumber']`), checked as a dict (`'loadNumber' in oBody.createInfo`) or by `hasattr`, and empty for
+an item that no Create function made. **Every item the function added is a key; a key is there only if the
 function added the item**: a marker given in `itemNumbers` is not in it, the gravity items only with gravity, the
 ground nodes of CreateCoordinateConstraint only for a side on ground. The main item is not in its own `createInfo`
 (no `bodyNumber` of a body). The keys are the parameter names of the main item where one refers to the item
@@ -325,6 +333,9 @@ their dict as before and store no `createInfo`. The symbolic user items (`UserIt
 6. **`dict(handle)` instead of `GetDict()`**: the handle and its substructures are iterable, `dict(o)` gives the
    attributes with `createInfo`; `GetItemDict()` the dict of the item as `mbs.GetObject(o)`.
 7. **The contacts** take `name` as the joints do (anomaly 7).
+8. **`createInfo` as attributes, `==` by number and system** (RG9.26.4): `oBody.createInfo.loadNumber`, empty instead
+   of `None`; `==` as in section 3.2, `oBody == None` false; a handle is not added again (a don't of the reference); a
+   group object of a material kept over `mbs.Reset()` is not checked, as `GetItemDict()` gives the groups.
 
 ## Appendix A. The Create functions (the survey of RG9.26.2)
 

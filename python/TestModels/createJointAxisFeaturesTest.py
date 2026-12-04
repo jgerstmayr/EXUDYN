@@ -5,9 +5,11 @@
 #           CreateGenericJoint: the spring-damper, the PD servo with its set value in the offset, the limits with an
 #           impact model, the backlash, the friction and the servo constraint of a joint axis. Each model is built
 #           twice, with axisFeatures and by hand with the joint coordinate marker, a ground coordinate and the
-#           connectors, and the two give the same motion bit for bit; the added items are found by their names.
-#           The invalid combinations and fields are refused with an error naming the argument. The result is the
-#           sum of the final joint coordinates plus the number of refusals, with the differences amplified.
+#           connectors, and the two give the same motion bit for bit; the added items are found by their names and
+#           in createInfo. A limit on one side; the two angles of a universal joint against the rotation of the joint;
+#           AddJointAxisFeatures on a joint built without them. The invalid combinations and fields are refused with
+#           an error naming the argument. The result is the sum of the final joint coordinates plus the number of
+#           refusals, with the differences amplified.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04
@@ -20,6 +22,7 @@ import exudyn as exu
 from exudyn import cMath
 from exudyn.utilities import * #includes itemInterface, rigidBodyUtilities and JointAxisFeatures
 import exudyn.graphics as graphics
+from exudyn.misc.mainSystemExtensions import AddJointAxisFeatures
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -61,11 +64,12 @@ cases = [('revolute', dict(stiffness=20, damping=0.5, limitsLower=-0.3, limitsUp
          ('genericRotation', dict(damping=0.2, backlash=0.1, backlashStiffness=1e3,
                                   impactModel=exu.ContactImpactModel.HuntCrossley, restitutionCoefficient=0.9), True),
          ('genericTranslation', dict(stiffness=100, damping=1, limitsLower=-0.02, limitsUpper=0.03, limitsStiffness=1e5), False),
+         ('revolute', dict(stiffness=20, damping=0.5, limitsUpper=0.1, limitsStiffness=1e4, limitsDamping=10), False), #a limit on one side
          ]
 
 #the data node size of the connector of the hand-built model, as the item description says
 def DataSize(f):
-    stops = 'limitsLower' in f or f.get('backlash', 0) != 0
+    stops = 'limitsLower' in f or 'limitsUpper' in f or f.get('backlash', 0) != 0
     if stops and int(f.get('impactModel', 0)) != 0: return 6
     if f.get('backlash', 0) != 0: return 4
     bristle = f.get('frictionProportionalZone', 0) == 0 and (f.get('dynamicFriction', 0) != 0 or f.get('staticFriction', 0) != 0)
@@ -88,6 +92,7 @@ def BuildAndSolve(jointName, features, usePD, useAxisFeatures):
         mAxis = mbs.GetMarkerNumber('AxisCoordinate' + suffix + ':joint')
         oConnector = mbs.GetObjectNumber('AxisConnector' + suffix + ':joint')
         Check(int(mAxis) >= 0, jointName + ': the joint coordinate is found by its name')
+        Check(mbs.GetObjectNumber('joint').createInfo['axisMarkerNumber' + suffix] == mAxis, jointName + ': the joint coordinate in createInfo')
         Check(int(mbs.GetMarkerNumber('JointAxisGroundCoordinate')) >= 0, jointName + ': the ground coordinate is found by its name')
     else: #by hand: the joint, its coordinate from the frames of its markers, the connector and the servo
         getattr(mbs, createName)(**args)
@@ -109,7 +114,8 @@ def BuildAndSolve(jointName, features, usePD, useAxisFeatures):
         mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
         f = features
         oConnector = -1
-        if any(f.get(name, 0) != 0 for name in ['stiffness', 'damping', 'backlash', 'dynamicFriction', 'staticFriction', 'viscousFriction']) or 'limitsLower' in f:
+        hasLimits = 'limitsLower' in f or 'limitsUpper' in f
+        if any(f.get(name, 0) != 0 for name in ['stiffness', 'damping', 'backlash', 'dynamicFriction', 'staticFriction', 'viscousFriction']) or hasLimits:
             nData = DataSize(f)
             connectorArgs = dict(stiffness=f.get('stiffness', 0), damping=f.get('damping', 0),
                                  dynamicFrictionForce=f.get('dynamicFriction', 0), staticFrictionOffsetForce=f.get('staticFriction', 0),
@@ -118,8 +124,9 @@ def BuildAndSolve(jointName, features, usePD, useAxisFeatures):
                                  backlash=f.get('backlash', 0), backlashStiffness=f.get('backlashStiffness', 0),
                                  backlashDamping=f.get('backlashDamping', 0), impactModel=f.get('impactModel', 0),
                                  restitutionCoefficient=f.get('restitutionCoefficient', 1))
-            if 'limitsLower' in f:
-                connectorArgs.update(useLimitStops=True, limitStopsLower=f['limitsLower'], limitStopsUpper=f['limitsUpper'],
+            if hasLimits: #a missing side is the largest number of Exudyn's Real
+                connectorArgs.update(useLimitStops=True, limitStopsLower=f.get('limitsLower', -cMath.maxFloat),
+                                     limitStopsUpper=f.get('limitsUpper', cMath.maxFloat),
                                      limitStopsStiffness=f.get('limitsStiffness', 0), limitStopsDamping=f.get('limitsDamping', 0))
             if nData != 0:
                 connectorArgs['nodeNumber'] = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=nData, initialCoordinates=[0.]*nData))
@@ -157,6 +164,47 @@ for (jointName, features, usePD) in cases:
 #the limits act: the first revolute case stays within its limits up to the penetration
 (q, axisData, n) = BuildAndSolve(*cases[0][0:2], False, True)
 Check(np.min(axisData[:, 1]) > -0.32 and np.max(axisData[:, 1]) < 0.26, 'the limits hold the revolute joint')
+(q, axisData, n) = BuildAndSolve(*cases[-1][0:2], False, True)
+Check(np.max(axisData[:, 1]) < 0.11 and np.min(axisData[:, 1]) < -0.2, 'the limit on one side holds only that side')
+
+#a universal joint: the first free angle turns with body 0, the second with body 1; both are the rotation of the joint
+def UniversalJoint(useAxisFeatures):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oGround = mbs.CreateGround()
+    omega = np.array([3*cMath.cos(0.2), 2, -3*cMath.sin(0.2)]) #about the free axes, the x-axis of the joint frame and y
+    oBody = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.1, 0.4, 0.1]), referencePosition=[0, -0.2, 0],
+                                initialAngularVelocity=omega, initialVelocity=np.cross(omega, [0, -0.2, 0]), gravity=[0, -9.81, 0])
+    features = {3: JointAxisFeatures(stiffness=5, damping=0.1), 4: JointAxisFeatures(stiffness=8, limitsUpper=0.03, limitsStiffness=1e3)}
+    oJoint = mbs.CreateGenericJoint(name='universal', itemNumbers=[oGround, oBody], position=[0, 0, 0], constrainedAxes=[1,1,1, 0,0,1],
+                                    rotationMatrixAxes=RotationMatrixY(0.2), axisFeatures=features if useAxisFeatures else None)
+    if not useAxisFeatures: #the same items, added to the joint by the function of exudyn.misc
+        HT0 = exu.HT(oJoint.createInfo.markerNumber0.localHT)
+        HT1 = exu.HT(oJoint.createInfo.markerNumber1.localHT)
+        for (axisIndex, rotationInFrame1) in [(3, False), (4, True)]:
+            AddJointAxisFeatures(mbs, 'universal', [oGround, oBody], HT0.translation, HT1.translation, HT0.rotation, HT1.rotation,
+                                 axisIndex, features[axisIndex], suffix=str(axisIndex), rotationInFrame1=rotationInFrame1)
+    sensors = [mbs.AddSensor(SensorMarker(markerNumber=mbs.GetMarkerNumber('AxisCoordinate' + str(i) + ':universal'), storeInternal=True,
+                                          outputVariableType=exu.OutputVariableType.Coordinates)) for i in [3, 4]]
+    sRotation = mbs.AddSensor(SensorObject(objectNumber=oJoint, outputVariableType=exu.OutputVariableType.Rotation, storeInternal=True))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 1000
+    simulationSettings.timeIntegration.endTime = 1
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.storeInternal = False
+    mbs.SolveDynamic(simulationSettings)
+    return (mbs.GetSensorStoredData(sensors[0])[:, 1], mbs.GetSensorStoredData(sensors[1])[:, 1], mbs.GetSensorStoredData(sRotation))
+
+(angle3, angle4, rotation) = UniversalJoint(True)
+(angle3b, angle4b, rotationb) = UniversalJoint(False)
+angleError = max(np.max(np.abs(angle3 - rotation[:, 1])), np.max(np.abs(angle4 - rotation[:, 2])))
+exu.Print('universal joint: angles', angle3[-1], angle4[-1], 'range of the second', np.min(angle4), np.max(angle4),
+          ', against the rotation of the joint', angleError)
+Check(angleError < 1e-8, 'the angles of the universal joint are its rotations, up to the error of its constraints')
+Check(np.max(angle4) < 0.04 and np.min(angle4) < -0.05 and np.max(np.abs(angle3)) > 0.3, 'the universal joint moves, the limit holds')
+Check(np.array_equal(angle3, angle3b) and np.array_equal(angle4, angle4b), 'AddJointAxisFeatures gives the items of axisFeatures')
+testResult += angle3[-1] + angle4[-1]
 
 #without axisFeatures nothing is added
 SC = exu.SystemContainer()
@@ -173,7 +221,7 @@ mMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localHT=exu.HT()))
 refusals = [('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUserFunction=UFangle, limitsLower=-1, limitsUpper=1)),
             ('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUserFunction=UFangle, backlash=0.1)),
             ('servoOffsetUserFunction_t', lambda: JointAxisFeatures(servoOffsetUserFunction_t=UFangle_t)),
-            ('limitsLower', lambda: JointAxisFeatures(limitsLower=-1)),
+            ('limitsLower', lambda: JointAxisFeatures(limitsLower='low')),
             ('limitsLower', lambda: JointAxisFeatures(limitsLower=1, limitsUpper=-1)),
             ('stiffness', lambda: JointAxisFeatures(stiffness='stiff')),
             ('limitsStiffness', lambda: JointAxisFeatures(limitsStiffness=-1)),
@@ -186,7 +234,7 @@ refusals = [('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUse
             ('axisFeatures', lambda: mbs.CreateGenericJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0],
                                                            constrainedAxes=[1,1,1, 1,1,0], axisFeatures={4: JointAxisFeatures()})),
             ('axisFeatures', lambda: mbs.CreateGenericJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0],
-                                                           constrainedAxes=[1,1,1, 0,1,0], axisFeatures={5: JointAxisFeatures()})),
+                                                           constrainedAxes=[1,1,1, 0,0,0], axisFeatures={5: JointAxisFeatures()})),
             ('axisFeatures', lambda: mbs.CreateGenericJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0],
                                                            constrainedAxes=[1,1,1, 1,1,0], axisFeatures=JointAxisFeatures())),
             ]

@@ -98,11 +98,25 @@ Check(sorted(oSpring.createInfo) == ['markerNumber0', 'markerNumber1'] and int(o
 mGiven = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oMass))
 oSpring2 = mbs.CreateSpringDamper(itemNumbers=[oGround, mGiven], referenceLength=1, stiffness=0)
 Check(list(oSpring2.createInfo) == ['markerNumber0'], 'a marker given to a Create function is not in createInfo')
-Check(oGround.createInfo is None and mbs.AddObject(ObjectGround()).createInfo is None, 'createInfo None: nothing added')
-Check(mbs.CreateMassPoint(referencePosition=[5, 0, 0], mass=1, returnDict=True)['bodyNumber'].createInfo is None,
+Check(oGround.createInfo == {} and not mbs.AddObject(ObjectGround()).createInfo, 'createInfo empty: nothing added')
+Check(info.loadNumber is not None and int(info.loadNumber) == int(info['loadNumber']) and hasattr(info, 'markerBodyMass')
+      and not hasattr(info, 'groundNumber'), 'createInfo as attributes')
+Check(mbs.CreateMassPoint(referencePosition=[5, 0, 0], mass=1, returnDict=True)['bodyNumber'].createInfo == {},
       'returnDict: no createInfo')
 
-#the handle is still the number of the item; two indices compare by int(), as before
+#== of two indices: the same kind, number and system; an index and an int by the number; hash of the number
+mbs2 = SC.AddSystem()
+oGround2 = mbs2.CreateGround()
+Check(nMass == oMass and oMass == 1 and 1 == oMass and oMass != 2 and oMass != oGround, '== of handles and ints')
+Check(not (oMass == None) and oMass != None and exu.ObjectIndex(3) == exu.ObjectIndex(3), '== with None, plain indices')
+Check(int(oGround2) == int(oGround) and oGround2 != oGround, 'the same number in another system')
+Check({oMass: 'mass'}[1] == 'mass' and len({oMass, nMass, 1}) == 1 and oMass in [oGround, nMass], 'hash and in')
+Check(Refused(lambda: oMass == exu.NodeIndex(1), TypeError), '== with an index of another kind')
+Check(Refused(lambda: oMass == exu.ObjectIndex(1), TypeError), '== of a handle and an index without system')
+Check(Refused(lambda: oMass == 1., TypeError) and Refused(lambda: oMass == '1', TypeError)
+      and Refused(lambda: oMass == True, TypeError), '== with a float, a string, a bool')
+
+#the handle is still the number of the item
 Check(int(oMass) == 1 and oMass + 1 == 2 and int(pickle.loads(pickle.dumps(oMass))) == 1, 'the number')
 Check(list(np.array([oGround, oMass], dtype=int)) == [0, 1], 'a numpy array of handles holds the numbers')
 

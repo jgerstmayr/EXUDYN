@@ -180,7 +180,7 @@ axis = JointAxisFeatures(stiffness=1e3, damping=20.,                     #a PD s
                          impactModel=exu.ContactImpactModel.GonthierCarvalhoMartins, restitutionCoefficient=0.5,
                          staticFriction=2., dynamicFriction=1.5, viscousFriction=0.1, stickingStiffness=1e4)
 oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
-oConnector = oJoint.createInfo['axisConnectorNumber']        #or mbs.GetObjectNumber('AxisConnector:hinge'); set its offset in a PreStepUserFunction
+oConnector = oJoint.createInfo.axisConnectorNumber           #or mbs.GetObjectNumber('AxisConnector:hinge'); set its offset in a PreStepUserFunction
 ```
 
 The shorter names of the joint, each documented in the docstring with the item parameter it sets:
@@ -193,12 +193,13 @@ the dynamic friction at rest), `viscousFriction` (`viscousFrictionFactor`); `ser
 mapping. The class is a plain class with a validating constructor (as `TreeLink`), not a dataclass: the utility
 documentation is generated from the `__init__` arguments; `Check(where)` runs again in the Create function, so a field
 changed after the construction is checked too. The checks are those of the items: Real, UReal, PReal, the restitution
-coefficient in $(0, 1]$, `impactModel` an `exu.ContactImpactModel` or 0, 1, 2, both limits or none, lower $\le$
-upper, the user functions callable.
+coefficient in $(0, 1]$, `impactModel` an `exu.ContactImpactModel` or 0, 1, 2, lower $\le$ upper, the user
+functions callable.
 
 The servo: `servoOffsetUserFunction` alone selects the constraint; a PD servo is `stiffness`/`damping` with the set
 value in `offset` (and `velocityOffset`), set by the user, e.g. in a PreStepUserFunction - the example of the
-docstring. Limits in one direction only are a far value on the other side (both limits or none).
+docstring. A limit on one side only leaves the other `None`, which the connector gets as `exudyn.cMath.maxFloat`
+(`-maxFloat` below), the largest number of Exudyn's `Real`.
 
 ### 8.3 The checks of the Create function
 
@@ -208,9 +209,12 @@ All before the first item is added; a refused joint adds nothing:
 - the items two rigid bodies or ground objects (`ObjectIndex` of `RigidBody` or `Ground`): the relative coordinate
   markers need bodies, not node markers or FFRF bodies (an intermediate rigid body), and the joint's markers given in
   `itemNumbers` are refused;
-- generic: the axis free (`constrainedAxes[axis] = 0`), and a rotation axis only if it is the one free rotation axis
-  (else the relative rotation coordinate is not defined); a free translation axis is measured along the axis of the
-  joint frame in body 0;
+- generic: the axis free (`constrainedAxes[axis] = 0`), and a rotation axis only with one or two free rotation axes:
+  with two (a universal joint) the first free axis turns with body 0 and the second with body 1, as the joint
+  constrains them perpendicular, so each angle is measured in its own frame (the second as body 0 relative to body 1
+  about the negative axis) and both are the Tait-Bryan angles of the joint; with three the middle angle belongs to
+  neither body, refused. A free translation axis is measured along the axis of the joint frame in body 0, also with
+  free rotations;
 - a servo constraint with limits (they fight at the limit) and with backlash (the play needs the PD servo) are refused
   by `JointAxisFeatures` itself, as is `servoOffsetUserFunction_t` without `servoOffsetUserFunction`.
 
@@ -227,8 +231,11 @@ naming its argument; no item added without `axisFeatures`.
 
 ### 8.4 Open
 
-1. **Robots** (RG9.29.1): `Robot._AddJointConnectors` builds one connector for friction and one for the end stops;
-   with `_AddJointAxisItems` (or one connector of friction and stops together, the bristle friction for implicit
-   solvers) the robots and the Create functions would share the ensemble.
-2. **A joint given by markers**: `itemNumbers` with rigid markers could take the body and the frame from the marker
-   (`MarkerBodyRigid`); refused for now.
+1. **Robots** (RG9.29.1, done): `Robot._AddJointConnectors` builds one connector per joint with its friction and
+   end stops, mapped by `JointAxisFeatures.ConnectorParameters()` as in the Create functions; the coordinate is the
+   node coordinate of the kinematic tree or the relative coordinate marker of the redundant model, so not
+   `AddJointAxisFeatures`, which needs two bodies. The friction stays regularized (`frictionRegularization`), as
+   robots are often solved explicitly.
+2. **A joint given by markers** (RG9.29.3): `itemNumbers` with rigid markers, the joint coordinate by a relative
+   coordinate marker of two markers instead of two bodies, so that also a marker of a superelement carries the axis
+   features; refused until then.

@@ -1,0 +1,12 @@
+{
+  "number": 3888,
+  "title": "The implicit solver fails at a polytope edge with friction",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "hydraulicTipper.py: CreateConvexConvexContact with friction, crates tipping over the rear edge of the bed at t = 5.61 s; the implicit solver fails, the example uses RK44",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "workingRemarks": "2026-12-04 analysis (log rg13-16): not the convex contact; a switching contact point drives the step to minimumStepSize 1e-8, where Newton stalls on the round-off of the hydraulic pressure equations; the demo passes implicitly with minimumStepSize=1e-6. Open: the decision of the maintainer."
+}

@@ -33,7 +33,7 @@ pb.AddDocu(r"""The transcendental functions - `sin`, `exp`, `atan2`, ... - are n
 pb.AddDocu(r"""Each function takes a float, which gives a float, or a list or numpy array, which gives a numpy array of the same shape; the two arguments of `atan2` and `pow` are broadcast like numpy does. A symbolic argument, an `exudyn.symbolic.Real`, gives the function of `exudyn.symbolic` (all but `cbrt`; for `atan2` and `pow` also mixed with a float), so that one function written with `exudyn.cMath` runs on numbers and is recorded as symbolic user function. A call with one float takes about 0.2 microseconds, against 0.03 of `math.sin`; on arrays the functions are as fast as numpy. `sqrt` is correctly rounded on every platform, also in `math` and `numpy`; it is here so that one import serves. Python's `x**0.5` and `x**y` call the library's `pow` and differ per platform: use `sqrt`, or `pow` of this module. A complex array is not supported: it loses its imaginary part, with the ComplexWarning of numpy.""",
             section='Functions', sectionLevel=2, sectionLabel='sec-exudyn-cmath-functions')
 
-module.AddDocu(r"""Usage: `from exudyn.cMath import sin, cos, pi`, or `import exudyn.cMath as cm` and `cm.sin(x)`. The functions are:""")
+module.AddDocu(r"""Usage: `from exudyn.cMath import sin, cos, pi`, or `import exudyn.cMath as cm` and `cm.sin(x)`. The functions and numbers are:""")
 
 #the compiled submodule; 'm' is the submodule in this block, so that the declarations below bind into it
 module.CppCode('        {\n        py::module cMathSubmodule = m.def_submodule("_cMath", "the compiled functions of exudyn.cMath");\n'
@@ -94,9 +94,16 @@ for (name, cName, description) in functions2:
                                     returnType=returnType,
                                     )
 
+#the limits of Exudyn's Real, so that they follow it if it is switched to float
+module.CppCode('        m.attr("maxFloat") = std::numeric_limits<Real>::max();\n'
+               '        m.attr("epsFloat") = std::numeric_limits<Real>::epsilon();\n')
 module.CppCode('        }\n        }\n')
 
 module.DefDataAccess('pi', 'the float closest to pi, the same as math.pi; defined in python/exudyn/cMath.py',
+                          dataType='float', isTopLevel=True)
+module.DefDataAccess('maxFloat', "the largest number of the Real of Exudyn's C++ code, 1.7976931348623157e308 for double; -maxFloat is the lowest; for a bound that is never reached, a limit stop on one side",
+                          dataType='float', isTopLevel=True)
+module.DefDataAccess('epsFloat', "the machine epsilon of the Real of Exudyn's C++ code, the distance from 1 to the next number, 2.220446049250313e-16 for double; the unit in the last place of a number x is about epsFloat*abs(x)",
                           dataType='float', isTopLevel=True)
 module.BeginCppWrittenByHand() #defined in python/exudyn/cMath.py
 module.DefPyFunctionAccess(cClass='', pyName='norm', cName='',

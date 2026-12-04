@@ -706,9 +706,8 @@ bool CSolverExplicitTimeInt::ComputeODE2Acceleration(CSystem& computationalSyste
 	const Vector& q_t = computationalSystem.GetSystemData().GetCData().currentState.ODE2Coords_t;
 	if (eulerParameterNodes.NumberOfItems() != 0)
 	{
-		Matrix term(4, 4);
-		ArrayIndex ltg;
-		ltg.SetNumberOfItems(4);
+		Matrix& term = eulerParameterTerm;
+		ArrayIndex& ltg = eulerParameterLTG;
 		for (const EulerParameterNode& node : eulerParameterNodes)
 		{
 			Real theta[4];
@@ -1114,6 +1113,8 @@ void CSolverExplicitTimeInt::PrecomputeEulerParameterNodes(CSystem& computationa
 		}
 	}
 	if (eulerParameterNodes.NumberOfItems() == 0) { return; }
+	eulerParameterTerm.SetNumberOfRowsAndColumns(4, 4);
+	eulerParameterLTG.SetNumberOfItems(4);
 
 	//the diagonal of the mass matrix of the bodies, at the initial state
 	computationalSystem.PreComputeItems();

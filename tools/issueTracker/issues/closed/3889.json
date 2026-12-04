@@ -1,0 +1,15 @@
+{
+  "number": 3889,
+  "title": "Marbles fall through the bowl at its vertical pole",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "marbleSpiral.py: with the poles of the bowl vertical, two colliding marbles cross the bottom pole 1.4 mm beside it at 2.1 m/s and fall through the surface; Newton fails at 7.65 s",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 17:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Surface contacts: the closest point continues correctly across the seam of a sphere patch beside its pole, so a ball no longer falls through a bowl with its pole at the bottom; marbleSpiral.py has vertical poles.",
+  "resolvedInVersion": "1.14.116"
+}

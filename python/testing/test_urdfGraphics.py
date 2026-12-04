@@ -1,7 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-# Details:  exudyn.robotics.urdfImport.LoadURDFgraphics and AddURDFgraphics (#3263) on a URDF and STL files written
-#           here: the binary and the text STL reader, package:// file names, the origin and scale of a visual, the
-#           material color, the orientation of a closed mesh outward, the graphics put on the links of a Robot
+# Details:  exudyn.robotics.urdfImport.LoadURDFgraphics and AddURDFgraphics (#3263) on a URDF, STL files and a Collada
+#           file written here: the binary and the text STL reader, package:// file names, the origin and scale of a
+#           visual, the material color, the orientation of a closed mesh outward, the graphics put on the links of a
+#           Robot; the Collada mesh with its unit, node transformation and material colors, a mirroring scale
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-05
@@ -87,3 +88,69 @@ def testAddURDFgraphicsPutsTheMeshesOnTheLinks(tmp_path):
         assert False
     except ValueError:
         pass
+
+#a Collada file in centimeters: a square of two triangles at the height 5 (a node matrix), one with a red material,
+#one with a material without a color
+_collada = """<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><unit name="centimeter" meter="0.01"/><up_axis>Z_UP</up_axis></asset>
+  <library_effects>
+    <effect id="red-fx"><profile_COMMON><technique sid="common"><phong>
+      <diffuse><color>1 0 0 1</color></diffuse></phong></technique></profile_COMMON></effect>
+    <effect id="plain-fx"><profile_COMMON><technique sid="common"><phong/></technique></profile_COMMON></effect>
+  </library_effects>
+  <library_materials>
+    <material id="red"><instance_effect url="#red-fx"/></material>
+    <material id="plain"><instance_effect url="#plain-fx"/></material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="square"><mesh>
+      <source id="square-pos"><float_array id="square-pos-array" count="12">0 0 0 10 0 0 10 10 0 0 10 0</float_array>
+        <technique_common><accessor source="#square-pos-array" count="4" stride="3"/></technique_common></source>
+      <vertices id="square-vtx"><input semantic="POSITION" source="#square-pos"/></vertices>
+      <triangles material="redSymbol" count="1"><input semantic="VERTEX" source="#square-vtx" offset="0"/><p>0 1 2</p></triangles>
+      <polylist material="plainSymbol" count="1"><input semantic="VERTEX" source="#square-vtx" offset="0"/><vcount>3</vcount><p>0 2 3</p></polylist>
+    </mesh></geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="scene"><node id="n"><matrix>1 0 0 0 0 1 0 0 0 0 1 5 0 0 0 1</matrix>
+      <instance_geometry url="#square"><bind_material><technique_common>
+        <instance_material symbol="redSymbol" target="#red"/><instance_material symbol="plainSymbol" target="#plain"/>
+      </technique_common></bind_material></instance_geometry></node></visual_scene>
+  </library_visual_scenes>
+  <scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>
+"""
+
+def _ColladaURDF(directory):
+    """a URDF with the Collada file as mesh of two links, scaled and moved, and mirrored"""
+    os.makedirs(os.path.join(directory, 'urdf'))
+    with open(os.path.join(directory, 'square.dae'), 'w') as file:
+        file.write(_collada)
+    urdfFile = os.path.join(directory, 'urdf', 'test.urdf')
+    with open(urdfFile, 'w') as file:
+        file.write("""<robot name="test">
+  <link name="l1"><visual><origin xyz="1 0 0"/><geometry><mesh filename="../square.dae" scale="2 2 2"/></geometry>
+    <material name="green"><color rgba="0 1 0 1"/></material></visual></link>
+  <link name="l2"><visual><geometry><mesh filename="../square.dae" scale="1 1 -1"/></geometry></visual></link>
+</robot>""")
+    return urdfFile
+
+def _Triangles(gData):
+    """the corners, the normals at the corners and the colors at the corners of the triangles"""
+    triangles = np.array(gData['triangles']).reshape((-1, 3))
+    return [np.array(gData[key]).reshape((-1, n))[triangles] for (key, n) in [('points', 3), ('normals', 3), ('colors', 4)]]
+
+def testTheColladaMeshesHaveUnitTransformationsScaleAndColors(tmp_path):
+    urdfFile = _ColladaURDF(str(tmp_path))
+    linkGraphics = LoadURDFgraphics(urdfFile)
+    (corners, normals, colors) = _Triangles(linkGraphics['l1'][0])
+    assert np.allclose(corners.reshape(-1, 3).min(axis=0), [1, 0, 0.1]) and np.allclose(corners.reshape(-1, 3).max(axis=0), [1.2, 0.2, 0.1])
+    assert np.allclose(normals.reshape(-1, 3), [0, 0, 1])
+    assert sorted(tuple(c[0]) for c in colors) == [(0, 1, 0, 1), (1, 0, 0, 1)] #the material of the file, else the URDF material
+    (corners, normals, colors) = _Triangles(linkGraphics['l2'][0]) #mirrored: the triangles turned with their normals
+    assert np.allclose(corners[:, :, 2], -0.05) and np.allclose(normals.reshape(-1, 3), [0, 0, -1])
+    assert np.allclose(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])[:, 2], -0.01)
+    assert sorted(tuple(c[0]) for c in colors) == [(0.6, 0.6, 0.6, 1), (1, 0, 0, 1)]
+    blue = LoadURDFgraphics(urdfFile, color=[0, 0, 1, 1])
+    assert np.allclose(_Triangles(blue['l1'][0])[2].reshape(-1, 4), [0, 0, 1, 1])

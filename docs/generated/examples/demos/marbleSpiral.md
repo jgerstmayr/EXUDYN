@@ -78,8 +78,7 @@ def ClosestParameter(curve, point, n=4000):
     points = CurvePoints(curve, n)
     return np.linspace(0, curve.Length(), n)[int(np.argmin(np.linalg.norm(points - point, axis=1)))]
 
-#the bowl: the lower half of a sphere, its normal inward; the exit of the rails ends above it. The poles of the patch lie
-#horizontal, on the rim, as marbles that collide while crossing a pole at the bottom may still fall through the bowl
+#the bowl: the lower half of a sphere, its normal inward, its pole at the bottom; the exit of the rails ends above it
 Rb = 0.4
 cBowl = np.array([Rc, 1.3, zEnd - 0.14])
 
@@ -101,8 +100,7 @@ oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.2, -
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mRails = [mbs.AddMarker(MarkerRigidCurve(markerNumber=mGround, segments=r, visualization=VMarkerRigidCurve(show=False))) for r in rails]
 mBowl = mbs.AddMarker(MarkerRigidSurface(markerNumber=mGround, patches=surfaces.SurfaceMatrix([surfaces.SpherePatch(cBowl, Rb,
-                      longitudeRange=[np.pi, 2*np.pi], latitudeRange=[-0.5*np.pi, 0.5*np.pi],
-                      rotationMatrix=RotationMatrixX(0.5*np.pi), inward=True)]), visualization=VMarkerRigidSurface(show=False)))
+                      latitudeRange=[-0.5*np.pi, 0], inward=True)]), visualization=VMarkerRigidSurface(show=False)))
 
 #the marbles: resting on both rails at the angles t of the helix, the first one ahead
 density = 2500 #glass

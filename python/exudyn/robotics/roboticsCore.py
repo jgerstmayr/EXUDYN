@@ -877,28 +877,26 @@ class Robot:
         return hasEndStops or link.viscousFriction != 0 or link.coulombFriction != 0
 
     def _AddJointConnectors(self, mbs, i, groundMarker, marker, coordinateOffset):
-        """the CoordinateSpringDamperExt of the friction and the one of the end stops of link i between the coordinate
-        marker of its joint and a ground coordinate marker (#3270), each None if not needed; coordinateOffset is the
-        value of the marker at the joint coordinate zero"""
+        """the CoordinateSpringDamperExt of link i, with its friction and its end stops, between the coordinate marker of
+        its joint and a ground coordinate marker, mapped by erb.JointAxisFeatures as in the Create functions of the
+        joints; returns (friction, endStop), the connector where the link has friction or end stops, else None;
+        coordinateOffset is the value of the marker at the joint coordinate zero"""
         link = self.links[i]
-        friction = None
-        endStop = None
-        if link.viscousFriction != 0 or link.coulombFriction != 0: #regularized, without a data node
-            friction = mbs.AddObject(eii.CoordinateSpringDamperExt(markerNumbers=[groundMarker, marker],
-                                                                   damping=link.viscousFriction,
-                                                                   dynamicFrictionForce=link.coulombFriction,
-                                                                   frictionProportionalZone=self.frictionRegularization,
-                                                                   visualization=eii.VCoordinateSpringDamperExt(show=False)))
-        if self.enableEndStops and link.jointLimits is not None: #a separate object, as the stops switch to the PostNewton iteration
-            nData = mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[0,0,0]))
-            endStop = mbs.AddObject(eii.CoordinateSpringDamperExt(markerNumbers=[groundMarker, marker], nodeNumber=nData,
-                                                                  useLimitStops=True,
-                                                                  limitStopsLower=link.jointLimits[0] + coordinateOffset,
-                                                                  limitStopsUpper=link.jointLimits[1] + coordinateOffset,
-                                                                  limitStopsStiffness=link.endStopStiffness,
-                                                                  limitStopsDamping=link.endStopDamping,
-                                                                  visualization=eii.VCoordinateSpringDamperExt(show=False)))
-        return (friction, endStop)
+        hasFriction = link.viscousFriction != 0 or link.coulombFriction != 0 #regularized, as the robot is often solved explicitly
+        hasEndStops = self.enableEndStops and link.jointLimits is not None
+        limits = {}
+        if hasEndStops:
+            limits = dict(limitsLower=link.jointLimits[0] + coordinateOffset, limitsUpper=link.jointLimits[1] + coordinateOffset,
+                          limitsStiffness=link.endStopStiffness, limitsDamping=link.endStopDamping)
+        features = erb.JointAxisFeatures(damping=link.viscousFriction, dynamicFriction=link.coulombFriction,
+                                         frictionProportionalZone=self.frictionRegularization if hasFriction else 0., **limits)
+        parameters = features.ConnectorParameters()
+        nData = features.NumberOfDataCoordinates()
+        if nData != 0:
+            parameters['nodeNumber'] = mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData, initialCoordinates=[0.]*nData))
+        connector = mbs.AddObject(eii.CoordinateSpringDamperExt(markerNumbers=[groundMarker, marker], **parameters,
+                                                                visualization=eii.VCoordinateSpringDamperExt(show=False)))
+        return (connector if hasFriction else None, connector if hasEndStops else None)
 
     def GetKinematicChain(self):
         """the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity
@@ -1377,7 +1375,7 @@ class Robot:
                 and AddSensors act on it as on ObjectKinematicTree
 
         Returns:
-            the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of its friction and of its end stops, or None
+            the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction, respectively end stops, else None
 
         Note:
             the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate (#3270); PreStepControl and AddSensors act on this model until another one is created
@@ -1596,7 +1594,7 @@ class Robot:
             rigidBodyNodeType: specify node type of rigid body node, e.g., exudyn.NodeType.RotationEulerParameters, etc.
 
         Returns:
-            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of its friction and of its end stops, or None
+            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction, respectively end stops, else None
 
         Note:
             the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created

@@ -6,7 +6,7 @@
 #           each step. An asymmetric body on a spring-damper to the ground under gravity, with RK44, DOPRI5, RK67,
 #           explicit Euler and the explicit midpoint rule, against generalized-alpha (Richardson-extrapolated from two
 #           step sizes) and against RK44 on the Lie group node; RK44 of order 4 and the norm of the Euler parameters
-#           kept to rounding; RK44 against SolveExplicit of exudyn.symbolics on the same body as user item.
+#           kept to rounding, no memory allocations per step; RK44 against SolveExplicit of exudyn.symbolics on the same body as user item.
 #           ObjectKinematicTree with a floating base on Euler parameters, with RK44 against generalized-alpha. Run
 #           directly, the SolutionViewer shows the body with RK44.
 #
@@ -103,6 +103,16 @@ for (solverType, steps, tolerance) in [(exu.DynamicSolverType.RK44, 400, 1e-7), 
     Check(error < tolerance, str(solverType) + ': ' + str(error))
     Check(norm < 1e-14, str(solverType) + ', the norm of the Euler parameters: ' + str(norm))
     u += float(np.sum(np.abs(p)))
+
+#no memory allocations per step: arrays and matrices of 400 steps of RK44, after a first run that allocates the solver memory
+(SC, mbs) = BodyModel()
+mbs.SolveDynamic(Settings(400), solverType=exu.DynamicSolverType.RK44)
+counts0 = exu.special.InfoStat(False)
+mbs.SolveDynamic(Settings(400), solverType=exu.DynamicSolverType.RK44)
+counts1 = exu.special.InfoStat(False)
+newArrays, newMatrices = counts1[0] - counts0[0], counts1[4] - counts0[4] #indices 0 and 4: the arrays and matrices allocated
+exu.Print('RK44: arrays and matrices allocated in 400 steps:', newArrays, newMatrices)
+Check(newArrays < 20 and newMatrices < 20, 'allocations per step: ' + str((newArrays, newMatrices)))
 
 #the order of RK44, against RK44 with small steps
 (q0, qRef, A0, p0) = Solve(exu.DynamicSolverType.RK44, 3200)

@@ -196,11 +196,12 @@ def CompleteInertiasFromMeshes(robotData, density=1000., verbose=1):
         link['inertiaProblems'] = problems
     return result
 
-def ReadColladaMesh(fileName):
+def ReadColladaMesh(fileName, defaultColor=[0.7, 0.7, 0.7, 1.]):
     """The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep (#3398); the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.
 
     Args:
         fileName: the .dae file
+        defaultColor: the RGBA color of the triangles whose material has no diffuse color
 
     Returns:
         a dict with 'points', 'normals' and 'colors' (RGBA), one per row, and 'triangles', the indices of their points, or None if a material has a texture or the file has no triangles
@@ -287,7 +288,7 @@ def ReadColladaMesh(fileName):
                     normal = normal @ HT[:3, :3].T
                 normal = normal/np.maximum(np.linalg.norm(normal, axis=1), 1e-30)[:, None]
                 color = materialColor.get(bindings.get(primitive.get('material'), primitive.get('material')))
-                color = [0.7, 0.7, 0.7, 1.] if color is None else (color + [1.])[:4]
+                color = list(defaultColor) if color is None else (color + [1.])[:4]
                 points.append(position)
                 normals.append(normal)
                 colors.append(np.tile(color, (len(position), 1)))
@@ -1104,17 +1105,21 @@ def _URDForigin(element):
 def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=False, orientTriangles=True,
                      smoothNormals=True, smoothingAngle=0.25*np.pi, addEdges=False):
     """the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox (#3263): for each
-    <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile), their <origin> and scale,
-    and the color of their <material>; meshes of other formats and the shapes box, cylinder, sphere are skipped with a
-    warning. The triangles of STL files are often not oriented consistently, and their normals are those of the
-    triangles: the options invert them, orient them (graphics.OrientTriangles) and smoothen the normals
-    (graphics.AddEdgesAndSmoothenNormals), as the meshes of a URDF need
+    <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile) or of a
+    Collada file (.dae, read by ReadColladaMesh), their <origin> and scale, and the color of their <material>; meshes of
+    other formats, Collada files with textures and the shapes box, cylinder, sphere are skipped with a warning. A
+    Collada mesh keeps the colors of its materials, the orientation of its triangles and its normals. The triangles of
+    STL files are often not oriented consistently, and their normals are those of the triangles: the options
+    invertTriangles, orientTriangles, smoothNormals and addEdges, which apply to the STL meshes, invert them, orient
+    them (graphics.OrientTriangles) and smoothen the normals (graphics.AddEdgesAndSmoothenNormals), as the meshes of a
+    URDF need
 
     Args:
         urdfFile: the path of the URDF file
         packagePath: the directory that contains the packages of the mesh file names package://package/...; None: the
             directory above the package of the URDF file (the layout package/urdf/robot.urdf of ROS packages)
-        color: None, the colors of the URDF materials (grey without one); or one RGBA color for all meshes
+        color: None, the colors of the materials of a Collada file, else the color of the URDF material (grey without
+            one); or one RGBA color for all meshes
         invertTriangles: if True, the orientation of the triangles of the STL files inverted, for meshes that come
             inside out; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)
         orientTriangles: if True, then the triangles of each mesh oriented consistently, closed parts and open parts
@@ -1147,8 +1152,9 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
                 fileName = os.path.join(packagePath, fileName[len('package://'):])
             elif not os.path.isabs(fileName):
                 fileName = os.path.join(os.path.dirname(os.path.abspath(urdfFile)), fileName)
-            if not fileName.lower().endswith('.stl'):
-                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL files are read')
+            isCollada = fileName.lower().endswith('.dae')
+            if not isCollada and not fileName.lower().endswith('.stl'):
+                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL and Collada (.dae) files are read')
                 continue
             rgba = [0.6, 0.6, 0.6, 1.]
             material = visual.find('material')
@@ -1162,6 +1168,19 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
                 rgba = list(color)
             scale = [float(x) for x in mesh.get('scale', '1 1 1').split()]
             H = _URDForigin(visual.find('origin'))
+            if isCollada:
+                collada = ReadColladaMesh(fileName, defaultColor=rgba)
+                if collada is None:
+                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; a Collada file with textures or without triangles')
+                    continue
+                (R, triangles) = (np.array(H.rotation), collada['triangles'])
+                normals = (collada['normals']/scale) @ R.T #the normals of the scaled mesh
+                if np.prod(scale) < 0: #mirrored
+                    triangles = triangles[:, [0, 2, 1]]
+                graphicsList += [graphics.FromPointsAndTrigs(points=(collada['points']*scale) @ R.T + np.array(H.translation),
+                                                             triangles=triangles, color=collada['colors'] if color is None else rgba,
+                                                             normals=normals/np.maximum(np.linalg.norm(normals, axis=1), 1e-30)[:, None])]
+                continue
             gData = graphics.FromSTLfile(fileName, color=rgba, scale=np.array(scale), Aoff=np.array(H.rotation),
                                          pOff=np.array(H.translation), invertTriangles=invertTriangles, invertNormals=invertTriangles,
                                          checkOrientation=not orientTriangles)
@@ -1176,7 +1195,8 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
 
 
 def AddURDFgraphics(robot, urdfFile, linkNames, baseLinkName=None, packagePath=None, color=None, **options):
-    """the graphics of a Robot from the visual meshes of a URDF file (#3263), for a robot whose link frames are the
+    """the graphics of a Robot from the visual meshes of a URDF file (#3263), STL and Collada (.dae) files as read by
+    LoadURDFgraphics, for a robot whose link frames are the
     frames of the URDF links, as the models of exudyn.robotics.models with dhMode 'jointFrames' (e.g.
     ManipulatorStaubliTX2_90L, whose dict names the URDF and its links in 'urdfGraphics'); the joint and COM graphics of
     the links switched off; further keyword arguments go to LoadURDFgraphics (invertTriangles, orientTriangles,

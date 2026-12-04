@@ -70,7 +70,8 @@ same algorithm, for checking and teaching.
   bodies in contact.
 
 Both have the PD control of the joints, the friction and the end stops of the links (`Robot(enableEndStops=True)`,
-`SetJointFriction`, `SetEndStops`), and they compute the same motion. The robot starts in `robot.q0`.
+`SetJointFriction`, `SetEndStops`), one `ObjectConnectorCoordinateSpringDamperExt` per joint as the `JointAxisFeatures`
+of the Create functions of the joints, and they compute the same motion. The robot starts in `robot.q0`.
 
 ## Trajectories, control and sensors
 
@@ -117,8 +118,8 @@ mbs.SolveDynamic(simulationSettings)
 (sec-robotics-urdf)=
 ## Robots from URDF files
 
-`urdfImport.LoadURDFgraphics` and `AddURDFgraphics` read the meshes of a URDF file (STL) as the graphics of a
-`Robot` without further packages, as the TX2-90L of `models.py` does. A whole robot - kinematics, masses and meshes -
+`urdfImport.LoadURDFgraphics` and `AddURDFgraphics` read the meshes of a URDF file (STL, and Collada with the colors of
+its materials) as the graphics of a `Robot` without further packages, as the TX2-90L of `models.py` does. A whole robot - kinematics, masses and meshes -
 is read through the Robotics Toolbox for Python 1.5 (`pip install roboticstoolbox-python`, and pymeshlab for the
 meshes): `GetRoboticsToolboxInternalModel('Puma560')` for the URDF models of the toolbox, `LoadURDFrobot(file,
 packagePath)` for a URDF or xacro file of a ROS package, and `GetURDFrobotData` for the links as `Robot` needs them; the

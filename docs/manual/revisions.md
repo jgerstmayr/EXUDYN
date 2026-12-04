@@ -174,8 +174,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `mSteel.damping.beta = 2e-4`, `dict(mSteel)`; `Get/SetMaterialParameter` take a path or its ID,
   `MaterialSolidBasic.parameterIDs.damping.beta` ({ref}`sec-materialhandles`). `'materialType'` is no parameter path
   any more, as `'objectType'` is none of an object.
+- **`==` of two indices** (#3885) compares their numbers and systems, `oMass == mbs.GetObjectNumber('mass')`, and an
+  index with an `int` by its number; it compared the identity of the index objects before. A comparison with an index
+  of another kind, a float or a string raises a `TypeError` ({ref}`sec-itemindex`).
 - **createInfo** (#3882): the handle that a `mbs.Create...` function returns gives the items it added besides its main
-  item, `oBody.createInfo['loadNumber']`, `oJoint.createInfo['markerNumber0']` ({ref}`sec-createinfo`). The contact
+  item, `oBody.createInfo.loadNumber`, `oJoint.createInfo['markerNumber0']` ({ref}`sec-createinfo`). The contact
   Create functions name the contact by `name`, as the joints, so that `mbs.GetObjectNumber(name)` finds it.
 - **Five demos in `python/Examples/demos`** (#3843), each a larger model that combines new features with established
   ones and prints the quantity it checks: `hydraulicTipper.py` (a hydraulic cylinder tips crates, convex polytopes
@@ -332,8 +335,22 @@ The development versions after 1.14.6, which lead to 1.15.
   `JointAxisFeatures` (`exudyn.utilities`) with stiffness, damping and offset (a PD servo), limits, backlash, the
   impact model, friction and a servo constraint (`servoOffsetUserFunction`). The joint gets the joint coordinate as a
   relative coordinate marker, one `ObjectConnectorCoordinateSpringDamperExt` and the servo constraint, named after the
-  joint (`AxisConnector:<joint name>`, found by `mbs.GetObjectNumber`); without `axisFeatures` nothing changes
-  ([createJointAxisFeaturesTest.py](../../python/TestModels/createJointAxisFeaturesTest.py)).
+  joint (`AxisConnector:<joint name>`) and in `createInfo` of the joint; without `axisFeatures` nothing changes
+  ([createJointAxisFeaturesTest.py](../../python/TestModels/createJointAxisFeaturesTest.py)). A limit may be given on
+  one side only; a universal joint (`CreateGenericJoint` with two free rotations) takes features on both angles;
+  `AddJointAxisFeatures` of `exudyn.misc.mainSystemExtensions` adds them to a joint built otherwise (#3886).
+  `Examples/jointAxisFeatures.py`: a door against a stop on one side, an arm on a PD servo with backlash and friction,
+  a pendulum on a universal joint.
+- **Robots**: the friction and the end stops of a joint are one `ObjectConnectorCoordinateSpringDamperExt` (#3884),
+  in `jointFrictionList` and `jointEndStopList` of the model, mapped as `JointAxisFeatures`.
+- **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of
+  `CreateRigidBody`; long runs no longer warn of memory allocations (#3890).
+- **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
+  surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
+- **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their
+  materials, besides STL (#3891).
+- **`exudyn.cMath.maxFloat` and `epsFloat`** (#3886): the largest number and the machine epsilon of Exudyn's `Real`,
+  e.g. for a bound that is never reached.
 
 ### Errors that say more
 

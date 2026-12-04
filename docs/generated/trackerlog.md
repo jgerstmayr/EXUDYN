@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.112.dev1
+- Exudyn version = 1.14.118.dev1
 - last change = 2026-12-04
-- Number of issues = 3885
-- Number of resolved issues = 3865 (112 in current version)
+- Number of issues = 3892
+- Number of resolved issues = 3871 (118 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IDEA` `MEDIUM EFF` `raised by: Claude-JG` Robot joints built with the JointAxisFeatures function: one connector per joint for spring, stops and friction (#3884)
-  - description: Robot.\_AddJointConnectors adds a second connector for the end stops; with stops, friction and backlash in one ObjectConnectorCoordinateSpringDamperExt, the joints of a robot with redundant coordinates can be built by the same function as JointAxisFeatures, one connector per joint.
+- `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` JointAxisFeatures with markers in itemNumbers (#3887)
+  - description: the joint coordinate by a relative coordinate marker of two markers instead of two bodies (rotation and translation), so that a rigid marker, also of a superelement, can carry the axis features
   - date raised: 2026-12-04
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
@@ -12681,3 +12681,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The implicit solver fails at a polytope edge with friction (#3888)
+  - description: hydraulicTipper.py: CreateConvexConvexContact with friction, crates tipping over the rear edge of the bed at t = 5.61 s; the implicit solver fails, the example uses RK44
+  - **remarks:** 2026-12-04 analysis (log rg13-16): not the convex contact; a switching contact point drives the step to minimumStepSize 1e-8, where Newton stalls on the round-off of the hydraulic pressure equations; the demo passes implicitly with minimumStepSize=1e-6. Open: the decision of the maintainer.
+  - date raised: 2026-12-04

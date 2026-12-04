@@ -1107,7 +1107,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
                            limitsDamping=1e2, dynamicFriction=1.5, stickingStiffness=1e4)
   oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[oGround, b0], position=[0,0,0], axis=[0,0,1],
                                    axisFeatures=axis)
-  oConnector = mbs.GetObjectNumber('AxisConnector:hinge') #its Force is the torque about the axis
+  oConnector = oJoint.createInfo.axisConnectorNumber #its Force is the torque about the axis
   def PreStepUserFunction(mbs, t):
       mbs.SetObjectParameter(oConnector, 'offset', 0.4*sin(2*pi*t)) #the set angle
       mbs.SetObjectParameter(oConnector, 'velocityOffset', 0.8*pi*cos(2*pi*t))
@@ -1127,8 +1127,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
   - `damping`: the damping of the axis, acting against the velocity of q less velocityOffset (connector: damping)
   - `offset`: the set value of q of the spring-damper, the set value of a PD servo with stiffness and damping, changed e.g. in a PreStepUserFunction by mbs.SetObjectParameter on the connector (connector: offset)
   - `velocityOffset`: the set value of the velocity of q of the damper (connector: velocityOffset)
-  - `limitsLower`: the lower limit of q, None for no limits; given together with limitsUpper (connector: limitStopsLower, useLimitStops)
-  - `limitsUpper`: the upper limit of q, None for no limits (connector: limitStopsUpper)
+  - `limitsLower`: the lower limit of q, None for none; a limit on one side only is given by the other None, which the connector gets as -exudyn.cMath.maxFloat (connector: limitStopsLower, useLimitStops)
+  - `limitsUpper`: the upper limit of q, None for none; None with limitsLower is exudyn.cMath.maxFloat for the connector (connector: limitStopsUpper)
   - `limitsStiffness`: the contact stiffness of the limits (connector: limitStopsStiffness)
   - `limitsDamping`: the contact damping of the limits (connector: limitStopsDamping)
   - `backlash`: the width of a play about the offset, 0 for none (connector: backlash)
@@ -1159,15 +1159,15 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-haslimits)=
 ### Class function: HasLimits
 
-[`HasLimits(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1367)
+[`HasLimits(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1365)
 
-- **class function description**: True, if the axis has limits
+- **class function description**: True, if the axis has a limit on one side or on both
 
 
 (sec-rigidbodyutilities-jointaxisfeatures-hasservo)=
 ### Class function: HasServo
 
-[`HasServo(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1371)
+[`HasServo(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1369)
 
 - **class function description**: True, if the axis has a servo constraint, by servoOffsetUserFunction
 
@@ -1175,7 +1175,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-hasconnector)=
 ### Class function: HasConnector
 
-[`HasConnector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1375)
+[`HasConnector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1373)
 
 - **class function description**: True, if the axis needs the ObjectConnectorCoordinateSpringDamperExt: a spring-damper, limits, backlash or friction
 
@@ -1183,7 +1183,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-numberofdatacoordinates)=
 ### Class function: NumberOfDataCoordinates
 
-[`NumberOfDataCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1381)
+[`NumberOfDataCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1379)
 
 - **class function description**: the size of the data node of the connector, 0 if it needs none: 3 for the bristle friction or the limits, 4 with backlash, 6 with an impact model of the limits or the backlash
 
@@ -1191,9 +1191,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-connectorparameters)=
 ### Class function: ConnectorParameters
 
-[`ConnectorParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1392)
+[`ConnectorParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1390)
 
 - **class function description**: the parameters of the ObjectConnectorCoordinateSpringDamperExt of the axis, as a dict, without its markers and data node: the one place of the mapping of the fields to the item
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createJointAxisFeaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createJointAxisFeaturesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeatures.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/jointAxisFeatures.py) (Ex), [`createJointAxisFeaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createJointAxisFeaturesTest.py) (TM)

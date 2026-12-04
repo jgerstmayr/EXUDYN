@@ -1,0 +1,15 @@
+{
+  "number": 3890,
+  "title": "Memory allocations of the explicit solver with ObjectContactConvexConvex",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "hydraulicTipper.py and its reproducer: from about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 17:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The explicit solvers allocate no memory per step with rigid bodies on Euler parameters (the default node of CreateRigidBody); the warning of memory allocations in long explicit runs is gone. It came from the Euler-parameter term, not from the convex contacts.",
+  "resolvedInVersion": "1.14.117"
+}

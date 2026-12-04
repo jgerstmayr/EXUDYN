@@ -36,7 +36,6 @@ from exudyn.robotics.motion import Trajectory, ProfileCartesianLinear, ProfileCa
 from exudyn import cMath
 import numpy as np
 import os
-import tempfile
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -96,15 +95,8 @@ def CreateRobot(yBase, compensation, color):
     urdf = model['urdfGraphics']
     urdfFile = os.path.join(urdfPath, urdf['file'])
     if os.path.exists(urdfFile):
-        #the visual meshes of the UR5 are Collada files, which AddURDFgraphics does not read; a copy of the URDF takes
-        #its collision meshes, STL files, as visual meshes
         from exudyn.robotics.urdfImport import AddURDFgraphics
-        with open(urdfFile) as file:
-            text = file.read().replace('/visual/', '/collision/').replace('.dae"', '.stl"')
-        stlUrdf = os.path.join(tempfile.gettempdir(), 'ur5_stlVisual.urdf')
-        with open(stlUrdf, 'w') as file:
-            file.write(text)
-        AddURDFgraphics(robot, stlUrdf, urdf['links'], baseLinkName=urdf['baseLink'], packagePath=urdfPath, color=color)
+        AddURDFgraphics(robot, urdfFile, urdf['links'], baseLinkName=urdf['baseLink'], packagePath=urdfPath, color=color)
     #the pen on the flange, along the y-axis of the last link
     pen = graphics.SolidOfRevolution(pAxis=flange, vAxis=[0, 1, 0], contour=[[0, 0], [0, 0.012], [lPen - 0.025, 0.012], [lPen - 0.025, 0.007],
                                                                               [lPen, 0.001], [lPen, 0]], color=graphics.color.dodgerblue, nTiles=16)

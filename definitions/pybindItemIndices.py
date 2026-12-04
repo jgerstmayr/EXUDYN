@@ -35,8 +35,13 @@ pb.AddDocu(r"""**The index as a number.**
   `int`. It is a list index, and `np.array([o0, o1])` holds the numbers.
 - An index made by the user, `ObjectIndex(42)`, is a number only: it has no system, and its attributes raise an
   `AttributeError`.
-- `==` compares the identity of two index objects, not their numbers; compare `int(o0) == int(o1)`. An index is
-  pickled as its number.""")
+- `==` of two indices of the same kind is true if their numbers and their systems agree: `oMass ==
+  mbs.GetObjectNumber('mass')`, but not the indices of the same number in two systems; two indices made by the user
+  compare by their numbers. An index equals an `int` with its number, `oMass == 3`, and `oMass == None` is false.
+  Every other comparison raises a `TypeError`: indices of different kinds, `ObjectIndex(3) == NodeIndex(3)`, a handle
+  and an index made by the user, a float, a string - compare `int(a) == int(b)` there. The hash of an index is that of
+  its number, so an index is found in a `set` or as the key of a `dict` by its number.
+- An index is pickled as its number.""")
 
 pb.AddDocu(r"""Every index that the system returns is a handle: from `mbs.Add...`, the `mbs.Create...` functions,
 `mbs.Get...Number(name)` and the parameters that hold indices (`oSpring.markerNumbers`, `marker.bodyNumber`,
@@ -53,7 +58,9 @@ print(m1.typeName, m1.bodyNumber)  #'MarkerBodyPosition' 1
 oSpring.visualization.show = False #the parameter 'Vshow' of mbs.SetObjectParameter
 oMass.GetItemDict()                #mbs.GetObject(oMass)
 dict(oMass)                        #the attributes of the handle, with typeName, visualization and createInfo
-oMass.createInfo['loadNumber']     #the load of gravity, which CreateMassPoint added
+oMass.createInfo.loadNumber        #the load of gravity, which CreateMassPoint added
+#don't: mbs.AddObject(oMass) or mbs.AddObject(dict(oMass)) - the item is in the system already; a change goes through
+#       the attributes or mbs.ModifyObject, a second item is added from its class in exudyn.itemInterface
 ```""")
 
 pb.AddDocu(r"""| attribute or function | gives |
@@ -84,7 +91,8 @@ handle of the material. Its parameters are attributes, and each group (`damping`
 `viscoelasticity`) is an attribute object with the parameters of its law. Reading and writing go through
 `mbs.GetMaterialParameter` and `mbs.SetMaterialParameter`, so a change acts in the next evaluation, also during a
 simulation. A group is not assigned as a whole: set its parameters, or give its dict to
-`mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. `dict(mSteel)` and `dict(mSteel.damping)` give
+`mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. A group object, `mSteel.damping`, is used at
+once: kept over `mbs.Reset()` it is not checked, the material handle is. `dict(mSteel)` and `dict(mSteel.damping)` give
 the attributes with `typeName`; `mSteel.GetItemDict()` gives the dict of `mbs.GetMaterial`. The parameter IDs have a
 nested class per group, and `group` is the ID of the whole group.""",
            section='Material handles', sectionLevel=2, sectionLabel='sec:materialHandles')
@@ -102,10 +110,12 @@ beta = mbs.GetMaterialParameter(mSteel, pBeta)   #the same as 'damping.beta'
 
 pb.AddDocu(r"""A `mbs.Create...` function adds a main item, which it returns, and the items that the main item needs: the
 node of a body, the markers of a joint, the data node of a contact. `createInfo` of the returned handle is a dict of
-the items that the function added besides the main item, as handles; a key is there only if the function added the
-item: a marker given in `itemNumbers` is not in it, the load of gravity only with gravity. `createInfo` is `None` for
-an item that no Create function made, after `mbs.Reset()` and after a deletion of an item of the system, which moves
-the numbers. A dict is checked as a dict: `'loadNumber' in oBody.createInfo`, `oBody.createInfo.get('loadNumber')`.""",
+the items that the function added besides the main item, as handles, also given as attributes:
+`oBody.createInfo.loadNumber` is `oBody.createInfo['loadNumber']`. A key is there only if the function added the item:
+a marker given in `itemNumbers` is not in it, the load of gravity only with gravity; `'loadNumber' in oBody.createInfo`,
+`hasattr(oBody.createInfo, 'loadNumber')` and `oBody.createInfo.get('loadNumber')` check it, and an attribute that is
+not there raises an `AttributeError` with the keys that are. `createInfo` is empty for an item that no Create function
+made, after `mbs.Reset()` and after a deletion of an item of the system, which moves the numbers.""",
            section='What a Create function added: createInfo', sectionLevel=2, sectionLabel='sec:createInfo')
 
 pb.AddDocu(r"""| function | keys of `createInfo` |

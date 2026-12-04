@@ -68,6 +68,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`HydraulicActuatorStaticInitialization.py <HydraulicActuatorStaticInitialization>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`HydraulicsUserFunction.py <HydraulicsUserFunction>` | A one arm mechanism is actuated by a hydraulics actuator |
 | {doc}`interactiveTutorial.py <interactiveTutorial>` | Example for interactive mode |
+| {doc}`jointAxisFeatures.py <jointAxisFeatures>` | Three joints with the features of their axes, given by JointAxisFeatures to the Create function of the joint: a door on ... |
 | {doc}`kinematicTreeAndMBS.py <kinematicTreeAndMBS>` | Test for kinematicTree |
 | {doc}`kinematicTreePendulum.py <kinematicTreePendulum>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
 | {doc}`lavalRotor2Dtest.py <lavalRotor2Dtest>` | Example with 2D laval rotor |

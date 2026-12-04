@@ -1,0 +1,15 @@
+{
+  "number": 3891,
+  "title": "LoadURDFgraphics reads Collada (.dae) meshes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "robotsDrawing.py carries a URDF copy with STL meshes, as LoadURDFgraphics reads no .dae; a reader of the triangles of Collada files with the standard library and numpy",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 17:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "AddURDFgraphics and LoadURDFgraphics read Collada (.dae) visual meshes with the colors of their materials, besides STL; robotsDrawing.py draws the UR5 with its visual meshes.",
+  "resolvedInVersion": "1.14.118"
+}

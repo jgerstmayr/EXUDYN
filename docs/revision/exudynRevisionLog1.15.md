@@ -2106,3 +2106,166 @@ RG4.60 to RG4.69.
   GetMaterial with a distinct value per parameter, the paths against the C++ table, the IDs unique over items and
   materials, the wrong IDs refused.
 - Found: a group object kept over mbs.Reset() has no token check of its own (the handle has).
+
+<a id="rg9-26-4"></a>
+### RG9.26.4 — createInfo as attributes, == of the indices by number and system (2026-12-04, #3885)
+
+- Maintainer 2026-12-04: `oBody.createInfo.loadNumber` besides the dict access; `==` of two indices only for the same
+  kind, number and system, of an index and an int by the number, `oBody == None` false, everything else refused; a
+  handle is not added again (a don't of the reference); a group object of a material kept over `mbs.Reset()` stays
+  unchecked (not needed, `GetItemDict()` gives the groups).
+- `createInfo` is a `CreateInfo` (itemHandles.py), a dict whose keys are also attributes; an attribute that is not
+  there raises an AttributeError with the keys that are; empty instead of None for an item that no Create function
+  made, after a reset or a deletion.
+- `__eq__`, `__ne__`, `__hash__` of the index classes in C++ (ItemHandles.cpp, DefineComparison): an index of the same
+  kind is equal if the number, the MainSystem and its token agree (two indices made by the user by the number); a
+  handle against an index made by the user, another kind, a float, a string, a bool raise a TypeError; an int (or a
+  numpy integer) compares by the number; None is unequal; the hash is that of the number. The whole suite passed
+  with it at once: no model or library function compared an index with something else.
+- itemHandlesTest.py: `==` with handles, ints, None, plain indices, an index of another system, hash and `in`, the
+  refusals; createInfo as attributes, empty. The reference unchanged. The page *Item indices and handles*, the design
+  note (section 3.2, decision 8) and revisions.md.
+
+<a id="rg9-29-2"></a>
+### RG9.29.2 — JointAxisFeatures: a limit on one side, the universal joint, AddJointAxisFeatures, an example (2026-12-04, #3886)
+
+- Maintainer 2026-12-04: None on one side of the limits; `exudyn.cMath.maxFloat` (and `epsFloat`) in sync with Real;
+  the universal joint; the function in exudyn.misc, the dict of `axisFeatures` the way of the joints; markers refused
+  (RG9.29.3).
+- `cMath.maxFloat`, `cMath.epsFloat` from `std::numeric_limits<Real>` in the compiled `_cMath` (pybindCMath.py), so
+  they follow Real if it is switched to float; documented with `pi`.
+- `JointAxisFeatures(limitsUpper=0.1)`: the missing side is `-maxFloat` or `maxFloat` for the connector; ComputeStops
+  only compares with the limits, so no overflow.
+- The universal joint: ObjectJointGeneric with one constrained rotation keeps the first free axis of J0 perpendicular
+  to the second free axis of J1 (JointRelativeFrame.h), so its Tait-Bryan angles are a rotation about an axis of J0
+  and one about an axis of J1. The second is measured as body 0 relative to body 1 about the negative axis of J1:
+  MarkerBodiesRelativeRotationCoordinate takes its basis from a coordinate axis (ComputeOrthogonalBasisVectors), and
+  for a coordinate axis both angles are exact - against the Rotation of the joint 2.6e-14 without the limit, 4e-10
+  with the limit acting (the error of the constraints of the joint). Three free rotations are refused.
+- `AddJointAxisFeatures(mbs, jointName, bodyNumbers, localPosition0/1, localRotation0/1, axisIndex, features, suffix,
+  rotationInFrame1)` in exudyn.misc.mainSystemExtensions (was `_AddJointAxisItems`), checks its arguments, returns the
+  added items; the Create functions call it.
+- createJointAxisFeaturesTest.py: a revolute joint with a limit on one side against the hand-built connector with
+  `maxFloat`; the universal joint, its two angles against the Rotation of the joint, and the same items added by
+  `AddJointAxisFeatures` bit for bit; the refusals of a limit as a string and of three free rotations. Reference
+  15.18172909141921 to 14.718413210981803; the AVX2 entry is stale until the fast-module suite records it again.
+- Examples/jointAxisFeatures.py: a door against a stop on one side (Hunt-Crossley, restitution 0.5), an arm on a PD
+  servo with backlash and bristle friction, its set value written into `createInfo.axisConnectorNumber`, a pendulum on
+  a universal joint with a limit on one side; 0.12 s; raytraced images at the start, at 0.25 s and at the end looked
+  at. connectorBacklash.md sections 8.2 to 8.4.
+
+<a id="rg9-29-1"></a>
+### RG9.29.1 — The joints of the robots: one connector by JointAxisFeatures (2026-12-04, #3884)
+
+- `Robot._AddJointConnectors` adds one ObjectConnectorCoordinateSpringDamperExt per joint with its friction and end
+  stops, its parameters from `JointAxisFeatures.ConnectorParameters()` as in the Create functions, instead of one for
+  the friction and one for the stops. Not `AddJointAxisFeatures`: the coordinate of the kinematic tree is a node
+  coordinate, and the redundant model has its coordinate markers already. The friction stays regularized
+  (`frictionRegularization`). `jointFrictionList` and `jointEndStopList` hold the connector where the link has friction
+  or end stops.
+- robotFrictionEndStopsTest.py moves by 7e-14 (11.67096506298602 to 11.670965062986092, the order of the forces), all
+  other robot models unchanged. robotics.md, connectorBacklash.md section 8.4.
+
+<a id="rg5-26"></a>
+### RG5.26 — The allocation warning of the explicit solvers: the Euler-parameter term, not the convex contacts (2026-12-04, #3890)
+
+- Not the convex contacts: the explicit solvers allocated one `Matrix` (4 x 4) and one `ArrayIndex` in every evaluation
+  of the accelerations for the Euler-parameter term of NodeRigidBodyEP (revision2026c step RG7.19.1, #3507) - RK44 5
+  arrays and 5 matrices per step, explicit Euler 2, from $t = 0$ and with or without the contact (the reproducer with the
+  contact removed: 5.0 per step as well), none with RotationRxyz or the rotation vector, none with generalized-alpha.
+  The warning comes once the count of the whole run exceeds `solverCheckMemoryAllocationsThreshold` (100000); hence
+  "from about 4.5 s" in the demo, and none in the reproducer up to 0.8 s.
+- The term and its indices are members of the solver now, sized once in PrecomputeEulerParameterNodes.
+  reproConvexAllocations.py (RK44, 2 s): allocations [arrays, vectors, matrices] [101868 22 101868] to [9 22 9],
+  hydraulicTipper.py (RK44, 14 s): [215470 43045 215478] to [16 43045 24] (the vectors are the Python PreStep function:
+  `GetObjectOutputBody` returns a new vector, below the threshold); the warning gone in both; the final states
+  bit-identical (sum of |q| and of the data coordinates to all 16 digits).
+- explicitEulerParametersTest.py checks it: 400 steps of RK44 after a first run allocate 9 arrays and 8 matrices (were
+  about 2000 each); the result unchanged (2.3286083).
+- Gates (venvP312): build; runTestSuite.py serial: all 503 test models and 128 mini examples pass.
+
+<a id="rg9-30"></a>
+### RG9.30 — The closest point across the seam of a sphere beside its pole (2026-12-04, #3889)
+
+- Cause: not the pole itself, but the seam of the patch, the meridian u = 0 = u = 1 of a full longitude range. In
+  marbleSpiral.py with vertical poles marble 0 crossed the bottom pole 1.4 mm beside it 10 mm above the bowl, on the
+  side of the seam: the closest point followed u from 0.25 to 0 and stopped at the edge u = 0. The walk across the edge
+  (`SurfaceClosestPoint`) went to the neighbour across the seam - the patch itself, edge u = 1 - and started there in
+  the middle of the edge (v = 0.5); the projection of the edge point (v = 0.0025) from there passed the pole, whose u
+  search took u = 0, the first of the tied samples on the seam, so it ended on the copy of the seam it came from, no
+  closer point, no walk. The closest point stayed on the seam while the marble moved away (the gap 8.6e-3 against
+  7.1e-3, growing), the marble fell through the bowl. The single-ball reproducers crossed the pole on the side away from
+  the seam and stayed; the collision of marbles 0 and 2 only put marble 0 onto that path.
+- Now the walk starts on the neighbour's edge at the parameter of the edge point along the edge, or at its reverse,
+  whichever is closer (the edges are paired in either direction) - for every neighbour, not only at a seam. Two
+  evaluations of the surface more per walk.
+- contactSphereSurfaceTest (i): a ball falling onto the bowl of (g) at 2.1 m/s across the seam, 1.4 mm beside the pole:
+  before shot away to 98 m, now on the bowl, at most 0.3655 from the center (Rb - r = 0.365), at the end 0.36502;
+  raytraced images at the start and the end looked at. All other test models unchanged (venvP314, parallel; only
+  interfaceGenericODE2Test differs, by 4e-13, also alone, a FEM model without contacts: the numpy of venvP314).
+- marbleSpiral.py with the poles vertical, `latitudeRange=[-pi/2, 0]` without rotation: all five marbles in the bowl,
+  0.3650 from its center at the end, 30680 steps, 5.7 s (with horizontal poles 30356 steps, 10.7 s); raytraced images
+  at the start and the end looked at.
+
+<a id="rg11-19"></a>
+### RG11.19 — AddURDFgraphics reads Collada (.dae) meshes (2026-12-04, #3891)
+
+- `urdfImport.LoadURDFgraphics` (and through it `AddURDFgraphics`) read only STL visual meshes and skipped the rest
+  with a warning; the UR5 of ur_description has its visual meshes as Collada files, so robotsDrawing.py wrote a copy
+  of the URDF to the temp folder that took the collision STL meshes as visual meshes. Now a `.dae` mesh goes through
+  `ReadColladaMesh` (standard library and numpy; units, up axis, node matrices, material colors), and gets the
+  `<origin>` and scale of the visual; a mirroring scale (negative product) turns the triangles, the normals are
+  transformed with the inverse scale. Colors: the diffuse colors of the Collada materials, the URDF material color for
+  triangles whose Collada material has none (new argument `ReadColladaMesh(..., defaultColor)`, default as before),
+  the `color` argument for all. The options invertTriangles, orientTriangles, smoothNormals, addEdges stay for the STL
+  meshes; a Collada mesh keeps its orientation and normals. A Collada file with textures (`ReadColladaMesh` gives
+  None) is skipped with a warning.
+- robotsDrawing.py: the workaround removed, `AddURDFgraphics` on ur5_robot.urdf directly; the results printed are the
+  same (tracking errors 5.39 / 0.04 mm). The UR5 visual meshes: 31896 triangles in 0.25 s against 1774 in 0.30 s of
+  the collision STL meshes. Raytraced images of the UR5 at zero and at the start pose of the demo, side by side: the
+  Collada meshes with their material colors (dark grey, grey, blue-grey caps, as the diffuse colors of the files), with
+  the color of the demo, and the collision STL meshes: same pose and scale, the Collada meshes finer (cable at the
+  base).
+- Test: test_urdfGraphics.py writes a hand-written Collada file (centimeters, a node matrix, a red material and one
+  without a color, a `<triangles>` and a `<polylist>`) and a URDF with it scaled and moved, and mirrored: the
+  positions, the normals, the colors (file material, else URDF material, else grey; the `color` argument), the
+  orientation of the mirrored triangles. Manual robotics.md: the formats named.
+
+<a id="rg13-16"></a>
+### RG13.16 — The implicit solver in hydraulicTipper.py: the minimum step size, not the convex contact (2026-12-04, #3888)
+
+- Analysis only, no change of the code or the demo (open: the choice of the options below).
+- reproTipperImplicit.py (generalized-alpha, revolute joint, no crate-crate contacts, $h = 10^{-3}$, 1.14.112): the
+  step at 5.6107 s now passes by the round-off acceptance of Newton (#3643, 22 `newtonRoundOff` events), and the run
+  fails at 5.96997 s, where crates 0 and 1 land on an edge on the pit floor (two corners 1.8e-5 and 9.6e-5 m above it,
+  1.15 m/s sliding). The demo with the crate-crate contacts and the revolute joint fails at 5.6107 s as found.
+- The mechanism, in both places: a contact point switches, the discontinuous error $k|g|$ is above
+  `discontinuous.iterationTolerance` (1 N; with $k = 10^7$ a gap of $10^{-7}$ m), and the recommended step size
+  $|g_0/v_n|$ of a point that touched at the end of the previous step is about 0: the step goes down to
+  `minimumStepSize` ($10^{-8}$), where the states are iterated (#3755). At $h = 10^{-8}$ Newton of this model stalls at
+  a residual of 1 to 30 N against an initial one of $1.8\cdot10^6$ (relTol $10^{-8}$ asks for 0.018 N), contraction
+  about 1, oscillating - also at a fixed step of $10^{-8}$ away from any switch, and with `scaleConstraints=False`;
+  the run from 5.969 s fails the same way with relTol $10^{-6}$, spectral radius 0.6, without contact damping, without
+  friction or with frictionProportionalZone 0.1. With the
+  hydraulic actuator inactive Newton converges in one iteration at $h = 10^{-8}$ (initial residual $1.6\cdot10^4$), and
+  at $h = 10^{-7}$ it converges with the actuator: the round-off of the coupled ODE1 pressure equations
+  ($K/V = 7.5\cdot10^{11}$ Pa/m$^3$) at $h = 10^{-8}$.
+- The convex contact is smooth there: the force and torque of the item along random directions of the coordinates of
+  the crate, at the state of the failure, steps $10^{-10}$ to $10^{-4}$, have second differences of $10^{-8}$ N (no
+  jump, no switch of the points or the normal).
+- Options, the demo with the crate-crate contacts, revolute joint, $h = 10^{-3}$, 14 s (venvP312, serial):
+
+  | settings | result | CPU | step reductions |
+  |---|---|---|---|
+  | RK44, rigid-body spring-damper, $h = 5\cdot10^{-4}$ (as committed) | passes | 22.7 to 29 s | - |
+  | generalized-alpha, defaults | fails at 5.6107 s | - | 22 |
+  | `discontinuous.iterationTolerance = 1e3` | fails at 5.9416 s | - | 39 |
+  | `minimumStepSize = 1e-6` | passes | 18.7 to 21.3 s | 336 (60 at $10^{-6}$) |
+  | `minimumStepSize = 1e-6`, `iterationTolerance = 1e3` | passes | 16.2 s | 72 |
+
+  All passing runs: slides at 18.3 and 18.5 deg, head pressure 119 bar, all four crates flat on the pit floor
+  ($z = -1.6$). The implicit solver is not clearly faster; the demo stays explicit unless the exact hinge is wanted.
+- Possible solver work (an issue, not done here): at the minimum step size accept Newton at the round-off level of a
+  step-size-scaled residual, or a minimum step size relative to the step size; the round-off acceptance compares the
+  increments with $100\,\varepsilon$ times the largest coordinate (here the pressure, $1.2\cdot10^7$ Pa) and does not
+  trigger for these oscillations.

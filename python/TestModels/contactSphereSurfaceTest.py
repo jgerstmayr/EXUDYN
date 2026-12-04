@@ -12,7 +12,9 @@
 #           (f) a ball hitting a free plate in space: the velocities of the elastic impact, the reaction on the body
 #               of the surface;
 #           (g) a ball released beside the bottom pole of a bowl, a sphere patch with inward normal: it stays on the bowl;
-#           (h) a ball falling beside the same bowl as a two-sided surface: untouched.
+#           (h) a ball falling beside the same bowl as a two-sided surface: untouched;
+#           (i) a ball falling onto the bowl while it crosses the seam of the sphere patch 1.4 mm beside the pole: it
+#               stays on the bowl.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -200,6 +202,24 @@ mbs.SolveDynamic(Settings(0.4, 800))
 pH = mbs.GetObjectOutputBody(ballH, exu.OutputVariableType.Position)
 exu.Print('(h) beside the two-sided bowl: the ball', pH, ', in free fall to z =', -0.5*g*0.4**2)
 checks += [abs(pH[0] - 0.5) < 1e-10, abs(pH[2] + 0.5*g*0.4**2) < 1e-6]
+
+#(i) a ball falling onto the bowl of (g) at 2.1 m/s across the seam of the patch, the meridian of u = 0 and u = 1, 1.4 mm
+#    beside the pole: the closest point continues across the seam on the other side of the pole, the ball stays on the
+#    bowl (before, the closest point stayed on the seam and the ball fell through the bowl)
+mbs, mGround = NewSystem([0, 0, -0.45], 1.5)
+mBowlI = mbs.AddMarker(MarkerRigidSurface(markerNumber=mGround, patches=surfaces.SurfaceMatrix([surfaces.SpherePatch([0, 0, 0], Rb,
+                                          latitudeRange=[-0.5*np.pi, -0.3], inward=True)]), visualization=VMarkerRigidSurface(color=[0.6, 0.6, 0.8, 0.5])))
+ballI = mbs.CreateMassPoint(referencePosition=[0.0014, 0.05, -(Rb - rG) + 0.012], initialVelocity=[0, -2.1, 0], mass=0.45, gravity=[0, 0, -g],
+                            graphicsDataList=[graphics.Sphere(radius=rG, color=graphics.color.red, nTiles=16)])
+Contact(mbs, mbs.AddMarker(MarkerBodyPosition(bodyNumber=ballI)), mBowlI, sphereRadius=rG, contactStiffness=1e5, contactDamping=50)
+sI = mbs.AddSensor(SensorBody(bodyNumber=ballI, outputVariableType=exu.OutputVariableType.Position, storeInternal=True, writeToFile=False))
+mbs.Assemble()
+mbs.SolveDynamic(Settings(1., 2000))
+pI = mbs.GetObjectOutputBody(ballI, exu.OutputVariableType.Position)
+distancesI = np.linalg.norm(mbs.GetSensorStoredData(sI)[:, 1:4], axis=1)
+exu.Print('(i) across the seam beside the pole: the ball', pI, ', distance from the center', cMath.norm(pI), ', at most', np.max(distancesI),
+          ', expected about', Rb - rG)
+checks += [abs(cMath.norm(pI) - (Rb - rG)) < 1e-3, np.max(distancesI) < Rb - rG + 5e-3]
 
 if not testIsActive:
     for (SC, mbsv) in viewers:

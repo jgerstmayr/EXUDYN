@@ -4,7 +4,7 @@
 # Details:  exudyn.cMath: the math functions the C++ code of Exudyn computes with (sin, cos, ..., EM::Sin in
 #           C++), which give the same bits on every platform, for a float or a numpy array. The functions are
 #           compiled (the submodule exudyn._cMath, declared in definitions/pybindCMath.py, which also writes
-#           their documentation and cMath.pyi); this module takes them and adds pi and norm. Documented in the
+#           their documentation and cMath.pyi); this module takes them and the limits of Exudyn's Real and adds pi and norm. Documented in the
 #           Python-C++ interface, page Exudyn module functions.
 #
 # Authors:  Johannes Gerstmayr
@@ -23,7 +23,7 @@ from exudyn import _compiledModule
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'log', 'pow', 'sinh', 'cosh', 'tanh', 'cbrt',
-    'sqrt', 'pi', 'norm',
+    'sqrt', 'pi', 'maxFloat', 'epsFloat', 'norm',
     ]
 
 _cMath = _compiledModule._cMath
@@ -45,6 +45,8 @@ cbrt = _cMath.cbrt
 sqrt = _cMath.sqrt
 
 pi = _math.pi
+maxFloat = _cMath.maxFloat #the largest number of Exudyn's Real; -maxFloat the lowest
+epsFloat = _cMath.epsFloat #the machine epsilon of Exudyn's Real
 
 
 def norm(x):

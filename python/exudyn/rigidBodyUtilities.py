@@ -1254,7 +1254,7 @@ class JointAxisFeatures:
                                  limitsDamping=1e2, dynamicFriction=1.5, stickingStiffness=1e4)
         oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[oGround, b0], position=[0,0,0], axis=[0,0,1],
                                          axisFeatures=axis)
-        oConnector = mbs.GetObjectNumber('AxisConnector:hinge') #its Force is the torque about the axis
+        oConnector = oJoint.createInfo.axisConnectorNumber #its Force is the torque about the axis
         def PreStepUserFunction(mbs, t):
             mbs.SetObjectParameter(oConnector, 'offset', 0.4*sin(2*pi*t)) #the set angle
             mbs.SetObjectParameter(oConnector, 'velocityOffset', 0.8*pi*cos(2*pi*t))
@@ -1276,8 +1276,8 @@ class JointAxisFeatures:
             damping: the damping of the axis, acting against the velocity of q less velocityOffset (connector: damping)
             offset: the set value of q of the spring-damper, the set value of a PD servo with stiffness and damping, changed e.g. in a PreStepUserFunction by mbs.SetObjectParameter on the connector (connector: offset)
             velocityOffset: the set value of the velocity of q of the damper (connector: velocityOffset)
-            limitsLower: the lower limit of q, None for no limits; given together with limitsUpper (connector: limitStopsLower, useLimitStops)
-            limitsUpper: the upper limit of q, None for no limits (connector: limitStopsUpper)
+            limitsLower: the lower limit of q, None for none; a limit on one side only is given by the other None, which the connector gets as -exudyn.cMath.maxFloat (connector: limitStopsLower, useLimitStops)
+            limitsUpper: the upper limit of q, None for none; None with limitsLower is exudyn.cMath.maxFloat for the connector (connector: limitStopsUpper)
             limitsStiffness: the contact stiffness of the limits (connector: limitStopsStiffness)
             limitsDamping: the contact damping of the limits (connector: limitStopsDamping)
             backlash: the width of a play about the offset, 0 for none (connector: backlash)
@@ -1341,12 +1341,10 @@ class JointAxisFeatures:
             raise ValueError('ERROR in ' + where + ' in argument restitutionCoefficient: expected 0 < restitutionCoefficient <= 1, received ' + str(self.restitutionCoefficient))
         if not (isinstance(self.impactModel, exu.ContactImpactModel) or (IsInteger(self.impactModel) and self.impactModel in (0, 1, 2))):
             RaiseTypeError(where=where, argumentName='impactModel', received=self.impactModel, expectedType='exu.ContactImpactModel or 0, 1, 2')
-        if (self.limitsLower is None) != (self.limitsUpper is None):
-            raise ValueError('ERROR in ' + where + ' in arguments limitsLower and limitsUpper: give both or none; for a limit on one side, give a far value for the other')
-        if self.limitsLower is not None:
-            for name in ['limitsLower', 'limitsUpper']:
-                if not IsValidRealInt(getattr(self, name)):
-                    RaiseTypeError(where=where, argumentName=name, received=getattr(self, name), expectedType=ExpectedType.Real)
+        for name in ['limitsLower', 'limitsUpper']:
+            if getattr(self, name) is not None and not IsValidRealInt(getattr(self, name)):
+                RaiseTypeError(where=where, argumentName=name, received=getattr(self, name), expectedType='a real number or None')
+        if self.limitsLower is not None and self.limitsUpper is not None:
             if self.limitsLower > self.limitsUpper:
                 raise ValueError('ERROR in ' + where + ' in arguments limitsLower and limitsUpper: limitsLower (' + str(self.limitsLower)
                                  + ') must not be larger than limitsUpper (' + str(self.limitsUpper) + ')')
@@ -1365,8 +1363,8 @@ class JointAxisFeatures:
             raise ValueError('ERROR in ' + where + ' in argument servoOffsetUserFunction_t: it needs servoOffsetUserFunction')
 
     def HasLimits(self):
-        """True, if the axis has limits"""
-        return self.limitsLower is not None
+        """True, if the axis has a limit on one side or on both"""
+        return self.limitsLower is not None or self.limitsUpper is not None
 
     def HasServo(self):
         """True, if the axis has a servo constraint, by servoOffsetUserFunction"""
@@ -1403,7 +1401,9 @@ class JointAxisFeatures:
                       'impactModel': self.impactModel, 'restitutionCoefficient': self.restitutionCoefficient,
                       'minimumImpactVelocity': self.minimumImpactVelocity}
         if self.HasLimits():
-            parameters.update({'useLimitStops': True, 'limitStopsLower': self.limitsLower, 'limitStopsUpper': self.limitsUpper,
+            lower = -exu.cMath.maxFloat if self.limitsLower is None else self.limitsLower #a limit on one side
+            upper = exu.cMath.maxFloat if self.limitsUpper is None else self.limitsUpper
+            parameters.update({'useLimitStops': True, 'limitStopsLower': lower, 'limitStopsUpper': upper,
                                'limitStopsStiffness': self.limitsStiffness, 'limitStopsDamping': self.limitsDamping})
         return parameters
 

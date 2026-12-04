@@ -99,6 +99,8 @@ public: //made public for access via pybind
 		Real factor;		//!< s, of the size of the rotational entries of the mass matrix
 	};
 	ResizableArray<EulerParameterNode> eulerParameterNodes;
+	Matrix eulerParameterTerm;			//!< the 4 x 4 term of a node in the mass matrix, sized once: no allocation per evaluation (#3890)
+	ArrayIndex eulerParameterLTG;		//!< the global coordinates of that term
 
 	bool hasConstantMassMatrix; //!< avoid recomputation of mass matrix
 	bool computeMassMatrixInversePerBody;

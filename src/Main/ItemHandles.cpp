@@ -2,7 +2,7 @@
 * @brief		The item handles: the attributes of the bound index classes
 * @details		Details:
 				- docs/dev/design/itemHandles.md, section 3
-				- here: the parameters as attributes (__getattr__, __setattr__), mainSystem, typeName;
+				- here: the parameters as attributes (__getattr__, __setattr__), mainSystem, typeName, ==, hash;
 				  the functions of the handles that call MainSystem (GetDict, GetOutput, ...) are in
 				  python/exudyn/misc/itemHandles.py
 *
@@ -50,6 +50,53 @@ namespace
 		if (handle == nullptr) { return false; }
 		handle->SetMainSystem(&mainSystem, mainSystem.handleToken.Get());
 		return true;
+	}
+
+	//! true if item is an index of one of the kinds
+	bool IsIndexType(const py::handle& item)
+	{
+		InitIndexTypes();
+		PyTypeObject* type = Py_TYPE(item.ptr());
+		for (PyTypeObject* indexType : indexTypes) { if (type == indexType) { return true; } }
+		return false;
+	}
+
+	//! a == b of an index: with an index of the same kind equal if number and system agree (two indices without
+	//! system by the number), with an int by the number, with None false; everything else raises a TypeError
+	template<class TItemIndex>
+	bool IndexEquals(const TItemIndex& self, const py::object& other, const char* className)
+	{
+		if (other.is_none()) { return false; }
+		if (py::isinstance<TItemIndex>(other))
+		{
+			const TItemIndex& index = other.cast<const TItemIndex&>();
+			if ((self.mainSystem == nullptr) != (index.mainSystem == nullptr))
+			{
+				throw py::type_error(STDstring(className) + " == " + className + ": an index of a system and an index without system ("
+					+ className + "(3)) are not compared; compare their numbers, int(a) == int(b)");
+			}
+			if (self.GetIndex() != index.GetIndex()) { return false; }
+			//the same system: the same MainSystem and the same token, which a reset renews
+			return self.mainSystem == index.mainSystem && !self.token.owner_before(index.token) && !index.token.owner_before(self.token);
+		}
+		if (!PyBool_Check(other.ptr()) && PyIndex_Check(other.ptr()) && !IsIndexType(other))
+		{
+			return self.GetIndex() == py::cast<Index>(py::int_(other));
+		}
+		throw py::type_error(STDstring(className) + " == " + STDstring(py::str(Py_TYPE(other.ptr())->tp_name)) +
+			": an index compares with an index of the same kind (" + className + "), with an int or with None");
+	}
+
+	//! ==, != and hash of an index class; the hash is the one of the number, as an index equals its int
+	template<class TItemIndex>
+	void DefineComparison(py::class_<TItemIndex>& c, const char* className)
+	{
+		c.def("__eq__", [className](const TItemIndex& self, const py::object& other) { return IndexEquals(self, other, className); },
+			"a == b: for an index of the same kind equal if the number and the system agree, for an int if the number agrees, false for None; a TypeError otherwise")
+		 .def("__ne__", [className](const TItemIndex& self, const py::object& other) { return !IndexEquals(self, other, className); },
+			"the negation of ==")
+		 .def("__hash__", [](const TItemIndex& self) { return py::hash(py::int_(self.GetIndex())); },
+			"the hash of the number");
 	}
 
 	//! the system of a handle; raises if the index has none, or if it was reset or deleted
@@ -129,6 +176,7 @@ namespace
 			"the MainSystem of the item")
 		 .def_property_readonly("typeName", [](const TItemIndex& self) { return STDstring(HandleItem(self)->GetParameterIDTable().typeName); },
 			"the class name of the item in exudyn.itemInterface, e.g. 'ObjectMassPoint'");
+		DefineComparison(c, className);
 	}
 }
 
@@ -199,6 +247,7 @@ namespace
 			"the MainSystem of the material")
 		 .def_property_readonly("typeName", [](const MaterialIndex& self) { return STDstring(HandleItem(self)->GetParameterIDTable().typeName); },
 			"the class name of the material in exudyn.itemInterface, e.g. 'MaterialSolidBasic'");
+		DefineComparison(c, "MaterialIndex");
 	}
 }
 

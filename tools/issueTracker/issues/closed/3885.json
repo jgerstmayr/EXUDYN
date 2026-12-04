@@ -1,0 +1,15 @@
+{
+  "number": 3885,
+  "title": "createInfo as attributes, == of the indices by number and system",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "oBody.createInfo.loadNumber besides the dict access, an empty createInfo instead of None; == of two indices: the same type, number and system, an index with an int by its number, with None False, everything else a TypeError; hash of the number; the docs: a handle is not added again, a group object of a material used at once",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 17:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "createInfo of a handle gives its items also as attributes, oBody.createInfo.loadNumber, and is empty for an item that no Create function made. == of two indices compares kind, number and system; an index equals an int of its number and is not equal to None; other comparisons raise a TypeError; the hash is that of the number.",
+  "resolvedInVersion": "1.14.114"
+}

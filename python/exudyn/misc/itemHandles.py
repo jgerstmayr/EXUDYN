@@ -23,7 +23,7 @@ from exudyn.misc.extensionRegistry import extends
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ItemVisualization', 'StoreCreateInfo', 'HandleGetItemDict', 'HandleGetOutput', 'HandleGetOutputBody', 'HandleGetValues',
+    'ItemVisualization', 'CreateInfo', 'StoreCreateInfo', 'HandleGetItemDict', 'HandleGetOutput', 'HandleGetOutputBody', 'HandleGetValues',
     'HandleGetStoredData', 'HandleInspect', 'HandleComputeItem',
     ]
 
@@ -70,21 +70,34 @@ class ItemVisualization:
         return str(dict(self))
 
 
+class CreateInfo(dict):
+    """What a Create function added besides its main item: a dict of handles whose keys are also attributes,
+    oBody.createInfo.loadNumber or oBody.createInfo['loadNumber']; a key that is not there raises AttributeError with
+    the keys that are; empty for an item that no Create function made."""
+    __slots__ = ()
+
+    def __getattr__(self, name):
+        if name in self:
+            return self[name]
+        raise AttributeError("createInfo has no '" + name + "'; it has: " + (', '.join(self) if len(self) else 'nothing'))
+
+
 def _Visualization(self):
     """the visualization parameters of the item as attributes, oBody.visualization.show = False"""
     return ItemVisualization(self)
 
 
 def _CreateInfo(self):
-    """the items that the Create function of this item added besides it, a dict of handles (oBody.createInfo['loadNumber']);
-    None for an item that no Create function made, made with returnDict=True, or after mbs.Reset() or a deletion"""
+    """the items that the Create function of this item added besides it, a CreateInfo of handles
+    (oBody.createInfo.loadNumber); empty for an item that no Create function made, made with returnDict=True, or after
+    mbs.Reset() or a deletion"""
     store = self.mainSystem.sys.get('createInfo')
     entry = store.get((type(self).__name__, int(self))) if store else None
     if entry is None:
-        return None
+        return CreateInfo()
     mbs = self.mainSystem
-    return {key: ([item._WithSystem(mbs) for item in value] if isinstance(value, list) else value._WithSystem(mbs))
-            for (key, value) in entry.items()}
+    return CreateInfo({key: ([item._WithSystem(mbs) for item in value] if isinstance(value, list) else value._WithSystem(mbs))
+                       for (key, value) in entry.items()})
 
 
 def _Iterate(self):

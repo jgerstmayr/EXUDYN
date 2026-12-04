@@ -196,7 +196,7 @@ The transcendental functions - `sin`, `exp`, `atan2`, ... - are not correctly ro
 
 Each function takes a float, which gives a float, or a list or numpy array, which gives a numpy array of the same shape; the two arguments of `atan2` and `pow` are broadcast like numpy does. A symbolic argument, an `exudyn.symbolic.Real`, gives the function of `exudyn.symbolic` (all but `cbrt`; for `atan2` and `pow` also mixed with a float), so that one function written with `exudyn.cMath` runs on numbers and is recorded as symbolic user function. A call with one float takes about 0.2 microseconds, against 0.03 of `math.sin`; on arrays the functions are as fast as numpy. `sqrt` is correctly rounded on every platform, also in `math` and `numpy`; it is here so that one import serves. Python's `x**0.5` and `x**y` call the library's `pow` and differ per platform: use `sqrt`, or `pow` of this module. A complex array is not supported: it loses its imaginary part, with the ComplexWarning of numpy.
 
-Usage: `from exudyn.cMath import sin, cos, pi`, or `import exudyn.cMath as cm` and `cm.sin(x)`. The functions are:
+Usage: `from exudyn.cMath import sin, cos, pi`, or `import exudyn.cMath as cm` and `cm.sin(x)`. The functions and numbers are:
 - **`sin(x)`**: sine of x (in radians); calls EM::Sin of the C++ code
 - **`cos(x)`**: cosine of x (in radians); calls EM::Cos of the C++ code
 - **`tan(x)`**: tangent of x (in radians); calls EM::Tan of the C++ code
@@ -213,6 +213,8 @@ Usage: `from exudyn.cMath import sin, cos, pi`, or `import exudyn.cMath as cm` a
 - **`atan2(y, x)`**: arc tangent of y/x in [-pi, pi], with the quadrant of the point (x, y); y is the FIRST argument, as in math.atan2; calls EM::Atan2 of the C++ code
 - **`pow(x, y)`**: x to the power y; calls EM::Pow of the C++ code
 - **`pi`**: the float closest to pi, the same as math.pi; defined in python/exudyn/cMath.py
+- **`maxFloat`**: the largest number of the Real of Exudyn's C++ code, 1.7976931348623157e308 for double; -maxFloat is the lowest; for a bound that is never reached, a limit stop on one side
+- **`epsFloat`**: the machine epsilon of the Real of Exudyn's C++ code, the distance from 1 to the next number, 2.220446049250313e-16 for double; the unit in the last place of a number x is about epsFloat*abs(x)
 - **`norm(x)`**: the Euclidean norm of a vector, or the Frobenius norm of a matrix: the square root of the sum of the squares, added by math.fsum without rounding before the end; numpy.linalg.norm sums in an order that depends on the BLAS library and the CPU; defined in python/exudyn/cMath.py
 
 (sec-exudyn-cutilities)=

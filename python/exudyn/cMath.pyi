@@ -3,7 +3,7 @@
 from typing import Union
 from numpy.typing import ArrayLike, NDArray
 
-__all__ = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'exp', 'log', 'sinh', 'cosh', 'tanh', 'cbrt', 'sqrt', 'atan2', 'pow', 'norm', 'pi']
+__all__ = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'exp', 'log', 'sinh', 'cosh', 'tanh', 'cbrt', 'sqrt', 'atan2', 'pow', 'norm', 'pi', 'maxFloat', 'epsFloat']
 
 def sin(x: ArrayLike) -> Union[float, NDArray]: 
     """Sine of x (in radians); calls EM::Sin of the C++ code."""
@@ -52,6 +52,10 @@ def pow(x: ArrayLike, y: ArrayLike) -> Union[float, NDArray]:
     ...
 pi:float
 """the float closest to pi, the same as math.pi; defined in python/exudyn/cMath.py."""
+maxFloat:float
+"""the largest number of the Real of Exudyn's C++ code, 1.7976931348623157e308 for double; -maxFloat is the lowest; for a bound that is never reached, a limit stop on one side."""
+epsFloat:float
+"""the machine epsilon of the Real of Exudyn's C++ code, the distance from 1 to the next number, 2.220446049250313e-16 for double; the unit in the last place of a number x is about epsFloat*abs(x)."""
 def norm(x: ArrayLike) -> float: 
     """The Euclidean norm of a vector, or the Frobenius norm of a matrix: the square root of the sum of the squares, added by math.fsum without rounding before the end; numpy.linalg.norm sums in an order that depends on the BLAS library and the CPU; defined in python/exudyn/cMath.py."""
     ...

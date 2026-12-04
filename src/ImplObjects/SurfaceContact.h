@@ -83,13 +83,27 @@ inline bool SurfaceClosestPoint(const CSystemData& systemData, const CMarker& su
 		{
 			Index n = neighbours[e]; //not changed by ClosestSurfacePoint on one patch
 			if (!(edges & (1 << e)) || n < 0 || (restricted && reachable->count(n) == 0)) { continue; }
-			//on the neighbour from the middle of its edge to patch, its point at the edge point, then the closest point
+			//on the neighbour from the point of its edge to patch at the edge point - the parameter along the edge, or
+			//its reverse, whichever is closer: the edges are paired in either direction -, its point at the edge
+			//point, then the closest point; from the middle of the edge the first iteration may pass a pole on the
+			//edge and end on the edge it came from, at the seam of a sphere (#3889)
 			Index across[4];
 			surfaceMarker.SurfacePatchNeighbours(n, across);
 			Real uN = 0.5, vN = 0.5;
+			const Real s = (e < 2) ? v : u; //the parameter along the edge e
 			for (Index f = 0; f < 4; f++)
 			{
-				if (across[f] == patch && !(n == patch && f == e)) { EGeometry::Surface::EdgeParameters(f, 0.5, uN, vN); break; }
+				if (across[f] == patch && !(n == patch && f == e))
+				{
+					Real uR, vR;
+					EGeometry::Surface::EdgeParameters(f, s, uN, vN);
+					EGeometry::Surface::EdgeParameters(f, 1. - s, uR, vR);
+					surfaceMarker.ComputeSurfaceData(systemData, n, uN, vN, false, next, configuration);
+					const Real distanceS = (next.position - surface.position).GetL2NormSquared();
+					surfaceMarker.ComputeSurfaceData(systemData, n, uR, vR, false, next, configuration);
+					if ((next.position - surface.position).GetL2NormSquared() < distanceS) { uN = uR; vN = vR; }
+					break;
+				}
 			}
 			bool ok = surfaceMarker.ClosestSurfacePoint(systemData, surface.position, n, uN, vN, false, 0., configuration);
 			ok = surfaceMarker.ClosestSurfacePoint(systemData, x, n, uN, vN, false, 0., configuration) && ok;

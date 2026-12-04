@@ -69,7 +69,8 @@ def testTheModuleHasWhatItsStubSays(module):
     assert getattr(exu, name) is module
     if module is cMath:
         assert cMath.pi == math.pi
-        assert sorted(cMath.__all__) == sorted(functionNames + ['pi', 'norm'])
+        assert sorted(cMath.__all__) == sorted(functionNames + ['pi', 'maxFloat', 'epsFloat', 'norm'])
+        assert cMath.maxFloat == np.finfo(float).max and cMath.epsFloat == np.finfo(float).eps #Real is double
     stubFile = os.path.join(os.path.dirname(module.__file__), name + '.pyi')
     with open(stubFile, 'r', encoding='utf8') as file:
         tree = ast.parse(file.read())
@@ -77,4 +78,4 @@ def testTheModuleHasWhatItsStubSays(module):
     stubNames |= {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     stubNames |= {node.name for node in tree.body if isinstance(node, ast.ClassDef)} #KinematicChain (#3259)
     assert stubNames == set(module.__all__)
-    assert all(callable(getattr(module, n)) or n == 'pi' for n in module.__all__)
+    assert all(callable(getattr(module, n)) or n in ('pi', 'maxFloat', 'epsFloat') for n in module.__all__)

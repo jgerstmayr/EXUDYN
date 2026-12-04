@@ -147,7 +147,9 @@ patch and of its neighbours, as in section 6).
   stops at an edge with the distance decreasing outward - the tangential component of the distance vector above
   $10^{-10}$ of the distance (`SurfaceEdgesOfPoint`; at a vanishing tangent, the corner of a triangle, also on the edges
   of the other parameter) -, the iteration continues on the neighbour across that edge, from its point closest to the
-  edge point (started in the middle of its edge to the patch), and takes it if its closest point is closer, at most
+  edge point (started on its edge to the patch at the parameter of the edge point along the edge, or its reverse,
+  whichever is closer - from the middle of the edge it may pass the pole of a sphere and end on the other copy of the
+  seam, #3889), and takes it if its closest point is closer, at most
   three times per evaluation (`surfaceWalkSteps`); on a deformable surface only into the patches whose coordinates the
   item has. The force during the Newton iteration is that of the true closest point, continuous on a G1 surface.
 - **The geometry.** Inside the patch - the closest point inside $(0, 1)^2$, or the distance vector along the normal -

@@ -2,11 +2,15 @@
   "number": 3884,
   "title": "Robot joints built with the JointAxisFeatures function: one connector per joint for spring, stops and friction",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IDEA",
   "effort": "MEDIUM",
   "description": "Robot._AddJointConnectors adds a second connector for the end stops; with stops, friction and backlash in one ObjectConnectorCoordinateSpringDamperExt, the joints of a robot with redundant coordinates can be built by the same function as JointAxisFeatures, one connector per joint.",
   "dateRaised": "2026-12-04",
   "deadline": "2027-06-02",
-  "file": "python/exudyn/robotics/roboticsCore.py"
+  "dateResolved": "2026-12-04 17:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/robotics/roboticsCore.py",
+  "releaseNotes": "Robots: the friction and the end stops of a joint are one ObjectConnectorCoordinateSpringDamperExt, its parameters mapped by JointAxisFeatures as in the Create functions of the joints; jointFrictionList and jointEndStopList hold it.",
+  "resolvedInVersion": "1.14.113"
 }
