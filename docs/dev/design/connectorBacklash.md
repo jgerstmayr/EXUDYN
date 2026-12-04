@@ -238,4 +238,40 @@ naming its argument; no item added without `axisFeatures`.
    robots are often solved explicitly.
 2. **A joint given by markers** (RG9.29.3): `itemNumbers` with rigid markers, the joint coordinate by a relative
    coordinate marker of two markers instead of two bodies, so that also a marker of a superelement carries the axis
-   features; refused until then.
+   features; refused until then. The proposal: section 8.5.
+
+### 8.5 Proposal: the joint coordinate of two markers (RG9.29.3)
+
+**Two new markers**, beside the two of bodies, which stay:
+
+- `MarkerRelativeRotationCoordinate(markerNumbers=[m0, m1], axis0, localRotation0, localRotation1, offset, nodeNumber)`:
+  the rotation of the frame of marker 1 relative to the frame of marker 0 about `axis0`, the formulas of
+  `MarkerBodiesRelativeRotationCoordinate` with the frames of the markers instead of those of the bodies
+  (`localRotation0/1` turn them, as there, for a marker that the user gave, whose frame is not the joint frame);
+  the data node continues the angle beyond $\pm\pi$.
+- `MarkerRelativeTranslationCoordinate(markerNumbers=[m0, m1], axis0, offset)`: the translation of the point of
+  marker 1 relative to the point of marker 0 along `axis0` of the frame of marker 0.
+- Both take two rigid markers, each with position and orientation and their Jacobians: MarkerBodyRigid,
+  MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid; `CheckPreAssembleConsistency` refuses others,
+  and a marker number that is not below their own.
+
+**The coordinates without a change of the system**: the marker computes the global ODE2 coordinates of its two
+markers in `AssembleCoordinates` (`ComputeMarkerODE2LTGarray` of each, in marker order, so a superelement marker has
+its own part of the coordinates already) and returns them as `GetODE2CoordinateSubset()`, the way the
+superelement markers give a part of the coordinates of their object. The coordinate lists of the connectors and
+the loads take the subset first, so nothing in CSystem changes. `ComputeMarkerData` calls `ComputeMarkerData` of the
+two markers and puts their rotation (or position) Jacobians side by side, as the body markers do with the two
+bodies. Its type: Coordinate, with Node and HasPostNewton for the data node of the rotation.
+
+**In the Create functions**: `AddJointAxisFeatures` takes `itemNumbers` instead of `bodyNumbers`, each a rigid body,
+a ground object or a rigid marker; a pair with a marker gets the new markers on the markers of the joint, a pair of
+two bodies keeps the markers of bodies, so that no result of a model without markers moves. `_CheckJointAxisFeatures`
+allows rigid markers. The universal joint the same way, by `localRotation0/1`.
+
+**Tests**: a TestModel with a revolute joint on a marker of an `ObjectFFRFreducedOrder` with `axisFeatures` (spring,
+limit, the servo), and a rigid body by MarkerBodyRigid against the markers of bodies (the same motion to round-off);
+a mini example for each marker; the refusals (a position marker, a marker added after).
+
+**Open for the maintainer**: (a) the names; (b) the pair of two bodies kept on the markers of bodies, or all pairs on
+the new markers (one way, but results move by round-off, and the markers of bodies would become a special case to
+deprecate later); (c) MarkerNodeRigid included (no extra work, it gives the Jacobians as the others).

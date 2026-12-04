@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.118.dev1
+- Exudyn version = 1.14.119.dev1
 - last change = 2026-12-04
 - Number of issues = 3892
-- Number of resolved issues = 3871 (118 in current version)
+- Number of resolved issues = 3872 (119 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12681,7 +12681,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The implicit solver fails at a polytope edge with friction (#3888)
-  - description: hydraulicTipper.py: CreateConvexConvexContact with friction, crates tipping over the rear edge of the bed at t = 5.61 s; the implicit solver fails, the example uses RK44
-  - **remarks:** 2026-12-04 analysis (log rg13-16): not the convex contact; a switching contact point drives the step to minimumStepSize 1e-8, where Newton stalls on the round-off of the hydraulic pressure equations; the demo passes implicitly with minimumStepSize=1e-6. Open: the decision of the maintainer.
-  - date raised: 2026-12-04

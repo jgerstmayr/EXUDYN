@@ -78,15 +78,15 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The implicit solver at a polytope edge** (RG13.16): the decision of the maintainer on the options of the analysis.
-2. **JointAxisFeatures with markers in itemNumbers** (RG9.29.3, low priority): the way proposed first.
-3. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+1. **JointAxisFeatures with markers in itemNumbers** (RG9.29.3, low priority): the decision of the maintainer on the
+   proposal (connectorBacklash.md, section 8.5).
+2. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-4. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-5. **Smaller open steps**: the heat equation of the solid (RG15.2).
-6. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
-7. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*).
+4. **Smaller open steps**: the heat equation of the solid (RG15.2).
+5. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
+6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*).
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -130,7 +130,6 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.16 The implicit solver fails at a polytope edge with friction
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -163,7 +162,7 @@ when there is more time; RG14 is done by someone else.
 | RG9 | OPEN | 2 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 6 | Advanced solvers |
+| RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -808,7 +807,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #### **OPEN_RG9.29.3** JointAxisFeatures with markers in itemNumbers - low priority
 
-#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first.
+#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first. Proposed 2026-12-04: [connectorBacklash.md](../dev/design/connectorBacklash.md) section 8.5 - MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate of two rigid markers, their coordinates the subset of the two markers (no change of the system); open: the decision of the maintainer on its three questions.
 
 ### **CLOSED_RG9.30** Marbles fall through the bowl at its vertical pole
 
@@ -939,9 +938,9 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #2110 (triage 2026-11-26): an evaluation first.
 
-### **OPEN_RG13.16** The implicit solver fails at a polytope edge with friction
+### **CLOSED_RG13.16** The implicit solver fails at a polytope edge with friction
 
-#3888. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. CreateConvexConvexContact with friction: the implicit solver fails at t = 5.61 s, where the crates tip over the rear edge of the bed, also without the crate-crate contacts; the demo uses RK44. 2026-12-04, analysis: not the contact (smooth there) - a switching contact point drives the step to `minimumStepSize` (1e-8), where Newton stalls on the round-off of the hydraulic pressure equations; passes with `minimumStepSize = 1e-6` (16 to 21 s against 23 to 29 s of RK44). Open: the decision of the maintainer - the demo implicit with that setting, or the solver accepting Newton at the minimum step size by a scaled residual, or a minimum step size relative to the step size. [log](exudynRevisionLog1.15.md#rg13-16)
+#3888. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. CreateConvexConvexContact with friction: the implicit solver fails at t = 5.61 s, where the crates tip over the rear edge of the bed, also without the crate-crate contacts; the demo uses RK44. 2026-12-04, analysis: not the contact (smooth there) - a switching contact point drives the step to `minimumStepSize` (1e-8), where Newton stalls on the round-off of the hydraulic pressure equations; passes with `minimumStepSize = 1e-6` (16 to 21 s against 23 to 29 s of RK44). Maintainer 2026-12-04: the demo implicit with that setting and the revolute joint, the explicit solver as an option. Done 2026-12-04: `useExplicitSolver` in hydraulicTipper.py. [log](exudynRevisionLog1.15.md#rg13-16)
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

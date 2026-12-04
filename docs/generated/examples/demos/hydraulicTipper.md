@@ -16,8 +16,10 @@ You can view and download this file on Github: [hydraulicTipper.py](https://gith
 #           and 2 degrees after it. The crates stick on the bed with Coulomb friction until the tilt reaches the
 #           friction angle, slide off over the rear edge, fall and tumble in the pit. The crates are convex polytopes
 #           against the bed, the quay, the pit floor and each other (mbs.CreateConvexConvexContact, with friction).
-#           The explicit RK44 solver integrates the model, as the implicit one still fails where a crate tips over the
-#           rear edge of the bed; the hinge of the bed is therefore a stiff rigid-body spring-damper instead of a joint.
+#           The implicit solver integrates the model with a revolute joint as the hinge of the bed; the minimum step
+#           size of 1e-6 keeps the step reductions where a contact point switches above the round-off of the stiff
+#           pressure equations. With useExplicitSolver = True the explicit RK44 solver integrates it instead, the hinge
+#           then a stiff rigid-body spring-damper, as the explicit solvers take no joints.
 #           Printed after the run: the tilt at which each crate starts to slide, against the friction angle, the
 #           largest head pressure, and where the crates rest.
 #
@@ -33,6 +35,8 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn import cMath
 import numpy as np
+
+useExplicitSolver = False #True: RK44 with the hinge as a stiff spring-damper
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -69,9 +73,12 @@ bedGraphics += [graphics.Brick(centerPoint=[0, y, 0.35], size=[Lb, 0.08, 0.6], c
 bedGraphics += [graphics.Brick(centerPoint=[0.5*Lb - 0.05, 0, 0.55], size=[0.1, Wb, 1.0], color=graphics.color.orange, addEdges=True)]
 bedInertia = InertiaCuboid(density=2000, sideLengths=[Lb, Wb, tb])   #800 kg
 oBed = mbs.CreateRigidBody(inertia=bedInertia, referencePosition=pBed, gravity=[0, 0, -g], graphicsDataList=bedGraphics)
-#the hinge: stiff in all directions except the rotation about y
-mbs.CreateRigidBodySpringDamper(itemNumbers=[oGround, oBed], localPosition0=pHinge, localPosition1=pHinge - pBed,
-                                stiffness=np.diag([1e8]*3 + [1e7, 0, 1e7]), damping=np.diag([2e5]*3 + [1e4, 0, 1e4]), drawSize=0.12)
+#the hinge: a revolute joint about y, or for the explicit solver a spring-damper stiff in all directions except that rotation
+if useExplicitSolver:
+    mbs.CreateRigidBodySpringDamper(itemNumbers=[oGround, oBed], localPosition0=pHinge, localPosition1=pHinge - pBed,
+                                    stiffness=np.diag([1e8]*3 + [1e7, 0, 1e7]), damping=np.diag([2e5]*3 + [1e4, 0, 1e4]), drawSize=0.12)
+else:
+    mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBed], position=pHinge, axis=[0, 1, 0], axisRadius=0.06, axisLength=1.0)
 
 #the hydraulic cylinder from the chassis to the bed
 pBase = np.array([2.6, 0, 0.35])                  #on the cross member, between the rails
@@ -137,11 +144,13 @@ sPressure = mbs.AddSensor(SensorNode(nodeNumber=nPressure, outputVariableType=ex
 sCrates = [mbs.AddSensor(SensorBody(bodyNumber=c, outputVariableType=exu.OutputVariableType.Position, storeInternal=True)) for c in crates]
 mbs.Assemble()
 
-tEnd, h = 14, 5e-4
+tEnd, h = 14, (5e-4 if useExplicitSolver else 1e-3)
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
 simulationSettings.timeIntegration.verboseMode = 1
+if not useExplicitSolver:
+    simulationSettings.timeIntegration.minimumStepSize = 1e-6 #the step reductions where a contact point switches stop there
 simulationSettings.solution.file.write = False
 simulationSettings.solution.storeInternal = True #for the SolutionViewer
 simulationSettings.solution.file.writePeriod = 0.02
@@ -159,7 +168,7 @@ v.openGL.advanced.initialModelRotation = RotationMatrixZ(-0.8) @ RotationMatrixX
 
 SC.renderer.Start()         #the render window shows the simulation while it runs
 SC.renderer.DoIdleTasks()   #press SPACE to start
-mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44)
+mbs.SolveDynamic(simulationSettings, solverType=exu.DynamicSolverType.RK44 if useExplicitSolver else exu.DynamicSolverType.GeneralizedAlpha)
 SC.renderer.DoIdleTasks()   #press Q to continue to the SolutionViewer
 SC.renderer.Stop()
 

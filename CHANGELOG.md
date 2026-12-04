@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 117 | 1.14.118 |
+| 1.14 | Parker | 118 | 1.14.119 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.119** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The implicit solver fails at a polytope edge with friction (#3888)
+  - description: hydraulicTipper.py: CreateConvexConvexContact with friction, crates tipping over the rear edge of the bed at t = 5.61 s; the implicit solver fails, the example uses RK44
+  - **notes:** hydraulicTipper.py runs with the implicit solver and a revolute joint as the hinge of the bed: the minimum step size of 1e-6 keeps the step reductions, where a contact point of a crate switches, above the round-off of the stiff pressure equations of the hydraulic cylinder; useExplicitSolver = True runs it with RK44 and a stiff spring-damper as the hinge.
+  - date resolved: **2026-12-04 20:57**, date raised: 2026-12-04
 - **1.14.118** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadURDFgraphics reads Collada (.dae) meshes (#3891)
   - description: robotsDrawing.py carries a URDF copy with STL meshes, as LoadURDFgraphics reads no .dae; a reader of the triangles of Collada files with the standard library and numpy
   - **notes:** AddURDFgraphics and LoadURDFgraphics read Collada (.dae) visual meshes with the colors of their materials, besides STL; robotsDrawing.py draws the UR5 with its visual meshes.

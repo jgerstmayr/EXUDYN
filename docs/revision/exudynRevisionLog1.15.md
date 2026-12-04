@@ -2234,7 +2234,8 @@ RG4.60 to RG4.69.
 <a id="rg13-16"></a>
 ### RG13.16 — The implicit solver in hydraulicTipper.py: the minimum step size, not the convex contact (2026-12-04, #3888)
 
-- Analysis only, no change of the code or the demo (open: the choice of the options below).
+- Maintainer 2026-12-04: the demo implicit, with the revolute joint and `minimumStepSize = 1e-6`, and an option to
+  run it explicitly; the solver unchanged.
 - reproTipperImplicit.py (generalized-alpha, revolute joint, no crate-crate contacts, $h = 10^{-3}$, 1.14.112): the
   step at 5.6107 s now passes by the round-off acceptance of Newton (#3643, 22 `newtonRoundOff` events), and the run
   fails at 5.96997 s, where crates 0 and 1 land on an edge on the pit floor (two corners 1.8e-5 and 9.6e-5 m above it,
@@ -2269,3 +2270,9 @@ RG4.60 to RG4.69.
   step-size-scaled residual, or a minimum step size relative to the step size; the round-off acceptance compares the
   increments with $100\,\varepsilon$ times the largest coordinate (here the pressure, $1.2\cdot10^7$ Pa) and does not
   trigger for these oscillations.
+- hydraulicTipper.py: `useExplicitSolver = False` at the top; implicit: generalized-alpha, `CreateRevoluteJoint` as the
+  hinge, $h = 10^{-3}$, `minimumStepSize = 1e-6`, 16.2 s, the slides at 18.3 and 18.5 deg, head pressure 119 bar, all
+  four crates flat in the pit ($z = -1.6$); raytraced images at 0, 3.5, 5, 6 and 14 s looked at. Explicit: RK44 with
+  the rigid-body spring-damper as before, $h = 5\cdot10^{-4}$; `minimumStepSize` set for the implicit solver only, as
+  the explicit solvers also reduce the step to the recommended step size of the contacts, and with $10^{-6}$ one crate
+  fell through the pit floor (with the default it rests in the pit, as committed).
