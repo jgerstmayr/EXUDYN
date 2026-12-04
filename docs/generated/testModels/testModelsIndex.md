@@ -64,6 +64,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`connectorOutputVariablesTest.py <connectorOutputVariablesTest>` | Reading the output variables of connectors and joints (#2735), and what happens with one an item does not declare: (1) ... |
 | {doc}`connectorRigidBodySpringDamperTest.py <connectorRigidBodySpringDamperTest>` | Test for RigidBodySpringDamper with springForceTorqueUserFunction |
 | {doc}`constraintDriftTest.py <constraintDriftTest>` | The drift of the constraints (#565): a pendulum of length 1, a mass point on a distance constraint, and a free rigid ... |
+| {doc}`constraintScalingStiffTest.py <constraintScalingStiffTest>` | The scaling of the constraint equations by the stiffness of the coordinates, linearSolver.scaleConstraints: a steel ... |
 | {doc}`contactBeamImpactTest.py <contactBeamImpactTest>` | Flexible beams hitting each other and a rigid rod through ObjectContactCurveCurve on MarkerBeamCurve: (a) a free beam ... |
 | {doc}`contactCircleCable2DTest.py <contactCircleCable2DTest>` | ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share the gap and the forces: an ANCF cable ... |
 | {doc}`contactCircleCurveTest.py <contactCircleCurveTest>` | ObjectContactCircleCurve: a circle of a rigid marker, a wheel, against a tube: (a) a wheel with a round rim at rest on ... |

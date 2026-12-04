@@ -272,24 +272,7 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
     STOPTIMER(timer.jacobianODE1);
 
 	STARTTIMER(timer.jacobianAE);
-	//the sparse LU orders the columns for little fill: with constraint rows of order 1 against a stiffness of 1e10, it
-	//fulfills the constraints only to the round-off of the stiffness rows, 1e-5 of the displacements of a clamped solid;
-	//the algebraic equations and the Lagrange multipliers are therefore scaled by the power of 2 next to the largest
-	//diagonal entry of the ODE2 rows, which the Newton solve undoes exactly (#3863)
-	scalingAE = 1.;
-	const GeneralMatrixEigenSparse* jacobianSparse = dynamic_cast<const GeneralMatrixEigenSparse*>(data.systemJacobian);
-	if (data.nAE != 0 && jacobianSparse && !computationalSystem.GetPythonUserFunctions().systemJacobianFunction.IsValid())
-	{
-		Vector diagonal(data.nODE2, 0.);
-		for (const SparseTriplet& triplet : jacobianSparse->GetSparseTriplets())
-		{
-			if (triplet.row() == triplet.col() && triplet.row() < data.nODE2) { diagonal[triplet.row()] += triplet.value(); }
-		}
-		Real maximum = 0.;
-		for (Real value : diagonal) { maximum = EXUstd::Maximum(maximum, fabs(value)); }
-		if (maximum > 0. && std::isfinite(maximum)) { scalingAE = std::ldexp(1., EXUstd::Minimum(EXUstd::Maximum(std::ilogb(maximum), -150), 150)); } //squared in the AE_AE block
-		if (IsVerbose(3)) { Verbose(3, "    scaling of the algebraic equations = " + EXUstd::ToString(scalingAE) + "\n"); }
-	}
+	scalingAE = ComputeScalingAE(computationalSystem, simulationSettings, *(data.systemJacobian)); //the constraints scaled by the stiffness (#3863, #3867)
 	//add jacobian algebraic equations part to system jacobian:
 	computationalSystem.JacobianAE(data.tempCompDataArray, newton, *(data.systemJacobian), scalingAE, scalingAE, scalingAE, false, scalingAE,
 		simulationSettings.staticSolver.constrainODE1Coordinates ? 0. : -scalingAE, scalingAE*scalingAE);// C_q^T as in the time integration (#3562); the ODE1 rows without lambda if they are constrained (#3143)

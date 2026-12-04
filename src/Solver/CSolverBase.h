@@ -74,7 +74,8 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	Real initializationComputationTime = 0.; //!< the computations of InitializeSolver, such as the factorization of the initial accelerations, which SolveSystem adds to timer.total
 	Index stepsSinceLastStepSizeReduction = 0; //!< steps since the step size was reduced; an increase waits for adaptiveStepRecoverySteps of them
 	Real pausedSeconds = 0.; //!< wall-clock time the simulation was paused (SPACE, pauseAfterEachStep), not counted by the real-time mode (#2905)
-	Real scalingAE = 1.; //!< the factor, a power of 2, of the algebraic equations and the Lagrange multipliers in the Jacobian; the Newton solve scales the residual and the increment by it (#3863)
+	Real scalingAE = 1.; //!< the factor, a power of 2, of the algebraic equations and the Lagrange multipliers in the Jacobian, from the stiffness of the coordinates (ComputeScalingAE); the Newton solve scales the residual and the increment by it (#3863, #3867)
+	bool scalingAEsuspended = false; //!< true after a Jacobian was singular with scalingAE: the run continues without it (SuspendScalingAE)
 	CSystemState outputEndOfStepState; //!< the state at the end of the step while the output within the step is written (#3286)
 	ArrayIndex outputLinearODE2; //!< 1 for the ODE2 coordinates not interpolated as polynomials in the output within the step: the rotations of Lie group nodes (#3286, #3389)
 	ArrayIndex outputLieGroupNodes; //!< the Lie group nodes, whose rotations are interpolated in the Lie algebra in the output within the step (#3389)
@@ -244,6 +245,21 @@ public:
 	//! compute jacobian for newton method of given solver method; store result in systemJacobian
 	//! +++++ TO BE IMPLEMENTED IN DERIVED CLASS +++++
 	virtual void ComputeNewtonJacobian(CSystem& computationalSystem, const SimulationSettings& simulationSettings) { CHECKandTHROWstring("CSolverBase::illegal call"); }
+
+	//! true if the Jacobian scales its algebraic equations and Lagrange multipliers by scalingAE: there are algebraic
+	//! equations, linearSolver.scaleConstraints is set, the scaling is not suspended (SuspendScalingAE) and no system
+	//! Jacobian user function adds to the Jacobian
+	bool ScalesConstraints(CSystem& computationalSystem, const SimulationSettings& simulationSettings) const;
+	//! the factor scalingAE for the largest magnitude of the diagonal of the ODE2 rows: the power of 2 next below it,
+	//! between 2^-150 and 2^150; 1 for a maximum that is 0 or not finite
+	static Real ScalingAEofDiagonal(Real maximumDiagonal);
+	//! scalingAE for a Jacobian whose ODE2 rows are assembled, before its algebraic rows and multiplier columns are added
+	//! with the factor scalingAE (squared in the block of the algebraic equations by the multipliers); 1 if not ScalesConstraints
+	Real ComputeScalingAE(CSystem& computationalSystem, const SimulationSettings& simulationSettings, const GeneralMatrix& jacobian);
+	//! after a Jacobian that is singular with scalingAE: the run continues without the scaling; redundant constraints make
+	//! the Jacobian singular, and the pivots of the scaled rows are then exactly zero, while the unscaled factorization
+	//! may still pass on the round-off of the stiffness rows, which the solution of such models relies on
+	void SuspendScalingAE();
 
 	//! function immediately called after successfull Newton(...) method; needs not to be implemented; used in generalized alpha to make special step update after Newton
 	virtual void FinalizeNewton(CSystem& computationalSystem, const SimulationSettings& simulationSettings) { };

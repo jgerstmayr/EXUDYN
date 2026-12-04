@@ -426,6 +426,8 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	conv.InitializeData();
+	scalingAE = 1.;
+	scalingAEsuspended = false;
 
 	if ((simulationSettings.linearSolver.solverType == LinearSolverType::EXUdense) ||
 		(simulationSettings.linearSolver.solverType == LinearSolverType::EigenSparse) ||
@@ -1544,6 +1546,63 @@ void CSolverBase::StartLagrangeMultipliers(CSystem& computationalSystem)
 	else { cData.currentState.AECoords.SetAll(0.); }
 }
 
+//the linear solvers order and pivot by magnitude: constraint rows of order 1 against a stiffness of 1e10 meet the
+//constraints only to the round-off of the stiffness rows; the algebraic equations and the multipliers are therefore
+//scaled by a power of 2 of the stiffness, which the Newton solve undoes exactly (#3863, #3867)
+bool CSolverBase::ScalesConstraints(CSystem& computationalSystem, const SimulationSettings& simulationSettings) const
+{
+	return data.nAE != 0 && simulationSettings.linearSolver.scaleConstraints && !scalingAEsuspended
+		&& !computationalSystem.GetPythonUserFunctions().systemJacobianFunction.IsValid();
+}
+
+void CSolverBase::SuspendScalingAE()
+{
+	scalingAEsuspended = true;
+	scalingAE = 1.;
+	VerboseWrite(2, "  the Jacobian is singular with the scaling of the algebraic equations, which is switched off for this run (redundant constraints?)\n");
+}
+
+Real CSolverBase::ScalingAEofDiagonal(Real maximumDiagonal)
+{
+	if (!(maximumDiagonal > 0.) || !std::isfinite(maximumDiagonal)) { return 1.; }
+	return std::ldexp(1., EXUstd::Minimum(EXUstd::Maximum(std::ilogb(maximumDiagonal), -150), 150)); //squared in the AE_AE block
+}
+
+Real CSolverBase::ComputeScalingAE(CSystem& computationalSystem, const SimulationSettings& simulationSettings, const GeneralMatrix& jacobian)
+{
+	if (!ScalesConstraints(computationalSystem, simulationSettings)) { return 1.; }
+	const Index nODE2 = data.nODE2;
+	Real maximum = 0.;
+	const GeneralMatrixEigenSparse* sparse = dynamic_cast<const GeneralMatrixEigenSparse*>(&jacobian);
+	const GeneralMatrixEXUdense* dense = dynamic_cast<const GeneralMatrixEXUdense*>(&jacobian);
+	if (sparse && !sparse->IsMatrixBuiltFromTriplets()) //the triplets, a position may come more than once
+	{
+		Vector diagonal(nODE2, 0.);
+		for (const SparseTriplet& triplet : sparse->GetSparseTriplets())
+		{
+			if (triplet.row() == triplet.col() && triplet.row() < nODE2) { diagonal[triplet.row()] += triplet.value(); }
+		}
+		for (Real value : diagonal) { maximum = EXUstd::Maximum(maximum, fabs(value)); }
+	}
+	else if (dense)
+	{
+		const ResizableMatrix& matrix = dense->GetMatrixEXUdense();
+		for (Index i = 0; i < EXUstd::Minimum(nODE2, matrix.NumberOfRows()); i++) { maximum = EXUstd::Maximum(maximum, fabs(matrix(i, i))); }
+	}
+	else
+	{
+		std::vector<Index> rows, columns;
+		std::vector<Real> values;
+		jacobian.GetSparseEntries(rows, columns, values);
+		Vector diagonal(nODE2, 0.);
+		for (size_t k = 0; k < values.size(); k++) { if (rows[k] == columns[k] && rows[k] < nODE2) { diagonal[rows[k]] += values[k]; } }
+		for (Real value : diagonal) { maximum = EXUstd::Maximum(maximum, fabs(value)); }
+	}
+	Real scaling = ScalingAEofDiagonal(maximum);
+	if (IsVerbose(3)) { Verbose(3, "    scaling of the algebraic equations = " + EXUstd::ToString(scaling) + "\n"); }
+	return scaling;
+}
+
 //! perform Newton method for given solver method
 bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
@@ -1661,6 +1720,19 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 			STARTGLOBALTIMERmain(TSfactorize);
 
             Index factorizeOutput = data.systemJacobian->FactorizeNew();// ignoreRedundantEquations, redundantEqStart);
+			if (factorizeOutput != -1 && scalingAE != 1.) //singular with the scaling: redundant constraints, see SuspendScalingAE
+			{
+				SuspendScalingAE();
+				STOPGLOBALTIMERmain(TSfactorize);
+				STOPTIMER(timer.factorization);
+				ComputeNewtonJacobian(computationalSystem, simulationSettings);
+				STARTTIMER(timer.factorization);
+				STARTGLOBALTIMERmain(TSfinalizeMatrix);
+				data.systemJacobian->FinalizeMatrix();
+				STOPGLOBALTIMERmain(TSfinalizeMatrix);
+				STARTGLOBALTIMERmain(TSfactorize);
+				factorizeOutput = data.systemJacobian->FactorizeNew();
+			}
 			if (factorizeOutput != -1)
 			{
 				std::string s = "CSolverBase::Newton: System Jacobian seems to be singular / not invertible!\n";

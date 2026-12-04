@@ -370,11 +370,17 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    $r_0 \leq$ `absoluteTolerance`, it is set to $2\,$`absoluteTolerance`, so that at least one iteration is made.
 2. **Jacobian.** If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
    the iteration: with `adaptiveStep` the step is reduced, otherwise the solver stops with an error that names the
-   equation. With a sparse linear solver, the static solver scales the rows of the algebraic equations and the columns
-   of the Lagrange multipliers by the power of 2 next to the largest diagonal entry of the ODE2 rows, undone exactly in
-   the solve of 3.; the Jacobian of the solver object contains these factors. The sparse LU orders the columns for
-   little fill and would otherwise fulfill constraints with entries of 1 next to a stiffness of $10^{10}$ only to the
-   round-off of the stiffness rows, $10^{-5}$ of the displacements of a clamped solid.
+   equation. The static solver and the implicit time integrators, with every linear solver, scale the rows of the
+   algebraic equations and the columns of the Lagrange multipliers by $s = 2^{\lfloor \log_2 \max_i |J_{ii}| \rfloor}$,
+   the power of 2 next below the largest diagonal entry of the ODE2 rows - the stiffness, in the time integration
+   about $\mathbf{M} + \beta h^2 \mathbf{K}$ -, on top of the scaling of the time integrators by the step size; it is
+   undone exactly in the solve of 3., and the Jacobian of the solver object contains these factors. The linear solvers
+   order and pivot by magnitude, and would otherwise fulfill constraints with entries of 1 next to a stiffness of
+   $10^{10}$ only to the round-off of the stiffness rows, $10^{-5}$ of the displacements of a clamped solid.
+   `linearSolver.scaleConstraints = False` switches the scaling off; it is not applied with a system Jacobian user
+   function. A Jacobian that is singular with the scaling - redundant constraints give exactly zero pivots there, while
+   the unscaled factorization may still pass on the round-off of the stiffness rows - is computed again without it,
+   and the run continues without the scaling.
 3. **Update.** The Newton increment is solved with the factorized Jacobian, the coordinates are updated and the residual
    $r_k$ is computed. With `adaptInitialResidual`, the residual of the first iteration replaces $r_0$ if it is larger:
    a step that starts at a residual close to zero, as at rest, then reaches the relative tolerance.
