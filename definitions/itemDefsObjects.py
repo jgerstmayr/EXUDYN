@@ -10079,7 +10079,7 @@ definitions.append(ItemDefinition(
     examples=['Examples/gearBacklash.py', 'TestModels/coordinateSpringDamperExtBacklashTest.py',
               'TestModels/coordinateSpringDamperExtBacklashOscillationTest.py', 'TestModels/coordinateSpringDamperExtBacklashGearTest.py',
               'TestModels/coordinateSpringDamperExtStopsNoPullTest.py', 'TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py',
-              'TestModels/coordinateSpringDamperExtLimitStopStepTest.py'],
+              'TestModels/coordinateSpringDamperExtLimitStopStepTest.py', 'TestModels/coordinateSpringDamperExtImpactModelTest.py'],
     overallDescription=r"""A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features: friction, limit stops and a backlash (play), whose switching states are kept in a data node. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot, a drive or a gear stage, also modelled with a KinematicTree, as it can add friction, limits and play based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a coordinate spring with a limit stop; the stop's state is kept in a data node
@@ -10151,8 +10151,9 @@ definitions.append(ItemDefinition(
     #### Data coordinates
 
     The bristle friction, the limit stops and the backlash keep their switching states in the data node, a
-    NodeGenericData with 3 data coordinates (friction mode, last sticking position, limit stop state), or 4 with a
-    backlash (and the flank state):
+    NodeGenericData with 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with a
+    backlash (and the flank state), or 6 with an impact model of the limit stops or the backlash (and the two impact
+    velocities):
 
     - friction mode  $d_{\mu}$:
     - $d_{\mu}=0$: stick,
@@ -10166,6 +10167,7 @@ definitions.append(ItemDefinition(
 
     - limit stop state $d_{ls}$: $d_{ls} = 0$: no limit reached (no contact), $d_{ls}<0$: limitStopsLower surpassed, $d_{ls}>0$: limitStopsUpper surpassed; $|d_{ls}|$ contains the penetration value of the soft contact model
     - flank state $d_{bl}$ of the backlash, only with `backlash` $\neq 0$: $d_{bl} = 0$: inside the play, $d_{bl}<0$: contact with the lower flank, $d_{bl}>0$: with the upper flank; $|d_{bl}|$ the penetration
+    - impact velocities $v_{-,ls}$ of the limit stops and $v_{-,bl}$ of the flanks, only with an impact model (`impactModel` not `ContactImpactModel.Linear`): the speed relative to the stop when its contact began, kept until the next contact; initialize them with 0
 
     The states are frozen during the Newton iterations of a step, so that the force is smooth within an iteration; the
     PostNewton step switches them and returns the error of the switch, and the Jacobian is computed numerically with
@@ -10199,6 +10201,30 @@ definitions.append(ItemDefinition(
     penetration at the start of the step over the velocity when the stop is left, the step size less the current
     penetration over the velocity when it is reached; the solver repeats the step with it if
     `timeIntegration.discontinuous.useRecommendedStepSize` is True.
+
+    #### Impact models of the limit stops and the flanks
+
+    The limit stops and the flanks of the backlash use the contact law of the contact items, selected by
+    `impactModel` - see [ContactImpactModel](#sec-contactimpactmodel) - with the coefficient of restitution
+    $e_\mathrm{res}$ = `restitutionCoefficient`: with the penetration depth $\delta \ge 0$ into a stop, its rate
+    $\dot \delta$, the stiffness $k_s$ and damping $d_s$ of the stop (`limitStopsStiffness`, `limitStopsDamping` or
+    `backlashStiffness`, `backlashDamping`), the magnitude of the contact force is
+
+    $$
+                        f_s = \max\left(0,\; k_s\, \delta + d_s\, \dot \delta - \lambda\, \delta\, \dot \delta \right) , \quad
+                        \lambda = \frac{k_s}{v_-} \cdot \begin{cases} 0 & \mathrm{Linear} \\
+                          \frac{3}{2}(e_\mathrm{res} - 1) & \mathrm{HuntCrossley} \\
+                          \frac{3}{2}(e_\mathrm{res} - 1)\frac{11 - e_\mathrm{res}}{1 + 9 e_\mathrm{res}} \; (e_\mathrm{res} > \frac{1}{3}), \quad
+                          \frac{e_\mathrm{res}^2 - 1}{e_\mathrm{res}} \; (\mathrm{else}) & \mathrm{GonthierCarvalhoMartins} \end{cases}
+                        $$
+
+    acting against the penetration, as $f_\mathrm{limits}$ and $f_\mathrm{backlash}$ above for the linear law. The impact velocity $v_-$
+    is the speed relative to the stop when the contact began - $|v|$ at a limit stop, $|v - v_\mathrm{off}|$ at a
+    flank - kept in the data coordinates 4 and 5, bounded below by `minimumImpactVelocity`; for $v_- = 0$ (a contact
+    present from the start, and `minimumImpactVelocity` $= 0$) the law is the linear one. The linear damping $d_s$ is
+    added in all models; with $d_s = 0$, the ratio of the rebound and the impact velocity of a mass on a stop is
+    $e_\mathrm{res}$ - closely for GonthierCarvalhoMartins in the full range $(0, 1]$, for HuntCrossley only for
+    $e_\mathrm{res}$ close to 1. The stiffness $k$ of the connector acts besides the stop and is not part of the law.
 
     #### Backlash
 
@@ -10318,7 +10344,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction'),
+            description=r'node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), 6 with an impactModel of the limit stops or the backlash (and the two impact velocities), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction'),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='stiffness',
             defaultValue=0.,
@@ -10397,11 +10423,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='limitStopsStiffness',
             defaultValue=0.,
-            description=r"""$k_\mathrm{limits}$stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; following a linear contact model, which never pulls"""),
+            description=r"""$k_\mathrm{limits}$stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; the contact law of impactModel, which never pulls"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='limitStopsDamping',
             defaultValue=0.,
-            description=r"""$d_\mathrm{limits}$damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; following a linear contact model, which never pulls"""),
+            description=r"""$d_\mathrm{limits}$damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; the contact law of impactModel, which never pulls"""),
         ItemParameter(type=Tbool, destination=DestComp+DestParam,
             pythonName='useLimitStops',
             defaultValue=False,
@@ -10429,11 +10455,23 @@ def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStatic
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='backlashStiffness',
             defaultValue=0.,
-            description=r"""$k_b$stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); a linear contact, which never pulls"""),
+            description=r"""$k_b$stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); the contact law of impactModel, which never pulls"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='backlashDamping',
             defaultValue=0.,
             description=r"""$d_b$damping [SI:N/(m/s)] of the flank contact of the backlash, added to damping in contact; it acts on the velocity relative to the flanks, $v - v_\mathrm{off}$"""),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model of the limit stops and the flanks of the backlash, see ContactImpactModel: Linear (only limitStopsDamping and backlashDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 6 data coordinates'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r'$e_\mathrm{res}$coefficient of restitution [SI:1] of the limit stops and the flanks, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < $e_\mathrm{res}$ <= 1'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r'$v_\mathrm{-,min}$lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact'),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='postNewtonStepUserFunction',
             defaultValue=0,
@@ -10455,7 +10493,7 @@ def UFpostNewton(mbs, t, itemNumber, u, v, offset, vOffset, data, data0):
         ItemFunctionDef('GetNumberOfNodes',
             implementation='return (parameters.nodeNumber==EXUstd::InvalidIndex) ? 0 : 1;'),
         ItemFunctionDef('GetDataVariablesSize',
-            implementation='return (parameters.backlash != 0) ? 4 : 3;',
+            implementation='return (parameters.impactModel != ContactImpactModel::Linear && (parameters.useLimitStops || parameters.backlash != 0)) ? 6 : ((parameters.backlash != 0) ? 4 : 3);',
             description='needed in order to create ltg-lists for data variable of connector'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('HasUserFunction',

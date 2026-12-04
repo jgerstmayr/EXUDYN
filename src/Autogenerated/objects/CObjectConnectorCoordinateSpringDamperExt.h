@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  01:45:46 (last modified)
+* @date         2026-12-04  07:47:57 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,7 +32,7 @@ class CObjectConnectorCoordinateSpringDamperExtParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers used in connector
-    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction
+    Index nodeNumber;                             //!< AUTO: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), 6 with an impactModel of the limit stops or the backlash (and the two impact velocities), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction
     Real stiffness;                               //!< AUTO: stiffness [SI:N/m] of spring; acts against relative value of coordinates
     Real damping;                                 //!< AUTO: damping [SI:N/(m s)] of damper; acts against relative velocity of coordinates
     Real offset;                                  //!< AUTO: offset between two coordinates (reference length of springs), see equation; it can be used to represent the pre-scribed drive coordinate
@@ -48,14 +48,17 @@ public: // AUTO:
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; if non-zero, a regularized Stribeck model is used, regularizing friction force around zero velocity - leading to zero friction force in case of zero velocity; this does not require a data node at all; if zero, the bristle model is used, which requires a data node which contains previous friction state and last sticking position
     Real limitStopsUpper;                         //!< AUTO: upper (maximum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates
     Real limitStopsLower;                         //!< AUTO: lower (minimum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates
-    Real limitStopsStiffness;                     //!< AUTO: must be >= 0; stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; following a linear contact model, which never pulls
-    Real limitStopsDamping;                       //!< AUTO: must be >= 0; damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; following a linear contact model, which never pulls
+    Real limitStopsStiffness;                     //!< AUTO: must be >= 0; stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; the contact law of impactModel, which never pulls
+    Real limitStopsDamping;                       //!< AUTO: must be >= 0; damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; the contact law of impactModel, which never pulls
     bool useLimitStops;                           //!< AUTO: if True, limit stops are considered and parameters must be set accordingly; furthermore, the data node is needed
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     PythonUserFunctionBase< std::function<Real(const MainSystem&,Real,Index,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real,Real)> > springForceUserFunction;//!< AUTO: A Python function which defines the spring force with 14 arguments, replacing the built-in law with its friction, limit stops and backlash, see equations section / see description below
     Real backlash;                                //!< AUTO: must be >= 0; width [SI:m] of the play about the offset, between the flanks at \f$x_\mathrm{off} \pm b/2\f$; 0 means no backlash; with backlash, the data node has 4 data coordinates
-    Real backlashStiffness;                       //!< AUTO: must be >= 0; stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); a linear contact, which never pulls
+    Real backlashStiffness;                       //!< AUTO: must be >= 0; stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); the contact law of impactModel, which never pulls
     Real backlashDamping;                         //!< AUTO: must be >= 0; damping [SI:N/(m/s)] of the flank contact of the backlash, added to damping in contact; it acts on the velocity relative to the flanks, \f$v - v_\mathrm{off}\f$
+    ContactImpactModel impactModel;               //!< AUTO: the impact model of the limit stops and the flanks of the backlash, see ContactImpactModel: Linear (only limitStopsDamping and backlashDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 6 data coordinates
+    Real restitutionCoefficient;                  //!< AUTO: must be > 0; coefficient of restitution [SI:1] of the limit stops and the flanks, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < \f$e_\mathrm{res}\f$ <= 1
+    Real minimumImpactVelocity;                   //!< AUTO: must be >= 0; lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,Real,Real,Real,Real,const StdVector&,const StdVector&)> > postNewtonStepUserFunction;//!< AUTO: A Python function which updates the data coordinates after each Newton iteration and returns the error of the switch and a recommended step size, replacing the built-in switching of friction, limit stops and backlash; needs nodeNumber; see the section on the Post Newton Step
     //! AUTO: default constructor with parameter initialization
     CObjectConnectorCoordinateSpringDamperExtParameters()
@@ -85,6 +88,9 @@ public: // AUTO:
         backlash = 0.;
         backlashStiffness = 0.;
         backlashDamping = 0.;
+        impactModel = ContactImpactModel::Linear;
+        restitutionCoefficient = 1.;
+        minimumImpactVelocity = 0.;
         postNewtonStepUserFunction = 0;
     };
 };
@@ -153,7 +159,7 @@ public: // AUTO:
     //! AUTO:  needed in order to create ltg-lists for data variable of connector
     virtual Index GetDataVariablesSize() const override
     {
-        return (parameters.backlash != 0) ? 4 : 3;
+        return (parameters.impactModel != ContactImpactModel::Linear && (parameters.useLimitStops || parameters.backlash != 0)) ? 6 : ((parameters.backlash != 0) ? 4 : 3);
     }
 
     //! AUTO:  return true, if object has a computation user function

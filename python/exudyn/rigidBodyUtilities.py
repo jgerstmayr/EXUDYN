@@ -19,7 +19,8 @@ import numpy as np #LoadSolutionFile
 import exudyn.itemInterface as eii
 import exudyn as exu 
 import exudyn.graphics as graphics
-from exudyn.advancedUtilities import ExpectedType, RaiseTypeError, IsValidBool, IsValidRealInt, IsVector, IsSquareMatrix, IsValidObjectIndex
+from exudyn.advancedUtilities import ExpectedType, RaiseTypeError, IsValidBool, IsValidRealInt, IsVector, IsSquareMatrix, IsValidObjectIndex, \
+    IsValidURealInt, IsValidPRealInt, IsInteger
 import exudyn.cUtilities as cu #the kinematics functions below compute in C++ (#2961)
 from exudyn.cMath import sin, cos, cbrt #the same bits on every platform (#2959)
 
@@ -44,7 +45,7 @@ __all__ = [
     'RotationTranslation2T66Inverse', 'T66Inverse', 'T66toHT', 'HT2T66Inverse',
     'InertiaTensor2Inertia6D', 'Inertia6D2InertiaTensor', 'TreeLink', 'RigidBodyInertia',
     'InertiaCuboid', 'InertiaRodX', 'InertiaMassPoint', 'InertiaSphere', 'InertiaHollowSphere',
-    'InertiaCylinder', 'StrNodeType2NodeType', 'GetRigidBodyNode', 'AddRigidBody',
+    'InertiaCylinder', 'JointAxisFeatures', 'StrNodeType2NodeType', 'GetRigidBodyNode', 'AddRigidBody',
     'AddRevoluteJoint', 'AddPrismaticJoint',
     ]
 
@@ -1236,6 +1237,176 @@ class InertiaCylinder(RigidBodyInertia):
                      'density':density, 'length':length, 'axis':axis, 
                      'outerRadius':outerRadius, 'innerRadius':innerRadius}
         
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class JointAxisFeatures:
+    """the drive, limits, backlash and friction of the free axis of a joint, the argument axisFeatures of
+    mbs.CreateRevoluteJoint, mbs.CreatePrismaticJoint and mbs.CreateGenericJoint; the Create function adds the joint
+    coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, with a data node
+    continuing the angle), one ObjectConnectorCoordinateSpringDamperExt between it and a ground coordinate for the
+    spring-damper, the limits, the backlash and the friction, and an ObjectConnectorCoordinate for the servo constraint;
+    the field names are those of the joint, each names the parameter of the item it sets; the values are checked as the
+    items check them
+
+    Example:
+        #a PD servo with limits and friction: stiffness and damping, the set value in the offset of the connector
+        axis = JointAxisFeatures(stiffness=1e3, damping=20., limitsLower=-0.5*pi, limitsUpper=0.5*pi, limitsStiffness=1e5,
+                                 limitsDamping=1e2, dynamicFriction=1.5, stickingStiffness=1e4)
+        oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[oGround, b0], position=[0,0,0], axis=[0,0,1],
+                                         axisFeatures=axis)
+        oConnector = mbs.GetObjectNumber('AxisConnector:hinge') #its Force is the torque about the axis
+        def PreStepUserFunction(mbs, t):
+            mbs.SetObjectParameter(oConnector, 'offset', 0.4*sin(2*pi*t)) #the set angle
+            mbs.SetObjectParameter(oConnector, 'velocityOffset', 0.8*pi*cos(2*pi*t))
+            return True
+        mbs.SetPreStepUserFunction(PreStepUserFunction)
+    """
+    def __init__(self, stiffness=0., damping=0., offset=0., velocityOffset=0.,
+                 limitsLower=None, limitsUpper=None, limitsStiffness=0., limitsDamping=0.,
+                 backlash=0., backlashStiffness=0., backlashDamping=0.,
+                 impactModel=exu.ContactImpactModel.Linear, restitutionCoefficient=1., minimumImpactVelocity=0.,
+                 dynamicFriction=0., staticFriction=0., viscousFriction=0., exponentialDecayStatic=1e-3,
+                 frictionProportionalZone=0., stickingStiffness=0., stickingDamping=0.,
+                 servoOffsetUserFunction=0, servoOffsetUserFunction_t=0):
+        """the features of one joint axis; the joint coordinate q is the angle (revolute) or the translation
+        (prismatic) of body 1 relative to body 0, 0 in the reference configuration
+
+        Args:
+            stiffness: the stiffness of the axis, acting against q - offset (connector: stiffness)
+            damping: the damping of the axis, acting against the velocity of q less velocityOffset (connector: damping)
+            offset: the set value of q of the spring-damper, the set value of a PD servo with stiffness and damping, changed e.g. in a PreStepUserFunction by mbs.SetObjectParameter on the connector (connector: offset)
+            velocityOffset: the set value of the velocity of q of the damper (connector: velocityOffset)
+            limitsLower: the lower limit of q, None for no limits; given together with limitsUpper (connector: limitStopsLower, useLimitStops)
+            limitsUpper: the upper limit of q, None for no limits (connector: limitStopsUpper)
+            limitsStiffness: the contact stiffness of the limits (connector: limitStopsStiffness)
+            limitsDamping: the contact damping of the limits (connector: limitStopsDamping)
+            backlash: the width of a play about the offset, 0 for none (connector: backlash)
+            backlashStiffness: the contact stiffness of the flanks of the play (connector: backlashStiffness)
+            backlashDamping: the contact damping of the flanks (connector: backlashDamping)
+            impactModel: the contact law of the limits and the flanks, an exu.ContactImpactModel or 0, 1, 2 (connector: impactModel)
+            restitutionCoefficient: the coefficient of restitution of the impact models, 0 < value <= 1 (connector: restitutionCoefficient)
+            minimumImpactVelocity: the lower bound of the impact velocity of the impact models (connector: minimumImpactVelocity)
+            dynamicFriction: the dry friction force or torque when sliding (connector: dynamicFrictionForce)
+            staticFriction: the static friction offset, added to dynamicFriction at rest (connector: staticFrictionOffsetForce)
+            viscousFriction: the viscous friction factor when sliding (connector: viscousFrictionFactor)
+            exponentialDecayStatic: the velocity of the exponential decay of staticFriction (connector: exponentialDecayStatic)
+            frictionProportionalZone: 0 for the bristle model with stickingStiffness (for implicit solvers), else the regularized friction of this velocity zone (connector: frictionProportionalZone)
+            stickingStiffness: the stiffness of the bristle model when sticking (connector: stickingStiffness)
+            stickingDamping: the damping of the bristle model when sticking (connector: stickingDamping)
+            servoOffsetUserFunction: a function UF(mbs, t, itemNumber, offset) of the set value of q, which adds a servo constraint holding q at UF; its Lagrange multiplier is the drive force or torque; not with limits or backlash (constraint: offsetUserFunction)
+            servoOffsetUserFunction_t: the time derivative of servoOffsetUserFunction, for the velocity level of the solvers (constraint: offsetUserFunction_t)
+        """
+        self.stiffness = stiffness
+        self.damping = damping
+        self.offset = offset
+        self.velocityOffset = velocityOffset
+        self.limitsLower = limitsLower
+        self.limitsUpper = limitsUpper
+        self.limitsStiffness = limitsStiffness
+        self.limitsDamping = limitsDamping
+        self.backlash = backlash
+        self.backlashStiffness = backlashStiffness
+        self.backlashDamping = backlashDamping
+        self.impactModel = impactModel
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
+        self.dynamicFriction = dynamicFriction
+        self.staticFriction = staticFriction
+        self.viscousFriction = viscousFriction
+        self.exponentialDecayStatic = exponentialDecayStatic
+        self.frictionProportionalZone = frictionProportionalZone
+        self.stickingStiffness = stickingStiffness
+        self.stickingDamping = stickingDamping
+        self.servoOffsetUserFunction = servoOffsetUserFunction
+        self.servoOffsetUserFunction_t = servoOffsetUserFunction_t
+        self.Check('JointAxisFeatures')
+
+    def __repr__(self):
+        return 'JointAxisFeatures(' + ', '.join(name + '=' + repr(value) for (name, value) in self.__dict__.items()) + ')'
+
+    def Check(self, where):
+        """the checks of the fields, as the items check their parameters: a TypeError for a wrong type, a ValueError
+        for a wrong value or combination, naming the field; called by the constructor and by the Create functions"""
+        for name in ['stiffness', 'damping', 'offset', 'velocityOffset', 'viscousFriction']:
+            if not IsValidRealInt(getattr(self, name)):
+                RaiseTypeError(where=where, argumentName=name, received=getattr(self, name), expectedType=ExpectedType.Real)
+        for name in ['limitsStiffness', 'limitsDamping', 'backlash', 'backlashStiffness', 'backlashDamping',
+                     'minimumImpactVelocity', 'dynamicFriction', 'staticFriction', 'frictionProportionalZone',
+                     'stickingStiffness', 'stickingDamping']:
+            if not IsValidURealInt(getattr(self, name)):
+                RaiseTypeError(where=where, argumentName=name, received=getattr(self, name), expectedType=ExpectedType.UReal)
+        if not IsValidPRealInt(self.exponentialDecayStatic):
+            RaiseTypeError(where=where, argumentName='exponentialDecayStatic', received=self.exponentialDecayStatic, expectedType=ExpectedType.PReal)
+        if not IsValidRealInt(self.restitutionCoefficient) or not (0 < self.restitutionCoefficient <= 1):
+            raise ValueError('ERROR in ' + where + ' in argument restitutionCoefficient: expected 0 < restitutionCoefficient <= 1, received ' + str(self.restitutionCoefficient))
+        if not (isinstance(self.impactModel, exu.ContactImpactModel) or (IsInteger(self.impactModel) and self.impactModel in (0, 1, 2))):
+            RaiseTypeError(where=where, argumentName='impactModel', received=self.impactModel, expectedType='exu.ContactImpactModel or 0, 1, 2')
+        if (self.limitsLower is None) != (self.limitsUpper is None):
+            raise ValueError('ERROR in ' + where + ' in arguments limitsLower and limitsUpper: give both or none; for a limit on one side, give a far value for the other')
+        if self.limitsLower is not None:
+            for name in ['limitsLower', 'limitsUpper']:
+                if not IsValidRealInt(getattr(self, name)):
+                    RaiseTypeError(where=where, argumentName=name, received=getattr(self, name), expectedType=ExpectedType.Real)
+            if self.limitsLower > self.limitsUpper:
+                raise ValueError('ERROR in ' + where + ' in arguments limitsLower and limitsUpper: limitsLower (' + str(self.limitsLower)
+                                 + ') must not be larger than limitsUpper (' + str(self.limitsUpper) + ')')
+        for name in ['servoOffsetUserFunction', 'servoOffsetUserFunction_t']:
+            uf = getattr(self, name)
+            if not (uf is None or (IsInteger(uf) and uf == 0) or callable(uf)):
+                RaiseTypeError(where=where, argumentName=name, received=uf, expectedType='a Python function or 0')
+        if self.HasServo():
+            if self.HasLimits():
+                raise ValueError('ERROR in ' + where + ' in argument servoOffsetUserFunction: a servo constraint and limits fight at the limit; '
+                                 'use a PD servo (stiffness, damping and offset) with limits, or no limits')
+            if self.backlash != 0:
+                raise ValueError('ERROR in ' + where + ' in argument servoOffsetUserFunction: a servo constraint has no play; '
+                                 'a backlash needs the PD servo (stiffness, damping and offset), whose set value the play surrounds')
+        elif self.servoOffsetUserFunction_t not in (None, 0):
+            raise ValueError('ERROR in ' + where + ' in argument servoOffsetUserFunction_t: it needs servoOffsetUserFunction')
+
+    def HasLimits(self):
+        """True, if the axis has limits"""
+        return self.limitsLower is not None
+
+    def HasServo(self):
+        """True, if the axis has a servo constraint, by servoOffsetUserFunction"""
+        return self.servoOffsetUserFunction not in (None, 0)
+
+    def HasConnector(self):
+        """True, if the axis needs the ObjectConnectorCoordinateSpringDamperExt: a spring-damper, limits, backlash or
+        friction"""
+        return (self.stiffness != 0 or self.damping != 0 or self.HasLimits() or self.backlash != 0
+                or self.dynamicFriction != 0 or self.staticFriction != 0 or self.viscousFriction != 0)
+
+    def NumberOfDataCoordinates(self):
+        """the size of the data node of the connector, 0 if it needs none: 3 for the bristle friction or the limits, 4
+        with backlash, 6 with an impact model of the limits or the backlash"""
+        stops = self.HasLimits() or self.backlash != 0
+        bristle = self.frictionProportionalZone == 0 and (self.dynamicFriction != 0 or self.staticFriction != 0)
+        if stops and int(self.impactModel) != 0:
+            return 6
+        if self.backlash != 0:
+            return 4
+        return 3 if (stops or bristle) else 0
+
+    def ConnectorParameters(self):
+        """the parameters of the ObjectConnectorCoordinateSpringDamperExt of the axis, as a dict, without its markers
+        and data node: the one place of the mapping of the fields to the item"""
+        parameters = {'stiffness': self.stiffness, 'damping': self.damping, 'offset': self.offset,
+                      'velocityOffset': self.velocityOffset,
+                      'dynamicFrictionForce': self.dynamicFriction, 'staticFrictionOffsetForce': self.staticFriction,
+                      'viscousFrictionFactor': self.viscousFriction, 'exponentialDecayStatic': self.exponentialDecayStatic,
+                      'frictionProportionalZone': self.frictionProportionalZone,
+                      'stickingStiffness': self.stickingStiffness, 'stickingDamping': self.stickingDamping,
+                      'backlash': self.backlash, 'backlashStiffness': self.backlashStiffness,
+                      'backlashDamping': self.backlashDamping,
+                      'impactModel': self.impactModel, 'restitutionCoefficient': self.restitutionCoefficient,
+                      'minimumImpactVelocity': self.minimumImpactVelocity}
+        if self.HasLimits():
+            parameters.update({'useLimitStops': True, 'limitStopsLower': self.limitsLower, 'limitStopsUpper': self.limitsUpper,
+                               'limitStopsStiffness': self.limitsStiffness, 'limitStopsDamping': self.limitsDamping})
+        return parameters
+
 
 def StrNodeType2NodeType(sNodeType):
     """convert string into exudyn.NodeType; call e.g. with 'NodeType.RotationEulerParameters' or 'RotationEulerParameters'

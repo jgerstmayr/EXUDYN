@@ -27,7 +27,7 @@ import exudyn.interactive
 import exudyn.graphics
 from exudyn.basicUtilities import Normalize
 
-from exudyn.rigidBodyUtilities import _MarkerWithRotation, _RotationMarkerArgs
+from exudyn.rigidBodyUtilities import _MarkerWithRotation, _RotationMarkerArgs, JointAxisFeatures
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform (#2962)
 from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis, \
     RotationMatrix2EulerParameters, AngularVelocity2EulerParameters_t, RotationMatrix2RotXYZ, AngularVelocity2RotXYZ_t, \
@@ -1406,10 +1406,71 @@ def MainSystemCreateLinearSpringDamper(mbs,
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#THE FEATURES OF A JOINT AXIS (JointAxisFeatures): the joint coordinate as a relative coordinate marker of the two
+#bodies, one ObjectConnectorCoordinateSpringDamperExt for spring-damper, limits, backlash and friction, an
+#ObjectConnectorCoordinate for the servo constraint; the items are named after the joint, so that
+#mbs.GetObjectNumber('AxisConnector:' + jointName) finds them; one ground coordinate per system, found by its name
+_jointAxisGroundMarkerName = 'JointAxisGroundCoordinate'
+
+def _JointAxisGroundMarker(mbs):
+    """the ground coordinate marker of the joint axes of mbs: the one of the system, or a new one"""
+    marker = mbs.GetMarkerNumber(_jointAxisGroundMarkerName)
+    if int(marker) >= 0:
+        return marker
+    nGround = mbs.AddNode(eii.NodePointGround(name='JointAxisGround', visualization=eii.VNodePointGround(show=False)))
+    return mbs.AddMarker(eii.MarkerNodeCoordinate(name=_jointAxisGroundMarkerName, nodeNumber=nGround, coordinate=0))
+
+def _CheckJointAxisFeatures(where, mbs, itemNumbers, features, argumentName):
+    """a TypeError or ValueError, before any item is added, unless features is a valid JointAxisFeatures and the
+    items are two rigid bodies or ground objects (the relative coordinate markers need bodies)"""
+    if not isinstance(features, JointAxisFeatures):
+        RaiseTypeError(where=where, argumentName=argumentName, received=features, expectedType='JointAxisFeatures')
+    features.Check(where + ', ' + argumentName)
+    for (i, item) in enumerate(itemNumbers):
+        if ItemKind(item) != 'body' or mbs.GetObject(item)['objectType'] not in ('Ground', 'RigidBody'):
+            raise ValueError('ERROR in ' + where + ' in argument ' + argumentName + ': the joint coordinate of the axis '
+                             'needs two rigid bodies or ground objects in itemNumbers (ObjectIndex), but itemNumbers['
+                             + str(i) + '] is ' + str(item))
+
+def _AddJointAxisItems(mbs, jointName, suffix, bodies, pJ0, pJ1, MR0, MR1, axisIndex, features):
+    """the items of the JointAxisFeatures features of the axis axisIndex of a joint (0-2 translation along, 3-5
+    rotation about x, y, z of the joint frame, whose rotation relative to body 0 and 1 is MR0, MR1, at the local
+    positions pJ0, pJ1); the names are <item><suffix>:<jointName>; returns the marker of the joint coordinate"""
+    e = [0., 0., 0.]
+    e[axisIndex % 3] = 1.
+    coordinateArgs = {'name': 'AxisCoordinate' + suffix + ':' + jointName, 'bodyNumbers': list(bodies),
+                      'localPosition0': list(pJ0), 'localPosition1': list(pJ1)}
+    if axisIndex >= 3: #the angle, continued over many turns by its data node
+        nAngle = mbs.AddNode(eii.NodeGenericData(name='AxisCoordinateData' + suffix + ':' + jointName,
+                                                 numberOfDataCoordinates=1, initialCoordinates=[0.]))
+        mAxis = mbs.AddMarker(eii.MarkerBodiesRelativeRotationCoordinate(**coordinateArgs, axis0=e,
+                              localRotation0=np.array(MR0), localRotation1=np.array(MR1), nodeNumber=nAngle))
+    else: #the axis in body 0
+        mAxis = mbs.AddMarker(eii.MarkerBodiesRelativeTranslationCoordinate(**coordinateArgs, axis0=list(_MatVec3(MR0, e))))
+
+    mGround = _JointAxisGroundMarker(mbs)
+    if features.HasConnector():
+        parameters = features.ConnectorParameters()
+        nData = features.NumberOfDataCoordinates()
+        if nData != 0:
+            parameters['nodeNumber'] = mbs.AddNode(eii.NodeGenericData(name='AxisConnectorData' + suffix + ':' + jointName,
+                                                   numberOfDataCoordinates=nData, initialCoordinates=[0.]*nData))
+        mbs.AddObject(eii.ObjectConnectorCoordinateSpringDamperExt(name='AxisConnector' + suffix + ':' + jointName,
+                      markerNumbers=[mGround, mAxis], **parameters,
+                      visualization=eii.VObjectConnectorCoordinateSpringDamperExt(show=False)))
+    if features.HasServo():
+        offset_t = features.servoOffsetUserFunction_t
+        mbs.AddObject(eii.ObjectConnectorCoordinate(name='AxisServo' + suffix + ':' + jointName, markerNumbers=[mGround, mAxis],
+                      offsetUserFunction=features.servoOffsetUserFunction, offsetUserFunction_t=0 if offset_t is None else offset_t,
+                      visualization=eii.VObjectConnectorCoordinate(show=False)))
+    return mAxis
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @extends(exudyn.MainSystem)
 def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None], 
                                   position=[], axis=[], useGlobalFrame=True, 
-                                  show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
+                                  show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None, axisFeatures=None) -> exudyn.ObjectIndex:
     """Create revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed; for 3D bodies - between planar (2D) bodies a ValueError names ObjectJointRevolute2D and CreateGenericJoint
 
     Args:
@@ -1425,6 +1486,7 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
+        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint angle, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeRotationCoordinate, the angle of body 1 relative to body 0, continued over turns by the data node AxisCoordinateData:jointName), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the torque, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies or ground objects
 
     Returns:
         :ObjectIndex: returns index of created joint
@@ -1471,6 +1533,8 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
     #similar to RevoluteJoint!
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame)
     CheckJointNotPlanar(where, mbs, itemNumbers, 'ObjectJointRevoluteZ', 'ObjectJointRevolute2D with two MarkerBodyPosition, or mbs.CreateGenericJoint(..., constrainedAxes=[1,1,0,0,0,0])')
+    if axisFeatures is not None:
+        _CheckJointAxisFeatures(where, mbs, itemNumbers, axisFeatures, 'axisFeatures')
         
     if useGlobalFrame:
         vAxis = copy.copy(axis)
@@ -1493,6 +1557,7 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
     #compute joint marker orientations:
     MR0 = _MatMul3x3(A0.T, AJ)  
     MR1 = _MatMul3x3(A1.T, AJ)  
+    (MRjoint0, MRjoint1) = (MR0, MR1) #the joint frame in the bodies, for the axis features
     
     mName0 = ''
     mName1 = ''
@@ -1512,6 +1577,8 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
     oJoint = mbs.AddObject(eii.ObjectJointRevoluteZ(name=name,markerNumbers=[mBody0,mBody1],
                                                 **_RotationMarkerArgs(MR0, MR1), #only a rotation a marker cannot take (#2820)
              visualization=eii.VRevoluteJointZ(show=show, axisRadius=axisRadius, axisLength=axisLength, color=color) ))
+    if axisFeatures is not None: #the rotation about z of the joint frame
+        _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 5, axisFeatures)
 
     return oJoint
 
@@ -1628,7 +1695,7 @@ def MainSystemCreateHelicalJoint(mbs, name='', itemNumbers=[None, None],
 @extends(exudyn.MainSystem)
 def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None], 
                                   position=[], axis=[], useGlobalFrame=True, 
-                                  show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
+                                  show=True, axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None, axisFeatures=None) -> exudyn.ObjectIndex:
     """Create prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed; for 3D bodies - between planar (2D) bodies a ValueError names ObjectJointPrismatic2D and CreateGenericJoint
 
     Args:
@@ -1644,6 +1711,7 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
+        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint translation, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeTranslationCoordinate, the translation of body 1 relative to body 0 along the axis), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the force along the axis, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies or ground objects
 
     Returns:
         :ObjectIndex: returns index of created joint
@@ -1690,6 +1758,8 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
 
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame)
     CheckJointNotPlanar(where, mbs, itemNumbers, 'ObjectJointPrismaticX', 'ObjectJointPrismatic2D, or mbs.CreateGenericJoint(..., constrainedAxes=[0,1,0,0,0,1]) with x the sliding axis')
+    if axisFeatures is not None:
+        _CheckJointAxisFeatures(where, mbs, itemNumbers, axisFeatures, 'axisFeatures')
         
     if useGlobalFrame:
         vAxis = copy.copy(axis)
@@ -1706,6 +1776,7 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
     #compute joint marker orientations:
     MR0 = _MatMul3x3(A0.T, AJ)  
     MR1 = _MatMul3x3(A1.T, AJ)  
+    (MRjoint0, MRjoint1) = (MR0, MR1) #the joint frame in the bodies, for the axis features
     
     mName0 = ''
     mName1 = ''
@@ -1725,6 +1796,8 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
     oJoint = mbs.AddObject(eii.ObjectJointPrismaticX(name=name,markerNumbers=[mBody0,mBody1],
                                                 **_RotationMarkerArgs(MR0, MR1), #only a rotation a marker cannot take (#2820)
              visualization=eii.VPrismaticJointX(show=show, axisRadius=axisRadius, axisLength=axisLength, color=color) ))
+    if axisFeatures is not None: #the translation along x of the joint frame
+        _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], '', itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1, 0, axisFeatures)
 
     return oJoint
 
@@ -1823,7 +1896,7 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
                                  constrainedAxes=[1,1,1, 1,1,1], 
                                  useGlobalFrame=True,
                                  offsetUserFunction=0, offsetUserFunction_t=0,
-                                 show=True, axesRadius=0.1, axesLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None) -> exudyn.ObjectIndex:
+                                 show=True, axesRadius=0.1, axesLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None, axisFeatures=None) -> exudyn.ObjectIndex:
     """Create generic joint between two bodies; definition of joint position (position) and axes (rotationMatrixAxes) in global coordinates (useGlobalFrame=True) or in local coordinates of body0 (useGlobalFrame=False), where rotationMatrixAxes is an additional rotation to body0; all markers, markerRotation and other quantities are automatically computed
 
     Args:
@@ -1842,6 +1915,7 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
+        axisFeatures: None, or a dict {axis: JointAxisFeatures} for free axes of the joint frame (0, 1, 2 the translations, 3, 4, 5 the rotations about x, y, z); a rotation axis only if it is the one free rotation axis; per axis, the items of CreateRevoluteJoint and CreatePrismaticJoint are added, named with the axis, e.g. AxisCoordinate5:jointName, AxisConnector5:jointName, AxisServo5:jointName for axis 5; itemNumbers must be rigid bodies or ground objects
 
     Returns:
         :ObjectIndex: returns index of created joint
@@ -1889,7 +1963,21 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
             RaiseTypeError(where=where, argumentName='color', received = color, expectedType = ExpectedType.Vector, dim=4)
 
     [p0, A0, p1, A1, mBody0, mBody1, pJoint] = JointPreCheckCalcBodyMarkers(where, mbs, name, itemNumbers, position, show, useGlobalFrame)
-        
+    if axisFeatures is not None:
+        if not isinstance(axisFeatures, dict):
+            RaiseTypeError(where=where, argumentName='axisFeatures', received=axisFeatures, expectedType='dict {axis: JointAxisFeatures}')
+        freeRotations = [i for i in range(3, 6) if constrainedAxes[i] == 0]
+        for (axisIndex, features) in axisFeatures.items():
+            if not (IsInteger(axisIndex) and 0 <= axisIndex < 6):
+                RaiseTypeError(where=where, argumentName='axisFeatures', received=axisIndex, expectedType='an axis 0, 1, 2, 3, 4 or 5 as key')
+            if constrainedAxes[axisIndex] != 0:
+                raise ValueError('ERROR in ' + where + ' in argument axisFeatures: axis ' + str(axisIndex) + ' is constrained (constrainedAxes['
+                                 + str(axisIndex) + '] = 1); axis features are for a free axis')
+            if axisIndex >= 3 and len(freeRotations) != 1:
+                raise ValueError('ERROR in ' + where + ' in argument axisFeatures: axis ' + str(axisIndex) + ' is a rotation axis, but the joint has '
+                                 + str(len(freeRotations)) + ' free rotation axes; the joint coordinate of a rotation is defined only if it is the one free rotation axis')
+            _CheckJointAxisFeatures(where, mbs, itemNumbers, features, 'axisFeatures[' + str(axisIndex) + ']')
+
     if useGlobalFrame:
         #compute joint marker orientations, rotationMatrixAxes represents global frame:
         MR0 = _MatMul3x3(A0.T, rotationMatrixAxes)
@@ -1898,6 +1986,7 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
         #compute joint marker orientations, rotationMatrixAxes represents local frame:
         MR0 = copy.copy(rotationMatrixAxes)
         MR1 = _MatMul3x3(_MatMul3x3(A1.T, A0), rotationMatrixAxes)
+    (MRjoint0, MRjoint1) = (MR0, MR1) #the joint frame in the bodies, for the axis features
 
     
     #compute joint position and axis in bodyNumber0 / 1 coordinates:
@@ -1926,6 +2015,10 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
                                                   offsetUserFunction=offsetUserFunction,
                                                   offsetUserFunction_t=offsetUserFunction_t,
              visualization=eii.VObjectJointGeneric(show=show, axesRadius=axesRadius, axesLength=axesLength, color=color) ))
+    if axisFeatures is not None:
+        for axisIndex in sorted(axisFeatures):
+            _AddJointAxisItems(mbs, mbs.GetObject(oJoint)['name'], str(axisIndex), itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1,
+                               axisIndex, axisFeatures[axisIndex])
 
     return oJoint
 

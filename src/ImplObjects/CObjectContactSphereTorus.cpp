@@ -45,27 +45,10 @@ TReal CObjectContactSphereTorus::ComputeContactForces(TReal gap, const SlimVecto
 	{
 		// if impactModel != 0  treat the contact force with restitution model
 		// for resititution coefficient < 1, lambda must be negative as component acting in direction of damping is added
-		TReal minImpactVel = EXUstd::Maximum(parameters.minimumImpactVelocity, data[dataIndexImpactVel]); 
+		Real minImpactVel = EXUstd::Maximum(parameters.minimumImpactVelocity, data[dataIndexImpactVel]);
 		if (minImpactVel > 0)
 		{
-			TReal lambda = k1 / minImpactVel;
-			const Real& ee = parameters.restitutionCoefficient; 
-			if (parameters.impactModel == ContactImpactModel::HuntCrossley) // Hunt-Crossley
-			{
-				lambda *= 3. / 2. * (ee - 1.);
-			} else if (parameters.impactModel == ContactImpactModel::GonthierCarvalhoMartins) // mixed Gonthier/EtAl-Carvalho/Martins
-			{
-				if (ee > 1. / 3.)
-				{
-					lambda *= 3. / 2. * (ee - 1.) * (11. - ee)/(1. + 9. * ee);
-				}
-				else if (ee > 0)
-				{
-					lambda *= (ee * ee - 1.) / ee;
-				} else {
-					CHECKandTHROWstring("CObjectContactSphereTorus: coefficient of restitution must be > 0", ExudynValueError);
-				}
-			}
+			Real lambda = ContactImpactDampingFactor(parameters.impactModel, parameters.restitutionCoefficient, k1, minImpactVel, "CObjectContactSphereTorus");
 			contactForce += lambda * deltaExp * deltaVnormal;
 		}
 	}

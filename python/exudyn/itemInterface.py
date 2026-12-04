@@ -6901,7 +6901,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        nodeNumber: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction; type: NodeIndex
+        nodeNumber: node number of a NodeGenericData for 3 data coordinates (friction mode, last sticking position, limit stop state), 4 with backlash (and the flank state), 6 with an impactModel of the limit stops or the backlash (and the two impact velocities), see description for details; must exist in case of bristle friction model, limit stops, backlash or postNewtonStepUserFunction; type: NodeIndex
 
         stiffness: stiffness [SI:N/m] of spring; acts against relative value of coordinates; type: float
 
@@ -6933,9 +6933,9 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         limitStopsLower: lower (minimum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates; type: float
 
-        limitStopsStiffness: stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; following a linear contact model, which never pulls; type: float
+        limitStopsStiffness: stiffness [SI:N/m] of limit stop (contact stiffness), added to stiffness in contact; the contact law of impactModel, which never pulls; type: float
 
-        limitStopsDamping: damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; following a linear contact model, which never pulls; type: float
+        limitStopsDamping: damping [SI:N/(m/s)] of limit stop (contact damping), added to damping in contact; the contact law of impactModel, which never pulls; type: float
 
         useLimitStops: if True, limit stops are considered and parameters must be set accordingly; furthermore, the data node is needed; type: bool
 
@@ -6945,9 +6945,15 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         backlash: width [SI:m] of the play about the offset, between the flanks at :math:`x_\mathrm{off} \pm b/2`; 0 means no backlash; with backlash, the data node has 4 data coordinates; type: float
 
-        backlashStiffness: stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); a linear contact, which never pulls; type: float
+        backlashStiffness: stiffness [SI:N/m] of the flank contact of the backlash, added to stiffness in contact (e.g. the mesh stiffness of a gear less the remaining stiffness inside the play); the contact law of impactModel, which never pulls; type: float
 
         backlashDamping: damping [SI:N/(m/s)] of the flank contact of the backlash, added to damping in contact; it acts on the velocity relative to the flanks, :math:`v - v_\mathrm{off}`; type: float
+
+        impactModel: the impact model of the limit stops and the flanks of the backlash, see ContactImpactModel: Linear (only limitStopsDamping and backlashDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 6 data coordinates
+
+        restitutionCoefficient: coefficient of restitution [SI:1] of the limit stops and the flanks, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < :math:`e_\mathrm{res}` <= 1; type: float
+
+        minimumImpactVelocity: lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact; type: float
 
         postNewtonStepUserFunction: A Python function which updates the data coordinates after each Newton iteration and returns the error of the switch and a recommended step size, replacing the built-in switching of friction, limit stops and backlash; needs nodeNumber; see the section on the Post Newton Step; type: ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction
 
@@ -6967,7 +6973,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
         Requested Node type: ``GenericData``
 
     """
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., factor0 = 1., factor1 = 1., dynamicFrictionForce = 0., staticFrictionOffsetForce = 0., stickingStiffness = 0., stickingDamping = 0., exponentialDecayStatic = 0.001, viscousFrictionFactor = 0., frictionProportionalZone = 0., limitStopsUpper = 0., limitStopsLower = 0., limitStopsStiffness = 0., limitStopsDamping = 0., useLimitStops = False, activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction, int] = 0, backlash = 0., backlashStiffness = 0., backlashDamping = 0., postNewtonStepUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction, int] = 0, fDynamicFriction = None, fStaticFrictionOffset = None, fViscousFriction = None, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., factor0 = 1., factor1 = 1., dynamicFrictionForce = 0., staticFrictionOffsetForce = 0., stickingStiffness = 0., stickingDamping = 0., exponentialDecayStatic = 0.001, viscousFrictionFactor = 0., frictionProportionalZone = 0., limitStopsUpper = 0., limitStopsLower = 0., limitStopsStiffness = 0., limitStopsDamping = 0., useLimitStops = False, activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction, int] = 0, backlash = 0., backlashStiffness = 0., backlashDamping = 0., impactModel = exudyn.ContactImpactModel.Linear, restitutionCoefficient = 1., minimumImpactVelocity = 0., postNewtonStepUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction, int] = 0, fDynamicFriction = None, fStaticFrictionOffset = None, fViscousFriction = None, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumber = nodeNumber
@@ -6994,6 +7000,9 @@ class ObjectConnectorCoordinateSpringDamperExt:
         self.backlash = backlash
         self.backlashStiffness = backlashStiffness
         self.backlashDamping = backlashDamping
+        self.impactModel = impactModel
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
         self.postNewtonStepUserFunction = postNewtonStepUserFunction
         self.fDynamicFriction = fDynamicFriction
         self.fStaticFrictionOffset = fStaticFrictionOffset
@@ -7028,6 +7037,9 @@ class ObjectConnectorCoordinateSpringDamperExt:
         yield 'backlash', self.backlash
         yield 'backlashStiffness', self.backlashStiffness
         yield 'backlashDamping', self.backlashDamping
+        yield 'impactModel', self.impactModel
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
         yield 'postNewtonStepUserFunction', self.postNewtonStepUserFunction
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VdrawSize', dict(self.visualization)["drawSize"]

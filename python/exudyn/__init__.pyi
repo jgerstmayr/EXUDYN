@@ -754,7 +754,7 @@ class ContactTypeIndex(Enum):
 
 
 class ContactImpactModel(Enum):
-    """The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well.
+    """The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, ...) and of the limit stops and the backlash of ObjectConnectorCoordinateSpringDamperExt, the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well.
 
     In all models the linear contactDamping is added, if it is not zero.
     """

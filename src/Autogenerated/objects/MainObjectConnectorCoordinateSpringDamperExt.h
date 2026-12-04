@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  01:00:22 (last modified)
+* @date         2026-12-04  07:47:57 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -140,6 +140,9 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "backlash")) { EPyUtils::FromPython(d["backlash"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); }
         if (EPyUtils::DictItemExists(d, "backlashStiffness")) { EPyUtils::FromPython(d["backlashStiffness"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); }
         if (EPyUtils::DictItemExists(d, "backlashDamping")) { EPyUtils::FromPython(d["backlashDamping"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); }
+        if (EPyUtils::DictItemExists(d, "impactModel")) { EPyUtils::EnumFromPython(d["impactModel"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorCoordinateSpringDamperExt.impactModel"); }
+        if (EPyUtils::DictItemExists(d, "restitutionCoefficient")) { EPyUtils::FromPython(d["restitutionCoefficient"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.restitutionCoefficient"); }
+        if (EPyUtils::DictItemExists(d, "minimumImpactVelocity")) { EPyUtils::FromPython(d["minimumImpactVelocity"], cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.minimumImpactVelocity"); }
         if (EPyUtils::DictItemExists(d, "postNewtonStepUserFunction")) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = d["postNewtonStepUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); }
@@ -181,6 +184,9 @@ public: // AUTO:
         d["backlash"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash;
         d["backlashStiffness"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness;
         d["backlashDamping"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping;
+        d["impactModel"] = (ContactImpactModel)cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel;
+        d["restitutionCoefficient"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient;
+        d["minimumImpactVelocity"] = (Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity;
         d["postNewtonStepUserFunction"] = (py::object)cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow();
@@ -218,6 +224,9 @@ public: // AUTO:
         else if (parameterName.compare("backlash") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash); } //! AUTO: get parameter
         else if (parameterName.compare("backlashStiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness); } //! AUTO: get parameter
         else if (parameterName.compare("backlashDamping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping); } //! AUTO: get parameter
+        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel); } //! AUTO: get parameter
+        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
+        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
         else if (parameterName.compare("postNewtonStepUserFunction") == 0) { return cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
         else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow()); } //! AUTO: get parameter
         else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize()); } //! AUTO: get parameter
@@ -259,6 +268,9 @@ public: // AUTO:
         else if (parameterName.compare("backlash") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); } //! AUTO: set parameter
         else if (parameterName.compare("backlashStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); } //! AUTO: set parameter
         else if (parameterName.compare("backlashDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); } //! AUTO: set parameter
+        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorCoordinateSpringDamperExt.impactModel"); } //! AUTO: set parameter
+        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.restitutionCoefficient"); } //! AUTO: set parameter
+        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.minimumImpactVelocity"); } //! AUTO: set parameter
         else if (parameterName.compare("postNewtonStepUserFunction") == 0) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = value; } //! AUTO: set parameter
         else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); } //! AUTO: set parameter
         else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize(), "ObjectConnectorCoordinateSpringDamperExt.VdrawSize"); } //! AUTO: set parameter

@@ -18,6 +18,37 @@
 #ifndef CONTACTPRIMITIVEFORCE__H
 #define CONTACTPRIMITIVEFORCE__H
 
+//! the factor lambda of the impact damping lambda*delta^n*deltaDot of the impact models of ContactImpactModel, for the
+//! contact stiffness and the impact velocity impactVelocity > 0: negative for a restitution coefficient < 1; 0 for
+//! ContactImpactModel::Linear; the one place of the law for the contacts and the stops of
+//! ObjectConnectorCoordinateSpringDamperExt
+inline Real ContactImpactDampingFactor(ContactImpactModel impactModel, Real restitutionCoefficient, Real stiffness,
+	Real impactVelocity, const char* itemName)
+{
+	if (impactModel == ContactImpactModel::Linear) { return 0.; }
+	Real lambda = stiffness / impactVelocity;
+	const Real& ee = restitutionCoefficient;
+	if (impactModel == ContactImpactModel::HuntCrossley) // Hunt-Crossley
+	{
+		lambda *= 3. / 2. * (ee - 1.);
+	}
+	else if (impactModel == ContactImpactModel::GonthierCarvalhoMartins) // mixed Gonthier/EtAl-Carvalho/Martins
+	{
+		if (ee > 1. / 3.)
+		{
+			lambda *= 3. / 2. * (ee - 1.) * (11. - ee) / (1. + 9. * ee);
+		}
+		else if (ee > 0)
+		{
+			lambda *= (ee * ee - 1.) / ee;
+		}
+		else {
+			CHECKandTHROWstring(STDstring(itemName) + ": coefficient of restitution must be > 0", ExudynValueError);
+		}
+	}
+	return lambda;
+}
+
 //! the parameters of the Edinburgh adhesive elasto-plastic model of ObjectContactSphereSphere and the plastic overlap
 //! of the contact point, from its data block (#3336)
 struct ContactPlasticity
@@ -68,29 +99,10 @@ TReal ContactPrimitiveForce(const TParameters& parameters, Real impactVelocity, 
 	{
 		// if impactModel != 0  treat the contact force with restitution model
 		// for resititution coefficient < 1, lambda must be negative as component acting in direction of damping is added
-		TReal minImpactVel = EXUstd::Maximum(parameters.minimumImpactVelocity, impactVelocity);
+		Real minImpactVel = EXUstd::Maximum(parameters.minimumImpactVelocity, impactVelocity);
 		if (minImpactVel > 0)
 		{
-			TReal lambda = k1 / minImpactVel;
-			const Real& ee = parameters.restitutionCoefficient;
-			if (parameters.impactModel == ContactImpactModel::HuntCrossley) // Hunt-Crossley
-			{
-				lambda *= 3. / 2. * (ee - 1.);
-			}
-			else if (parameters.impactModel == ContactImpactModel::GonthierCarvalhoMartins) // mixed Gonthier/EtAl-Carvalho/Martins
-			{
-				if (ee > 1. / 3.)
-				{
-					lambda *= 3. / 2. * (ee - 1.) * (11. - ee) / (1. + 9. * ee);
-				}
-				else if (ee > 0)
-				{
-					lambda *= (ee * ee - 1.) / ee;
-				}
-				else {
-					CHECKandTHROWstring(STDstring(itemName) + ": coefficient of restitution must be > 0", ExudynValueError);
-				}
-			}
+			Real lambda = ContactImpactDampingFactor(parameters.impactModel, parameters.restitutionCoefficient, k1, minImpactVel, itemName);
 			contactForce += lambda * deltaExp * deltaVnormal;
 		}
 	}

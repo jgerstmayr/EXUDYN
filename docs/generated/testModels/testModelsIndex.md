@@ -107,6 +107,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`coordinateSpringDamperExtBacklashGearTest.py <coordinateSpringDamperExtBacklashGearTest>` | A gear stage with backlash by ObjectConnectorCoordinateSpringDamperExt between two shafts: the motor angle phi0 is ... |
 | {doc}`coordinateSpringDamperExtBacklashOscillationTest.py <coordinateSpringDamperExtBacklashOscillationTest>` | A free play of ObjectConnectorCoordinateSpringDamperExt: a mass of 1 kg moves at 1 m/s inside a backlash of width b = ... |
 | {doc}`coordinateSpringDamperExtBacklashTest.py <coordinateSpringDamperExtBacklashTest>` | The backlash of ObjectConnectorCoordinateSpringDamperExt |
+| {doc}`coordinateSpringDamperExtImpactModelTest.py <coordinateSpringDamperExtImpactModelTest>` | The impact models of the limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt: masses ... |
 | {doc}`coordinateSpringDamperExtLimitStopStepTest.py <coordinateSpringDamperExtLimitStopStepTest>` | The recommended step size of ObjectConnectorCoordinateSpringDamperExt at its limit stops: a mass of 1 kg at 1 m/s hits ... |
 | {doc}`coordinateSpringDamperExtPostNewtonUserFunctionTest.py <coordinateSpringDamperExtPostNewtonUserFunctionTest>` | The postNewtonStepUserFunction of ObjectConnectorCoordinateSpringDamperExt: custom limit stops, whose state - the ... |
 | {doc}`coordinateSpringDamperExtStopsNoPullTest.py <coordinateSpringDamperExtStopsNoPullTest>` | The limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt push and never pull: a mass ... |
@@ -120,6 +121,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
 | {doc}`createFunctionsTest.py <createFunctionsTest>` | Test model for MainSystem Create functions |
 | {doc}`createItemNumbersTest.py <createItemNumbersTest>` | The Create functions that connect two items take them in itemNumbers (#2863): a body at a local position, a node or a ... |
+| {doc}`createJointAxisFeaturesTest.py <createJointAxisFeaturesTest>` | JointAxisFeatures, the argument axisFeatures of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint: the ... |
 | {doc}`createKinematicTreeTest.py <createKinematicTreeTest>` | Model of a four bar mechanism under gravity Used as test case for CreateKinematicTree |
 | {doc}`createLinearSpringDamperTest.py <createLinearSpringDamperTest>` | mbs.CreateLinearSpringDamper (#1953, #1954): a rigid body on a prismatic joint along an inclined axis, held by a linear ... |
 | {doc}`createPrimitiveContactsTest.py <createPrimitiveContactsTest>` | The Create functions of the contacts between primitive shapes (#3342), each with a body resting on a fixed shape where ... |
