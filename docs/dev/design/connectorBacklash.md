@@ -180,7 +180,7 @@ axis = JointAxisFeatures(stiffness=1e3, damping=20.,                     #a PD s
                          impactModel=exu.ContactImpactModel.GonthierCarvalhoMartins, restitutionCoefficient=0.5,
                          staticFriction=2., dynamicFriction=1.5, viscousFriction=0.1, stickingStiffness=1e4)
 oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
-oConnector = mbs.GetObjectNumber('AxisConnector:hinge')      #set its offset in a PreStepUserFunction
+oConnector = oJoint.createInfo['axisConnectorNumber']        #or mbs.GetObjectNumber('AxisConnector:hinge'); set its offset in a PreStepUserFunction
 ```
 
 The shorter names of the joint, each documented in the docstring with the item parameter it sets:
@@ -230,6 +230,5 @@ naming its argument; no item added without `axisFeatures`.
 1. **Robots** (RG9.29.1): `Robot._AddJointConnectors` builds one connector for friction and one for the end stops;
    with `_AddJointAxisItems` (or one connector of friction and stops together, the bristle friction for implicit
    solvers) the robots and the Create functions would share the ensemble.
-2. **`createInfo`** (RG9.26.2): the added items in the handle of the joint instead of the names.
-3. **A joint given by markers**: `itemNumbers` with rigid markers could take the body and the frame from the marker
+2. **A joint given by markers**: `itemNumbers` with rigid markers could take the body and the frame from the marker
    (`MarkerBodyRigid`); refused for now.
