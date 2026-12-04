@@ -181,7 +181,7 @@ inline void BuildSurfaceColumns(const CSystemData& systemData, const CMarker& su
 	coordinates.SetNumberOfItems(0);
 	patchColumns.clear();
 	std::unordered_map<Index, Index> column; //the global coordinate to its column
-	ArrayIndex ofPatch;
+	thread_local ArrayIndex ofPatch; //kept: the lists are built again after every switch of a patch
 	auto Add = [&](Index patch)
 	{
 		if (patchColumns.count(patch)) { return; }

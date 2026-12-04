@@ -184,12 +184,6 @@ Real CObjectContactSphereCylinder::PostNewtonStep(const MarkerDataStructure& mar
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactSphereCylinder::PostDiscontinuousIterationStep()
-{
-
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

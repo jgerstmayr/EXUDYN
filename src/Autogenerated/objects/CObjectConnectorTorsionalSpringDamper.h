@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  16:05:57 (last modified)
+* @date         2026-12-04  00:54:03 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -181,12 +181,6 @@ public: // AUTO:
 
     //! AUTO:  function called after Newton method; returns a residual error (force)
     virtual Real PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize) override;
-
-    //! AUTO:  function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-    virtual void PostDiscontinuousIterationStep() override
-    {
-
-    }
 
     //! AUTO:  the physics of the connector, for Real and AutoDiff (#2745)
     template<class TReal> void ComputeSpringTorque(FlatArray<const MarkerRigid<TReal>> markers, Real t, Matrix3DBase<TReal>& A0all, TReal& angle, TReal& omega, TReal& torque) const;

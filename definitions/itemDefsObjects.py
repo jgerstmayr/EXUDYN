@@ -8860,8 +8860,6 @@ mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mBody],
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return (parameters.postNewtonStepUserFunction!=0);'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep',
-            implementation=''),
         ItemFunction(type='template<class TReal> void', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeSpringForceTorque',
             args='FlatArray<const MarkerRigid<TReal>> markers, Real t, Matrix3DBase<TReal>& Ajoint, SlimVectorBase<TReal, 3>& vLocPos, SlimVectorBase<TReal, 3>& vLocVel, SlimVectorBase<TReal, 3>& vLocRot, SlimVectorBase<TReal, 3>& vLocAngVel, SlimVectorBase<TReal, 6>& fLocVec6D, bool computeForceTorque=true',
@@ -9741,8 +9739,6 @@ mbs.AddObject(TorsionalSpringDamper(markerNumbers = [mGround, mBody],
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return (parameters.nodeNumber != EXUstd::InvalidIndex);'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep',
-            implementation=''),
         ItemFunction(type='template<class TReal> void', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeSpringTorque',
             args='FlatArray<const MarkerRigid<TReal>> markers, Real t, Matrix3DBase<TReal>& A0all, TReal& angle, TReal& omega, TReal& torque',
@@ -10376,7 +10372,6 @@ def UFforce(mbs, t, itemNumber, u, v, k, d, offset, vOffset, muDynamic, myStatic
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return (( (parameters.dynamicFrictionForce != 0 || parameters.staticFrictionOffsetForce != 0) && parameters.frictionProportionalZone == 0) || parameters.useLimitStops);'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
         ItemRequestedTypes('Marker', ['Coordinate']),
         ItemRequestedTypes('Node', ['GenericData']),
@@ -11265,8 +11260,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return (parameters.postNewtonStepUserFunction!=0);'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep',
-            implementation=''),
         ItemFunctionDef('RequestedNumberOfMarkers',
             implementation='return 0;'),
         ItemFunctionDef('HasUserFunction',
@@ -12934,7 +12927,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -13199,7 +13191,6 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -13424,7 +13415,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -13576,7 +13566,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableTypes'),
@@ -14190,7 +14179,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -14575,7 +14563,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -14870,7 +14857,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -15218,7 +15204,6 @@ mbs.AddObject(ObjectContactSphereTriangle(markerNumbers=[mBall, mGround], nodeNu
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -15491,7 +15476,6 @@ mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mGround], nodeNu
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -15537,8 +15521,8 @@ mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mGround], nodeNu
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactSphereCurve',
-    drawing=r'The sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.spheres', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.spheres', 'contact.tilingCurves', 'general.cylinderTiling', 'general.sphereTiling'],
+    drawing=r'The sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` and the curve as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.color.spheres', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.spheres', 'contact.tilingCurves', 'general.cylinderTiling', 'general.sphereTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
     static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
     static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
@@ -15747,7 +15731,6 @@ mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
@@ -15791,7 +15774,7 @@ mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the sphere and the tube; if R==-1, the colors of contact.color are used'),
+            description=r'RGBA color of the sphere, the tube and the curve; if R==-1, the colors of contact.color are used'),
         ],
     ))
 
@@ -15885,7 +15868,9 @@ definitions.append(ItemDefinition(
     the position Jacobian of the surface there, and the torque of the friction force about it by the rotation Jacobian
     of the surface. The data coordinates hold the gap, the tangential velocity and the impact velocity of the last post
     Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
-    Jacobian is computed numerically.
+    Jacobian takes the derivatives of the force by the center of the sphere and by its velocity, with the closest point
+    found again, through the Jacobians of the sphere marker and of the surface at the closest point, without their change
+    with the coordinates; with `contactForceUserFunction` it is computed numerically.
 
     The one point needs a surface that stays flatter than the sphere where it touches. A soft solid dents under the
     force of the point; where the dent becomes sharper than the sphere - a soft material on a fine mesh, the distance
@@ -16008,17 +15993,19 @@ mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNu
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);'),
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeLocalJacobianODE2',
+            args='const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2',
+            description=r'the Jacobian of the contact force by the coordinates and the velocities of the sphere and the surface, by the derivatives of the force by the center of the sphere and its velocity; numerical with contactForceUserFunction'),
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeContact',
-            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, Index& patch, Real& u, Real& v, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData',
-            description=r'the closest point and the surface there, the gap, the normal, the contact point, the relative velocity and the force on marker 0'),
+            args='const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, Index& patch, Real& u, Real& v, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData, bool fromPoint=false',
+            description=r'the closest point and the surface there, the gap, the normal, the contact point, the relative velocity and the force on marker 0; the closest point from the active patch and the (u, v) of the data node, or with fromPoint from patch, u, v'),
         ItemFunctionDef('GetOutputVariableConnector'),
         ItemRequestedTypes('Marker', [],
             description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
@@ -16052,8 +16039,8 @@ mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mBall, mSurface], nodeNu
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCircleCurve',
-    drawing=r'With `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve, and with `contact.show.curves` the curve as lines; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
-    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
+    drawing=r'With `contact.show.cylinders`, the circle as cylinders of the rim radius (a thin ring for a sharp rim) and the tube along the curve, and with `contact.show.curves` the curve as lines in `contact.color.curves`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.',
+    drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 5; //!< the data variables of the node
     static constexpr Index dataIndexSegment = 0; //!< the active segment of the curve
     static constexpr Index dataIndexCurveParameter = 1; //!< the curve parameter of the closest point, the start value of its iteration
@@ -16273,7 +16260,6 @@ mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumbe
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
@@ -16317,7 +16303,7 @@ mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumbe
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the circle and the tube; if R==-1, contact.color.cylinders is used'),
+            description=r'RGBA color of the circle, the tube and the curve; if R==-1, contact.color.cylinders and contact.color.curves are used'),
         ],
     ))
 
@@ -16327,8 +16313,8 @@ mbs.AddObject(ObjectContactCircleCurve(markerNumbers=[mWheel, mCurve], nodeNumbe
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCurveTriangle',
-    drawing=r'The triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.triangles', 'contact.tilingCurves', 'general.cylinderTiling'],
+    drawing=r'The triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
+    drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.color.triangles', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.triangles', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
     static constexpr Index nDataPerPoint = 3; //!< the data variables of a point: the gap, the norm of the tangential velocity, the impact velocity
     static constexpr Index dataIndexGap = 0;
@@ -16533,7 +16519,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -16564,7 +16549,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the face and the tube; if R==-1, the colors of contact.color are used'),
+            description=r'RGBA color of the face, the tube and the curve; if R==-1, the colors of contact.color are used'),
         ],
     ))
 
@@ -16572,8 +16557,8 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectContactCurveSurface',
-    drawing=r'The tube along the curve with `contact.show.cylinders`, the curve as lines with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
-    drawingSettings=['contact.color.cylinders', 'contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'contact.tilingCurves', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
+    drawing=r'The tube along the curve with `contact.show.cylinders`, the curve as lines in `contact.color.curves` with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
+    drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'contact.tilingCurves', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addIncludesC=r"""#include <unordered_map>
 """,
     addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
@@ -16801,7 +16786,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -16832,7 +16816,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the tube; if R==-1, the colors of contact.color are used'),
+            description=r'RGBA color of the tube and the curve; if R==-1, the colors of contact.color are used'),
         ],
     ))
 
@@ -17053,7 +17037,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetOutputVariableConnector'),
@@ -17111,8 +17094,8 @@ def ObjectContactCurveCurve_contactForceUserFunction(mbs: MainSystem, t: Real, i
 
 definitions.append(ItemDefinition(
     className='ObjectContactCurveCurve',
-    drawing=r'The two tubes along the curves with `contact.show.cylinders` and the curves as lines with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.',
-    drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
+    drawing=r'The two tubes along the curves with `contact.show.cylinders` and the curves as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.',
+    drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.tilingCurves', 'general.cylinderTiling'],
     addProtectedC=r"""    static constexpr Index nDataVariables = 7; //!< the data variables of the node
     static constexpr Index dataIndexSegment0 = 0; //!< the active segment of curve 0
     static constexpr Index dataIndexCurveParameter0 = 1; //!< the curve parameter of the closest point on curve 0
@@ -17374,7 +17357,6 @@ mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=n
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
@@ -17422,7 +17404,7 @@ mbs.AddObject(ObjectContactCurveCurve(markerNumbers=[mRod, mFixed], nodeNumber=n
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used'),
+            description=r'RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used'),
         ],
     ))
 
@@ -17745,7 +17727,6 @@ mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mDisc, mGround], node
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -18030,7 +18011,6 @@ mbs.AddObject(ObjectContactConeCone(markerNumbers=[mCone, mFixed], nodeNumber=nD
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -18320,7 +18300,6 @@ mbs.AddObject(ObjectContactConeTriangle(markerNumbers=[mCone, mGround], nodeNumb
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -18641,7 +18620,6 @@ mbs.AddObject(ObjectContactConvexConvex(markerNumbers=[mCube, mGround], nodeNumb
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -18926,7 +18904,6 @@ mbs.AddObject(ObjectContactPrimitiveConvex(markerNumbers=[mBody, mGround], nodeN
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -19266,7 +19243,6 @@ mbs.AddObject(ObjectContactCylinderTriangle(markerNumbers=[mRoller, mGround], no
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -19538,8 +19514,8 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
 definitions.append(ItemDefinition(
     className='ObjectContactCurveCircles',
     deprecatedValues={'contactModel': {0: Deprecated('1.13.815', 2031, advice='contactModel = 1, the integral model, as which 0 is computed, or 2, the point model')}},
-    drawing=r'The curve as lines with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.',
-    drawingSettings=['contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'contact.tilingCurves', 'general.circleTiling', 'general.sphereTiling'],
+    drawing=r'The curve as lines in `contact.color.curves` (red: the segments in contact) with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.',
+    drawingSettings=['contact.color.curves', 'contact.pointsSize', 'contact.show.circles', 'contact.show.curves', 'contact.show.points', 'contact.tilingCurves', 'general.circleTiling', 'general.sphereTiling'],
     addIncludesC=r"""#include "Pymodules/PyMatrixContainer.h"//for data matrices
 constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number of markers upon which arrays do not require memory allocation
 """,
@@ -19746,7 +19722,6 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
         ItemFunctionDef('ComputeODE2LHS'),
@@ -19799,7 +19774,7 @@ constexpr Index CObjectContactCurveCirclesMaxConstSize = 100; //maximum number o
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA connector color; if R==-1, use default color'),
+            description=r'RGBA color of the curve, the points and the circles; if R==-1, contact.color.curves is used for the curve and connectors.defaultColor for the rest'),
         ],
     ))
 
@@ -22332,7 +22307,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
         ItemRequestedTypes('Marker', [],
             description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),
@@ -22629,7 +22603,6 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasDiscontinuousIteration',
             implementation='return true;'),
         ItemFunctionDef('PostNewtonStep'),
-        ItemFunctionDef('PostDiscontinuousIterationStep'),
         ItemFunctionDef('GetOutputVariableConnector'),
         ItemRequestedTypes('Marker', [],
             description=r"""provide requested markerType for connector; for different markerTypes in marker0/1 => set to ::\_None"""),

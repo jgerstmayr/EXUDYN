@@ -8792,7 +8792,7 @@ class VObjectContactSphereCurve:
 
         pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
 
-        color: RGBA color of the sphere and the tube; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
+        color: RGBA color of the sphere, the tube and the curve; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
@@ -9011,7 +9011,7 @@ class VObjectContactCircleCurve:
 
         pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
 
-        color: RGBA color of the circle and the tube; if R==-1, contact.color.cylinders is used; type: [float,float,float,float]
+        color: RGBA color of the circle, the tube and the curve; if R==-1, contact.color.cylinders and contact.color.curves are used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
@@ -9135,7 +9135,7 @@ class VObjectContactCurveTriangle:
 
         pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
 
-        color: RGBA color of the face and the tube; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
+        color: RGBA color of the face, the tube and the curve; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
@@ -9243,7 +9243,7 @@ class VObjectContactCurveSurface:
 
         pointsPerSegment: the number of cylinders per segment of the drawn tube; type: int
 
-        color: RGBA color of the tube; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
+        color: RGBA color of the tube and the curve; if R==-1, the colors of contact.color are used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
@@ -9450,7 +9450,7 @@ class VObjectContactCurveCurve:
 
         pointsPerSegment: the number of cylinders per segment of the drawn tubes; type: int
 
-        color: RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used; type: [float,float,float,float]
+        color: RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, pointsPerSegment = 8, color = [-1.,-1.,-1.,-1.]):
@@ -10517,7 +10517,7 @@ class VObjectContactCurveCircles:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and contact.tilingCurves for the curved segments; type: bool
 
-        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+        color: RGBA color of the curve, the points and the circles; if R==-1, contact.color.curves is used for the curve and connectors.defaultColor for the rest; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):

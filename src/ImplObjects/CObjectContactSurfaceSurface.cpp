@@ -319,10 +319,6 @@ Real CObjectContactSurfaceSurface::PostNewtonStep(const MarkerDataStructure& mar
 	return discontinuousError;
 }
 
-void CObjectContactSurfaceSurface::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

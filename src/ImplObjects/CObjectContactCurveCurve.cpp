@@ -338,10 +338,6 @@ Real CObjectContactCurveCurve::PostNewtonStep(const MarkerDataStructure& markerD
 	return discontinuousError;
 }
 
-void CObjectContactCurveCurve::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -355,7 +351,7 @@ void VisualizationObjectContactCurveCurve::UpdateGraphics(const VisualizationSet
 	const CObjectContactCurveCurveParameters& parameters = cItem->GetParameters();
 	for (Index k = 0; k < 2; k++)
 	{
-		DrawContactCurve(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[k]], (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
+		DrawContactCurve(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[k]], (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves);
 	}
 
 	if (visualizationSettings.contact.show.cylinders)

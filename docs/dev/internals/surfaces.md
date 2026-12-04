@@ -163,7 +163,9 @@ patch and of its neighbours, as in section 6).
 - **The force**: the law of the primitive contacts (`ContactPrimitiveForce`, [contactPrimitives.md](contactPrimitives.md))
   with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
   and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
-  an edge contact. The Jacobian is numerical.
+  an edge contact. The Jacobian by the shared Jacobian of a contact point (`ContactForceDerivatives`,
+  `AddContactPointJacobian`): side 0 the sphere marker with the lever from the center to the contact point where
+  there is friction, side 1 the surface at the closest point; numerical with the contact force user function.
 - **`PostNewtonStep`**: the closest point of the forces, by the walk from the active patch; then over the patches
   whose boxes are closer than it and than twice the radius (`SwitchSurfacePatch`: a part farther away does not touch
   within a step, and the search for the far points of a rope cost most of its time); a patch with a closer point (by

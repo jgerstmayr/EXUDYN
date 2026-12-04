@@ -806,12 +806,6 @@ Real CObjectContactCylinderCylinder::PostNewtonStep(const MarkerDataStructure& m
 	return ContactCylinder::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactCylinderCylinder", flags, recommendedStepSize);
 }
 
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactCylinderCylinder::PostDiscontinuousIterationStep()
-{
-
-}
-
 void VisualizationObjectContactCylinderCylinder::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
@@ -893,12 +887,6 @@ Real CObjectContactCylinderTriangle::PostNewtonStep(const MarkerDataStructure& m
 	return ContactCylinder::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactCylinderTriangle", flags, recommendedStepSize);
 }
 
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactCylinderTriangle::PostDiscontinuousIterationStep()
-{
-
-}
-
 void VisualizationObjectContactCylinderTriangle::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
@@ -972,12 +960,6 @@ Real CObjectContactConeCone::PostNewtonStep(const MarkerDataStructure& markerDat
 	return ContactCylinder::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactConeCone", flags, recommendedStepSize);
 }
 
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactConeCone::PostDiscontinuousIterationStep()
-{
-
-}
-
 //! the forces and torques of the connector interface (#2745)
 void CObjectContactConeTriangle::ComputeConnectorForceRigid(FlatArray<const MarkerRigid<Real>> markers, Real t,
 	FlatArray<Vector3D> forces, FlatArray<Vector3D> torques) const
@@ -1007,12 +989,6 @@ Real CObjectContactConeTriangle::PostNewtonStep(const MarkerDataStructure& marke
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerDataCurrent, points);
 	return ContactCylinder::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactConeTriangle", flags, recommendedStepSize);
-}
-
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactConeTriangle::PostDiscontinuousIterationStep()
-{
-
 }
 
 void VisualizationObjectContactConeCone::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
@@ -1097,12 +1073,6 @@ Real CObjectContactPrimitiveConvex::PostNewtonStep(const MarkerDataStructure& ma
 	ContactCylinder::Points points;
 	ContactCylinder::ComputePoints(*this, markerDataCurrent, points);
 	return ContactCylinder::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactPrimitiveConvex", flags, recommendedStepSize);
-}
-
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactPrimitiveConvex::PostDiscontinuousIterationStep()
-{
-
 }
 
 void VisualizationObjectContactPrimitiveConvex::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)

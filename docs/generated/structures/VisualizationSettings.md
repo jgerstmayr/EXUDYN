@@ -415,7 +415,7 @@ VSettingsContactShow has the following items:
 | `boundingBoxes` | bool | False | show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects |
 | `circles` | bool | False | show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True |
 | `cones` | bool | False | show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True |
-| `curves` | bool | False | show the curves of the contact items whose visualization has show=True: the segments of ObjectContactCurveCircles, the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCurveCurve and ObjectContactCurveSurface |
+| `curves` | bool | False | show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles (red: in contact), the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle |
 | `cylinders` | bool | False | show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True |
 | `forces` | bool | False | show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor |
 | `forceValues` | bool | False | with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D |
@@ -446,6 +446,7 @@ VSettingsContactColor has the following items:
 |---|---|---|---|
 | `boundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color of the bounding boxes, see show.boundingBoxes |
 | `cones` | Float4 | [0.6,0.5,0.7,0.8] | RGBA color of the contact cones, see show.cones |
+| `curves` | Float4 | [0.2,0.2,1.,1.] | RGBA color of the curves of the contact items, see show.curves; the segments in contact stay red |
 | `cylinders` | Float4 | [0.5,0.6,0.7,0.8] | RGBA color of the contact cylinders, see show.cylinders |
 | `searchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color of the search tree, see show.searchTree |
 | `spheres` | Float4 | [0.8,0.5,0.2,0.8] | RGBA color of the contact spheres, see show.spheres |

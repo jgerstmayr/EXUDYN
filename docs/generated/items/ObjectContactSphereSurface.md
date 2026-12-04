@@ -118,7 +118,9 @@ force on marker 0 is $\LU{0}{\fv}$ (the output Force); the surface gets $-\LU{0}
 the position Jacobian of the surface there, and the torque of the friction force about it by the rotation Jacobian
 of the surface. The data coordinates hold the gap, the tangential velocity and the impact velocity of the last post
 Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
-Jacobian is computed numerically.
+Jacobian takes the derivatives of the force by the center of the sphere and by its velocity, with the closest point
+found again, through the Jacobians of the sphere marker and of the surface at the closest point, without their change
+with the coordinates; with `contactForceUserFunction` it is computed numerically.
 
 The one point needs a surface that stays flatter than the sphere where it touches. A soft solid dents under the
 force of the point; where the dent becomes sharper than the sphere - a soft material on a fine mesh, the distance

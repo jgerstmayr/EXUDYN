@@ -45,13 +45,13 @@ The parameters of `VObjectContactCurveCircles`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and contact.tilingCurves for the curved segments |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA connector color; if R==-1, use default color |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the curve, the points and the circles; if R==-1, contact.color.curves is used for the curve and connectors.defaultColor for the rest |
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the curve as lines with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.
+Drawn as [all contacts](#sec-drawing-objectscontact); the curve as lines in `contact.color.curves` (red: the segments in contact) with `contact.show.curves`, points at its segments with `contact.show.points`, and the circles of the markers with `general.circleTiling` segments with `contact.show.circles`.
 
-Settings beyond those of all contacts: [`contact.pointsSize`](#sec-vsettingscontact), [`contact.show.circles`](#sec-vsettingscontactshow), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.points`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.circleTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.pointsSize`](#sec-vsettingscontact), [`contact.show.circles`](#sec-vsettingscontactshow), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.points`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.circleTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

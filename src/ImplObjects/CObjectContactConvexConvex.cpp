@@ -287,12 +287,6 @@ Real CObjectContactConvexConvex::PostNewtonStep(const MarkerDataStructure& marke
 	return ContactPoints::PostNewtonStep(*this, markerDataCurrent, points, "ObjectContactConvexConvex", flags, recommendedStepSize);
 }
 
-//! function called after discontinuous iterations have been completed for one step
-void CObjectContactConvexConvex::PostDiscontinuousIterationStep()
-{
-
-}
-
 void VisualizationObjectContactConvexConvex::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  19:03:08 (last modified)
+* @date         2026-12-04  00:54:03 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -26,7 +26,7 @@ class VisualizationObjectContactCurveCurve: public VisualizationObject // AUTO:
 {
 protected: // AUTO:
     Index pointsPerSegment;                       //!< AUTO: must be > 0; the number of cylinders per segment of the drawn tubes
-    Float4 color;                                 //!< AUTO: RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used
+    Float4 color;                                 //!< AUTO: RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
@@ -54,11 +54,11 @@ public: // AUTO:
     //! AUTO:  Read (Reference) access to:the number of cylinders per segment of the drawn tubes
     Index& GetPointsPerSegment() { return pointsPerSegment; }
 
-    //! AUTO:  Write (Reference) access to:RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used
+    //! AUTO:  Write (Reference) access to:RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used
     void SetColor(const Float4& value) { color = value; }
-    //! AUTO:  Read (Reference) access to:RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used
+    //! AUTO:  Read (Reference) access to:RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used
     const Float4& GetColor() const { return color; }
-    //! AUTO:  Read (Reference) access to:RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used
+    //! AUTO:  Read (Reference) access to:RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used
     Float4& GetColor() { return color; }
 
 };

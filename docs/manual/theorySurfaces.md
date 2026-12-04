@@ -153,6 +153,6 @@ symmetric.
   the neighbours of the active patches; a point that moves farther within a step takes its patch after the step, with
   the force of the edge until then. Edges that meet only in a corner, or along parts of an edge (a T-junction of the
   patches), are no neighbours.
-- The Jacobian of the sphere contact is computed numerically; that of the line and the area contacts from the
-  derivatives of the force of each point by its position and velocity, without the change of the Jacobians of the
-  markers.
+- The Jacobians of the sphere, the line and the area contacts come from the derivatives of the force of each point
+  by its position and velocity, without the change of the Jacobians of the markers; the sphere contact with a contact
+  force user function is differentiated numerically.

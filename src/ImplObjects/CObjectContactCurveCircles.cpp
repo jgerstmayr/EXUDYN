@@ -965,12 +965,6 @@ Real CObjectContactCurveCircles::PostNewtonStep(const MarkerDataStructure& marke
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectContactCurveCircles::PostDiscontinuousIterationStep()
-{
-
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -994,6 +988,7 @@ void VisualizationObjectContactCurveCircles::UpdateGraphics(const VisualizationS
 	const ResizableMatrix& segData = cItem->GetParameters().segmentsData.GetInternalDenseMatrix();
 	const ResizableMatrix& polyData = cItem->GetParameters().polynomialData.GetInternalDenseMatrix();
 
+	const Float4 curveColor = (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves;
 	Float4 contactColor = Float4({ 1.,0.,0.,1. });//red color means contact ...
 	Real rDraw = 0.5f * visualizationSettings.contact.pointsSize;
 	Vector3D firstItemPos({ 0,0,0 });
@@ -1021,7 +1016,7 @@ void VisualizationObjectContactCurveCircles::UpdateGraphics(const VisualizationS
 		for (Index jSeg = 0; jSeg < nSegments; jSeg++)
 		{
 			CurveSegment s = MakeSegment(segData, polyData, jSeg);
-			Float4* lineColor = InContact(jSeg) ? &contactColor : &currentColor;
+			const Float4* lineColor = InContact(jSeg) ? &contactColor : &curveColor;
 			Index nTile = s.degree == 0 ? 1 : EXUstd::Maximum(visualizationSettings.contact.tilingCurves, (Index)1);
 			Vector3D p0 = refPos + refRot * Vector3D({ s.p0[0], s.p0[1], 0. });
 			Vector3D p1 = refPos + refRot * Vector3D({ s.p1[0], s.p1[1], 0. });

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  18:22:38 (last modified)
+* @date         2026-12-04  01:08:46 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -182,8 +182,11 @@ public: // AUTO:
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override
     {
-        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);
+        return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
     }
+
+    //! AUTO:  the Jacobian of the contact force by the coordinates and the velocities of the sphere and the surface, by the derivatives of the force by the center of the sphere and its velocity; numerical with contactForceUserFunction
+    virtual bool ComputeLocalJacobianODE2(const CSystemData& systemData, TemporaryComputationData& temp, const NumericalDifferentiationSettings& numDiff, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2) const override;
 
     //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
     virtual bool HasDiscontinuousIteration() const override
@@ -194,17 +197,14 @@ public: // AUTO:
     //! AUTO:  function called after Newton method; returns a residual error (force)
     virtual Real PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize) override;
 
-    //! AUTO:  function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-    virtual void PostDiscontinuousIterationStep() override;
-
     //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers
     virtual bool IsPenaltyConnector() const override
     {
         return true;
     }
 
-    //! AUTO:  the closest point and the surface there, the gap, the normal, the contact point, the relative velocity and the force on marker 0
-    void ComputeContact(const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, Index& patch, Real& u, Real& v, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData) const;
+    //! AUTO:  the closest point and the surface there, the gap, the normal, the contact point, the relative velocity and the force on marker 0; the closest point from the active patch and the (u, v) of the data node, or with fromPoint from patch, u, v
+    void ComputeContact(const MarkerDataStructure& markerData, const LinkedDataVector& data, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface, Index& patch, Real& u, Real& v, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec, bool contactFromData, bool fromPoint=false) const;
 
     //! AUTO:  provide according output variable in 'value'
     virtual void GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const override;

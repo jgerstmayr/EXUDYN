@@ -395,18 +395,6 @@ Real CObjectContactFrictionCircleCable2D::PostNewtonStep(const MarkerDataStructu
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectContactFrictionCircleCable2D::PostDiscontinuousIterationStep()
-{
-	if (parameters.activeConnector)
-	{
-		CHECKandTHROWstring("PostDiscontinuousIterationStep called without intention");
-
-		////This is anyway done at every SolveStep
-	}
-
-}
-
 //! provide according output variable in "value"
 void CObjectContactFrictionCircleCable2D::GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const
 {

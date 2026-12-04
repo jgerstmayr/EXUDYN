@@ -319,12 +319,6 @@ Real CObjectContactConvexRoll::PostNewtonStep(const MarkerDataStructure& markerD
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectContactConvexRoll::PostDiscontinuousIterationStep()
-{
-
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
