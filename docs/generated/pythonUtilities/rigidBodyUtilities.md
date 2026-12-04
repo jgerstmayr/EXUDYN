@@ -13,7 +13,7 @@ are included. A class for rigid body inertia creating and transformation is avai
 (sec-rigidbodyutilities-computeorthonormalbasisvectors)=
 ## Function: ComputeOrthonormalBasisVectors
 
-[`ComputeOrthonormalBasisVectors(vector0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L54)
+[`ComputeOrthonormalBasisVectors(vector0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L55)
 
 - **function description**: compute orthogonal basis vectors (normal1, normal2) for given vector0 (non-unique solution!); vector0 need not have unit length; if vector0 == [0,0,0], then the x and y axes are returned as normals; computed in C++ by exudyn.cUtilities.ComputeOrthonormalBasisVectors
 - **output**: 3x3 numpy array with the rows [vector0normalized, normal1, normal2], in which vector0normalized is the normalized vector0 (has unit length); unpacked as `[v0, n1, n2] = ComputeOrthonormalBasisVectors(vector0)`
@@ -25,7 +25,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 (sec-rigidbodyutilities-computeorthonormalbasis)=
 ## Function: ComputeOrthonormalBasis
 
-[`ComputeOrthonormalBasis(vector0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L63)
+[`ComputeOrthonormalBasis(vector0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L64)
 
 - **function description**: compute orthogonal basis, in which the normalized vector0 is the first column and the other columns are normals to vector0 (non-unique solution!); vector0 need not have unit length; if vector0 == [0,0,0], then the unit matrix is returned; computed in C++ by exudyn.cUtilities.ComputeOrthonormalBasis
 - **output**: returns A, a rotation matrix, in which the first column is parallel to vector0; A is a 2D numpy array
@@ -37,7 +37,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-gramschmidt)=
 ## Function: GramSchmidt
 
-[`GramSchmidt(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L73)
+[`GramSchmidt(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L74)
 
 - **function description**: compute Gram-Schmidt projection of given 3D vector 1 on vector 0 and return normalized triad (vector0, vector1, vector0 x vector1) as the rows of a 3x3 numpy array, unpacked as `[v0, v1, v2] = GramSchmidt(vector0, vector1)`; a zero vector or parallel vectors raise a ValueError; computed in C++ by exudyn.cUtilities.GramSchmidt
 
@@ -48,7 +48,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ACFtest.py`
 (sec-rigidbodyutilities-symmetricbasis)=
 ## Function: SymmetricBasis
 
-[`SymmetricBasis(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L80)
+[`SymmetricBasis(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L81)
 
 - **function description**: the rotation matrix of the symmetric basis of two non-parallel vectors, the frame of the slope nodes and of the ANCF beam and plate: its first two columns lie in the plane of the vectors at 45 degrees to their bisector, the first as close to vector0 as the second to vector1, the third is their cross product; symmetric in the two vectors, independent of their lengths, and the rotation of the polar decomposition of the normalized vectors; zero or parallel vectors raise a ValueError; computed in C++ by exudyn.cUtilities.SymmetricBasis
 - **input**:
@@ -63,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-symmetricbasisrotationjacobian)=
 ## Function: SymmetricBasisRotationJacobian
 
-[`SymmetricBasisRotationJacobian(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L94)
+[`SymmetricBasisRotationJacobian(vector0, vector1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L95)
 
 - **function description**: the 3x6 rotation Jacobian G of SymmetricBasis(vector0, vector1): the global angular velocity of the basis is G @ [vector0_t, vector1_t] for the time derivatives of the two vectors; computed in C++ by exudyn.cUtilities.SymmetricBasisRotationJacobian
 - **input**:
@@ -78,7 +78,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-skew)=
 ## Function: Skew
 
-[`Skew(vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L108)
+[`Skew(vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L109)
 
 - **function description**: compute skew symmetric 3x3-matrix from a 3D vector, also of shape (3,1) or (1,3), which gives the cross product: Skew(a) @ b = a x b; for a vector of 3n components or a matrix of 3n rows, see ComputeSkewMatrix; computed in C++ by exudyn.cUtilities.Skew
 
@@ -89,7 +89,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-rigidbodyutilities-skew2vec)=
 ## Function: Skew2Vec
 
-[`Skew2Vec(skew)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L114)
+[`Skew2Vec(skew)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L115)
 
 - **function description**: convert skew symmetric 3x3 matrix to 3D vector; for a 4x4 matrix of the Lie algebra se(3), the 6 values [u, w] with the translational part u (last column) and w the vector of the skew symmetric part; other shapes raise a ValueError; computed in C++ by exudyn.cUtilities.Skew2Vec
 
@@ -100,7 +100,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-rigidbodyutilities-computeskewmatrix)=
 ## Function: ComputeSkewMatrix
 
-[`ComputeSkewMatrix(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L121)
+[`ComputeSkewMatrix(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L122)
 
 - **function description**: compute skew matrix from vector or matrix; used for ObjectFFRF and CMS implementation; computed in C++ by exudyn.cUtilities.Skew
 - **input**: a vector v in np.array format, containing 3*n components or a matrix with m columns of same shape
@@ -113,7 +113,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFf
 (sec-rigidbodyutilities-eulerparameters2g)=
 ## Function: EulerParameters2G
 
-[`EulerParameters2G(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L163)
+[`EulerParameters2G(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L164)
 
 - **function description**: convert Euler parameters (ep) to G-matrix (=$\partial \tomega  / \partial \pv_t$); computed in C++ by exudyn.cUtilities.EulerParameters2G
 - **input**: vector of 4 eulerParameters as list or np.array
@@ -126,7 +126,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-eulerparameters2glocal)=
 ## Function: EulerParameters2GLocal
 
-[`EulerParameters2GLocal(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L174)
+[`EulerParameters2GLocal(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L175)
 
 - **function description**: convert Euler parameters (ep) to local G-matrix (=$\partial \LU{b}{\tomega} / \partial \pv_t$); computed in C++ by exudyn.cUtilities.EulerParameters2GLocal
 - **input**: vector of 4 eulerParameters as list or np.array
@@ -139,7 +139,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-eulerparameters2rotationmatrix)=
 ## Function: EulerParameters2RotationMatrix
 
-[`EulerParameters2RotationMatrix(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L185)
+[`EulerParameters2RotationMatrix(eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L186)
 
 - **function description**: compute rotation matrix from eulerParameters; computed in C++ by exudyn.cUtilities.EulerParameters2RotationMatrix
 - **input**: vector of 4 eulerParameters as list or np.array
@@ -152,7 +152,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlybal
 (sec-rigidbodyutilities-rotationmatrix2eulerparameters)=
 ## Function: RotationMatrix2EulerParameters
 
-[`RotationMatrix2EulerParameters(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L197)
+[`RotationMatrix2EulerParameters(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L198)
 
 - **function description**: compute Euler parameters from given rotation matrix; computed in C++ by exudyn.cUtilities.RotationMatrix2EulerParameters
 - **input**: 3x3 rotation matrix as list of lists or as np.array
@@ -165,7 +165,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlybal
 (sec-rigidbodyutilities-angularvelocity2eulerparameters-t)=
 ## Function: AngularVelocity2EulerParameters_t
 
-[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L209)
+[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L210)
 
 - **function description**: compute time derivative of Euler parameters from (global) angular velocity vector note that for Euler parameters $\pv$, we have $\tomega=\Gm \dot \pv$ ==> $\Gm^T \tomega = \Gm^T\cdot \Gm\cdot \dot \pv$ ==> $\Gm^T \Gm=4(\Im_{4 \times 4} - \pv\cdot \pv^T)\dot\pv = 4 (\Im_{4x4}) \dot \pv$; computed in C++ by exudyn.cUtilities.AngularVelocity2EulerParameters_t
 - **input**:
@@ -180,7 +180,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleRot
 (sec-rigidbodyutilities-rotationvector2rotationmatrix)=
 ## Function: RotationVector2RotationMatrix
 
-[`RotationVector2RotationMatrix(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L226)
+[`RotationVector2RotationMatrix(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L227)
 
 - **function description**: rotaton matrix from rotation vector, see appendix B in [Simo1988]; computed in C++ by exudyn.cUtilities.RotationVector2RotationMatrix
 - **input**: 3D rotation vector as list or np.array
@@ -194,7 +194,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-rigidbodyutilities-rotationmatrix2rotationvector)=
 ## Function: RotationMatrix2RotationVector
 
-[`RotationMatrix2RotationVector(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L241)
+[`RotationMatrix2RotationVector(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L242)
 
 - **function description**: compute rotation vector from rotation matrix; computed in C++ by exudyn.cUtilities.RotationMatrix2RotationVector
 - **input**: 3x3 rotation matrix as list of lists or as np.array
@@ -207,7 +207,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-computerotationaxisfromrotationvector)=
 ## Function: ComputeRotationAxisFromRotationVector
 
-[`ComputeRotationAxisFromRotationVector(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L267)
+[`ComputeRotationAxisFromRotationVector(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L268)
 
 - **function description**: compute rotation axis from given rotation vector; computed in C++ by exudyn.cUtilities.ComputeRotationAxisFromRotationVector
 - **input**: 3D rotation vector as np.array
@@ -220,7 +220,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotationvector2g)=
 ## Function: RotationVector2G
 
-[`RotationVector2G(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L279)
+[`RotationVector2G(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L280)
 
 - **function description**: G-matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: $\tomega = \Gm \LU{b}{\tomega}$, so G is the rotation matrix
 - **input**: vector of rotation vector (len=3) as list or np.array
@@ -230,7 +230,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotationvector2glocal)=
 ## Function: RotationVector2GLocal
 
-[`RotationVector2GLocal(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L290)
+[`RotationVector2GLocal(rotationVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L291)
 
 - **function description**: local G-matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the unit matrix
 - **input**: vector of rotation vector (len=3) as list or np.array
@@ -240,7 +240,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotxyz2rotationmatrix)=
 ## Function: RotXYZ2RotationMatrix
 
-[`RotXYZ2RotationMatrix(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L308)
+[`RotXYZ2RotationMatrix(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L309)
 
 - **function description**: compute rotation matrix from consecutive xyz {ref}`Rot <Rot>` (Tait-Bryan angles); A=Ax*Ay*Az; rot=[rotX, rotY, rotZ]; computed in C++ by exudyn.cUtilities.RotXYZ2RotationMatrix
 - **input**: 3D vector of Tait-Bryan rotation parameters [X,Y,Z] in radiant
@@ -253,7 +253,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-rotationmatrix2rotxyz)=
 ## Function: RotationMatrix2RotXYZ
 
-[`RotationMatrix2RotXYZ(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L319)
+[`RotationMatrix2RotXYZ(rotationMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L320)
 
 - **function description**: convert rotation matrix to xyz Euler angles (Tait-Bryan angles);  A=Ax*Ay*Az;; computed in C++ by exudyn.cUtilities.RotationMatrix2RotXYZ
 - **input**: 3x3 rotation matrix as list of lists or np.array
@@ -267,7 +267,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-rigidbodyutilities-rotxyz2g)=
 ## Function: RotXYZ2G
 
-[`RotXYZ2G(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L346)
+[`RotXYZ2G(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L347)
 
 - **function description**: compute (global-frame) G-matrix for xyz Euler angles (Tait-Bryan angles) ($\LU{0}{\Gm} = \partial \LU{0}{\tomega}  / \partial \dot \ttheta$); computed in C++ by exudyn.cUtilities.RotXYZ2G
 - **input**: 3D vector of Tait-Bryan rotation parameters [X,Y,Z] in radiant
@@ -280,7 +280,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotxyz2g-t)=
 ## Function: RotXYZ2G_t
 
-[`RotXYZ2G_t(rot, rot_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L357)
+[`RotXYZ2G_t(rot, rot_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L358)
 
 - **function description**: compute time derivative of (global-frame) G-matrix for xyz Euler angles (Tait-Bryan angles) ($\LU{0}{\Gm} = \partial \LU{0}{\tomega}  / \partial \dot \ttheta$); computed in C++ by exudyn.cUtilities.RotXYZ2G_t
 - **input**:
@@ -295,7 +295,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotxyz2glocal)=
 ## Function: RotXYZ2GLocal
 
-[`RotXYZ2GLocal(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L370)
+[`RotXYZ2GLocal(rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L371)
 
 - **function description**: compute local (body-fixed) G-matrix for xyz Euler angles (Tait-Bryan angles) ($\LU{b}{\Gm} = \partial \LU{b}{\tomega}  / \partial \ttheta_t$); computed in C++ by exudyn.cUtilities.RotXYZ2GLocal
 - **input**: 3D vector of Tait-Bryan rotation parameters [X,Y,Z] in radiant
@@ -308,7 +308,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotxyz2glocal-t)=
 ## Function: RotXYZ2GLocal_t
 
-[`RotXYZ2GLocal_t(rot, rot_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L381)
+[`RotXYZ2GLocal_t(rot, rot_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L382)
 
 - **function description**: compute time derivative of (body-fixed) G-matrix for xyz Euler angles (Tait-Bryan angles) ($\LU{b}{\Gm} = \partial \LU{b}{\tomega}  / \partial \ttheta_t$); computed in C++ by exudyn.cUtilities.RotXYZ2GLocal_t
 - **input**:
@@ -323,7 +323,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-angularvelocity2rotxyz-t)=
 ## Function: AngularVelocity2RotXYZ_t
 
-[`AngularVelocity2RotXYZ_t(angularVelocity, rotation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L398)
+[`AngularVelocity2RotXYZ_t(angularVelocity, rotation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L399)
 
 - **function description**: compute time derivatives of angles RotXYZ from (global) angular velocity vector and given rotation; computed in C++ by exudyn.cUtilities.AngularVelocity2RotXYZ_t
 - **input**:
@@ -338,7 +338,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotxyz2eulerparameters)=
 ## Function: RotXYZ2EulerParameters
 
-[`RotXYZ2EulerParameters(alpha)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L411)
+[`RotXYZ2EulerParameters(alpha)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L412)
 
 - **function description**: compute four Euler parameters from given RotXYZ angles, see [Henderson1977]; computed in C++ by exudyn.cUtilities.RotXYZ2EulerParameters
 - **input**:
@@ -352,7 +352,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotationmatrix2rotzyz)=
 ## Function: RotationMatrix2RotZYZ
 
-[`RotationMatrix2RotZYZ(rotationMatrix, flip = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L429)
+[`RotationMatrix2RotZYZ(rotationMatrix, flip = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L430)
 
 - **function description**: convert rotation matrix to zyz Euler angles;  A=Az*Ay*Az;; computed in C++ by exudyn.cUtilities.RotationMatrix2RotZYZ
 - **input**:
@@ -369,7 +369,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-rotationmatrixx)=
 ## Function: RotationMatrixX
 
-[`RotationMatrixX(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L448)
+[`RotationMatrixX(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L449)
 
 - **function description**: compute rotation matrix w.r.t. X-axis (first axis); computed in C++ by exudyn.cUtilities.RotationMatrixX
 - **input**: angle around X-axis in radiant
@@ -382,7 +382,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-rigidbodyutilities-rotationmatrixy)=
 ## Function: RotationMatrixY
 
-[`RotationMatrixY(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L459)
+[`RotationMatrixY(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L460)
 
 - **function description**: compute rotation matrix w.r.t. Y-axis (second axis); computed in C++ by exudyn.cUtilities.RotationMatrixY
 - **input**: angle around Y-axis in radiant
@@ -395,7 +395,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-rigidbodyutilities-rotationmatrixz)=
 ## Function: RotationMatrixZ
 
-[`RotationMatrixZ(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L470)
+[`RotationMatrixZ(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L471)
 
 - **function description**: compute rotation matrix w.r.t. Z-axis (third axis); computed in C++ by exudyn.cUtilities.RotationMatrixZ
 - **input**: angle around Z-axis in radiant
@@ -408,7 +408,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-rigidbodyutilities-rotationmatrix2d)=
 ## Function: RotationMatrix2D
 
-[`RotationMatrix2D(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L481)
+[`RotationMatrix2D(angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L482)
 
 - **function description**: compute 2D rotation matrix; computed in C++ by exudyn.cUtilities.RotationMatrix2D
 - **input**: angle around out-of-plane axis in radiant
@@ -421,7 +421,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-rigidbodyutilities-homogeneoustransformation)=
 ## Function: HomogeneousTransformation
 
-[`HomogeneousTransformation(A, r)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L495)
+[`HomogeneousTransformation(A, r)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L496)
 
 - **function description**: compute {ref}`HT <HT>` matrix from rotation matrix A and translation vector r, as a 4x4 numpy array; exudyn.HT is the C++ class of the same transformation, faster in products, inverses and transformed points: exudyn.HT(rotation=A, translation=r) (#2780)
 
@@ -432,7 +432,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveCrai
 (sec-rigidbodyutilities-httranslate)=
 ## Function: HTtranslate
 
-[`HTtranslate(r)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L507)
+[`HTtranslate(r)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L508)
 
 - **function description**: {ref}`HT <HT>` for translation with vector r
 
@@ -443,7 +443,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-rigidbodyutilities-httranslatex)=
 ## Function: HTtranslateX
 
-[`HTtranslateX(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L514)
+[`HTtranslateX(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L515)
 
 - **function description**: {ref}`HT <HT>` for translation along x axis with value x
 
@@ -451,7 +451,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-rigidbodyutilities-httranslatey)=
 ## Function: HTtranslateY
 
-[`HTtranslateY(y)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L521)
+[`HTtranslateY(y)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L522)
 
 - **function description**: {ref}`HT <HT>` for translation along y axis with value y
 
@@ -462,7 +462,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-httranslatez)=
 ## Function: HTtranslateZ
 
-[`HTtranslateZ(z)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L528)
+[`HTtranslateZ(z)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L529)
 
 - **function description**: {ref}`HT <HT>` for translation along z axis with value z
 
@@ -470,7 +470,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-ht0)=
 ## Function: HT0
 
-[`HT0()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L535)
+[`HT0()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L536)
 
 - **function description**: identity {ref}`HT <HT>`:
 
@@ -481,7 +481,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-rigidbodyutilities-htrotatex)=
 ## Function: HTrotateX
 
-[`HTrotateX(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L540)
+[`HTrotateX(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L541)
 
 - **function description**: {ref}`HT <HT>` for rotation around axis X (first axis)
 
@@ -492,7 +492,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/conta
 (sec-rigidbodyutilities-htrotatey)=
 ## Function: HTrotateY
 
-[`HTrotateY(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L547)
+[`HTrotateY(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L548)
 
 - **function description**: {ref}`HT <HT>` for rotation around axis X (first axis)
 
@@ -503,7 +503,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/conta
 (sec-rigidbodyutilities-htrotatez)=
 ## Function: HTrotateZ
 
-[`HTrotateZ(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L554)
+[`HTrotateZ(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L555)
 
 - **function description**: {ref}`HT <HT>` for rotation around axis X (first axis)
 
@@ -514,7 +514,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 (sec-rigidbodyutilities-ht2translation)=
 ## Function: HT2translation
 
-[`HT2translation(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L561)
+[`HT2translation(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L562)
 
 - **function description**: return translation part of {ref}`HT <HT>`; T is a 4x4 array or an exudyn.HT
 
@@ -525,7 +525,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-ht2rotationmatrix)=
 ## Function: HT2rotationMatrix
 
-[`HT2rotationMatrix(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L566)
+[`HT2rotationMatrix(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L567)
 
 - **function description**: return rotation matrix of {ref}`HT <HT>`; T is a 4x4 array or an exudyn.HT
 
@@ -536,7 +536,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-inverseht)=
 ## Function: InverseHT
 
-[`InverseHT(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L572)
+[`InverseHT(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L573)
 
 - **function description**: return inverse {ref}`HT <HT>` such that inv(T)*T = np.eye(4); T is a 4x4 array or an exudyn.HT
 
@@ -547,7 +547,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-rotationx2t66)=
 ## Function: RotationX2T66
 
-[`RotationX2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L595)
+[`RotationX2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L596)
 
 - **function description**: compute 6x6 coordinate transformation matrix for rotation around X axis; output: first 3 components for rotation, second 3 components for translation! See Featherstone / Handbook of robotics [Siciliano2016]
 
@@ -555,7 +555,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-rotationy2t66)=
 ## Function: RotationY2T66
 
-[`RotationY2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L608)
+[`RotationY2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L609)
 
 - **function description**: compute 6x6 transformation matrix for rotation around Y axis; output: first 3 components for rotation, second 3 components for translation
 
@@ -563,7 +563,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-rotationz2t66)=
 ## Function: RotationZ2T66
 
-[`RotationZ2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L621)
+[`RotationZ2T66(angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L622)
 
 - **function description**: compute 6x6 transformation matrix for rotation around Z axis; output: first 3 components for rotation, second 3 components for translation
 
@@ -571,7 +571,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-translation2t66)=
 ## Function: Translation2T66
 
-[`Translation2T66(translation3D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L634)
+[`Translation2T66(translation3D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L635)
 
 - **function description**: compute 6x6 transformation matrix for translation according to 3D vector translation3D; output: first 3 components for rotation, second 3 components for translation!
 
@@ -579,7 +579,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-translationx2t66)=
 ## Function: TranslationX2T66
 
-[`TranslationX2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L646)
+[`TranslationX2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L647)
 
 - **function description**: compute 6x6 transformation matrix for translation along X axis; output: first 3 components for rotation, second 3 components for translation!
 
@@ -587,7 +587,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-translationy2t66)=
 ## Function: TranslationY2T66
 
-[`TranslationY2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L651)
+[`TranslationY2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L652)
 
 - **function description**: compute 6x6 transformation matrix for translation along Y axis; output: first 3 components for rotation, second 3 components for translation!
 
@@ -595,7 +595,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-translationz2t66)=
 ## Function: TranslationZ2T66
 
-[`TranslationZ2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L656)
+[`TranslationZ2T66(translation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L657)
 
 - **function description**: compute 6x6 transformation matrix for translation along Z axis; output: first 3 components for rotation, second 3 components for translation!
 
@@ -603,7 +603,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-rigidbodyutilities-t66torotationtranslation)=
 ## Function: T66toRotationTranslation
 
-[`T66toRotationTranslation(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L661)
+[`T66toRotationTranslation(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L662)
 
 - **function description**: convert 6x6 coordinate transformation (Plücker transform) into rotation and translation
 - **input**: T66 given as  6x6 numpy array
@@ -616,7 +616,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-inverset66torotationtranslation)=
 ## Function: InverseT66toRotationTranslation
 
-[`InverseT66toRotationTranslation(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L674)
+[`InverseT66toRotationTranslation(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L675)
 
 - **function description**: convert inverse 6x6 coordinate transformation (Plücker transform) into rotation and translation
 - **input**: inverse T66 given as  6x6 numpy array
@@ -626,7 +626,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-rotationtranslation2t66)=
 ## Function: RotationTranslation2T66
 
-[`RotationTranslation2T66(A, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L687)
+[`RotationTranslation2T66(A, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L688)
 
 - **function description**: convert rotation and translation into 6x6 coordinate transformation (Plücker transform)
 - **input**:
@@ -638,7 +638,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-rotationtranslation2t66inverse)=
 ## Function: RotationTranslation2T66Inverse
 
-[`RotationTranslation2T66Inverse(A, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L701)
+[`RotationTranslation2T66Inverse(A, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L702)
 
 - **function description**: convert rotation and translation into INVERSE 6x6 coordinate transformation (Plücker transform)
 - **input**:
@@ -653,7 +653,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-t66inverse)=
 ## Function: T66Inverse
 
-[`T66Inverse(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L715)
+[`T66Inverse(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L716)
 
 - **function description**: compute inverse of 6x6 coordinate transformation (Plücker transform)
 - **input**:
@@ -665,7 +665,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-t66toht)=
 ## Function: T66toHT
 
-[`T66toHT(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L741)
+[`T66toHT(T66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L742)
 
 - **function description**: convert 6x6 coordinate transformation (Plücker transform) into 4x4 homogeneous transformation; NOTE that the homogeneous transformation is the inverse of what is computed in function pluho() of Featherstone
 - **input**: T66 given as 6x6 numpy array
@@ -678,7 +678,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-ht2t66inverse)=
 ## Function: HT2T66Inverse
 
-[`HT2T66Inverse(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L757)
+[`HT2T66Inverse(T)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L758)
 
 - **function description**: convert 4x4 homogeneous transformation into 6x6 coordinate transformation (Plücker transform); NOTE that the homogeneous transformation is the inverse of what is computed in function pluho() of Featherstone
 - **input**:
@@ -689,7 +689,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-inertiatensor2inertia6d)=
 ## Function: InertiaTensor2Inertia6D
 
-[`InertiaTensor2Inertia6D(inertiaTensor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L776)
+[`InertiaTensor2Inertia6D(inertiaTensor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L777)
 
 - **function description**: convert a 3x3 matrix (list or numpy array) into a list with 6 inertia components, sorted as J00, J11, J22, J12, J02, J01
 
@@ -697,7 +697,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-rigidbodyutilities-inertia6d2inertiatensor)=
 ## Function: Inertia6D2InertiaTensor
 
-[`Inertia6D2InertiaTensor(inertia6D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L782)
+[`Inertia6D2InertiaTensor(inertia6D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L783)
 
 - **function description**: convert a list or numpy array with 6 inertia components (sorted as [J00, J11, J22, J12, J02, J01]) (list or numpy array) into a 3x3 matrix (np.array)
 
@@ -708,7 +708,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-strnodetype2nodetype)=
 ## Function: StrNodeType2NodeType
 
-[`StrNodeType2NodeType(sNodeType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1240)
+[`StrNodeType2NodeType(sNodeType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1411)
 
 - **function description**: convert string into exudyn.NodeType; call e.g. with 'NodeType.RotationEulerParameters' or 'RotationEulerParameters'
 - **notes**: function is not very fast, so should be avoided in time-critical situations
@@ -717,7 +717,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-getrigidbodynode)=
 ## Function: GetRigidBodyNode
 
-[`GetRigidBodyNode(nodeType, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1258)
+[`GetRigidBodyNode(nodeType, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1429)
 
 - **function description**: get node item interface according to nodeType, using initialization with position, velocity, angularVelocity and rotationMatrix
 - **input**:
@@ -733,7 +733,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addrigidbody)=
 ## Function: AddRigidBody
 
-[`AddRigidBody(mainSys, inertia, nodeType = exu.NodeType.RotationEulerParameters, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0], gravity = [0,0,0], graphicsDataList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1352)
+[`AddRigidBody(mainSys, inertia, nodeType = exu.NodeType.RotationEulerParameters, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0], gravity = [0,0,0], graphicsDataList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1523)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreateRigidBody
 - **function description**: adds a node (with str(exu.NodeType. ...)) and body for a given rigid body; all quantities (esp. velocity and angular velocity) are given in global coordinates!
@@ -754,7 +754,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addrevolutejoint)=
 ## Function: AddRevoluteJoint
 
-[`AddRevoluteJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1463)
+[`AddRevoluteJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1634)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreateRevoluteJoint
 - **function description**: DEPRECATED (use MainSystem function instead): add revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
@@ -772,7 +772,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addprismaticjoint)=
 ## Function: AddPrismaticJoint
 
-[`AddPrismaticJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1551)
+[`AddPrismaticJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1722)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreatePrismaticJoint
 - **function description**: DEPRECATED (use MainSystem function instead): add prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
@@ -808,7 +808,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-treelink---init--)=
 ### Class function: __init__
 
-[`__init__(self, linkInertia, jointType = exu.JointType.RevoluteZ, jointHT = None, parent = None, PDcontrol = None, graphicsDataList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L803)
+[`__init__(self, linkInertia, jointType = exu.JointType.RevoluteZ, jointHT = None, parent = None, PDcontrol = None, graphicsDataList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L804)
 
 - **class function description**: a link of a kinematic tree and the joint that connects it to its parent
 - **input**:
@@ -842,7 +842,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia---init--)=
 ### Class function: __init__
 
-[`__init__(self, mass = 0, inertiaTensor = np.zeros([3,3]), com = np.zeros(3), inertiaTensorAtCOM = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L889)
+[`__init__(self, mass = 0, inertiaTensor = np.zeros([3,3]), com = np.zeros(3), inertiaTensorAtCOM = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L890)
 
 - **class function description**: initialize RigidBodyInertia with scalar mass, 3x3 inertiaTensor (w.r.t. reference point!!!) and center of mass com
 - **input**:
@@ -855,7 +855,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia---add--)=
 ### Class function: __add__
 
-[`__add__(self, otherBodyInertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L933)
+[`__add__(self, otherBodyInertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L934)
 
 - **class function description**: add (+) operator allows adding another inertia information with SAME local coordinate system and reference point! only inertias with same center of rotation can be added!
 
@@ -870,7 +870,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia---iadd--)=
 ### Class function: __iadd__
 
-[`__iadd__(self, otherBodyInertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L945)
+[`__iadd__(self, otherBodyInertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L946)
 
 - **class function description**: += operator allows adding another inertia information with SAME local coordinate system and reference point! only inertias with same center of rotation can be added!
 
@@ -886,7 +886,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-setwithcominertia)=
 ### Class function: SetWithCOMinertia
 
-[`SetWithCOMinertia(self, mass, inertiaTensorCOM, com)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L956)
+[`SetWithCOMinertia(self, mass, inertiaTensorCOM, com)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L957)
 
 - **class function description**: set RigidBodyInertia with scalar mass, 3x3 inertiaTensor (w.r.t. com) and center of mass com
 - **input**:
@@ -898,7 +898,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-inertia)=
 ### Class function: Inertia
 
-[`Inertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L975)
+[`Inertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L976)
 
 - **class function description**: returns 3x3 inertia tensor with respect to chosen reference point (not necessarily COM)
 
@@ -906,7 +906,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-inertiacom)=
 ### Class function: InertiaCOM
 
-[`InertiaCOM(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L980)
+[`InertiaCOM(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L981)
 
 - **class function description**: returns 3x3 inertia tensor with respect to COM
 
@@ -914,7 +914,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-com)=
 ### Class function: COM
 
-[`COM(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L985)
+[`COM(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L986)
 
 - **class function description**: returns center of mass (COM) w.r.t. chosen reference point
 
@@ -922,7 +922,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-mass)=
 ### Class function: Mass
 
-[`Mass(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L990)
+[`Mass(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L991)
 
 - **class function description**: returns mass
 
@@ -930,7 +930,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-translated)=
 ### Class function: Translated
 
-[`Translated(self, vec)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L995)
+[`Translated(self, vec)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L996)
 
 - **class function description**: returns a RigidBodyInertia with center of mass com shifted by vec; $\ra$ transforms the returned inertiaTensor to the new center of rotation
 
@@ -938,7 +938,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-rotated)=
 ### Class function: Rotated
 
-[`Rotated(self, rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1015)
+[`Rotated(self, rot)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1016)
 
 - **class function description**: returns a RigidBodyInertia rotated by 3x3 rotation matrix rot, such that for a given J, the new inertia tensor reads Jnew = rot*J*rot.T
 - **notes**: only allowed if COM=0 !
@@ -947,7 +947,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-transformed)=
 ### Class function: Transformed
 
-[`Transformed(self, HT)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1031)
+[`Transformed(self, HT)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1032)
 
 - **class function description**: return rigid body inertia transformed by homogeneous transformation HT
 
@@ -955,7 +955,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-getinertia6d)=
 ### Class function: GetInertia6D
 
-[`GetInertia6D(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1053)
+[`GetInertia6D(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1054)
 
 - **class function description**: get vector with 6 inertia components (Jxx, Jyy, Jzz, Jyz, Jxz, Jxy) w.r.t. to reference point (not necessarily the COM), as needed in ObjectRigidBody
 
@@ -963,7 +963,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-gettypename)=
 ### Class function: GetTypeName
 
-[`GetTypeName(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1060)
+[`GetTypeName(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1061)
 
 - **class function description**: which returns str of type ('InertiaCylinder', 'InertiaCuboid', ...)
 
@@ -971,7 +971,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-getspecialdata)=
 ### Class function: GetSpecialData
 
-[`GetSpecialData(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1065)
+[`GetSpecialData(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1066)
 
 - **class function description**: returns dictionary with further data of inertia, like cylinder radius, etc.
 
@@ -979,7 +979,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 (sec-rigidbodyutilities-rigidbodyinertia-getgraphics)=
 ### Class function: GetGraphics
 
-[`GetGraphics(self, color, nTiles = None, roundness = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1071)
+[`GetGraphics(self, color, nTiles = None, roundness = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1072)
 
 - **class function description**: get graphicsData object from inertia; this simplifies the rigid body creation process and allows to check for consistency; currently does not include HT-rotations!
 
@@ -1003,7 +1003,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleIfto
 (sec-rigidbodyutilities-inertiacuboid(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, density, sideLengths)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1144)
+[`__init__(self, density, sideLengths)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1145)
 
 - **class function description**: initialize inertia
 
@@ -1020,7 +1020,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-rigidbodyutilities-inertiarodx(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, mass, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1159)
+[`__init__(self, mass, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1160)
 
 - **class function description**: initialize inertia with mass and length of rod
 
@@ -1037,7 +1037,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMech
 (sec-rigidbodyutilities-inertiamasspoint(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, mass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1170)
+[`__init__(self, mass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1171)
 
 - **class function description**: initialize inertia with mass of point
 
@@ -1054,7 +1054,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlybal
 (sec-rigidbodyutilities-inertiasphere(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, mass = None, radius = None, density = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1181)
+[`__init__(self, mass = None, radius = None, density = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1182)
 
 - **class function description**: initialize inertia with mass and radius of sphere
 
@@ -1071,7 +1071,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-rigidbodyutilities-inertiahollowsphere(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, mass, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1201)
+[`__init__(self, mass, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1202)
 
 - **class function description**: initialize inertia with mass and (inner==outer) radius of hollow sphere
 
@@ -1085,9 +1085,115 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-rigidbodyutilities-inertiacylinder(rigidbodyinertia)---init--)=
 ### Class function: __init__
 
-[`__init__(self, density, length, outerRadius, axis, innerRadius = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1213)
+[`__init__(self, density, length, outerRadius, axis, innerRadius = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1214)
 
 - **class function description**: initialize inertia with density, length, outer radius, axis (0=x-axis, 1=y-axis, 2=z-axis) and optional inner radius (for hollow cylinder)
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`gyroStability.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gyroStability.py) (Ex), [`rollerBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerBearningModel.py) (Ex), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFgeneralContactCircle.py) (TM), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), ...
+
+
+(sec-module-rigidbodyutilities-class-jointaxisfeatures)=
+## CLASS JointAxisFeatures (in module rigidBodyUtilities)
+
+**class description**: the drive, limits, backlash and friction of the free axis of a joint, the argument axisFeatures of mbs.CreateRevoluteJoint, mbs.CreatePrismaticJoint and mbs.CreateGenericJoint; the Create function adds the joint coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, with a data node continuing the angle), one ObjectConnectorCoordinateSpringDamperExt between it and a ground coordinate for the spring-damper, the limits, the backlash and the friction, and an ObjectConnectorCoordinate for the servo constraint; the field names are those of the joint, each names the parameter of the item it sets; the values are checked as the items check them
+
+
+*example*:
+
+```python
+  #a PD servo with limits and friction: stiffness and damping, the set value in the offset of the connector
+  axis = JointAxisFeatures(stiffness=1e3, damping=20., limitsLower=-0.5*pi, limitsUpper=0.5*pi, limitsStiffness=1e5,
+                           limitsDamping=1e2, dynamicFriction=1.5, stickingStiffness=1e4)
+  oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[oGround, b0], position=[0,0,0], axis=[0,0,1],
+                                   axisFeatures=axis)
+  oConnector = mbs.GetObjectNumber('AxisConnector:hinge') #its Force is the torque about the axis
+  def PreStepUserFunction(mbs, t):
+      mbs.SetObjectParameter(oConnector, 'offset', 0.4*sin(2*pi*t)) #the set angle
+      mbs.SetObjectParameter(oConnector, 'velocityOffset', 0.8*pi*cos(2*pi*t))
+      return True
+  mbs.SetPreStepUserFunction(PreStepUserFunction)
+```
+
+
+(sec-rigidbodyutilities-jointaxisfeatures---init--)=
+### Class function: __init__
+
+[`__init__(self, stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., limitsLower = None, limitsUpper = None, limitsStiffness = 0., limitsDamping = 0., backlash = 0., backlashStiffness = 0., backlashDamping = 0., impactModel = exu.ContactImpactModel.Linear, restitutionCoefficient = 1., minimumImpactVelocity = 0., dynamicFriction = 0., staticFriction = 0., viscousFriction = 0., exponentialDecayStatic = 1e-3, frictionProportionalZone = 0., stickingStiffness = 0., stickingDamping = 0., servoOffsetUserFunction = 0, servoOffsetUserFunction_t = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1264)
+
+- **class function description**: the features of one joint axis; the joint coordinate q is the angle (revolute) or the translation (prismatic) of body 1 relative to body 0, 0 in the reference configuration
+- **input**:
+  - `stiffness`: the stiffness of the axis, acting against q - offset (connector: stiffness)
+  - `damping`: the damping of the axis, acting against the velocity of q less velocityOffset (connector: damping)
+  - `offset`: the set value of q of the spring-damper, the set value of a PD servo with stiffness and damping, changed e.g. in a PreStepUserFunction by mbs.SetObjectParameter on the connector (connector: offset)
+  - `velocityOffset`: the set value of the velocity of q of the damper (connector: velocityOffset)
+  - `limitsLower`: the lower limit of q, None for no limits; given together with limitsUpper (connector: limitStopsLower, useLimitStops)
+  - `limitsUpper`: the upper limit of q, None for no limits (connector: limitStopsUpper)
+  - `limitsStiffness`: the contact stiffness of the limits (connector: limitStopsStiffness)
+  - `limitsDamping`: the contact damping of the limits (connector: limitStopsDamping)
+  - `backlash`: the width of a play about the offset, 0 for none (connector: backlash)
+  - `backlashStiffness`: the contact stiffness of the flanks of the play (connector: backlashStiffness)
+  - `backlashDamping`: the contact damping of the flanks (connector: backlashDamping)
+  - `impactModel`: the contact law of the limits and the flanks, an exu.ContactImpactModel or 0, 1, 2 (connector: impactModel)
+  - `restitutionCoefficient`: the coefficient of restitution of the impact models, 0 < value <= 1 (connector: restitutionCoefficient)
+  - `minimumImpactVelocity`: the lower bound of the impact velocity of the impact models (connector: minimumImpactVelocity)
+  - `dynamicFriction`: the dry friction force or torque when sliding (connector: dynamicFrictionForce)
+  - `staticFriction`: the static friction offset, added to dynamicFriction at rest (connector: staticFrictionOffsetForce)
+  - `viscousFriction`: the viscous friction factor when sliding (connector: viscousFrictionFactor)
+  - `exponentialDecayStatic`: the velocity of the exponential decay of staticFriction (connector: exponentialDecayStatic)
+  - `frictionProportionalZone`: 0 for the bristle model with stickingStiffness (for implicit solvers), else the regularized friction of this velocity zone (connector: frictionProportionalZone)
+  - `stickingStiffness`: the stiffness of the bristle model when sticking (connector: stickingStiffness)
+  - `stickingDamping`: the damping of the bristle model when sticking (connector: stickingDamping)
+  - `servoOffsetUserFunction`: a function UF(mbs, t, itemNumber, offset) of the set value of q, which adds a servo constraint holding q at UF; its Lagrange multiplier is the drive force or torque; not with limits or backlash (constraint: offsetUserFunction)
+  - `servoOffsetUserFunction_t`: the time derivative of servoOffsetUserFunction, for the velocity level of the solvers (constraint: offsetUserFunction_t)
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-check)=
+### Class function: Check
+
+[`Check(self, where)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1327)
+
+- **class function description**: the checks of the fields, as the items check their parameters: a TypeError for a wrong type, a ValueError for a wrong value or combination, naming the field; called by the constructor and by the Create functions
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-haslimits)=
+### Class function: HasLimits
+
+[`HasLimits(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1367)
+
+- **class function description**: True, if the axis has limits
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-hasservo)=
+### Class function: HasServo
+
+[`HasServo(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1371)
+
+- **class function description**: True, if the axis has a servo constraint, by servoOffsetUserFunction
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-hasconnector)=
+### Class function: HasConnector
+
+[`HasConnector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1375)
+
+- **class function description**: True, if the axis needs the ObjectConnectorCoordinateSpringDamperExt: a spring-damper, limits, backlash or friction
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-numberofdatacoordinates)=
+### Class function: NumberOfDataCoordinates
+
+[`NumberOfDataCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1381)
+
+- **class function description**: the size of the data node of the connector, 0 if it needs none: 3 for the bristle friction or the limits, 4 with backlash, 6 with an impact model of the limits or the backlash
+
+
+(sec-rigidbodyutilities-jointaxisfeatures-connectorparameters)=
+### Class function: ConnectorParameters
+
+[`ConnectorParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1392)
+
+- **class function description**: the parameters of the ObjectConnectorCoordinateSpringDamperExt of the axis, as a dict, without its markers and data node: the one place of the mapping of the fields to the item
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createJointAxisFeaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createJointAxisFeaturesTest.py) (TM)

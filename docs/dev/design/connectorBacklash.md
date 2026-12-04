@@ -3,7 +3,7 @@
 A design note, 2026-12-03, decided by the maintainer on 2026-12-04 and implemented as #3872 (backlash), #3873 (stops
 that never pull), #3874 (PostNewton user function), #3875 (the friction texts) and #3876 (the contact law). Section 1
 is the model as built, 2 the check of the data coordinates that decided the variant, 3 the stops, 4 the user function,
-5 the contact law, 6 the alternatives still worth knowing, 7 the tests, 8 the joint axes (`JointAxisFeatures`), a step of its own.
+5 the contact law, 6 the alternatives still worth knowing, 7 the tests, 8 the joint axes (`JointAxisFeatures`, #3877).
 
 ## 1. The model (variant V2)
 
@@ -143,76 +143,93 @@ Gonthier branch below $e = 1/3$ is approximate); Hunt-Crossley $e = 0.95$: 0.25 
 | coordinateSpringDamperExtPostNewtonUserFunctionTest.py | custom stops by the two user functions, Python and symbolic, equal to the built-in ones |
 | coordinateSpringDamperExtImpactModelTest.py | the impact models at a stop and a flank (also a moving one): the rebound ratio is the restitution coefficient |
 
-## 8. The joint axes: JointAxisFeatures (a step of its own, later)
+## 8. The joint axes: JointAxisFeatures
 
-Moved here from itemHandles.md (its section 4, 2026-12-03). Decided (2026-12-04): a step of its own, after the backlash;
-a structure `JointAxisFeatures` in `exudyn.utilities` (no `exudyn.joints` module); stiffness and damping as two
-parameters as in most items; limits, friction, servo and backlash with unique argument names and no sub-structures,
-as the parameters of `ObjectConnectorCoordinateSpringDamperExt`.
+Moved here from itemHandles.md (its section 4, 2026-12-03); decided on 2026-12-04 and implemented as #3877: a class
+`JointAxisFeatures` in `exudyn.utilities` (defined in rigidBodyUtilities.py, no `exudyn.joints` module), the argument
+`axisFeatures` of `CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint`; stiffness and damping as two
+parameters; limits, friction, servo and backlash with unique argument names and no sub-structures.
 
-### 8.1 What the ensemble is
+### 8.1 The ensemble
 
 The ideal joints (`ObjectJointRevoluteZ`, `ObjectJointPrismaticX`, `ObjectJointGeneric`) stay as they are:
-constraints without drives or friction. A Create function adds, on request, for the free coordinate of the joint:
+constraints without drives or friction. With `axisFeatures`, the Create function adds for the free coordinate:
 
-| feature | items added | remarks |
+| item | name | when |
 |---|---|---|
-| the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` (revolute) or `...TranslationCoordinate` (prismatic), with a `NodeGenericData` of 1 coordinate for the continuation of the angle | continuous over many turns |
-| spring-damper, soft servo (PD) | `ObjectConnectorCoordinateSpringDamperExt` on that marker and a ground coordinate marker; `offset`, `velocityOffset` the set values | its `Force` is the drive torque or force |
-| limits | the same connector, `useLimitStops`, `limitStopsLower/Upper/Stiffness/Damping`; data node of 3 coordinates | stops never pull |
-| backlash | the same connector, `backlash`, `backlashStiffness`, `backlashDamping`; data node of 4 coordinates | the play about the set value, between motor and load |
-| friction | the same connector, `dynamicFrictionForce`, `staticFrictionOffsetForce`, `stickingStiffness`, `viscousFrictionFactor`, `frictionProportionalZone` | a constant normal force; the load-dependent friction of a bearing is not in it |
-| servo constraint | `ObjectConnectorCoordinate` on the marker, `offset` and `offsetUserFunction`(`_t`) | its Lagrange multiplier is the drive torque; with velocity-level solvers the `_t` function |
+| `MarkerBodiesRelativeRotationCoordinate` (revolute, a free rotation of the generic joint), with a `NodeGenericData` of 1 coordinate continuing the angle; `MarkerBodiesRelativeTranslationCoordinate` (prismatic, a free translation) | `AxisCoordinate:<joint>`, `AxisCoordinateData:<joint>` | always |
+| `NodePointGround` and `MarkerNodeCoordinate`, one per system | `JointAxisGround`, `JointAxisGroundCoordinate` | the first time |
+| `ObjectConnectorCoordinateSpringDamperExt` (marker 0 the ground, marker 1 the axis), with its data node of 3, 4 or 6 coordinates if limits, backlash or the bristle friction need one | `AxisConnector:<joint>`, `AxisConnectorData:<joint>` | a spring-damper, limits, backlash or friction |
+| `ObjectConnectorCoordinate` with `offsetUserFunction`(`_t`) | `AxisServo:<joint>` | `servoOffsetUserFunction` |
 
-One `ObjectConnectorCoordinateSpringDamperExt` carries spring, damper, limits, backlash and friction together, so one
-connector per axis.
+`<joint>` is the joint's name, the automatic one (`object5`) if none is given; the generic joint puts the axis index
+before the colon (`AxisConnector5:<joint>`). The items are found by `mbs.GetObjectNumber`, `GetMarkerNumber`,
+`GetNodeNumber`; the Create function returns the joint index, as before (the handles of itemHandles.md, RG9.26.2, will
+carry them as `createInfo`). The joint frame enters the coordinate marker as `localRotation0/1` (rotation, `axis0` the
+axis of the joint frame) or as `axis0` in body 0 (translation), so the coordinate is 0 in the reference configuration.
+One connector carries spring, damper, limits, backlash, friction and the impact model (#3876).
 
-### 8.2 The structure (decided concept)
+### 8.2 The fields
 
 ```python
 from exudyn.utilities import JointAxisFeatures
 
-axis = JointAxisFeatures(stiffness=0, damping=2.,
+axis = JointAxisFeatures(stiffness=1e3, damping=20.,                     #a PD servo, its set value in offset
                          limitsLower=-0.5*pi, limitsUpper=0.5*pi, limitsStiffness=1e5, limitsDamping=1e2,
                          backlash=0.01, backlashStiffness=1e4, backlashDamping=10,
-                         staticFriction=2., dynamicFriction=1.5, viscousFriction=0.1, stickingStiffness=1e4,
-                         servoOffsetUserFunction=UFangle, servoOffsetUserFunction_t=UFangle_t)
-oJoint = mbs.CreateRevoluteJoint(itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
+                         impactModel=exu.ContactImpactModel.GonthierCarvalhoMartins, restitutionCoefficient=0.5,
+                         staticFriction=2., dynamicFriction=1.5, viscousFriction=0.1, stickingStiffness=1e4)
+oJoint = mbs.CreateRevoluteJoint(name='hinge', itemNumbers=[b0, b1], position=p, axis=[0,0,1], axisFeatures=axis)
+oConnector = mbs.GetObjectNumber('AxisConnector:hinge')      #set its offset in a PreStepUserFunction
 ```
 
-`JointAxisFeatures` is a dataclass with validated fields (the checks of the items, `UReal`, `PReal`); one function
-`_AddJointAxisItems(mbs, joint, bodies, frame, axisType, features)` adds the items for every joint;
-`CreatePrismaticJoint(..., axisFeatures=...)`, `CreateRevoluteJoint` and `CreateGenericJoint(...,
-axisFeatures={5: JointAxisFeatures(...)})` (per free axis, only where one rotation axis is free - else the relative
-rotation coordinate is not defined) use it. Without `axisFeatures` nothing changes. A robot of `exudyn.robotics`
-(redundant coordinates) could build its joints with the same function (today `Robot._AddJointConnectors` uses a
-second connector for the end stops; with stops and friction in one item it needs one); `ObjectKinematicTree` has
-minimal coordinates and is not covered.
+The shorter names of the joint, each documented in the docstring with the item parameter it sets:
+`stiffness`, `damping`, `offset`, `velocityOffset` (the same); `limitsLower`/`Upper`/`Stiffness`/`Damping`
+(`limitStops...`, `useLimitStops` when the limits are given); `backlash...`, `impactModel`, `restitutionCoefficient`,
+`minimumImpactVelocity`, `stickingStiffness`, `stickingDamping`, `exponentialDecayStatic`, `frictionProportionalZone`
+(the same); `dynamicFriction` (`dynamicFrictionForce`), `staticFriction` (`staticFrictionOffsetForce`, the offset above
+the dynamic friction at rest), `viscousFriction` (`viscousFrictionFactor`); `servoOffsetUserFunction`(`_t`) (the
+`offsetUserFunction`(`_t`) of the servo constraint). `JointAxisFeatures.ConnectorParameters()` is the one place of the
+mapping. The class is a plain class with a validating constructor (as `TreeLink`), not a dataclass: the utility
+documentation is generated from the `__init__` arguments; `Check(where)` runs again in the Create function, so a field
+changed after the construction is checked too. The checks are those of the items: Real, UReal, PReal, the restitution
+coefficient in $(0, 1]$, `impactModel` an `exu.ContactImpactModel` or 0, 1, 2, both limits or none, lower $\le$
+upper, the user functions callable.
 
-### 8.3 Limits of the ensemble
+The servo: `servoOffsetUserFunction` alone selects the constraint; a PD servo is `stiffness`/`damping` with the set
+value in `offset` (and `velocityOffset`), set by the user, e.g. in a PreStepUserFunction - the example of the
+docstring. Limits in one direction only are a far value on the other side (both limits or none).
 
-- `MarkerBodiesRelativeRotationCoordinate` needs two rigid bodies (not node markers, not FFRF bodies - an
-  intermediate rigid body), and it assumes the joint lets only that axis turn; the Create function knows both and
-  refuses the other cases.
-- A servo constraint and limits on the same axis fight at the limit; the Create function refuses the combination of
-  a servo constraint with limits (a PD servo with limits is fine). A servo constraint with backlash is not possible
-  either: the play needs the PD servo (the play about its set value).
-- The ensemble has 2-4 more items per joint and 1-5 data coordinates; the cost of the evaluation is that of the
-  connector. If many such joints are needed, or several driven axes in one joint, `ObjectJointGenericExt`
-  (continuousRotation.md, section 4) does it in one item; `JointAxisFeatures` would then be its parameter, so the user
-  code stays the same.
+### 8.3 The checks of the Create function
 
-### 8.4 Open questions and proposals
+All before the first item is added; a refused joint adds nothing:
 
-1. **Names of the fields**: the item's names (`limitStopsLower`, `dynamicFrictionForce`, `staticFrictionOffsetForce`)
-   or shorter ones for a joint (`limitsLower`, `dynamicFriction`, `staticFriction`)? Proposal: the shorter ones, with
-   a table to the item parameters in the docstring; a joint user does not see the item.
-2. **What the Create function returns**: the joint index, with the added items reachable through the annotations of
-   itemHandles.md (`oJoint.create.axisConnector`, `.servo`, `.axisMarker`), or a dict with `returnDict=True` until the
-   handles exist? Depends on the decision on annotations in itemHandles.md.
-3. **The ground coordinate marker**: one per system (found by name) or one per joint? Proposal: one per system.
-4. **The servo**: `servoOffsetUserFunction` alone selects the constraint; a PD servo is `stiffness`/`damping` with the
-   set value in `offset`, set by the user in a PreStepUserFunction - or a field `setValueUserFunction` that the Create
-   function wires into a PreStepUserFunction of its own? Proposal: the former, documented with an example.
-5. **Robots**: `Robot._AddJointConnectors` with one connector (friction and stops together, bristle friction for
-   implicit solvers) - with or after this step?
+- `axisFeatures` a `JointAxisFeatures` (revolute, prismatic) or a dict `{axis: JointAxisFeatures}` (generic, axis 0-5);
+- the items two rigid bodies or ground objects (`ObjectIndex` of `RigidBody` or `Ground`): the relative coordinate
+  markers need bodies, not node markers or FFRF bodies (an intermediate rigid body), and the joint's markers given in
+  `itemNumbers` are refused;
+- generic: the axis free (`constrainedAxes[axis] = 0`), and a rotation axis only if it is the one free rotation axis
+  (else the relative rotation coordinate is not defined); a free translation axis is measured along the axis of the
+  joint frame in body 0;
+- a servo constraint with limits (they fight at the limit) and with backlash (the play needs the PD servo) are refused
+  by `JointAxisFeatures` itself, as is `servoOffsetUserFunction_t` without `servoOffsetUserFunction`.
+
+The ensemble has 2-6 more items per axis; the cost is that of the connector. If many such joints are needed, or
+several driven axes in one joint, `ObjectJointGenericExt` (continuousRotation.md, section 4) would do it in one item,
+with `JointAxisFeatures` as its parameter, so the user code stays the same. `ObjectKinematicTree` has minimal
+coordinates and is not covered.
+
+Test: createJointAxisFeaturesTest.py - six models (revolute with limits and an impact model, with backlash, bristle
+friction and a PD servo by the offset, with a servo constraint and regularized friction; prismatic with limits and
+friction; generic with a free rotation and backlash, with a free translation and limits), each built with
+`axisFeatures` and by hand from the frames of the joint's markers: the same motion bit for bit; 14 refusals, each
+naming its argument; no item added without `axisFeatures`.
+
+### 8.4 Open
+
+1. **Robots** (RG9.29.1): `Robot._AddJointConnectors` builds one connector for friction and one for the end stops;
+   with `_AddJointAxisItems` (or one connector of friction and stops together, the bristle friction for implicit
+   solvers) the robots and the Create functions would share the ensemble.
+2. **`createInfo`** (RG9.26.2): the added items in the handle of the joint instead of the names.
+3. **A joint given by markers**: `itemNumbers` with rigid markers could take the body and the frame from the marker
+   (`MarkerBodyRigid`); refused for now.

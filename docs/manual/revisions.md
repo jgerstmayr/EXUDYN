@@ -306,6 +306,13 @@ The development versions after 1.14.6, which lead to 1.15.
   restitution coefficient. The data node then has 6 data coordinates, the impact velocities of the stops and of the
   flanks
   ([coordinateSpringDamperExtImpactModelTest.py](../../python/TestModels/coordinateSpringDamperExtImpactModelTest.py)).
+- **Drives, limits, backlash and friction of a joint axis in the Create functions** (#3877): `axisFeatures` of
+  `mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint` (a dict per free axis) takes a
+  `JointAxisFeatures` (`exudyn.utilities`) with stiffness, damping and offset (a PD servo), limits, backlash, the
+  impact model, friction and a servo constraint (`servoOffsetUserFunction`). The joint gets the joint coordinate as a
+  relative coordinate marker, one `ObjectConnectorCoordinateSpringDamperExt` and the servo constraint, named after the
+  joint (`AxisConnector:<joint name>`, found by `mbs.GetObjectNumber`); without `axisFeatures` nothing changes
+  ([createJointAxisFeaturesTest.py](../../python/TestModels/createJointAxisFeaturesTest.py)).
 
 ### Errors that say more
 
