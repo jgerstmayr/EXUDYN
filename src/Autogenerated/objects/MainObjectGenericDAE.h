@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-01  11:47:36 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -180,74 +180,96 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationObjectGenericDAE->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbersODE2") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersODE2)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbersODE1") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersODE1)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbersAE") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersAE)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbersData") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersData)); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrix") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().massMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingMatrix") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().dampingMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessMatrix") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().stiffnessMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("forceVector") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().forceVector); } //! AUTO: get parameter
-        else if (parameterName.compare("couplingMatrixODE1") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE1); } //! AUTO: get parameter
-        else if (parameterName.compare("systemMatrix") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().systemMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("rhsVector") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().rhsVector); } //! AUTO: get parameter
-        else if (parameterName.compare("couplingMatrixODE2") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE2); } //! AUTO: get parameter
-        else if (parameterName.compare("couplingMatrixODE2_t") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE2_t); } //! AUTO: get parameter
-        else if (parameterName.compare("constraintMatrixODE2") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintMatrixODE2); } //! AUTO: get parameter
-        else if (parameterName.compare("constraintMatrixODE1") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintMatrixODE1); } //! AUTO: get parameter
-        else if (parameterName.compare("constraintVector") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintVector); } //! AUTO: get parameter
-        else if (parameterName.compare("parameters") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().parameters); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectGenericDAE->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rhsUserFunction") == 0) { return cObjectGenericDAE->GetParameters().rhsUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { return cObjectGenericDAE->GetParameters().massMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("constraintUserFunction") == 0) { return cObjectGenericDAE->GetParameters().constraintUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("jacobianUserFunction") == 0) { return cObjectGenericDAE->GetParameters().jacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { return cObjectGenericDAE->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinates()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates_t") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinates_t()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinatesODE1") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesODE1()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinatesAE") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesAE()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinatesData") == 0) { return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesData()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectGenericDAE->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectGenericDAE::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 29}, {"constraintMatrixODE1", 15}, {"constraintMatrixODE2", 14},
+            {"constraintUserFunction", 21}, {"constraintVector", 16}, {"couplingMatrixODE1", 9},
+            {"couplingMatrixODE2", 12}, {"couplingMatrixODE2_t", 13}, {"dampingMatrix", 6},
+            {"forceUserFunction", 18}, {"forceVector", 8}, {"jacobianUserFunction", 22}, {"massMatrix", 5},
+            {"massMatrixUserFunction", 20}, {"name", 0}, {"nodeNumbersAE", 3}, {"nodeNumbersData", 4},
+            {"nodeNumbersODE1", 2}, {"nodeNumbersODE2", 1}, {"parameters", 17},
+            {"postNewtonStepUserFunction", 23}, {"rhsUserFunction", 19}, {"rhsVector", 11},
+            {"stiffnessMatrix", 7}, {"systemMatrix", 10}, {"tempCoordinates", 24}, {"tempCoordinatesAE", 27},
+            {"tempCoordinatesData", 28}, {"tempCoordinatesODE1", 26}, {"tempCoordinates_t", 25},
+        };
+        static const ParameterIDTable table = {27, "ObjectGenericDAE", 30, 29, 30, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersODE2)); //nodeNumbersODE2
+        case 2: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersODE1)); //nodeNumbersODE1
+        case 3: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersAE)); //nodeNumbersAE
+        case 4: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericDAE->GetParameters().nodeNumbersData)); //nodeNumbersData
+        case 5: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().massMatrix); //massMatrix
+        case 6: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().dampingMatrix); //dampingMatrix
+        case 7: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().stiffnessMatrix); //stiffnessMatrix
+        case 8: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().forceVector); //forceVector
+        case 9: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE1); //couplingMatrixODE1
+        case 10: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().systemMatrix); //systemMatrix
+        case 11: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().rhsVector); //rhsVector
+        case 12: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE2); //couplingMatrixODE2
+        case 13: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().couplingMatrixODE2_t); //couplingMatrixODE2_t
+        case 14: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintMatrixODE2); //constraintMatrixODE2
+        case 15: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintMatrixODE1); //constraintMatrixODE1
+        case 16: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().constraintVector); //constraintVector
+        case 17: return EPyUtils::ToPython(cObjectGenericDAE->GetParameters().parameters); //parameters
+        case 18: return cObjectGenericDAE->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 19: return cObjectGenericDAE->GetParameters().rhsUserFunction.GetPythonDictionary(); //rhsUserFunction
+        case 20: return cObjectGenericDAE->GetParameters().massMatrixUserFunction.GetPythonDictionary(); //massMatrixUserFunction
+        case 21: return cObjectGenericDAE->GetParameters().constraintUserFunction.GetPythonDictionary(); //constraintUserFunction
+        case 22: return cObjectGenericDAE->GetParameters().jacobianUserFunction.GetPythonDictionary(); //jacobianUserFunction
+        case 23: return cObjectGenericDAE->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); //postNewtonStepUserFunction
+        case 24: return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinates()); //tempCoordinates
+        case 25: return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinates_t()); //tempCoordinates_t
+        case 26: return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesODE1()); //tempCoordinatesODE1
+        case 27: return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesAE()); //tempCoordinatesAE
+        case 28: return EPyUtils::ToPython(cObjectGenericDAE->GetTempCoordinatesData()); //tempCoordinatesData
+        case 29: return py::cast((bool)visualizationObjectGenericDAE->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbersODE2") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersODE2); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbersODE1") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersODE1); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbersAE") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersAE); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbersData") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersData); } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrix") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().massMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingMatrix") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().dampingMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessMatrix") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().stiffnessMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("forceVector") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().forceVector); } //! AUTO: set parameter
-        else if (parameterName.compare("couplingMatrixODE1") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE1); } //! AUTO: set parameter
-        else if (parameterName.compare("systemMatrix") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().systemMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("rhsVector") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().rhsVector); } //! AUTO: set parameter
-        else if (parameterName.compare("couplingMatrixODE2") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE2); } //! AUTO: set parameter
-        else if (parameterName.compare("couplingMatrixODE2_t") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE2_t); } //! AUTO: set parameter
-        else if (parameterName.compare("constraintMatrixODE2") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintMatrixODE2); } //! AUTO: set parameter
-        else if (parameterName.compare("constraintMatrixODE1") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintMatrixODE1); } //! AUTO: set parameter
-        else if (parameterName.compare("constraintVector") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintVector); } //! AUTO: set parameter
-        else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().parameters); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectGenericDAE->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rhsUserFunction") == 0) { cObjectGenericDAE->GetParameters().rhsUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { cObjectGenericDAE->GetParameters().massMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("constraintUserFunction") == 0) { cObjectGenericDAE->GetParameters().constraintUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("jacobianUserFunction") == 0) { cObjectGenericDAE->GetParameters().jacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { cObjectGenericDAE->GetParameters().postNewtonStepUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectGenericDAE->GetShow(), "ObjectGenericDAE.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectGenericDAE::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersODE2); break; //nodeNumbersODE2
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersODE1); break; //nodeNumbersODE1
+        case 3: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersAE); break; //nodeNumbersAE
+        case 4: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericDAE->GetParameters().nodeNumbersData); break; //nodeNumbersData
+        case 5: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().massMatrix); break; //massMatrix
+        case 6: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().dampingMatrix); break; //dampingMatrix
+        case 7: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().stiffnessMatrix); break; //stiffnessMatrix
+        case 8: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().forceVector); break; //forceVector
+        case 9: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE1); break; //couplingMatrixODE1
+        case 10: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().systemMatrix); break; //systemMatrix
+        case 11: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().rhsVector); break; //rhsVector
+        case 12: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE2); break; //couplingMatrixODE2
+        case 13: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().couplingMatrixODE2_t); break; //couplingMatrixODE2_t
+        case 14: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintMatrixODE2); break; //constraintMatrixODE2
+        case 15: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintMatrixODE1); break; //constraintMatrixODE1
+        case 16: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().constraintVector); break; //constraintVector
+        case 17: EPyUtils::FromPython(value, cObjectGenericDAE->GetParameters().parameters); break; //parameters
+        case 18: cObjectGenericDAE->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 19: cObjectGenericDAE->GetParameters().rhsUserFunction = value; break; //rhsUserFunction
+        case 20: cObjectGenericDAE->GetParameters().massMatrixUserFunction = value; break; //massMatrixUserFunction
+        case 21: cObjectGenericDAE->GetParameters().constraintUserFunction = value; break; //constraintUserFunction
+        case 22: cObjectGenericDAE->GetParameters().jacobianUserFunction = value; break; //jacobianUserFunction
+        case 23: cObjectGenericDAE->GetParameters().postNewtonStepUserFunction = value; break; //postNewtonStepUserFunction
+        case 29: EPyUtils::FromPython(value, visualizationObjectGenericDAE->GetShow(), "ObjectGenericDAE.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

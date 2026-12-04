@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-30  07:42:07 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -152,45 +152,61 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectANCFBeam->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectANCFBeam->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("length") == 0) { return py::cast((Real)cObjectANCFBeam->GetParameters().length); } //! AUTO: get parameter
-        else if (parameterName.compare("sectionData") == 0) { return py::cast(GetInternalBeamSection()); } //! AUTO: get parameter
-        else if (parameterName.compare("crossSectionPenaltyFactor") == 0) { return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().crossSectionPenaltyFactor); } //! AUTO: get parameter
-        else if (parameterName.compare("crossSectionDamping") == 0) { return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().crossSectionDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceAxialShearStrain") == 0) { return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().referenceAxialShearStrain); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceTwistCurvature") == 0) { return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().referenceTwistCurvature); } //! AUTO: get parameter
-        else if (parameterName.compare("strainIsRelativeToReference") == 0) { return py::cast((Real)cObjectANCFBeam->GetParameters().strainIsRelativeToReference); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectANCFBeam->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VsectionGeometry") == 0) { return py::cast((BeamSectionGeometry)visualizationObjectANCFBeam->GetSectionGeometry()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFBeam->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectANCFBeam.physicsLength", "ObjectANCFBeam: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); return py::cast((Real)cObjectANCFBeam->GetParameters().length); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFBeam::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 11}, {"VsectionGeometry", 10}, {"Vshow", 9}, {"crossSectionDamping", 5},
+            {"crossSectionPenaltyFactor", 4}, {"length", 2}, {"name", 0}, {"nodeNumbers", 1},
+            {"physicsLength", 2, "ObjectANCFBeam: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"},
+            {"referenceAxialShearStrain", 6}, {"referenceTwistCurvature", 7}, {"sectionData", 3},
+            {"strainIsRelativeToReference", 8},
+        };
+        static const ParameterIDTable table = {35, "ObjectANCFBeam", 12, 9, 13, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectANCFBeam->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((Real)cObjectANCFBeam->GetParameters().length); //length
+        case 3: return py::cast(GetInternalBeamSection()); //sectionData
+        case 4: return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().crossSectionPenaltyFactor); //crossSectionPenaltyFactor
+        case 5: return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().crossSectionDamping); //crossSectionDamping
+        case 6: return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().referenceAxialShearStrain); //referenceAxialShearStrain
+        case 7: return EPyUtils::ToPython(cObjectANCFBeam->GetParameters().referenceTwistCurvature); //referenceTwistCurvature
+        case 8: return py::cast((Real)cObjectANCFBeam->GetParameters().strainIsRelativeToReference); //strainIsRelativeToReference
+        case 9: return py::cast((bool)visualizationObjectANCFBeam->GetShow()); //Vshow
+        case 10: return py::cast((BeamSectionGeometry)visualizationObjectANCFBeam->GetSectionGeometry()); //VsectionGeometry
+        case 11: return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFBeam->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFBeam->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectANCFBeam.length"); } //! AUTO: set parameter
-        else if (parameterName.compare("sectionData") == 0) { SetInternalBeamSection(value); } //! AUTO: set parameter
-        else if (parameterName.compare("crossSectionPenaltyFactor") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().crossSectionPenaltyFactor); } //! AUTO: set parameter
-        else if (parameterName.compare("crossSectionDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().crossSectionDamping); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceAxialShearStrain") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().referenceAxialShearStrain); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceTwistCurvature") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().referenceTwistCurvature); } //! AUTO: set parameter
-        else if (parameterName.compare("strainIsRelativeToReference") == 0) { EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().strainIsRelativeToReference, "ObjectANCFBeam.strainIsRelativeToReference"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFBeam->GetShow(), "ObjectANCFBeam.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VsectionGeometry") == 0) { visualizationObjectANCFBeam->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFBeam->GetColor(), "ObjectANCFBeam.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectANCFBeam.physicsLength", "ObjectANCFBeam: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectANCFBeam.physicsLength"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFBeam::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFBeam->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectANCFBeam.length"); break; //length
+        case 3: SetInternalBeamSection(value); break; //sectionData
+        case 4: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().crossSectionPenaltyFactor); break; //crossSectionPenaltyFactor
+        case 5: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().crossSectionDamping); break; //crossSectionDamping
+        case 6: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().referenceAxialShearStrain); break; //referenceAxialShearStrain
+        case 7: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().referenceTwistCurvature); break; //referenceTwistCurvature
+        case 8: EPyUtils::FromPython(value, cObjectANCFBeam->GetParameters().strainIsRelativeToReference, "ObjectANCFBeam.strainIsRelativeToReference"); break; //strainIsRelativeToReference
+        case 9: EPyUtils::FromPython(value, visualizationObjectANCFBeam->GetShow(), "ObjectANCFBeam.Vshow"); break; //Vshow
+        case 10: visualizationObjectANCFBeam->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); break; //VsectionGeometry
+        case 11: EPyUtils::FromPython(value, visualizationObjectANCFBeam->GetColor(), "ObjectANCFBeam.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

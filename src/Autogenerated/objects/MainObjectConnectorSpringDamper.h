@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -140,43 +140,59 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorSpringDamper->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorSpringDamper->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceLength") == 0) { return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().referenceLength); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffness") == 0) { return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().stiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("damping") == 0) { return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().damping); } //! AUTO: get parameter
-        else if (parameterName.compare("force") == 0) { return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().force); } //! AUTO: get parameter
-        else if (parameterName.compare("velocityOffset") == 0) { return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().velocityOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorSpringDamper->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("springForceUserFunction") == 0) { return cObjectConnectorSpringDamper->GetParameters().springForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorSpringDamper->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorSpringDamper->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorSpringDamper->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectConnectorSpringDamper::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 11}, {"VdrawSize", 10}, {"Vshow", 9}, {"activeConnector", 7}, {"damping", 4},
+            {"force", 5}, {"markerNumbers", 1}, {"name", 0}, {"referenceLength", 2},
+            {"springForceUserFunction", 8}, {"stiffness", 3}, {"velocityOffset", 6},
+        };
+        static const ParameterIDTable table = {41, "ObjectConnectorSpringDamper", 12, 9, 12, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorSpringDamper->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().referenceLength); //referenceLength
+        case 3: return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().stiffness); //stiffness
+        case 4: return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().damping); //damping
+        case 5: return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().force); //force
+        case 6: return py::cast((Real)cObjectConnectorSpringDamper->GetParameters().velocityOffset); //velocityOffset
+        case 7: return py::cast((bool)cObjectConnectorSpringDamper->GetParameters().activeConnector); //activeConnector
+        case 8: return cObjectConnectorSpringDamper->GetParameters().springForceUserFunction.GetPythonDictionary(); //springForceUserFunction
+        case 9: return py::cast((bool)visualizationObjectConnectorSpringDamper->GetShow()); //Vshow
+        case 10: return py::cast((float)visualizationObjectConnectorSpringDamper->GetDrawSize()); //VdrawSize
+        case 11: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorSpringDamper->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorSpringDamper->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceLength") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().referenceLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.referenceLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().stiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.stiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("damping") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().damping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.damping"); } //! AUTO: set parameter
-        else if (parameterName.compare("force") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().force, "ObjectConnectorSpringDamper.force"); } //! AUTO: set parameter
-        else if (parameterName.compare("velocityOffset") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().velocityOffset, "ObjectConnectorSpringDamper.velocityOffset"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().activeConnector, "ObjectConnectorSpringDamper.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("springForceUserFunction") == 0) { cObjectConnectorSpringDamper->GetParameters().springForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetShow(), "ObjectConnectorSpringDamper.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetDrawSize(), "ObjectConnectorSpringDamper.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetColor(), "ObjectConnectorSpringDamper.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectConnectorSpringDamper::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorSpringDamper->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().referenceLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.referenceLength"); break; //referenceLength
+        case 3: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().stiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.stiffness"); break; //stiffness
+        case 4: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().damping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorSpringDamper.damping"); break; //damping
+        case 5: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().force, "ObjectConnectorSpringDamper.force"); break; //force
+        case 6: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().velocityOffset, "ObjectConnectorSpringDamper.velocityOffset"); break; //velocityOffset
+        case 7: EPyUtils::FromPython(value, cObjectConnectorSpringDamper->GetParameters().activeConnector, "ObjectConnectorSpringDamper.activeConnector"); break; //activeConnector
+        case 8: cObjectConnectorSpringDamper->GetParameters().springForceUserFunction = value; break; //springForceUserFunction
+        case 9: EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetShow(), "ObjectConnectorSpringDamper.Vshow"); break; //Vshow
+        case 10: EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetDrawSize(), "ObjectConnectorSpringDamper.VdrawSize"); break; //VdrawSize
+        case 11: EPyUtils::FromPython(value, visualizationObjectConnectorSpringDamper->GetColor(), "ObjectConnectorSpringDamper.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

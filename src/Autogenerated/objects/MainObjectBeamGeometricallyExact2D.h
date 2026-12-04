@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  22:43:42 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -166,71 +166,79 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectBeamGeometricallyExact2D->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("length") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().length); } //! AUTO: get parameter
-        else if (parameterName.compare("massPerLength") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().massPerLength); } //! AUTO: get parameter
-        else if (parameterName.compare("crossSectionInertia") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingStiffness") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("axialStiffness") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("shearStiffness") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingDamping") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("axialDamping") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("shearDamping") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceCurvature") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature); } //! AUTO: get parameter
-        else if (parameterName.compare("includeReferenceRotations") == 0) { return py::cast((bool)cObjectBeamGeometricallyExact2D->GetParameters().includeReferenceRotations); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectBeamGeometricallyExact2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawHeight") == 0) { return py::cast((float)visualizationObjectBeamGeometricallyExact2D->GetDrawHeight()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact2D->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsLength", "ObjectBeamGeometricallyExact2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().length); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassPerLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsMassPerLength", "ObjectBeamGeometricallyExact2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().massPerLength); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCrossSectionInertia") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsCrossSectionInertia", "ObjectBeamGeometricallyExact2D: the parameter physicsCrossSectionInertia is deprecated since 1.12.258 and removed in 2031; use crossSectionInertia"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsBendingStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsAxialStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsShearStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsShearStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsShearStiffness is deprecated since 1.12.258 and removed in 2031; use shearStiffness"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsBendingDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsAxialDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsShearDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsShearDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsShearDamping is deprecated since 1.12.258 and removed in 2031; use shearDamping"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceCurvature") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsReferenceCurvature", "ObjectBeamGeometricallyExact2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"); return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectBeamGeometricallyExact2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 15}, {"VdrawHeight", 14}, {"Vshow", 13}, {"axialDamping", 9}, {"axialStiffness", 6},
+            {"bendingDamping", 8}, {"bendingStiffness", 5}, {"crossSectionInertia", 4},
+            {"includeReferenceRotations", 12}, {"length", 2}, {"massPerLength", 3}, {"name", 0},
+            {"nodeNumbers", 1},
+            {"physicsAxialDamping", 9, "ObjectBeamGeometricallyExact2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"},
+            {"physicsAxialStiffness", 6, "ObjectBeamGeometricallyExact2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"},
+            {"physicsBendingDamping", 8, "ObjectBeamGeometricallyExact2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"},
+            {"physicsBendingStiffness", 5, "ObjectBeamGeometricallyExact2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"},
+            {"physicsCrossSectionInertia", 4, "ObjectBeamGeometricallyExact2D: the parameter physicsCrossSectionInertia is deprecated since 1.12.258 and removed in 2031; use crossSectionInertia"},
+            {"physicsLength", 2, "ObjectBeamGeometricallyExact2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"},
+            {"physicsMassPerLength", 3, "ObjectBeamGeometricallyExact2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"},
+            {"physicsReferenceCurvature", 11, "ObjectBeamGeometricallyExact2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"},
+            {"physicsShearDamping", 10, "ObjectBeamGeometricallyExact2D: the parameter physicsShearDamping is deprecated since 1.12.258 and removed in 2031; use shearDamping"},
+            {"physicsShearStiffness", 7, "ObjectBeamGeometricallyExact2D: the parameter physicsShearStiffness is deprecated since 1.12.258 and removed in 2031; use shearStiffness"},
+            {"referenceCurvature", 11}, {"shearDamping", 10}, {"shearStiffness", 7},
+        };
+        static const ParameterIDTable table = {36, "ObjectBeamGeometricallyExact2D", 16, 13, 26, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectBeamGeometricallyExact2D->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().length); //length
+        case 3: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().massPerLength); //massPerLength
+        case 4: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia); //crossSectionInertia
+        case 5: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness); //bendingStiffness
+        case 6: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness); //axialStiffness
+        case 7: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness); //shearStiffness
+        case 8: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping); //bendingDamping
+        case 9: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().axialDamping); //axialDamping
+        case 10: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().shearDamping); //shearDamping
+        case 11: return py::cast((Real)cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature); //referenceCurvature
+        case 12: return py::cast((bool)cObjectBeamGeometricallyExact2D->GetParameters().includeReferenceRotations); //includeReferenceRotations
+        case 13: return py::cast((bool)visualizationObjectBeamGeometricallyExact2D->GetShow()); //Vshow
+        case 14: return py::cast((float)visualizationObjectBeamGeometricallyExact2D->GetDrawHeight()); //VdrawHeight
+        case 15: return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectBeamGeometricallyExact2D->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.length"); } //! AUTO: set parameter
-        else if (parameterName.compare("massPerLength") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.massPerLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("crossSectionInertia") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.crossSectionInertia"); } //! AUTO: set parameter
-        else if (parameterName.compare("bendingStiffness") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.bendingStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialStiffness") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.axialStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("shearStiffness") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.shearStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("bendingDamping") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.bendingDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialDamping") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.axialDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("shearDamping") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.shearDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceCurvature") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature, "ObjectBeamGeometricallyExact2D.referenceCurvature"); } //! AUTO: set parameter
-        else if (parameterName.compare("includeReferenceRotations") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().includeReferenceRotations, "ObjectBeamGeometricallyExact2D.includeReferenceRotations"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetShow(), "ObjectBeamGeometricallyExact2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawHeight") == 0) { EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetDrawHeight(), "ObjectBeamGeometricallyExact2D.VdrawHeight"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetColor(), "ObjectBeamGeometricallyExact2D.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsLength", "ObjectBeamGeometricallyExact2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsLength"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassPerLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsMassPerLength", "ObjectBeamGeometricallyExact2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsMassPerLength"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCrossSectionInertia") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsCrossSectionInertia", "ObjectBeamGeometricallyExact2D: the parameter physicsCrossSectionInertia is deprecated since 1.12.258 and removed in 2031; use crossSectionInertia"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsCrossSectionInertia"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsBendingStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsBendingStiffness"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsAxialStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsAxialStiffness"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsShearStiffness") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsShearStiffness", "ObjectBeamGeometricallyExact2D: the parameter physicsShearStiffness is deprecated since 1.12.258 and removed in 2031; use shearStiffness"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsShearStiffness"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsBendingDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsBendingDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsAxialDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsAxialDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsShearDamping") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsShearDamping", "ObjectBeamGeometricallyExact2D: the parameter physicsShearDamping is deprecated since 1.12.258 and removed in 2031; use shearDamping"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.physicsShearDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceCurvature") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact2D.physicsReferenceCurvature", "ObjectBeamGeometricallyExact2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature, "ObjectBeamGeometricallyExact2D.physicsReferenceCurvature"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectBeamGeometricallyExact2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectBeamGeometricallyExact2D->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.length"); break; //length
+        case 3: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.massPerLength"); break; //massPerLength
+        case 4: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().crossSectionInertia, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.crossSectionInertia"); break; //crossSectionInertia
+        case 5: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.bendingStiffness"); break; //bendingStiffness
+        case 6: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.axialStiffness"); break; //axialStiffness
+        case 7: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.shearStiffness"); break; //shearStiffness
+        case 8: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.bendingDamping"); break; //bendingDamping
+        case 9: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.axialDamping"); break; //axialDamping
+        case 10: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().shearDamping, EPyUtils::RangeCheck::nonNegative, "ObjectBeamGeometricallyExact2D.shearDamping"); break; //shearDamping
+        case 11: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().referenceCurvature, "ObjectBeamGeometricallyExact2D.referenceCurvature"); break; //referenceCurvature
+        case 12: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact2D->GetParameters().includeReferenceRotations, "ObjectBeamGeometricallyExact2D.includeReferenceRotations"); break; //includeReferenceRotations
+        case 13: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetShow(), "ObjectBeamGeometricallyExact2D.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetDrawHeight(), "ObjectBeamGeometricallyExact2D.VdrawHeight"); break; //VdrawHeight
+        case 15: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact2D->GetColor(), "ObjectBeamGeometricallyExact2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

@@ -510,8 +510,8 @@ def ItemCppHeaders(definition):
     dictListWrite = ["", "", "", "", ""] # strings to create dict write access for every class
     dictListRead = ["", "", "", "", ""]  # strings to create dict read access for every class
 
-    parameterReadStr = ''  # functions and checks to read (get) parameters
-    parameterWriteStr = '' # functions and checks to write (set) parameters
+    readCases = {}  #pythonName -> the statement returning the parameter, in GetParameterByNumber
+    writeCases = {} #pythonName -> the statements writing the parameter, in SetParameterByNumber
 
     deprecatedParameters = [] #renamed parameters, forwarded after all others (#2589)
     oldNameOf = {str(p['description']): p['pythonName'] for p in parameterList if IsDeprecatedItemParameter(p)} #new -> old name
@@ -740,22 +740,17 @@ def ItemCppHeaders(definition):
                 #+++++++++++++++++
                 #parameter read
                 if parRead != '':
-                    #if TypeName(parameter).find('Numpy') != -1: #do not add py::cast(...) NumpyMatrix/Vector
-                    parameterReadStr += 'if (parameterName.compare("' + pyName + '") == 0) { return '
                     if parRead.startswith('EPyUtils::ToPython(') or parRead.startswith('EPyUtils::HTListToPython('): #already a Python object
-                        parameterReadStr += parRead
+                        readCases[pyName] = 'return ' + parRead + ';'
                     elif isPyFunction:
-                        #parameterReadStr += destStr+' ? py::cast('+parRead+') : py::cast((int)0);'
-                        parameterReadStr += destStr+'.GetPythonDictionary()'
+                        readCases[pyName] = 'return ' + destStr + '.GetPythonDictionary();'
                     elif 'BodyGraphicsData' in TypeName(parameter):
-                        parameterReadStr += parRead.replace(', addGraphicsData',', true')
+                        readCases[pyName] = 'return ' + parRead.replace(', addGraphicsData',', true') + ';'
                     else:
-                        parameterReadStr += 'py::cast(' + parRead + ')'
-                    
-                    parameterReadStr += '; } //! AUTO: get parameter\n        else '
-                
+                        readCases[pyName] = 'return py::cast(' + parRead + ');'
+
                 if parWrite != '':
-                    parameterWriteStr += 'if (parameterName.compare("' + pyName + '") == 0) { ' + parWrite + ' } //! AUTO: set parameter\n        else '
+                    writeCases[pyName] = parWrite + ' break;'
 
                 #pybind access goes via function in MainSystem/ObjectFactory class, e.g.:
                 #   AddMarker(dict) --> return markerNumber
@@ -793,8 +788,10 @@ def ItemCppHeaders(definition):
                 
             sList[i]+='\n\n'
     
-    #the deprecated names, after all others - the common case pays nothing (#2589)
+    #the deprecated names, after all others - the common case pays nothing (#2589); as a parameter name, the
+    #name forwards to the number of the new one and warns
     deprecatedDictWrite = ''
+    deprecatedWarnings = {} #old name -> the message of its warning
     for parameter in deprecatedParameters:
         oldName = parameter['pythonName']
         newName = str(parameter['description'])
@@ -810,12 +807,8 @@ def ItemCppHeaders(definition):
         deprecatedDictWrite += (space8 + 'if (EPyUtils::DictItemExists(d, "' + oldName + '") && !d["' + oldName + '"].is_none()) { ' + warning
                                 + ParameterWriteStatement(target, targetCast, targetDest, oldName, fromDictionary=True, className=classStr)
                                 + ' } //! AUTO: deprecated, forwards to ' + newName + '\n')
-        readExpression = targetRead if targetRead.startswith('EPyUtils::ToPython(') else 'py::cast(' + targetRead + ')'
-        parameterReadStr += ('if (parameterName.compare("' + oldName + '") == 0) { ' + warning + 'return ' + readExpression
-                             + '; } //! AUTO: deprecated, searched last\n        else ')
-        parameterWriteStr += ('if (parameterName.compare("' + oldName + '") == 0) { ' + warning
-                              + ParameterWriteStatement(target, targetCast, targetDest, oldName, fromDictionary=False, className=classStr)
-                              + ' } //! AUTO: deprecated, searched last\n        else ')
+        deprecatedWarnings[oldName] = (classStr + ': the parameter ' + oldName + ' is deprecated since ' + str(since)
+                                       + ' and removed in ' + str(expires) + '; use ' + newName)
 
     #add outputVariableType function automatically if defined:
     outputVariableNames = OutputVariableNames(definition)
@@ -882,34 +875,8 @@ def ItemCppHeaders(definition):
     sList[3] += space4+'}\n'
 
     #+++++++++++++++++++++++++++++++++++++++++++++++
-    #now write parameter read/write functions into main class:
-    sList[3] += '\n    //! AUTO:  parameter read access\n'
-    sList[3] += space4+'virtual py::object GetParameter(const STDstring& parameterName) const override \n'
-    sList[3] += space4+'{\n        '
-    sList[3] += parameterReadStr
-    #a parameter name that does not exist on this item: a string of the right kind with the wrong
-    #value (#2528). 97 items x 2 = 194 generated sites follow this one line
-    sList[3] += '{PyError(STDstring("' + classStr + '::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user\n'
-    sList[3] += space8+'return py::object();\n'
-#        if Header(definition, 'classType') == 'Object': #if parameters have changed, some functions may be necessary to be reset
-#            sList[3] += space8+'GetCObject()->ParametersHaveChanged();\n'
-    sList[3] += space4+'}\n\n'
-
-    sList[3] += '\n    //! AUTO:  parameter write access\n'
-    sList[3] += space4+'virtual void SetParameter(const STDstring& parameterName, const py::object& value) override \n'
-    sList[3] += space4+'{\n        '
-    sList[3] += parameterWriteStr
-    sList[3] += '{PyError(STDstring("' + classStr + '::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user\n'
-    #notify object that parameters have changed
-    if Header(definition, 'classType') == 'Object': #if parameters have changed (e.g. with ModifyObject(..) ), some functions may be necessary to be reset
-        sList[3] += space8+'GetCObject()->ParametersHaveChanged();\n'
-    elif Header(definition, 'classType') == 'Marker': #(#3450)
-        sList[3] += space8+'GetCMarker()->ParametersHaveChanged();\n'
-    #sList[3] += space8+'\n'
-#        if Header(definition, 'classType') == 'Object': #if parameters have changed, some functions may be necessary to be reset
-#            sList[3] += space8+'GetCObject()->ParametersHaveChanged();\n'
-    sList[3] += space4+'}\n\n'
-
+    #the parameters by their numbers (docs/dev/design/itemHandles.md): the table of the names and the switches
+    sList[3] += ParameterAccessFunctions(definition, readCases, writeCases, deprecatedWarnings)
 
     #.def("__repr__", &Vector2::toString);
 
@@ -1161,6 +1128,84 @@ def CreateStringSymbolicUserFunctionSet(pySymbolicUserFunction):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def ParameterAccessFunctions(definition, readCases, writeCases, deprecatedWarnings):
+    """GetParameterIDTable, GetParameterByNumber and SetParameterByNumber of the Main class: the names sorted for the
+    search by name (a deprecated name with the number it forwards to and its warning), the switches on the number"""
+    classStr = definition['className']
+    (names, deprecated) = im.ParameterIDNames(definition)
+    number = {name: i for (i, name) in enumerate(names)}
+    if set(names) != set(readCases):
+        raise ValueError(classStr + ': the parameter names ' + str(sorted(set(names) ^ set(readCases)))
+                         + ' differ between itemModel.ParameterIDNames and the read access')
+    entries = [(name, number[name], '') for name in names]
+    entries += [(oldName, number[newName], deprecatedWarnings[oldName]) for (oldName, newName) in deprecated]
+    entryStrings = ['{"' + name + '", ' + str(i) + (', "' + warning + '"' if warning else '') + '}'
+                    for (name, i, warning) in sorted(entries)]
+    lines = ['']
+    for entry in entryStrings: #several entries per line
+        if len(lines[-1]) + len(entry) > 100:
+            lines.append('')
+        lines[-1] += entry + ', '
+    firstVisualization = len([name for name in names if not name.startswith('V')])
+    s = space4 + '//! AUTO:  the parameter names sorted, with their numbers; ID = ' + str(im.parameterIDFactor) + '*typeNumber + number\n'
+    s += space4 + 'virtual const ParameterIDTable& GetParameterIDTable() const override\n'
+    s += space4 + '{\n'
+    s += space8 + 'static const ParameterIDEntry entries[] = {\n'
+    s += ''.join(space12 + line.rstrip() + '\n' for line in lines)
+    s += space8 + '};\n'
+    s += (space8 + 'static const ParameterIDTable table = {' + str(im.ParameterTypeNumbers()[classStr]) + ', "' + classStr + '", '
+          + str(len(names)) + ', ' + str(firstVisualization) + ', ' + str(len(entries)) + ', entries}; //! AUTO: typeNumber, '
+          + 'typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries\n')
+    s += space8 + 'return table;\n'
+    s += space4 + '}\n\n'
+
+    s += space4 + '//! AUTO:  parameter read access by the number of the parameter\n'
+    s += space4 + 'virtual py::object GetParameterByNumber(Index number) const override\n'
+    s += space4 + '{\n'
+    s += space8 + 'switch (number)\n'
+    s += space8 + '{\n'
+    for name in names:
+        s += space8 + 'case ' + str(number[name]) + ': ' + readCases[name] + ' //' + name + '\n'
+    s += space8 + '}\n'
+    s += space8 + 'RaiseParameterNotAccessible(GetParameterIDTable(), number, false);\n'
+    s += space8 + 'return py::object();\n'
+    s += space4 + '}\n\n'
+
+    s += space4 + '//! AUTO:  parameter write access by the number of the parameter\n'
+    s += space4 + 'virtual void SetParameterByNumber(Index number, const py::object& value) override\n'
+    s += space4 + '{\n'
+    s += space8 + 'switch (number)\n'
+    s += space8 + '{\n'
+    for name in names:
+        if name in writeCases:
+            s += space8 + 'case ' + str(number[name]) + ': ' + writeCases[name] + ' //' + name + '\n'
+    s += space8 + 'default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);\n'
+    s += space8 + '}\n'
+    #notify the item that parameters have changed
+    if Header(definition, 'classType') == 'Object': #if parameters have changed (e.g. with ModifyObject(..) ), some functions may be necessary to be reset
+        s += space8 + 'GetCObject()->ParametersHaveChanged();\n'
+    elif Header(definition, 'classType') == 'Marker': #(#3450)
+        s += space8 + 'GetCMarker()->ParametersHaveChanged();\n'
+    s += space4 + '}\n\n'
+    return s
+
+
+def ParameterTypeNamesHeader():
+    """the header ItemParameterTypes.h: the name of each type number of the parameter IDs, for the messages"""
+    typeNumbers = im.ParameterTypeNumbers()
+    s = '//AUTO: do not modify; written by tools/generators/itemHeaderEmitter.py\n'
+    s += '//the class name of each type number t of the parameter IDs (ID = ' + str(im.parameterIDFactor) + '*t + number); 0 is no type\n'
+    s += '#ifndef ITEMPARAMETERTYPES__H\n#define ITEMPARAMETERTYPES__H\n\n'
+    s += 'static const char* const itemParameterTypeNames[] = {"",\n'
+    names = sorted(typeNumbers, key=lambda name: typeNumbers[name])
+    for k in range(0, len(names), 6):
+        s += space4 + ' '.join('"' + name + '",' for name in names[k:k+6]) + '\n'
+    s += '};\n'
+    s += 'static const Index numberOfItemParameterTypes = ' + str(len(names) + 1) + ';\n\n'
+    s += '#endif //ITEMPARAMETERTYPES__H\n'
+    return s
+
+
 def CheckForLeftoverItemHeaders(directoryString):
     """raise if directoryString or its item subdirectories hold C/Main/Visu item headers that are not
     written (a removed item, or a header in the wrong directory): nothing rewrites such a file, so
@@ -1301,6 +1346,9 @@ bool Main{itemType}{classNamePure}IsRegistered = ClassFactoryItemsSystemData<Mai
             else:
                 sAutoReg += code
             
+
+    with open(directoryString + 'ItemParameterTypes.h', 'w', encoding='utf8') as f:
+        f.write(ParameterTypeNamesHeader())
 
     fileAutoReg = directoryString+'objectFactoryAutoReg.h'
     with open(fileAutoReg,'w',encoding='utf8') as f:

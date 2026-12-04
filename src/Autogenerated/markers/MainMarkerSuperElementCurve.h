@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-23  10:40:49 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -136,43 +136,59 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationMarkerSuperElementCurve->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerSuperElementCurve->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("sampleParameters") == 0) { return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().sampleParameters); } //! AUTO: get parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementCurve->GetParameters().meshNodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfMeshNodes") == 0) { return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementCurve->GetParameters().numberOfMeshNodes)); } //! AUTO: get parameter
-        else if (parameterName.compare("weightingFactors") == 0) { return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().weightingFactors); } //! AUTO: get parameter
-        else if (parameterName.compare("closed") == 0) { return py::cast((bool)cMarkerSuperElementCurve->GetParameters().closed); } //! AUTO: get parameter
-        else if (parameterName.compare("director") == 0) { return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().director); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceSegments") == 0) { return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().referenceSegments); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementCurve->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationMarkerSuperElementCurve->GetPointsPerSegment()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerSuperElementCurve->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerSuperElementCurve::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 11}, {"VpointsPerSegment", 10}, {"Vshow", 9}, {"bodyNumber", 1}, {"closed", 6},
+            {"director", 7}, {"meshNodeNumbers", 3}, {"name", 0}, {"numberOfMeshNodes", 4},
+            {"referenceSegments", 8}, {"sampleParameters", 2}, {"weightingFactors", 5},
+        };
+        static const ParameterIDTable table = {119, "MarkerSuperElementCurve", 12, 9, 12, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cMarkerSuperElementCurve->GetParameters().bodyNumber); //bodyNumber
+        case 2: return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().sampleParameters); //sampleParameters
+        case 3: return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementCurve->GetParameters().meshNodeNumbers)); //meshNodeNumbers
+        case 4: return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementCurve->GetParameters().numberOfMeshNodes)); //numberOfMeshNodes
+        case 5: return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().weightingFactors); //weightingFactors
+        case 6: return py::cast((bool)cMarkerSuperElementCurve->GetParameters().closed); //closed
+        case 7: return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().director); //director
+        case 8: return EPyUtils::ToPython(cMarkerSuperElementCurve->GetParameters().referenceSegments); //referenceSegments
+        case 9: return py::cast((bool)visualizationMarkerSuperElementCurve->GetShow()); //Vshow
+        case 10: return py::cast((Index)visualizationMarkerSuperElementCurve->GetPointsPerSegment()); //VpointsPerSegment
+        case 11: return py::cast(EPyUtils::ToPythonMember(visualizationMarkerSuperElementCurve->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementCurve->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("sampleParameters") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().sampleParameters, "MarkerSuperElementCurve.sampleParameters"); } //! AUTO: set parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().meshNodeNumbers, "MarkerSuperElementCurve.meshNodeNumbers"); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfMeshNodes") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().numberOfMeshNodes, "MarkerSuperElementCurve.numberOfMeshNodes"); } //! AUTO: set parameter
-        else if (parameterName.compare("weightingFactors") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().weightingFactors, "MarkerSuperElementCurve.weightingFactors"); } //! AUTO: set parameter
-        else if (parameterName.compare("closed") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().closed, "MarkerSuperElementCurve.closed"); } //! AUTO: set parameter
-        else if (parameterName.compare("director") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().director); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceSegments") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().referenceSegments); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetShow(), "MarkerSuperElementCurve.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerSuperElementCurve.VpointsPerSegment"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetColor(), "MarkerSuperElementCurve.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerSuperElementCurve::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementCurve->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().sampleParameters, "MarkerSuperElementCurve.sampleParameters"); break; //sampleParameters
+        case 3: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().meshNodeNumbers, "MarkerSuperElementCurve.meshNodeNumbers"); break; //meshNodeNumbers
+        case 4: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().numberOfMeshNodes, "MarkerSuperElementCurve.numberOfMeshNodes"); break; //numberOfMeshNodes
+        case 5: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().weightingFactors, "MarkerSuperElementCurve.weightingFactors"); break; //weightingFactors
+        case 6: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().closed, "MarkerSuperElementCurve.closed"); break; //closed
+        case 7: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().director); break; //director
+        case 8: EPyUtils::FromPython(value, cMarkerSuperElementCurve->GetParameters().referenceSegments); break; //referenceSegments
+        case 9: EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetShow(), "MarkerSuperElementCurve.Vshow"); break; //Vshow
+        case 10: EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerSuperElementCurve.VpointsPerSegment"); break; //VpointsPerSegment
+        case 11: EPyUtils::FromPython(value, visualizationMarkerSuperElementCurve->GetColor(), "MarkerSuperElementCurve.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

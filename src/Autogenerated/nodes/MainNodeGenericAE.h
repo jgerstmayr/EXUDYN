@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -143,27 +143,41 @@ public: // AUTO:
         d["name"] = (std::string)name;
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { return EPyUtils::ToPython(cNodeGenericAE->GetParameters().referenceCoordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("initialCoordinates") == 0) { return EPyUtils::ToPython(GetParameters().initialCoordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfAECoordinates") == 0) { return py::cast((Index)cNodeGenericAE->GetParameters().numberOfAECoordinates); } //! AUTO: get parameter
-        else {PyError(STDstring("NodeGenericAE::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"initialCoordinates", 2}, {"name", 0}, {"numberOfAECoordinates", 3}, {"referenceCoordinates", 1},
+        };
+        static const ParameterIDTable table = {14, "NodeGenericAE", 4, 4, 4, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return EPyUtils::ToPython(cNodeGenericAE->GetParameters().referenceCoordinates); //referenceCoordinates
+        case 2: return EPyUtils::ToPython(GetParameters().initialCoordinates); //initialCoordinates
+        case 3: return py::cast((Index)cNodeGenericAE->GetParameters().numberOfAECoordinates); //numberOfAECoordinates
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { EPyUtils::FromPython(value, cNodeGenericAE->GetParameters().referenceCoordinates, "NodeGenericAE.referenceCoordinates"); } //! AUTO: set parameter
-        else if (parameterName.compare("initialCoordinates") == 0) { EPyUtils::FromPython(value, GetParameters().initialCoordinates, "NodeGenericAE.initialCoordinates"); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfAECoordinates") == 0) { EPyUtils::FromPython(value, cNodeGenericAE->GetParameters().numberOfAECoordinates, EPyUtils::RangeCheck::positive, "NodeGenericAE.numberOfAECoordinates"); } //! AUTO: set parameter
-        else {PyError(STDstring("NodeGenericAE::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cNodeGenericAE->GetParameters().referenceCoordinates, "NodeGenericAE.referenceCoordinates"); break; //referenceCoordinates
+        case 2: EPyUtils::FromPython(value, GetParameters().initialCoordinates, "NodeGenericAE.initialCoordinates"); break; //initialCoordinates
+        case 3: EPyUtils::FromPython(value, cNodeGenericAE->GetParameters().numberOfAECoordinates, EPyUtils::RangeCheck::positive, "NodeGenericAE.numberOfAECoordinates"); break; //numberOfAECoordinates
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

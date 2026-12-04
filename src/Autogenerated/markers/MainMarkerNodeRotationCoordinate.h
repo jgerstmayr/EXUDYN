@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -130,25 +130,39 @@ public: // AUTO:
         d["name"] = (std::string)name;
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cMarkerNodeRotationCoordinate->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationCoordinate") == 0) { return py::cast((Index)cMarkerNodeRotationCoordinate->GetParameters().rotationCoordinate); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerNodeRotationCoordinate::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"name", 0}, {"nodeNumber", 1}, {"rotationCoordinate", 2},
+        };
+        static const ParameterIDTable table = {102, "MarkerNodeRotationCoordinate", 3, 3, 3, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((NodeIndex)cMarkerNodeRotationCoordinate->GetParameters().nodeNumber); //nodeNumber
+        case 2: return py::cast((Index)cMarkerNodeRotationCoordinate->GetParameters().rotationCoordinate); //rotationCoordinate
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cMarkerNodeRotationCoordinate->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("rotationCoordinate") == 0) { EPyUtils::FromPython(value, cMarkerNodeRotationCoordinate->GetParameters().rotationCoordinate, EPyUtils::RangeCheck::nonNegative, "MarkerNodeRotationCoordinate.rotationCoordinate"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerNodeRotationCoordinate::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cMarkerNodeRotationCoordinate->GetParameters().nodeNumber); break; //nodeNumber
+        case 2: EPyUtils::FromPython(value, cMarkerNodeRotationCoordinate->GetParameters().rotationCoordinate, EPyUtils::RangeCheck::nonNegative, "MarkerNodeRotationCoordinate.rotationCoordinate"); break; //rotationCoordinate
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

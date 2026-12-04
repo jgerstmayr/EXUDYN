@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  13:52:01 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -188,86 +188,104 @@ public: // AUTO:
         d["VshowNodes"] = (bool)visualizationObjectFFRFreducedOrder->GetShowNodes();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectFFRFreducedOrder->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixReduced") == 0) { return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().massMatrixReduced); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessMatrixReduced") == 0) { return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().stiffnessMatrixReduced); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingMatrixReduced") == 0) { return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().dampingMatrixReduced); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectFFRFreducedOrder->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { return cObjectFFRFreducedOrder->GetParameters().massMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("computeFFRFterms") == 0) { return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().computeFFRFterms); } //! AUTO: get parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().numericalJacobian); } //! AUTO: get parameter
-        else if (parameterName.compare("precomputeMarkerModes") == 0) { return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().precomputeMarkerModes); } //! AUTO: get parameter
-        else if (parameterName.compare("modeBasis") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().modeBasis); } //! AUTO: get parameter
-        else if (parameterName.compare("outputVariableModeBasis") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().outputVariableModeBasis); } //! AUTO: get parameter
-        else if (parameterName.compare("outputVariableTypeModeBasis") == 0) { return py::cast((OutputVariableType)cObjectFFRFreducedOrder->GetParameters().outputVariableTypeModeBasis); } //! AUTO: get parameter
-        else if (parameterName.compare("referencePositions") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().referencePositions); } //! AUTO: get parameter
-        else if (parameterName.compare("objectIsInitialized") == 0) { return py::cast((bool)cObjectFFRFreducedOrder->GetObjectIsInitialized()); } //! AUTO: get parameter
-        else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectFFRFreducedOrder->GetMass()); } //! AUTO: get parameter
-        else if (parameterName.compare("inertia") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetInertia()); } //! AUTO: get parameter
-        else if (parameterName.compare("centerOfMass") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMass()); } //! AUTO: get parameter
-        else if (parameterName.compare("mPsiTildePsi") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPsiTildePsi); } //! AUTO: get parameter
-        else if (parameterName.compare("mPsiTildePsiTilde") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPsiTildePsiTilde); } //! AUTO: get parameter
-        else if (parameterName.compare("mPhitTPsi") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPhitTPsi); } //! AUTO: get parameter
-        else if (parameterName.compare("mPhitTPsiTilde") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPhitTPsiTilde); } //! AUTO: get parameter
-        else if (parameterName.compare("mXRefTildePsi") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mXRefTildePsi); } //! AUTO: get parameter
-        else if (parameterName.compare("mXRefTildePsiTilde") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mXRefTildePsiTilde); } //! AUTO: get parameter
-        else if (parameterName.compare("centerOfMassTilde") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMassTilde()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempUserFunctionForce") == 0) { return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetTempUserFunctionForce()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRFreducedOrder->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { return EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetTriangleMesh()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowNodes") == 0) { return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShowNodes()); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsMass", "ObjectFFRFreducedOrder: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); return py::cast((Real)cObjectFFRFreducedOrder->GetMass()); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsInertia") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsInertia", "ObjectFFRFreducedOrder: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"); return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetInertia()); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMass") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsCenterOfMass", "ObjectFFRFreducedOrder: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"); return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMass()); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMassTilde") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsCenterOfMassTilde", "ObjectFFRFreducedOrder: the parameter physicsCenterOfMassTilde is deprecated since 1.12.258 and removed in 2031; use centerOfMassTilde"); return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMassTilde()); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectFFRFreducedOrder::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 27}, {"Vshow", 26}, {"VshowNodes", 29}, {"VtriangleMesh", 28}, {"centerOfMass", 17},
+            {"centerOfMassTilde", 24}, {"computeFFRFterms", 7}, {"dampingMatrixReduced", 4},
+            {"forceUserFunction", 5}, {"inertia", 16}, {"mPhitTPsi", 20}, {"mPhitTPsiTilde", 21},
+            {"mPsiTildePsi", 18}, {"mPsiTildePsiTilde", 19}, {"mXRefTildePsi", 22}, {"mXRefTildePsiTilde", 23},
+            {"mass", 15}, {"massMatrixReduced", 2}, {"massMatrixUserFunction", 6}, {"modeBasis", 10},
+            {"name", 0}, {"nodeNumbers", 1}, {"numericalJacobian", 8}, {"objectIsInitialized", 14},
+            {"outputVariableModeBasis", 11}, {"outputVariableTypeModeBasis", 12},
+            {"physicsCenterOfMass", 17, "ObjectFFRFreducedOrder: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"},
+            {"physicsCenterOfMassTilde", 24, "ObjectFFRFreducedOrder: the parameter physicsCenterOfMassTilde is deprecated since 1.12.258 and removed in 2031; use centerOfMassTilde"},
+            {"physicsInertia", 16, "ObjectFFRFreducedOrder: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"},
+            {"physicsMass", 15, "ObjectFFRFreducedOrder: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"},
+            {"precomputeMarkerModes", 9}, {"referencePositions", 13}, {"stiffnessMatrixReduced", 3},
+            {"tempUserFunctionForce", 25},
+        };
+        static const ParameterIDTable table = {31, "ObjectFFRFreducedOrder", 30, 26, 34, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectFFRFreducedOrder->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().massMatrixReduced); //massMatrixReduced
+        case 3: return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().stiffnessMatrixReduced); //stiffnessMatrixReduced
+        case 4: return py::cast((PyMatrixContainer)cObjectFFRFreducedOrder->GetParameters().dampingMatrixReduced); //dampingMatrixReduced
+        case 5: return cObjectFFRFreducedOrder->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 6: return cObjectFFRFreducedOrder->GetParameters().massMatrixUserFunction.GetPythonDictionary(); //massMatrixUserFunction
+        case 7: return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().computeFFRFterms); //computeFFRFterms
+        case 8: return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().numericalJacobian); //numericalJacobian
+        case 9: return py::cast((bool)cObjectFFRFreducedOrder->GetParameters().precomputeMarkerModes); //precomputeMarkerModes
+        case 10: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().modeBasis); //modeBasis
+        case 11: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().outputVariableModeBasis); //outputVariableModeBasis
+        case 12: return py::cast((OutputVariableType)cObjectFFRFreducedOrder->GetParameters().outputVariableTypeModeBasis); //outputVariableTypeModeBasis
+        case 13: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().referencePositions); //referencePositions
+        case 14: return py::cast((bool)cObjectFFRFreducedOrder->GetObjectIsInitialized()); //objectIsInitialized
+        case 15: return py::cast((Real)cObjectFFRFreducedOrder->GetMass()); //mass
+        case 16: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetInertia()); //inertia
+        case 17: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMass()); //centerOfMass
+        case 18: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPsiTildePsi); //mPsiTildePsi
+        case 19: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPsiTildePsiTilde); //mPsiTildePsiTilde
+        case 20: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPhitTPsi); //mPhitTPsi
+        case 21: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mPhitTPsiTilde); //mPhitTPsiTilde
+        case 22: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mXRefTildePsi); //mXRefTildePsi
+        case 23: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetParameters().mXRefTildePsiTilde); //mXRefTildePsiTilde
+        case 24: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetCenterOfMassTilde()); //centerOfMassTilde
+        case 25: return EPyUtils::ToPython(cObjectFFRFreducedOrder->GetTempUserFunctionForce()); //tempUserFunctionForce
+        case 26: return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShow()); //Vshow
+        case 27: return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRFreducedOrder->GetColor())); //Vcolor
+        case 28: return EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetTriangleMesh()); //VtriangleMesh
+        case 29: return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShowNodes()); //VshowNodes
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectFFRFreducedOrder->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixReduced") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().massMatrixReduced); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessMatrixReduced") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().stiffnessMatrixReduced); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingMatrixReduced") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().dampingMatrixReduced); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectFFRFreducedOrder->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { cObjectFFRFreducedOrder->GetParameters().massMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("computeFFRFterms") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().computeFFRFterms, "ObjectFFRFreducedOrder.computeFFRFterms"); } //! AUTO: set parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().numericalJacobian, "ObjectFFRFreducedOrder.numericalJacobian"); } //! AUTO: set parameter
-        else if (parameterName.compare("precomputeMarkerModes") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().precomputeMarkerModes, "ObjectFFRFreducedOrder.precomputeMarkerModes"); } //! AUTO: set parameter
-        else if (parameterName.compare("modeBasis") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().modeBasis); } //! AUTO: set parameter
-        else if (parameterName.compare("outputVariableModeBasis") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().outputVariableModeBasis); } //! AUTO: set parameter
-        else if (parameterName.compare("outputVariableTypeModeBasis") == 0) { cObjectFFRFreducedOrder->GetParameters().outputVariableTypeModeBasis = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("referencePositions") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().referencePositions); } //! AUTO: set parameter
-        else if (parameterName.compare("objectIsInitialized") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetObjectIsInitialized(), "ObjectFFRFreducedOrder.objectIsInitialized"); } //! AUTO: set parameter
-        else if (parameterName.compare("mass") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetMass(), EPyUtils::RangeCheck::nonNegative, "ObjectFFRFreducedOrder.mass"); } //! AUTO: set parameter
-        else if (parameterName.compare("inertia") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetInertia()); } //! AUTO: set parameter
-        else if (parameterName.compare("centerOfMass") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetCenterOfMass()); } //! AUTO: set parameter
-        else if (parameterName.compare("mPsiTildePsi") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPsiTildePsi); } //! AUTO: set parameter
-        else if (parameterName.compare("mPsiTildePsiTilde") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPsiTildePsiTilde); } //! AUTO: set parameter
-        else if (parameterName.compare("mPhitTPsi") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPhitTPsi); } //! AUTO: set parameter
-        else if (parameterName.compare("mPhitTPsiTilde") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPhitTPsiTilde); } //! AUTO: set parameter
-        else if (parameterName.compare("mXRefTildePsi") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mXRefTildePsi); } //! AUTO: set parameter
-        else if (parameterName.compare("mXRefTildePsiTilde") == 0) { EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mXRefTildePsiTilde); } //! AUTO: set parameter
-        else if (parameterName.compare("centerOfMassTilde") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetCenterOfMassTilde()); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShow(), "ObjectFFRFreducedOrder.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetColor(), "ObjectFFRFreducedOrder.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetTriangleMesh()); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowNodes") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShowNodes(), "ObjectFFRFreducedOrder.VshowNodes"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsMass", "ObjectFFRFreducedOrder: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetMass(), EPyUtils::RangeCheck::nonNegative, "ObjectFFRFreducedOrder.physicsMass"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsInertia") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsInertia", "ObjectFFRFreducedOrder: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"); EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetInertia()); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMass") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsCenterOfMass", "ObjectFFRFreducedOrder: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"); EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetCenterOfMass()); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMassTilde") == 0) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsCenterOfMassTilde", "ObjectFFRFreducedOrder: the parameter physicsCenterOfMassTilde is deprecated since 1.12.258 and removed in 2031; use centerOfMassTilde"); EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetCenterOfMassTilde()); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectFFRFreducedOrder::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectFFRFreducedOrder->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().massMatrixReduced); break; //massMatrixReduced
+        case 3: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().stiffnessMatrixReduced); break; //stiffnessMatrixReduced
+        case 4: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRFreducedOrder->GetParameters().dampingMatrixReduced); break; //dampingMatrixReduced
+        case 5: cObjectFFRFreducedOrder->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 6: cObjectFFRFreducedOrder->GetParameters().massMatrixUserFunction = value; break; //massMatrixUserFunction
+        case 7: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().computeFFRFterms, "ObjectFFRFreducedOrder.computeFFRFterms"); break; //computeFFRFterms
+        case 8: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().numericalJacobian, "ObjectFFRFreducedOrder.numericalJacobian"); break; //numericalJacobian
+        case 9: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().precomputeMarkerModes, "ObjectFFRFreducedOrder.precomputeMarkerModes"); break; //precomputeMarkerModes
+        case 10: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().modeBasis); break; //modeBasis
+        case 11: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().outputVariableModeBasis); break; //outputVariableModeBasis
+        case 12: cObjectFFRFreducedOrder->GetParameters().outputVariableTypeModeBasis = py::cast<OutputVariableType>(value); break; //outputVariableTypeModeBasis
+        case 13: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().referencePositions); break; //referencePositions
+        case 14: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetObjectIsInitialized(), "ObjectFFRFreducedOrder.objectIsInitialized"); break; //objectIsInitialized
+        case 15: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetMass(), EPyUtils::RangeCheck::nonNegative, "ObjectFFRFreducedOrder.mass"); break; //mass
+        case 16: EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetInertia()); break; //inertia
+        case 17: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetCenterOfMass()); break; //centerOfMass
+        case 18: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPsiTildePsi); break; //mPsiTildePsi
+        case 19: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPsiTildePsiTilde); break; //mPsiTildePsiTilde
+        case 20: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPhitTPsi); break; //mPhitTPsi
+        case 21: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mPhitTPsiTilde); break; //mPhitTPsiTilde
+        case 22: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mXRefTildePsi); break; //mXRefTildePsi
+        case 23: EPyUtils::FromPython(value, cObjectFFRFreducedOrder->GetParameters().mXRefTildePsiTilde); break; //mXRefTildePsiTilde
+        case 24: EPyUtils::FromPython<Real, 3, 3>(value, cObjectFFRFreducedOrder->GetCenterOfMassTilde()); break; //centerOfMassTilde
+        case 26: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShow(), "ObjectFFRFreducedOrder.Vshow"); break; //Vshow
+        case 27: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetColor(), "ObjectFFRFreducedOrder.Vcolor"); break; //Vcolor
+        case 28: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetTriangleMesh()); break; //VtriangleMesh
+        case 29: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShowNodes(), "ObjectFFRFreducedOrder.VshowNodes"); break; //VshowNodes
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

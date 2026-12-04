@@ -199,6 +199,22 @@ def ItemDocstrings(definition):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def ParameterIDsClass(definition, sIndent):
+    """the class parameterIDs inside the item class: an int per parameter name, the ID of Get/SetObjectParameter
+    (docs/dev/design/itemHandles.md, section 2.2)"""
+    (names, deprecated) = im.ParameterIDNames(definition)
+    first = im.parameterIDFactor * im.ParameterTypeNumbers()[definition['className']]
+    lines = ['']
+    for name in names:
+        if len(lines[-1]) + len(name) > 100:
+            lines.append('')
+        lines[-1] += name + ', '
+    s = sIndent + 'class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V\n'
+    s += sIndent*2 + '(' + ('\n' + sIndent*2 + ' ').join(line.rstrip() for line in lines) + ') = range('
+    s += str(first) + ', ' + str(first + len(names)) + ')\n\n'
+    return s
+
+
 def ItemClasses(definition):
     """the V<Item> and <Item> classes of one item, '' if it has no Python interface"""
     if not im.HasPythonInterface(definition):
@@ -222,6 +238,7 @@ def ItemClasses(definition):
 
     sPythonClass += 'class ' + className + ':\n'
     if ADD_DOCSTRINGS: sPythonClass += renderer.render(dataDocstring, indent=sIndent)+'\n'
+    sPythonClass += ParameterIDsClass(definition, sIndent)
     sPythonClass += sIndent+'def __init__(self'
     sPythonIter += sIndent+sIndent+'yield ' + "'" + classTypeStr[0].lower() + classTypeStr[1:] + 'Type' + "'" + ', ' + "'"+sTypeName+"'" + '\n'
 

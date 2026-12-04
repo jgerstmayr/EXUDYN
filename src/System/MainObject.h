@@ -23,6 +23,7 @@
 
 #include "Utilities/ReleaseAssert.h"
 #include "Utilities/BasicDefinitions.h"
+#include "System/ItemParameterIDs.h"
 
 #include <pybind11/pybind11.h>      //! include pybind for dictionary access
 #include <pybind11/stl.h>           //! needed for stl-casts; otherwise py::cast with std::vector<Real> crashes!!!
@@ -75,10 +76,12 @@ public:
 	//! get output variable from mesh node number of object with type SuperElement (GenericODE2, FFRF, FFRFreduced - CMS) with specific OutputVariableType
 	virtual py::object GetOutputVariableSuperElement(OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration) const;
 
-	//! Get (read) parameter 'parameterName' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object GetParameter(const STDstring& parameterName) const { SysError("Illegal call to MainObject::GetParameter"); return py::object(); }
-	//! Set (write) parameter 'parameterName' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void SetParameter(const STDstring& parameterName, const py::object& value) { SysError("Illegal call to MainObject::SetParameter(...)"); }
+	//! the parameters of the item type: their names, numbers and the type number of the IDs (System/ItemParameterIDs.h)
+	virtual const ParameterIDTable& GetParameterIDTable() const { SysError("Invalid call to MainObject::GetParameterIDTable"); static ParameterIDTable table{}; return table; }
+	//! Get (read) the parameter of this number; the number comes from ParameterNumber(GetParameterIDTable(), ...)
+	virtual py::object GetParameterByNumber(Index number) const { SysError("Invalid call to MainObject::GetParameterByNumber"); return py::object(); }
+	//! Set (write) the parameter of this number to value
+	virtual void SetParameterByNumber(Index number, const py::object& value) { SysError("Invalid call to MainObject::SetParameterByNumber"); }
 
 	//! provide requested nodeType for objects; used for automatic checks in CheckSystemIntegrity()
 	virtual Node::Type GetRequestedNodeType() const { SysError("Illegal call to MainObject::GetRequestedNodeType"); return Node::_None; }

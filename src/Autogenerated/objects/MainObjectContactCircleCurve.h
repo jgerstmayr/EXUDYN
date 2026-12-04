@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -167,61 +167,80 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactCircleCurve->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCircleCurve->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactCircleCurve->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("circleRadius") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().circleRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("circleAxis") == 0) { return EPyUtils::ToPython(cObjectContactCircleCurve->GetParameters().circleAxis); } //! AUTO: get parameter
-        else if (parameterName.compare("rimRadius") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().rimRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("curveRadius") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().curveRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().segmentHysteresis); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactCircleCurve->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactCircleCurve->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactCircleCurve->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { return cObjectContactCircleCurve->GetParameters().contactForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactCircleCurve->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationObjectContactCircleCurve->GetPointsPerSegment()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCircleCurve->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactCircleCurve::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 20}, {"VpointsPerSegment", 19}, {"Vshow", 18}, {"activeConnector", 16}, {"circleAxis", 4},
+            {"circleRadius", 3}, {"contactDamping", 11}, {"contactForceUserFunction", 17},
+            {"contactStiffness", 10}, {"contactStiffnessExponent", 12}, {"curveRadius", 6},
+            {"dynamicFriction", 8}, {"frictionProportionalZone", 9}, {"impactModel", 15}, {"markerNumbers", 1},
+            {"minimumImpactVelocity", 14}, {"name", 0}, {"nodeNumber", 2}, {"restitutionCoefficient", 13},
+            {"rimRadius", 5}, {"segmentHysteresis", 7},
+        };
+        static const ParameterIDTable table = {69, "ObjectContactCircleCurve", 21, 18, 21, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCircleCurve->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactCircleCurve->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectContactCircleCurve->GetParameters().circleRadius); //circleRadius
+        case 4: return EPyUtils::ToPython(cObjectContactCircleCurve->GetParameters().circleAxis); //circleAxis
+        case 5: return py::cast((Real)cObjectContactCircleCurve->GetParameters().rimRadius); //rimRadius
+        case 6: return py::cast((Real)cObjectContactCircleCurve->GetParameters().curveRadius); //curveRadius
+        case 7: return py::cast((Real)cObjectContactCircleCurve->GetParameters().segmentHysteresis); //segmentHysteresis
+        case 8: return py::cast((Real)cObjectContactCircleCurve->GetParameters().dynamicFriction); //dynamicFriction
+        case 9: return py::cast((Real)cObjectContactCircleCurve->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 10: return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactStiffness); //contactStiffness
+        case 11: return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactDamping); //contactDamping
+        case 12: return py::cast((Real)cObjectContactCircleCurve->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 13: return py::cast((Real)cObjectContactCircleCurve->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 14: return py::cast((Real)cObjectContactCircleCurve->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 15: return py::cast((ContactImpactModel)cObjectContactCircleCurve->GetParameters().impactModel); //impactModel
+        case 16: return py::cast((bool)cObjectContactCircleCurve->GetParameters().activeConnector); //activeConnector
+        case 17: return cObjectContactCircleCurve->GetParameters().contactForceUserFunction.GetPythonDictionary(); //contactForceUserFunction
+        case 18: return py::cast((bool)visualizationObjectContactCircleCurve->GetShow()); //Vshow
+        case 19: return py::cast((Index)visualizationObjectContactCircleCurve->GetPointsPerSegment()); //VpointsPerSegment
+        case 20: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCircleCurve->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCircleCurve->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCircleCurve->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("circleRadius") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().circleRadius, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.circleRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("circleAxis") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().circleAxis); } //! AUTO: set parameter
-        else if (parameterName.compare("rimRadius") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().rimRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.rimRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("curveRadius") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().curveRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.curveRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.segmentHysteresis"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactCircleCurve->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCircleCurve.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().activeConnector, "ObjectContactCircleCurve.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactCircleCurve->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetShow(), "ObjectContactCircleCurve.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.VpointsPerSegment"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetColor(), "ObjectContactCircleCurve.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactCircleCurve::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCircleCurve->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCircleCurve->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().circleRadius, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.circleRadius"); break; //circleRadius
+        case 4: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().circleAxis); break; //circleAxis
+        case 5: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().rimRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.rimRadius"); break; //rimRadius
+        case 6: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().curveRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.curveRadius"); break; //curveRadius
+        case 7: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.segmentHysteresis"); break; //segmentHysteresis
+        case 8: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.dynamicFriction"); break; //dynamicFriction
+        case 9: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.frictionProportionalZone"); break; //frictionProportionalZone
+        case 10: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.contactStiffness"); break; //contactStiffness
+        case 11: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.contactDamping"); break; //contactDamping
+        case 12: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 13: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.restitutionCoefficient"); break; //restitutionCoefficient
+        case 14: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCircleCurve.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 15: EPyUtils::EnumFromPython(value, cObjectContactCircleCurve->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCircleCurve.impactModel"); break; //impactModel
+        case 16: EPyUtils::FromPython(value, cObjectContactCircleCurve->GetParameters().activeConnector, "ObjectContactCircleCurve.activeConnector"); break; //activeConnector
+        case 17: cObjectContactCircleCurve->GetParameters().contactForceUserFunction = value; break; //contactForceUserFunction
+        case 18: EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetShow(), "ObjectContactCircleCurve.Vshow"); break; //Vshow
+        case 19: EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "ObjectContactCircleCurve.VpointsPerSegment"); break; //VpointsPerSegment
+        case 20: EPyUtils::FromPython(value, visualizationObjectContactCircleCurve->GetColor(), "ObjectContactCircleCurve.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

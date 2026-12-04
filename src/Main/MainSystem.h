@@ -53,6 +53,10 @@ public: //! objects made public, because Python functions are anyway mostly Auto
 	py::dict variables;			//!< dictionary which is used to store local variables for models
 	py::dict systemVariables;	//!< dictionary which is used to store system variables (e.g. for solvers, etc.)
 	py::object symbolicVariables; //!< the scope of the named symbolic variables of the model, an exudyn.symbolic.VariableSet, created when first used (#3208)
+	ItemHandleToken handleToken; //!< the token of the item handles (System/ItemIndices.h); renewed at Reset()
+
+	//! the index of an item of this system as a handle, which knows the system (docs/dev/design/itemHandles.md)
+	template<class TItemIndex> TItemIndex Handle(Index index) { TItemIndex handle(index); handle.SetMainSystem(this, handleToken.Get()); return handle; }
 
 private:
 	bool interactiveMode;		//!< if this is true, every AddItem(...), ModifyItem(...), etc. causes Assemble() to be called; this guarantees that the system is always consistent to be drawn
@@ -248,9 +252,9 @@ public:
 	//py::object PyCallNodeFunction(Index nodeNumber, STDstring functionName, py::dict args);
 
 	//! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetNodeParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetNodeParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetNodeParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetNodeParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   OBJECTS
@@ -288,9 +292,9 @@ public:
 	py::array_t<Real> PyGetObjectOutputIntegrationPoints(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration) const;
 
 	//! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetObjectParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetObjectParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'objectNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetObjectParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetObjectParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 
 
@@ -317,9 +321,9 @@ public:
 	py::dict PyGetMarkerDefaults(STDstring typeName);
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetMarkerParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetMarkerParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetMarkerParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetMarkerParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//! Get specific output variable with variable type
 	virtual py::object PyGetMarkerOutputVariable(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration = ConfigurationType::Current) const;
@@ -353,9 +357,9 @@ public:
 	virtual py::object PyGetLoadValues(const py::object& itemIndex) const;
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetLoadParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetLoadParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetLoadParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetLoadParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   SENSOR
@@ -385,9 +389,9 @@ public:
 	void PySetSensorStoredData(const py::object& itemIndex, Index index, const std::vector<Real>& row);
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetSensorParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetSensorParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetSensorParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetSensorParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//materials (#3522): the dictionary interface of MainMaterial

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -138,32 +138,47 @@ public: // AUTO:
         d["name"] = (std::string)name;
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericODE1->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("systemMatrix") == 0) { return EPyUtils::ToPython(cObjectGenericODE1->GetParameters().systemMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("rhsVector") == 0) { return EPyUtils::ToPython(cObjectGenericODE1->GetParameters().rhsVector); } //! AUTO: get parameter
-        else if (parameterName.compare("rhsUserFunction") == 0) { return cObjectGenericODE1->GetParameters().rhsUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("coordinateIndexPerNode") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectGenericODE1->GetParameters().coordinateIndexPerNode)); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates") == 0) { return EPyUtils::ToPython(cObjectGenericODE1->GetTempCoordinates()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates_t") == 0) { return EPyUtils::ToPython(cObjectGenericODE1->GetTempCoordinates_t()); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectGenericODE1::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"coordinateIndexPerNode", 5}, {"name", 0}, {"nodeNumbers", 1}, {"rhsUserFunction", 4},
+            {"rhsVector", 3}, {"systemMatrix", 2}, {"tempCoordinates", 6}, {"tempCoordinates_t", 7},
+        };
+        static const ParameterIDTable table = {26, "ObjectGenericODE1", 8, 8, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericODE1->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return EPyUtils::ToPython(cObjectGenericODE1->GetParameters().systemMatrix); //systemMatrix
+        case 3: return EPyUtils::ToPython(cObjectGenericODE1->GetParameters().rhsVector); //rhsVector
+        case 4: return cObjectGenericODE1->GetParameters().rhsUserFunction.GetPythonDictionary(); //rhsUserFunction
+        case 5: return py::cast(EPyUtils::ToPythonMember(cObjectGenericODE1->GetParameters().coordinateIndexPerNode)); //coordinateIndexPerNode
+        case 6: return EPyUtils::ToPython(cObjectGenericODE1->GetTempCoordinates()); //tempCoordinates
+        case 7: return EPyUtils::ToPython(cObjectGenericODE1->GetTempCoordinates_t()); //tempCoordinates_t
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericODE1->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("systemMatrix") == 0) { EPyUtils::FromPython(value, cObjectGenericODE1->GetParameters().systemMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("rhsVector") == 0) { EPyUtils::FromPython(value, cObjectGenericODE1->GetParameters().rhsVector); } //! AUTO: set parameter
-        else if (parameterName.compare("rhsUserFunction") == 0) { cObjectGenericODE1->GetParameters().rhsUserFunction = value; } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectGenericODE1::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericODE1->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectGenericODE1->GetParameters().systemMatrix); break; //systemMatrix
+        case 3: EPyUtils::FromPython(value, cObjectGenericODE1->GetParameters().rhsVector); break; //rhsVector
+        case 4: cObjectGenericODE1->GetParameters().rhsUserFunction = value; break; //rhsUserFunction
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

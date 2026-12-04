@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-22  15:08:27 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -170,45 +170,62 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationNodeUser->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfODE2Coordinates") == 0) { return py::cast((Index)cNodeUser->GetParameters().numberOfODE2Coordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { return EPyUtils::ToPython(cNodeUser->GetParameters().referenceCoordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("initialCoordinates") == 0) { return EPyUtils::ToPython(GetParameters().initialCoordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("initialVelocities") == 0) { return EPyUtils::ToPython(GetParameters().initialCoordinates_t); } //! AUTO: get parameter
-        else if (parameterName.compare("parameters") == 0) { return EPyUtils::ToPython(cNodeUser->GetParameters().parameters); } //! AUTO: get parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { return cNodeUser->GetParameters().positionUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { return cNodeUser->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { return cNodeUser->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { return cNodeUser->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationNodeUser->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationNodeUser->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationNodeUser->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("NodeUser::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 12}, {"VdrawSize", 11}, {"Vshow", 10}, {"initialCoordinates", 3},
+            {"initialVelocities", 4}, {"name", 0}, {"numberOfODE2Coordinates", 1}, {"parameters", 5},
+            {"positionJacobianUserFunction", 7}, {"positionUserFunction", 6}, {"referenceCoordinates", 2},
+            {"rotationJacobianUserFunction", 9}, {"rotationMatrixUserFunction", 8},
+        };
+        static const ParameterIDTable table = {17, "NodeUser", 13, 10, 13, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((Index)cNodeUser->GetParameters().numberOfODE2Coordinates); //numberOfODE2Coordinates
+        case 2: return EPyUtils::ToPython(cNodeUser->GetParameters().referenceCoordinates); //referenceCoordinates
+        case 3: return EPyUtils::ToPython(GetParameters().initialCoordinates); //initialCoordinates
+        case 4: return EPyUtils::ToPython(GetParameters().initialCoordinates_t); //initialVelocities
+        case 5: return EPyUtils::ToPython(cNodeUser->GetParameters().parameters); //parameters
+        case 6: return cNodeUser->GetParameters().positionUserFunction.GetPythonDictionary(); //positionUserFunction
+        case 7: return cNodeUser->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); //positionJacobianUserFunction
+        case 8: return cNodeUser->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); //rotationMatrixUserFunction
+        case 9: return cNodeUser->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); //rotationJacobianUserFunction
+        case 10: return py::cast((bool)visualizationNodeUser->GetShow()); //Vshow
+        case 11: return py::cast((float)visualizationNodeUser->GetDrawSize()); //VdrawSize
+        case 12: return py::cast(EPyUtils::ToPythonMember(visualizationNodeUser->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfODE2Coordinates") == 0) { EPyUtils::FromPython(value, cNodeUser->GetParameters().numberOfODE2Coordinates, EPyUtils::RangeCheck::positive, "NodeUser.numberOfODE2Coordinates"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { EPyUtils::FromPython(value, cNodeUser->GetParameters().referenceCoordinates, "NodeUser.referenceCoordinates"); } //! AUTO: set parameter
-        else if (parameterName.compare("initialCoordinates") == 0) { EPyUtils::FromPython(value, GetParameters().initialCoordinates, "NodeUser.initialCoordinates"); } //! AUTO: set parameter
-        else if (parameterName.compare("initialVelocities") == 0) { EPyUtils::FromPython(value, GetParameters().initialCoordinates_t, "NodeUser.initialVelocities"); } //! AUTO: set parameter
-        else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cNodeUser->GetParameters().parameters); } //! AUTO: set parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { cNodeUser->GetParameters().positionUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { cNodeUser->GetParameters().positionJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { cNodeUser->GetParameters().rotationMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { cNodeUser->GetParameters().rotationJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationNodeUser->GetShow(), "NodeUser.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationNodeUser->GetDrawSize(), "NodeUser.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationNodeUser->GetColor(), "NodeUser.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("NodeUser::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cNodeUser->GetParameters().numberOfODE2Coordinates, EPyUtils::RangeCheck::positive, "NodeUser.numberOfODE2Coordinates"); break; //numberOfODE2Coordinates
+        case 2: EPyUtils::FromPython(value, cNodeUser->GetParameters().referenceCoordinates, "NodeUser.referenceCoordinates"); break; //referenceCoordinates
+        case 3: EPyUtils::FromPython(value, GetParameters().initialCoordinates, "NodeUser.initialCoordinates"); break; //initialCoordinates
+        case 4: EPyUtils::FromPython(value, GetParameters().initialCoordinates_t, "NodeUser.initialVelocities"); break; //initialVelocities
+        case 5: EPyUtils::FromPython(value, cNodeUser->GetParameters().parameters); break; //parameters
+        case 6: cNodeUser->GetParameters().positionUserFunction = value; break; //positionUserFunction
+        case 7: cNodeUser->GetParameters().positionJacobianUserFunction = value; break; //positionJacobianUserFunction
+        case 8: cNodeUser->GetParameters().rotationMatrixUserFunction = value; break; //rotationMatrixUserFunction
+        case 9: cNodeUser->GetParameters().rotationJacobianUserFunction = value; break; //rotationJacobianUserFunction
+        case 10: EPyUtils::FromPython(value, visualizationNodeUser->GetShow(), "NodeUser.Vshow"); break; //Vshow
+        case 11: EPyUtils::FromPython(value, visualizationNodeUser->GetDrawSize(), "NodeUser.VdrawSize"); break; //VdrawSize
+        case 12: EPyUtils::FromPython(value, visualizationNodeUser->GetColor(), "NodeUser.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

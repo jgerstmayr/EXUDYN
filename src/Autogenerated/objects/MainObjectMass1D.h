@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -137,35 +137,49 @@ public: // AUTO:
         d["VgraphicsData"] = PyGetBodyGraphicsDataList(visualizationObjectMass1D->GetGraphicsData(), addGraphicsData);
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectMass1D->GetParameters().mass); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectMass1D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("referencePosition") == 0) { return EPyUtils::ToPython(cObjectMass1D->GetParameters().referencePosition); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceRotation") == 0) { return EPyUtils::ToPython(cObjectMass1D->GetParameters().referenceRotation); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectMass1D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectMass1D->GetGraphicsData(), true); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMass1D.physicsMass", "ObjectMass1D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); return py::cast((Real)cObjectMass1D->GetParameters().mass); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectMass1D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VgraphicsData", 6}, {"Vshow", 5}, {"mass", 1}, {"name", 0}, {"nodeNumber", 2},
+            {"physicsMass", 1, "ObjectMass1D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"},
+            {"referencePosition", 3}, {"referenceRotation", 4},
+        };
+        static const ParameterIDTable table = {21, "ObjectMass1D", 7, 5, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((Real)cObjectMass1D->GetParameters().mass); //mass
+        case 2: return py::cast((NodeIndex)cObjectMass1D->GetParameters().nodeNumber); //nodeNumber
+        case 3: return EPyUtils::ToPython(cObjectMass1D->GetParameters().referencePosition); //referencePosition
+        case 4: return EPyUtils::ToPython(cObjectMass1D->GetParameters().referenceRotation); //referenceRotation
+        case 5: return py::cast((bool)visualizationObjectMass1D->GetShow()); //Vshow
+        case 6: return PyGetBodyGraphicsDataList(visualizationObjectMass1D->GetGraphicsData(), true); //VgraphicsData
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("mass") == 0) { EPyUtils::FromPython(value, cObjectMass1D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMass1D.mass"); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectMass1D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("referencePosition") == 0) { EPyUtils::FromPython(value, cObjectMass1D->GetParameters().referencePosition); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceRotation") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectMass1D->GetParameters().referenceRotation); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectMass1D->GetShow(), "ObjectMass1D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectMass1D->GetGraphicsData()); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMass1D.physicsMass", "ObjectMass1D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(value, cObjectMass1D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMass1D.physicsMass"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectMass1D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cObjectMass1D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMass1D.mass"); break; //mass
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectMass1D->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectMass1D->GetParameters().referencePosition); break; //referencePosition
+        case 4: EPyUtils::FromPython<Real, 3, 3>(value, cObjectMass1D->GetParameters().referenceRotation); break; //referenceRotation
+        case 5: EPyUtils::FromPython(value, visualizationObjectMass1D->GetShow(), "ObjectMass1D.Vshow"); break; //Vshow
+        case 6: PyWriteBodyGraphicsDataList(value, visualizationObjectMass1D->GetGraphicsData()); break; //VgraphicsData
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

@@ -48,11 +48,13 @@ def test_theOldNameForwardsLastInEveryPath():
     assert 'EPyUtils::FromPython(d["physicsMass"], cObjectMassPoint->GetParameters().mass' in dictionaryWrite
     #not stored, not in the dictionary that is read
     assert 'd["physicsMass"] =' not in mainHeader
-    for function in ['GetParameter(', 'SetParameter(']:
-        body = mainHeader[mainHeader.index('virtual ' + ('py::object ' if function == 'GetParameter(' else 'void ') + function):]
-        body = body[:body.index('illegal parameter name')]
-        assert body.index('"physicsMass"') > body.index('"mass"') #searched last
-        assert body.index('"physicsMass"') > body.index('"nodeNumber"')
+    #as a parameter name, the old name is an entry of the table of names with the number of the new one and the
+    #message of its warning; the switches on the numbers do not know it
+    table = mainHeader[mainHeader.index('GetParameterIDTable()'):mainHeader.index('GetParameterByNumber(')]
+    assert '{"mass", 1}' in table
+    assert '{"physicsMass", 1, "ObjectMassPoint: the parameter physicsMass is deprecated since' in table
+    switches = mainHeader[mainHeader.index('GetParameterByNumber('):]
+    assert 'physicsMass' not in switches
     assert 'Real physicsMass;' not in itemHeaderEmitter.ItemCppHeaders(_MassPointWithOldName())[0]
 
 

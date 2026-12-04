@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -130,33 +130,48 @@ public: // AUTO:
         d["VgraphicsData"] = PyGetBodyGraphicsDataList(visualizationObjectGround->GetGraphicsData(), addGraphicsData);
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("referencePosition") == 0) { return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT.GetTranslation()); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceRotation") == 0) { return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT.GetRotation()); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceHT") == 0) { return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectGround->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { return visualizationObjectGround->GetGraphicsDataUserFunction().GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectGround->GetGraphicsData(), true); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectGround::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VgraphicsData", 6}, {"VgraphicsDataUserFunction", 5}, {"Vshow", 4}, {"name", 0},
+            {"referenceHT", 3}, {"referencePosition", 1}, {"referenceRotation", 2},
+        };
+        static const ParameterIDTable table = {18, "ObjectGround", 7, 4, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT.GetTranslation()); //referencePosition
+        case 2: return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT.GetRotation()); //referenceRotation
+        case 3: return EPyUtils::ToPython(cObjectGround->GetParameters().referenceHT); //referenceHT
+        case 4: return py::cast((bool)visualizationObjectGround->GetShow()); //Vshow
+        case 5: return visualizationObjectGround->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
+        case 6: return PyGetBodyGraphicsDataList(visualizationObjectGround->GetGraphicsData(), true); //VgraphicsData
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("referencePosition") == 0) { EPyUtils::HTPositionFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referencePosition"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceRotation") == 0) { EPyUtils::HTRotationFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referenceRotation"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceHT") == 0) { EPyUtils::HTFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referenceHT"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectGround->GetShow(), "ObjectGround.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { visualizationObjectGround->GetGraphicsDataUserFunction() = value; } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectGround->GetGraphicsData()); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectGround::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::HTPositionFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referencePosition"); break; //referencePosition
+        case 2: EPyUtils::HTRotationFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referenceRotation"); break; //referenceRotation
+        case 3: EPyUtils::HTFromPython(value, cObjectGround->GetParameters().referenceHT, "ObjectGround.referenceHT"); break; //referenceHT
+        case 4: EPyUtils::FromPython(value, visualizationObjectGround->GetShow(), "ObjectGround.Vshow"); break; //Vshow
+        case 5: visualizationObjectGround->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
+        case 6: PyWriteBodyGraphicsDataList(value, visualizationObjectGround->GetGraphicsData()); break; //VgraphicsData
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

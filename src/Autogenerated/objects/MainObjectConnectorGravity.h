@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -133,37 +133,52 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorGravity->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorGravity->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("gravitationalConstant") == 0) { return py::cast((Real)cObjectConnectorGravity->GetParameters().gravitationalConstant); } //! AUTO: get parameter
-        else if (parameterName.compare("mass0") == 0) { return py::cast((Real)cObjectConnectorGravity->GetParameters().mass0); } //! AUTO: get parameter
-        else if (parameterName.compare("mass1") == 0) { return py::cast((Real)cObjectConnectorGravity->GetParameters().mass1); } //! AUTO: get parameter
-        else if (parameterName.compare("minDistanceRegularization") == 0) { return py::cast((Real)cObjectConnectorGravity->GetParameters().minDistanceRegularization); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorGravity->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorGravity->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorGravity->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectConnectorGravity::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 8}, {"Vshow", 7}, {"activeConnector", 6}, {"gravitationalConstant", 2},
+            {"markerNumbers", 1}, {"mass0", 3}, {"mass1", 4}, {"minDistanceRegularization", 5}, {"name", 0},
+        };
+        static const ParameterIDTable table = {50, "ObjectConnectorGravity", 9, 7, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorGravity->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectConnectorGravity->GetParameters().gravitationalConstant); //gravitationalConstant
+        case 3: return py::cast((Real)cObjectConnectorGravity->GetParameters().mass0); //mass0
+        case 4: return py::cast((Real)cObjectConnectorGravity->GetParameters().mass1); //mass1
+        case 5: return py::cast((Real)cObjectConnectorGravity->GetParameters().minDistanceRegularization); //minDistanceRegularization
+        case 6: return py::cast((bool)cObjectConnectorGravity->GetParameters().activeConnector); //activeConnector
+        case 7: return py::cast((bool)visualizationObjectConnectorGravity->GetShow()); //Vshow
+        case 8: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorGravity->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorGravity->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("gravitationalConstant") == 0) { EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().gravitationalConstant, "ObjectConnectorGravity.gravitationalConstant"); } //! AUTO: set parameter
-        else if (parameterName.compare("mass0") == 0) { EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().mass0, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.mass0"); } //! AUTO: set parameter
-        else if (parameterName.compare("mass1") == 0) { EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().mass1, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.mass1"); } //! AUTO: set parameter
-        else if (parameterName.compare("minDistanceRegularization") == 0) { EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().minDistanceRegularization, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.minDistanceRegularization"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().activeConnector, "ObjectConnectorGravity.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorGravity->GetShow(), "ObjectConnectorGravity.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorGravity->GetColor(), "ObjectConnectorGravity.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectConnectorGravity::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorGravity->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().gravitationalConstant, "ObjectConnectorGravity.gravitationalConstant"); break; //gravitationalConstant
+        case 3: EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().mass0, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.mass0"); break; //mass0
+        case 4: EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().mass1, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.mass1"); break; //mass1
+        case 5: EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().minDistanceRegularization, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorGravity.minDistanceRegularization"); break; //minDistanceRegularization
+        case 6: EPyUtils::FromPython(value, cObjectConnectorGravity->GetParameters().activeConnector, "ObjectConnectorGravity.activeConnector"); break; //activeConnector
+        case 7: EPyUtils::FromPython(value, visualizationObjectConnectorGravity->GetShow(), "ObjectConnectorGravity.Vshow"); break; //Vshow
+        case 8: EPyUtils::FromPython(value, visualizationObjectConnectorGravity->GetColor(), "ObjectConnectorGravity.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

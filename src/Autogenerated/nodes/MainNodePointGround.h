@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -136,29 +136,43 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationNodePointGround->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { return EPyUtils::ToPython(cNodePointGround->GetParameters().referenceCoordinates); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationNodePointGround->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationNodePointGround->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationNodePointGround->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("NodePointGround::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 4}, {"VdrawSize", 3}, {"Vshow", 2}, {"name", 0}, {"referenceCoordinates", 1},
+        };
+        static const ParameterIDTable table = {16, "NodePointGround", 5, 2, 5, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return EPyUtils::ToPython(cNodePointGround->GetParameters().referenceCoordinates); //referenceCoordinates
+        case 2: return py::cast((bool)visualizationNodePointGround->GetShow()); //Vshow
+        case 3: return py::cast((float)visualizationNodePointGround->GetDrawSize()); //VdrawSize
+        case 4: return py::cast(EPyUtils::ToPythonMember(visualizationNodePointGround->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceCoordinates") == 0) { EPyUtils::FromPython(value, cNodePointGround->GetParameters().referenceCoordinates); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationNodePointGround->GetShow(), "NodePointGround.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationNodePointGround->GetDrawSize(), "NodePointGround.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationNodePointGround->GetColor(), "NodePointGround.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("NodePointGround::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cNodePointGround->GetParameters().referenceCoordinates); break; //referenceCoordinates
+        case 2: EPyUtils::FromPython(value, visualizationNodePointGround->GetShow(), "NodePointGround.Vshow"); break; //Vshow
+        case 3: EPyUtils::FromPython(value, visualizationNodePointGround->GetDrawSize(), "NodePointGround.VdrawSize"); break; //VdrawSize
+        case 4: EPyUtils::FromPython(value, visualizationNodePointGround->GetColor(), "NodePointGround.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

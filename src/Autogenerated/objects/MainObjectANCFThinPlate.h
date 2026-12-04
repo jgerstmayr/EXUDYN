@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-18  14:09:46 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -157,57 +157,70 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectANCFThinPlate->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("thickness") == 0) { return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().thickness); } //! AUTO: get parameter
-        else if (parameterName.compare("density") == 0) { return py::cast((Real)cObjectANCFThinPlate->GetParameters().density); } //! AUTO: get parameter
-        else if (parameterName.compare("massProportionalDamping") == 0) { return py::cast((Real)cObjectANCFThinPlate->GetParameters().massProportionalDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessProportionalDamping") == 0) { return py::cast((Real)cObjectANCFThinPlate->GetParameters().stiffnessProportionalDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingStiffnessProportionalDamping") == 0) { return py::cast((Real)cObjectANCFThinPlate->GetParameters().bendingStiffnessProportionalDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("strainCoefficients") == 0) { return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().strainCoefficients); } //! AUTO: get parameter
-        else if (parameterName.compare("curvatureCoefficients") == 0) { return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().curvatureCoefficients); } //! AUTO: get parameter
-        else if (parameterName.compare("slopesScalingX") == 0) { return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().slopesScalingX); } //! AUTO: get parameter
-        else if (parameterName.compare("slopesScalingY") == 0) { return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().slopesScalingY); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectANCFThinPlate->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("useReducedOrderIntegration") == 0) { return py::cast((Index)cObjectANCFThinPlate->GetParameters().useReducedOrderIntegration); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectANCFThinPlate->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFThinPlate->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsThickness") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsThickness", "ObjectANCFThinPlate: the parameter physicsThickness is deprecated since 1.12.258 and removed in 2031; use thickness"); return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().thickness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsDensity") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsDensity", "ObjectANCFThinPlate: the parameter physicsDensity is deprecated since 1.12.258 and removed in 2031; use density"); return py::cast((Real)cObjectANCFThinPlate->GetParameters().density); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassProportionalDamping") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsMassProportionalDamping", "ObjectANCFThinPlate: the parameter physicsMassProportionalDamping is deprecated since 1.12.258 and removed in 2031; use massProportionalDamping"); return py::cast((Real)cObjectANCFThinPlate->GetParameters().massProportionalDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsStrainCoefficients") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsStrainCoefficients", "ObjectANCFThinPlate: the parameter physicsStrainCoefficients is deprecated since 1.12.258 and removed in 2031; use strainCoefficients"); return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().strainCoefficients); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCurvatureCoefficients") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsCurvatureCoefficients", "ObjectANCFThinPlate: the parameter physicsCurvatureCoefficients is deprecated since 1.12.258 and removed in 2031; use curvatureCoefficients"); return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().curvatureCoefficients); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFThinPlate::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 13}, {"Vshow", 12}, {"bendingStiffnessProportionalDamping", 5},
+            {"curvatureCoefficients", 7}, {"density", 2}, {"massProportionalDamping", 3}, {"name", 0},
+            {"nodeNumbers", 10},
+            {"physicsCurvatureCoefficients", 7, "ObjectANCFThinPlate: the parameter physicsCurvatureCoefficients is deprecated since 1.12.258 and removed in 2031; use curvatureCoefficients"},
+            {"physicsDensity", 2, "ObjectANCFThinPlate: the parameter physicsDensity is deprecated since 1.12.258 and removed in 2031; use density"},
+            {"physicsMassProportionalDamping", 3, "ObjectANCFThinPlate: the parameter physicsMassProportionalDamping is deprecated since 1.12.258 and removed in 2031; use massProportionalDamping"},
+            {"physicsStrainCoefficients", 6, "ObjectANCFThinPlate: the parameter physicsStrainCoefficients is deprecated since 1.12.258 and removed in 2031; use strainCoefficients"},
+            {"physicsThickness", 1, "ObjectANCFThinPlate: the parameter physicsThickness is deprecated since 1.12.258 and removed in 2031; use thickness"},
+            {"slopesScalingX", 8}, {"slopesScalingY", 9}, {"stiffnessProportionalDamping", 4},
+            {"strainCoefficients", 6}, {"thickness", 1}, {"useReducedOrderIntegration", 11},
+        };
+        static const ParameterIDTable table = {38, "ObjectANCFThinPlate", 14, 12, 19, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().thickness); //thickness
+        case 2: return py::cast((Real)cObjectANCFThinPlate->GetParameters().density); //density
+        case 3: return py::cast((Real)cObjectANCFThinPlate->GetParameters().massProportionalDamping); //massProportionalDamping
+        case 4: return py::cast((Real)cObjectANCFThinPlate->GetParameters().stiffnessProportionalDamping); //stiffnessProportionalDamping
+        case 5: return py::cast((Real)cObjectANCFThinPlate->GetParameters().bendingStiffnessProportionalDamping); //bendingStiffnessProportionalDamping
+        case 6: return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().strainCoefficients); //strainCoefficients
+        case 7: return py::cast((PyMatrix3DList)cObjectANCFThinPlate->GetParameters().curvatureCoefficients); //curvatureCoefficients
+        case 8: return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().slopesScalingX); //slopesScalingX
+        case 9: return EPyUtils::ToPython(cObjectANCFThinPlate->GetParameters().slopesScalingY); //slopesScalingY
+        case 10: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectANCFThinPlate->GetParameters().nodeNumbers)); //nodeNumbers
+        case 11: return py::cast((Index)cObjectANCFThinPlate->GetParameters().useReducedOrderIntegration); //useReducedOrderIntegration
+        case 12: return py::cast((bool)visualizationObjectANCFThinPlate->GetShow()); //Vshow
+        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFThinPlate->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("thickness") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().thickness); } //! AUTO: set parameter
-        else if (parameterName.compare("density") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().density, EPyUtils::RangeCheck::nonNegative, "ObjectANCFThinPlate.density"); } //! AUTO: set parameter
-        else if (parameterName.compare("massProportionalDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().massProportionalDamping, "ObjectANCFThinPlate.massProportionalDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessProportionalDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().stiffnessProportionalDamping, "ObjectANCFThinPlate.stiffnessProportionalDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("bendingStiffnessProportionalDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().bendingStiffnessProportionalDamping, "ObjectANCFThinPlate.bendingStiffnessProportionalDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("strainCoefficients") == 0) { EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().strainCoefficients); } //! AUTO: set parameter
-        else if (parameterName.compare("curvatureCoefficients") == 0) { EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().curvatureCoefficients); } //! AUTO: set parameter
-        else if (parameterName.compare("slopesScalingX") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().slopesScalingX); } //! AUTO: set parameter
-        else if (parameterName.compare("slopesScalingY") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().slopesScalingY); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFThinPlate->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("useReducedOrderIntegration") == 0) { EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().useReducedOrderIntegration, "ObjectANCFThinPlate.useReducedOrderIntegration"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFThinPlate->GetShow(), "ObjectANCFThinPlate.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFThinPlate->GetColor(), "ObjectANCFThinPlate.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsThickness") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsThickness", "ObjectANCFThinPlate: the parameter physicsThickness is deprecated since 1.12.258 and removed in 2031; use thickness"); EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().thickness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsDensity") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsDensity", "ObjectANCFThinPlate: the parameter physicsDensity is deprecated since 1.12.258 and removed in 2031; use density"); EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().density, EPyUtils::RangeCheck::nonNegative, "ObjectANCFThinPlate.physicsDensity"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassProportionalDamping") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsMassProportionalDamping", "ObjectANCFThinPlate: the parameter physicsMassProportionalDamping is deprecated since 1.12.258 and removed in 2031; use massProportionalDamping"); EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().massProportionalDamping, "ObjectANCFThinPlate.physicsMassProportionalDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsStrainCoefficients") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsStrainCoefficients", "ObjectANCFThinPlate: the parameter physicsStrainCoefficients is deprecated since 1.12.258 and removed in 2031; use strainCoefficients"); EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().strainCoefficients); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCurvatureCoefficients") == 0) { PyDeprecated("items", "ObjectANCFThinPlate.physicsCurvatureCoefficients", "ObjectANCFThinPlate: the parameter physicsCurvatureCoefficients is deprecated since 1.12.258 and removed in 2031; use curvatureCoefficients"); EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().curvatureCoefficients); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFThinPlate::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().thickness); break; //thickness
+        case 2: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().density, EPyUtils::RangeCheck::nonNegative, "ObjectANCFThinPlate.density"); break; //density
+        case 3: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().massProportionalDamping, "ObjectANCFThinPlate.massProportionalDamping"); break; //massProportionalDamping
+        case 4: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().stiffnessProportionalDamping, "ObjectANCFThinPlate.stiffnessProportionalDamping"); break; //stiffnessProportionalDamping
+        case 5: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().bendingStiffnessProportionalDamping, "ObjectANCFThinPlate.bendingStiffnessProportionalDamping"); break; //bendingStiffnessProportionalDamping
+        case 6: EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().strainCoefficients); break; //strainCoefficients
+        case 7: EPyUtils::SetMatrix3DListSafely(value, cObjectANCFThinPlate->GetParameters().curvatureCoefficients); break; //curvatureCoefficients
+        case 8: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().slopesScalingX); break; //slopesScalingX
+        case 9: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().slopesScalingY); break; //slopesScalingY
+        case 10: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFThinPlate->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 11: EPyUtils::FromPython(value, cObjectANCFThinPlate->GetParameters().useReducedOrderIntegration, "ObjectANCFThinPlate.useReducedOrderIntegration"); break; //useReducedOrderIntegration
+        case 12: EPyUtils::FromPython(value, visualizationObjectANCFThinPlate->GetShow(), "ObjectANCFThinPlate.Vshow"); break; //Vshow
+        case 13: EPyUtils::FromPython(value, visualizationObjectANCFThinPlate->GetColor(), "ObjectANCFThinPlate.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

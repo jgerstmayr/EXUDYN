@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -133,31 +133,44 @@ public: // AUTO:
         d["VgraphicsData"] = PyGetBodyGraphicsDataList(visualizationObjectMassPoint2D->GetGraphicsData(), addGraphicsData);
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectMassPoint2D->GetParameters().mass); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectMassPoint2D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectMassPoint2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectMassPoint2D->GetGraphicsData(), true); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMassPoint2D.physicsMass", "ObjectMassPoint2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); return py::cast((Real)cObjectMassPoint2D->GetParameters().mass); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectMassPoint2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VgraphicsData", 4}, {"Vshow", 3}, {"mass", 1}, {"name", 0}, {"nodeNumber", 2},
+            {"physicsMass", 1, "ObjectMassPoint2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"},
+        };
+        static const ParameterIDTable table = {20, "ObjectMassPoint2D", 5, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((Real)cObjectMassPoint2D->GetParameters().mass); //mass
+        case 2: return py::cast((NodeIndex)cObjectMassPoint2D->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((bool)visualizationObjectMassPoint2D->GetShow()); //Vshow
+        case 4: return PyGetBodyGraphicsDataList(visualizationObjectMassPoint2D->GetGraphicsData(), true); //VgraphicsData
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("mass") == 0) { EPyUtils::FromPython(value, cObjectMassPoint2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint2D.mass"); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectMassPoint2D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectMassPoint2D->GetShow(), "ObjectMassPoint2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectMassPoint2D->GetGraphicsData()); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectMassPoint2D.physicsMass", "ObjectMassPoint2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(value, cObjectMassPoint2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint2D.physicsMass"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectMassPoint2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cObjectMassPoint2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectMassPoint2D.mass"); break; //mass
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectMassPoint2D->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, visualizationObjectMassPoint2D->GetShow(), "ObjectMassPoint2D.Vshow"); break; //Vshow
+        case 4: PyWriteBodyGraphicsDataList(value, visualizationObjectMassPoint2D->GetGraphicsData()); break; //VgraphicsData
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

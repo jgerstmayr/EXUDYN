@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  13:39:04 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -126,33 +126,48 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationMarkerRigidSurface->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cMarkerRigidSurface->GetParameters().markerNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("patches") == 0) { return EPyUtils::ToPython(cMarkerRigidSurface->GetParameters().patches); } //! AUTO: get parameter
-        else if (parameterName.compare("twoSided") == 0) { return py::cast((bool)cMarkerRigidSurface->GetParameters().twoSided); } //! AUTO: get parameter
-        else if (parameterName.compare("thickness") == 0) { return py::cast((Real)cMarkerRigidSurface->GetParameters().thickness); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerRigidSurface->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerRigidSurface->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerRigidSurface::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 6}, {"Vshow", 5}, {"markerNumber", 1}, {"name", 0}, {"patches", 2}, {"thickness", 4},
+            {"twoSided", 3},
+        };
+        static const ParameterIDTable table = {115, "MarkerRigidSurface", 7, 5, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((MarkerIndex)cMarkerRigidSurface->GetParameters().markerNumber); //markerNumber
+        case 2: return EPyUtils::ToPython(cMarkerRigidSurface->GetParameters().patches); //patches
+        case 3: return py::cast((bool)cMarkerRigidSurface->GetParameters().twoSided); //twoSided
+        case 4: return py::cast((Real)cMarkerRigidSurface->GetParameters().thickness); //thickness
+        case 5: return py::cast((bool)visualizationMarkerRigidSurface->GetShow()); //Vshow
+        case 6: return py::cast(EPyUtils::ToPythonMember(visualizationMarkerRigidSurface->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cMarkerRigidSurface->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("patches") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().patches); } //! AUTO: set parameter
-        else if (parameterName.compare("twoSided") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().twoSided, "MarkerRigidSurface.twoSided"); } //! AUTO: set parameter
-        else if (parameterName.compare("thickness") == 0) { EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerRigidSurface.thickness"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetShow(), "MarkerRigidSurface.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetColor(), "MarkerRigidSurface.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerRigidSurface::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cMarkerRigidSurface->GetParameters().markerNumber); break; //markerNumber
+        case 2: EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().patches); break; //patches
+        case 3: EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().twoSided, "MarkerRigidSurface.twoSided"); break; //twoSided
+        case 4: EPyUtils::FromPython(value, cMarkerRigidSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerRigidSurface.thickness"); break; //thickness
+        case 5: EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetShow(), "MarkerRigidSurface.Vshow"); break; //Vshow
+        case 6: EPyUtils::FromPython(value, visualizationMarkerRigidSurface->GetColor(), "MarkerRigidSurface.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

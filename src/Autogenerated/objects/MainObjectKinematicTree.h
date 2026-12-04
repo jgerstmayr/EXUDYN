@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-02  19:35:29 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -181,73 +181,93 @@ public: // AUTO:
         d["VgraphicsDataList"] = PyGetBodyGraphicsDataListOfLists(visualizationObjectKinematicTree->GetGraphicsDataList(), addGraphicsData);
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectKinematicTree->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("gravity") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().gravity); } //! AUTO: get parameter
-        else if (parameterName.compare("baseOffset") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().baseOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("jacobianMassMatrixDerivative") == 0) { return py::cast((bool)cObjectKinematicTree->GetParameters().jacobianMassMatrixDerivative); } //! AUTO: get parameter
-        else if (parameterName.compare("baseNodeNumber") == 0) { return py::cast((NodeIndex)cObjectKinematicTree->GetParameters().baseNodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("jointTypes") == 0) { return py::cast((std::vector<Joint::Type>)cObjectKinematicTree->GetParameters().jointTypes); } //! AUTO: get parameter
-        else if (parameterName.compare("linkParents") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectKinematicTree->GetParameters().linkParents)); } //! AUTO: get parameter
-        else if (parameterName.compare("jointTransformations") == 0) { return py::cast((PyMatrix3DList)cObjectKinematicTree->GetParameters().jointTransformations); } //! AUTO: get parameter
-        else if (parameterName.compare("jointOffsets") == 0) { return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().jointOffsets); } //! AUTO: get parameter
-        else if (parameterName.compare("jointHTs") == 0) { return EPyUtils::HTListToPython(cObjectKinematicTree->GetParameters().jointTransformations, cObjectKinematicTree->GetParameters().jointOffsets); } //! AUTO: get parameter
-        else if (parameterName.compare("linkInertiasCOM") == 0) { return py::cast((PyMatrix3DList)cObjectKinematicTree->GetParameters().linkInertiasCOM); } //! AUTO: get parameter
-        else if (parameterName.compare("linkCOMs") == 0) { return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkCOMs); } //! AUTO: get parameter
-        else if (parameterName.compare("linkMasses") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().linkMasses); } //! AUTO: get parameter
-        else if (parameterName.compare("linkForces") == 0) { return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkForces); } //! AUTO: get parameter
-        else if (parameterName.compare("linkTorques") == 0) { return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkTorques); } //! AUTO: get parameter
-        else if (parameterName.compare("jointForceVector") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointForceVector); } //! AUTO: get parameter
-        else if (parameterName.compare("jointPositionOffsetVector") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointPositionOffsetVector); } //! AUTO: get parameter
-        else if (parameterName.compare("jointVelocityOffsetVector") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointVelocityOffsetVector); } //! AUTO: get parameter
-        else if (parameterName.compare("jointPControlVector") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointPControlVector); } //! AUTO: get parameter
-        else if (parameterName.compare("jointDControlVector") == 0) { return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointDControlVector); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectKinematicTree->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectKinematicTree->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowLinks") == 0) { return py::cast((bool)visualizationObjectKinematicTree->GetShowLinks()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowJoints") == 0) { return py::cast((bool)visualizationObjectKinematicTree->GetShowJoints()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectKinematicTree->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsDataList") == 0) { return PyGetBodyGraphicsDataListOfLists(visualizationObjectKinematicTree->GetGraphicsDataList(), true); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectKinematicTree::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 25}, {"VgraphicsDataList", 26}, {"Vshow", 22}, {"VshowJoints", 24}, {"VshowLinks", 23},
+            {"baseNodeNumber", 5}, {"baseOffset", 3}, {"forceUserFunction", 21}, {"gravity", 2},
+            {"jacobianMassMatrixDerivative", 4}, {"jointDControlVector", 20}, {"jointForceVector", 16},
+            {"jointHTs", 10}, {"jointOffsets", 9}, {"jointPControlVector", 19},
+            {"jointPositionOffsetVector", 17}, {"jointTransformations", 8}, {"jointTypes", 6},
+            {"jointVelocityOffsetVector", 18}, {"linkCOMs", 12}, {"linkForces", 14}, {"linkInertiasCOM", 11},
+            {"linkMasses", 13}, {"linkParents", 7}, {"linkTorques", 15}, {"name", 0}, {"nodeNumber", 1},
+        };
+        static const ParameterIDTable table = {29, "ObjectKinematicTree", 27, 22, 27, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((NodeIndex)cObjectKinematicTree->GetParameters().nodeNumber); //nodeNumber
+        case 2: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().gravity); //gravity
+        case 3: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().baseOffset); //baseOffset
+        case 4: return py::cast((bool)cObjectKinematicTree->GetParameters().jacobianMassMatrixDerivative); //jacobianMassMatrixDerivative
+        case 5: return py::cast((NodeIndex)cObjectKinematicTree->GetParameters().baseNodeNumber); //baseNodeNumber
+        case 6: return py::cast((std::vector<Joint::Type>)cObjectKinematicTree->GetParameters().jointTypes); //jointTypes
+        case 7: return py::cast(EPyUtils::ToPythonMember(cObjectKinematicTree->GetParameters().linkParents)); //linkParents
+        case 8: return py::cast((PyMatrix3DList)cObjectKinematicTree->GetParameters().jointTransformations); //jointTransformations
+        case 9: return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().jointOffsets); //jointOffsets
+        case 10: return EPyUtils::HTListToPython(cObjectKinematicTree->GetParameters().jointTransformations, cObjectKinematicTree->GetParameters().jointOffsets); //jointHTs
+        case 11: return py::cast((PyMatrix3DList)cObjectKinematicTree->GetParameters().linkInertiasCOM); //linkInertiasCOM
+        case 12: return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkCOMs); //linkCOMs
+        case 13: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().linkMasses); //linkMasses
+        case 14: return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkForces); //linkForces
+        case 15: return py::cast((PyVector3DList)cObjectKinematicTree->GetParameters().linkTorques); //linkTorques
+        case 16: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointForceVector); //jointForceVector
+        case 17: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointPositionOffsetVector); //jointPositionOffsetVector
+        case 18: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointVelocityOffsetVector); //jointVelocityOffsetVector
+        case 19: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointPControlVector); //jointPControlVector
+        case 20: return EPyUtils::ToPython(cObjectKinematicTree->GetParameters().jointDControlVector); //jointDControlVector
+        case 21: return cObjectKinematicTree->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 22: return py::cast((bool)visualizationObjectKinematicTree->GetShow()); //Vshow
+        case 23: return py::cast((bool)visualizationObjectKinematicTree->GetShowLinks()); //VshowLinks
+        case 24: return py::cast((bool)visualizationObjectKinematicTree->GetShowJoints()); //VshowJoints
+        case 25: return py::cast(EPyUtils::ToPythonMember(visualizationObjectKinematicTree->GetColor())); //Vcolor
+        case 26: return PyGetBodyGraphicsDataListOfLists(visualizationObjectKinematicTree->GetGraphicsDataList(), true); //VgraphicsDataList
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectKinematicTree->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("gravity") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().gravity); } //! AUTO: set parameter
-        else if (parameterName.compare("baseOffset") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().baseOffset); } //! AUTO: set parameter
-        else if (parameterName.compare("jacobianMassMatrixDerivative") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jacobianMassMatrixDerivative, "ObjectKinematicTree.jacobianMassMatrixDerivative"); } //! AUTO: set parameter
-        else if (parameterName.compare("baseNodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectKinematicTree->GetParameters().baseNodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("jointTypes") == 0) { cObjectKinematicTree->GetParameters().jointTypes = py::cast<std::vector<Joint::Type>>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("linkParents") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().linkParents, "ObjectKinematicTree.linkParents"); } //! AUTO: set parameter
-        else if (parameterName.compare("jointTransformations") == 0) { EPyUtils::SetMatrix3DListSafely(value, cObjectKinematicTree->GetParameters().jointTransformations); } //! AUTO: set parameter
-        else if (parameterName.compare("jointOffsets") == 0) { EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().jointOffsets); } //! AUTO: set parameter
-        else if (parameterName.compare("jointHTs") == 0) { EPyUtils::HTListFromPython(value, cObjectKinematicTree->GetParameters().jointTransformations, cObjectKinematicTree->GetParameters().jointOffsets, "ObjectKinematicTree.jointHTs"); } //! AUTO: set parameter
-        else if (parameterName.compare("linkInertiasCOM") == 0) { EPyUtils::SetMatrix3DListSafely(value, cObjectKinematicTree->GetParameters().linkInertiasCOM); } //! AUTO: set parameter
-        else if (parameterName.compare("linkCOMs") == 0) { EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkCOMs); } //! AUTO: set parameter
-        else if (parameterName.compare("linkMasses") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().linkMasses, "ObjectKinematicTree.linkMasses"); } //! AUTO: set parameter
-        else if (parameterName.compare("linkForces") == 0) { EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkForces); } //! AUTO: set parameter
-        else if (parameterName.compare("linkTorques") == 0) { EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkTorques); } //! AUTO: set parameter
-        else if (parameterName.compare("jointForceVector") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointForceVector, "ObjectKinematicTree.jointForceVector"); } //! AUTO: set parameter
-        else if (parameterName.compare("jointPositionOffsetVector") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointPositionOffsetVector, "ObjectKinematicTree.jointPositionOffsetVector"); } //! AUTO: set parameter
-        else if (parameterName.compare("jointVelocityOffsetVector") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointVelocityOffsetVector, "ObjectKinematicTree.jointVelocityOffsetVector"); } //! AUTO: set parameter
-        else if (parameterName.compare("jointPControlVector") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointPControlVector, "ObjectKinematicTree.jointPControlVector"); } //! AUTO: set parameter
-        else if (parameterName.compare("jointDControlVector") == 0) { EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointDControlVector, "ObjectKinematicTree.jointDControlVector"); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectKinematicTree->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShow(), "ObjectKinematicTree.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowLinks") == 0) { EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShowLinks(), "ObjectKinematicTree.VshowLinks"); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowJoints") == 0) { EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShowJoints(), "ObjectKinematicTree.VshowJoints"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetColor(), "ObjectKinematicTree.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsDataList") == 0) { PyWriteBodyGraphicsDataListOfLists(value, visualizationObjectKinematicTree->GetGraphicsDataList()); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectKinematicTree::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectKinematicTree->GetParameters().nodeNumber); break; //nodeNumber
+        case 2: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().gravity); break; //gravity
+        case 3: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().baseOffset); break; //baseOffset
+        case 4: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jacobianMassMatrixDerivative, "ObjectKinematicTree.jacobianMassMatrixDerivative"); break; //jacobianMassMatrixDerivative
+        case 5: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectKinematicTree->GetParameters().baseNodeNumber); break; //baseNodeNumber
+        case 6: cObjectKinematicTree->GetParameters().jointTypes = py::cast<std::vector<Joint::Type>>(value); break; //jointTypes
+        case 7: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().linkParents, "ObjectKinematicTree.linkParents"); break; //linkParents
+        case 8: EPyUtils::SetMatrix3DListSafely(value, cObjectKinematicTree->GetParameters().jointTransformations); break; //jointTransformations
+        case 9: EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().jointOffsets); break; //jointOffsets
+        case 10: EPyUtils::HTListFromPython(value, cObjectKinematicTree->GetParameters().jointTransformations, cObjectKinematicTree->GetParameters().jointOffsets, "ObjectKinematicTree.jointHTs"); break; //jointHTs
+        case 11: EPyUtils::SetMatrix3DListSafely(value, cObjectKinematicTree->GetParameters().linkInertiasCOM); break; //linkInertiasCOM
+        case 12: EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkCOMs); break; //linkCOMs
+        case 13: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().linkMasses, "ObjectKinematicTree.linkMasses"); break; //linkMasses
+        case 14: EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkForces); break; //linkForces
+        case 15: EPyUtils::SetVector3DListSafely(value, cObjectKinematicTree->GetParameters().linkTorques); break; //linkTorques
+        case 16: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointForceVector, "ObjectKinematicTree.jointForceVector"); break; //jointForceVector
+        case 17: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointPositionOffsetVector, "ObjectKinematicTree.jointPositionOffsetVector"); break; //jointPositionOffsetVector
+        case 18: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointVelocityOffsetVector, "ObjectKinematicTree.jointVelocityOffsetVector"); break; //jointVelocityOffsetVector
+        case 19: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointPControlVector, "ObjectKinematicTree.jointPControlVector"); break; //jointPControlVector
+        case 20: EPyUtils::FromPython(value, cObjectKinematicTree->GetParameters().jointDControlVector, "ObjectKinematicTree.jointDControlVector"); break; //jointDControlVector
+        case 21: cObjectKinematicTree->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 22: EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShow(), "ObjectKinematicTree.Vshow"); break; //Vshow
+        case 23: EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShowLinks(), "ObjectKinematicTree.VshowLinks"); break; //VshowLinks
+        case 24: EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetShowJoints(), "ObjectKinematicTree.VshowJoints"); break; //VshowJoints
+        case 25: EPyUtils::FromPython(value, visualizationObjectKinematicTree->GetColor(), "ObjectKinematicTree.Vcolor"); break; //Vcolor
+        case 26: PyWriteBodyGraphicsDataListOfLists(value, visualizationObjectKinematicTree->GetGraphicsDataList()); break; //VgraphicsDataList
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

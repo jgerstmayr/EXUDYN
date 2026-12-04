@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  08:37:30 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -168,62 +168,82 @@ public: // AUTO:
         d["VshowNodes"] = (bool)visualizationObjectFFRF->GetShowNodes();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectFFRF->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixFF") == 0) { return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().massMatrixFF); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessMatrixFF") == 0) { return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().stiffnessMatrixFF); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingMatrixFF") == 0) { return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().dampingMatrixFF); } //! AUTO: get parameter
-        else if (parameterName.compare("forceVector") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetParameters().forceVector); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectFFRF->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { return cObjectFFRF->GetParameters().massMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("computeFFRFterms") == 0) { return py::cast((bool)cObjectFFRF->GetParameters().computeFFRFterms); } //! AUTO: get parameter
-        else if (parameterName.compare("sparseMassMatrix") == 0) { return py::cast((bool)cObjectFFRF->GetParameters().sparseMassMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectFFRF->GetParameters().numericalJacobian); } //! AUTO: get parameter
-        else if (parameterName.compare("coordinateIndexPerNode") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectFFRF->GetCoordinateIndexPerNode())); } //! AUTO: get parameter
-        else if (parameterName.compare("objectIsInitialized") == 0) { return py::cast((bool)cObjectFFRF->GetObjectIsInitialized()); } //! AUTO: get parameter
-        else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectFFRF->GetMass()); } //! AUTO: get parameter
-        else if (parameterName.compare("inertia") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetInertia()); } //! AUTO: get parameter
-        else if (parameterName.compare("centerOfMass") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetCenterOfMass()); } //! AUTO: get parameter
-        else if (parameterName.compare("PHItTM") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetPHItTM()); } //! AUTO: get parameter
-        else if (parameterName.compare("referencePositions") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetReferencePositions()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempVector") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetTempVector()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetTempCoordinates()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates_t") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetTempCoordinates_t()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempRefPosSkew") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetTempRefPosSkew()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempVelSkew") == 0) { return EPyUtils::ToPython(cObjectFFRF->GetTempVelSkew()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectFFRF->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRF->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { return EPyUtils::ToPython(visualizationObjectFFRF->GetTriangleMesh()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowNodes") == 0) { return py::cast((bool)visualizationObjectFFRF->GetShowNodes()); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectFFRF::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"PHItTM", 16}, {"Vcolor", 24}, {"Vshow", 23}, {"VshowNodes", 26}, {"VtriangleMesh", 25},
+            {"centerOfMass", 15}, {"computeFFRFterms", 8}, {"coordinateIndexPerNode", 11},
+            {"dampingMatrixFF", 4}, {"forceUserFunction", 6}, {"forceVector", 5}, {"inertia", 14}, {"mass", 13},
+            {"massMatrixFF", 2}, {"massMatrixUserFunction", 7}, {"name", 0}, {"nodeNumbers", 1},
+            {"numericalJacobian", 10}, {"objectIsInitialized", 12}, {"referencePositions", 17},
+            {"sparseMassMatrix", 9}, {"stiffnessMatrixFF", 3}, {"tempCoordinates", 19},
+            {"tempCoordinates_t", 20}, {"tempRefPosSkew", 21}, {"tempVector", 18}, {"tempVelSkew", 22},
+        };
+        static const ParameterIDTable table = {30, "ObjectFFRF", 27, 23, 27, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectFFRF->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().massMatrixFF); //massMatrixFF
+        case 3: return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().stiffnessMatrixFF); //stiffnessMatrixFF
+        case 4: return py::cast((PyMatrixContainer)cObjectFFRF->GetParameters().dampingMatrixFF); //dampingMatrixFF
+        case 5: return EPyUtils::ToPython(cObjectFFRF->GetParameters().forceVector); //forceVector
+        case 6: return cObjectFFRF->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 7: return cObjectFFRF->GetParameters().massMatrixUserFunction.GetPythonDictionary(); //massMatrixUserFunction
+        case 8: return py::cast((bool)cObjectFFRF->GetParameters().computeFFRFterms); //computeFFRFterms
+        case 9: return py::cast((bool)cObjectFFRF->GetParameters().sparseMassMatrix); //sparseMassMatrix
+        case 10: return py::cast((bool)cObjectFFRF->GetParameters().numericalJacobian); //numericalJacobian
+        case 11: return py::cast(EPyUtils::ToPythonMember(cObjectFFRF->GetCoordinateIndexPerNode())); //coordinateIndexPerNode
+        case 12: return py::cast((bool)cObjectFFRF->GetObjectIsInitialized()); //objectIsInitialized
+        case 13: return py::cast((Real)cObjectFFRF->GetMass()); //mass
+        case 14: return EPyUtils::ToPython(cObjectFFRF->GetInertia()); //inertia
+        case 15: return EPyUtils::ToPython(cObjectFFRF->GetCenterOfMass()); //centerOfMass
+        case 16: return EPyUtils::ToPython(cObjectFFRF->GetPHItTM()); //PHItTM
+        case 17: return EPyUtils::ToPython(cObjectFFRF->GetReferencePositions()); //referencePositions
+        case 18: return EPyUtils::ToPython(cObjectFFRF->GetTempVector()); //tempVector
+        case 19: return EPyUtils::ToPython(cObjectFFRF->GetTempCoordinates()); //tempCoordinates
+        case 20: return EPyUtils::ToPython(cObjectFFRF->GetTempCoordinates_t()); //tempCoordinates_t
+        case 21: return EPyUtils::ToPython(cObjectFFRF->GetTempRefPosSkew()); //tempRefPosSkew
+        case 22: return EPyUtils::ToPython(cObjectFFRF->GetTempVelSkew()); //tempVelSkew
+        case 23: return py::cast((bool)visualizationObjectFFRF->GetShow()); //Vshow
+        case 24: return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRF->GetColor())); //Vcolor
+        case 25: return EPyUtils::ToPython(visualizationObjectFFRF->GetTriangleMesh()); //VtriangleMesh
+        case 26: return py::cast((bool)visualizationObjectFFRF->GetShowNodes()); //VshowNodes
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectFFRF->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixFF") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().massMatrixFF); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessMatrixFF") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().stiffnessMatrixFF); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingMatrixFF") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().dampingMatrixFF); } //! AUTO: set parameter
-        else if (parameterName.compare("forceVector") == 0) { EPyUtils::FromPython(value, cObjectFFRF->GetParameters().forceVector); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectFFRF->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { cObjectFFRF->GetParameters().massMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("computeFFRFterms") == 0) { EPyUtils::FromPython(value, cObjectFFRF->GetParameters().computeFFRFterms, "ObjectFFRF.computeFFRFterms"); } //! AUTO: set parameter
-        else if (parameterName.compare("sparseMassMatrix") == 0) { EPyUtils::FromPython(value, cObjectFFRF->GetParameters().sparseMassMatrix, "ObjectFFRF.sparseMassMatrix"); } //! AUTO: set parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectFFRF->GetParameters().numericalJacobian, "ObjectFFRF.numericalJacobian"); } //! AUTO: set parameter
-        else if (parameterName.compare("objectIsInitialized") == 0) { EPyUtils::FromPython(value, cObjectFFRF->GetObjectIsInitialized(), "ObjectFFRF.objectIsInitialized"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRF->GetShow(), "ObjectFFRF.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRF->GetColor(), "ObjectFFRF.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRF->GetTriangleMesh()); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowNodes") == 0) { EPyUtils::FromPython(value, visualizationObjectFFRF->GetShowNodes(), "ObjectFFRF.VshowNodes"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectFFRF::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectFFRF->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().massMatrixFF); break; //massMatrixFF
+        case 3: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().stiffnessMatrixFF); break; //stiffnessMatrixFF
+        case 4: EPyUtils::SetPyMatrixContainerSafely(value, cObjectFFRF->GetParameters().dampingMatrixFF); break; //dampingMatrixFF
+        case 5: EPyUtils::FromPython(value, cObjectFFRF->GetParameters().forceVector); break; //forceVector
+        case 6: cObjectFFRF->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 7: cObjectFFRF->GetParameters().massMatrixUserFunction = value; break; //massMatrixUserFunction
+        case 8: EPyUtils::FromPython(value, cObjectFFRF->GetParameters().computeFFRFterms, "ObjectFFRF.computeFFRFterms"); break; //computeFFRFterms
+        case 9: EPyUtils::FromPython(value, cObjectFFRF->GetParameters().sparseMassMatrix, "ObjectFFRF.sparseMassMatrix"); break; //sparseMassMatrix
+        case 10: EPyUtils::FromPython(value, cObjectFFRF->GetParameters().numericalJacobian, "ObjectFFRF.numericalJacobian"); break; //numericalJacobian
+        case 12: EPyUtils::FromPython(value, cObjectFFRF->GetObjectIsInitialized(), "ObjectFFRF.objectIsInitialized"); break; //objectIsInitialized
+        case 23: EPyUtils::FromPython(value, visualizationObjectFFRF->GetShow(), "ObjectFFRF.Vshow"); break; //Vshow
+        case 24: EPyUtils::FromPython(value, visualizationObjectFFRF->GetColor(), "ObjectFFRF.Vcolor"); break; //Vcolor
+        case 25: EPyUtils::FromPython(value, visualizationObjectFFRF->GetTriangleMesh()); break; //VtriangleMesh
+        case 26: EPyUtils::FromPython(value, visualizationObjectFFRF->GetShowNodes(), "ObjectFFRF.VshowNodes"); break; //VshowNodes
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

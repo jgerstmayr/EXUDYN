@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:27:46 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -155,53 +155,70 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorRigidBodySpringDamper->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorRigidBodySpringDamper->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectConnectorRigidBodySpringDamper->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffness") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().stiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("damping") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().damping); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1); } //! AUTO: get parameter
-        else if (parameterName.compare("offset") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().offset); } //! AUTO: get parameter
-        else if (parameterName.compare("velocityOffset") == 0) { return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().velocityOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("useIntrinsicFormulation") == 0) { return py::cast((bool)cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorRigidBodySpringDamper->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("springForceTorqueUserFunction") == 0) { return cObjectConnectorRigidBodySpringDamper->GetParameters().springForceTorqueUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { return cObjectConnectorRigidBodySpringDamper->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorRigidBodySpringDamper->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorRigidBodySpringDamper->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorRigidBodySpringDamper->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("intrinsicFormulation") == 0) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.intrinsicFormulation", "ObjectConnectorRigidBodySpringDamper: the parameter intrinsicFormulation is deprecated since 1.12.258 and removed in 2031; use useIntrinsicFormulation"); return py::cast((bool)cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectConnectorRigidBodySpringDamper::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 15}, {"VdrawSize", 14}, {"Vshow", 13}, {"activeConnector", 10}, {"damping", 4},
+            {"intrinsicFormulation", 9, "ObjectConnectorRigidBodySpringDamper: the parameter intrinsicFormulation is deprecated since 1.12.258 and removed in 2031; use useIntrinsicFormulation"},
+            {"markerNumbers", 1}, {"name", 0}, {"nodeNumber", 2}, {"offset", 7},
+            {"postNewtonStepUserFunction", 12}, {"rotationMarker0", 5}, {"rotationMarker1", 6},
+            {"springForceTorqueUserFunction", 11}, {"stiffness", 3}, {"useIntrinsicFormulation", 9},
+            {"velocityOffset", 8},
+        };
+        static const ParameterIDTable table = {43, "ObjectConnectorRigidBodySpringDamper", 16, 13, 17, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorRigidBodySpringDamper->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectConnectorRigidBodySpringDamper->GetParameters().nodeNumber); //nodeNumber
+        case 3: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().stiffness); //stiffness
+        case 4: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().damping); //damping
+        case 5: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0); //rotationMarker0
+        case 6: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1); //rotationMarker1
+        case 7: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().offset); //offset
+        case 8: return EPyUtils::ToPython(cObjectConnectorRigidBodySpringDamper->GetParameters().velocityOffset); //velocityOffset
+        case 9: return py::cast((bool)cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation); //useIntrinsicFormulation
+        case 10: return py::cast((bool)cObjectConnectorRigidBodySpringDamper->GetParameters().activeConnector); //activeConnector
+        case 11: return cObjectConnectorRigidBodySpringDamper->GetParameters().springForceTorqueUserFunction.GetPythonDictionary(); //springForceTorqueUserFunction
+        case 12: return cObjectConnectorRigidBodySpringDamper->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); //postNewtonStepUserFunction
+        case 13: return py::cast((bool)visualizationObjectConnectorRigidBodySpringDamper->GetShow()); //Vshow
+        case 14: return py::cast((float)visualizationObjectConnectorRigidBodySpringDamper->GetDrawSize()); //VdrawSize
+        case 15: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorRigidBodySpringDamper->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffness") == 0) { EPyUtils::FromPython<Real, 6, 6>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().stiffness); } //! AUTO: set parameter
-        else if (parameterName.compare("damping") == 0) { EPyUtils::FromPython<Real, 6, 6>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().damping); } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0); if (!(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.rotationMarker0", "ObjectConnectorRigidBodySpringDamper: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1); if (!(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.rotationMarker1", "ObjectConnectorRigidBodySpringDamper: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("offset") == 0) { EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().offset); } //! AUTO: set parameter
-        else if (parameterName.compare("velocityOffset") == 0) { EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().velocityOffset); } //! AUTO: set parameter
-        else if (parameterName.compare("useIntrinsicFormulation") == 0) { EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation, "ObjectConnectorRigidBodySpringDamper.useIntrinsicFormulation"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().activeConnector, "ObjectConnectorRigidBodySpringDamper.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("springForceTorqueUserFunction") == 0) { cObjectConnectorRigidBodySpringDamper->GetParameters().springForceTorqueUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { cObjectConnectorRigidBodySpringDamper->GetParameters().postNewtonStepUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetShow(), "ObjectConnectorRigidBodySpringDamper.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetDrawSize(), "ObjectConnectorRigidBodySpringDamper.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetColor(), "ObjectConnectorRigidBodySpringDamper.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("intrinsicFormulation") == 0) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.intrinsicFormulation", "ObjectConnectorRigidBodySpringDamper: the parameter intrinsicFormulation is deprecated since 1.12.258 and removed in 2031; use useIntrinsicFormulation"); EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation, "ObjectConnectorRigidBodySpringDamper.intrinsicFormulation"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectConnectorRigidBodySpringDamper::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython<Real, 6, 6>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().stiffness); break; //stiffness
+        case 4: EPyUtils::FromPython<Real, 6, 6>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().damping); break; //damping
+        case 5: EPyUtils::FromPython<Real, 3, 3>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0); if (!(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.rotationMarker0", "ObjectConnectorRigidBodySpringDamper: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker0
+        case 6: EPyUtils::FromPython<Real, 3, 3>(value, cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1); if (!(cObjectConnectorRigidBodySpringDamper->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectConnectorRigidBodySpringDamper.rotationMarker1", "ObjectConnectorRigidBodySpringDamper: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker1
+        case 7: EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().offset); break; //offset
+        case 8: EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().velocityOffset); break; //velocityOffset
+        case 9: EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().useIntrinsicFormulation, "ObjectConnectorRigidBodySpringDamper.useIntrinsicFormulation"); break; //useIntrinsicFormulation
+        case 10: EPyUtils::FromPython(value, cObjectConnectorRigidBodySpringDamper->GetParameters().activeConnector, "ObjectConnectorRigidBodySpringDamper.activeConnector"); break; //activeConnector
+        case 11: cObjectConnectorRigidBodySpringDamper->GetParameters().springForceTorqueUserFunction = value; break; //springForceTorqueUserFunction
+        case 12: cObjectConnectorRigidBodySpringDamper->GetParameters().postNewtonStepUserFunction = value; break; //postNewtonStepUserFunction
+        case 13: EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetShow(), "ObjectConnectorRigidBodySpringDamper.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetDrawSize(), "ObjectConnectorRigidBodySpringDamper.VdrawSize"); break; //VdrawSize
+        case 15: EPyUtils::FromPython(value, visualizationObjectConnectorRigidBodySpringDamper->GetColor(), "ObjectConnectorRigidBodySpringDamper.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

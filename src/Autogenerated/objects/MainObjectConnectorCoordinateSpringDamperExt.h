@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:47:57 (last modified)
+* @date         2026-12-04  08:40:49 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -194,91 +194,111 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorCoordinateSpringDamperExt->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorCoordinateSpringDamperExt->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectConnectorCoordinateSpringDamperExt->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("damping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().damping); } //! AUTO: get parameter
-        else if (parameterName.compare("offset") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().offset); } //! AUTO: get parameter
-        else if (parameterName.compare("velocityOffset") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().velocityOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("factor0") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor0); } //! AUTO: get parameter
-        else if (parameterName.compare("factor1") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor1); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFrictionForce") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce); } //! AUTO: get parameter
-        else if (parameterName.compare("staticFrictionOffsetForce") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce); } //! AUTO: get parameter
-        else if (parameterName.compare("stickingStiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("stickingDamping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("exponentialDecayStatic") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().exponentialDecayStatic); } //! AUTO: get parameter
-        else if (parameterName.compare("viscousFrictionFactor") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("limitStopsUpper") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsUpper); } //! AUTO: get parameter
-        else if (parameterName.compare("limitStopsLower") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsLower); } //! AUTO: get parameter
-        else if (parameterName.compare("limitStopsStiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("limitStopsDamping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("useLimitStops") == 0) { return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("springForceUserFunction") == 0) { return cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("backlash") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash); } //! AUTO: get parameter
-        else if (parameterName.compare("backlashStiffness") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("backlashDamping") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { return cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorCoordinateSpringDamperExt->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("fDynamicFriction") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fDynamicFriction", "ObjectConnectorCoordinateSpringDamperExt: the parameter fDynamicFriction is deprecated since 1.12.258 and removed in 2031; use dynamicFrictionForce"); return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("fStaticFrictionOffset") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fStaticFrictionOffset", "ObjectConnectorCoordinateSpringDamperExt: the parameter fStaticFrictionOffset is deprecated since 1.12.258 and removed in 2031; use staticFrictionOffsetForce"); return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("fViscousFriction") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fViscousFriction", "ObjectConnectorCoordinateSpringDamperExt: the parameter fViscousFriction is deprecated since 1.12.258 and removed in 2031; use viscousFrictionFactor"); return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectConnectorCoordinateSpringDamperExt::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 32}, {"VdrawSize", 31}, {"Vshow", 30}, {"activeConnector", 21}, {"backlash", 23},
+            {"backlashDamping", 25}, {"backlashStiffness", 24}, {"damping", 4}, {"dynamicFrictionForce", 9},
+            {"exponentialDecayStatic", 13},
+            {"fDynamicFriction", 9, "ObjectConnectorCoordinateSpringDamperExt: the parameter fDynamicFriction is deprecated since 1.12.258 and removed in 2031; use dynamicFrictionForce"},
+            {"fStaticFrictionOffset", 10, "ObjectConnectorCoordinateSpringDamperExt: the parameter fStaticFrictionOffset is deprecated since 1.12.258 and removed in 2031; use staticFrictionOffsetForce"},
+            {"fViscousFriction", 14, "ObjectConnectorCoordinateSpringDamperExt: the parameter fViscousFriction is deprecated since 1.12.258 and removed in 2031; use viscousFrictionFactor"},
+            {"factor0", 7}, {"factor1", 8}, {"frictionProportionalZone", 15}, {"impactModel", 26},
+            {"limitStopsDamping", 19}, {"limitStopsLower", 17}, {"limitStopsStiffness", 18},
+            {"limitStopsUpper", 16}, {"markerNumbers", 1}, {"minimumImpactVelocity", 28}, {"name", 0},
+            {"nodeNumber", 2}, {"offset", 5}, {"postNewtonStepUserFunction", 29}, {"restitutionCoefficient", 27},
+            {"springForceUserFunction", 22}, {"staticFrictionOffsetForce", 10}, {"stickingDamping", 12},
+            {"stickingStiffness", 11}, {"stiffness", 3}, {"useLimitStops", 20}, {"velocityOffset", 6},
+            {"viscousFrictionFactor", 14},
+        };
+        static const ParameterIDTable table = {49, "ObjectConnectorCoordinateSpringDamperExt", 33, 30, 36, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorCoordinateSpringDamperExt->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectConnectorCoordinateSpringDamperExt->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stiffness); //stiffness
+        case 4: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().damping); //damping
+        case 5: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().offset); //offset
+        case 6: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().velocityOffset); //velocityOffset
+        case 7: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor0); //factor0
+        case 8: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor1); //factor1
+        case 9: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce); //dynamicFrictionForce
+        case 10: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce); //staticFrictionOffsetForce
+        case 11: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingStiffness); //stickingStiffness
+        case 12: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingDamping); //stickingDamping
+        case 13: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().exponentialDecayStatic); //exponentialDecayStatic
+        case 14: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor); //viscousFrictionFactor
+        case 15: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 16: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsUpper); //limitStopsUpper
+        case 17: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsLower); //limitStopsLower
+        case 18: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsStiffness); //limitStopsStiffness
+        case 19: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsDamping); //limitStopsDamping
+        case 20: return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops); //useLimitStops
+        case 21: return py::cast((bool)cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector); //activeConnector
+        case 22: return cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction.GetPythonDictionary(); //springForceUserFunction
+        case 23: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash); //backlash
+        case 24: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness); //backlashStiffness
+        case 25: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping); //backlashDamping
+        case 26: return py::cast((ContactImpactModel)cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel); //impactModel
+        case 27: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 28: return py::cast((Real)cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 29: return cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction.GetPythonDictionary(); //postNewtonStepUserFunction
+        case 30: return py::cast((bool)visualizationObjectConnectorCoordinateSpringDamperExt->GetShow()); //Vshow
+        case 31: return py::cast((float)visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize()); //VdrawSize
+        case 32: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorCoordinateSpringDamperExt->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stiffness, "ObjectConnectorCoordinateSpringDamperExt.stiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("damping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().damping, "ObjectConnectorCoordinateSpringDamperExt.damping"); } //! AUTO: set parameter
-        else if (parameterName.compare("offset") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().offset, "ObjectConnectorCoordinateSpringDamperExt.offset"); } //! AUTO: set parameter
-        else if (parameterName.compare("velocityOffset") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().velocityOffset, "ObjectConnectorCoordinateSpringDamperExt.velocityOffset"); } //! AUTO: set parameter
-        else if (parameterName.compare("factor0") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor0, "ObjectConnectorCoordinateSpringDamperExt.factor0"); } //! AUTO: set parameter
-        else if (parameterName.compare("factor1") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor1, "ObjectConnectorCoordinateSpringDamperExt.factor1"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFrictionForce") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.dynamicFrictionForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("staticFrictionOffsetForce") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.staticFrictionOffsetForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("stickingStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.stickingStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("stickingDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.stickingDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("exponentialDecayStatic") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().exponentialDecayStatic, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.exponentialDecayStatic"); } //! AUTO: set parameter
-        else if (parameterName.compare("viscousFrictionFactor") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor, "ObjectConnectorCoordinateSpringDamperExt.viscousFrictionFactor"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("limitStopsUpper") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsUpper, "ObjectConnectorCoordinateSpringDamperExt.limitStopsUpper"); } //! AUTO: set parameter
-        else if (parameterName.compare("limitStopsLower") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsLower, "ObjectConnectorCoordinateSpringDamperExt.limitStopsLower"); } //! AUTO: set parameter
-        else if (parameterName.compare("limitStopsStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.limitStopsStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("limitStopsDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.limitStopsDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("useLimitStops") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops, "ObjectConnectorCoordinateSpringDamperExt.useLimitStops"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector, "ObjectConnectorCoordinateSpringDamperExt.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("springForceUserFunction") == 0) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("backlash") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); } //! AUTO: set parameter
-        else if (parameterName.compare("backlashStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("backlashDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorCoordinateSpringDamperExt.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("postNewtonStepUserFunction") == 0) { cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize(), "ObjectConnectorCoordinateSpringDamperExt.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetColor(), "ObjectConnectorCoordinateSpringDamperExt.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("fDynamicFriction") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fDynamicFriction", "ObjectConnectorCoordinateSpringDamperExt: the parameter fDynamicFriction is deprecated since 1.12.258 and removed in 2031; use dynamicFrictionForce"); EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.fDynamicFriction"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("fStaticFrictionOffset") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fStaticFrictionOffset", "ObjectConnectorCoordinateSpringDamperExt: the parameter fStaticFrictionOffset is deprecated since 1.12.258 and removed in 2031; use staticFrictionOffsetForce"); EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.fStaticFrictionOffset"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("fViscousFriction") == 0) { PyDeprecated("items", "ObjectConnectorCoordinateSpringDamperExt.fViscousFriction", "ObjectConnectorCoordinateSpringDamperExt: the parameter fViscousFriction is deprecated since 1.12.258 and removed in 2031; use viscousFrictionFactor"); EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor, "ObjectConnectorCoordinateSpringDamperExt.fViscousFriction"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectConnectorCoordinateSpringDamperExt::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stiffness, "ObjectConnectorCoordinateSpringDamperExt.stiffness"); break; //stiffness
+        case 4: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().damping, "ObjectConnectorCoordinateSpringDamperExt.damping"); break; //damping
+        case 5: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().offset, "ObjectConnectorCoordinateSpringDamperExt.offset"); break; //offset
+        case 6: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().velocityOffset, "ObjectConnectorCoordinateSpringDamperExt.velocityOffset"); break; //velocityOffset
+        case 7: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor0, "ObjectConnectorCoordinateSpringDamperExt.factor0"); break; //factor0
+        case 8: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().factor1, "ObjectConnectorCoordinateSpringDamperExt.factor1"); break; //factor1
+        case 9: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().dynamicFrictionForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.dynamicFrictionForce"); break; //dynamicFrictionForce
+        case 10: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().staticFrictionOffsetForce, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.staticFrictionOffsetForce"); break; //staticFrictionOffsetForce
+        case 11: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.stickingStiffness"); break; //stickingStiffness
+        case 12: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().stickingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.stickingDamping"); break; //stickingDamping
+        case 13: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().exponentialDecayStatic, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.exponentialDecayStatic"); break; //exponentialDecayStatic
+        case 14: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().viscousFrictionFactor, "ObjectConnectorCoordinateSpringDamperExt.viscousFrictionFactor"); break; //viscousFrictionFactor
+        case 15: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.frictionProportionalZone"); break; //frictionProportionalZone
+        case 16: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsUpper, "ObjectConnectorCoordinateSpringDamperExt.limitStopsUpper"); break; //limitStopsUpper
+        case 17: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsLower, "ObjectConnectorCoordinateSpringDamperExt.limitStopsLower"); break; //limitStopsLower
+        case 18: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.limitStopsStiffness"); break; //limitStopsStiffness
+        case 19: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().limitStopsDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.limitStopsDamping"); break; //limitStopsDamping
+        case 20: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().useLimitStops, "ObjectConnectorCoordinateSpringDamperExt.useLimitStops"); break; //useLimitStops
+        case 21: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().activeConnector, "ObjectConnectorCoordinateSpringDamperExt.activeConnector"); break; //activeConnector
+        case 22: cObjectConnectorCoordinateSpringDamperExt->GetParameters().springForceUserFunction = value; break; //springForceUserFunction
+        case 23: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlash, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlash"); break; //backlash
+        case 24: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashStiffness"); break; //backlashStiffness
+        case 25: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().backlashDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.backlashDamping"); break; //backlashDamping
+        case 26: EPyUtils::EnumFromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorCoordinateSpringDamperExt.impactModel"); break; //impactModel
+        case 27: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorCoordinateSpringDamperExt.restitutionCoefficient"); break; //restitutionCoefficient
+        case 28: EPyUtils::FromPython(value, cObjectConnectorCoordinateSpringDamperExt->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorCoordinateSpringDamperExt.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 29: cObjectConnectorCoordinateSpringDamperExt->GetParameters().postNewtonStepUserFunction = value; break; //postNewtonStepUserFunction
+        case 30: EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetShow(), "ObjectConnectorCoordinateSpringDamperExt.Vshow"); break; //Vshow
+        case 31: EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetDrawSize(), "ObjectConnectorCoordinateSpringDamperExt.VdrawSize"); break; //VdrawSize
+        case 32: EPyUtils::FromPython(value, visualizationObjectConnectorCoordinateSpringDamperExt->GetColor(), "ObjectConnectorCoordinateSpringDamperExt.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

@@ -2,7 +2,9 @@
 
 A design note: the decided concept (2026-12-04) of issue #3878, step RG9.26 of revision1.15. It covers parameter IDs
 for `Get/SetParameter` (section 2), item indices that carry their system and give access to the item (section 3),
-and what a Create function added (section 4). Section 5 lists the steps, section 6 the questions still open.
+and what a Create function added (section 4, with the table of all Create functions in appendix A). Section 5 lists
+the steps, section 6 the decisions taken. The parameter IDs and the handles of the items are RG9.26; `createInfo` and
+the Create functions are RG9.26.2, the material handles (section 3.4) RG9.26.3.
 The drives, limits, friction and backlash of a joint axis in the Create functions (`JointAxisFeatures`) are a step of
 their own, RG9.29, described in [connectorBacklash.md](connectorBacklash.md).
 
@@ -178,10 +180,7 @@ through the table of 2.1, the result is cached per (type, name). An attribute th
 (`__init__.pyi`) cannot list the parameters per item, as all objects share `ObjectIndex`; the completion of an IDE comes
 from `parameterIDs` (2.2).
 
-**A material handle** gives what a material has: its parameters (`mSteel.youngsModulus = 2.1e11`), a group as an
-attribute object like `.visualization` (`mSteel.damping.beta = 1e-3`, the path `'damping.beta'`), `GetDict()`,
-`name`, `typeName`, `mainSystem`. It has no `visualization`, no `GetOutput`, no `Inspect`/`ComputeItem` and no
-`createInfo`; a setter goes through the change counter as `SetMaterialParameter` does.
+**A material handle** is the proposal of section 3.4 (RG9.26.3).
 
 Not on the handle: what needs the solver or the settings (`SolveDynamic`, `Assemble`), the functions of several items
 (`DrawSystemGraph`), and the system data of coordinates (`mbs.systemData`, which has its own LTG access).
@@ -197,6 +196,66 @@ Not on the handle: what needs the solver or the settings (`SolveDynamic`, `Assem
 - The parallel evaluation of user functions (several threads calling Python is not done; the GIL holds) is not
   affected.
 
+### 3.4 Material handles (proposal for RG9.26.3)
+
+A material handle behaves like an item handle; the difference is that a material is a tree of two levels where an
+item is flat. The interface is the same dict interface, hierarchical:
+
+```python
+mSteel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+mSteel.youngsModulus = 2.0e11            #SetMaterialParameter(mSteel, 'youngsModulus', 2.0e11)
+mSteel.GetDict()                         #the nested dict, as mbs.GetMaterial(mSteel)
+mSteel.damping                           #the group: an attribute object, as .visualization of an item
+mSteel.damping.beta = 1e-3               #the path 'damping.beta'
+mSteel.damping.GetDict()                 #{'lawType': 'DampingRayleigh', 'alpha': 0., 'beta': 1e-3}
+mSteel.damping = LawDampingRayleigh(beta=1e-3)                  #assigns the whole group: a law object ...
+mSteel.damping = {'lawType': 'DampingRayleigh', 'beta': 1e-3}   #... or its dict
+mSteel.name, mSteel.typeName, mSteel.mainSystem         #'material0', 'MaterialSolidBasic', the system
+pBeta = MaterialSolidBasic.parameterIDs.damping.beta    #the ID of the path, a nested class per group
+```
+
+- **One rule for the levels**: a parameter is an attribute of the handle; a group is an attribute object, reached by
+  its name, with the parameters of its law as attributes and its own `GetDict()`; the dict of the handle is the dict
+  of `GetMaterial`, the dict of a group the dict under its key. Getting and setting go by the path (`'damping.beta'`),
+  as `Get/SetMaterialParameter` do, and through the change counter.
+- **Assigning a group** sets the whole law: a law object (`LawDampingRayleigh(...)`) or its dict; a law of another
+  group is refused with both groups named. Missing keys take the defaults of the law, as in `AddMaterial`.
+- **IDs**: the paths are numbered as in 2.1 - the parameters, then each group (the whole group) followed by the
+  parameters of its law; `parameterIDs` has a nested class per group. The material types have their type numbers $t$
+  in the same sequence as the items (reserved in RG9.26); the ID tables and the switch are RG9.26.3.
+- A material handle has no `visualization`, no `GetOutput`, no `Inspect`/`ComputeItem` and no `createInfo`.
+
+**What the item interface does today for nested data.** The item classes of `exudyn.itemInterface` have one nested
+level, the visualization: `ObjectMassPoint(visualization=VObjectMassPoint(show=False))` holds a `VObjectMassPoint`,
+but the dict is flat - `dict(ObjectMassPoint(...))` yields `'Vshow'`, `'VgraphicsData'`, and so do `GetObject`,
+`GetObjectParameter(o, 'Vshow')` and the C++ side. The material classes hold a law object per group
+(`MaterialSolidBasic(damping=LawDampingRayleigh(...))`), and their dict is nested (`'damping': {'lawType': ...,
+'beta': ...}`), as in C++. So the Python classes of both are hierarchical already; the dicts differ, and the handle
+hides the difference: `oBody.visualization.show` reaches `'Vshow'`, `mSteel.damping.beta` reaches `'damping.beta'`.
+
+**Where materials still differ from the items, and why.**
+
+| | items | materials | why |
+|---|---|---|---|
+| C++ class | generated per type (`MainObjectMassPoint`, `CObjectMassPoint`) | one hand-written `MainMaterial`/`CMaterial` for all types | the laws of the groups combine freely: one class with a law enum per group ([materials.md](../internals/materials.md) section 3) |
+| dict | flat, the visualization with the prefix `V` | nested by group | a group holds a law with its own type and parameters |
+| parameter access | the generated `GetParameter`/`SetParameter` | a path, through the hand-written conversion | as the C++ class |
+| a change | `SystemHasChanged`, the system is assembled again | a change counter, read by the objects at their next evaluation | the elements keep the material data and update when the counter moves |
+| visualization, outputs, markers, `Inspect` | yes | no | a material is data, not a part of the equations of the system |
+| type key | `'objectType'`, ... | `'materialType'` | the same rule (3.2) |
+
+**Questions for the maintainer (RG9.26.3):**
+
+1. Is the group an attribute object (`mSteel.damping.beta = ...`, `mSteel.damping.GetDict()`), so that reading
+   `mSteel.damping` gives that object rather than the dict which `GetMaterialParameter(m, 'damping')` returns?
+2. May a group be assigned as a law object as well as its dict, and may such an assignment change the law of the group
+   (Rayleigh to another damping law), or only its parameters?
+3. Shall `.visualization` of an item handle get the same `GetDict()` (the visualization parameters without the prefix
+   `V`), so that both handles have one form for a group?
+4. The IDs of the material paths: the table generated from `definitions/itemDefsMaterials.py` and the switch in
+   `MainMaterial` written by hand, checked by `materialItemsTest.py` (as 2.1 proposes), or the switch generated as
+   well, which needs a generated part of `MainMaterial`?
+
 ## 4. What a Create function added: `createInfo`
 
 A Create function stores what it added in the `MainSystem`, keyed by the main item it returns: the name of the function
@@ -210,9 +269,9 @@ Stored in the system rather than in the handle, so that a handle made later (`mb
 over the objects) sees it too; it is copied with the system and can be saved by the export of the system
 (systemExport.md); a handle stays a fixed-size object. Only the Create functions write it; `mbs.Reset()` clears it.
 
-**Which items each Create function exposes**, and under which keys, is defined in a step of its own, to be proposed
-after the handles: it goes through all Create functions (bodies, joints, connectors, contacts, the FFRF and robotics
-helpers) and names their attributes consistently.
+**Which items each Create function exposes**, and under which keys, is decided in RG9.26.2 from the table of
+appendix A: every Create function returns the index (the handle) of its main item, the others are in `createInfo`
+under names that follow the parameters of the main item. Until RG9.26.2, `createInfo` of every handle is `None`.
 
 **`returnDict`** stays for `CreateMassPoint` and `CreateRigidBody`, where it is widely used; its dict is the same
 information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow those of `returnDict`:
@@ -226,27 +285,106 @@ information as `oBody.createInfo` (the keys of `createInfo` of the bodies follow
   itemInterface; `Get/Set...Parameter` take `int`; test: every parameter of every item and material by name and by ID
   gives the same (a loop over `exudyn.types`), a wrong-type ID raises; measure. Medium; generated code mostly.
 - **Handles**: the members of 3.1, the token in `MainSystem`, the handles from all functions that return indices,
-  `__getattr__`/`__setattr__` by the IDs, the functions of 3.2, the material handle; test model for the handle API and
-  the stale-handle errors. Medium to high (pybind, all returns of indices).
-- **`createInfo`**: the storage in `MainSystem`, `createInfo` on the handle, the Create functions returning handles;
-  `returnDict` of the bodies built from it. Medium.
-- **The attributes of the Create functions** (section 4): to be proposed as a step of its own.
+  `__getattr__`/`__setattr__` by the IDs, the functions of 3.2; test model for the handle API and the stale-handle
+  errors. Medium to high (pybind, all returns of indices).
+- **`createInfo`** (RG9.26.2): the storage in `MainSystem`, `createInfo` on the handle, every Create function
+  returning the handle of its main item and its other items under the keys of appendix A; `returnDict` of the bodies
+  built from it. Medium.
+- **Material handles** (RG9.26.3): section 3.4, the IDs of the material paths. Medium.
 - **Symbolic `ItemParameter`** (2.3): after the IDs, with RG12/RG14.
 - **JointAxisFeatures**: RG9.29, [connectorBacklash.md](connectorBacklash.md).
 
-## 6. Questions and proposals
+## 6. Decisions (maintainer, 2026-12-04)
 
-1. **Deleting an item.** `DeleteObject`, ..., `DeleteMaterial` renumber the items after the deleted one, so a handle
-   kept in a list then points to the next item (as an index does today) or fails the range check. *Proposal*: keep it
-   so and document it; a handle is its number. Expiring all handles of the kind at a deletion would also break the
-   handles that are still right, and deletion is rare.
-2. **The returned type of a Create function with several main items** (`CreateSphereQuadContact`, two contacts in a
-   dict). *Proposal*: decide it in the step of the attributes of the Create functions - return the first contact as
-   the main item and the others in its `createInfo`, the dict kept until then.
-3. **`returnDict` in the long run.** With `createInfo`, `returnDict=True` is a second way to the same information.
-   *Proposal*: keep it for 1.15 as decided; once `createInfo` is in the examples, decide whether it is declared
-   deprecated, with the usual warning and advice (`oBody.createInfo`).
-4. **Material groups as attributes.** `mSteel.damping` could return the group dict (as `GetMaterialParameter(m,
-   'damping')` does) or an attribute object. *Proposal*: an attribute object, as `.visualization`, so that
-   `mSteel.damping.beta = ...` sets one parameter through the path; `mSteel.damping = LawDampingRayleigh(...)` assigns
-   the whole law.
+1. **Deleting an item**: a handle is its number; after a deletion a kept handle points to the item that moved to its
+   number, or fails the range check, as an index does. Documented with the handles.
+2. **A Create function returns the index of its main item**, also where it adds several items of the same kind
+   (`CreateSphereQuadContact`); the other items are in `createInfo`. The table of all Create functions (appendix A) is
+   decided first, in RG9.26.2.
+3. **`returnDict`** stays for 1.15; whether it is declared deprecated is decided once `createInfo` is in the examples.
+4. **Materials** get a hierarchical dict interface like the items: section 3.4 with its questions, RG9.26.3.
+
+## Appendix A. The Create functions (for the decision of RG9.26.2)
+
+What each Create function returns and adds (2026-12-04), its proposed main item, returned as its handle, and the
+proposed keys of `createInfo`. **The rule of the keys**: a key is the name of the parameter of the main item that
+refers to the added item (`markerNumbers`, `nodeNumber`, `nodeNumbers`, `dataNodeNumbers`, `nodeNumbersAE`,
+`materialNumber`); only items the main item does not refer to get a name of their own (`markerBodyMass`,
+`loadNumber`, `groundNumber`, ...). `markerNumbers` holds the markers the item uses, whether the function added them
+or they were given. A key is present only if the function added the item (gravity, an option). Line numbers refer to
+`python/exudyn/misc/mainSystemExtensions.py`.
+
+**`mbs.Create...`** (python/exudyn/misc/mainSystemExtensions.py, bound by `@extends(exu.MainSystem)`):
+
+| function | returns | adds | main item | `createInfo` keys |
+|---|---|---|---|---|
+| CreateGround | ground | ObjectGround | ground | - |
+| CreateMassPoint | body; `returnDict`: `{nodeNumber, bodyNumber, markerBodyMass, loadNumber}` | NodePoint(2D), MassPoint(2D); MarkerBodyMass and LoadMassProportional with gravity | body | nodeNumber, markerBodyMass, loadNumber |
+| CreateRigidBody | as CreateMassPoint | a rigid node (3D, 2D), RigidBody(2D); marker and load with gravity | body | nodeNumber, markerBodyMass, loadNumber |
+| CreateSpringDamper, CreateCartesianSpringDamper | connector | up to 2 position markers; connector | connector | markerNumbers |
+| CreateRigidBodySpringDamper, CreateLinearSpringDamper | connector | up to 2 rigid markers (or a turned copy of a given marker); connector | connector | markerNumbers |
+| CreateTorsionalSpringDamper | connector | 2 rigid markers; NodeGenericData with `unlimitedRotations` | connector | markerNumbers, nodeNumber |
+| CreateRevoluteJoint, CreatePrismaticJoint, CreateHelicalJoint, CreateGenericJoint | joint | up to 2 rigid markers (or turned copies); joint | joint | markerNumbers |
+| CreateSphericalJoint | joint | up to 2 position markers; joint | joint | markerNumbers |
+| CreateDistanceConstraint | object | up to 2 markers; ConnectorDistance, **a SphericalJoint for distance 0** | object | markerNumbers |
+| CreateCoordinateConstraint | connector | 2 MarkerNodeCoordinate; **a NodePointGround per ground side** (2141) | connector | markerNumbers, groundNodeNumbers |
+| CreateRollingDisc | joint | 2 rigid markers; joint | joint | markerNumbers |
+| CreateRollingDiscPenalty | connector | 2 rigid markers; NodeGenericData; connector | connector | markerNumbers, nodeNumber |
+| CreateSphereSphereContact, CreateSphereTriangleContact | contact | up to 2 markers; NodeGenericData; contact | contact | markerNumbers, nodeNumber |
+| **CreateSphereQuadContact** | **dict `{'oContact0', 'oContact1'}`** | up to 2 markers (shared); **2** NodeGenericData; **2** ObjectContactSphereTriangle | the first contact | markerNumbers, objectNumbers (both contacts), nodeNumbers (both data nodes) |
+| CreateSphereCylinder-, CylinderCylinder-, CylinderTriangle-, ConeCone-, ConeTriangle-, ConvexConvex-, PrimitiveConvexContact | contact | up to 2 markers; NodeGenericData; contact (`name` reaches only the markers) | contact | markerNumbers, nodeNumber |
+| CreateKinematicTree | tree | NodeGenericODE2; ObjectKinematicTree; a ground for the base graphics (its index dropped, 3761) | tree | nodeNumber, groundNumber |
+| **CreateFFRFReducedOrderObject** | **nested dict** `{'FFRFReducedOrderObjectDict': {...}, <markerName>: MarkerIndex, ...}` | rigid node, NodeGenericODE2, ObjectFFRFreducedOrder; MarkerBodyMass and load with gravity (the marker not returned); a MarkerSuperElementRigid per name of `markerNamesList` | the FFRF object | nodeNumbers (rigid, modal), markerBodyMass, loadNumber, the markers (a list, or by name?) |
+| CreateForce, CreateTorque | load | a marker for a body or node; load | load | markerNumber |
+| **CreateDistanceSensorGeometry** | **an int, the number of a GeneralContact** | a GeneralContact (no item) | - (no item) | - |
+| CreateDistanceSensor | sensor | SensorUserFunction; an ObjectGround for drawing with `addGraphicsObject` | sensor | groundNumber |
+
+**Symbolic user items** (`exudyn.symbolics.userItems.UserItemCreator`): CreateGround, CreateMassPoint, CreateRigidBody,
+CreateSpringDamper, CreateSphereSphereContact, CreateTorsionalSpringDamper, CreateCartesianSpringDamper,
+CreateRigidBodySpringDamper, CreateRevoluteJoint, CreatePrismaticJoint, CreateSphericalJoint, CreateDistanceConstraint,
+CreateForce, CreateTorque and CreateKinematicTree return what their `mbs.Create...` counterparts return (an index; the
+bodies a dict with `returnDict`) and get the same keys; they add user objects (ObjectUserBody, ObjectConnectorUser,
+ObjectJointUser). **CreateCoordinateConstraint** differs: an ObjectGenericDAE with a NodeGenericAE for the multiplier,
+no markers, no ground node - the main item is the DAE object, the key `nodeNumbersAE`.
+
+**Other library functions:**
+
+| function | returns | adds | main item | `createInfo` keys |
+|---|---|---|---|---|
+| `Robot.CreateKinematicTree` (robotics/roboticsCore.py) | **dict** `{nodeGeneric, objectKinematicTree, baseObject, nodeBase, objectBase, jointFrictionList, jointEndStopList}` | a floating base by CreateRigidBody (its gravity items not returned) or a base ground; NodeGenericODE2, ObjectKinematicTree; friction and end stops per joint (ground node, markers, CoordinateSpringDamperExt, data node) | tree | nodeNumber, baseNodeNumber, baseObjectNumber, frictionConnectors, endStopConnectors |
+| `Robot.CreateRedundantCoordinateMBS` | **dict** of lists `{nodeList, bodyList, jointList, markerList0, markerList1, springDamperList, ...}` | per link a rigid body, markers, a GenericJoint, an optional spring-damper; a base ground; friction, end stops | **none** | the lists, renamed `nodeNumbers`, `bodyNumbers`, `jointNumbers`, ... |
+| `FEMinterface.CreateLinearFEMObjectGenericODE2` (FEM/FEMcore.py), `CreateNonlinearFEMObjectGenericODE2NGsolve` (FEM/ngsolveInterface.py) | **list** `[oGenericODE2, nodeList]` | a NodePoint per mesh node; ObjectGenericODE2 | ObjectGenericODE2 | nodeNumbers |
+| `CreateSolidFEM` (FEM/nonlinear.py) | **list** `[oSolidFEM, nodeNumbers]` | a material if not given; NodePoints if not given; a NodeGenericData per element with history; ObjectSolidFEM | ObjectSolidFEM | nodeNumbers, materialNumber, dataNodeNumbers |
+| `CreateSolidTetrahedraFromFEM` (FEM/nonlinear.py) | **list** of objects, or `[objects, localPosition]` with `point` | an ObjectSolidTetrahedron per element | **several** | objectNumbers |
+| `CreateBallBearing` (machines.py) | **dict** `{objectsBalls, objectCage, innerRingBallContacts, outerRingBallContacts, objectsCageBallContact}` | balls and cage by CreateRigidBody; spring-dampers; markers; contacts with data nodes | the cage? | the lists |
+| `RollerChainDrive.CreateItems` (machines.py) | **dict** `{links, nodes, markers, joints, contacts, dataNodes}` | the links, joints and contacts of a chain | **none** | the lists |
+| `ShellMesh.CreateANCFThinPlateElements` (shells.py) | **None**; fills `nodeNumbers`, `elementNumbers`, ... of the mesh | NodePointSlope12, ObjectANCFThinPlate | **none** | - |
+| the `Generate...` functions of beams.py | **lists or dicts** `[nodes, elements, loads, nodePositions, constraints]`; GenerateSlidingJoint, GenerateAleSlidingJoint a list of one joint | nodes, elements, gravity markers and loads, ground constraints; the sliding joints a marker per cable, a data node, the joint | **none** (the sliding joints: the joint) | the lists; the sliding joints markerNumbers, nodeNumber |
+
+Not counted, as they add no items: CreateDirectoryForFile, CreateTCPIPconnection, CreateFigure,
+`ResultsMonitor.Create`, CreateTetrahedralBlockMesh, CreateReevingCurve, CreateSymbolicUserFunction,
+CreateNGsolveBoundaryNodeSets, CreateParticlesInBox (points and radii, no mbs).
+
+**Anomalies, for the decision:**
+
+1. **A dict or list instead of an index**: CreateSphereQuadContact, CreateFFRFReducedOrderObject (markers keyed by
+   names the user chooses), the robotics and machines functions, the FEM functions, the beam generators. *Proposal*:
+   the `mbs.Create...` functions return their main item (SphereQuad the first contact, FFRF the object with its
+   markers in `createInfo`); the library functions that build an assembly (robots, bearings, chains, beams, FEM
+   meshes) keep their dicts and lists where there is no main item, and return the main item with `createInfo` where
+   there is one (the tree, the GenericODE2, the SolidFEM) - each a change of the return type, so with a deprecation
+   or a flag?
+2. **`returnDict`**: CreateMassPoint and CreateRigidBody (and the symbolic ones); `bodyNumber` repeats the returned
+   item, so `createInfo` drops it while `returnDict` keeps it.
+3. **No item**: CreateDistanceSensorGeometry returns the number of a GeneralContact; it stays so (a GeneralContact is
+   not an item and has no handle).
+4. **Items added and not returned**: the base ground of CreateKinematicTree, the ground nodes of
+   CreateCoordinateConstraint, the data nodes of all contacts, the turned marker copies, the drawing ground of
+   CreateDistanceSensor, the gravity items in the machines and the floating base of a robot - all become keys.
+5. **The type of the main item depends on the arguments**: CreateDistanceConstraint gives a SphericalJoint for a
+   distance 0 (the symbolic one raises); `typeName` of the handle shows it.
+6. **Hard names**: the zero, one or two ground nodes of CreateCoordinateConstraint (`groundNodeNumbers`, always a
+   list?), the FFRF markers named by the user, the keys of the robots (`nodeGeneric`, `objectKinematicTree`), which do
+   not follow the rule.
+7. **`name`** of the primitive contacts (CreateSphereCylinderContact ... CreatePrimitiveConvexContact) names only the
+   markers, not the contact, so `mbs.GetObjectNumber(name)` finds no contact: to be fixed with RG9.26.2.

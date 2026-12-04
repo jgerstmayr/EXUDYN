@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -167,69 +167,80 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectANCFCable2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("length") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().length); } //! AUTO: get parameter
-        else if (parameterName.compare("massPerLength") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().massPerLength); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingStiffness") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("axialStiffness") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().axialStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingDamping") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("axialDamping") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().axialDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceAxialStrain") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceAxialStrain); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceCurvature") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceCurvature); } //! AUTO: get parameter
-        else if (parameterName.compare("strainIsRelativeToReference") == 0) { return py::cast((Real)cObjectANCFCable2D->GetParameters().strainIsRelativeToReference); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectANCFCable2D->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("useReducedOrderIntegration") == 0) { return py::cast((Index)cObjectANCFCable2D->GetParameters().useReducedOrderIntegration); } //! AUTO: get parameter
-        else if (parameterName.compare("axialForceUserFunction") == 0) { return cObjectANCFCable2D->GetParameters().axialForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("bendingMomentUserFunction") == 0) { return cObjectANCFCable2D->GetParameters().bendingMomentUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectANCFCable2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawHeight") == 0) { return py::cast((float)visualizationObjectANCFCable2D->GetDrawHeight()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFCable2D->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsLength", "ObjectANCFCable2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); return py::cast((Real)cObjectANCFCable2D->GetParameters().length); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassPerLength") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsMassPerLength", "ObjectANCFCable2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"); return py::cast((Real)cObjectANCFCable2D->GetParameters().massPerLength); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingStiffness") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsBendingStiffness", "ObjectANCFCable2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"); return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingStiffness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialStiffness") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsAxialStiffness", "ObjectANCFCable2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"); return py::cast((Real)cObjectANCFCable2D->GetParameters().axialStiffness); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingDamping") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsBendingDamping", "ObjectANCFCable2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"); return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialDamping") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsAxialDamping", "ObjectANCFCable2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"); return py::cast((Real)cObjectANCFCable2D->GetParameters().axialDamping); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceAxialStrain") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsReferenceAxialStrain", "ObjectANCFCable2D: the parameter physicsReferenceAxialStrain is deprecated since 1.12.258 and removed in 2031; use referenceAxialStrain"); return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceAxialStrain); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceCurvature") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsReferenceCurvature", "ObjectANCFCable2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"); return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceCurvature); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFCable2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 16}, {"VdrawHeight", 15}, {"Vshow", 14}, {"axialDamping", 6},
+            {"axialForceUserFunction", 12}, {"axialStiffness", 4}, {"bendingDamping", 5},
+            {"bendingMomentUserFunction", 13}, {"bendingStiffness", 3}, {"length", 1}, {"massPerLength", 2},
+            {"name", 0}, {"nodeNumbers", 10},
+            {"physicsAxialDamping", 6, "ObjectANCFCable2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"},
+            {"physicsAxialStiffness", 4, "ObjectANCFCable2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"},
+            {"physicsBendingDamping", 5, "ObjectANCFCable2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"},
+            {"physicsBendingStiffness", 3, "ObjectANCFCable2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"},
+            {"physicsLength", 1, "ObjectANCFCable2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"},
+            {"physicsMassPerLength", 2, "ObjectANCFCable2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"},
+            {"physicsReferenceAxialStrain", 7, "ObjectANCFCable2D: the parameter physicsReferenceAxialStrain is deprecated since 1.12.258 and removed in 2031; use referenceAxialStrain"},
+            {"physicsReferenceCurvature", 8, "ObjectANCFCable2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"},
+            {"referenceAxialStrain", 7}, {"referenceCurvature", 8}, {"strainIsRelativeToReference", 9},
+            {"useReducedOrderIntegration", 11},
+        };
+        static const ParameterIDTable table = {33, "ObjectANCFCable2D", 17, 14, 25, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((Real)cObjectANCFCable2D->GetParameters().length); //length
+        case 2: return py::cast((Real)cObjectANCFCable2D->GetParameters().massPerLength); //massPerLength
+        case 3: return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingStiffness); //bendingStiffness
+        case 4: return py::cast((Real)cObjectANCFCable2D->GetParameters().axialStiffness); //axialStiffness
+        case 5: return py::cast((Real)cObjectANCFCable2D->GetParameters().bendingDamping); //bendingDamping
+        case 6: return py::cast((Real)cObjectANCFCable2D->GetParameters().axialDamping); //axialDamping
+        case 7: return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceAxialStrain); //referenceAxialStrain
+        case 8: return py::cast((Real)cObjectANCFCable2D->GetParameters().referenceCurvature); //referenceCurvature
+        case 9: return py::cast((Real)cObjectANCFCable2D->GetParameters().strainIsRelativeToReference); //strainIsRelativeToReference
+        case 10: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectANCFCable2D->GetParameters().nodeNumbers)); //nodeNumbers
+        case 11: return py::cast((Index)cObjectANCFCable2D->GetParameters().useReducedOrderIntegration); //useReducedOrderIntegration
+        case 12: return cObjectANCFCable2D->GetParameters().axialForceUserFunction.GetPythonDictionary(); //axialForceUserFunction
+        case 13: return cObjectANCFCable2D->GetParameters().bendingMomentUserFunction.GetPythonDictionary(); //bendingMomentUserFunction
+        case 14: return py::cast((bool)visualizationObjectANCFCable2D->GetShow()); //Vshow
+        case 15: return py::cast((float)visualizationObjectANCFCable2D->GetDrawHeight()); //VdrawHeight
+        case 16: return py::cast(EPyUtils::ToPythonMember(visualizationObjectANCFCable2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.length"); } //! AUTO: set parameter
-        else if (parameterName.compare("massPerLength") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.massPerLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("bendingStiffness") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.bendingStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialStiffness") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.axialStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("bendingDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.bendingDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialDamping") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.axialDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceAxialStrain") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceAxialStrain, "ObjectANCFCable2D.referenceAxialStrain"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceCurvature") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceCurvature, "ObjectANCFCable2D.referenceCurvature"); } //! AUTO: set parameter
-        else if (parameterName.compare("strainIsRelativeToReference") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().strainIsRelativeToReference, "ObjectANCFCable2D.strainIsRelativeToReference"); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFCable2D->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("useReducedOrderIntegration") == 0) { EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().useReducedOrderIntegration, "ObjectANCFCable2D.useReducedOrderIntegration"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialForceUserFunction") == 0) { cObjectANCFCable2D->GetParameters().axialForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("bendingMomentUserFunction") == 0) { cObjectANCFCable2D->GetParameters().bendingMomentUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetShow(), "ObjectANCFCable2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawHeight") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetDrawHeight(), "ObjectANCFCable2D.VdrawHeight"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetColor(), "ObjectANCFCable2D.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsLength", "ObjectANCFCable2D: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsLength"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsMassPerLength") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsMassPerLength", "ObjectANCFCable2D: the parameter physicsMassPerLength is deprecated since 1.12.258 and removed in 2031; use massPerLength"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsMassPerLength"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingStiffness") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsBendingStiffness", "ObjectANCFCable2D: the parameter physicsBendingStiffness is deprecated since 1.12.258 and removed in 2031; use bendingStiffness"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsBendingStiffness"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialStiffness") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsAxialStiffness", "ObjectANCFCable2D: the parameter physicsAxialStiffness is deprecated since 1.12.258 and removed in 2031; use axialStiffness"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsAxialStiffness"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsBendingDamping") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsBendingDamping", "ObjectANCFCable2D: the parameter physicsBendingDamping is deprecated since 1.12.258 and removed in 2031; use bendingDamping"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsBendingDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsAxialDamping") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsAxialDamping", "ObjectANCFCable2D: the parameter physicsAxialDamping is deprecated since 1.12.258 and removed in 2031; use axialDamping"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.physicsAxialDamping"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceAxialStrain") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsReferenceAxialStrain", "ObjectANCFCable2D: the parameter physicsReferenceAxialStrain is deprecated since 1.12.258 and removed in 2031; use referenceAxialStrain"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceAxialStrain, "ObjectANCFCable2D.physicsReferenceAxialStrain"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsReferenceCurvature") == 0) { PyDeprecated("items", "ObjectANCFCable2D.physicsReferenceCurvature", "ObjectANCFCable2D: the parameter physicsReferenceCurvature is deprecated since 1.12.258 and removed in 2031; use referenceCurvature"); EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceCurvature, "ObjectANCFCable2D.physicsReferenceCurvature"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectANCFCable2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.length"); break; //length
+        case 2: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().massPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.massPerLength"); break; //massPerLength
+        case 3: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.bendingStiffness"); break; //bendingStiffness
+        case 4: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.axialStiffness"); break; //axialStiffness
+        case 5: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().bendingDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.bendingDamping"); break; //bendingDamping
+        case 6: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().axialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectANCFCable2D.axialDamping"); break; //axialDamping
+        case 7: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceAxialStrain, "ObjectANCFCable2D.referenceAxialStrain"); break; //referenceAxialStrain
+        case 8: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().referenceCurvature, "ObjectANCFCable2D.referenceCurvature"); break; //referenceCurvature
+        case 9: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().strainIsRelativeToReference, "ObjectANCFCable2D.strainIsRelativeToReference"); break; //strainIsRelativeToReference
+        case 10: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectANCFCable2D->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 11: EPyUtils::FromPython(value, cObjectANCFCable2D->GetParameters().useReducedOrderIntegration, "ObjectANCFCable2D.useReducedOrderIntegration"); break; //useReducedOrderIntegration
+        case 12: cObjectANCFCable2D->GetParameters().axialForceUserFunction = value; break; //axialForceUserFunction
+        case 13: cObjectANCFCable2D->GetParameters().bendingMomentUserFunction = value; break; //bendingMomentUserFunction
+        case 14: EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetShow(), "ObjectANCFCable2D.Vshow"); break; //Vshow
+        case 15: EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetDrawHeight(), "ObjectANCFCable2D.VdrawHeight"); break; //VdrawHeight
+        case 16: EPyUtils::FromPython(value, visualizationObjectANCFCable2D->GetColor(), "ObjectANCFCable2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

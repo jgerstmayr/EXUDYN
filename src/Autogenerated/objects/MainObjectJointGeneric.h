@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  16:05:57 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -147,47 +147,64 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointGeneric->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointGeneric->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectJointGeneric->GetParameters().constrainedAxes)); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().rotationMarker0); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().rotationMarker1); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointGeneric->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("offsetUserFunctionParameters") == 0) { return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); } //! AUTO: get parameter
-        else if (parameterName.compare("offsetUserFunction") == 0) { return cObjectJointGeneric->GetParameters().offsetUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("offsetUserFunction_t") == 0) { return cObjectJointGeneric->GetParameters().offsetUserFunction_t.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("alternativeConstraints") == 0) { return py::cast((bool)cObjectJointGeneric->GetParameters().alternativeConstraints); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointGeneric->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxesRadius") == 0) { return py::cast((float)visualizationObjectJointGeneric->GetAxesRadius()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxesLength") == 0) { return py::cast((float)visualizationObjectJointGeneric->GetAxesLength()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointGeneric->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointGeneric::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VaxesLength", 12}, {"VaxesRadius", 11}, {"Vcolor", 13}, {"Vshow", 10}, {"activeConnector", 5},
+            {"alternativeConstraints", 9}, {"constrainedAxes", 2}, {"markerNumbers", 1}, {"name", 0},
+            {"offsetUserFunction", 7}, {"offsetUserFunctionParameters", 6}, {"offsetUserFunction_t", 8},
+            {"rotationMarker0", 3}, {"rotationMarker1", 4},
+        };
+        static const ParameterIDTable table = {82, "ObjectJointGeneric", 14, 10, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointGeneric->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast(EPyUtils::ToPythonMember(cObjectJointGeneric->GetParameters().constrainedAxes)); //constrainedAxes
+        case 3: return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().rotationMarker0); //rotationMarker0
+        case 4: return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().rotationMarker1); //rotationMarker1
+        case 5: return py::cast((bool)cObjectJointGeneric->GetParameters().activeConnector); //activeConnector
+        case 6: return EPyUtils::ToPython(cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); //offsetUserFunctionParameters
+        case 7: return cObjectJointGeneric->GetParameters().offsetUserFunction.GetPythonDictionary(); //offsetUserFunction
+        case 8: return cObjectJointGeneric->GetParameters().offsetUserFunction_t.GetPythonDictionary(); //offsetUserFunction_t
+        case 9: return py::cast((bool)cObjectJointGeneric->GetParameters().alternativeConstraints); //alternativeConstraints
+        case 10: return py::cast((bool)visualizationObjectJointGeneric->GetShow()); //Vshow
+        case 11: return py::cast((float)visualizationObjectJointGeneric->GetAxesRadius()); //VaxesRadius
+        case 12: return py::cast((float)visualizationObjectJointGeneric->GetAxesLength()); //VaxesLength
+        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointGeneric->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointGeneric->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().constrainedAxes, "ObjectJointGeneric.constrainedAxes"); } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointGeneric->GetParameters().rotationMarker0); if (!(cObjectJointGeneric->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointGeneric.rotationMarker0", "ObjectJointGeneric: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointGeneric->GetParameters().rotationMarker1); if (!(cObjectJointGeneric->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointGeneric.rotationMarker1", "ObjectJointGeneric: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().activeConnector, "ObjectJointGeneric.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("offsetUserFunctionParameters") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); } //! AUTO: set parameter
-        else if (parameterName.compare("offsetUserFunction") == 0) { cObjectJointGeneric->GetParameters().offsetUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("offsetUserFunction_t") == 0) { cObjectJointGeneric->GetParameters().offsetUserFunction_t = value; } //! AUTO: set parameter
-        else if (parameterName.compare("alternativeConstraints") == 0) { EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); if (!(cObjectJointGeneric->GetParameters().alternativeConstraints == false)) { PyDeprecated("items", "ObjectJointGeneric.alternativeConstraints", "ObjectJointGeneric: the parameter alternativeConstraints is deprecated since 1.13.755 and removed in 2031; leave it out; True is refused"); } } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetShow(), "ObjectJointGeneric.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxesRadius") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesRadius(), "ObjectJointGeneric.VaxesRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxesLength") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesLength(), "ObjectJointGeneric.VaxesLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetColor(), "ObjectJointGeneric.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointGeneric::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointGeneric->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().constrainedAxes, "ObjectJointGeneric.constrainedAxes"); break; //constrainedAxes
+        case 3: EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointGeneric->GetParameters().rotationMarker0); if (!(cObjectJointGeneric->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointGeneric.rotationMarker0", "ObjectJointGeneric: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker0
+        case 4: EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointGeneric->GetParameters().rotationMarker1); if (!(cObjectJointGeneric->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointGeneric.rotationMarker1", "ObjectJointGeneric: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker1
+        case 5: EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().activeConnector, "ObjectJointGeneric.activeConnector"); break; //activeConnector
+        case 6: EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().offsetUserFunctionParameters); break; //offsetUserFunctionParameters
+        case 7: cObjectJointGeneric->GetParameters().offsetUserFunction = value; break; //offsetUserFunction
+        case 8: cObjectJointGeneric->GetParameters().offsetUserFunction_t = value; break; //offsetUserFunction_t
+        case 9: EPyUtils::FromPython(value, cObjectJointGeneric->GetParameters().alternativeConstraints, "ObjectJointGeneric.alternativeConstraints"); if (!(cObjectJointGeneric->GetParameters().alternativeConstraints == false)) { PyDeprecated("items", "ObjectJointGeneric.alternativeConstraints", "ObjectJointGeneric: the parameter alternativeConstraints is deprecated since 1.13.755 and removed in 2031; leave it out; True is refused"); } break; //alternativeConstraints
+        case 10: EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetShow(), "ObjectJointGeneric.Vshow"); break; //Vshow
+        case 11: EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesRadius(), "ObjectJointGeneric.VaxesRadius"); break; //VaxesRadius
+        case 12: EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetAxesLength(), "ObjectJointGeneric.VaxesLength"); break; //VaxesLength
+        case 13: EPyUtils::FromPython(value, visualizationObjectJointGeneric->GetColor(), "ObjectJointGeneric.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

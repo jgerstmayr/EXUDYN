@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -150,51 +150,68 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorReevingSystemSprings->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorReevingSystemSprings->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("hasCoordinateMarkers") == 0) { return py::cast((bool)cObjectConnectorReevingSystemSprings->GetParameters().hasCoordinateMarkers); } //! AUTO: get parameter
-        else if (parameterName.compare("coordinateFactors") == 0) { return EPyUtils::ToPython(cObjectConnectorReevingSystemSprings->GetParameters().coordinateFactors); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessPerLength") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().stiffnessPerLength); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingPerLength") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingPerLength); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingTorsional") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingTorsional); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingShear") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingShear); } //! AUTO: get parameter
-        else if (parameterName.compare("regularizationForce") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().regularizationForce); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceLength") == 0) { return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().referenceLength); } //! AUTO: get parameter
-        else if (parameterName.compare("sheavesAxes") == 0) { return py::cast((PyVector3DList)cObjectConnectorReevingSystemSprings->GetParameters().sheavesAxes); } //! AUTO: get parameter
-        else if (parameterName.compare("sheavesRadii") == 0) { return EPyUtils::ToPython(cObjectConnectorReevingSystemSprings->GetParameters().sheavesRadii); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorReevingSystemSprings->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorReevingSystemSprings->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VropeRadius") == 0) { return py::cast((float)visualizationObjectConnectorReevingSystemSprings->GetRopeRadius()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorReevingSystemSprings->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectConnectorReevingSystemSprings::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 15}, {"VropeRadius", 14}, {"Vshow", 13}, {"activeConnector", 12},
+            {"coordinateFactors", 3}, {"dampingPerLength", 5}, {"dampingShear", 7}, {"dampingTorsional", 6},
+            {"hasCoordinateMarkers", 2}, {"markerNumbers", 1}, {"name", 0}, {"referenceLength", 9},
+            {"regularizationForce", 8}, {"sheavesAxes", 10}, {"sheavesRadii", 11}, {"stiffnessPerLength", 4},
+        };
+        static const ParameterIDTable table = {54, "ObjectConnectorReevingSystemSprings", 16, 13, 16, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorReevingSystemSprings->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((bool)cObjectConnectorReevingSystemSprings->GetParameters().hasCoordinateMarkers); //hasCoordinateMarkers
+        case 3: return EPyUtils::ToPython(cObjectConnectorReevingSystemSprings->GetParameters().coordinateFactors); //coordinateFactors
+        case 4: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().stiffnessPerLength); //stiffnessPerLength
+        case 5: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingPerLength); //dampingPerLength
+        case 6: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingTorsional); //dampingTorsional
+        case 7: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().dampingShear); //dampingShear
+        case 8: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().regularizationForce); //regularizationForce
+        case 9: return py::cast((Real)cObjectConnectorReevingSystemSprings->GetParameters().referenceLength); //referenceLength
+        case 10: return py::cast((PyVector3DList)cObjectConnectorReevingSystemSprings->GetParameters().sheavesAxes); //sheavesAxes
+        case 11: return EPyUtils::ToPython(cObjectConnectorReevingSystemSprings->GetParameters().sheavesRadii); //sheavesRadii
+        case 12: return py::cast((bool)cObjectConnectorReevingSystemSprings->GetParameters().activeConnector); //activeConnector
+        case 13: return py::cast((bool)visualizationObjectConnectorReevingSystemSprings->GetShow()); //Vshow
+        case 14: return py::cast((float)visualizationObjectConnectorReevingSystemSprings->GetRopeRadius()); //VropeRadius
+        case 15: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorReevingSystemSprings->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorReevingSystemSprings->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("hasCoordinateMarkers") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().hasCoordinateMarkers, "ObjectConnectorReevingSystemSprings.hasCoordinateMarkers"); } //! AUTO: set parameter
-        else if (parameterName.compare("coordinateFactors") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().coordinateFactors); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessPerLength") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().stiffnessPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.stiffnessPerLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingPerLength") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingPerLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingTorsional") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingTorsional, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingTorsional"); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingShear") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingShear, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingShear"); } //! AUTO: set parameter
-        else if (parameterName.compare("regularizationForce") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().regularizationForce, "ObjectConnectorReevingSystemSprings.regularizationForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceLength") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().referenceLength, "ObjectConnectorReevingSystemSprings.referenceLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("sheavesAxes") == 0) { EPyUtils::SetVector3DListSafely(value, cObjectConnectorReevingSystemSprings->GetParameters().sheavesAxes); } //! AUTO: set parameter
-        else if (parameterName.compare("sheavesRadii") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().sheavesRadii, "ObjectConnectorReevingSystemSprings.sheavesRadii"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().activeConnector, "ObjectConnectorReevingSystemSprings.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetShow(), "ObjectConnectorReevingSystemSprings.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VropeRadius") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetRopeRadius(), "ObjectConnectorReevingSystemSprings.VropeRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetColor(), "ObjectConnectorReevingSystemSprings.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectConnectorReevingSystemSprings::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorReevingSystemSprings->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().hasCoordinateMarkers, "ObjectConnectorReevingSystemSprings.hasCoordinateMarkers"); break; //hasCoordinateMarkers
+        case 3: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().coordinateFactors); break; //coordinateFactors
+        case 4: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().stiffnessPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.stiffnessPerLength"); break; //stiffnessPerLength
+        case 5: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingPerLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingPerLength"); break; //dampingPerLength
+        case 6: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingTorsional, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingTorsional"); break; //dampingTorsional
+        case 7: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().dampingShear, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorReevingSystemSprings.dampingShear"); break; //dampingShear
+        case 8: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().regularizationForce, "ObjectConnectorReevingSystemSprings.regularizationForce"); break; //regularizationForce
+        case 9: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().referenceLength, "ObjectConnectorReevingSystemSprings.referenceLength"); break; //referenceLength
+        case 10: EPyUtils::SetVector3DListSafely(value, cObjectConnectorReevingSystemSprings->GetParameters().sheavesAxes); break; //sheavesAxes
+        case 11: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().sheavesRadii, "ObjectConnectorReevingSystemSprings.sheavesRadii"); break; //sheavesRadii
+        case 12: EPyUtils::FromPython(value, cObjectConnectorReevingSystemSprings->GetParameters().activeConnector, "ObjectConnectorReevingSystemSprings.activeConnector"); break; //activeConnector
+        case 13: EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetShow(), "ObjectConnectorReevingSystemSprings.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetRopeRadius(), "ObjectConnectorReevingSystemSprings.VropeRadius"); break; //VropeRadius
+        case 15: EPyUtils::FromPython(value, visualizationObjectConnectorReevingSystemSprings->GetColor(), "ObjectConnectorReevingSystemSprings.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

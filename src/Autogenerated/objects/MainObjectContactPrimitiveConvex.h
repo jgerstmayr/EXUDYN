@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -175,69 +175,89 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactPrimitiveConvex->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactPrimitiveConvex->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactPrimitiveConvex->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("primitiveType") == 0) { return py::cast((ContactPrimitiveType)cObjectContactPrimitiveConvex->GetParameters().primitiveType); } //! AUTO: get parameter
-        else if (parameterName.compare("radius") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().radius); } //! AUTO: get parameter
-        else if (parameterName.compare("radius1") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().radius1); } //! AUTO: get parameter
-        else if (parameterName.compare("length") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().length); } //! AUTO: get parameter
-        else if (parameterName.compare("points1") == 0) { return EPyUtils::ToPython(cObjectContactPrimitiveConvex->GetParameters().points1); } //! AUTO: get parameter
-        else if (parameterName.compare("triangles1") == 0) { return EPyUtils::ToPython(cObjectContactPrimitiveConvex->GetParameters().triangles1); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("contactPlasticityRatio") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactPlasticityRatio); } //! AUTO: get parameter
-        else if (parameterName.compare("adhesionCoefficient") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().adhesionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("adhesionExponent") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().adhesionExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("constantPullOffForce") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactPrimitiveConvex->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactPrimitiveConvex->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { return cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactPrimitiveConvex->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactPrimitiveConvex->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactPrimitiveConvex::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 24}, {"Vshow", 23}, {"activeConnector", 21}, {"adhesionCoefficient", 15},
+            {"adhesionExponent", 16}, {"constantPullOffForce", 17}, {"contactDamping", 12},
+            {"contactForceUserFunction", 22}, {"contactPlasticityRatio", 14}, {"contactStiffness", 11},
+            {"contactStiffnessExponent", 13}, {"dynamicFriction", 9}, {"frictionProportionalZone", 10},
+            {"impactModel", 20}, {"length", 6}, {"markerNumbers", 1}, {"minimumImpactVelocity", 19}, {"name", 0},
+            {"nodeNumber", 2}, {"points1", 7}, {"primitiveType", 3}, {"radius", 4}, {"radius1", 5},
+            {"restitutionCoefficient", 18}, {"triangles1", 8},
+        };
+        static const ParameterIDTable table = {78, "ObjectContactPrimitiveConvex", 25, 23, 25, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactPrimitiveConvex->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactPrimitiveConvex->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((ContactPrimitiveType)cObjectContactPrimitiveConvex->GetParameters().primitiveType); //primitiveType
+        case 4: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().radius); //radius
+        case 5: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().radius1); //radius1
+        case 6: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().length); //length
+        case 7: return EPyUtils::ToPython(cObjectContactPrimitiveConvex->GetParameters().points1); //points1
+        case 8: return EPyUtils::ToPython(cObjectContactPrimitiveConvex->GetParameters().triangles1); //triangles1
+        case 9: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().dynamicFriction); //dynamicFriction
+        case 10: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 11: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactStiffness); //contactStiffness
+        case 12: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactDamping); //contactDamping
+        case 13: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 14: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().contactPlasticityRatio); //contactPlasticityRatio
+        case 15: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().adhesionCoefficient); //adhesionCoefficient
+        case 16: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().adhesionExponent); //adhesionExponent
+        case 17: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce); //constantPullOffForce
+        case 18: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 19: return py::cast((Real)cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 20: return py::cast((ContactImpactModel)cObjectContactPrimitiveConvex->GetParameters().impactModel); //impactModel
+        case 21: return py::cast((bool)cObjectContactPrimitiveConvex->GetParameters().activeConnector); //activeConnector
+        case 22: return cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction.GetPythonDictionary(); //contactForceUserFunction
+        case 23: return py::cast((bool)visualizationObjectContactPrimitiveConvex->GetShow()); //Vshow
+        case 24: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactPrimitiveConvex->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactPrimitiveConvex->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactPrimitiveConvex->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("primitiveType") == 0) { EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().primitiveType, (Index)ContactPrimitiveType::Cone, "ObjectContactPrimitiveConvex.primitiveType"); } //! AUTO: set parameter
-        else if (parameterName.compare("radius") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius"); } //! AUTO: set parameter
-        else if (parameterName.compare("radius1") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius1"); } //! AUTO: set parameter
-        else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.length"); } //! AUTO: set parameter
-        else if (parameterName.compare("points1") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().points1); } //! AUTO: set parameter
-        else if (parameterName.compare("triangles1") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().triangles1); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactPlasticityRatio") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactPlasticityRatio, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactPlasticityRatio"); } //! AUTO: set parameter
-        else if (parameterName.compare("adhesionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().adhesionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.adhesionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("adhesionExponent") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().adhesionExponent, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.adhesionExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("constantPullOffForce") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.constantPullOffForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactPrimitiveConvex.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().activeConnector, "ObjectContactPrimitiveConvex.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactPrimitiveConvex->GetShow(), "ObjectContactPrimitiveConvex.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactPrimitiveConvex->GetColor(), "ObjectContactPrimitiveConvex.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactPrimitiveConvex::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactPrimitiveConvex->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactPrimitiveConvex->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().primitiveType, (Index)ContactPrimitiveType::Cone, "ObjectContactPrimitiveConvex.primitiveType"); break; //primitiveType
+        case 4: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius"); break; //radius
+        case 5: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().radius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.radius1"); break; //radius1
+        case 6: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().length, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.length"); break; //length
+        case 7: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().points1); break; //points1
+        case 8: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().triangles1); break; //triangles1
+        case 9: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.dynamicFriction"); break; //dynamicFriction
+        case 10: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.frictionProportionalZone"); break; //frictionProportionalZone
+        case 11: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactStiffness"); break; //contactStiffness
+        case 12: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactDamping"); break; //contactDamping
+        case 13: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 14: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().contactPlasticityRatio, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.contactPlasticityRatio"); break; //contactPlasticityRatio
+        case 15: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().adhesionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.adhesionCoefficient"); break; //adhesionCoefficient
+        case 16: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().adhesionExponent, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.adhesionExponent"); break; //adhesionExponent
+        case 17: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.constantPullOffForce"); break; //constantPullOffForce
+        case 18: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactPrimitiveConvex.restitutionCoefficient"); break; //restitutionCoefficient
+        case 19: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactPrimitiveConvex.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 20: EPyUtils::EnumFromPython(value, cObjectContactPrimitiveConvex->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactPrimitiveConvex.impactModel"); break; //impactModel
+        case 21: EPyUtils::FromPython(value, cObjectContactPrimitiveConvex->GetParameters().activeConnector, "ObjectContactPrimitiveConvex.activeConnector"); break; //activeConnector
+        case 22: cObjectContactPrimitiveConvex->GetParameters().contactForceUserFunction = value; break; //contactForceUserFunction
+        case 23: EPyUtils::FromPython(value, visualizationObjectContactPrimitiveConvex->GetShow(), "ObjectContactPrimitiveConvex.Vshow"); break; //Vshow
+        case 24: EPyUtils::FromPython(value, visualizationObjectContactPrimitiveConvex->GetColor(), "ObjectContactPrimitiveConvex.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

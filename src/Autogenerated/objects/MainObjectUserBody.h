@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-23  07:33:05 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -158,51 +158,69 @@ public: // AUTO:
         d["VgraphicsDataUserFunction"] = (py::object)visualizationObjectUserBody->GetGraphicsDataUserFunction();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectUserBody->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("parameters") == 0) { return EPyUtils::ToPython(cObjectUserBody->GetParameters().parameters); } //! AUTO: get parameter
-        else if (parameterName.compare("constantMassMatrix") == 0) { return py::cast((bool)cObjectUserBody->GetParameters().constantMassMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { return cObjectUserBody->GetParameters().massMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("massIntegralUserFunction") == 0) { return cObjectUserBody->GetParameters().massIntegralUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("centerOfMass") == 0) { return EPyUtils::ToPython(cObjectUserBody->GetParameters().centerOfMass); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectUserBody->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { return cObjectUserBody->GetParameters().positionUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { return cObjectUserBody->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { return cObjectUserBody->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { return cObjectUserBody->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("outputVariableUserFunction") == 0) { return cObjectUserBody->GetParameters().outputVariableUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectUserBody->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectUserBody->GetGraphicsData(), true); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { return visualizationObjectUserBody->GetGraphicsDataUserFunction().GetPythonDictionary(); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectUserBody::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VgraphicsData", 14}, {"VgraphicsDataUserFunction", 15}, {"Vshow", 13}, {"centerOfMass", 6},
+            {"constantMassMatrix", 3}, {"forceUserFunction", 7}, {"massIntegralUserFunction", 5},
+            {"massMatrixUserFunction", 4}, {"name", 0}, {"nodeNumbers", 1}, {"outputVariableUserFunction", 12},
+            {"parameters", 2}, {"positionJacobianUserFunction", 9}, {"positionUserFunction", 8},
+            {"rotationJacobianUserFunction", 11}, {"rotationMatrixUserFunction", 10},
+        };
+        static const ParameterIDTable table = {28, "ObjectUserBody", 16, 13, 16, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectUserBody->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return EPyUtils::ToPython(cObjectUserBody->GetParameters().parameters); //parameters
+        case 3: return py::cast((bool)cObjectUserBody->GetParameters().constantMassMatrix); //constantMassMatrix
+        case 4: return cObjectUserBody->GetParameters().massMatrixUserFunction.GetPythonDictionary(); //massMatrixUserFunction
+        case 5: return cObjectUserBody->GetParameters().massIntegralUserFunction.GetPythonDictionary(); //massIntegralUserFunction
+        case 6: return EPyUtils::ToPython(cObjectUserBody->GetParameters().centerOfMass); //centerOfMass
+        case 7: return cObjectUserBody->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 8: return cObjectUserBody->GetParameters().positionUserFunction.GetPythonDictionary(); //positionUserFunction
+        case 9: return cObjectUserBody->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); //positionJacobianUserFunction
+        case 10: return cObjectUserBody->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); //rotationMatrixUserFunction
+        case 11: return cObjectUserBody->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); //rotationJacobianUserFunction
+        case 12: return cObjectUserBody->GetParameters().outputVariableUserFunction.GetPythonDictionary(); //outputVariableUserFunction
+        case 13: return py::cast((bool)visualizationObjectUserBody->GetShow()); //Vshow
+        case 14: return PyGetBodyGraphicsDataList(visualizationObjectUserBody->GetGraphicsData(), true); //VgraphicsData
+        case 15: return visualizationObjectUserBody->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectUserBody->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cObjectUserBody->GetParameters().parameters); } //! AUTO: set parameter
-        else if (parameterName.compare("constantMassMatrix") == 0) { EPyUtils::FromPython(value, cObjectUserBody->GetParameters().constantMassMatrix, "ObjectUserBody.constantMassMatrix"); } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { cObjectUserBody->GetParameters().massMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("massIntegralUserFunction") == 0) { cObjectUserBody->GetParameters().massIntegralUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("centerOfMass") == 0) { EPyUtils::FromPython(value, cObjectUserBody->GetParameters().centerOfMass); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectUserBody->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { cObjectUserBody->GetParameters().positionUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { cObjectUserBody->GetParameters().positionJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { cObjectUserBody->GetParameters().rotationMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { cObjectUserBody->GetParameters().rotationJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("outputVariableUserFunction") == 0) { cObjectUserBody->GetParameters().outputVariableUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectUserBody->GetShow(), "ObjectUserBody.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectUserBody->GetGraphicsData()); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { visualizationObjectUserBody->GetGraphicsDataUserFunction() = value; } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectUserBody::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectUserBody->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectUserBody->GetParameters().parameters); break; //parameters
+        case 3: EPyUtils::FromPython(value, cObjectUserBody->GetParameters().constantMassMatrix, "ObjectUserBody.constantMassMatrix"); break; //constantMassMatrix
+        case 4: cObjectUserBody->GetParameters().massMatrixUserFunction = value; break; //massMatrixUserFunction
+        case 5: cObjectUserBody->GetParameters().massIntegralUserFunction = value; break; //massIntegralUserFunction
+        case 6: EPyUtils::FromPython(value, cObjectUserBody->GetParameters().centerOfMass); break; //centerOfMass
+        case 7: cObjectUserBody->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 8: cObjectUserBody->GetParameters().positionUserFunction = value; break; //positionUserFunction
+        case 9: cObjectUserBody->GetParameters().positionJacobianUserFunction = value; break; //positionJacobianUserFunction
+        case 10: cObjectUserBody->GetParameters().rotationMatrixUserFunction = value; break; //rotationMatrixUserFunction
+        case 11: cObjectUserBody->GetParameters().rotationJacobianUserFunction = value; break; //rotationJacobianUserFunction
+        case 12: cObjectUserBody->GetParameters().outputVariableUserFunction = value; break; //outputVariableUserFunction
+        case 13: EPyUtils::FromPython(value, visualizationObjectUserBody->GetShow(), "ObjectUserBody.Vshow"); break; //Vshow
+        case 14: PyWriteBodyGraphicsDataList(value, visualizationObjectUserBody->GetGraphicsData()); break; //VgraphicsData
+        case 15: visualizationObjectUserBody->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

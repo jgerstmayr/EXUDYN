@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  00:29:24 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -133,37 +133,52 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointRevoluteZ->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointRevoluteZ->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { return EPyUtils::ToPython(cObjectJointRevoluteZ->GetParameters().rotationMarker0); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { return EPyUtils::ToPython(cObjectJointRevoluteZ->GetParameters().rotationMarker1); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointRevoluteZ->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointRevoluteZ->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxisRadius") == 0) { return py::cast((float)visualizationObjectJointRevoluteZ->GetAxisRadius()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxisLength") == 0) { return py::cast((float)visualizationObjectJointRevoluteZ->GetAxisLength()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointRevoluteZ->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointRevoluteZ::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VaxisLength", 7}, {"VaxisRadius", 6}, {"Vcolor", 8}, {"Vshow", 5}, {"activeConnector", 4},
+            {"markerNumbers", 1}, {"name", 0}, {"rotationMarker0", 2}, {"rotationMarker1", 3},
+        };
+        static const ParameterIDTable table = {83, "ObjectJointRevoluteZ", 9, 5, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointRevoluteZ->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return EPyUtils::ToPython(cObjectJointRevoluteZ->GetParameters().rotationMarker0); //rotationMarker0
+        case 3: return EPyUtils::ToPython(cObjectJointRevoluteZ->GetParameters().rotationMarker1); //rotationMarker1
+        case 4: return py::cast((bool)cObjectJointRevoluteZ->GetParameters().activeConnector); //activeConnector
+        case 5: return py::cast((bool)visualizationObjectJointRevoluteZ->GetShow()); //Vshow
+        case 6: return py::cast((float)visualizationObjectJointRevoluteZ->GetAxisRadius()); //VaxisRadius
+        case 7: return py::cast((float)visualizationObjectJointRevoluteZ->GetAxisLength()); //VaxisLength
+        case 8: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointRevoluteZ->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointRevoluteZ->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker0") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointRevoluteZ->GetParameters().rotationMarker0); if (!(cObjectJointRevoluteZ->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointRevoluteZ.rotationMarker0", "ObjectJointRevoluteZ: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMarker1") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointRevoluteZ->GetParameters().rotationMarker1); if (!(cObjectJointRevoluteZ->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointRevoluteZ.rotationMarker1", "ObjectJointRevoluteZ: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointRevoluteZ->GetParameters().activeConnector, "ObjectJointRevoluteZ.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetShow(), "ObjectJointRevoluteZ.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxisRadius") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetAxisRadius(), "ObjectJointRevoluteZ.VaxisRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxisLength") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetAxisLength(), "ObjectJointRevoluteZ.VaxisLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetColor(), "ObjectJointRevoluteZ.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointRevoluteZ::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointRevoluteZ->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointRevoluteZ->GetParameters().rotationMarker0); if (!(cObjectJointRevoluteZ->GetParameters().rotationMarker0 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointRevoluteZ.rotationMarker0", "ObjectJointRevoluteZ: the parameter rotationMarker0 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker0
+        case 3: EPyUtils::FromPython<Real, 3, 3>(value, cObjectJointRevoluteZ->GetParameters().rotationMarker1); if (!(cObjectJointRevoluteZ->GetParameters().rotationMarker1 == EXUmath::unitMatrix3D)) { PyDeprecated("items", "ObjectJointRevoluteZ.rotationMarker1", "ObjectJointRevoluteZ: the parameter rotationMarker1 is deprecated since 1.12.244 and removed in 2031; give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p))"); } break; //rotationMarker1
+        case 4: EPyUtils::FromPython(value, cObjectJointRevoluteZ->GetParameters().activeConnector, "ObjectJointRevoluteZ.activeConnector"); break; //activeConnector
+        case 5: EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetShow(), "ObjectJointRevoluteZ.Vshow"); break; //Vshow
+        case 6: EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetAxisRadius(), "ObjectJointRevoluteZ.VaxisRadius"); break; //VaxisRadius
+        case 7: EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetAxisLength(), "ObjectJointRevoluteZ.VaxisLength"); break; //VaxisLength
+        case 8: EPyUtils::FromPython(value, visualizationObjectJointRevoluteZ->GetColor(), "ObjectJointRevoluteZ.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

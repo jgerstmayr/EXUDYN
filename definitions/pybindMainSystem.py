@@ -481,18 +481,18 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetNodeAEIndex', cName='PyGetNod
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetNodeParameter', cName='PyGetNodeParameter', 
-                                description="get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix",
+                                description="get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused",
                                 argList=['nodeNumber', 'parameterName'],
                                 example = "mbs.GetNodeParameter(0, 'referenceCoordinates')",
-                                argTypes=['NodeIndex','str'],
+                                argTypes=['NodeIndex','Union[str, int]'],
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetNodeParameter', cName='PySetNodeParameter', 
-                                description="set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix",
+                                description="set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused",
                                 argList=['nodeNumber', 'parameterName', 'value'],
                                 example = "mbs.SetNodeParameter(0, 'Vshow', True)",
-                                argTypes=['NodeIndex','str','Any'],
+                                argTypes=['NodeIndex','Union[str, int]','Any'],
                                 returnType='None',
                                 )
 
@@ -599,17 +599,17 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputIntegrationPoints
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectParameter', cName='PyGetObjectParameter',
-                                description="get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead",
+                                description="get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
                                 argList=['objectNumber', 'parameterName'],
-                                argTypes=['ObjectIndex','str'],
+                                argTypes=['ObjectIndex','Union[str, int]'],
                                 example = "mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')",
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetObjectParameter', cName='PySetObjectParameter', 
-                                description="set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead",
+                                description="set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
                                 argList=['objectNumber', 'parameterName', 'value'],
-                                argTypes=['ObjectIndex','str','Any'],
+                                argTypes=['ObjectIndex','Union[str, int]','Any'],
                                 example = "mbs.SetObjectParameter(objectNumber = 0, parameterName = 'Vshow', value=True)",
                                 returnType='None',
                                 )
@@ -681,16 +681,16 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerDefaults', cName='PyGet
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarkerParameter', cName='PyGetMarkerParameter', 
-                                description="get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual",
+                                description="get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused",
                                 argList=['markerNumber', 'parameterName'],
-                                argTypes=['MarkerIndex','str'],
+                                argTypes=['MarkerIndex','Union[str, int]'],
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetMarkerParameter', cName='PySetMarkerParameter', 
-                                description="set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual",
+                                description="set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused",
                                 argList=['markerNumber', 'parameterName', 'value'],
-                                argTypes=['MarkerIndex','str','Any'],
+                                argTypes=['MarkerIndex','Union[str, int]','Any'],
                                 returnType='None',
                                 )
 
@@ -794,16 +794,16 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetLoadValues', cName='PyGetLoad
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetLoadParameter', cName='PyGetLoadParameter', 
-                                description="get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual",
+                                description="get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused",
                                 argList=['loadNumber', 'parameterName'],
-                                argTypes=['LoadIndex','str'],
+                                argTypes=['LoadIndex','Union[str, int]'],
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetLoadParameter', cName='PySetLoadParameter', 
-                                description="set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual",
+                                description="set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused",
                                 argList=['loadNumber', 'parameterName', 'value'],
-                                argTypes=['LoadIndex','str','Any'],
+                                argTypes=['LoadIndex','Union[str, int]','Any'],
                                 returnType='None',
                                 )
 
@@ -895,16 +895,16 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetSensorStoredData', cName='PyS
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensorParameter', cName='PyGetSensorParameter',
-                                description="get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual",
+                                description="get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused",
                                 argList=['sensorNumber', 'parameterName'],
-                                argTypes=['SensorIndex','str'],
+                                argTypes=['SensorIndex','Union[str, int]'],
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetSensorParameter', cName='PySetSensorParameter', 
-                                description="set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual",
+                                description="set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused",
                                 argList=['sensorNumber', 'parameterName', 'value'],
-                                argTypes=['SensorIndex','str','Any'],
+                                argTypes=['SensorIndex','Union[str, int]','Any'],
                                 returnType='None',
                                 )
 

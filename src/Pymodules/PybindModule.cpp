@@ -48,6 +48,7 @@ using namespace pybind11::literals; //brings in the '_a' literals; e.g. for shor
 #include "Utilities/ExceptionsTemplates.h" //for the pending-cause slot of #2537
 #include "System/versionCpp.h"
 #include "Main/MainSystem.h"
+#include "Main/ItemHandles.h"
 //#include "Pymodules/PybindUtilities.h" //for RenderState conversions
 #include "Main/SystemContainer.h"
 #include "Main/MainSystemContainer.h"
@@ -572,6 +573,8 @@ PYBIND11_MODULE(exudynCPP, m) {
 			return STDstring(EXUstd::ToString(item.GetIndex()));
 		}, "return the string representation of the index, which can be, e.g., printed")
 		;
+
+	InitItemHandles(m); //the indices of the system as handles of their items (docs/dev/design/itemHandles.md)
         
 	////++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//NOT needed, should always convert to std::vector<NodeIndex>
