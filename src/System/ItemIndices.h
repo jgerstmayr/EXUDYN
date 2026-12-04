@@ -338,7 +338,7 @@ public:
 };
 
 //! the index of a material item (#3522)
-class MaterialIndex
+class MaterialIndex : public ItemHandleBase
 {
 private:
 	Index index; //index of item

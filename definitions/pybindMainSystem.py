@@ -992,17 +992,17 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialHistorySize',cName='P
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMaterialParameter', cName='PyGetMaterialParameter',
-                                description="get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'",
+                                description="get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; a group, 'damping', gives its dict; the parameter is given by its name or by its ID, an int from parameterIDs of the material class, e.g. MaterialSolidBasic.parameterIDs.damping.beta, which is faster; an ID of another material type is refused",
                                 argList=['materialNumber', 'parameterName'],
-                                argTypes=['MaterialIndex','str'],
+                                argTypes=['MaterialIndex','Union[str, int]'],
                                 example = "E = mbs.GetMaterialParameter(0, 'youngsModulus')",
                                 returnType='Any',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetMaterialParameter', cName='PySetMaterialParameter',
-                                description="set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation",
+                                description="set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; a group, 'damping', is set from a dict of its parameters; the parameter is given by its name or by its ID, as in GetMaterialParameter; it acts in the next evaluation, also during a simulation",
                                 argList=['materialNumber', 'parameterName', 'value'],
-                                argTypes=['MaterialIndex','str','Any'],
+                                argTypes=['MaterialIndex','Union[str, int]','Any'],
                                 example = "mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)",
                                 returnType='None',
                                 )

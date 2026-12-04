@@ -4,8 +4,9 @@
 # Details:  The material types and the laws of their groups (#3522), from definitions/itemDefsMaterials.py:
 #           their Python classes, which itemInterfaceEmitter.py appends to exudyn.itemInterface, and their
 #           pages of the reference manual, which itemDocsEmitter.py writes next to those of the items.
-#           Materials are a category without generated C++: CMaterial and MainMaterial are written by hand,
-#           so the C++ emitters never read this file's definitions.
+#           CMaterial and MainMaterial are written by hand; the generated C++ of the materials is the table of
+#           the parameter IDs of each material type (MaterialParameterIDs.h, written by itemHeaderEmitter.py)
+#           and the recordings of their symbolic user functions.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-16 (created)
@@ -107,9 +108,79 @@ def MaterialClass(definition):
 
     s = 'class ' + className + ':\n'
     s += GoogleDocstringRenderer().render(docstring, indent=space4) + '\n'
+    if definition['classType'] == definitionTypes.ClassTypeMaterial:
+        s += ParameterIDsClass(definition)
     s += space4 + 'def __init__(self' + signature + '):\n' + body + '\n'
     s += space4 + 'def __iter__(self):\n' + iterator + '\n'
     s += space4 + 'def __repr__(self):\n' + space4*2 + 'return str(dict(self))\n\n'
+    return s
+
+
+def _NamesAssignedToRange(names, first, indent):
+    """the Python of '(a, b, ...) = range(first, first + len(names))', wrapped at 100 characters"""
+    lines = ['']
+    for name in names:
+        if len(lines[-1]) + len(name) > 100:
+            lines.append('')
+        lines[-1] += name + ', '
+    return (indent + '(' + ('\n' + indent + ' ').join(line.rstrip() for line in lines) + ') = range('
+            + str(first) + ', ' + str(first + len(names)) + ')\n')
+
+
+def ParameterIDsClass(definition):
+    """the class parameterIDs inside the class of a material type: an int per parameter, a class per group with the
+    ID of the whole group, group, and those of the parameters of its laws (docs/dev/design/itemHandles.md, section 2.2)"""
+    (names, groups) = im.MaterialParameterIDNames(definition)
+    first = im.parameterIDFactor * im.ParameterTypeNumbers()[definition['className']]
+    s = (space4 + 'class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with '
+         + 'the ID of the whole group, group, and those of its parameters\n')
+    i = 0
+    while i < len(names):
+        j = i + 1
+        if names[i] in groups: #the group, then its paths
+            while j < len(names) and names[j].startswith(names[i] + '.'):
+                j += 1
+            s += space4*2 + 'class ' + names[i] + ':\n'
+            s += _NamesAssignedToRange(['group'] + [name[len(names[i]) + 1:] for name in names[i+1:j]], first + i, space4*3)
+        else: #the parameters up to the next group
+            while j < len(names) and names[j] not in groups:
+                j += 1
+            s += _NamesAssignedToRange(names[i:j], first + i, space4*2)
+        i = j
+    return s + '\n'
+
+
+def MaterialParameterIDsHeader():
+    """the header MaterialParameterIDs.h: the table of the parameter IDs of each material type, the paths sorted with
+    their numbers; MainMaterial switches on the numbers, written by hand"""
+    s = '//AUTO: do not modify; written by tools/generators/itemHeaderEmitter.py\n'
+    s += ('//the parameter IDs of the material types (docs/dev/design/itemHandles.md, section 2.1): the paths sorted, with '
+          + 'their numbers; ID = ' + str(im.parameterIDFactor) + '*typeNumber + number\n')
+    s += '#ifndef MATERIALPARAMETERIDS__H\n#define MATERIALPARAMETERIDS__H\n\n'
+    s += '#include "System/ItemParameterIDs.h"\n\n'
+    s += "//! the table of the parameter IDs of a material type ('SolidBasic', ...); nullptr for an unknown type\n"
+    s += 'inline const ParameterIDTable* MaterialParameterIDTable(const STDstring& materialType)\n{\n'
+    types = [d for d in MaterialDefinitions() if d['classType'] == definitionTypes.ClassTypeMaterial]
+    for definition in types:
+        (names, _) = im.MaterialParameterIDNames(definition)
+        typeName = definition['typeName']
+        entries = ['{"' + name + '", ' + str(names.index(name)) + '}' for name in sorted(names)]
+        lines = ['']
+        for entry in entries:
+            if len(lines[-1]) + len(entry) > 100:
+                lines.append('')
+            lines[-1] += entry + ', '
+        s += space4 + 'static const ParameterIDEntry entries' + typeName + '[] = {\n'
+        s += ''.join(space4*2 + line.rstrip() + '\n' for line in lines)
+        s += space4 + '};\n'
+        s += (space4 + 'static const ParameterIDTable table' + typeName + ' = {'
+              + str(im.ParameterTypeNumbers()[definition['className']]) + ', "' + definition['className'] + '", '
+              + ', '.join([str(len(names))]*3) + ', entries' + typeName + '}; //typeNumber, typeName, numberOfParameters, '
+              + 'firstVisualizationParameter (none), numberOfEntries, entries\n')
+    for definition in types:
+        s += space4 + 'if (materialType == "' + definition['typeName'] + '") { return &table' + definition['typeName'] + '; }\n'
+    s += space4 + 'return nullptr;\n}\n\n'
+    s += '#endif //MATERIALPARAMETERIDS__H\n'
     return s
 
 

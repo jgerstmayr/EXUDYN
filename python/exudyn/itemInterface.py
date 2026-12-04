@@ -14610,6 +14610,17 @@ class MaterialSolidBasic:
         The solid law is active if youngsModulus is not zero.
 
     """
+    class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
+        (name, density, youngsModulus, poissonsRatio,) = range(136192, 136196)
+        class damping:
+            (group, alpha, beta,) = range(136196, 136199)
+        class thermalExpansion:
+            (group, coefficient, referenceTemperature,) = range(136199, 136202)
+        class plasticity:
+            (group, yieldStress, hardeningModulus,) = range(136202, 136205)
+        class viscoelasticity:
+            (group, shearModuli, relaxationTimes,) = range(136205, 136208)
+
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
@@ -14658,6 +14669,17 @@ class MaterialSolidNeoHooke:
         The solid law is active if youngsModulus is not zero.
 
     """
+    class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
+        (name, density, youngsModulus, poissonsRatio,) = range(137216, 137220)
+        class damping:
+            (group, alpha, beta,) = range(137220, 137223)
+        class thermalExpansion:
+            (group, coefficient, referenceTemperature,) = range(137223, 137226)
+        class plasticity:
+            (group, yieldStress, hardeningModulus,) = range(137226, 137229)
+        class viscoelasticity:
+            (group, shearModuli, relaxationTimes,) = range(137229, 137232)
+
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
@@ -14708,6 +14730,17 @@ class MaterialSolidMooneyRivlin:
         The solid law is active if c10 or c01 is not zero.
 
     """
+    class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
+        (name, density, c10, c01, bulkModulus,) = range(138240, 138245)
+        class damping:
+            (group, alpha, beta,) = range(138245, 138248)
+        class thermalExpansion:
+            (group, coefficient, referenceTemperature,) = range(138248, 138251)
+        class plasticity:
+            (group, yieldStress, hardeningModulus,) = range(138251, 138254)
+        class viscoelasticity:
+            (group, shearModuli, relaxationTimes,) = range(138254, 138257)
+
     def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density
@@ -14762,6 +14795,17 @@ class MaterialSolidUser:
         The solid law is active if stressUserFunction is not zero.
 
     """
+    class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
+        (name, density, stressUserFunction, postNewtonUserFunction, userParameters, numberOfHistoryVariables,) = range(139264, 139270)
+        class damping:
+            (group, alpha, beta,) = range(139270, 139273)
+        class thermalExpansion:
+            (group, coefficient, referenceTemperature,) = range(139273, 139276)
+        class plasticity:
+            (group, yieldStress, hardeningModulus,) = range(139276, 139279)
+        class viscoelasticity:
+            (group, shearModuli, relaxationTimes,) = range(139279, 139282)
+
     def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
         self.name = name
         self.density = density

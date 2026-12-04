@@ -4630,16 +4630,16 @@ class MainSystem:
         """
         ...
     @overload
-    def GetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: str) -> Any: 
-        """Get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'.
+    def GetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: Union[str, int]) -> Any: 
+        """Get a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; a group, 'damping', gives its dict; the parameter is given by its name or by its ID, an int from parameterIDs of the material class, e.g. MaterialSolidBasic.parameterIDs.damping.beta, which is faster; an ID of another material type is refused.
         
         Examples:
             E = mbs.GetMaterialParameter(0, 'youngsModulus')
         """
         ...
     @overload
-    def SetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: str, value: Any) -> None: 
-        """Set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; it acts in the next evaluation, also during a simulation.
+    def SetMaterialParameter(self, materialNumber: MaterialIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set a parameter of a material by its name, 'youngsModulus', or its path in a group, 'damping.beta'; a group, 'damping', is set from a dict of its parameters; the parameter is given by its name or by its ID, as in GetMaterialParameter; it acts in the next evaluation, also during a simulation.
         
         Examples:
             mbs.SetMaterialParameter(0, 'damping.beta', 2e-4)

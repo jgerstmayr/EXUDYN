@@ -24,6 +24,7 @@ import exudyn.plot
 import exudyn.solver
 import exudyn.systemUtilities #its @extends functions: mbs.ComputeConstraintResiduals, mbs.DrawSystemGraph
 import exudyn.misc.itemHandles #its @extends functions: the functions of the item handles, oBody.GetDict(), ...
+import exudyn.misc.materialHandles #its @extends functions: the functions of the material handles, mSteel.GetItemDict(), dict(mSteel)
 import exudyn.interactive
 import exudyn.graphics
 from exudyn.basicUtilities import Normalize

@@ -622,3 +622,42 @@ def ParameterIDNames(definition):
     if len(names) > parameterIDFactor:
         raise ValueError(definition['className'] + ': more than ' + str(parameterIDFactor) + ' parameters')
     return (names, deprecated)
+
+
+#the attributes and functions of the material handles and of their groups (mSteel.damping): no parameter of a material
+#type may have the names of the first, no parameter of a law those of the second
+reservedMaterialHandleNames = ['typeName', 'mainSystem', 'GetItemDict', 'index', 'GetIndex', 'SetIndex', 'GetTypeString']
+reservedMaterialGroupNames = ['typeName', 'group']
+
+
+def MaterialParameterIDNames(definition):
+    """(names, groups): the paths of the parameters of a material type in the order of their numbers i - its
+    parameters in definition order, each group followed by the parameters of the laws of the group ('damping',
+    'damping.alpha', 'damping.beta') - and the names of the groups; refuses a name that clashes with an attribute of
+    the material handles or of their groups"""
+    materialDefinitions = __import__('itemDefsMaterials').definitions
+    laws = [law for law in materialDefinitions if law['classType'] == definitionTypes.ClassTypeLaw]
+    names = []
+    groups = []
+    for member in definition['members']:
+        name = member['pythonName']
+        if name in reservedMaterialHandleNames:
+            raise ValueError(definition['className'] + '.' + name + ': a parameter may not have a name of an attribute '
+                             + 'of the material handles, ' + ', '.join(reservedMaterialHandleNames))
+        names.append(name)
+        if member['group'] == '':
+            continue
+        groups.append(name)
+        for law in laws:
+            if law['group'] != member['group']:
+                continue
+            for lawMember in law['members']:
+                lawName = lawMember['pythonName']
+                if lawName in reservedMaterialGroupNames:
+                    raise ValueError(law['className'] + '.' + lawName + ': a parameter of a law may not have a name of an '
+                                     + 'attribute of the groups of the material handles, ' + ', '.join(reservedMaterialGroupNames))
+                if name + '.' + lawName not in names:
+                    names.append(name + '.' + lawName)
+    if len(names) > parameterIDFactor:
+        raise ValueError(definition['className'] + ': more than ' + str(parameterIDFactor) + ' parameters')
+    return (names, groups)
