@@ -248,6 +248,17 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The Jacobian of `ObjectANCFThinPlate` is analytic** (#3836): 15 to 35 times faster per element than the automatic
   differentiation before, with damping at no extra cost; `contactFlexiblePlate.py` runs in less than half the time.
   The results are the same up to the round-off of the Newton iteration.
+- **`visualizationSettings.contact.color.curves`** (#3869): the color of the curves that `contact.show.curves` draws,
+  the segments of `ObjectContactCurveCircles` and the curves of the curve markers of the contact items, unless the
+  item has its own color; by default the color drawn before, that of `connectors.defaultColor`. The segments in
+  contact stay red, as they show the contact state.
+- **The Jacobian of `ObjectContactSphereSurface` is computed from the derivatives of its force** (#3868), as for the
+  line and the area contacts, instead of numerically over all coordinates of the sphere and the surface patch:
+  `marbleSpiral.py` is about 20 % and `contactFlexiblePlate.py` about 15 % faster. The results are the same up to the
+  round-off of the Newton iteration; with a `contactForceUserFunction` the Jacobian stays numerical.
+- **The surface contacts against the patches of `MarkerSuperElementSurface` and `MarkerSuperElementCurve` allocate no
+  memory per step** (#3871): `contactFlexibleHalfPipe.py` makes 49 instead of 42397 matrix allocations and runs
+  about a third faster.
 - **EigenSparse keeps the analysis of the pattern** (#3855): `linearSolver.reuseAnalyzedPattern` is True by default.
   The column ordering of SparseLU is kept while the pattern of the Jacobian is identical and computed again when it
   changes, so the results are the same to the bit; the factorizations are about 16 % shorter on average, up to a third

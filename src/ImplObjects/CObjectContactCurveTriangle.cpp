@@ -280,10 +280,6 @@ Real CObjectContactCurveTriangle::PostNewtonStep(const MarkerDataStructure& mark
 	return discontinuousError;
 }
 
-void CObjectContactCurveTriangle::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -296,7 +292,7 @@ void VisualizationObjectContactCurveTriangle::UpdateGraphics(const Visualization
 	CObjectContactCurveTriangle* cItem = (CObjectContactCurveTriangle*)systemData.GetCObjects()[itemNumber];
 	const CObjectContactCurveTriangleParameters& parameters = cItem->GetParameters();
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
-	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves);
 
 	//the marker data of the face; the curve marker has no position of its own
 	MarkerDataStructure markerData;

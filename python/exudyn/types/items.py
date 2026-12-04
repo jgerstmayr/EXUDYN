@@ -1565,7 +1565,7 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of cylinders per segment of the drawn tube'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the sphere and the tube; if R==-1, the colors of contact.color are used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the sphere, the tube and the curve; if R==-1, the colors of contact.color are used'},
     },
   },
   'ObjectContactSphereSurface': {
@@ -1624,7 +1624,7 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of cylinders per segment of the drawn tube'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the circle and the tube; if R==-1, contact.color.cylinders is used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the circle, the tube and the curve; if R==-1, contact.color.cylinders and contact.color.curves are used'},
     },
   },
   'ObjectContactCurveTriangle': {
@@ -1652,7 +1652,7 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of cylinders per segment of the drawn tube'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the face and the tube; if R==-1, the colors of contact.color are used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the face, the tube and the curve; if R==-1, the colors of contact.color are used'},
     },
   },
   'ObjectContactCurveSurface': {
@@ -1679,7 +1679,7 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of cylinders per segment of the drawn tube'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the tube; if R==-1, the colors of contact.color are used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the tube and the curve; if R==-1, the colors of contact.color are used'},
     },
   },
   'ObjectContactSurfaceSurface': {
@@ -1742,7 +1742,7 @@ items = {
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
       'pointsPerSegment': {'type': 'PInt', 'size': '', 'range': '> 0', 'default': '8', 'mustBeGiven': False, 'description': 'the number of cylinders per segment of the drawn tubes'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used'},
     },
   },
   'ObjectContactCylinderCylinder': {
@@ -2010,7 +2010,7 @@ items = {
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; draws curve and circles with given radii; uses visualizationSettings circleTiling for circles and contact.tilingCurves for the curved segments'},
-      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
+      'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[-1.,-1.,-1.,-1.]', 'mustBeGiven': False, 'description': 'RGBA color of the curve, the points and the circles; if R==-1, contact.color.curves is used for the curve and connectors.defaultColor for the rest'},
     },
   },
   'ObjectJointGeneric': {

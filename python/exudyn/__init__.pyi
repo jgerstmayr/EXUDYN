@@ -130,7 +130,7 @@ def SuppressWarnings(flag: bool) -> None:
     ...
 @overload
 def InfoStat(writeOutput=True) -> List[int]: 
-    """DEPRECATED (since 1.11.0, removed in 2029): Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag."""
+    """DEPRECATED (since 1.11.0, removed in 2029): Retrieve list of information on memory allocation and other counts of the calling thread (the render thread counts its own) as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag."""
     ...
 @overload
 def SetWriteToConsole(flag: bool) -> None: 
@@ -2221,7 +2221,7 @@ class VSettingsContactShow:
     cones: bool
     """show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True."""
     curves: bool
-    """show the curves of the contact items whose visualization has show=True: the segments of ObjectContactCurveCircles, the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCurveCurve and ObjectContactCurveSurface."""
+    """show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles (red: in contact), the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle."""
     cylinders: bool
     """show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True."""
     forces: bool
@@ -2254,6 +2254,8 @@ class VSettingsContactColor:
     """RGBA color of the bounding boxes, see show.boundingBoxes."""
     cones: Tuple[float,float,float,float]
     """RGBA color of the contact cones, see show.cones."""
+    curves: Tuple[float,float,float,float]
+    """RGBA color of the curves of the contact items, see show.curves; the segments in contact stay red."""
     cylinders: Tuple[float,float,float,float]
     """RGBA color of the contact cylinders, see show.cylinders."""
     searchTree: Tuple[float,float,float,float]
@@ -5281,7 +5283,7 @@ class Special:
     """special attributes and functions, such as global (solver) flags or helper functions; not intended for regular users; for available features, see the C++ code class PySpecial"""
     @overload
     def InfoStat(self, writeOutput=True) -> List[int]: 
-        """Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag."""
+        """Retrieve list of information on memory allocation and other counts of the calling thread (the render thread counts its own) as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag."""
         ...
     @overload
     def RunLinalgBenchmark(self, minimumTime=0.05, numberOfThreads=1) -> List[dict]: 

@@ -44,13 +44,13 @@ The parameters of `VObjectContactCurveTriangle`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **pointsPerSegment** | PInt |  | 8 | the number of cylinders per segment of the drawn tube |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the face and the tube; if R==-1, the colors of contact.color are used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the face, the tube and the curve; if R==-1, the colors of contact.color are used |
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
+Drawn as [all contacts](#sec-drawing-objectscontact); the triangle or the quad with `contact.show.triangles`, the tube along the curve with `contact.show.cylinders` and the curve as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

@@ -291,11 +291,6 @@ Real CObjectJointALEMoving2D::PostNewtonStep(const MarkerDataStructure& markerDa
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectJointALEMoving2D::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

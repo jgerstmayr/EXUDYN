@@ -52,13 +52,13 @@ The parameters of `VObjectContactCurveCurve`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **pointsPerSegment** | PInt |  | 8 | the number of cylinders per segment of the drawn tubes |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the tubes; if R==-1, the color contact.color.cylinders is used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the tubes and the curves; if R==-1, contact.color.cylinders and contact.color.curves are used |
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the two tubes along the curves with `contact.show.cylinders` and the curves as lines with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.
+Drawn as [all contacts](#sec-drawing-objectscontact); the two tubes along the curves with `contact.show.cylinders` and the curves as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force on curve 0 at the closest points, and at the points of the line contact, as arrows.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 

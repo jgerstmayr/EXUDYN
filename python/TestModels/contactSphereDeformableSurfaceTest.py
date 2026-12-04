@@ -15,6 +15,7 @@
 #           (f) as (b) with a heavy ball on a soft plate, dented by 3.5 cm: across the elements in a few Newton
 #               iterations per step;
 #           (g) a ball thrown up against the lower face of the plate, a two-sided surface: it bounces off.
+#           In (a), (d) and (f) the Jacobian of the contact against the numerical one.
 #           The result is the number of passed checks plus the travel of (b) in m.
 #
 # Author:   Johannes Gerstmayr
@@ -32,6 +33,7 @@ from exudyn.shells import ShellMesh
 from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
+from exudyn.systemUtilities import NumericalJacobian
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -57,6 +59,19 @@ def Contact(mbs, mSphere, mSurface, initialGap=0, **kwargs):
     sphere that starts in contact; returns the contact and its data node"""
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=6, initialCoordinates=[-1, 0.5, 0.5, initialGap, 0, 0]))
     return (mbs.AddObject(ObjectContactSphereSurface(markerNumbers=[mSphere, mSurface], nodeNumber=nData, **kwargs)), nData)
+
+def JacobianErrors(mbs, contact, velocities):
+    """the relative differences of the Jacobians of the contact by the coordinates and, with velocities, by the
+    velocities against the numerical ones, at the current state with some velocities; by the coordinates up to the
+    change of the closest point and of the surface Jacobians with the coordinates of the surface"""
+    mbs.systemData.SetODE2Coordinates_t(0.01*np.array([cMath.sin(i) for i in range(mbs.systemData.ODE2Size())]))
+    coordinates = mbs.systemData.GetObjectLTGODE2(contact)
+    LHS = lambda: mbs.ComputeItem(contact, exu.ComputeItemType.ODE2LHS)
+    errors = []
+    for (what, velocityLevel) in [(exu.ComputeItemType.JacobianODE2, False), (exu.ComputeItemType.JacobianODE2_t, True)][0:1 + velocities]:
+        numerical = NumericalJacobian(mbs, LHS, coordinates, velocityLevel=velocityLevel, epsilon=1e-7)
+        errors.append(cMath.norm(mbs.ComputeItem(contact, what) - numerical)/cMath.norm(numerical))
+    return errors
 
 def NewSystem(boardPoint, boardSize):
     SC = exu.SystemContainer()
@@ -115,6 +130,10 @@ wL = mbsL.GetMarkerOutput(mPoint, exu.OutputVariableType.Position)[2]
 expectedA = wL + 0.5*h + rS - mBall*g/k
 exu.Print('(a) the ball on the plate: z =', zA, ', from the point load', expectedA, ', the deflection', wL, ', the force', forceA)
 checks += [abs(zA - expectedA) < 1e-3*abs(wL), abs(forceA[2] - mBall*g) < 1e-6*mBall*g]
+#the Jacobian of the contact against the numerical one, by the coordinates (the contact has no damping)
+errorsA = JacobianErrors(mbs, contactA, False)
+exu.Print('(a) the Jacobian of the contact: relative difference to the numerical one', errorsA[0])
+checks += [errorsA[0] < 1e-4]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(b) a ball sliding without friction across the elements of a stiff plate; gravity inclined by alpha along x; the
@@ -199,6 +218,9 @@ wD = mbsL.GetMarkerOutput(mPoint, exu.OutputVariableType.Position)[2] - height
 expectedD = height + wD + rS - mBall*g/k
 exu.Print('(d) the ball on the soft block: z =', zD, ', from the point load', expectedD, ', the deflection', wD)
 checks += [abs(zD - expectedD) < 1e-3*abs(wD)]
+errorsD = JacobianErrors(mbs, contactD, False)
+exu.Print('(d) the Jacobian of the contact: relative difference to the numerical one', errorsD[0])
+checks += [errorsD[0] < 1e-3]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(e) a ball hitting a free reduced body (no gravity): the momentum of ball and body
@@ -247,6 +269,9 @@ patchF = mbs.GetNodeOutput(nDataF, exu.OutputVariableType.Coordinates)[0]
 dentF = 0.01 + rS + 0.01 - mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Position)[2]
 exu.Print('(f) the heavy ball on the soft plate: the dent', dentF, ', the patch at the end', patchF, ', Newton iterations per step', iterationsF/stepsF)
 checks += [patchF == 1, dentF > 0.02, iterationsF < 12*stepsF]
+errorsF = JacobianErrors(mbs, contactF, True)
+exu.Print('(f) the Jacobian of the contact: relative difference to the numerical one by the coordinates', errorsF[0], ', by the velocities', errorsF[1])
+checks += [errorsF[0] < 1e-4, errorsF[1] < 1e-8]
 
 #(g) the plate is two-sided, its faces at half the thickness: a ball thrown up from below, without gravity, bounces
 #    off the lower face, at the gap - h/2 - r below the mid-surface, and does not pass the plate

@@ -17,22 +17,23 @@
 #include "Utilities/Parallel.h" //ParallelFor, requires lots of includes, decoupled from .h files!
 
 
+//the counters are per thread, so that the check of the solvers does not count the graphics data of the render thread (#3871)
 //put this into ResizableArray.cpp
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-Index array_new_counts = 0; //global counter of item allocations; is increased every time a new is called
-Index array_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
+thread_local Index array_new_counts = 0; //global counter of item allocations; is increased every time a new is called
+thread_local Index array_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
 #endif
 
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-Index vector_new_counts = 0; //global counter of item allocations; is increased every time a new is called
-Index vector_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
-Index linkedDataVectorCast_counts = 0; //global counter for unwanted type conversion from LinkedDataVector to Vector
+thread_local Index vector_new_counts = 0; //global counter of item allocations; is increased every time a new is called
+thread_local Index vector_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
+thread_local Index linkedDataVectorCast_counts = 0; //global counter for unwanted type conversion from LinkedDataVector to Vector
 #endif
 
 //put this into Matrix.cpp
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-Index matrix_new_counts = 0; //global counter of item allocations; is increased every time a new is called
-Index matrix_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
+thread_local Index matrix_new_counts = 0; //global counter of item allocations; is increased every time a new is called
+thread_local Index matrix_delete_counts = 0; //global counter of item deallocations; is increased every time a delete is called
 #endif
 
 bool linalgPrintUsePythonFormat = true; //!< true: use python format for output of vectors and matrices; false: use matlab format

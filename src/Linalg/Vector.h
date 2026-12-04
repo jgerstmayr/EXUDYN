@@ -50,9 +50,9 @@
 
 
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-extern Index vector_new_counts; //global counter of item allocations; is increased every time a new is called
-extern Index linkedDataVectorCast_counts; //global counter for unwanted type conversion from LinkedDataVector to Vector
-extern Index vector_delete_counts; //global counter of item deallocations; is increased every time a delete is called
+extern thread_local Index vector_new_counts; //global counter of item allocations; is increased every time a new is called
+extern thread_local Index linkedDataVectorCast_counts; //global counter for unwanted type conversion from LinkedDataVector to Vector
+extern thread_local Index vector_delete_counts; //global counter of item deallocations; is increased every time a delete is called
 #endif
 
 typedef std::vector<Real> StdVector; //needed for user functions

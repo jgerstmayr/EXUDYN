@@ -401,7 +401,7 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 		static thread_local ResizableMatrix Jpos_ss;
 		Jpos_ss.SetNumberOfRowsAndColumns(3, columns);
 		Jpos_ss.SetAll(0.);
-		static thread_local Matrix sampleJacobian;
+		static thread_local ResizableMatrix sampleJacobian; //resizable: kept when the segments differ in their number of coordinates
 		for (Index e = 0; e < map.numberOfSamples; e++)
 		{
 			Index j = map.samples[e];
@@ -418,13 +418,13 @@ void CMarkerSuperElementCurve::ComputeCurveData(const CSystemData& cSystemData, 
 			}
 		}
 		//the rotation of the frame of the superelement: the correction delta and the director turn with it
-		static thread_local Matrix frameRotationJacobian;
+		static thread_local ResizableMatrix frameRotationJacobian;
 		frameRotationJacobian.SetNumberOfRowsAndColumns(3, columns);
 		frameRotationJacobian.SetAll(0.);
 		Index referenceNode;
 		if (cObject.HasReferenceFrame(referenceNode))
 		{
-			Matrix nodeJacobian;
+			static thread_local ResizableMatrix nodeJacobian;
 			((const CNodeODE2*)cObject.GetCNode(referenceNode))->GetRotationJacobian(nodeJacobian);
 			frameRotationJacobian.SetSubmatrix(nodeJacobian, 0, subset ? 0 : cObject.GetLocalODE2CoordinateIndexPerNode(referenceNode));
 			for (Index c = 0; c < columns; c++)

@@ -223,10 +223,6 @@ Real CObjectContactSphereCurve::PostNewtonStep(const MarkerDataStructure& marker
 	return discontinuousError;
 }
 
-void CObjectContactSphereCurve::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -240,7 +236,7 @@ void VisualizationObjectContactSphereCurve::UpdateGraphics(const VisualizationSe
 	const CObjectContactSphereCurveParameters& parameters = cItem->GetParameters();
 	const CMarker& sphereMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[1]];
-	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves);
 
 	//the marker data of the sphere; the curve marker has no position of its own
 	MarkerDataStructure markerData;

@@ -362,12 +362,6 @@ Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataS
     return discontinuousError;
 }
 
-//! AUTO:  function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectConnectorCoordinateSpringDamperExt::PostDiscontinuousIterationStep()
-{
-
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

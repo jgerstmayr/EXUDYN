@@ -43,13 +43,13 @@ The parameters of `VObjectContactCurveSurface`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **pointsPerSegment** | PInt |  | 8 | the number of cylinders per segment of the drawn tube |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the tube; if R==-1, the colors of contact.color are used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the tube and the curve; if R==-1, the colors of contact.color are used |
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the tube along the curve with `contact.show.cylinders`, the curve as lines with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
+Drawn as [all contacts](#sec-drawing-objectscontact); the tube along the curve with `contact.show.cylinders`, the curve as lines in `contact.color.curves` with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.surfaces`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.surfaceNormals`](#sec-vsettingscontactshow), [`contact.show.surfaces`](#sec-vsettingscontactshow), [`contact.surfaceMinTiling`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`openGL.advanced.curvedTriangleMaxTiling`](#sec-vsettingsopengladvanced), [`openGL.advanced.curvedTriangleTilingAngle`](#sec-vsettingsopengladvanced).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.surfaces`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.surfaceNormals`](#sec-vsettingscontactshow), [`contact.show.surfaces`](#sec-vsettingscontactshow), [`contact.surfaceMinTiling`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`openGL.advanced.curvedTriangleMaxTiling`](#sec-vsettingsopengladvanced), [`openGL.advanced.curvedTriangleTilingAngle`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 

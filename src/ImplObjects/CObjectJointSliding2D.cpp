@@ -413,11 +413,6 @@ Real CObjectJointSliding2D::PostNewtonStep(const MarkerDataStructure& markerData
 	return discontinuousError;
 }
 
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CObjectJointSliding2D::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

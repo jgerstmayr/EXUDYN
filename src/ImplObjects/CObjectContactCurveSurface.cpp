@@ -286,10 +286,6 @@ Real CObjectContactCurveSurface::PostNewtonStep(const MarkerDataStructure& marke
 	return discontinuousError;
 }
 
-void CObjectContactCurveSurface::PostDiscontinuousIterationStep()
-{
-}
-
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //VISUALIZATION
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -304,7 +300,7 @@ void VisualizationObjectContactCurveSurface::UpdateGraphics(const VisualizationS
 	const CMarker& curveMarker = *systemData.GetCMarkers()[parameters.markerNumbers[0]];
 	CurveMarkerData curve;
 	DrawContactSurface(visualizationSettings, vSystem, itemID, *systemData.GetCMarkers()[parameters.markerNumbers[1]], visualizationSettings.contact.color.surfaces);
-	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.connectors.defaultColor);
+	DrawContactCurve(visualizationSettings, vSystem, itemID, curveMarker, (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves);
 
 	if (visualizationSettings.contact.show.cylinders && parameters.curveRadius > 0.)
 	{

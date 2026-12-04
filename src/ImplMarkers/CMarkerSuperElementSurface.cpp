@@ -252,7 +252,7 @@ static void SmoothSurfaceData(const CMarkerSuperElementSurface& marker, const CO
 		const Index columns = face.HasCoordinateSubset() ? face.globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
 		static thread_local ResizableMatrix J[3];
 		for (Index j = 0; j < 3; j++) { J[j].SetNumberOfRowsAndColumns(3, columns); J[j].SetAll(0.); }
-		static thread_local Matrix nodeJacobian;
+		static thread_local ResizableMatrix nodeJacobian; //resizable: the patches differ in their number of coordinates
 		static thread_local std::vector<Vector3D> direction;
 		direction.assign(n, Vector3D(0.));
 		for (Index i = 0; i < n; i++)
@@ -380,7 +380,7 @@ void CMarkerSuperElementSurface::ComputeSurfaceData(const CSystemData& cSystemDa
 		const Index columns = face.HasCoordinateSubset() ? face.globalODE2Coordinates.NumberOfItems() : cObject.GetODE2Size();
 		static thread_local ResizableMatrix J[3];
 		for (Index j = 0; j < 3; j++) { J[j].SetNumberOfRowsAndColumns(3, columns); J[j].SetAll(0.); }
-		static thread_local Matrix nodeJacobian;
+		static thread_local ResizableMatrix nodeJacobian; //resizable: the patches differ in their number of coordinates
 		for (Index k = 0; k < nodes; k++)
 		{
 			MeshNodeJacobian(*this, cObject, patch, k, nodeJacobian);

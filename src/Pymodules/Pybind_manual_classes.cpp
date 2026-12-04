@@ -215,13 +215,13 @@ void PySetLinalgOutputFormatPython(bool flagPythonFormat)
 
 
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-extern Index array_new_counts;		//global counter of item allocations; is increased every time a new is called
-extern Index array_delete_counts;	//global counter of item deallocations; is increased every time a delete is called
-extern Index vector_new_counts;	//global counter of item allocations; is increased every time a new is called
-extern Index vector_delete_counts; //global counter of item deallocations; is increased every time a delete is called
-extern Index matrix_new_counts;	//global counter of item allocations; is increased every time a new is called
-extern Index matrix_delete_counts; //global counter of item deallocations; is increased every time a delete is called
-extern Index linkedDataVectorCast_counts; //global counter for unwanted type conversion from LinkedDataVector to Vector
+extern thread_local Index array_new_counts;		//global counter of item allocations; is increased every time a new is called
+extern thread_local Index array_delete_counts;	//global counter of item deallocations; is increased every time a delete is called
+extern thread_local Index vector_new_counts;	//global counter of item allocations; is increased every time a new is called
+extern thread_local Index vector_delete_counts; //global counter of item deallocations; is increased every time a delete is called
+extern thread_local Index matrix_new_counts;	//global counter of item allocations; is increased every time a new is called
+extern thread_local Index matrix_delete_counts; //global counter of item deallocations; is increased every time a delete is called
+extern thread_local Index linkedDataVectorCast_counts; //global counter for unwanted type conversion from LinkedDataVector to Vector
 #endif
 
 
@@ -949,7 +949,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return list;
 			}, "the linear algebra micro-benchmark of this build (#3410): the time per call in ns of the operations of the computation functions of objects, markers and connectors and of the assembly, with Eigen as the reference: vector add, scale and MultAdd over sizes 3 to 500 and across the threading limit (group vector), Matrix3D, 6 x 6 and transformations (small), J^T f and J^T K J of a 3 x n Jacobian (jacobian), matrix times vector and the dense factorization and solve (dense), local Jacobians into the sparse triplets (assembly), AutoDiff<12> (autodiff), and a matrix of compile-time size as prototype; returns a list of dictionaries with group, library, operation, size, threads, nsPerCall and checkSum; each operation runs for at least minimumTime seconds; numberOfThreads > 1 adds the multithreaded vectors above the threading limit",
 			py::arg("minimumTime") = 0.05, py::arg("numberOfThreads") = 1)
-		.def_static("InfoStat", &PythonInfoStat, "Retrieve list of global information on memory allocation and other counts as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag", py::arg("writeOutput") = true)
+		.def_static("InfoStat", &PythonInfoStat, "Retrieve list of information on memory allocation and other counts of the calling thread (the render thread counts its own) as list:[array_new_counts, array_delete_counts, vector_new_counts, vector_delete_counts, matrix_new_counts, matrix_delete_counts, linkedDataVectorCast_counts]; May be extended in future; if writeOutput==True, it additionally prints the statistics; counts for new vectors and matrices should not depend on numberOfSteps, except for some objects such as ObjectGenericODE2 and for (sensor) output to files; Not available if code is compiled with __FAST_EXUDYN_LINALG flag", py::arg("writeOutput") = true)
 
 #ifdef PERFORM_UNIT_TESTS
 			.def("RunCppUnitTests", &PySpecial::SpecialRunUnitTests, "Run C++ unit tests and return int with 'number of fails' (0 if all tests passed); reportOnPass=True also outputs the passed tests; printOutput prints according output to console",

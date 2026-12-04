@@ -46,8 +46,8 @@
 #include "Utilities/BasicDefinitions.h"
 
 #ifdef __EXUDYN_RUNTIME_CHECKS__
-extern Index matrix_new_counts; //global counter of item allocations; is increased every time a new is called
-extern Index matrix_delete_counts; //global counter of item deallocations; is increased every time a delete is called
+extern thread_local Index matrix_new_counts; //global counter of item allocations; is increased every time a new is called
+extern thread_local Index matrix_delete_counts; //global counter of item deallocations; is increased every time a delete is called
 #endif
 
 template <typename T> class ResizableMatrixBase;
