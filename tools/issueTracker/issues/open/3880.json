@@ -1,0 +1,13 @@
+{
+  "number": 3880,
+  "title": "ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The segments of the cable that are not in contact are drawn whenever any of contact.show.curves, circles, points or forces is on, so switching off show.curves leaves the cable segments drawn. They are drawn only with contact.show.curves, in contact.color.curves unless the item has a color; the colors of the contact states stay.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "file": "src/ImplObjects/CObjectContactFrictionCircleCable2D.cpp",
+  "line": "623"
+}

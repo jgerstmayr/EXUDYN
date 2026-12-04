@@ -1,0 +1,12 @@
+{
+  "number": 3882,
+  "title": "createInfo: what a Create function added, and the Create functions returning the handle of their main item",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Section 4 of itemHandles.md: a Create function stores the items it added in the MainSystem, keyed by its main item, read as oJoint.createInfo; every Create function returns the index of its main item; returnDict of CreateMassPoint and CreateRigidBody built from it. First a table of all Create functions with their main item and the items they add, to be decided; then the attributes per Create function.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "file": "docs/dev/design/itemHandles.md"
+}

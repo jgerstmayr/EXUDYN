@@ -1,0 +1,12 @@
+{
+  "number": 3881,
+  "title": "ObjectContactCurveSurface and ObjectContactSurfaceSurface share one loop over their contact points",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "Both items run the same loop over the integration points of curve or surface 0: the closest point on surface 1, the gap, the contact state, the force and the Jacobian contribution, each in its own copy; they differ in the source of the points and in how a closest-point search that does not converge is recorded. One shared function, with the source of the points as the only difference, holds the loop once; the results stay unchanged.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "file": "src/ImplObjects/SurfaceContact.h"
+}
