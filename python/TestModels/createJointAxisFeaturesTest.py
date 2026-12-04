@@ -17,6 +17,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+from exudyn import cMath
 from exudyn.utilities import * #includes itemInterface, rigidBodyUtilities and JointAxisFeatures
 import exudyn.graphics as graphics
 import numpy as np
@@ -31,14 +32,14 @@ def Check(condition, text):
         exu.Print('createJointAxisFeaturesTest failed:', text)
 
 def UFangle(mbs, t, itemNumber, offset): #the set value of a servo constraint
-    return 0.4*(1 - np.cos(2*np.pi*t))
+    return 0.4*(1 - cMath.cos(2*np.pi*t))
 def UFangle_t(mbs, t, itemNumber, offset):
-    return 0.8*np.pi*np.sin(2*np.pi*t)
+    return 0.8*np.pi*cMath.sin(2*np.pi*t)
 
 #the PD servo: its set value is the offset of the connector, set in a PreStepUserFunction
 def PreStepPD(mbs, t, connector):
-    mbs.SetObjectParameter(connector, 'offset', 0.3*np.sin(3*t))
-    mbs.SetObjectParameter(connector, 'velocityOffset', 0.9*np.cos(3*t))
+    mbs.SetObjectParameter(connector, 'offset', 0.3*cMath.sin(3*t))
+    mbs.SetObjectParameter(connector, 'velocityOffset', 0.9*cMath.cos(3*t))
     return True
 
 #the joint types: (Create function, its arguments, the axis of the joint frame, the free rotation)
