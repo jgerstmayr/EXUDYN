@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 118 | 1.14.119 |
+| 1.14 | Parker | 119 | 1.14.120 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.120** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointAxisFeatures with markers in itemNumbers (#3887)
+  - description: the joint coordinate by a relative coordinate marker of two markers instead of two bodies (rotation and translation), so that a rigid marker, also of a superelement, can carry the axis features
+  - **notes:** JointAxisFeatures of a joint given by rigid markers in itemNumbers: the joint coordinate between the two markers by the new MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate, which take any two rigid markers (of a body, a node, a superelement or a kinematic tree) and act on the coordinates of both, so that e.g. a revolute joint on a marker of an ObjectFFRFreducedOrder gets a spring, limits, friction or a servo; a joint between two bodies keeps its markers of bodies. AddJointAxisFeatures takes itemNumbers instead of bodyNumbers.
+  - date resolved: **2026-12-05 00:13**, date raised: 2026-12-04
 - **1.14.119** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The implicit solver fails at a polytope edge with friction (#3888)
   - description: hydraulicTipper.py: CreateConvexConvexContact with friction, crates tipping over the rear edge of the bed at t = 5.61 s; the implicit solver fails, the example uses RK44
   - **notes:** hydraulicTipper.py runs with the implicit solver and a revolute joint as the hinge of the bed: the minimum step size of 1e-6 keeps the step reductions, where a contact point of a crate switches, above the round-off of the stiff pressure equations of the hydraulic cylinder; useExplicitSolver = True runs it with RK44 and a stiff spring-damper as the hinge.

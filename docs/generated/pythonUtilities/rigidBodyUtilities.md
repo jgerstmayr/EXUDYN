@@ -1196,4 +1196,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 - **class function description**: the parameters of the ObjectConnectorCoordinateSpringDamperExt of the axis, as a dict, without its markers and data node: the one place of the mapping of the fields to the item
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeatures.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/jointAxisFeatures.py) (Ex), [`createJointAxisFeaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createJointAxisFeaturesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeatures.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/jointAxisFeatures.py) (Ex), [`createJointAxisFeaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createJointAxisFeaturesTest.py) (TM), [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointAxisFeaturesMarkersTest.py) (TM)

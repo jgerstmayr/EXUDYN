@@ -456,7 +456,7 @@ inline void CSystemData::ComputeMarkerODE2LTGarray(Index markerNumber, ArrayInde
 			}
 		}
 	}
-	else if (!(marker->GetType() & Marker::Node) && !(marker->GetType() & Marker::Object))
+	else if (!(marker->GetType() & Marker::Node) && !(marker->GetType() & Marker::Object) && !marker->GetODE2CoordinateSubset())
 	{
 		pout << "ComputeMarkerODE2LTGarray: ERROR: invalid MarkerType: not implemented in CSystem::AssembleLTGLists\n";
 	}
@@ -546,7 +546,7 @@ inline void CSystemData::ComputeMarkerODE1DataLTGarray(Index markerNumber, Array
 			}
 		}
 	}
-	else if (!(marker->GetType() & Marker::Node) && !(marker->GetType() & Marker::Object))
+	else if (!(marker->GetType() & Marker::Node) && !(marker->GetType() & Marker::Object) && !marker->GetNumberOfMarkers())
 	{
 		pout << "ComputeMarkerODE1DataLTGarray: ERROR: invalid MarkerType: not implemented in CSystem::AssembleLTGLists\n";
 	}

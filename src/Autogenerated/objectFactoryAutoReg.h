@@ -1178,6 +1178,26 @@ bool MainMarkerBodiesRelativeRotationCoordinateIsRegistered = ClassFactoryItem<M
 		return item;
 	});
 
+bool MainMarkerRelativeTranslationCoordinateIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("RelativeTranslationCoordinate", []
+	{ //AUTO: 
+		CMarkerRelativeTranslationCoordinate* cItem = new CMarkerRelativeTranslationCoordinate();							//new point Marker
+		MainMarker* item = new MainMarkerRelativeTranslationCoordinate(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerRelativeTranslationCoordinate* vItem = new VisualizationMarkerRelativeTranslationCoordinate();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
+bool MainMarkerRelativeRotationCoordinateIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("RelativeRotationCoordinate", []
+	{ //AUTO: 
+		CMarkerRelativeRotationCoordinate* cItem = new CMarkerRelativeRotationCoordinate();							//new point Marker
+		MainMarker* item = new MainMarkerRelativeRotationCoordinate(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerRelativeRotationCoordinate* vItem = new VisualizationMarkerRelativeRotationCoordinate();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainMarkerSuperElementPositionIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("SuperElementPosition", []
 	{ //AUTO: 
 		CMarkerSuperElementPosition* cItem = new CMarkerSuperElementPosition();							//new point Marker

@@ -958,6 +958,18 @@ markerFunctions = [
         args='',
         description='the marker whose coordinates and frame this marker uses, or invalid: a curve marker on a rigid marker'),
 
+    ItemFunctionLib(classType='Marker', pythonName='GetNumberOfMarkers',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='',
+        description='the number of the markers this marker is made of, e.g. the two rigid markers of a relative coordinate marker; 0 for a marker on objects or nodes'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetMarkerNumber',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='Index localIndex',
+        description='the marker localIndex of the markers this marker is made of'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetRadialKinematics',
         type=TBool, destination=DestComp,
         cFlags=CFConst,
@@ -1044,7 +1056,7 @@ markerFunctions = [
     ItemFunctionLib(classType='Marker', pythonName='GetODE2CoordinateSubset',
         type='const ArrayIndex*', destination=DestComp,
         cFlags=CFConst,
-        description='the global ODE2 coordinates of a marker that depends on a part of the coordinates of its object only, in the order of the columns of its Jacobians; nullptr: all coordinates'),
+        description='the global ODE2 coordinates of a marker that depends on a part of the coordinates of its object only, or on those of the markers it is made of, in the order of the columns of its Jacobians; nullptr: all coordinates of its objects and nodes'),
 
     ItemFunctionLib(classType='Marker', pythonName='PostNewtonStep',
         type=Tvoid, destination=DestComp,

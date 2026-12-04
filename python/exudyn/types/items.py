@@ -2410,6 +2410,37 @@ items = {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
     },
   },
+  'MarkerRelativeTranslationCoordinate': {
+    'kind': 'Marker',
+    'types': ['Coordinate'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'the two rigid markers between which the relative translation is measured'},
+      'axis0': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[1.,0.,0.]', 'mustBeGiven': False, 'description': 'unit axis in the frame of marker 0, along which the relative translation is measured'},
+      'offset': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'translation offset [SI:m] subtracted from the translation; can be used to change the zero position'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+    },
+  },
+  'MarkerRelativeRotationCoordinate': {
+    'kind': 'Marker',
+    'types': ['Node', 'Coordinate', 'HasPostNewton'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "marker's unique name"},
+      'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'the two rigid markers between which the relative rotation is measured'},
+      'nodeNumber': {'type': 'NodeIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'node number of NodeGenericData with 1 coordinate which contains the previous angle for the continuation of the angle (initialize it if needed); without a node, the angle jumps outside :math:`\\pm \\pi`'},
+      'axis0': {'type': 'Vector3D', 'size': '3', 'range': '', 'default': '[1.,0.,0.]', 'mustBeGiven': False, 'description': 'unit axis in frame :math:`f_0` (marker 0 turned by localRotation0), about which the relative rotation is measured'},
+      'localRotation0': {'type': 'Matrix3D', 'size': '9', 'range': '', 'default': 'IIDiagMatrix(rowsColumns=3,value=1)', 'mustBeGiven': False, 'description': 'rotation of frame :math:`f_0` relative to marker 0; e.g. the joint frame where the frame of the marker is another'},
+      'localRotation1': {'type': 'Matrix3D', 'size': '9', 'range': '', 'default': 'IIDiagMatrix(rowsColumns=3,value=1)', 'mustBeGiven': False, 'description': 'rotation of frame :math:`f_1` relative to marker 1'},
+      'offset': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'rotation offset [SI:1] subtracted from the measured rotation; can be used to change the zero rotation'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+    },
+  },
   'MarkerSuperElementPosition': {
     'kind': 'Marker',
     'types': ['Body', 'Object', 'Position', 'SuperElement'],

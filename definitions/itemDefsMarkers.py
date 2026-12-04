@@ -1139,6 +1139,274 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerRelativeTranslationCoordinate   +++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerRelativeTranslationCoordinate',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r'A coordinate marker of two rigid markers which gives the translation of marker 1 relative to marker 0 along an axis of the frame of marker 0, for coordinate connectors and constraints, e.g. as the joint coordinate of a prismatic joint between markers of a rigid body, a node or a superelement. It assumes that the markers move relative to each other only along this axis, e.g. held by a prismatic joint.',
+    classType=ClassTypeMarker,
+    miniExample=r"""    #the translation of a body relative to the ground along x, held by a coordinate constraint
+    inertia = InertiaCuboid(density=1000, sideLengths=[0.4,0.2,0.1])
+    node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0,0,0, 0,0,0]))
+    body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(),
+                                         inertia=inertia.GetInertia6D()))
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    m1 = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
+    mRel = mbs.AddMarker(MarkerRelativeTranslationCoordinate(markerNumbers=[m0, m1], axis0=[1,0,0]))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
+    mbs.AddObject(ObjectConnectorCoordinate(markerNumbers=[mGround, mRel], offset=0.3))
+
+    mbs.Assemble()
+    mbs.SolveDynamic()
+
+    #the body is held 0.3 along x of the ground
+    exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[0] #0.3
+    """,
+    miniExamplePerformanceTest={'numberOfSteps': 400000},
+    detailedDescription=r"""    The marker takes the positions $\LU{0}{\pv}_{m0}$, $\LU{0}{\pv}_{m1}$ and the rotation matrix
+    $\LU{0,m_0}{\Rot}_{m0}$ of its two markers. The global axis is
+
+
+    $$
+                        \LU{0}{\av}_0 = \LU{0,m_0}{\Rot}_{m0} \LU{m_0}{\av}_0
+                        $$
+
+    and the relative translation is
+
+
+    $$
+                        t =  \LU{0}{\av}_0\tp (\pv_{m1} - \pv_{m0}) - x_\mathrm{off}
+                        $$
+
+    Its velocity, for coordinate spring-dampers or constraints at the velocity level, is
+
+
+    $$
+                        \dot t = \LU{0}{\av}_0\tp (\dot \pv_{m1} - \dot \pv_{m0}) + \LU{0}{\dot \av}_0\tp (\pv_{m1} - \pv_{m0})
+                        $$
+
+    The Jacobian is that of the relative velocity along the axis, without the $\dot \av_0$ part, in the columns of the
+    coordinates of marker 0 followed by those of marker 1; a connector on the marker acts on exactly these
+    coordinates. The same quantity between two bodies: MarkerBodiesRelativeTranslationCoordinate.
+
+    It is a coordinate marker: coordinate connectors, coordinate constraints and `LoadCoordinate` use it.
+    Both markers must give position and orientation with their Jacobians (MarkerBodyRigid, MarkerNodeRigid,
+    MarkerSuperElementRigid, MarkerKinematicTreeRigid) and be added before it; `Assemble()` refuses others.
+""",
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m_0,m_1]\tp$the two rigid markers between which the relative translation is measured"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='axis0',
+            defaultValue='Vector3D({1.,0.,0.})',
+            description=r"""$\LU{m_0}{\av}_0$unit axis in the frame of marker 0, along which the relative translation is measured"""),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='offset',
+            defaultValue=0.,
+            description=r"""$x_\mathrm{off}$translation offset [SI:m] subtracted from the translation; can be used to change the zero position"""),
+        ItemParameter(type=TArrayIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='globalODE2Coordinates',
+            defaultValue='ArrayIndex()',
+            description=r'the global ODE2 coordinates of marker 0 followed by those of marker 1, computed at Assemble'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='numberOfCoordinates0',
+            defaultValue='0',
+            description=r'the number of the coordinates of marker 0 in globalODE2Coordinates'),
+        ItemFunctionDef('GetNumberOfMarkers',
+            implementation='return 2;'),
+        ItemFunctionDef('GetMarkerNumber', args='Index localIndex',
+            implementation='return parameters.markerNumbers[localIndex];'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('GetODE2CoordinateSubset',
+            implementation='return &globalODE2Coordinates;'),
+        ItemTypes('Marker', ['Coordinate'],
+            description=r'return marker type (for body treatment in computation)'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 1;'),
+        ItemFunctionDef('GetPosition'),
+        ItemFunctionDef('GetVelocity'),
+        ItemFunctionDef('GetRotationMatrix',
+            description='the rotation matrix of marker 0'),
+        ItemFunctionDef('GetAngularVelocity'),
+        ItemFunctionDef('GetAngularVelocityLocal',
+            description='the local angular velocity of marker 0'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemFunctionDef('ComputeMarkerDataJacobianDerivative'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "RelativeTranslationCoordinate";',
+            description=r"Get type name of marker (without keyword 'Marker'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerRelativeRotationCoordinate   ++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerRelativeRotationCoordinate',
+    cParentClass=ParentClassCMarker,
+    overallDescription=r'A coordinate marker of two rigid markers which gives the rotation of the frame of marker 1 relative to the frame of marker 0 about an axis, for coordinate connectors and constraints, e.g. as the joint coordinate of a revolute joint between markers of a rigid body, a node or a superelement. It assumes that the frames rotate relative to each other only about this axis, e.g. held by a revolute joint.',
+    classType=ClassTypeMarker,
+    miniExample=r"""    #the rotation of a body relative to the ground about z, held by a coordinate constraint;
+    #the data node continues the angle beyond +-pi
+    inertia = InertiaCuboid(density=1000, sideLengths=[0.4,0.2,0.1])
+    node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0,0,0, 0,0,0]))
+    body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(),
+                                         inertia=inertia.GetInertia6D()))
+    m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    m1 = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
+    nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=1, initialCoordinates=[0]))
+    mRel = mbs.AddMarker(MarkerRelativeRotationCoordinate(markerNumbers=[m0, m1], axis0=[0,0,1],
+                                                         nodeNumber=nData))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
+    oHold = mbs.AddObject(ObjectConnectorCoordinate(markerNumbers=[mGround, mRel]))
+    mbs.AddLoad(LoadTorqueVector(markerNumber=m1, loadVector=[0,0,2]))
+
+    mbs.Assemble()
+    mbs.SolveDynamic()
+
+    #the constraint holds the relative rotation about z against the torque: its force is the reaction torque
+    exu.sys['testResult'] = mbs.GetObjectOutput(oHold, exu.OutputVariableType.Force) #2
+    """,
+    miniExamplePerformanceTest={'numberOfSteps': 350000},
+    detailedDescription=r"""    With a data node, the marker gives the joint coordinate over any number of turns, for the control and the
+    drive of a joint; the routes to measure and to control the rotation of a joint: {ref}`sec-joint-rotations`.
+
+    The marker takes the rotation matrices $\LU{0,m_0}{\Rot}_{m0}$ and $\LU{0,m_1}{\Rot}_{m1}$ of its two markers,
+    turned by `localRotation0` and `localRotation1` into the frames $f_0$ and $f_1$ between which the rotation is
+    measured, $\LU{0,f_0}{\Rot}_{f0} = \LU{0,m_0}{\Rot}_{m0} \LU{m_0,f_0}{\Rot}$ and
+    $\LU{0,f_1}{\Rot}_{f1} = \LU{0,m_1}{\Rot}_{m1} \LU{m_1,f_1}{\Rot}$. With an orthonormal basis whose first axis is
+    `axis0`,
+
+
+    $$
+                        \LU{f_0,b}{\Rot}_b = \left[\LU{f_0}{\av}_0, \LU{f_0}{\yv}_b, \LU{f_0}{\zv}_b\right]
+                        $$
+
+    the relative rotation, transformed into this basis, is
+
+
+    $$
+                        \LU{b}{\Rot}_{rel} = \LU{b,f_0}{\Rot}_b \, \LU{f_0,0}{\Rot}_{f0} \LU{0,f_1}{\Rot}_{f1} \, \LU{f_0,b}{\Rot}_b
+                        $$
+
+    and its angle about the axis is
+
+
+    $$
+                        \varphi = \mathrm{atan2}(\LU{b}{\Rot}_{rel}[2,1],\LU{b}{\Rot}_{rel}[1,1]) - x_\mathrm{off}
+                        $$
+
+    With the global axis $\LU{0}{\av}_0 = \LU{0,f_0}{\Rot}_{f0} \LU{f_0}{\av}_0$ and the global angular velocities
+    $\LU{0}{\tomega}_{m0}$, $\LU{0}{\tomega}_{m1}$ of the markers, the angular velocity about the axis, for coordinate
+    spring-dampers or constraints at the velocity level, is
+
+
+    $$
+                        \dot \varphi = \LU{0}{\av}_0\tp \left( \LU{0}{\tomega}_{m1} - \LU{0}{\tomega}_{m0} \right)
+                        $$
+
+    The Jacobian is that of $\dot \varphi$, in the columns of the coordinates of marker 0 followed by those of marker
+    1; a connector on the marker acts on exactly these coordinates. The same quantity between two bodies:
+    MarkerBodiesRelativeRotationCoordinate.
+
+    It is a coordinate marker: coordinate connectors, coordinate constraints and `LoadCoordinate` use it.
+    Both markers must give position and orientation with their Jacobians (MarkerBodyRigid, MarkerNodeRigid,
+    MarkerSuperElementRigid, MarkerKinematicTreeRigid) and be added before it; `Assemble()` refuses others.
+""",
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumbers',
+            defaultValue='ArrayIndex({ EXUstd::InvalidIndex, EXUstd::InvalidIndex })',
+            description=r"""$[m_0,m_1]\tp$the two rigid markers between which the relative rotation is measured"""),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r"""node number of NodeGenericData with 1 coordinate which contains the previous angle for the continuation of the angle (initialize it if needed); without a node, the angle jumps outside $\pm \pi$"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='axis0',
+            defaultValue='Vector3D({1.,0.,0.})',
+            description=r"""$\LU{f_0}{\av}_0$unit axis in frame $f_0$ (marker 0 turned by localRotation0), about which the relative rotation is measured"""),
+        ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
+            pythonName='localRotation0',
+            defaultValue='EXUmath::unitMatrix3D',
+            description=r"""$\LU{m_0,f_0}{\Rot}$rotation of frame $f_0$ relative to marker 0; e.g. the joint frame where the frame of the marker is another"""),
+        ItemParameter(type=TMatrixND(3, 3), destination=DestComp+DestParam,
+            pythonName='localRotation1',
+            defaultValue='EXUmath::unitMatrix3D',
+            description=r"""$\LU{m_1,f_1}{\Rot}$rotation of frame $f_1$ relative to marker 1"""),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='offset',
+            defaultValue=0.,
+            description=r"""$x_\mathrm{off}$rotation offset [SI:1] subtracted from the measured rotation; can be used to change the zero rotation"""),
+        ItemParameter(type=TArrayIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='globalODE2Coordinates',
+            defaultValue='ArrayIndex()',
+            description=r'the global ODE2 coordinates of marker 0 followed by those of marker 1, computed at Assemble'),
+        ItemParameter(type=TIndex, destination=DestComp, cFlags=CFMutable+CFNoInterface,
+            pythonName='numberOfCoordinates0',
+            defaultValue='0',
+            description=r'the number of the coordinates of marker 0 in globalODE2Coordinates'),
+        ItemFunctionDef('GetNumberOfMarkers',
+            implementation='return 2;'),
+        ItemFunctionDef('GetMarkerNumber', args='Index localIndex',
+            implementation='return parameters.markerNumbers[localIndex];'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='return parameters.nodeNumber;'),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber = nodeNumber;'),
+        ItemFunctionDef('AssembleCoordinates'),
+        ItemFunctionDef('GetODE2CoordinateSubset',
+            implementation='return &globalODE2Coordinates;'),
+        ItemTypes('Marker', ['Node', 'Coordinate', 'HasPostNewton'],
+            description=r'return marker type (for body treatment in computation)'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 1;'),
+        ItemFunctionDef('GetPosition'),
+        ItemFunctionDef('GetVelocity'),
+        ItemFunctionDef('GetRotationMatrix',
+            description='the rotation matrix of frame f0'),
+        ItemFunctionDef('GetAngularVelocity'),
+        ItemFunctionDef('GetAngularVelocityLocal',
+            description='the local angular velocity of marker 0'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemFunctionDef('ComputeMarkerDataJacobianDerivative'),
+        ItemFunctionDef('PostNewtonStep'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "RelativeRotationCoordinate";',
+            description=r"Get type name of marker (without keyword 'Marker'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MarkerSuperElementPosition   ++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(

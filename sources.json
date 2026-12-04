@@ -36,6 +36,8 @@
         "src/ImplMarkers/CMarkerNodeRotationCoordinate.cpp",
         "src/ImplMarkers/CMarkerNodeUser.cpp",
         "src/ImplMarkers/CMarkerObjectODE2Coordinates.cpp",
+        "src/ImplMarkers/CMarkerRelativeRotationCoordinate.cpp",
+        "src/ImplMarkers/CMarkerRelativeTranslationCoordinate.cpp",
         "src/ImplMarkers/CMarkerRigidCurve.cpp",
         "src/ImplMarkers/CMarkerRigidSurface.cpp",
         "src/ImplMarkers/CMarkerShellSurface.cpp",

@@ -21,13 +21,13 @@ static const char* const itemParameterTypeNames[] = {"",
     "ObjectJointHelicalZ", "ObjectJointSpherical", "ObjectJointRollingDisc", "ObjectJointRevolute2D", "ObjectJointPrismatic2D", "ObjectJointCurve",
     "ObjectJointCurve2D", "ObjectJointSliding2D", "ObjectJointALEMoving2D", "MarkerBodyMass", "MarkerBodyPosition", "MarkerBodyRigid",
     "MarkerNodePosition", "MarkerNodeRigid", "MarkerNodeCoordinate", "MarkerNodeCoordinates", "MarkerNodeODE1Coordinate", "MarkerNodeRotationCoordinate",
-    "MarkerBodiesRelativeTranslationCoordinate", "MarkerBodiesRelativeRotationCoordinate", "MarkerSuperElementPosition", "MarkerSuperElementRigid", "MarkerSuperElementInterface", "MarkerKinematicTreeRigid",
-    "MarkerObjectODE2Coordinates", "MarkerBodyCable2DShape", "MarkerBodyCable2DCoordinates", "MarkerBodyUser", "MarkerNodeUser", "MarkerRigidCurve",
-    "MarkerRigidSurface", "MarkerShellSurface", "MarkerSuperElementSurface", "MarkerBeamCurve", "MarkerSuperElementCurve", "LoadForceVector",
-    "LoadTorqueVector", "LoadMassProportional", "LoadCoordinate", "LoadDistributed", "SensorNode", "SensorObject",
-    "SensorBody", "SensorSuperElement", "SensorKinematicTree", "SensorMarker", "SensorLoad", "SensorUserFunction",
-    "MaterialSolidBasic", "MaterialSolidNeoHooke", "MaterialSolidMooneyRivlin", "MaterialSolidUser",
+    "MarkerBodiesRelativeTranslationCoordinate", "MarkerBodiesRelativeRotationCoordinate", "MarkerRelativeTranslationCoordinate", "MarkerRelativeRotationCoordinate", "MarkerSuperElementPosition", "MarkerSuperElementRigid",
+    "MarkerSuperElementInterface", "MarkerKinematicTreeRigid", "MarkerObjectODE2Coordinates", "MarkerBodyCable2DShape", "MarkerBodyCable2DCoordinates", "MarkerBodyUser",
+    "MarkerNodeUser", "MarkerRigidCurve", "MarkerRigidSurface", "MarkerShellSurface", "MarkerSuperElementSurface", "MarkerBeamCurve",
+    "MarkerSuperElementCurve", "LoadForceVector", "LoadTorqueVector", "LoadMassProportional", "LoadCoordinate", "LoadDistributed",
+    "SensorNode", "SensorObject", "SensorBody", "SensorSuperElement", "SensorKinematicTree", "SensorMarker",
+    "SensorLoad", "SensorUserFunction", "MaterialSolidBasic", "MaterialSolidNeoHooke", "MaterialSolidMooneyRivlin", "MaterialSolidUser",
 };
-static const Index numberOfItemParameterTypes = 137;
+static const Index numberOfItemParameterTypes = 139;
 
 #endif //ITEMPARAMETERTYPES__H

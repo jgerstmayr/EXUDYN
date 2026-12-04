@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  19:25:54 (last modified)
+* @date         2026-12-04  23:40:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -107,7 +107,7 @@ public: // AUTO:
     //! AUTO:  operations done when the coordinates of the system are assembled, before the coordinate lists of the connectors and loads
     virtual void AssembleCoordinates(const CSystemData& cSystemData) override;
 
-    //! AUTO:  the global ODE2 coordinates of a marker that depends on a part of the coordinates of its object only, in the order of the columns of its Jacobians; nullptr: all coordinates
+    //! AUTO:  the global ODE2 coordinates of a marker that depends on a part of the coordinates of its object only, or on those of the markers it is made of, in the order of the columns of its Jacobians; nullptr: all coordinates of its objects and nodes
     virtual const ArrayIndex* GetODE2CoordinateSubset() const override
     {
         return markerInterface.HasCoordinateSubset() ? &markerInterface.globalODE2Coordinates : nullptr;

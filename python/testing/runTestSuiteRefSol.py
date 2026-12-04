@@ -237,6 +237,7 @@ def TestExamplesReferenceSolution():
         'coordinateSpringDamperExtPostNewtonUserFunctionTest.py':6.762964784563945, #new 2026-12-04: custom limit stops by springForceUserFunction and postNewtonStepUserFunction, Python and symbolic, against the built-in ones (#3874)
         'coordinateSpringDamperExtImpactModelTest.py':12.027286825237871, #new 2026-12-04: the impact models of the limit stops and the flanks, the rebound velocity ratio is the restitution coefficient (#3876)
         'createJointAxisFeaturesTest.py':14.718413210981803, #new 2026-12-04: JointAxisFeatures in CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint against the hand-built items, the refusals (#3877); 2026-12-04: a limit on one side, the universal joint, AddJointAxisFeatures (#3886)
+        'jointAxisFeaturesMarkersTest.py':1.5484633572393685, #new 2026-12-04: JointAxisFeatures of joints given by rigid markers, MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate, on a reduced flexible rotor (#3887)
         'interfaceNodesOnLineTest.py':9.019587434407653, #new 2026-11-29: interface nodes on a line or one node refused by RBE2, RBE3 and MarkerSuperElementRigid, a block hinged on an edge (#3793)
         'interfaceSharedNodesTest.py':2.993167131169858, #new 2026-11-29: RBE3 interfaces that share nodes, the constraints of the static modes, the reduced body against the full mesh; RBE2 refuses them (#3793)
         'interfaceJointFFRFTest.py':22.62705071431805, #2026-11-29: shorter (#3798), before 22.716333145459025; 2026-11-26: the von Mises stresses of both halves against the one body (#3748), before 10.6895396894277; 2026-11-26: the spring-damper as a layer (#3743), before 10.689601217578726; new 2026-11-26: ObjectJointInterface on the C profile against the one body, the stiff spring-damper, the solid half, a rigid end (#3742)
@@ -863,6 +864,8 @@ def MiniExamplesReferenceSolution():
         'MarkerNodeRotationCoordinate.py':2.0,
         'MarkerBodiesRelativeTranslationCoordinate.py':0.3,
         'MarkerBodiesRelativeRotationCoordinate.py':2.0,
+        'MarkerRelativeTranslationCoordinate.py':0.3,
+        'MarkerRelativeRotationCoordinate.py':2.0,
         'MarkerSuperElementRigid.py':0.49999999999999795,
         'MarkerSuperElementInterface.py':0., #new 2026-11-25 (#3733)
         'ObjectJointInterface.py':-78.47999999999999, #new 2026-11-26 (#3742)

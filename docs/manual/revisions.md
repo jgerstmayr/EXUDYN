@@ -340,7 +340,13 @@ The development versions after 1.14.6, which lead to 1.15.
   one side only; a universal joint (`CreateGenericJoint` with two free rotations) takes features on both angles;
   `AddJointAxisFeatures` of `exudyn.misc.mainSystemExtensions` adds them to a joint built otherwise (#3886).
   `Examples/jointAxisFeatures.py`: a door against a stop on one side, an arm on a PD servo with backlash and friction,
-  a pendulum on a universal joint.
+  a pendulum on a universal joint. A joint given by rigid markers in `itemNumbers` takes `axisFeatures` too, also on a
+  marker of a superelement or of a node (#3887).
+- **`MarkerRelativeRotationCoordinate` and `MarkerRelativeTranslationCoordinate`** (#3887): the rotation and the
+  translation of one rigid marker relative to another as a coordinate marker, as `MarkerBodiesRelativeRotationCoordinate`
+  and `MarkerBodiesRelativeTranslationCoordinate` give them between two bodies; on any rigid marker - of a body, a
+  node, a superelement, a kinematic tree
+  ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/jointAxisFeaturesMarkersTest.py)).
 - **Robots**: the friction and the end stops of a joint are one `ObjectConnectorCoordinateSpringDamperExt` (#3884),
   in `jointFrictionList` and `jointEndStopList` of the model, mapped as `JointAxisFeatures`.
 - **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of

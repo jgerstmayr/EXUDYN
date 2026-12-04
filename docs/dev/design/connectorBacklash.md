@@ -238,9 +238,14 @@ naming its argument; no item added without `axisFeatures`.
    robots are often solved explicitly.
 2. **A joint given by markers** (RG9.29.3): `itemNumbers` with rigid markers, the joint coordinate by a relative
    coordinate marker of two markers instead of two bodies, so that also a marker of a superelement carries the axis
-   features; refused until then. The proposal: section 8.5.
+   features (done, section 8.5).
 
-### 8.5 Proposal: the joint coordinate of two markers (RG9.29.3)
+### 8.5 The joint coordinate of two markers (RG9.29.3, done)
+
+Maintainer 2026-12-04: the names as proposed, the pair of two bodies kept on the markers of bodies, MarkerNodeRigid
+included. Done as proposed below; the Create functions name the marker of a body beside a marker
+`AxisBodyMarker<i>:<joint name>` (`axisBodyMarkerNumber<i>` in `createInfo`). `GetNumberOfMarkers` and `GetMarkerNumber`
+of CMarker name the two markers, so that the marker runs in the main thread where one of them does.
 
 **Two new markers**, beside the two of bodies, which stay:
 
@@ -272,6 +277,3 @@ allows rigid markers. The universal joint the same way, by `localRotation0/1`.
 limit, the servo), and a rigid body by MarkerBodyRigid against the markers of bodies (the same motion to round-off);
 a mini example for each marker; the refusals (a position marker, a marker added after).
 
-**Open for the maintainer**: (a) the names; (b) the pair of two bodies kept on the markers of bodies, or all pairs on
-the new markers (one way, but results move by round-off, and the markers of bodies would become a special case to
-deprecate later); (c) MarkerNodeRigid included (no extra work, it gives the Jacobians as the others).

@@ -285,6 +285,11 @@ public: //
 	//! the marker whose coordinates and frame this marker uses (a curve on a rigid marker), or invalid: the lists of
 	//! the coordinates of a connector take those of that marker
 	virtual Index GetCarrierMarkerNumber() const { return EXUstd::InvalidIndex; }
+	//! the number of the markers this marker is made of (the two rigid markers of a relative coordinate marker); 0 for
+	//! a marker on objects or nodes
+	virtual Index GetNumberOfMarkers() const { return 0; }
+	//! the marker localIndex of the markers this marker is made of
+	virtual Index GetMarkerNumber(Index localIndex) const { CHECKandTHROWstring("Invalid call to CMarker::GetMarkerNumber"); return EXUstd::InvalidIndex; }
 	//! appends the ODE2 coordinates of a curve marker on which the curve at segment depends, in the order of the columns
 	//! of its Jacobians; segment = -1: all coordinates of the curve
 	virtual void GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const { CHECKandTHROWstring("Invalid call to CMarker::GetCurveODE2Coordinates"); }

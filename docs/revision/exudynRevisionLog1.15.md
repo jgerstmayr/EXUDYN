@@ -2276,3 +2276,33 @@ RG4.60 to RG4.69.
   the rigid-body spring-damper as before, $h = 5\cdot10^{-4}$; `minimumStepSize` set for the implicit solver only, as
   the explicit solvers also reduce the step to the recommended step size of the contacts, and with $10^{-6}$ one crate
   fell through the pit floor (with the default it rests in the pit, as committed).
+
+<a id="rg9-29-3"></a>
+### RG9.29.3 — JointAxisFeatures of joints given by markers: the joint coordinate of two rigid markers (2026-12-04, #3887)
+
+- Maintainer 2026-12-04: the proposal of connectorBacklash.md section 8.5; the names as proposed, a pair of two bodies
+  kept on the markers of bodies (no result moves), MarkerNodeRigid included.
+- MarkerRelativeRotationCoordinate (markerNumbers, nodeNumber, axis0, localRotation0/1, offset) and
+  MarkerRelativeTranslationCoordinate (markerNumbers, axis0, offset): the formulas of the markers of bodies with the
+  data of the two markers (ComputeMarkerData of each, the second into a thread_local MarkerData). Their coordinates
+  are those of the two markers, composed in AssembleCoordinates by ComputeMarkerODE2LTGarray (markers in their order,
+  so a superelement marker has its subset already) and given as GetODE2CoordinateSubset, which the lists of the
+  connectors and loads take first: no change of CSystem. ComputeMarkerODE2LTGarray and ComputeMarkerODE1DataLTGarray
+  no longer print their error for such a marker (neither Node nor Object). CheckPreAssembleConsistency: two markers
+  with position and orientation, no curve or surface, added before; the Jacobian columns checked against the
+  coordinates in ComputeMarkerData.
+- CMarker::GetNumberOfMarkers, GetMarkerNumber (library functions of the definitions): a marker of markers runs in the
+  main thread where one of its markers does (CSystemAssemble, as the carrier of a curve marker).
+- AddJointAxisFeatures takes `itemNumbers` (was `bodyNumbers`, unreleased): with a marker in it the new markers between
+  the two markers, a body beside it getting a MarkerBodyRigid at its joint position (`AxisBodyMarker<i>:<joint>`,
+  `axisBodyMarkerNumber<i>` in the returned dict and createInfo); `_CheckJointAxisFeatures` allows MarkerBodyRigid,
+  MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid.
+- jointAxisFeaturesMarkersTest.py: a pendulum (revolute joint, the marker turned by 0.7 rad about x against the joint
+  frame) and a slider (prismatic joint on a MarkerNodeRigid), with bodies and with markers: smooth features differ by
+  1.7e-13 and 0; with friction and limits by 2e-9 and 1.4e-7, the switches amplifying the round-off (the two joints
+  share one solver); a reduced rotor (ObjectFFRFreducedOrder, static modes only, deterministic) on a revolute joint
+  at its MarkerSuperElementRigid with a spring, a limit at 0.5 and a torque: the joint coordinate equals the rotation
+  of the marker; the refusals of a position marker and of a marker added after. Result 1.5484633572393685. Mini
+  examples of the two markers (0.3, 2.0). createJointAxisFeaturesTest.py: the refusal of a marker in itemNumbers
+  replaced by that of a position marker, its result unchanged.
+- The type numbers of the items after the new markers moved by 2 (the parameter IDs are generated with them).

@@ -217,7 +217,7 @@ Check((mbs.systemData.NumberOfObjects(), mbs.systemData.NumberOfMarkers(), mbs.s
       == (nItems[0] + 1, nItems[1] + 2, nItems[2]), 'no axis items without axisFeatures')
 
 #the refusals: each raises and names the argument
-mMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localHT=exu.HT()))
+mMarker = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBody)) #not rigid
 refusals = [('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUserFunction=UFangle, limitsLower=-1, limitsUpper=1)),
             ('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUserFunction=UFangle, backlash=0.1)),
             ('servoOffsetUserFunction_t', lambda: JointAxisFeatures(servoOffsetUserFunction_t=UFangle_t)),
@@ -229,8 +229,8 @@ refusals = [('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUse
             ('impactModel', lambda: JointAxisFeatures(impactModel=3)),
             ('axisFeatures', lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0], axis=[0, 0, 1],
                                                             axisFeatures={5: JointAxisFeatures()})),
-            ('axisFeatures', lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, mMarker], position=[], axis=[0, 0, 1],
-                                                            axisFeatures=JointAxisFeatures(damping=1))),
+            ('features', lambda: AddJointAxisFeatures(mbs, 'refused', [oGround, mMarker], [0,0,0], [0,0,0], np.eye(3), np.eye(3), 5,
+                                                      JointAxisFeatures(damping=1))),
             ('axisFeatures', lambda: mbs.CreateGenericJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0],
                                                            constrainedAxes=[1,1,1, 1,1,0], axisFeatures={4: JointAxisFeatures()})),
             ('axisFeatures', lambda: mbs.CreateGenericJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0],

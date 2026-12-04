@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:59 (last modified)
+* @date         2026-12-04  23:40:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -131,7 +131,7 @@ public: // AUTO:
             {"Vcolor", 5}, {"VpointsPerSegment", 4}, {"Vshow", 3}, {"markerNumber", 1}, {"name", 0},
             {"segments", 2},
         };
-        static const ParameterIDTable table = {114, "MarkerRigidCurve", 6, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {116, "MarkerRigidCurve", 6, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

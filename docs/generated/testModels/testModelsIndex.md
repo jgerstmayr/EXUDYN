@@ -224,6 +224,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`itemParameterRenamesTest.py <itemParameterRenamesTest>` | The item parameters renamed in Exudyn 1.13 (#2814) - the prefix physics dropped, sphereRadius, the friction forces of ... |
 | {doc}`itemVisualizationArgumentTest.py <itemVisualizationArgumentTest>` | The visualization of an item is given as its VItem class, or as a dict with only the parameters that differ from the ... |
 | {doc}`jointArgsTest.py <jointArgsTest>` | Test for creation of joints with special GetJointArgs function |
+| {doc}`jointAxisFeaturesMarkersTest.py <jointAxisFeaturesMarkersTest>` | JointAxisFeatures of joints given by rigid markers in itemNumbers: the joint coordinate between two markers ... |
 | {doc}`jointCurve2DTest.py <jointCurve2DTest>` | ObjectJointCurve2D, a point or a 2D body guided along a curve in the plane: (a) a mass point hanging on a pinned ANCF ... |
 | {doc}`jointCurveTest.py <jointCurveTest>` | ObjectJointCurve on MarkerRigidCurve: (a) a mass point slides under gravity down a helix of two segments on the ground: ... |
 | {doc}`jointCurveTracksTest.py <jointCurveTracksTest>` | ObjectJointCurve: a rigid body with all rotations locked runs once around three closed horizontal tracks without ... |

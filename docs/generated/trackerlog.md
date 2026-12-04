@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.119.dev1
-- last change = 2026-12-04
+- Exudyn version = 1.14.120.dev1
+- last change = 2026-12-05
 - Number of issues = 3892
-- Number of resolved issues = 3872 (119 in current version)
+- Number of resolved issues = 3873 (120 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` JointAxisFeatures with markers in itemNumbers (#3887)
-  - description: the joint coordinate by a relative coordinate marker of two markers instead of two bodies (rotation and translation), so that a rigid marker, also of a superelement, can carry the axis features
-  - date raised: 2026-12-04
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03

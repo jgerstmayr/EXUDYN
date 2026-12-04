@@ -78,15 +78,13 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **JointAxisFeatures with markers in itemNumbers** (RG9.29.3, low priority): the decision of the maintainer on the
-   proposal (connectorBacklash.md, section 8.5).
-2. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
+1. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
-3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-4. **Smaller open steps**: the heat equation of the solid (RG15.2).
-5. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
-6. **The cleanup review when a group closes** (docs/dev/CODING_STYLE.md, *Working principles*).
+3. **Smaller open steps**: the heat equation of the solid (RG15.2).
+4. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
+5. **The cleanup review of the structural core group**, closed 2026-12-04 (docs/dev/CODING_STYLE.md, *Working principles*).
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -118,8 +116,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG9** Structural core improvements
-  - RG9.29 JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions (1 open sub-step)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 - **RG12** Symbolic
@@ -159,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 2 | Structural core improvements |
+| RG9 | CLOSED | 0 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -644,12 +640,14 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **OPEN_RG9** Structural core improvements
+## **CLOSED_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
 inverse-dynamics solvers). This is where **2.0** comes from (decision D15). Put off: the energy of contact and
 special objects (#2202).
+
+2026-12-04: all steps closed with RG9.29.3; open: the cleanup review of the group (a next step).
 
 ### **CLOSED_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
 
@@ -793,9 +791,9 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #3876. Maintainer 2026-12-04, optional: the same contact laws for both, by `contactModel` as in the other contacts, and a restitution coefficient. After RG9.27. Maintainer 2026-12-04: to be done now. Done 2026-12-04: `impactModel`, `restitutionCoefficient`, `minimumImpactVelocity` as in the contact items (`contactModel` has another meaning there); the damping factor of the impact laws in one function. [log](exudynRevisionLog1.15.md#rg9-28)
 
-### **OPEN_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
+### **CLOSED_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
 
-#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; .1 and .2 done; open: .3. [log](exudynRevisionLog1.15.md#rg9-29)
+#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; .1, .2 and .3 done. [log](exudynRevisionLog1.15.md#rg9-29)
 
 #### **CLOSED_RG9.29.1** The joints of the robots built by the function of JointAxisFeatures
 
@@ -805,9 +803,9 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #3886. Maintainer 2026-12-04: `limitsLower` or `limitsUpper` None for a limit on one side, by `exudyn.cMath.maxFloat` (with `epsFloat`), in sync with Exudyn's Real (which may be 32 bit); rotation features on a generic joint with two free rotations (the universal joint: the first free angle about an axis of marker 0, the last about one of marker 1), refused with three; translation features with free rotations; the function adding the axis items available in exudyn.misc, not as a Create function, the dict of `axisFeatures` the way of the joints; an example; the markers refused (RG9.29.3). Done 2026-12-04: `AddJointAxisFeatures`, Examples/jointAxisFeatures.py. [log](exudynRevisionLog1.15.md#rg9-29-2)
 
-#### **OPEN_RG9.29.3** JointAxisFeatures with markers in itemNumbers - low priority
+#### **CLOSED_RG9.29.3** JointAxisFeatures with markers in itemNumbers - low priority
 
-#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first. Proposed 2026-12-04: [connectorBacklash.md](../dev/design/connectorBacklash.md) section 8.5 - MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate of two rigid markers, their coordinates the subset of the two markers (no change of the system); open: the decision of the maintainer on its three questions.
+#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first. Proposed 2026-12-04: [connectorBacklash.md](../dev/design/connectorBacklash.md) section 8.5 - MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate of two rigid markers, their coordinates the subset of the two markers (no change of the system). Maintainer 2026-12-04: the names as proposed, the pair of two bodies kept on the markers of bodies, MarkerNodeRigid included. Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-29-3)
 
 ### **CLOSED_RG9.30** Marbles fall through the bowl at its vertical pole
 

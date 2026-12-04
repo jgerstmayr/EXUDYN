@@ -1424,7 +1424,7 @@ def MainSystemCreateLinearSpringDamper(mbs,
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #THE FEATURES OF A JOINT AXIS (JointAxisFeatures): the joint coordinate as a relative coordinate marker of the two
-#bodies, one ObjectConnectorCoordinateSpringDamperExt for spring-damper, limits, backlash and friction, an
+#bodies, or of two rigid markers where itemNumbers has a marker, one ObjectConnectorCoordinateSpringDamperExt for spring-damper, limits, backlash and friction, an
 #ObjectConnectorCoordinate for the servo constraint; the items are in createInfo of the joint and named after it
 #(mbs.GetObjectNumber('AxisConnector:' + jointName)); one ground coordinate per system, found by its name
 _jointAxisGroundMarkerName = 'JointAxisGroundCoordinate'
@@ -1437,68 +1437,93 @@ def _JointAxisGroundMarker(mbs):
     nGround = mbs.AddNode(eii.NodePointGround(name='JointAxisGround', visualization=eii.VNodePointGround(show=False)))
     return mbs.AddMarker(eii.MarkerNodeCoordinate(name=_jointAxisGroundMarkerName, nodeNumber=nGround, coordinate=0))
 
+_jointAxisRigidMarkerTypes = ('BodyRigid', 'NodeRigid', 'SuperElementRigid', 'KinematicTreeRigid')
+
+def _JointAxisItemIsRigid(mbs, item):
+    """True for a rigid body or ground object (ObjectIndex) or a rigid marker (MarkerIndex): the items between which the
+    relative coordinate markers measure the joint coordinate"""
+    kind = ItemKind(item)
+    if kind == 'body':
+        return mbs.GetObject(item)['objectType'] in ('Ground', 'RigidBody')
+    if kind == 'marker':
+        return mbs.GetMarker(item)['markerType'] in _jointAxisRigidMarkerTypes
+    return False
+
 def _CheckJointAxisFeatures(where, mbs, itemNumbers, features, argumentName):
     """a TypeError or ValueError, before any item is added, unless features is a valid JointAxisFeatures and the
-    items are two rigid bodies or ground objects (the relative coordinate markers need bodies)"""
+    items are rigid bodies, ground objects or rigid markers"""
     if not isinstance(features, JointAxisFeatures):
         RaiseTypeError(where=where, argumentName=argumentName, received=features, expectedType='JointAxisFeatures')
     features.Check(where + ', ' + argumentName)
     for (i, item) in enumerate(itemNumbers):
-        if ItemKind(item) != 'body' or mbs.GetObject(item)['objectType'] not in ('Ground', 'RigidBody'):
+        if not _JointAxisItemIsRigid(mbs, item):
             raise ValueError('ERROR in ' + where + ' in argument ' + argumentName + ': the joint coordinate of the axis '
-                             'needs two rigid bodies or ground objects in itemNumbers (ObjectIndex), but itemNumbers['
+                             'needs rigid bodies or ground objects (ObjectIndex) or rigid markers (MarkerIndex: '
+                             + ', '.join('Marker' + t for t in _jointAxisRigidMarkerTypes) + ') in itemNumbers, but itemNumbers['
                              + str(i) + '] is ' + str(item))
 
-def AddJointAxisFeatures(mbs, jointName, bodyNumbers, localPosition0, localPosition1, localRotation0, localRotation1,
+def AddJointAxisFeatures(mbs, jointName, itemNumbers, localPosition0, localPosition1, localRotation0, localRotation1,
                          axisIndex, features, suffix='', rotationInFrame1=False):
-    """Add the items of a JointAxisFeatures to one axis of a joint frame between two rigid bodies, the way the Create
+    """Add the items of a JointAxisFeatures to one axis of a joint frame between two rigid bodies or markers, the way the Create
     functions of the joints do for their argument axisFeatures; for a joint built otherwise, e.g. by mbs.AddObject, or
     a second axis that the Create function does not take; returns the added items as a dict
 
     Args:
         mbs: the MainSystem
         jointName: the name of the joint; the items are named <item><suffix>:<jointName>, e.g. AxisConnector:jointName
-        bodyNumbers: the two rigid bodies or ground objects of the joint, [body0, body1]
-        localPosition0: the position of the joint frame in body 0, local coordinates
-        localPosition1: the position of the joint frame in body 1, local coordinates
-        localRotation0: the rotation matrix of the joint frame in body 0
-        localRotation1: the rotation matrix of the joint frame in body 1
+        itemNumbers: the two items of the joint, [item0, item1], each a rigid body or a ground object (ObjectIndex) or a rigid marker (MarkerIndex: MarkerBodyRigid, MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid)
+        localPosition0: the position of the joint frame in body 0, local coordinates; not used for a marker, whose point is the one of the joint
+        localPosition1: the position of the joint frame in body 1, local coordinates; not used for a marker
+        localRotation0: the rotation matrix of the joint frame in body 0, or in the frame of marker 0
+        localRotation1: the rotation matrix of the joint frame in body 1, or in the frame of marker 1
         axisIndex: the axis of the joint frame: 0, 1, 2 the translation along, 3, 4, 5 the rotation about x, y, z
         features: a JointAxisFeatures
         suffix: appended to the item names and the keys of the returned dict, as the axis index of CreateGenericJoint
         rotationInFrame1: for a rotation, the axis is one of the frame in body 1 (the second free rotation of a universal joint), else of the frame in body 0
 
     Returns:
-        a dict of the added items with the suffix: axisMarkerNumber (the joint coordinate), axisNodeNumber (the data node continuing an angle, else None), axisConnectorNumber, axisConnectorNodeNumber, axisServoNumber (None if not added)
+        a dict of the added items with the suffix: axisMarkerNumber (the joint coordinate), axisNodeNumber (the data node continuing an angle, else None), axisConnectorNumber, axisConnectorNodeNumber, axisServoNumber (None if not added); with a marker in itemNumbers also axisBodyMarkerNumber0 or axisBodyMarkerNumber1, the MarkerBodyRigid added at the joint frame of a body beside it
 
     Note:
         The joint coordinate q is the translation (MarkerBodiesRelativeTranslationCoordinate along the axis of the
         frame in body 0) or the angle (MarkerBodiesRelativeRotationCoordinate) of body 1 relative to body 0, 0 in the
-        reference configuration; an angle is well defined if the joint has one free rotation, or two (a universal
+        reference configuration; with a marker in itemNumbers the same between the two markers
+        (MarkerRelativeTranslationCoordinate, MarkerRelativeRotationCoordinate), e.g. of a superelement; an angle is well defined if the joint has one free rotation, or two (a universal
         joint, whose first free axis turns with body 0 and whose second turns with body 1, rotationInFrame1=True).
         The connector and the servo act between q and the ground coordinate JointAxisGroundCoordinate of the system.
     """
     where = 'AddJointAxisFeatures(...)'
-    _CheckJointAxisFeatures(where, mbs, bodyNumbers, features, 'features')
+    _CheckJointAxisFeatures(where, mbs, itemNumbers, features, 'features')
     if not (IsInteger(axisIndex) and 0 <= axisIndex < 6):
         RaiseTypeError(where=where, argumentName='axisIndex', received=axisIndex, expectedType='an axis 0, 1, 2, 3, 4 or 5')
     (pJ0, pJ1, MR0, MR1) = (localPosition0, localPosition1, np.array(localRotation0), np.array(localRotation1))
-    bodies = list(bodyNumbers)
+    items = list(itemNumbers)
+    bodyMarkers = {}
+    if any(ItemKind(item) == 'marker' for item in items): #the coordinate between two rigid markers: a body gets one at its joint frame
+        for (i, pJ) in enumerate([pJ0, pJ1]):
+            if ItemKind(items[i]) == 'body':
+                items[i] = mbs.AddMarker(eii.MarkerBodyRigid(name='AxisBodyMarker' + str(i) + suffix + ':' + jointName,
+                                                             bodyNumber=items[i], localHT=exu.HT(translation=list(pJ))))
+                bodyMarkers['axisBodyMarkerNumber' + str(i)] = items[i]
     nAngle = None
     e = [0., 0., 0.]
     e[axisIndex % 3] = 1.
-    if axisIndex >= 3 and rotationInFrame1: #body 0 relative to body 1 about the negative axis of the frame in body 1: the same angle
-        (bodies, pJ0, pJ1, MR0, MR1) = ([bodies[1], bodies[0]], pJ1, pJ0, MR1, MR0)
+    if axisIndex >= 3 and rotationInFrame1: #item 0 relative to item 1 about the negative axis of the frame in item 1: the same angle
+        (items, pJ0, pJ1, MR0, MR1) = ([items[1], items[0]], pJ1, pJ0, MR1, MR0)
         e[axisIndex % 3] = -1.
-    coordinateArgs = {'name': 'AxisCoordinate' + suffix + ':' + jointName, 'bodyNumbers': bodies,
-                      'localPosition0': list(pJ0), 'localPosition1': list(pJ1)}
+    name = 'AxisCoordinate' + suffix + ':' + jointName
+    if len(bodyMarkers) == 0 and ItemKind(items[0]) == 'body': #two bodies: the markers of bodies
+        coordinateArgs = {'name': name, 'bodyNumbers': items, 'localPosition0': list(pJ0), 'localPosition1': list(pJ1)}
+        (RotationMarker, TranslationMarker) = (eii.MarkerBodiesRelativeRotationCoordinate, eii.MarkerBodiesRelativeTranslationCoordinate)
+    else:
+        coordinateArgs = {'name': name, 'markerNumbers': items}
+        (RotationMarker, TranslationMarker) = (eii.MarkerRelativeRotationCoordinate, eii.MarkerRelativeTranslationCoordinate)
     if axisIndex >= 3: #the angle, continued over many turns by its data node
         nAngle = mbs.AddNode(eii.NodeGenericData(name='AxisCoordinateData' + suffix + ':' + jointName,
                                                  numberOfDataCoordinates=1, initialCoordinates=[0.]))
-        mAxis = mbs.AddMarker(eii.MarkerBodiesRelativeRotationCoordinate(**coordinateArgs, axis0=e,
-                              localRotation0=MR0, localRotation1=MR1, nodeNumber=nAngle))
-    else: #the axis in body 0
-        mAxis = mbs.AddMarker(eii.MarkerBodiesRelativeTranslationCoordinate(**coordinateArgs, axis0=list(_MatVec3(MR0, e))))
+        mAxis = mbs.AddMarker(RotationMarker(**coordinateArgs, axis0=e, localRotation0=MR0, localRotation1=MR1, nodeNumber=nAngle))
+    else: #the axis in the frame of body 0 or marker 0
+        mAxis = mbs.AddMarker(TranslationMarker(**coordinateArgs, axis0=list(_MatVec3(MR0, e))))
 
     mGround = _JointAxisGroundMarker(mbs)
     (oConnector, oServo) = (None, None)
@@ -1516,9 +1541,10 @@ def AddJointAxisFeatures(mbs, jointName, bodyNumbers, localPosition0, localPosit
         oServo = mbs.AddObject(eii.ObjectConnectorCoordinate(name='AxisServo' + suffix + ':' + jointName, markerNumbers=[mGround, mAxis],
                       offsetUserFunction=features.servoOffsetUserFunction, offsetUserFunction_t=0 if offset_t is None else offset_t,
                       visualization=eii.VObjectConnectorCoordinate(show=False)))
-    items = {'axisMarkerNumber': mAxis, 'axisNodeNumber': nAngle, 'axisConnectorNumber': oConnector,
-             'axisConnectorNodeNumber': parameters.get('nodeNumber') if oConnector is not None else None, 'axisServoNumber': oServo}
-    return {key + suffix: value for (key, value) in items.items()}
+    added = {'axisMarkerNumber': mAxis, 'axisNodeNumber': nAngle, 'axisConnectorNumber': oConnector,
+             'axisConnectorNodeNumber': parameters.get('nodeNumber') if oConnector is not None else None, 'axisServoNumber': oServo,
+             **bodyMarkers}
+    return {key + suffix: value for (key, value) in added.items()}
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1541,7 +1567,7 @@ def MainSystemCreateRevoluteJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
-        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint angle, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeRotationCoordinate, the angle of body 1 relative to body 0, continued over turns by the data node AxisCoordinateData:jointName), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the torque, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies or ground objects
+        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint angle, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeRotationCoordinate, the angle of body 1 relative to body 0, continued over turns by the data node AxisCoordinateData:jointName; with a marker in itemNumbers MarkerRelativeRotationCoordinate between the two markers, a body beside it getting the marker AxisBodyMarker0:jointName or AxisBodyMarker1:jointName), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the torque, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies, ground objects or rigid markers (MarkerBodyRigid, MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid)
 
     Returns:
         :ObjectIndex: returns index of created joint
@@ -1769,7 +1795,7 @@ def MainSystemCreatePrismaticJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
-        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint translation, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeTranslationCoordinate, the translation of body 1 relative to body 0 along the axis), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the force along the axis, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies or ground objects
+        axisFeatures: None, or a JointAxisFeatures: the spring-damper, limits, backlash, friction or servo of the joint translation, added as the joint coordinate AxisCoordinate:jointName (MarkerBodiesRelativeTranslationCoordinate, the translation of body 1 relative to body 0 along the axis; with a marker in itemNumbers MarkerRelativeTranslationCoordinate between the two markers), the connector AxisConnector:jointName (ObjectConnectorCoordinateSpringDamperExt, its Force the force along the axis, with its data node AxisConnectorData:jointName) and the servo constraint AxisServo:jointName (ObjectConnectorCoordinate); jointName is the name of the joint, also the automatic one; the items act between the coordinate and the ground coordinate JointAxisGroundCoordinate of the system; itemNumbers must be rigid bodies, ground objects or rigid markers (MarkerBodyRigid, MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid)
 
     Returns:
         :ObjectIndex: returns index of created joint
@@ -1976,7 +2002,7 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
         color: color of connector
         bodyNumbers: deprecated name of itemNumbers
         bodyOrNodeList: not accepted, a TypeError: the items are given in itemNumbers
-        axisFeatures: None, or a dict {axis: JointAxisFeatures} for free axes of the joint frame (0, 1, 2 the translations, 3, 4, 5 the rotations about x, y, z); a rotation axis if the joint has one or two free rotation axes (a universal joint: the first free axis turns with body 0, the second with body 1); per axis, the items of CreateRevoluteJoint and CreatePrismaticJoint are added, named with the axis, e.g. AxisCoordinate5:jointName, AxisConnector5:jointName, AxisServo5:jointName for axis 5; itemNumbers must be rigid bodies or ground objects
+        axisFeatures: None, or a dict {axis: JointAxisFeatures} for free axes of the joint frame (0, 1, 2 the translations, 3, 4, 5 the rotations about x, y, z); a rotation axis if the joint has one or two free rotation axes (a universal joint: the first free axis turns with body 0, the second with body 1); per axis, the items of CreateRevoluteJoint and CreatePrismaticJoint are added, named with the axis, e.g. AxisCoordinate5:jointName, AxisConnector5:jointName, AxisServo5:jointName for axis 5; itemNumbers must be rigid bodies, ground objects or rigid markers (MarkerBodyRigid, MarkerNodeRigid, MarkerSuperElementRigid, MarkerKinematicTreeRigid)
 
     Returns:
         :ObjectIndex: returns index of created joint

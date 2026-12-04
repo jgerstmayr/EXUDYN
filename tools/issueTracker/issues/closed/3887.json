@@ -1,0 +1,16 @@
+{
+  "number": 3887,
+  "title": "JointAxisFeatures with markers in itemNumbers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "the joint coordinate by a relative coordinate marker of two markers instead of two bodies (rotation and translation), so that a rigid marker, also of a superelement, can carry the axis features",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-05 00:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "JointAxisFeatures of a joint given by rigid markers in itemNumbers: the joint coordinate between the two markers by the new MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate, which take any two rigid markers (of a body, a node, a superelement or a kinematic tree) and act on the coordinates of both, so that e.g. a revolute joint on a marker of an ObjectFFRFreducedOrder gets a spring, limits, friction or a servo; a joint between two bodies keeps its markers of bodies. AddJointAxisFeatures takes itemNumbers instead of bodyNumbers.",
+  "resolvedInVersion": "1.14.120"
+}
