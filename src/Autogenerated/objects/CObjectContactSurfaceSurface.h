@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  00:54:03 (last modified)
+* @date         2026-12-04  07:57:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -23,6 +23,8 @@
 #include "System/ItemIndices.h"
 
 #include <unordered_map>
+class SurfaceContactPoint0;
+template<class TItem, class TParameters> class SurfacePointsContact;
 
 //! AUTO: Parameters for class CObjectContactSurfaceSurfaceParameters
 class CObjectContactSurfaceSurfaceParameters // AUTO:
@@ -85,13 +87,7 @@ public: // AUTO:
 class CObjectContactSurfaceSurface: public CObjectConnector // AUTO:
 {
 protected: // AUTO:
-    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
-    static constexpr Index dataIndexPatch = 0; //!< the active patch of surface 1
-    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
-    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
-    static constexpr Index dataIndexGap = 3; //!< the gap
-    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
-    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point: the patch of the surface, (u, v), the gap, the tangential and the impact velocity (SurfacePointsContact)
     mutable std::vector<Index> pointPatches0; //!< the patches of surface 0 that carry points: patches0, or all
     mutable ArrayIndex coordinates0; //!< the global ODE2 coordinates of the patches of surface 0 with points, the first columns of the item
     mutable std::unordered_map<Index, std::vector<Index>> patchColumns0; //!< per patch of surface 0 the columns of its coordinates in coordinates0
@@ -109,16 +105,11 @@ public: // AUTO:
     Index NumberOfPoints() const { return PointsPerPatch() * (Index)PointPatches0().size(); }
     //! the active patches of the points from the initial values of the data node, before Assemble
     void SetInitialPatches(const Vector& initialData) const;
-    //! the patch of surface 0 of point i, its surface data there (with the Jacobians if computeJacobian) and its area weight
-    Index SurfacePoint0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface0, Real& weight) const;
-    //! the contact of point i of surface 0 (surface0 from SurfacePoint0) against surface 1: the closest point on patch
-    //! from (uPatch, vPatch) (over all patches if patch < 0), the surface 1 there (with the Jacobians if computeJacobian),
-    //! the gap, the normal from surface 0 to surface 1, the contact point, the relative velocity and the force per area
-    //! on surface 0; contactFromData: the contact and the friction regime from the data node; returns false if the
-    //! point does not face surface 1 (the normals in the same direction), then without force
-    bool PointContact(const SurfaceMarkerData& surface0, Index i, const LinkedDataVector& data, bool contactFromData, bool computeJacobian,
-        ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch, SurfaceMarkerData& surface1, Real& gap,
-        Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+    //! point i of surface 0, a Gauss point of its patch, with its area weight (with the Jacobians if computeJacobian), for
+    //! SurfacePointsContact
+    void Point0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceContactPoint0& point) const;
+    //! the loops over the contact points, on the members of the item
+    SurfacePointsContact<CObjectContactSurfaceSurface, CObjectContactSurfaceSurfaceParameters> SurfacePoints() const;
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters

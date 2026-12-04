@@ -16672,15 +16672,11 @@ definitions.append(ItemDefinition(
     drawing=r'The tube along the curve with `contact.show.cylinders`, the curve as lines in `contact.color.curves` with `contact.show.curves`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow.',
     drawingSettings=['contact.color.curves', 'contact.color.cylinders', 'contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.curves', 'contact.show.cylinders', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'contact.tilingCurves', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addIncludesC=r"""#include <unordered_map>
+class SurfaceContactPoint0;
+template<class TItem, class TParameters> class SurfacePointsContact;
 """,
     addProtectedC=r"""    static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
-    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
-    static constexpr Index dataIndexPatch = 0; //!< the active patch of the surface
-    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
-    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
-    static constexpr Index dataIndexGap = 3; //!< the gap
-    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
-    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point: the patch of the surface, (u, v), the gap, the tangential and the impact velocity (SurfacePointsContact)
     mutable ArrayIndex curveCoordinates; //!< the global ODE2 coordinates of the curve, the columns of marker m0; built at the first evaluation after Assemble
     mutable std::vector<std::vector<Index>> segmentColumns; //!< per segment the columns of its coordinates in curveCoordinates
     mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface and of their neighbours, the columns of marker m1 after those of the curve
@@ -16696,16 +16692,11 @@ definitions.append(ItemDefinition(
     Index NumberOfPoints() const { return gaussPointsPerSegment * NumberOfCurveSegments(); }
     //! the active patches of the points from the initial values of the data node, before Assemble
     void SetInitialPatches(const Vector& initialData) const;
-    //! the curve data at point i (with the Jacobians if computeJacobian) and its length weight
-    void CurvePoint(Index i, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& weight) const;
-    //! the contact of the point r of the axis, moving with the velocity v and the angular velocity omega of the frame of
-    //! the curve, against the surface: the closest point on patch from (uPatch, vPatch) (over all patches if patch < 0),
-    //! the surface there (with the Jacobians if computeJacobian), the gap, the normal from the axis to the surface, the
-    //! contact point, the relative velocity and the force per length on marker 0; data index of the point i;
-    //! contactFromData: the contact and the friction regime from the data node; false if the closest point did not converge
-    bool PointContact(const Vector3D& r, const Vector3D& v, const Vector3D& omega, Index i, const LinkedDataVector& data,
-        bool contactFromData, bool computeJacobian, ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch,
-        SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+    //! point i of the axis of the tube, at a Gauss point of its segment, with its length weight (with the Jacobians if
+    //! computeJacobian), for SurfacePointsContact
+    void Point0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceContactPoint0& point) const;
+    //! the loops over the contact points, on the members of the item
+    SurfacePointsContact<CObjectContactCurveSurface, CObjectContactCurveSurfaceParameters> SurfacePoints() const;
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
@@ -16939,14 +16930,10 @@ definitions.append(ItemDefinition(
     drawing=r'With `contact.show.forces`, the force of each point in contact on marker 0 as a red and on marker 1 as a green arrow; with `contact.show.surfaces` the surfaces and with `contact.show.surfaceNormals` their normals.',
     drawingSettings=['contact.color.surfaces', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.surfaceNormals', 'contact.show.surfaces', 'contact.surfaceMinTiling', 'contact.surfaceNormalsLength', 'general.cylinderTiling', 'openGL.advanced.curvedTriangleMaxTiling', 'openGL.advanced.curvedTriangleTilingAngle'],
     addIncludesC=r"""#include <unordered_map>
+class SurfaceContactPoint0;
+template<class TItem, class TParameters> class SurfacePointsContact;
 """,
-    addProtectedC=r"""    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
-    static constexpr Index dataIndexPatch = 0; //!< the active patch of surface 1
-    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
-    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
-    static constexpr Index dataIndexGap = 3; //!< the gap
-    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
-    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    addProtectedC=r"""    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point: the patch of the surface, (u, v), the gap, the tangential and the impact velocity (SurfacePointsContact)
     mutable std::vector<Index> pointPatches0; //!< the patches of surface 0 that carry points: patches0, or all
     mutable ArrayIndex coordinates0; //!< the global ODE2 coordinates of the patches of surface 0 with points, the first columns of the item
     mutable std::unordered_map<Index, std::vector<Index>> patchColumns0; //!< per patch of surface 0 the columns of its coordinates in coordinates0
@@ -16962,16 +16949,11 @@ definitions.append(ItemDefinition(
     Index NumberOfPoints() const { return PointsPerPatch() * (Index)PointPatches0().size(); }
     //! the active patches of the points from the initial values of the data node, before Assemble
     void SetInitialPatches(const Vector& initialData) const;
-    //! the patch of surface 0 of point i, its surface data there (with the Jacobians if computeJacobian) and its area weight
-    Index SurfacePoint0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceMarkerData& surface0, Real& weight) const;
-    //! the contact of point i of surface 0 (surface0 from SurfacePoint0) against surface 1: the closest point on patch
-    //! from (uPatch, vPatch) (over all patches if patch < 0), the surface 1 there (with the Jacobians if computeJacobian),
-    //! the gap, the normal from surface 0 to surface 1, the contact point, the relative velocity and the force per area
-    //! on surface 0; contactFromData: the contact and the friction regime from the data node; returns false if the
-    //! point does not face surface 1 (the normals in the same direction), then without force
-    bool PointContact(const SurfaceMarkerData& surface0, Index i, const LinkedDataVector& data, bool contactFromData, bool computeJacobian,
-        ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch, SurfaceMarkerData& surface1, Real& gap,
-        Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+    //! point i of surface 0, a Gauss point of its patch, with its area weight (with the Jacobians if computeJacobian), for
+    //! SurfacePointsContact
+    void Point0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceContactPoint0& point) const;
+    //! the loops over the contact points, on the members of the item
+    SurfacePointsContact<CObjectContactSurfaceSurface, CObjectContactSurfaceSurfaceParameters> SurfacePoints() const;
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,

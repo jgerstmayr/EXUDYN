@@ -20,7 +20,8 @@ the neighbours of its patches, the patch a state of its user, from which the clo
 | `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerShellSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
 | `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the generalized force of a point, the Gauss points of a curve, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
-| `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker |
+| `src/ImplObjects/SurfacePointsContact.h` | the loops over the contact points of `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface`: the forces, the Jacobian, the state after a step, the output and the drawing of the forces |
+| `src/ImplObjects/CObjectContactCurveSurface.cpp`, `CObjectContactSurfaceSurface.cpp` | the Gauss points of a curve or of the patches of a surface against a surface marker: the source of the points |
 
 ## 2. The surface
 
@@ -199,7 +200,12 @@ of a `SpherePatch` (`contactSoftSolidSphereTest.py`).
 Each Gauss point is the sphere of section 5 (of the tube radius, or 0 for the points of a surface) with the functions of
 `SurfaceContact.h`: `SurfaceClosestPoint`, `SurfaceGap`, `SwitchSurfacePatch` after the step and
 `UpdateContactPointState` for the gap, the friction regime and the impact velocity of the point (shared with
-`ObjectContactSphereSurface` and `ObjectContactCurveTriangle`). The data node has 6 values per point, as that of the sphere; the active patches are the
+`ObjectContactSphereSurface` and `ObjectContactCurveTriangle`). Both items run the same loops over their points,
+`SurfacePointsContact` (`SurfacePointsContact.h`); the item gives only its points by `Point0`: the position, the
+velocity, the angular velocity, the weight, the radius of the sphere, the normal of a one-sided first surface (a point
+that does not face the second surface has no contact), the size of the contact and the Jacobians with the columns of
+their coordinates. A closest point that does not converge is counted in `exudyn.diagnostics.localIterations` when the
+forces are computed. The data node has 6 values per point, as that of the sphere; the active patches are the
 member `activePatches`, taken from the initial values of the data node in `CheckPreAssembleConsistency` and, where they
 are -1, found over all patches with the reference configuration when the lists of the coordinates are built.
 

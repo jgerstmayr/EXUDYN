@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  00:54:03 (last modified)
+* @date         2026-12-04  07:57:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -23,6 +23,8 @@
 #include "System/ItemIndices.h"
 
 #include <unordered_map>
+class SurfaceContactPoint0;
+template<class TItem, class TParameters> class SurfacePointsContact;
 
 //! AUTO: Parameters for class CObjectContactCurveSurfaceParameters
 class CObjectContactCurveSurfaceParameters // AUTO:
@@ -84,13 +86,7 @@ class CObjectContactCurveSurface: public CObjectConnector // AUTO:
 {
 protected: // AUTO:
     static constexpr Index gaussPointsPerSegment = 4; //!< the Gauss points of a segment of the curve
-    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point
-    static constexpr Index dataIndexPatch = 0; //!< the active patch of the surface
-    static constexpr Index dataIndexU = 1; //!< the parameter u of the closest point, the start value of its iteration
-    static constexpr Index dataIndexV = 2; //!< the parameter v of the closest point
-    static constexpr Index dataIndexGap = 3; //!< the gap
-    static constexpr Index dataIndexVtangent = 4; //!< the norm of the tangential velocity
-    static constexpr Index dataIndexImpactVel = 5; //!< the impact velocity of the last impact
+    static constexpr Index nDataPerPoint = 6; //!< the data variables of a point: the patch of the surface, (u, v), the gap, the tangential and the impact velocity (SurfacePointsContact)
     mutable ArrayIndex curveCoordinates; //!< the global ODE2 coordinates of the curve, the columns of marker m0; built at the first evaluation after Assemble
     mutable std::vector<std::vector<Index>> segmentColumns; //!< per segment the columns of its coordinates in curveCoordinates
     mutable ArrayIndex surfaceCoordinates; //!< the global ODE2 coordinates of the active patches of the surface and of their neighbours, the columns of marker m1 after those of the curve
@@ -108,16 +104,11 @@ public: // AUTO:
     Index NumberOfPoints() const { return gaussPointsPerSegment * NumberOfCurveSegments(); }
     //! the active patches of the points from the initial values of the data node, before Assemble
     void SetInitialPatches(const Vector& initialData) const;
-    //! the curve data at point i (with the Jacobians if computeJacobian) and its length weight
-    void CurvePoint(Index i, bool computeJacobian, ConfigurationType configuration, CurveMarkerData& curve, Real& weight) const;
-    //! the contact of the point r of the axis, moving with the velocity v and the angular velocity omega of the frame of
-    //! the curve, against the surface: the closest point on patch from (uPatch, vPatch) (over all patches if patch < 0),
-    //! the surface there (with the Jacobians if computeJacobian), the gap, the normal from the axis to the surface, the
-    //! contact point, the relative velocity and the force per length on marker 0; data index of the point i;
-    //! contactFromData: the contact and the friction regime from the data node; false if the closest point did not converge
-    bool PointContact(const Vector3D& r, const Vector3D& v, const Vector3D& omega, Index i, const LinkedDataVector& data,
-        bool contactFromData, bool computeJacobian, ConfigurationType configuration, Index& patch, Real& uPatch, Real& vPatch,
-        SurfaceMarkerData& surface, Real& gap, Vector3D& normal, Vector3D& contactPoint, Vector3D& deltaV, Vector3D& fVec) const;
+    //! point i of the axis of the tube, at a Gauss point of its segment, with its length weight (with the Jacobians if
+    //! computeJacobian), for SurfacePointsContact
+    void Point0(Index i, bool computeJacobian, ConfigurationType configuration, SurfaceContactPoint0& point) const;
+    //! the loops over the contact points, on the members of the item
+    SurfacePointsContact<CObjectContactCurveSurface, CObjectContactCurveSurfaceParameters> SurfacePoints() const;
 
     // AUTO: access functions
     //! AUTO: Write (Reference) access to parameters
