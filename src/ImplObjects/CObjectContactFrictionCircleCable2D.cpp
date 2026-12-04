@@ -542,6 +542,7 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 	if (visualizationSettings.contact.show.curves || visualizationSettings.contact.show.circles || visualizationSettings.contact.show.points || visualizationSettings.contact.show.forces)
 	{
 		if (color[0] != -1.f) { currentColor = color; }
+		const Float4 curveColor = (color[0] != -1.f) ? color : visualizationSettings.contact.color.curves;
 
 		float r = 0.5f*drawSize; //radius of contact points
 		if (drawSize == -1.f) { r = 0.5f*visualizationSettings.contact.pointsSize; } //use default size
@@ -571,7 +572,7 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 
 			if (i > 0)
 			{
-				Float4 contactColor = currentColor;
+				Float4 contactColor = curveColor;
 				//draw the two according points; change color to red, if contact:
 				if (visualizationState[i - 1] <= 0) //this is the gap at the end of the discontinuous iteration
 				{
@@ -620,7 +621,7 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 					{
 						contactColor = Float4({ 0.,1.,1.,1. }); //undefined state
 					}
-					vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
+					if (visualizationSettings.contact.show.curves) { vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID); }
 					previousForceExists = false;
 				}
 				

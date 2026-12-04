@@ -41,9 +41,9 @@ The parameters of `VObjectContactCircleCable2D`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, and lines where it penetrates with `contact.show.curves`.
+Drawn as [all contacts](#sec-drawing-objectscontact); the circle with `contact.show.circles` (if `showContactCircle`, 4 times `general.circleTiling` segments), the contact points of the cable with `contact.show.points`, and with `contact.show.curves` its segments as lines, in contact red, otherwise in `contact.color.curves`.
 
-Settings beyond those of all contacts: [`contact.pointsSize`](#sec-vsettingscontact), [`contact.show.circles`](#sec-vsettingscontactshow), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.points`](#sec-vsettingscontactshow), [`general.circleTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.pointsSize`](#sec-vsettingscontact), [`contact.show.circles`](#sec-vsettingscontactshow), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.points`](#sec-vsettingscontactshow), [`general.circleTiling`](#sec-vsettingsgeneral).
 (description-objectcontactcirclecable2d)=
 ## Detailed description
 

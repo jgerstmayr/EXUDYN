@@ -865,7 +865,7 @@ class VSettingsContactShow:
     cones: bool
     """show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True."""
     curves: bool
-    """show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles (red: in contact), the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle."""
+    """show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles and ObjectContactCircleCable2D (red: in contact), the segments of ObjectContactFrictionCircleCable2D (in contact red: stick, orange and yellow: slip; cyan: undefined), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle."""
     cylinders: bool
     """show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True."""
     forces: bool
@@ -899,7 +899,7 @@ class VSettingsContactColor:
     cones: Tuple[float,float,float,float]
     """RGBA color of the contact cones, see show.cones."""
     curves: Tuple[float,float,float,float]
-    """RGBA color of the curves of the contact items, see show.curves; the segments in contact stay red."""
+    """RGBA color of the curves of the contact items, see show.curves; the segments in contact are drawn in the colors of the contact state."""
     cylinders: Tuple[float,float,float,float]
     """RGBA color of the contact cylinders, see show.cylinders."""
     searchTree: Tuple[float,float,float,float]

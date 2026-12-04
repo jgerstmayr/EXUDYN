@@ -252,6 +252,12 @@ The development versions after 1.14.6, which lead to 1.15.
   the segments of `ObjectContactCurveCircles` and the curves of the curve markers of the contact items, unless the
   item has its own color; by default the color drawn before, that of `connectors.defaultColor`. The segments in
   contact stay red, as they show the contact state.
+- **The cable contacts draw their segments only with `contact.show.curves`** (#3880): `ObjectContactCircleCable2D`
+  and `ObjectContactFrictionCircleCable2D` draw all segments of the cable, those in contact in the colors of the
+  contact state and the others in `contact.color.curves`, unless the item has its own color; the friction contact
+  draws a segment without contact in an undefined friction state cyan. `ObjectContactCircleCable2D` drew only the
+  segments in contact, `ObjectContactFrictionCircleCable2D` drew the others with any of `contact.show.curves`,
+  `circles`, `points` or `forces`.
 - **The Jacobian of `ObjectContactSphereSurface` is computed from the derivatives of its force** (#3868), as for the
   line and the area contacts, instead of numerically over all coordinates of the sphere and the surface patch:
   `marbleSpiral.py` is about 20 % and `contactFlexiblePlate.py` about 15 % faster. The results are the same up to the

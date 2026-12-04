@@ -3836,7 +3836,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsContactShow& data) {
     d["value"] = data.curves;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles (red: in contact), the segments in contact of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D (red: in contact), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle";
+    d["description"] = "show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles and ObjectContactCircleCable2D (red: in contact), the segments of ObjectContactFrictionCircleCable2D (in contact red: stick, orange and yellow: slip; cyan: undefined), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle";
     structureDict["curves"] = d;
 
     d = py::dict(); //reset local dict
@@ -3996,7 +3996,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsContactColor& data) {
     d["value"] = EPyUtils::ToPythonMember(data.curves);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
-    d["description"] = "RGBA color of the curves of the contact items, see show.curves; the segments in contact stay red";
+    d["description"] = "RGBA color of the curves of the contact items, see show.curves; the segments in contact are drawn in the colors of the contact state";
     structureDict["curves"] = d;
 
     d = py::dict(); //reset local dict
