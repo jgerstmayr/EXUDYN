@@ -114,6 +114,7 @@ For example, the command `mbs.AddNode(...)` returns a `NodeIndex`. For these ind
 - You can make integer calculations with such indices, e.g., `oi = 2*ObjectIndex(42)+1` restricing to addition, subtraction and multiplication. Currently, the result of such calculations is a `int` type andoperating on mixed indices is not checked (but may raise exceptions in future).
 - You can also print item indices, e.g., `print(ni)` as it converts to string by default.
 - If you are unsure about the type of an index, use `ni.GetTypeString()` to show the index type.
+- An index that the system returns (`mbs.Add...`, `mbs.Create...`, `mbs.Get...Number`, an index in a parameter) is a handle of its item: its parameters are attributes, `oMass.mass = 2`, see {ref}`sec-overview-items-handles`; an index created by the user is a number only.
 
 (sec-generalpythoninterface-copyref)=
 ### Copying and referencing C++ objects

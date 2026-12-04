@@ -23,7 +23,6 @@
 
 #include <chrono> //sleep_for()
 #include <thread>
-#include <optional>
 
 #include "Main/MainSystemData.h"
 #include "Main/MainSystem.h"
@@ -35,6 +34,7 @@
 
 #include "Main/Experimental.h"
 #include "Graphics/BodyGraphicsDataPython.h" //GraphicsDataContext (#2304)
+#include "Main/ItemHandles.h"
 extern PySpecial pySpecial;			//! special features; affects exudyn globally; treat with care
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -74,6 +74,7 @@ void MainSystem::Reset()
 
 	interactiveMode = false;
 	symbolicVariables = py::none(); //a new, empty scope when used next (#3208)
+	handleToken.Renew(); //the item handles of the system expire
 }
 
 //! the scope of the named symbolic variables of the model (#3208): an exudyn.symbolic.VariableSet, created when first used
@@ -493,7 +494,7 @@ NodeIndex MainSystem::AddMainNodePyClass(const py::object& pyObject)
 		PyError(STDstring("Error in AddNode(...):") +
 			"\nCheck your python code (negative indices, invalid or undefined parameters, ...)\n");
 	}
-	return itemIndex;
+	return Handle<NodeIndex>(itemIndex);
 
 
 	//if (py::isinstance<py::dict>(pyObject))
@@ -637,7 +638,7 @@ NodeIndex MainSystem::PyGetNodeNumber(STDstring nodeName)
 
 	if (ind != EXUstd::InvalidIndex)
 	{
-		return ind;
+		return Handle<NodeIndex>(ind);
 	}
 	else
 	{
@@ -851,40 +852,35 @@ auto ItemOfIndex(const TItems& items, const py::object& itemIndex, const char* w
 	return items.GetItem(itemNumber);
 }
 
-//! get a parameter, given by its name or its ID, of an item
-template<class TItemIndex, class TItems>
-py::object GetItemParameter(const TItems& items, const py::object& itemIndex, const py::object& parameter, const char* where, const char* kind)
+//! get a parameter, given by its name or its ID, of an item; an index in it is a handle of mainSystem
+template<class TItemIndex>
+py::object GetItemParameter(const MainSystem& mainSystem, const py::object& itemIndex, const py::object& parameter, const char* where)
 {
-	const auto* item = ItemOfIndex<TItemIndex>(items, itemIndex, where, kind);
-	return item->GetParameterByNumber(ParameterNumber(item->GetParameterIDTable(), parameter, where));
+	MainSystem& system = const_cast<MainSystem&>(mainSystem); //the handles store a pointer to the system
+	const auto* item = ItemOfIndex<TItemIndex>(ItemKind<TItemIndex>::Items(system), itemIndex, where, ItemKind<TItemIndex>::word);
+	return AttachMainSystem(item->GetParameterByNumber(ParameterNumber(item->GetParameterIDTable(), parameter, where)), system);
 }
 
 //! set a parameter, given by its name or its ID, of an item
-template<class TItemIndex, class TItems>
-void SetItemParameter(MainSystem& mainSystem, const TItems& items, const py::object& itemIndex, const py::object& parameter,
-	const py::object& value, const char* where, const char* kind)
+template<class TItemIndex>
+void SetItemParameter(MainSystem& mainSystem, const py::object& itemIndex, const py::object& parameter, const py::object& value, const char* where)
 {
-	auto* item = ItemOfIndex<TItemIndex>(items, itemIndex, where, kind);
-	const ParameterIDTable& table = item->GetParameterIDTable();
-	Index number = ParameterNumber(table, parameter, where);
-	bool isVisualization = number >= table.firstVisualizationParameter;
-	SystemAccessGuard systemAccess(*mainSystem.GetCSystem().GetPostProcessData(), true, isVisualization); //a visualization parameter, which the render thread reads (#3239)
-	std::optional<GraphicsDataContext> context; //names the item in errors of its graphics data (#2304)
-	if (isVisualization) { context.emplace(STDstring(where) + " (" + kind + " " + EXUstd::ToString(EPyUtils::ItemIndexFromPython<TItemIndex>(itemIndex)) + ", " + ParameterName(table, number) + ")"); }
-	item->SetParameterByNumber(number, value);
+	auto* item = ItemOfIndex<TItemIndex>(ItemKind<TItemIndex>::Items(mainSystem), itemIndex, where, ItemKind<TItemIndex>::word);
+	SetItemParameterByNumber(mainSystem, item, EPyUtils::ItemIndexFromPython<TItemIndex>(itemIndex),
+		ParameterNumber(item->GetParameterIDTable(), parameter, where), value, where, ItemKind<TItemIndex>::word);
 }
 
 
 //! Get (read) a parameter, given by its name or its ID, of the node itemIndex
 py::object MainSystem::PyGetNodeParameter(const py::object& itemIndex, const py::object& parameter) const
 {
-	return GetItemParameter<NodeIndex>(mainSystemData.GetMainNodes(), itemIndex, parameter, "GetNodeParameter", "node");
+	return GetItemParameter<NodeIndex>(*this, itemIndex, parameter, "GetNodeParameter");
 }
 
 //! Set (write) a parameter, given by its name or its ID, of the node itemIndex to value
 void MainSystem::PySetNodeParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value)
 {
-	SetItemParameter<NodeIndex>(*this, mainSystemData.GetMainNodes(), itemIndex, parameter, value, "SetNodeParameter", "node");
+	SetItemParameter<NodeIndex>(*this, itemIndex, parameter, value, "SetNodeParameter");
 }
 
 
@@ -947,7 +943,7 @@ ObjectIndex MainSystem::AddMainObjectPyClass(const py::object& pyObject)
 		PyError(STDstring("Error in AddObject(...):") +
 			"\nCheck your python code (negative indices, invalid or undefined parameters, ...)\n");
 	}
-	return itemIndex;
+	return Handle<ObjectIndex>(itemIndex);
 }
 
 //! Consistently deleta a MainObject from Python
@@ -1080,7 +1076,7 @@ ObjectIndex MainSystem::PyGetObjectNumber(STDstring itemName)
 	Index ind = EXUstd::GetIndexByName(mainSystemData.GetMainObjects(), itemName);
 	if (ind != EXUstd::InvalidIndex)
 	{
-		return ind;
+		return Handle<ObjectIndex>(ind);
 	}
 	else
 	{
@@ -1714,13 +1710,13 @@ py::array_t<Real> MainSystem::PyGetObjectOutputIntegrationPoints(const py::objec
 //! Get (read) a parameter, given by its name or its ID, of the object itemIndex
 py::object MainSystem::PyGetObjectParameter(const py::object& itemIndex, const py::object& parameter) const
 {
-	return GetItemParameter<ObjectIndex>(mainSystemData.GetMainObjects(), itemIndex, parameter, "GetObjectParameter", "object");
+	return GetItemParameter<ObjectIndex>(*this, itemIndex, parameter, "GetObjectParameter");
 }
 
 //! Set (write) a parameter, given by its name or its ID, of the object itemIndex to value
 void MainSystem::PySetObjectParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value)
 {
-	SetItemParameter<ObjectIndex>(*this, mainSystemData.GetMainObjects(), itemIndex, parameter, value, "SetObjectParameter", "object");
+	SetItemParameter<ObjectIndex>(*this, itemIndex, parameter, value, "SetObjectParameter");
 }
 
 
@@ -1782,7 +1778,7 @@ MarkerIndex MainSystem::AddMainMarkerPyClass(const py::object& pyObject)
 		PyError(STDstring("Error in AddMarker(...):") +
 			"\nCheck your python code (negative indices, invalid or undefined parameters, ...)\n");
 	}
-	return itemIndex;
+	return Handle<MarkerIndex>(itemIndex);
 }
 
 //! Consistently delete a MainMarker from Python
@@ -1918,7 +1914,7 @@ MarkerIndex MainSystem::PyGetMarkerNumber(STDstring itemName)
 	Index ind = EXUstd::GetIndexByName(mainSystemData.GetMainMarkers(), itemName);
 	if (ind != EXUstd::InvalidIndex)
 	{
-		return ind;
+		return Handle<MarkerIndex>(ind);
 	}
 	else
 	{
@@ -1999,13 +1995,13 @@ py::dict MainSystem::PyGetMarkerDefaults(STDstring typeName)
 //! Get (read) a parameter, given by its name or its ID, of the marker itemIndex
 py::object MainSystem::PyGetMarkerParameter(const py::object& itemIndex, const py::object& parameter) const
 {
-	return GetItemParameter<MarkerIndex>(mainSystemData.GetMainMarkers(), itemIndex, parameter, "GetMarkerParameter", "marker");
+	return GetItemParameter<MarkerIndex>(*this, itemIndex, parameter, "GetMarkerParameter");
 }
 
 //! Set (write) a parameter, given by its name or its ID, of the marker itemIndex to value
 void MainSystem::PySetMarkerParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value)
 {
-	SetItemParameter<MarkerIndex>(*this, mainSystemData.GetMainMarkers(), itemIndex, parameter, value, "SetMarkerParameter", "marker");
+	SetItemParameter<MarkerIndex>(*this, itemIndex, parameter, value, "SetMarkerParameter");
 }
 
 //! Get specific output variable with variable type
@@ -2194,7 +2190,7 @@ LoadIndex MainSystem::AddMainLoadPyClass(const py::object& pyObject)
 		PyError(STDstring("Error in AddLoad(...):") +
 			"\nCheck your python code (negative indices, invalid or undefined parameters, ...)\n");
 	}
-	return itemIndex;
+	return Handle<LoadIndex>(itemIndex);
 }
 
 //! Consistently delete a MainLoad from Python
@@ -2284,7 +2280,7 @@ LoadIndex MainSystem::PyGetLoadNumber(STDstring itemName)
 	Index ind = EXUstd::GetIndexByName(mainSystemData.GetMainLoads(), itemName);
 	if (ind != EXUstd::InvalidIndex)
 	{
-		return ind;
+		return Handle<LoadIndex>(ind);
 	}
 	else
 	{
@@ -2383,13 +2379,13 @@ py::object MainSystem::PyGetLoadValues(const py::object& itemIndex) const
 //! Get (read) a parameter, given by its name or its ID, of the load itemIndex
 py::object MainSystem::PyGetLoadParameter(const py::object& itemIndex, const py::object& parameter) const
 {
-	return GetItemParameter<LoadIndex>(mainSystemData.GetMainLoads(), itemIndex, parameter, "GetLoadParameter", "load");
+	return GetItemParameter<LoadIndex>(*this, itemIndex, parameter, "GetLoadParameter");
 }
 
 //! Set (write) a parameter, given by its name or its ID, of the load itemIndex to value
 void MainSystem::PySetLoadParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value)
 {
-	SetItemParameter<LoadIndex>(*this, mainSystemData.GetMainLoads(), itemIndex, parameter, value, "SetLoadParameter", "load");
+	SetItemParameter<LoadIndex>(*this, itemIndex, parameter, value, "SetLoadParameter");
 }
 
 
@@ -2451,7 +2447,7 @@ SensorIndex MainSystem::AddMainSensorPyClass(const py::object& pyObject)
 		PyError(STDstring("Error in AddSensor(...):") +
 			"\nCheck your python code (negative indices, invalid or undefined parameters, ...)\n");
 	}
-	return itemIndex;
+	return Handle<SensorIndex>(itemIndex);
 }
 
 //! Consistently delete a MainSensor from Python
@@ -2535,7 +2531,7 @@ SensorIndex MainSystem::PyGetSensorNumber(STDstring itemName)
 	Index ind = EXUstd::GetIndexByName(mainSystemData.GetMainSensors(), itemName);
 	if (ind != EXUstd::InvalidIndex)
 	{
-		return ind;
+		return Handle<SensorIndex>(ind);
 	}
 	else
 	{
@@ -2681,13 +2677,13 @@ void MainSystem::PySetSensorStoredData(const py::object& itemIndex, Index index,
 //! Get (read) a parameter, given by its name or its ID, of the sensor itemIndex
 py::object MainSystem::PyGetSensorParameter(const py::object& itemIndex, const py::object& parameter) const
 {
-	return GetItemParameter<SensorIndex>(mainSystemData.GetMainSensors(), itemIndex, parameter, "GetSensorParameter", "sensor");
+	return GetItemParameter<SensorIndex>(*this, itemIndex, parameter, "GetSensorParameter");
 }
 
 //! Set (write) a parameter, given by its name or its ID, of the sensor itemIndex to value
 void MainSystem::PySetSensorParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value)
 {
-	SetItemParameter<SensorIndex>(*this, mainSystemData.GetMainSensors(), itemIndex, parameter, value, "SetSensorParameter", "sensor");
+	SetItemParameter<SensorIndex>(*this, itemIndex, parameter, value, "SetSensorParameter");
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

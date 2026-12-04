@@ -78,7 +78,8 @@ r"""Still, you can use integers as initialization for item numbers, e.g.:
 However, it must be a pure integer type.""",
 r"""You can make integer calculations with such indices, e.g., `oi = 2*ObjectIndex(42)+1` restricing to addition, subtraction and multiplication. Currently, the result of such calculations is a `int` type andoperating on mixed indices is not checked (but may raise exceptions in future).""",
 r"""You can also print item indices, e.g., `print(ni)` as it converts to string by default.""",
-r"""If you are unsure about the type of an index, use `ni.GetTypeString()` to show the index type."""
+r"""If you are unsure about the type of an index, use `ni.GetTypeString()` to show the index type.""",
+r"""An index that the system returns (`mbs.Add...`, `mbs.Create...`, `mbs.Get...Number`, an index in a parameter) is a handle of its item: its parameters are attributes, `oMass.mass = 2`, see {ref}`sec-overview-items-handles`; an index created by the user is a number only."""
     ], itemText='[]')
 
 pb.AddDocu(r"""As a key concept to working with Exudyn , most data which is retrieved by C++ interface functions is copied.

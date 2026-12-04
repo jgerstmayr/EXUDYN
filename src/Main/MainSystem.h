@@ -53,6 +53,10 @@ public: //! objects made public, because Python functions are anyway mostly Auto
 	py::dict variables;			//!< dictionary which is used to store local variables for models
 	py::dict systemVariables;	//!< dictionary which is used to store system variables (e.g. for solvers, etc.)
 	py::object symbolicVariables; //!< the scope of the named symbolic variables of the model, an exudyn.symbolic.VariableSet, created when first used (#3208)
+	ItemHandleToken handleToken; //!< the token of the item handles (System/ItemIndices.h); renewed at Reset()
+
+	//! the index of an item of this system as a handle, which knows the system (docs/dev/design/itemHandles.md)
+	template<class TItemIndex> TItemIndex Handle(Index index) { TItemIndex handle(index); handle.SetMainSystem(this, handleToken.Get()); return handle; }
 
 private:
 	bool interactiveMode;		//!< if this is true, every AddItem(...), ModifyItem(...), etc. causes Assemble() to be called; this guarantees that the system is always consistent to be drawn

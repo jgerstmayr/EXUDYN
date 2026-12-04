@@ -132,6 +132,7 @@
     <ClCompile Include="..\src\Main\CSystemJacobians.cpp" />
     <ClCompile Include="..\src\Main\MainObjectFactory.cpp" />
     <ClCompile Include="..\src\Main\MainSystem.cpp" />
+    <ClCompile Include="..\src\Main\ItemHandles.cpp" />
     <ClCompile Include="..\src\Main\MainSystemContainer.cpp" />
     <ClCompile Include="..\src\Main\rendererPythonInterface.cpp" />
     <ClCompile Include="..\src\Main\Stdoutput.cpp" />
@@ -753,6 +754,7 @@
     <ClInclude Include="..\src\System\CSensor.h" />
     <ClInclude Include="..\src\System\ItemIndices.h" />
     <ClInclude Include="..\src\System\ItemParameterIDs.h" />
+    <ClInclude Include="..\src\Main\ItemHandles.h" />
     <ClInclude Include="..\src\System\MainLoad.h" />
     <ClInclude Include="..\src\System\MainMarker.h" />
     <ClInclude Include="..\src\System\MainMaterial.h" />
