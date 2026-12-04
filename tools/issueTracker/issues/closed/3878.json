@@ -1,0 +1,15 @@
+{
+  "number": 3878,
+  "title": "Item handles with parameter IDs",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HUGE",
+  "description": "Items and their parameters as attributes of the index classes (oJoint.activeConnector, oJoint.visualization.show), parameter IDs per item type, the information of the Create functions at the handle. Design: docs/dev/design/itemHandles.md.",
+  "dateRaised": "2026-12-04",
+  "deadline": "2027-06-02",
+  "dateResolved": "2026-12-04 08:58",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Item handles: the indices returned by the system (Add..., Create..., Get...Number, parameter getters) give access to their item - parameters as attributes (oSpring.stiffness), .visualization, GetDict, GetOutput, Inspect, ComputeItem, name, typeName, mainSystem; a handle of a reset or deleted system raises; parameter IDs (ObjectMassPoint.parameterIDs.mass) accepted by Get/Set...Parameter",
+  "resolvedInVersion": "1.14.108"
+}

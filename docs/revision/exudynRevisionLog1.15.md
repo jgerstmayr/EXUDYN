@@ -1980,3 +1980,84 @@ RG4.60 to RG4.69.
   contact models (contactPrimitivesTableTest $6.9\cdot10^{-5}$, convexEdgeContactTest, rollingDiscTangentialForces);
   the performance models with and without within the noise. Not scaled: the initial accelerations and the velocity
   projection. The AVX2 references not re-recorded.
+
+<a id="rg6-42"></a>
+### RG6.42 — The cable contacts draw their segments only with contact.show.curves (2026-12-04, #3880)
+
+- ObjectContactFrictionCircleCable2D drew its segments without contact with any of contact.show.curves, circles,
+  points or forces; now only with show.curves, in contact.color.curves unless the item has a color. Stick red, slip
+  orange and yellow, undefined cyan stay. ObjectContactCircleCable2D drew only the segments in contact; it now draws
+  all of them with show.curves, as ObjectContactCurveCircles: red in contact, otherwise the curve color.
+- Checked with SC.renderer.GetGraphicsData on a cable over a circle: 16 segment lines with show.curves, none with
+  points, circles or forces alone, only the force line with forces.
+- Found: without contact the friction state of a segment is undefined (-2) after the first step, so the friction
+  contact draws all segments out of contact cyan, and contact.color.curves shows only before the first step.
+
+<a id="rg5-25"></a>
+### RG5.25 — ObjectContactCurveSurface and ObjectContactSurfaceSurface: one loop over the contact points (2026-12-04, #3881)
+
+- SurfacePointsContact.h holds the forces, the Jacobian, PostNewtonStep, the output, the drawing of the forces, the
+  start-up search for active patches and the data layout once; the items give only their points (Point0: position,
+  motion, weight, radius of the sphere, face normal of a one-sided surface 0, size of the contact, Jacobians and
+  columns). 716 to 654 lines in the two items and the new header, and 18 fewer in the definitions.
+- A closest point that does not converge is recorded when the forces are computed, as CurveSurface did; SurfaceSurface
+  recorded it also in the Jacobian (with its perturbed evaluations), the output and PostNewtonStep.
+- The relative velocity is $\mathbf{v}_{S1} - (\mathbf{v}_0 + \boldsymbol{\omega}_0\times\mathbf{r})$ for both items,
+  as in SphereSurface; SurfaceSurface summed it in another order. CurveSurface models and contactFlexiblePlate are
+  bitwise identical; the SurfaceSurface models differ at round-off (contactSurfaceSurfaceTest $3\cdot10^{-15}$,
+  contactSoftSolidSphereTest $10^{-17}$, contactFlexibleHalfPipe $6.6\cdot10^{-13}$, ballOnRubberMat $10^{-14}$
+  relative). References unchanged. No allocations per step (InfoStat).
+
+<a id="rg9-28"></a>
+### RG9.28 — ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash (2026-12-04, #3876)
+
+- `impactModel`, `restitutionCoefficient`, `minimumImpactVelocity` for the limit stops and the flanks, with the names,
+  numbering and formulas of the contact items (`ContactImpactModel` Linear, HuntCrossley, GonthierCarvalhoMartins);
+  `contactModel` is taken by ObjectContactCurveCircles for another meaning. Default Linear: no result changes.
+- One law for stops and flanks: $f = \max(0, k_s\delta + d_s\dot\delta - \lambda\delta\dot\delta)$,
+  $\lambda = k_s/v_- \cdot c(e)$ with the stiffness of the stop; stops still never pull.
+- $\lambda$ in one place, `ContactImpactDampingFactor` (ContactPrimitiveForce.h); the four copies (ContactPrimitiveForce,
+  ContactCoordinate, SphereSphere, SphereTorus) call it, bit for bit.
+- The impact velocity is a data coordinate per stop set (4 the limit stops, 5 the flanks; a node of 6 with an impact
+  model); written in the PostNewton iteration whose frozen state was free and whose new state is contact, $|v|$ or
+  $|v - v_{off}|$; the start-of-step state cannot hold it over a contact of many steps.
+- coordinateSpringDamperExtImpactModelTest: 1 kg at 1 m/s on $10^5$ N/m, the rebound ratio against $e$:
+  GonthierCarvalhoMartins 0.8 to $8\cdot10^{-5}$, 0.5 to $5\cdot10^{-4}$ (stop, flank, moving flank), 0.2 to 2.3 %
+  (the Gonthier branch); HuntCrossley 0.95 to 0.25 %.
+
+<a id="rg9-29"></a>
+### RG9.29 — JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions (2026-12-04, #3877)
+
+- Maintainer 2026-12-04: to be done by the proposals of connectorBacklash.md, section 8.4.
+- `JointAxisFeatures` in exudyn.utilities (rigidBodyUtilities.py), a plain class with a validating constructor (the
+  utility docs come from `__init__`); the short field names, each documented with the item parameter it sets;
+  `ConnectorParameters()` the one mapping; limits on both sides or none.
+- `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint, CreateGenericJoint (a dict per free axis); one
+  `_AddJointAxisItems`; the joint index returned as before; the items named `AxisCoordinate:`, `AxisConnector:`,
+  `AxisServo:` and the name of the joint (the generic joint with the axis index), one ground coordinate per system
+  `JointAxisGroundCoordinate`.
+- The PD servo is stiffness and damping with the set value in `offset` (docstring example with a PreStepUserFunction);
+  `servoOffsetUserFunction`(`_t`) selects the constraint.
+- Refused before any item is added: a servo constraint with limits or backlash, a constrained or not unique rotation
+  axis of the generic joint, items that are not rigid bodies or ground (also markers), invalid fields.
+- createJointAxisFeaturesTest: six models (revolute three times, prismatic, generic rotation and translation) equal bit
+  for bit to the hand-built items; 14 refusals; nothing added without axisFeatures.
+
+<a id="rg9-26"></a>
+### RG9.26 — Item handles with parameter IDs (2026-12-04, #3878)
+
+- Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the
+  table of the Create functions first; the materials with a hierarchical dict interface; the Create functions and the
+  materials in sub-steps (RG9.26.2, RG9.26.3). The table and seven anomalies in Appendix A of itemHandles.md, the
+  material proposal with four questions in its section 3.4.
+- Parameter IDs: $\mathrm{id} = 1024\,t + i$; per type a sorted name table and a switch on the number, generated; the
+  string compare chains are gone. Get/Set{Kind}Parameter take a name or an ID, an ID of another type is refused.
+  Generated code about 2700 lines more. Name and ID cost about the same (650 to 700 ns): the pybind call dominates,
+  not the search of the name.
+- Handles: the five index classes carry the system pointer and a weak_ptr to a token of the MainSystem, renewed at
+  Reset; AddX, Get...Number and the parameter getters return handles. Parameters as attributes in C++ (`o.mass`
+  349 ns against 717 ns of GetObjectParameter); `.visualization`, GetDict, GetOutput(Body), GetValues, GetStoredData,
+  Inspect, ComputeItem in itemHandles.py; `createInfo` None until RG9.26.2. An index made by the user stays a number,
+  a stale handle raises ExudynValueError. The index object grows from 4 to 32 bytes in C++.
+- Found: two indices of the same number are not equal by `==` (identity), as before; documented.
+- itemHandlesTest.py; test_itemParameterIDs.py (1532 parameters of 132 types by name and by ID).

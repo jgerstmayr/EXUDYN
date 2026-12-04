@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 105 | 1.14.105 |
+| 1.14 | Parker | 110 | 1.14.110 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.110** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCurveSurface and ObjectContactSurfaceSurface share one loop over their contact points (#3881)
+  - description: Both items run the same loop over the integration points of curve or surface 0: the closest point on surface 1, the gap, the contact state, the force and the Jacobian contribution, each in its own copy; they differ in the source of the points and in how a closest-point search that does not converge is recorded. One shared function, with the source of the points as the only difference, holds the loop once; the results stay unchanged.
+  - **notes:** ObjectContactCurveSurface and ObjectContactSurfaceSurface share one implementation of the loop over their contact points; results unchanged up to round-off
+  - date resolved: **2026-12-04 08:58**, date raised: 2026-12-04
+- **1.14.109** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves (#3880)
+  - description: The segments of the cable that are not in contact are drawn whenever any of contact.show.curves, circles, points or forces is on, so switching off show.curves leaves the cable segments drawn. They are drawn only with contact.show.curves, in contact.color.curves unless the item has a color; the colors of the contact states stay.
+  - **notes:** ObjectContactFrictionCircleCable2D and ObjectContactCircleCable2D draw their segments only with contact.show.curves, out of contact in contact.color.curves
+  - date resolved: **2026-12-04 08:58**, date raised: 2026-12-04
+- **1.14.108** `EXTENSION` `HUGE EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Item handles with parameter IDs (#3878)
+  - description: Items and their parameters as attributes of the index classes (oJoint.activeConnector, oJoint.visualization.show), parameter IDs per item type, the information of the Create functions at the handle. Design: docs/dev/design/itemHandles.md.
+  - **notes:** Item handles: the indices returned by the system (Add..., Create..., Get...Number, parameter getters) give access to their item - parameters as attributes (oSpring.stiffness), .visualization, GetDict, GetOutput, Inspect, ComputeItem, name, typeName, mainSystem; a handle of a reset or deleted system raises; parameter IDs (ObjectMassPoint.parameterIDs.mass) accepted by Get/Set...Parameter
+  - date resolved: **2026-12-04 08:58**, date raised: 2026-12-04
+- **1.14.107** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions (#3877)
+  - description: A structure JointAxisFeatures in exudyn.utilities that the Create functions of the joints take to add the connectors of a joint axis: stiffness and damping, a servo, limits, friction and backlash, with unique argument names and no sub-structures. Design: docs/dev/design/connectorBacklash.md.
+  - **notes:** JointAxisFeatures in exudyn.utilities: spring-damper, PD servo, limits, backlash, impact model, friction or a servo constraint of the free axis of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint by axisFeatures; the added items named after the joint
+  - date resolved: **2026-12-04 08:58**, date raised: 2026-12-04
+- **1.14.106** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash (#3876)
+  - description: The limit stops and the flanks of the backlash with the same contact laws as the other contacts (contactModel) and a restitution coefficient, instead of the linear spring-damper.
+  - **notes:** ObjectConnectorCoordinateSpringDamperExt: impactModel, restitutionCoefficient and minimumImpactVelocity for the limit stops and the backlash flanks, the impact laws of the contact items (Linear, HuntCrossley, GonthierCarvalhoMartins); the impact velocity in a data coordinate; default Linear, results unchanged
+  - date resolved: **2026-12-04 08:58**, date raised: 2026-12-04
 - **1.14.105** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber (#3879)
   - description: The docstring of CreateRigidBody says returnDict=True returns a dict with 'objectNumber'; the function returns 'bodyNumber', as CreateMassPoint.
   - **notes:** The docstring of CreateRigidBody names the key bodyNumber of returnDict.

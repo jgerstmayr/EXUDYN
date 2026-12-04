@@ -81,9 +81,9 @@ that they are cleaned up.
 1. **The demo findings** (exudynRevisionLog1.15.md, rg11-18): the implicit solver at a polytope edge with friction, the
    marbles through the pole of a vertical bowl, the allocations of the explicit solver with ObjectContactConvexConvex,
    LoadURDFgraphics without the .dae meshes - the decision of the maintainer which become steps.
-2. **Item handles** (RG9.26): the parameter IDs and the handles of the items, then the table of the Create functions (RG9.26.2) and the material handles (RG9.26.3).
-3. **JointAxisFeatures** (RG9.29): by the proposals of connectorBacklash.md, section 8.4; the robots after it (RG9.29.1).
-4. **The contact law of the limit stops and the backlash** (RG9.28), with one loop over the contact points of the surface contacts (RG5.25) and the drawing of the friction cable contact (RG6.42).
+2. **The Create functions and createInfo** (RG9.26.2): the decision of the maintainer on the table of itemHandles.md, Appendix A.
+3. **Material handles** (RG9.26.3): the four questions of itemHandles.md, section 3.4.
+4. **The joints of the robots by JointAxisFeatures** (RG9.29.1).
 5. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
    maintainer, before steps or issues.
 6. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
@@ -111,9 +111,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
-  - RG5.25 ObjectContactCurveSurface and ObjectContactSurfaceSurface: one loop over the contact points
-- **RG6** Graphics and rendering
-  - RG6.42 ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -127,7 +124,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.10 Let an item take a user function compiled in C++
 - **RG9** Structural core improvements
   - RG9.26 Item handles with parameter IDs (2 open sub-steps)
-  - RG9.28 ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash
   - RG9.29 JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions (1 open sub-step)
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
@@ -165,10 +161,10 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 5 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG5 | OPEN | 4 | Performance |
+| RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 6 | Structural core improvements |
+| RG9 | OPEN | 5 | Structural core improvements |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -535,11 +531,11 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3871. Maintainer 2026-12-04: the warning of 108443 allocations, ObjectContactSurfaceSurface against a SpherePatch. Done 2026-12-04: not reproduced without the renderer; the allocation counters were global and counted the graphics data of the render thread - per thread now; the allocations per patch of the superelement surface markers removed. With the renderer to be confirmed by the maintainer. [log](exudynRevisionLog1.15.md#rg5-24)
 
-### **OPEN_RG5.25** ObjectContactCurveSurface and ObjectContactSurfaceSurface: one loop over the contact points
+### **CLOSED_RG5.25** ObjectContactCurveSurface and ObjectContactSurfaceSurface: one loop over the contact points
 
-#3881. From the cleanup review of group 17; maintainer 2026-12-04: yes, one shared function for the loop over the contact points, the source of the points the only difference.
+#3881. From the cleanup review of group 17; maintainer 2026-12-04: yes, one shared function for the loop over the contact points, the source of the points the only difference. Done 2026-12-04: SurfacePointsContact.h; the SurfaceSurface models move at round-off (one order of a sum), references unchanged. [log](exudynRevisionLog1.15.md#rg5-25)
 
-## **OPEN_RG6** Graphics and rendering
+## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -586,9 +582,9 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 #3869. From the cleanup review of group 17; maintainer 2026-12-04: yes, it is missing. Done 2026-12-04: default the color of the connectors, the look unchanged. [log](exudynRevisionLog1.15.md#rg6-41)
 
-### **OPEN_RG6.42** ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves
+### **CLOSED_RG6.42** ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves
 
-#3880. Found by RG6.41; maintainer 2026-12-04: yes, raise and resolve.
+#3880. Found by RG6.41; maintainer 2026-12-04: yes, raise and resolve. Done 2026-12-04: both cable contacts draw their segments only with show.curves. [log](exudynRevisionLog1.15.md#rg6-42)
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -760,7 +756,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **OPEN_RG9.26** Item handles with parameter IDs
 
-#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps.
+#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps. Done 2026-12-04: the parameter IDs and the handles of nodes, objects, markers, loads and sensors; the table of the Create functions in Appendix A and the material proposal in section 3.4 of the note; open: .2, .3. [log](exudynRevisionLog1.15.md#rg9-26)
 
 #### **CLOSED_RG9.26.1** CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber
 
@@ -790,13 +786,13 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #3875. Found by the backlash evaluation (connectorBacklash.md, section 3); maintainer 2026-12-04: fix all issues found on the way. Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-27-3)
 
-### **OPEN_RG9.28** ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash
+### **CLOSED_RG9.28** ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash
 
-#3876. Maintainer 2026-12-04, optional: the same contact laws for both, by `contactModel` as in the other contacts, and a restitution coefficient. After RG9.27. Maintainer 2026-12-04: to be done now.
+#3876. Maintainer 2026-12-04, optional: the same contact laws for both, by `contactModel` as in the other contacts, and a restitution coefficient. After RG9.27. Maintainer 2026-12-04: to be done now. Done 2026-12-04: `impactModel`, `restitutionCoefficient`, `minimumImpactVelocity` as in the contact items (`contactModel` has another meaning there); the damping factor of the impact laws in one function. [log](exudynRevisionLog1.15.md#rg9-28)
 
 ### **OPEN_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
 
-#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1).
+#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; open: .1. [log](exudynRevisionLog1.15.md#rg9-29)
 
 #### **OPEN_RG9.29.1** The joints of the robots built by the function of JointAxisFeatures
 

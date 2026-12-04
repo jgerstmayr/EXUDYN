@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.105.dev1
+- Exudyn version = 1.14.110.dev1
 - last change = 2026-12-04
 - Number of issues = 3885
-- Number of resolved issues = 3858 (105 in current version)
+- Number of resolved issues = 3863 (110 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,18 +12619,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` createInfo: what a Create function added, and the Create functions returning the handle of their main item (#3882)
   - description: Section 4 of itemHandles.md: a Create function stores the items it added in the MainSystem, keyed by its main item, read as oJoint.createInfo; every Create function returns the index of its main item; returnDict of CreateMassPoint and CreateRigidBody built from it. First a table of all Create functions with their main item and the items they add, to be decided; then the attributes per Create function.
   - date raised: 2026-12-04
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` ObjectContactCurveSurface and ObjectContactSurfaceSurface share one loop over their contact points (#3881)
-  - description: Both items run the same loop over the integration points of curve or surface 0: the closest point on surface 1, the gap, the contact state, the force and the Jacobian contribution, each in its own copy; they differ in the source of the points and in how a closest-point search that does not converge is recorded. One shared function, with the source of the points as the only difference, holds the loop once; the results stay unchanged.
-  - date raised: 2026-12-04
-- `EXTENSION` `HUGE EFF` `raised by: Claude-JG` Item handles with parameter IDs (#3878)
-  - description: Items and their parameters as attributes of the index classes (oJoint.activeConnector, oJoint.visualization.show), parameter IDs per item type, the information of the Create functions at the handle. Design: docs/dev/design/itemHandles.md.
-  - date raised: 2026-12-04
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions (#3877)
-  - description: A structure JointAxisFeatures in exudyn.utilities that the Create functions of the joints take to add the connectors of a joint axis: stiffness and damping, a servo, limits, friction and backlash, with unique argument names and no sub-structures. Design: docs/dev/design/connectorBacklash.md.
-  - date raised: 2026-12-04
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: a contact law of the limit stops and the backlash (#3876)
-  - description: The limit stops and the flanks of the backlash with the same contact laws as the other contacts (contactModel) and a restitution coefficient, instead of the linear spring-damper.
-  - date raised: 2026-12-04
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
@@ -12699,6 +12687,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves (#3880)
-  - description: The segments of the cable that are not in contact are drawn whenever any of contact.show.curves, circles, points or forces is on, so switching off show.curves leaves the cable segments drawn. They are drawn only with contact.show.curves, in contact.color.curves unless the item has a color; the colors of the contact states stay.
-  - date raised: 2026-12-04
